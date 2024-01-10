@@ -36,6 +36,7 @@ import Api from 'services/Api';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from 'theme/text';
 import { useKeyboardVisible } from 'hooks/useKeyboardVisible';
+import Toast from 'react-native-toast-message';
 
 const recording = new Audio.Recording();
 
@@ -73,7 +74,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
       body: data,
     });
     setIsLoading(false);
-    return { ...response.json(), status: response.status };
+    return { ...(await response.json()), status: response.status };
   }
 
   const handlePostRestaurantReview = async () => {
@@ -124,13 +125,10 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
 
-    formdata.append('post[text]', caption);
+    if (caption.trim().length) formdata.append('post[text]', caption);
     if (media) formdata.append('post[media]', media);
     formdata.append('star', selectedRating.toString());
-    console.log(
-      '🚀 ~ file: PostReview.tsx:131 ~ handlePostRestaurantReview ~ selectedRating.toString():',
-      selectedRating.toString(),
-    );
+
     formdata.append('to', restaurantId);
     formdata.append('categories[0]', selectedCategory);
 
@@ -320,7 +318,12 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
           <Pressable
             // onPress={() => navigate('ReviewSuccess', { type: 'accept' })}
-            onPress={handlePostRestaurantReview}
+            onPress={
+              // !caption.trim().length
+              //   ? () => Toast.show({ type: 'info', text1: 'Please write a review.' })
+              //   :
+              handlePostRestaurantReview
+            }
             className="bg-white rounded-full px-8 h-12 items-center justify-center">
             <Text
               className={themeText({

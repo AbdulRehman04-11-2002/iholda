@@ -11,7 +11,7 @@ import { sH, wH } from 'utils/helpers';
 import { useHardwarePermission } from './useHardwarePermission';
 
 //TODO: add types
-export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: number = 10) => {
+export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: number = 60) => {
   const timerRef = useRef(0);
   const dispatch = useAppDispatch();
   const [videoDuration] = useState(defaultVideoDuration);

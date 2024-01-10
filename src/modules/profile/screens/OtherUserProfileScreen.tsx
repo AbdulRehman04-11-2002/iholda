@@ -13,13 +13,15 @@ import Work from '../containers/Work';
 import Wallet from '../containers/Wallet';
 import { useQuery } from 'react-query';
 import Api from 'services/Api';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { SignInResponseType } from 'types/AuthTypes';
 
-const OtherUserProfileScreen = ({ route , navigation}: any) => {
+const OtherUserProfileScreen = ({ route, navigation }: any) => {
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
+
+  const isFocused = useIsFocused();
   // const { data, refetch } = useQuery(
   //   'otherUserProfile',
   //   () => Api.getUserProfile(route.params.userId),
@@ -47,8 +49,8 @@ const OtherUserProfileScreen = ({ route , navigation}: any) => {
   };
 
   useEffect(() => {
-    getUser();
-  }, []);
+    if (isFocused) getUser();
+  }, [isFocused]);
 
   const { user } = useSelector(userSelector);
 

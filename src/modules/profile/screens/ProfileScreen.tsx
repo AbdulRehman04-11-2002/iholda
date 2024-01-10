@@ -32,9 +32,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
 
   const isFocused = useIsFocused();
 
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0, {
-    refetchOnMount: false,
-  });
+  const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
 
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
@@ -85,7 +83,10 @@ const ProfileScreen = ({ route, navigation }: any) => {
 
   useEffect(() => {
     // dispatch(setUserInfo(data.data.user));
-    if (isFocused) getUpdatedUserData();
+    if (isFocused) {
+      getUpdatedUserData();
+      refetch();
+    }
   }, [isFocused]);
 
   return (

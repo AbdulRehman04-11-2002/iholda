@@ -146,7 +146,27 @@ export type SignInResponseDataType = {
   user: User;
   accessToken: string;
   refreshToken: string;
+  plasticAgent: PlasticAgent;
 };
+
+export type PlasticAgent = {
+  dropoffLocation: {
+      type: string;
+      coordinates: [number, number];
+      address: string;
+  };
+  _id: string;
+  agentId: string;
+  name: string;
+  openingHour: string;
+  closingHour: string;
+  days: any[]; // You might want to specify a more specific type for days
+  isAvailable: boolean;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+};
+
 
 export type User = {
   _id: string;
@@ -191,6 +211,7 @@ export type User = {
   lastCp?: number;
   socialLinks?: { platform: string; link: null | string }[];
   linkedPaymentAccounts?: { number: string; default: string; confirmNumber: string }[];
+  plasticAgent: PlasticAgent 
 };
 
 export type LocationType = {

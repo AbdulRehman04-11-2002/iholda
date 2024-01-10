@@ -6,7 +6,8 @@ import { userCommonInformationSelector } from 'store/auth/userSelectors';
 import { RankItemType } from 'types/LeaderBoardTypes';
 
 export const useCommunityRank = (pair = false) => {
-  const { id } = useSelector(userCommonInformationSelector);
+  const { id, username } = useSelector(userCommonInformationSelector);
+  console.log('🚀 ~ file: useCommunityRank.ts:10 ~ useCommunityRank ~ username:', username);
   const {
     data: metLeaderData,
     isLoading: metLeaderLoading,
@@ -29,13 +30,16 @@ export const useCommunityRank = (pair = false) => {
         : data?.map((item: any) => {
             const pointDiff = Number(item.metCount ?? '0') - Number(0);
 
+            const username1 = item?.users ? item.users[0]?.userName : item.user?.userName;
+            const username2 = item?.users ? item.users[1]?.userName : item.user?.userName;
+
             return {
               point: item.metCount?.toString() ?? '',
               userId: item?.users ? item.users[0]?._id : item.user?._id,
               userId2: item?.users ? item.users[1]?._id : '',
               position: item.metCount,
-              username: item?.users ? item.users[0]?.userName : item.user?.userName,
-              username2: item?.users ? item.users[1]?.userName : item.user?.userName,
+              username: username1 === username ? 'You' : username1,
+              username2: username2 === username ? 'You' : username2,
               avatar: item?.users ? item.users[0]?.photo?.mediaId : item.user?.photo?.mediaId,
               avatar2: item?.users ? item.users[1]?.photo?.mediaId : item.user?.photo?.mediaId,
               pointStatus: pointDiff > 0 ? 'UP' : pointDiff === 0 ? 'STABLE' : 'DOWN',
@@ -46,7 +50,9 @@ export const useCommunityRank = (pair = false) => {
 
   const currentUser = useMemo(() => {
     const validRankItems = rankItems?.filter(e => e?.username);
-    const currUserIndex = validRankItems?.findIndex(item => item.userId === id || item.userId2 === id);
+    const currUserIndex = validRankItems?.findIndex(
+      item => item.userId === id || item.userId2 === id,
+    );
 
     if (currUserIndex === -1) {
       return null;

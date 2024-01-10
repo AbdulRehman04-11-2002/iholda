@@ -30,9 +30,7 @@ const BiggestBottle = require('../../../../assets/images/biggestBottle.png');
 const PlasticScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const plasticSizes = useSelector(plasticSizeSelector);
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0, {
-    refetchOnMount: false,
-  });
+  const { data, refetch: getUpdatedUser } = useQuery('currentUserProfile', Api.getUserProfile0);
 
   const totalPlastic = useSelector(plasticCountTotalSelector);
   const { navigate, goBack, reset } = useAppNavigation<NavigationProp<PlasticStackParamList>>();
@@ -67,7 +65,10 @@ const PlasticScreen = ({ route }: any) => {
   };
 
   useEffect(() => {
-    if (isFocused) refetch();
+    if (isFocused) {
+      refetch();
+      getUpdatedUser();
+    }
   }, [isFocused]);
 
   return (

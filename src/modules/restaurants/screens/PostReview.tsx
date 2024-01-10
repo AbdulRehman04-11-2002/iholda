@@ -79,6 +79,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   const handlePostRestaurantReview = async () => {
     if (isLoading) return;
+    setIsLoading(true);
 
     let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;

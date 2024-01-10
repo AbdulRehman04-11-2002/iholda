@@ -129,6 +129,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const goToMomentsUpload = async () => {
     if (!matchedUser || !user?.user?._id) return;
     if (isLoading) return;
+    setIsLoading(true);
 
     let formdata = new FormData();
 

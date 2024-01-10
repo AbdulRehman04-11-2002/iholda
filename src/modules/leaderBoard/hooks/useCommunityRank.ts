@@ -43,6 +43,7 @@ export const useCommunityRank = (pair = false) => {
               avatar: item?.users ? item.users[0]?.photo?.mediaId : item.user?.photo?.mediaId,
               avatar2: item?.users ? item.users[1]?.photo?.mediaId : item.user?.photo?.mediaId,
               pointStatus: pointDiff > 0 ? 'UP' : pointDiff === 0 ? 'STABLE' : 'DOWN',
+              _id: item?._id
             };
           }),
     [data],

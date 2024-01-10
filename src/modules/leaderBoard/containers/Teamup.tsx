@@ -18,6 +18,7 @@ import { userSelector } from 'store/auth/userSelectors';
 const TeamUp = () => {
   const [isVisible, setIsVisible] = useState(true);
   const { rankItems, winners, currentUser, isLoading } = useCommunityRank(true);
+  console.log("🚀 ~ file: Teamup.tsx:21 ~ TeamUp ~ rankItems:", rankItems)
   const currenUserIndex = currentUser?.point || 0;
   const { user } = useSelector(userSelector);
 
@@ -55,7 +56,7 @@ const TeamUp = () => {
       <FlatList
         data={rankItems?.filter(e => e.username && e.username2)}
         onScroll={onScroll}
-        keyExtractor={item => item.toString()}
+        keyExtractor={item => item?._id}
         stickyHeaderIndices={[currenUserIndex - 3]}
         ListHeaderComponent={<LeaderBoardTeamUpHeader winners={winners} />}
         contentContainerStyle={{ backgroundColor: 'white' }}

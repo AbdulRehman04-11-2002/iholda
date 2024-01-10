@@ -67,10 +67,18 @@ export const useSettingActions = () => {
         });
       }
     } catch (err) {
-      Toast.show({
-        type: 'error',
-        text1: 'Unexpected error occurred',
-      });
+      const error = JSON.parse(err.message);
+      if (error.message === 'Old password is incorrect') {
+        Toast.show({
+          type: 'error',
+          text1: 'Current Pin is incorrect',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Unexpected error occurred',
+        });
+      }
     }
   };
 

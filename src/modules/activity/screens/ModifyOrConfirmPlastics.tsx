@@ -67,7 +67,6 @@ const ModifyConfirmPlastic = ({ route }: any) => {
   const { mutateAsync, isLoading } = useMutation(Api.approvedPlasticDelivery);
 
   const getImageForSize = (size: '1L' | '1.5L' | '5L') => {
-    console.log('Size', size);
     if (size === '1L') {
       return Bottle;
     } else if (size === '1.5L') {

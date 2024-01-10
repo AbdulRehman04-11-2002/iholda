@@ -27,7 +27,7 @@ const DefaultImage = require('../../../../assets/images/bottle.png');
 const BiggerBottle = require('../../../../assets/images/biggerBottle.png');
 const BiggestBottle = require('../../../../assets/images/biggestBottle.png');
 
-const PlasticScreen = ({ navigation }: any) => {
+const PlasticScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const plasticSizes = useSelector(plasticSizeSelector);
   const { data } = useQuery('currentUserProfile', Api.getUserProfile0, {
@@ -42,7 +42,9 @@ const PlasticScreen = ({ navigation }: any) => {
   const isFocused = useIsFocused();
   // const status = "SUCCESS"
 
-  const loggedIn = status === 'SUCCESS' && userData.user?.isReferred;
+  const shouldNotLoggedIn = route?.params?.shouldNotLoggedIn;
+
+  const loggedIn = shouldNotLoggedIn ? false : status === 'SUCCESS' && userData.user?.isReferred;
 
   const { isLoading, refetch } = useQuery('plasticSizes', Api.getPlasticSizes, {
     onSuccess: result => {

@@ -44,10 +44,16 @@ export const useCommunityRank = (pair = false) => {
     [data],
   );
 
-  const currentUser = useMemo(
-    () => rankItems.filter(item => item.userId === id)?.[0] || {},
-    [rankItems],
-  );
+  const currentUser = useMemo(() => {
+    const validRankItems = rankItems?.filter(e => e?.username);
+    const currUserIndex = validRankItems?.findIndex(item => item.userId === id || item.userId2 === id);
+
+    if (currUserIndex === -1) {
+      return null;
+    }
+
+    return { ...validRankItems[currUserIndex], point: currUserIndex };
+  }, [rankItems]);
 
   const winners = {
     first: rankItems?.[0] || {},

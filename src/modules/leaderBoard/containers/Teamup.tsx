@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   FlatList,
   NativeScrollEvent,
@@ -12,13 +12,21 @@ import LeaderBoardTeamUpHeader from '../components/LeaderBoardTeamUpHeader';
 import LeaderBoardTeamUpItem from '../components/LeaderBoardTeamUpItem';
 import { useCommunityRank } from '../hooks/useCommunityRank';
 import colors from 'theme/colors';
+import { useSelector } from 'react-redux';
+import { userSelector } from 'store/auth/userSelectors';
 
 const TeamUp = () => {
   const [isVisible, setIsVisible] = useState(true);
   const { rankItems, winners, currentUser, isLoading } = useCommunityRank(true);
-  const currenUserIndex = currentUser.position || 0;
+  const currenUserIndex = currentUser?.point || 0;
+  const { user } = useSelector(userSelector);
 
   const numbersArray = Array.from({ length: 50 }, (_, index) => index + 4);
+
+  const userIsinTop3 = useMemo(
+    () => Object.values(winners).find(e => e.userId === user?._id || e.userId2 === user?._id),
+    [winners],
+  );
 
   // const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
   //   setIsVisible(event.nativeEvent.contentOffset.y < units.vh * (currenUserIndex - 4) * 9.5);
@@ -35,7 +43,7 @@ const TeamUp = () => {
   useEffect(() => {
     if (currenUserIndex < 7) {
       setIsVisible(false);
-    }
+    } else setIsVisible(true);
   }, [currenUserIndex]);
 
   if (isLoading) {
@@ -53,19 +61,19 @@ const TeamUp = () => {
         contentContainerStyle={{ backgroundColor: 'white' }}
         renderItem={({ item, index }) => <LeaderBoardTeamUpItem {...item} index={index} />}
       />
-      {isVisible && (
+      {userIsinTop3 ? null : isVisible ? (
         <View className="bg-green-100">
           <LeaderBoardTeamUpItem
-            index={currenUserIndex}
-            avatar={currentUser.avatar}
-            avatar2={currentUser.avatar2}
-            username2={currentUser.username2}
-            username={currentUser.username}
-            point={currentUser.point}
+            index={currenUserIndex + 1}
+            avatar={currentUser?.avatar ?? ''}
+            avatar2={currentUser?.avatar2 ?? ''}
+            username2={currentUser?.username2 ?? ''}
+            username={currentUser?.username ?? ''}
+            point={currentUser?.point ?? ''}
             customContainerClass="bg-green-100"
           />
         </View>
-      )}
+      ) : null}
     </View>
   );
 };

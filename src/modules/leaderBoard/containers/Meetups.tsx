@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,12 +14,20 @@ import CurrentUserItem from '../components/CurrentUserItem';
 import LeaderBoardUserItem from '../components/LeaderBoardUserItem';
 import LeaderBoardUsersHeader from '../components/LeaderBoardUsersHeader';
 import { useCommunityRank } from '../hooks/useCommunityRank';
+import { useSelector } from 'react-redux';
+import { userSelector } from 'store/auth/userSelectors';
 
 const Meetup = () => {
-  const {} = useNavigation();
   const [isVisible, setIsVisible] = useState(true);
   const { rankItems, winners, currentUser, isLoading } = useCommunityRank();
-  const currenUserIndex = currentUser.position || 0;
+  const currenUserIndex = currentUser?.point || 0;
+
+  const userIsinTop3 = useMemo(
+    () => Object.values(winners).find(e => e.userId === user?._id),
+    [winners],
+  );
+
+  const { user } = useSelector(userSelector);
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (currenUserIndex < 7) {
@@ -32,8 +40,8 @@ const Meetup = () => {
   useEffect(() => {
     if (currenUserIndex < 7) {
       setIsVisible(false);
-    }
-  }, [currenUserIndex]);
+    } else setIsVisible(true);
+  }, [currenUserIndex, currentUser]);
 
   if (isLoading) {
     return <ActivityIndicator color={colors.saffron} className="flex-1 self-center" />;
@@ -52,15 +60,15 @@ const Meetup = () => {
         renderItem={({ item, index }) => <LeaderBoardUserItem {...item} index={index} />}
         ListHeaderComponent={<LeaderBoardUsersHeader winners={winners} />}
       />
-      {isVisible && (
+      {userIsinTop3 ? null : isVisible ? (
         <View className="bg-green-100">
           <CurrentUserItem
-            index={currenUserIndex}
-            avatar={currentUser.avatar}
-            username={currentUser.username}
+            index={currenUserIndex + 1}
+            avatar={currentUser?.avatar ?? ''}
+            username={currentUser?.username ?? ''}
           />
         </View>
-      )}
+      ) : null}
     </View>
   );
 };

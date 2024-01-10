@@ -65,7 +65,7 @@ const Shared = ({
       <FlatList
         className="mt-6"
         data={data}
-        renderItem={({ item }) => <SharedItem item={item} />}
+        renderItem={({ item }) => <SharedItem loginUserId={loginUserId} item={item} />}
       />
     </View>
   );
@@ -94,7 +94,7 @@ const formatData = (dateString: string) => {
   return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
 };
 
-const SharedItem = ({ item }: any) => {
+const SharedItem = ({ item, loginUserId }: { item: any; loginUserId: string }) => {
   return (
     <View className="flex-row justify-between bg-cultured px-4 py-3 mb-4 rounded-xl">
       <View className="flex-row ">
@@ -116,8 +116,11 @@ const SharedItem = ({ item }: any) => {
             </View>
           </View>
         </View>
-        <View>
-          <Text className={text({ type: 'b16' })}>You and {item.users[1]?.user.userName} met</Text>
+        <View style={{ maxWidth: '70%' }}>
+          <Text className={text({ type: 'b16' })}>
+            {item.users[0]?.user?._id === loginUserId ? 'You' : item.users[0]?.user.userName} and{' '}
+            {item.users[1]?.user?._id === loginUserId ? 'You' : item.users[1]?.user.userName}{' '}
+          </Text>
           <Text className={text({ type: 'r12', class: 'mt-2 font-bold text-gray-500' })}>
             Buea, <Text className="font-normal">Cameroon</Text>
           </Text>

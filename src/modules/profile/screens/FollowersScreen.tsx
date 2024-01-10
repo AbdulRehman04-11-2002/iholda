@@ -140,7 +140,7 @@ const FollowersScreen = ({ route }: any) => {
                     <Text style={{ fontSize: 13 }}>
                       {isFollowed
                         ? 'Following'
-                        : item?.following?.includes(otherUserId ?? user?._id)
+                        : item?.following?.includes(user?._id)
                           ? 'Follow back'
                           : 'Follow'}
                     </Text>

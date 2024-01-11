@@ -63,6 +63,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const makePost = async () => {
     if (isLoading) return;
+    setIsLoading(true);
 
     let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
@@ -126,7 +127,11 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     if (postCaption) formdata.append('text', postCaption);
 
     postData(Api.baseUrl + 'post', formdata).then(data => {
-      if (data.status !== 200) return alert('Something went wrong');
+      if (data.status !== 200) {
+        setIsLoading(true);
+        alert('Something went wrong');
+        return;
+      }
       console.log(data);
       setTimeout(() => {
         setIsLoading(false);

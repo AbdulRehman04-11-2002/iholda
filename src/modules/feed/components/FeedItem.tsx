@@ -227,7 +227,7 @@ const FeedItem = ({
       )}
       <View
         className="absolute z-40 flex-row space-x-2 self-center items-center"
-        style={{ paddingTop: top + (canGoBack() ? 50 : -10) }}>
+        style={{ paddingTop: top + (canGoBack() ? 50 : 0) }}>
         <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
       </View>
       <View

@@ -913,13 +913,18 @@ class ApiClass {
       })
       .get()
       .json(result => result);
-  getRestaurents = async (): Promise<any> =>
+  getRestaurents = async (coord: Location.LocationObjectCoords | undefined): Promise<any> =>
     await this.externalApi
-      .url('restaurant/')
+      .url('cartpo/restaurant/nearby')
       .headers({
         ...this._getAuthorization(this.token),
       })
-      .get()
+      .post({
+        location: {
+          type: 'Point',
+          coordinates: [coord?.longitude ?? 0, coord?.latitude ?? 0],
+        },
+      })
       .json(result => result);
   getNotifications = async (): Promise<any> =>
     await this.externalApi

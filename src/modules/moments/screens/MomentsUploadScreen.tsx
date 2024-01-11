@@ -18,17 +18,35 @@ import Api from 'services/Api';
 import { matchedUserSelector } from 'store/moments/momentsSelectors';
 import { text } from 'theme/text';
 import { formatDateDifference, units, width } from 'utils/helpers';
+import * as Location from 'expo-location';
 
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from 'types/MomentsTypes';
 import { getImageLink } from '../helpers/imageHelpers';
+import { useEffect, useState } from 'react';
+import { Restaurant } from 'modules/restaurants/types';
 
 const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
+  const [moments, setMoments] = useState<Restaurant[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const { top, bottom } = useSafeAreaInsets();
-  // const matchedUser = useSelector(matchedUserSelector);
+
   const matchedUser = route?.params;
 
-  const moments = useQuery('getRestaurents', Api.getRestaurents);
+  const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      return;
+    }
+    let location = await Location.getCurrentPositionAsync({});
+
+    return location.coords;
+
+    // setLocation(location.coords);
+
+    // refetchAgents();
+  };
+
   const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
   const { dispatch, reset } = useNavigation<NavigationProp<any>>();
 
@@ -36,13 +54,23 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
     dispatch(StackActions.popToTop);
   };
 
-  const onPressRestaurant = () => {
+  const onPressRestaurant = (e: Restaurant) => {
     // RestaurentDetail
     reset({
       index: 1,
-      routes: [{ name: 'BottomTabs' }, { name: 'RestaurentDetail' }],
+      routes: [{ name: 'BottomTabs' }, { name: 'RestaurentDetail', params: { item: e } }],
     });
   };
+
+  useEffect(() => {
+    setIsLoading(true);
+    getLocation().then(coords => {
+      Api.getRestaurents(coords).then(res => {
+        setMoments(res.data.cartpoShops);
+        setIsLoading(false);
+      });
+    });
+  }, []);
 
   return (
     <ScrollView
@@ -60,7 +88,10 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
       </Text>
       <View className="flex-row self-center mb-2 mt-4">
         <View className="overflow-hidden border-white rounded-2xl border-4  -rotate-30 ">
-          <Image source={{ uri: getImageLink(data?.data.user.photo.mediaId) }} className="w-16 h-16" />
+          <Image
+            source={{ uri: getImageLink(data?.data.user.photo.mediaId) }}
+            className="w-16 h-16"
+          />
         </View>
         <View className="overflow-hidden border-white  rounded-2xl border-4 -left-8 top-2 rotate-30">
           <Image
@@ -82,20 +113,21 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
         these restaurants today.
       </Text>
       <View>
-        {moments.isLoading && <ActivityIndicator />}
+        {isLoading && <ActivityIndicator />}
         <FlatList
           horizontal
-          data={moments.data?.data?.restaurantData || []}
+          data={moments || []}
           contentContainerStyle={styles.contentContainer}
+          keyExtractor={(item) => item?._id}
           renderItem={({ item }) => (
             <TouchableOpacity
-              onPress={onPressRestaurant}
+              onPress={() => onPressRestaurant(item)}
               style={{ width: width / 2.1, marginRight: 15 }}>
               <View style={styles.image} className="rounded-3xl overflow-hidden border-4 mr-10">
                 <Image
                   resizeMode="cover"
                   className="w-full h-full"
-                  source={{ uri: getImageLink(item.media[0]?.mediaId) }}
+                  source={{ uri: getImageLink(item?.coverImage?.mediaId) }}
                 />
               </View>
               <View className="flex-row justify-between px-2">
@@ -104,7 +136,9 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
                   className={text({ type: 'r16', class: 'text-white' })}>
                   {item?.name}
                 </Text>
-                <Text className={text({ type: 'b16', class: 'text-white' })}>{item?.rating}.0</Text>
+                <Text className={text({ type: 'b16', class: 'text-white' })}>
+                  {item?.averageRating?.toFixed(0)}.0
+                </Text>
               </View>
             </TouchableOpacity>
           )}

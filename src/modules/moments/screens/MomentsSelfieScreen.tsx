@@ -69,7 +69,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       },
       body: data,
     });
-    setIsLoading(false);
     return { ...(await response.json()), status: response.status };
   }
 
@@ -159,7 +158,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           if (metMedia.length - 1 === index) {
             // const media: any  = await getMedia();
             formdata.append('post[mediaType]', 'image');
-           
 
             const moodScale = 1;
 
@@ -174,15 +172,15 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
             const resData = await postData(Api.baseUrl + 'met', formdata);
 
-           
             if (resData.status !== 200) return alert('Something went wrong');
-          setTimeout(() => {
+            setTimeout(() => {
+              setIsLoading(false);
               reset({
                 index: 0,
                 routes: [{ name: 'MomentsUpload', params: matchedUser }],
               });
               dispatch(resetState());
-          }, 10000);
+            }, 10000);
           }
         }
 
@@ -209,7 +207,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           if (metMedia.length - 1 === index) {
             // const media: any  = await getMedia();
             formdata.append('post[mediaType]', 'image');
-           
+
             const moodScale = 1;
 
             if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
@@ -224,13 +222,14 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             const resData = await postData(Api.baseUrl + 'met', formdata);
 
             if (resData.status !== 200) return alert('Something went wrong');
-           setTimeout(() => {
-             reset({
-               index: 0,
-               routes: [{ name: 'MomentsUpload', params: matchedUser }],
-             });
-             dispatch(resetState());
-           }, 10000);
+            setTimeout(() => {
+              setIsLoading(false);
+              reset({
+                index: 0,
+                routes: [{ name: 'MomentsUpload', params: matchedUser }],
+              });
+              dispatch(resetState());
+            }, 10000);
           }
         }
       });
@@ -291,11 +290,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             selectedMoment && onDeleteMoment(selectedMoment);
           }}
         />
-        {selectedMoment && isLoading?<View
-          style={{ zIndex: 9999 }}
-          className=" absolute h-full w-full justify-center items-center z-[999999]">
-          <ActivityIndicator color={colors.saffron} size={'large'} />
-        </View> : null}
+        {selectedMoment && isLoading ? (
+          <View
+            style={{ zIndex: 9999 }}
+            className=" absolute h-full w-full justify-center items-center z-[999999]">
+            <ActivityIndicator color={colors.saffron} size={'large'} />
+          </View>
+        ) : null}
         <View style={{ height: sizes.cameraHeight - 25, zIndex: -1 }}>
           {isFocused && !selectedMoment && showCamera && (
             <View

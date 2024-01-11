@@ -29,6 +29,7 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
         console.error(error);
       },
       onSuccess: ({ data }) => {
+        console.log("🚀 ~ CashoutProfileScreen ~ data:", data)
         navigation.navigate('WithdrawSuccessful', { withdrawAmmount });
       },
     },
@@ -159,7 +160,7 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
             <View className="w-full py-5 bg-[#b3b2b2]">
               <Text className={text({ type: 'r18', class: 'text-center text-white' })}>
                 Add a payment account first
-              </Text>{' '}
+              </Text>
             </View>
           ) : (
             <SelectDropdown

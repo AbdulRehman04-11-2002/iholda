@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -7,14 +7,28 @@ import colors from 'theme/colors';
 import { units } from 'utils/helpers';
 
 import BottomNavigationItem from './BottomNavigationItem';
+import socketService from 'services/Socket';
+import { useSelector } from 'react-redux';
+import { userSelector } from 'store/auth/userSelectors';
 
 const BottomNavigation = ({ navigation: { navigate }, state }: BottomTabBarProps) => {
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ state:", )
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ navigate:", navigate)
+
+  const [notifCount, setNotifCount] = useState(0);
+  const { user } = useSelector(userSelector);
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
   const { bottom } = useSafeAreaInsets();
+
+  useEffect(() => {
+    socketService.on(`getNotificationsCount/${user?._id}`, ({ data }) => {
+      console.log('getNotificationsCount');
+      console.log('🚀 ~ socketService.on ~ data:', data);
+      setNotifCount(data ?? 0);
+    });
+  }, []);
 
   if (activeRoute === 'Plastic' || activeRoute === 'PlasticDeliveredDetails') return null;
 
@@ -38,6 +52,7 @@ const BottomNavigation = ({ navigation: { navigate }, state }: BottomTabBarProps
           return (
             <BottomNavigationItem
               key={route}
+              notifCount={route !== 'ActivityStack' ? undefined : notifCount}
               onPress={() => {
                 if (route === 'MomentsStack') {
                   return onPressNavigate('MomentsStackNav')();

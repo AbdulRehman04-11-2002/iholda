@@ -32,10 +32,15 @@ import { userAppInit } from 'hooks/useAppInit';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { setUser } from 'store/userDataSlice';
 import SwiperFlatList from 'react-native-swiper-flatlist';
+import socketService from 'services/Socket';
+import { useSelector } from 'react-redux';
+import { userSelector } from 'store/auth/userSelectors';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const { user } = useSelector(userSelector);
+
   const { data, refetch, isLoading } = useQuery('feeds', Api.getFeed);
   const [voices, setSound] = useState<(Audio.Sound | undefined)[]>([]);
 
@@ -137,6 +142,12 @@ const FeedScreen = () => {
       getUpdatedUserData();
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    socketService.emit(`getNotificationsCount`, {
+      userId: user?._id,
+    });
+  }, []);
 
   // const onViewCallBack = useCallback(viewableItems => {
   //   console.log(viewableItems);

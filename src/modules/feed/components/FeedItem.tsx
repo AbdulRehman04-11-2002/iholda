@@ -221,180 +221,183 @@ const FeedItem = ({
   };
 
   return (
-      <View style={{ flex: 1 , }}>
-        {canGoBack() && username !== undefined && (
-          <MomentCameraHeader goBack={goBack} matchedUserUsername={username} />
-        )}
-        <View
-          className="absolute z-40 flex-row space-x-2 self-center items-center"
-          style={{ paddingTop: top + (canGoBack() ? 50 : -15) }}>
-          <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
-        </View>
-        <View
-          className="absolute z-20 flex-row self-center items-center right-10"
-          style={{ top: units.vh * 20 }}>
-          <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
-        </View>
-        {media.length === 0 ? (
-          <Image
-            resizeMode="cover"
-            className="w-full h-full"
-            source={{
-              uri: 'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg',
+    <View style={{ flex: 1 }}>
+      {canGoBack() && username !== undefined && (
+        <MomentCameraHeader goBack={goBack} matchedUserUsername={username} />
+      )}
+      <View
+        className="absolute z-40 flex-row space-x-2 self-center items-center"
+        style={{ paddingTop: top + (canGoBack() ? 50 : -10) }}>
+        <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
+      </View>
+      <View
+        className="absolute z-20 flex-row self-center items-center right-10"
+        style={{ top: units.vh * 20 }}>
+        <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
+      </View>
+      {media.length === 0 ? (
+        <Image
+          resizeMode="cover"
+          className="w-full h-full"
+          source={{
+            uri: 'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg',
+          }}
+        />
+      ) : (
+        <View className="flex-1 h-full">
+          <FlatList
+            data={media}
+            keyExtractor={(_, i) => i.toString()}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={ev => {
+              setActiveIndex0(
+                Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width),
+              );
+            }}
+            renderItem={({ item }) => {
+              // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
+              // const videoLink = getVideoLink(item.mediaId);
+              return (
+                <DoubleClick
+                  singleTap={() => {
+                    // console.log("single tap");
+                    console.log('Pressed');
+                    !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
+                  }}
+                  doubleTap={() => {
+                    console.log('double tap');
+                    likePost(
+                      { postId: id },
+                      {
+                        onSuccess(data) {
+                          if (onPressLike) onPressLike(index);
+                          setLiked(prev => !prev);
+                        },
+                      },
+                    );
+                  }}
+                  delay={200}>
+                  <>
+                    {item.mediaType.includes('video') ? (
+                      <VideoPlayer
+                        videoProps={{
+                          isLooping: true,
+                          shouldPlay: isFocused && index === currentIndex,
+                          resizeMode: ResizeMode.COVER,
+                          source: {
+                            uri: getVideoLink(item.mediaId),
+                          },
+                        }}
+                        errorCallback={err => {
+                          console.log('🚀 ~ file: FeedItem.tsx:217 ~ err:', err);
+                        }}
+                      />
+                    ) : (
+                      <Image
+                        resizeMode="cover"
+                        // className="h-full w-full"
+                        style={{
+                          width: canGoBack() ? wW - 10 : wW,
+                          height: Dimensions.get('screen').height,
+                          // marginTop: 10
+                        }}
+                        source={{
+                          uri: getImageLink(item.mediaId),
+                        }}
+                      />
+                    )}
+                  </>
+                </DoubleClick>
+              );
             }}
           />
-        ) : (
-          <View className="flex-1 h-full">
-            <FlatList
-              data={media}
-              keyExtractor={(_, i) => i.toString()}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={ev => {
-                setActiveIndex0(
-                  Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width),
+        </View>
+      )}
+      <Commentsui
+        likes={likes}
+        useTabHeight={useTabHeight}
+        visible={commentModal}
+        setVisible={() => setCommentModal(prev => !prev)}
+        text=""
+      />
+      <FeedItemDetailsBar
+        users={users}
+        userId1={userId1}
+        userId2={userId2}
+        navigate={navigate}
+        paddingBottom={canGoBack() ? 30 : 12}
+        userFirst={{
+          emotion: '😄',
+          username: username1 || '@userFirst',
+          avatar: userpic1 || null,
+        }}
+        userSecond={{
+          emotion: '😍',
+          username: username2 || '',
+          avatar: userpic2 || null,
+        }}
+        subText={subText}
+        caption={caption}
+      />
+      <FeedItemActionBar
+        liked={liked}
+        bookmarked={bookmarked}
+        bookmarks={bookmarks}
+        shares={shares}
+        likes={likes}
+        comments={comments}
+        onPressLike={() => {
+          likePost(
+            { postId: id },
+            {
+              onSuccess(data) {
+                // likes++;
+                if (onPressLike) onPressLike(index);
+                setLiked(prev => !prev);
+                // ToastAndroid.showWithGravity(
+                //   'Post bookmarked',
+                //   ToastAndroid.SHORT,
+                //   ToastAndroid.CENTER,
+                // );
+              },
+            },
+          );
+        }}
+        onPressShare={() => {
+          mutate(
+            { postId: id },
+            {
+              onSuccess(data) {
+                ToastAndroid.showWithGravity(
+                  'Post shared',
+                  ToastAndroid.SHORT,
+                  ToastAndroid.CENTER,
                 );
-              }}
-              renderItem={({ item }) => {
-                // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
-                // const videoLink = getVideoLink(item.mediaId);
-                return (
-                  <DoubleClick
-                    singleTap={() => {
-                      // console.log("single tap");
-                      console.log('Pressed');
-                      !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
-                    }}
-                    doubleTap={() => {
-                      console.log('double tap');
-                      likePost(
-                        { postId: id },
-                        {
-                          onSuccess(data) {
-                            if (onPressLike) onPressLike(index);
-                            setLiked(prev => !prev);
-                          },
-                        },
-                      );
-                    }}
-                    delay={200}>
-                    <>
-                      {item.mediaType.includes('video') ? (
-                        <VideoPlayer
-                          videoProps={{
-                            isLooping: true,
-                            shouldPlay: isFocused && index === currentIndex,
-                            resizeMode: ResizeMode.COVER,
-                            source: {
-                              uri: getVideoLink(item.mediaId),
-                            },
-                          }}
-                        />
-                      ) : (
-                        <Image
-                          resizeMode="cover"
-                          // className="h-full w-full"
-                          style={{
-                            width: canGoBack() ? wW - 10 : wW,
-                            height: Dimensions.get('screen').height,
-                            // marginTop: 10
-                          }}
-                          source={{
-                            uri: getImageLink(item.mediaId),
-                          }}
-                        />
-                      )}
-                    </>
-                  </DoubleClick>
-                );
-              }}
-            />
-          </View>
-        )}
-        <Commentsui
-          likes={likes}
-          useTabHeight={useTabHeight}
-          visible={commentModal}
-          setVisible={() => setCommentModal(prev => !prev)}
-          text=""
-        />
-        <FeedItemDetailsBar
-          users={users}
-          userId1={userId1}
-          userId2={userId2}
-          navigate={navigate}
-          paddingBottom={canGoBack() ? 30 : 12}
-          userFirst={{
-            emotion: '😄',
-            username: username1 || '@userFirst',
-            avatar: userpic1 || null,
-          }}
-          userSecond={{
-            emotion: '😍',
-            username: username2 || '',
-            avatar: userpic2 || null,
-          }}
-          subText={subText}
-          caption={caption}
-        />
-        <FeedItemActionBar
-          liked={liked}
-          bookmarked={bookmarked}
-          bookmarks={bookmarks}
-          shares={shares}
-          likes={likes}
-          comments={comments}
-          onPressLike={() => {
-            likePost(
-              { postId: id },
-              {
-                onSuccess(data) {
-                  // likes++;
-                  if (onPressLike) onPressLike(index);
-                  setLiked(prev => !prev);
-                  // ToastAndroid.showWithGravity(
-                  //   'Post bookmarked',
-                  //   ToastAndroid.SHORT,
-                  //   ToastAndroid.CENTER,
-                  // );
-                },
               },
-            );
-          }}
-          onPressShare={() => {
-            mutate(
-              { postId: id },
-              {
-                onSuccess(data) {
-                  ToastAndroid.showWithGravity(
-                    'Post shared',
-                    ToastAndroid.SHORT,
-                    ToastAndroid.CENTER,
-                  );
-                },
+            },
+          );
+        }}
+        onPressComment={() => setCommentModal(prev => !prev)}
+        onPressBookmark={() =>
+          bookmark(
+            { postId: id },
+            {
+              onSuccess(data) {
+                // ToastAndroid.showWithGravity(
+                //   'Post bookmarked',
+                //   ToastAndroid.SHORT,
+                //   ToastAndroid.CENTER,
+                // );
+                if (onPressLike) onPressLike(index);
+                setBookmarked(prev => !prev);
               },
-            );
-          }}
-          onPressComment={() => setCommentModal(prev => !prev)}
-          onPressBookmark={() =>
-            bookmark(
-              { postId: id },
-              {
-                onSuccess(data) {
-                  // ToastAndroid.showWithGravity(
-                  //   'Post bookmarked',
-                  //   ToastAndroid.SHORT,
-                  //   ToastAndroid.CENTER,
-                  // );
-                  if (onPressLike) onPressLike(index);
-                  setBookmarked(prev => !prev);
-                },
-              },
-            )
-          }
-        />
-      </View>
+            },
+          )
+        }
+      />
+    </View>
   );
 };
 

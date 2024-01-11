@@ -97,7 +97,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             uri: imgRes,
           };
           compressedMedia.push(imageObject);
-          if (metMedia.length - 1 === index) goToMomentsUpload(compressedMedia);
+          if (metMedia.length - 1 === index) goToMomentsUpload();
         }
 
         if (element.type === 'VIDEO') {
@@ -119,7 +119,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             uri: result,
           };
           compressedMedia.push(videoObject);
-          if (metMedia.length - 1 === index) goToMomentsUpload(compressedMedia);
+          if (metMedia.length - 1 === index) goToMomentsUpload();
         }
       });
     }
@@ -176,11 +176,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
            
             if (resData.status !== 200) return alert('Something went wrong');
-            reset({
-              index: 0,
-              routes: [{ name: 'MomentsUpload', params: matchedUser }],
-            });
-            dispatch(resetState());
+          setTimeout(() => {
+              reset({
+                index: 0,
+                routes: [{ name: 'MomentsUpload', params: matchedUser }],
+              });
+              dispatch(resetState());
+          }, 10000);
           }
         }
 
@@ -222,11 +224,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             const resData = await postData(Api.baseUrl + 'met', formdata);
 
             if (resData.status !== 200) return alert('Something went wrong');
-            reset({
-              index: 0,
-              routes: [{ name: 'MomentsUpload', params: matchedUser }],
-            });
-            dispatch(resetState());
+           setTimeout(() => {
+             reset({
+               index: 0,
+               routes: [{ name: 'MomentsUpload', params: matchedUser }],
+             });
+             dispatch(resetState());
+           }, 10000);
           }
         }
       });

@@ -34,8 +34,11 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   // const [recording, setRecording] = useState<Audio.Recording | undefined>();
   const [isRecording, setIsRecording] = useState(false);
 
-  const { dispatch: dispatchNavigation, goBack } =
-    useNavigation<NavigationProp<MomentsStackParamList>>();
+  const {
+    dispatch: dispatchNavigation,
+    goBack,
+    reset,
+  } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { bottom } = useSafeAreaInsets();
 
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
@@ -55,7 +58,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       },
       body: data,
     });
-    setIsLoading(false);
     return { ...response.json(), status: response.status };
   }
 
@@ -126,8 +128,15 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     postData(Api.baseUrl + 'post', formdata).then(data => {
       if (data.status !== 200) return alert('Something went wrong');
       console.log(data);
-      dispatchNavigation(StackActions.popToTop());
-      goBack();
+      setTimeout(() => {
+        setIsLoading(false);
+        reset({
+          index: 0,
+          routes: [{ name: 'BottomTabs' }],
+        });
+        // dispatchNavigation(StackActions.popToTop());
+        // goBack();
+      }, 10000);
     });
   };
 

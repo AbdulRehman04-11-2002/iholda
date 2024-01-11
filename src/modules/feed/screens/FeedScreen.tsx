@@ -57,9 +57,11 @@ const FeedScreen = () => {
   };
 
   const { height: newHeight } = useWindowDimensions();
+  console.log('🚀 ~ file: FeedScreen.tsx:60 ~ FeedScreen ~ newHeight:', newHeight);
   // console.log("🚀 ~ file: FeedScreen.tsx:58 ~ FeedScreen ~ kdj:", kdj)
 
-  const ITEM_HEIGHT = newHeight - units.vh * 8;
+  const ITEM_HEIGHT = newHeight - (newHeight / 100) * 8;
+  console.log('🚀 ~ file: FeedScreen.tsx:64 ~ FeedScreen ~ ITEM_HEIGHT:', ITEM_HEIGHT);
   // console.log("🚀 ~ file: FeedScreen.tsx:61 ~ FeedScreen ~ height:", height)
   // units.vh * 8
   const onRefresh = () => {
@@ -148,7 +150,7 @@ const FeedScreen = () => {
 
   return (
     <>
-      <View style={{ height: StatusBar.currentHeight, backgroundColor: 'black' }} />
+      {__DEV__ && <View style={{ height: StatusBar.currentHeight, backgroundColor: 'black' }} />}
       <FeedHeader />
       {isLoading ||
         (refreshing && (
@@ -161,16 +163,6 @@ const FeedScreen = () => {
           flex: 1,
           backgroundColor: 'black',
         }}>
-        {/* <SwiperFlatList
-          vertical
-          data={data?.result?.posts ?? []}
-          renderItem={renderItem}
-          keyExtractor={item => item?._id}
-          onChangeIndex={e => {
-            console.log('🚀 ~ file: FeedScreen.tsx:211 ~ FeedScreen ~ e:', e);
-          }}
-        /> */}
-              
         <FlatList
           data={data?.result?.posts ?? []}
           className="bg-black"

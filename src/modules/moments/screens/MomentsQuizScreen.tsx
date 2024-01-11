@@ -179,12 +179,13 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       goBack();
       return;
     }
-
-    reset({
-      index: 0,
-      routes: [{ name: 'BottomTabs' }],
-    });
-    dispatch(resetState());
+    setTimeout(() => {
+      reset({
+        index: 0,
+        routes: [{ name: 'BottomTabs' }],
+      });
+      dispatch(resetState());
+    }, 10000);
 
     return;
   };

@@ -12,8 +12,9 @@ import SelectDropdown from 'react-native-select-dropdown';
 import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
 import { text } from 'theme/text';
+import Toast from 'react-native-toast-message';
 
-const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ''];
+const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '.'];
 
 export const CashoutProfileScreen = ({ navigation, route }: any) => {
   const [withdrawAmmount, setWithdrawAmmount] = useState('');
@@ -25,15 +26,22 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
       Api.withdrawFromWallet({ amount: withdrawAmount, phone: user?.phone }),
     {
       onError: error => {
-        alert('something went wrong');
+        alert1('something went wrong');
         console.error(error);
       },
       onSuccess: ({ data }) => {
-        console.log("🚀 ~ CashoutProfileScreen ~ data:", data)
+        console.log('🚀 ~ CashoutProfileScreen ~ data:', data);
         navigation.navigate('WithdrawSuccessful', { withdrawAmmount });
       },
     },
   );
+
+  const alert1 = (text1: string) => {
+    Toast.show({
+      type: "info",
+      text1
+    })
+  }
 
   const isSmallScreen = height < 700;
   // const handleValueChange = (value: string) => {
@@ -88,9 +96,8 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
             <TextInput
               value={withdrawAmmount}
               onChangeText={val => {
-              
                 // if(!val) return;
-                if (numbers.includes(!val?.length ? val : val[val?.length - 1]))
+                if (numbers.includes(!val?.length ? val : val[val?.length - 1]) && val.split('.').length - 1 <= 1)
                   setWithdrawAmmount(val);
               }}
               placeholder="0"
@@ -106,18 +113,20 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
               }}
             />
 
-            <Text
-              style={{
-                color: 'black',
-                textAlign: 'center',
-                fontSize: 48,
-                fontWeight: '700',
-                paddingRight: 10,
-                marginLeft: -5,
-                // minWidth: 100
-              }}>
-              .0
-            </Text>
+            {/* {!withdrawAmmount.includes('.') && (
+              <Text
+                style={{
+                  color: 'black',
+                  textAlign: 'center',
+                  fontSize: 48,
+                  fontWeight: '700',
+                  paddingRight: 10,
+                  marginLeft: -5,
+                  // minWidth: 100
+                }}>
+                .0
+              </Text>
+            )} */}
 
             <Text
               style={{
@@ -204,11 +213,11 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
             customTextClass={'text-white text-base'}
             // onPress={() => navigation.navigate('WithdrawSuccessful')}
             onPress={() => {
-              if (!options?.length) return alert('Link an payment account first');
-              if (!withdrawAmmount) return alert('Amount is required');
+              if (!options?.length) return alert1('Link an payment account first');
+              if (!Number(withdrawAmmount)) return alert1('Amount should be greater than zero.');
               if (route.params?.wallet?.availableBalance < withdrawAmmount)
-                return alert('Amount should be less than available balance.');
-              if (!account) return alert('Account is required');
+                return alert1('Amount should be less than available balance.');
+              if (!account) return alert1('Account is required');
               mutate(Number(withdrawAmmount));
             }}
           />

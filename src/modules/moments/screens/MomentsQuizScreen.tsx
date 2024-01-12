@@ -106,7 +106,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       },
       body: data,
     });
-    setIsLoading(false);
     // console.log('~ postData ~ response.text():', await response.text());
     return response;
   }
@@ -170,16 +169,14 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
     const postResData = await postData(Api.baseUrl + 'met', postFormData);
 
-    console.log(
-      '🚀 ~ file: MomentsQuizScreen.tsx:179 ~ postQuiz ~ postResData:',
-      await postResData.json(),
-    );
+    console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
     if (postResData.status !== 200) {
       alert('Something went wrong');
       goBack();
       return;
     }
     setTimeout(() => {
+      setIsLoading(false);
       reset({
         index: 0,
         routes: [{ name: 'BottomTabs' }],

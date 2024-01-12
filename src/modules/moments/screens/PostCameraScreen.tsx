@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, CameraType } from 'expo-camera';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -30,7 +39,7 @@ const PostCameraScreen = () => {
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
   const [recording, setRecording] = useState<Audio.Recording>();
-
+  const [loading, setloading] = useState(false);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { bottom } = useSafeAreaInsets();
   const isFocused = useIsFocused();
@@ -77,6 +86,7 @@ const PostCameraScreen = () => {
   const handleProceed = () => {
     if (postType === 'Text' && !postTxt.length) return;
     setTimeout(() => {
+      setloading(false);
       navigate('PostPreview', { postType, text: postTxt });
     }, 100);
   };
@@ -113,13 +123,11 @@ const PostCameraScreen = () => {
     console.log('Recording stopped and stored at', uri);
   }
 
-  
   useEffect(() => {
     renderCount.current += 1;
     console.log('Component has rendered:', renderCount.current, 'times');
   });
 
-  
   useEffect(() => {
     console.log('🚀 ~ moments.length:', moments.length);
     if (!moments.length || renderCount.current === 1) return;
@@ -137,12 +145,12 @@ const PostCameraScreen = () => {
           postType === 'Photo'
             ? 'PHOTO'
             : postType === 'Video'
-            ? 'VIDEO'
-            : pickedImage.type === 'image'
-            ? 'PHOTO'
-            : pickedImage.type === 'video'
-            ? 'VIDEO'
-            : 'PHOTO',
+              ? 'VIDEO'
+              : pickedImage.type === 'image'
+                ? 'PHOTO'
+                : pickedImage.type === 'video'
+                  ? 'VIDEO'
+                  : 'PHOTO',
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
       }),
@@ -169,7 +177,6 @@ const PostCameraScreen = () => {
       dispatch(resetState());
     };
   }, []);
-  
 
   return (
     <>
@@ -252,8 +259,10 @@ const PostCameraScreen = () => {
               </TouchableOpacity>
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
-                onPress={
-                  postType === 'Photo' || postType === 'Video' ? onPressRecordButton : () => null
+                onPress={() =>
+                  postType === 'Photo' || postType === 'Video'
+                    ? onPressRecordButton(() => setloading(true))
+                    : null
                 }>
                 <View
                   className={`${
@@ -261,8 +270,13 @@ const PostCameraScreen = () => {
                       ? 'bg-white border-[0px]'
                       : `${isRecording ? 'bg-red-600' : 'bg-saffron'} border-[3px]`
                   } w-16 rounded-[32px] h-16`}
-                  style={{ opacity: postType === 'Text' ? 0.5 : 1 }}
-                />
+                  style={{
+                    opacity: postType === 'Text' ? 0.5 : 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}>
+                  {loading && <ActivityIndicator />}
+                </View>
               </Pressable>
               <TouchableOpacity
                 onPress={() => pickImage(MediaTypeOptions.All, false)}

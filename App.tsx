@@ -10,6 +10,8 @@ import NetInfo from '@react-native-community/netinfo';
 import Toast from 'react-native-toast-message';
 import { Modal, Text } from 'react-native';
 import CustomErrorModal from 'components/ErrorModal/errorModal';
+// import { LogBox } from 'react-native';
+// LogBox.ignoreAllLogs();//Ignore all log notifications
 
 SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient();

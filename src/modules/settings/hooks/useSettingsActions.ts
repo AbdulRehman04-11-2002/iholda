@@ -147,7 +147,7 @@ export const useSettingActions = () => {
     const formData = new FormData();
     formData.append('firstName', userData.firstName);
     formData.append('lastName', userData.lastName);
-    formData.append('bio', userData.bio);
+    if (userData.bio) formData.append('bio', userData.bio);
     formData.append('address', cityCountry ? cityCountry : userData.address);
     formData.append('userName', username ? username : userData.userName);
     formData.append('location[type]', 'Point');

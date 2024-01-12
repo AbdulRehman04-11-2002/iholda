@@ -122,7 +122,7 @@ const SharedItem = ({ item, loginUserId }: { item: any; loginUserId: string }) =
             {item.users[1]?.user?._id === loginUserId ? 'You' : item.users[1]?.user.userName}{' '}
           </Text>
           <Text className={text({ type: 'r12', class: 'mt-2 font-bold text-gray-500' })}>
-            Buea, <Text className="font-normal">Cameroon</Text>
+             <Text className="font-normal">{item?.location?.address}</Text>
           </Text>
         </View>
       </View>

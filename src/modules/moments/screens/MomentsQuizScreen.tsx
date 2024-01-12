@@ -18,6 +18,7 @@ import { wW } from 'utils/helpers';
 import { useQuery } from 'react-query';
 import { useEffect, useState } from 'react';
 import { Video } from 'react-native-compressor';
+import * as Location from 'expo-location';
 
 import { useTimer } from '../hooks/useTimer';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -36,6 +37,7 @@ import { text as themeText } from 'theme/text';
 import { allMomentsSelector } from 'store/moments/momentsSelectors';
 import mime from 'mime';
 import { userSelector } from 'store/auth/userSelectors';
+import Toast from 'react-native-toast-message';
 
 const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [currentQuestionIndex, setCQuestionIndex] = useState(0);
@@ -110,8 +112,45 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     return response;
   }
 
+  const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      return;
+    }
+    let location = await Location.getCurrentPositionAsync({});
+
+    return location.coords;
+
+    // setLocation(location.coords);
+
+    // refetchAgents();
+  };
+
+  const handleLocation = async (
+    location: Location.LocationObjectCoords,
+  ): Promise<{ country: string; city: string }> => {
+    const name = await Location.reverseGeocodeAsync({
+      latitude: location.latitude,
+      longitude: location.longitude,
+    });
+
+    return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
+  };
+
   const postQuiz = async () => {
     if (isLoading) return;
+
+    const l = await getLocation();
+
+    if (!l) {
+      Toast.show({
+        type: 'error',
+        text1: 'Allow location to post quiz.',
+      });
+      return;
+    }
+
+    const adrs = await handleLocation(l);
 
     let formdata = new FormData();
     const quizMedia = moments[moments.length - 1];
@@ -162,6 +201,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
     if (user.user?._id) postFormData.append('users[0][user]', user.user?._id);
     if (matchedUser?.user._id) postFormData.append('users[1][user]', matchedUser?.user._id);
+
+    postFormData.append('location[country]', adrs.city + ', ' + adrs.country);
+    postFormData.append('location[address]', adrs.city + ', ' + adrs.country);
+    postFormData.append('location[coordinates][0]', l.longitude);
+    postFormData.append('location[coordinates][1]', l.latitude);
+
 
     postFormData.append('post[userQuiz]', response.data.attemptedQuiz._id);
 

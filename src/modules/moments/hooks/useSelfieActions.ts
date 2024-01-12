@@ -30,8 +30,10 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
         android: '16:9',
       });
 
-  const takeShot = async () => {
+  const takeShot = async (cb?: () => void) => {
     const result = await cameraRef.current?.takePictureAsync({ base64: true, quality: 0.7 });
+
+    if (cb) cb();
 
     dispatch(
       addMoment({
@@ -62,9 +64,9 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     // }, 200);
   };
 
-  const onPressRecordButton = () => {
+  const onPressRecordButton = (cb?: () => void) => {
     if (mediaType === 'PHOTO') {
-      return takeShot();
+      return takeShot(cb);
     }
     if (!isRecording) {
       return recordVideo();
@@ -72,6 +74,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
 
     setIsRecording(false);
     cameraRef.current?.stopRecording();
+    if (cb) cb();
   };
 
   const recordVideo = async () => {

@@ -1,4 +1,4 @@
-import { FlatList, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from 'components/Header/Header';
 import { text } from 'theme/text';
@@ -9,14 +9,22 @@ import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
 import { useQuery } from 'react-query';
 import Api from 'services/Api';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { getImageLink } from 'modules/moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectNotification } from 'store/notification/notificationSlice';
 import { selectUser } from 'store/userDataSlice';
+import colors from 'theme/colors';
+import socketService from 'services/Socket';
+import { userSelector } from 'store/auth/userSelectors';
 
 const ActivityScreen = () => {
-  const notifications = useQuery('getNotifications', Api.getNotifications);
+  const [isLoading, setIsLoading] = useState(false);
+  const [data, setData] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const { user } = useSelector(userSelector);
+
+  // const notifications = useQuery('getNotifications', Api.getNotifications);
   const navigation: any = useNavigation();
   const userData = useSelector(selectUser);
   const isFocused = useIsFocused();
@@ -57,103 +65,168 @@ const ActivityScreen = () => {
     }
   };
 
+  const getNotifications = async (staticPage?: number) => {
+    try {
+      if (page === null) return;
+      setIsLoading(true);
+      const response = await fetch(
+        Api.baseUrl + `user/notifications?page=${staticPage ? staticPage : page}`,
+        {
+          method: 'GET', // *GET, POST, PUT, DELETE, etc.
+          headers: {
+            'Content-Type': 'application/json',
+            ...Api._getAuthorization(Api.token),
+          },
+        },
+      );
+      const { data: notifications } = await response.json();
+      console.log('🚀 ~ getNotifications ~ notifications:', notifications);
+      setData(prev => [...prev, ...(notifications?.data ?? [])]);
+      setIsLoading(false);
+
+      // if(page === null || page > 1)
+
+      setPage(notifications?.pagination?.nextPage);
+    } catch (error) {}
+  };
+
+  const renderFooter = () => (isLoading ? <ActivityIndicator /> : null);
+
   useEffect(() => {
-    if (isFocused) notifications.refetch();
+    if (isFocused) {
+      if (page === 1)
+        socketService.emit(`getNotificationsCount`, {
+          userId: user?._id,
+        });
+      getNotifications();
+    }
   }, [isFocused]);
+  // useEffect(() => {
+  //   if (isFocused) notifications.refetch();
+  // }, [isFocused]);
   return (
     <View className="flex-1 bg-white px-6">
       <Header />
       <Text className={text({ type: 'b32', class: 'mb-10' })}>Activity</Text>
-      <FlatList
-        showsVerticalScrollIndicator={false}
-        data={notifications.data}
-        keyExtractor={n => n._id}
-        renderItem={({ item }) => {
-          return item.type === 'Met' ? (
-            <SharedMomentActivity
-              avatars={{
-                user1: getImageLink(item?.met?.users[0]?.user?.photo?.mediaId),
-                user2: getImageLink(item?.met?.users[1]?.user?.photo?.mediaId),
-              }}
-              momentThumbnail={
-                item.post?.mediaType === 'image' ? getImageLink(item.post?.media[0]?.mediaId) : ''
-              }
-              title={item.title}
-              subTitle={item.body}
-              time={getTimeDifference(item.createdAt)}
-            />
-          ) : item.type === 'Reference-Check' ? (
-            <MultipleUsersActivity
-              title={item.title}
-              lastUserUsername=""
-              time={getTimeDifference(item.createdAt)}
-              subTitle={item.body}
-              user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
-              user2Photo={getImageLink(userData?.photo?.mediaId)}
-              momentThumbnail={
-                item?.post && item.post?.mediaType && item.post?.mediaType?.includes('image')
-                  ? getImageLink(item.post.media[0]?.mediaId)
-                  : ''
-              }
-              onPress={() => handlePress(item)}
-            />
-          ) : item.type === 'Invite' ? (
-            <CommonActivity
-              title={item.title}
-              time={getTimeDifference(item.createdAt)}
-              // showFollowBack={item?.sender?.followers?.includes(user?._id)}
-              subTitle={item.body}
-              avatars={{
-                user1: getImageLink(item?.sender?.photo?.mediaId),
-                user2: 'https://i.pravatar.cc/150?img=36',
-              }}
-            />
-          ) : item.type === 'Shared' ? (
-            <CommonActivity
-              time={getTimeDifference(item.createdAt)}
-              title={item.title}
-              subTitle={item.body}
-              postThumbnail={
-                item.post.mediaType.includes('image')
-                  ? getImageLink(item.post.media[0]?.mediaId)
-                  : ''
-              }
-              avatars={{
-                user1: getImageLink(item?.sender?.photo?.mediaId),
-                user2: 'https://i.pravatar.cc/150?img=36',
-              }}
-            />
-          ) : item.type === 'Like-Met' ? (
-            <MultipleUsersActivity
-              time={getTimeDifference(item.createdAt)}
-              user1Photo={getImageLink(item?.met?.users[0]?.user?.photo?.mediaId)}
-              user2Photo={getImageLink(item?.met?.users[1]?.user?.photo?.mediaId)}
-              title={item.title}
-              lastUserUsername=""
-              subTitle={item.body}
-              momentThumbnail={
-                item.post.mediaType.includes('image')
-                  ? getImageLink(item.post?.media[0]?.mediaId)
-                  : ''
-              }
-            />
-          ) : item.type === 'Followed' ? (
-            <CommonActivity
-              title={item.title}
-              time={getTimeDifference(item.createdAt)}
-              // showFollowBack
-              subTitle={item.body}
-              // postThumbnail={'https://i.pravatar.cc/150?img=36'}
-              avatars={{
-                user1: getImageLink(item?.sender?.photo?.mediaId),
-                user2: 'https://i.pravatar.cc/150?img=36',
-              }}
-            />
+      {!data?.length ? (
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'white',
+            justifyContent: 'center',
+            alignItems: 'center',
+            opacity: 0.9,
+          }}>
+          {isLoading ? (
+            <ActivityIndicator color={colors.saffron} size={'large'} />
           ) : (
-            <></>
-          );
-        }}
-      />
+            <Text style={{ fontSize: 16, color: 'black' }}>No Activity found.</Text>
+          )}
+        </View>
+      ) : (
+        <FlatList
+          showsVerticalScrollIndicator={false}
+          data={data}
+          keyExtractor={n => n._id}
+          refreshControl={
+            <RefreshControl onRefresh={() => getNotifications(1)} refreshing={false} />
+          }
+          renderItem={({ item }) => {
+            return item.type === 'Met' ? (
+              <SharedMomentActivity
+                avatars={{
+                  user1: getImageLink(item?.met?.users[0]?.user?.photo?.mediaId),
+                  user2: getImageLink(item?.met?.users[1]?.user?.photo?.mediaId),
+                }}
+                momentThumbnail={
+                  item.post?.mediaType === 'image' ? getImageLink(item.post?.media[0]?.mediaId) : ''
+                }
+                title={item.title}
+                subTitle={item.body}
+                time={getTimeDifference(item.createdAt)}
+              />
+            ) : item.type === 'Reference-Check' ? (
+              <MultipleUsersActivity
+                title={item.title}
+                lastUserUsername=""
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
+                user2Photo={getImageLink(userData?.photo?.mediaId)}
+                momentThumbnail={
+                  item?.post && item.post?.mediaType && item.post?.mediaType?.includes('image')
+                    ? getImageLink(item.post.media[0]?.mediaId)
+                    : ''
+                }
+                onPress={() => handlePress(item)}
+              />
+            ) : item.type === 'Invite' ? (
+              <CommonActivity
+                title={item.title}
+                time={getTimeDifference(item.createdAt)}
+                // showFollowBack={item?.sender?.followers?.includes(user?._id)}
+                subTitle={item.body}
+                avatars={{
+                  user1: getImageLink(item?.sender?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+              />
+            ) : item.type === 'Shared' ? (
+              <CommonActivity
+                time={getTimeDifference(item.createdAt)}
+                title={item.title}
+                subTitle={item.body}
+                postThumbnail={
+                  item.post.mediaType.includes('image')
+                    ? getImageLink(item.post.media[0]?.mediaId)
+                    : ''
+                }
+                avatars={{
+                  user1: getImageLink(item?.sender?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+              />
+            ) : item.type === 'Like-Met' ? (
+              <MultipleUsersActivity
+                time={getTimeDifference(item.createdAt)}
+                user1Photo={getImageLink(item?.met?.users[0]?.user?.photo?.mediaId)}
+                user2Photo={getImageLink(item?.met?.users[1]?.user?.photo?.mediaId)}
+                title={item.title}
+                lastUserUsername=""
+                subTitle={item.body}
+                momentThumbnail={
+                  item.post.mediaType.includes('image')
+                    ? getImageLink(item.post?.media[0]?.mediaId)
+                    : ''
+                }
+              />
+            ) : item.type === 'Followed' ? (
+              <CommonActivity
+                title={item.title}
+                time={getTimeDifference(item.createdAt)}
+                // showFollowBack
+                subTitle={item.body}
+                // postThumbnail={'https://i.pravatar.cc/150?img=36'}
+                avatars={{
+                  user1: getImageLink(item?.sender?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+              />
+            ) : (
+              <></>
+            );
+          }}
+          onEndReached={() => {
+            if (page !== null)
+              socketService.emit(`getNotificationsCount`, {
+                userId: user?._id,
+              });
+            getNotifications(undefined);
+          }}
+          onEndReachedThreshold={0.8}
+          ListFooterComponent={renderFooter}
+        />
+      )}
       {/* <PaymentReceivedActivity
         price="340Cfa"
         title="Payment received"

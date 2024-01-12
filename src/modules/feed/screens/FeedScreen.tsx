@@ -8,6 +8,7 @@ import {
   RefreshControl,
   ScrollView,
   StatusBar,
+  Text,
   View,
   ViewToken,
   useWindowDimensions,
@@ -174,43 +175,49 @@ const FeedScreen = () => {
           flex: 1,
           backgroundColor: 'black',
         }}>
-        <FlatList
-          data={data?.result?.posts ?? []}
-          className="bg-black"
-          renderItem={renderItem}
-          windowSize={Platform.select({
-            ios: 8,
-            android: 2,
-          })}
-          initialNumToRender={Platform.select({
-            ios: 4,
-            android: 2,
-          })}
-          maxToRenderPerBatch={Platform.select({
-            ios: 4,
-            android: 2,
-          })}
-          // removeClippedSubviews
-          viewabilityConfig={{
-            minimumViewTime: 100,
-            waitForInteraction: true,
-            itemVisiblePercentThreshold: 50,
-          }}
-          onMomentumScrollEnd={({ nativeEvent }) => {
-            const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
-            if (
-              newIndex !== currentIndex &&
-              newIndex < data?.result?.posts.length &&
-              newIndex >= 0
-            ) {
-              setIndex(Math.round(newIndex));
-            }
-          }}
-          pagingEnabled
-          decelerationRate="fast"
-          snapToAlignment="start"
-          refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={false} />}
-        />
+        {!isLoading && !data?.result?.posts?.length ? (
+          <View style={{ flex: 1, backgroundColor: 'white', justifyContent: 'center', alignItems: "center", opacity: 0.9 }}>
+            <Text style={{ fontSize: 16, color: "black", width: "70%", textAlign: 'center'}}>Follow some users or make post to get started.</Text>
+          </View>
+        ) : (
+          <FlatList
+            data={data?.result?.posts ?? []}
+            className="bg-black"
+            renderItem={renderItem}
+            windowSize={Platform.select({
+              ios: 8,
+              android: 2,
+            })}
+            initialNumToRender={Platform.select({
+              ios: 4,
+              android: 2,
+            })}
+            maxToRenderPerBatch={Platform.select({
+              ios: 4,
+              android: 2,
+            })}
+            // removeClippedSubviews
+            viewabilityConfig={{
+              minimumViewTime: 100,
+              waitForInteraction: true,
+              itemVisiblePercentThreshold: 50,
+            }}
+            onMomentumScrollEnd={({ nativeEvent }) => {
+              const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
+              if (
+                newIndex !== currentIndex &&
+                newIndex < data?.result?.posts.length &&
+                newIndex >= 0
+              ) {
+                setIndex(Math.round(newIndex));
+              }
+            }}
+            pagingEnabled
+            decelerationRate="fast"
+            snapToAlignment="start"
+            refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={false} />}
+          />
+        )}
       </View>
     </>
   );

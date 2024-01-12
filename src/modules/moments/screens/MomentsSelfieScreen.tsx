@@ -10,6 +10,7 @@ import {
   postMomentsParamsSelector,
   selectedMomentSelector,
 } from 'store/moments/momentsSelectors';
+import * as Location from 'expo-location';
 import { Video as VideoCompressor, Image as ImageCompresor } from 'react-native-compressor';
 
 import AddedMomentList from '../components/AddedMomentList';
@@ -25,6 +26,7 @@ import mime from 'mime';
 import Api from 'services/Api';
 import { resetState } from 'store/moments/momentsSlice';
 import colors from 'theme/colors';
+import Toast from 'react-native-toast-message';
 
 const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const isFocused = useIsFocused();
@@ -125,9 +127,46 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     // return compressedMedia;
   };
 
+  const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      return;
+    }
+    let location = await Location.getCurrentPositionAsync({});
+
+    return location.coords;
+
+    // setLocation(location.coords);
+
+    // refetchAgents();
+  };
+
+  const handleLocation = async (
+    location: Location.LocationObjectCoords,
+  ): Promise<{ country: string; city: string }> => {
+    const name = await Location.reverseGeocodeAsync({
+      latitude: location.latitude,
+      longitude: location.longitude,
+    });
+
+    return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
+  };
+
   const goToMomentsUpload = async () => {
     if (!matchedUser || !user?.user?._id) return;
     if (isLoading) return;
+    const l = await getLocation();
+
+    if (!l) {
+      Toast.show({
+        type: 'error',
+        text1: 'Allow location to post quiz.',
+      });
+      return;
+    }
+
+    const adrs = await handleLocation(l);
+
     setIsLoading(true);
 
     let formdata = new FormData();
@@ -169,6 +208,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             formdata.append('metBefore', `${matchedUser.metBefore}`);
             // formdata.append('users', users);
             formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
+
+            formdata.append('location[country]', adrs.city + ', ' + adrs.country);
+            formdata.append('location[address]', adrs.city + ', ' + adrs.country);
+            formdata.append('location[coordinates][0]', l.longitude);
+            formdata.append('location[coordinates][1]', l.latitude);
+
 
             const resData = await postData(Api.baseUrl + 'met', formdata);
 
@@ -218,6 +263,10 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             formdata.append('metBefore', `${matchedUser.metBefore}`);
             // formdata.append('users', users);
             formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
+            formdata.append('location[country]', adrs.city + ', ' + adrs.country);
+            formdata.append('location[address]', adrs.city + ', ' + adrs.country);
+            formdata.append('location[coordinates][0]', l.longitude);
+            formdata.append('location[coordinates][1]', l.latitude);
 
             const resData = await postData(Api.baseUrl + 'met', formdata);
 
@@ -343,7 +392,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           selectedMoment={selectedMoment}
         />
         {!selectedMoment?.id && (
-          <RecordButton isRecording={isRecording} onPressRecord={onPressRecordButton} />
+          <RecordButton isRecording={isRecording} onPressRecord={()=>onPressRecordButton()} />
         )}
       </View>
 

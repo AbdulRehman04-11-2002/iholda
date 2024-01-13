@@ -6,7 +6,6 @@ import { height } from 'utils/helpers';
 import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
 import { useSelector } from 'react-redux';
 import { useEffect } from 'react';
-import { useIsFocused } from '@react-navigation/native';
 import React from 'react';
 
 export const AddReferenceScreen = React.memo(() => {
@@ -14,23 +13,15 @@ export const AddReferenceScreen = React.memo(() => {
     useRequestReferenceAction();
   const searchData = useSelector(state => state.userReference.searchUsers);
   const referenceUsers = useSelector(state => state.userReference.referenceUsers);
-  const isFocused = useIsFocused();
   const isSmallScreen = height < 700;
 
   const filteredSearchData = searchData.filter(item => {
-    if (searchText) {
-      const username = item?.userName?.toLowerCase();
-      const search = searchText.toLowerCase();
-      return username?.includes(search);
-    }
     return !referenceUsers.some(userId => userId._id === item._id);
   });
 
   useEffect(() => {
-    if (isFocused) {
-      handleSearchUsers();
-    }
-  }, [isFocused]);
+    handleSearchUsers();
+  }, [searchText]);
 
   return (
     <View className="px-6 flex-1">

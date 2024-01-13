@@ -9,7 +9,7 @@ import { setUserInfo } from 'store/auth/userSlice';
 import {
   setClearUsers,
   setGender,
-  setInitialSearchUsers,
+  setInitialSearchUser,
   setReferences,
   setSearchUsers,
   setTotalPages,
@@ -33,17 +33,15 @@ export const useRequestReferenceAction = () => {
     setSelectedOption(option);
   };
 
-  const debouncedSearchUsers = useRef(
-    debounce(async () => {
-      await handleSearchUsers();
-    }, 200),
-  ).current;
-
   const handleChangeText = async (value: any) => {
     setSearchText(value);
     await dispatch(setClearUsers());
-    setPage(1);
-    debouncedSearchUsers();
+    if (value.trim() === '') {
+      setPage(1);
+      handleSearchUsers();
+    } else {
+      handleSearchUsers();
+    }
   };
 
   const handleSearchUsers = async () => {
@@ -55,14 +53,14 @@ export const useRequestReferenceAction = () => {
         searchText,
         page,
       });
+      console.log(result, 'result');
       dispatch(setTotalPages(result.pagination.totalPages));
-      if (page === 1 && searchText) {
-        setLoading(false);
-        return dispatch(setInitialSearchUsers(result.data));
+      if (page === 1) {
+        dispatch(setInitialSearchUser(result.data));
       } else {
-        setLoading(false);
-        return dispatch(setSearchUsers(result.data));
+        dispatch(setSearchUsers(result.data));
       }
+      setLoading(false);
     } catch (error) {
       setLoading(false);
       throw error;

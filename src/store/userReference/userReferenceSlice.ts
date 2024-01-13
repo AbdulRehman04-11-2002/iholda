@@ -43,7 +43,7 @@ const userReferenceSlice = createSlice({
     setClearUsers: state => {
       state.searchUsers = [];
     },
-    setInitialSearchUsers: (state, action) => {
+    setInitialSearchUser: (state, action) => {
       state.searchUsers = action.payload;
     },
     deleteReferenceUser: (state, action) => {
@@ -63,7 +63,7 @@ export const {
   deleteReferenceUser,
   setClearUsers,
   setTotalPages,
-  setInitialSearchUsers,
+  setInitialSearchUser,
 } = userReferenceSlice.actions;
 
 export default userReferenceSlice.reducer;

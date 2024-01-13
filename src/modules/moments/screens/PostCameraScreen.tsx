@@ -190,6 +190,15 @@ const PostCameraScreen = () => {
             className="w-full h-full z-50"
           />
         )}
+
+        {loading && postType === 'Photo' ? (
+          <View
+            className="absolute h-full w-full items-center justify-center flex-row"
+            style={{ zIndex: 999999999999 }}>
+            <ActivityIndicator color={'white'} />
+            <Text className="text-white text-1 ml-2">Capturing</Text>
+          </View>
+        ) : null}
         {postType === 'Text' && (
           <>
             <View
@@ -259,11 +268,11 @@ const PostCameraScreen = () => {
               </TouchableOpacity>
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
-                onPress={() =>
-                  postType === 'Photo' || postType === 'Video'
-                    ? onPressRecordButton(() => setloading(true))
-                    : null
-                }>
+                onPress={() => {
+                  if (postType === 'Photo') setloading(true);
+                  if (postType === 'Photo' || postType === 'Video')
+                    onPressRecordButton(() => setloading(true));
+                }}>
                 <View
                   className={`${
                     postType === 'Photo'
@@ -275,7 +284,7 @@ const PostCameraScreen = () => {
                     justifyContent: 'center',
                     alignItems: 'center',
                   }}>
-                  {loading && <ActivityIndicator />}
+                  {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
               <TouchableOpacity

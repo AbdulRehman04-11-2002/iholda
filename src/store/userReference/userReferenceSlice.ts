@@ -7,6 +7,7 @@ const userReferenceSlice = createSlice({
     verificationData: {},
     referenceUsers: [],
     searchUsers: [],
+    totalPages: null,
   },
   reducers: {
     setGender: (state, action) => {
@@ -36,7 +37,13 @@ const userReferenceSlice = createSlice({
 
       state.searchUsers = [...state.searchUsers, ...newSearchUsers];
     },
-    setSearchTextUsers: (state, action) => {
+    setTotalPages: (state, action) => {
+      state.totalPages = action.payload;
+    },
+    setClearUsers: state => {
+      state.searchUsers = [];
+    },
+    setInitialSearchUsers: (state, action) => {
       state.searchUsers = action.payload;
     },
     deleteReferenceUser: (state, action) => {
@@ -54,7 +61,9 @@ export const {
   setReferences,
   setSearchUsers,
   deleteReferenceUser,
-  setSearchTextUsers,
+  setClearUsers,
+  setTotalPages,
+  setInitialSearchUsers,
 } = userReferenceSlice.actions;
 
 export default userReferenceSlice.reducer;

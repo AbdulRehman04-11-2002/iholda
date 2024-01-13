@@ -1,19 +1,21 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Toast from 'react-native-toast-message';
 import { useMutation } from 'react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import Api from 'services/Api';
 import { userSelector } from 'store/auth/userSelectors';
 import { setUserInfo } from 'store/auth/userSlice';
-import { clearUser, selectUser, setUser } from 'store/userDataSlice';
 import {
+  setClearUsers,
   setGender,
+  setInitialSearchUsers,
   setReferences,
-  setSearchTextUsers,
   setSearchUsers,
+  setTotalPages,
   setVerificationData,
 } from 'store/userReference/userReferenceSlice';
+import { debounce } from 'lodash';
 
 export const useRequestReferenceAction = () => {
   const navigation = useNavigation();
@@ -21,8 +23,8 @@ export const useRequestReferenceAction = () => {
   const [searchText, setSearchText] = useState('');
   const dispatch = useDispatch();
   const userData = useSelector(userSelector)?.user;
-  const searchUsersMutation = useMutation(Api.searchUsers);
   const userReferenceData = useSelector((state: any) => state.userReference.verificationData);
+  const totalPages = useSelector((state: any) => state.userReference.totalPages);
   const userGender = useSelector((state: any) => state.userReference.gender);
   const userReferences = useSelector((state: any) => state.userReference.referenceUsers);
   const [isLoading, setLoading] = useState(false);
@@ -31,15 +33,17 @@ export const useRequestReferenceAction = () => {
     setSelectedOption(option);
   };
 
-  const handleChangeText = (value: any) => {
-    console.log(value);
-    setPage(1);
+  const debouncedSearchUsers = useRef(
+    debounce(async () => {
+      await handleSearchUsers();
+    }, 200),
+  ).current;
 
-    if (value === '') {
-      dispatch(clearUser());
-    }
+  const handleChangeText = async (value: any) => {
     setSearchText(value);
-    handleSearchUsers();
+    await dispatch(setClearUsers());
+    setPage(1);
+    debouncedSearchUsers();
   };
 
   const handleSearchUsers = async () => {
@@ -47,19 +51,18 @@ export const useRequestReferenceAction = () => {
       setLoading(true);
     }
     try {
-      const result = await searchUsersMutation.mutateAsync({
-        searchText: searchText,
+      const result = await Api.searchUsers({
+        searchText,
         page,
       });
-
-      if (searchText && searchText !== '') {
-        dispatch(setSearchTextUsers(result));
+      dispatch(setTotalPages(result.pagination.totalPages));
+      if (page === 1 && searchText) {
+        setLoading(false);
+        return dispatch(setInitialSearchUsers(result.data));
       } else {
-        dispatch(setSearchUsers(result));
+        setLoading(false);
+        return dispatch(setSearchUsers(result.data));
       }
-      setLoading(false);
-
-      return result;
     } catch (error) {
       setLoading(false);
       throw error;
@@ -146,9 +149,10 @@ export const useRequestReferenceAction = () => {
   };
 
   const handleLoadMore = () => {
-    console.log('Loading');
-    setPage(page + 1);
-    handleSearchUsers();
+    if (page < totalPages || totalPages === null) {
+      setPage(page + 1);
+      handleSearchUsers();
+    }
   };
 
   const updateReference = (data, index) => {

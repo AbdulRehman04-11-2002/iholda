@@ -81,7 +81,8 @@ const ActivityScreen = () => {
       );
       const { data: notifications } = await response.json();
       console.log('🚀 ~ getNotifications ~ notifications:', notifications);
-      setData(prev => [...prev, ...(notifications?.data ?? [])]);
+      if (staticPage) setData(notifications?.data ?? []);
+      else setData(prev => [...prev, ...(notifications?.data ?? [])]);
       setIsLoading(false);
 
       // if(page === null || page > 1)

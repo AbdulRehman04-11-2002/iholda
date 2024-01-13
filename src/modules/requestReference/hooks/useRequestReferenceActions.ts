@@ -1,7 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Toast from 'react-native-toast-message';
-import { useMutation } from 'react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import Api from 'services/Api';
 import { userSelector } from 'store/auth/userSelectors';
@@ -15,7 +14,6 @@ import {
   setTotalPages,
   setVerificationData,
 } from 'store/userReference/userReferenceSlice';
-import { debounce } from 'lodash';
 
 export const useRequestReferenceAction = () => {
   const navigation = useNavigation();

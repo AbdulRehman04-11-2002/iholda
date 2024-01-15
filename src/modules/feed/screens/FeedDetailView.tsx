@@ -211,11 +211,11 @@ const FeedDetailView = ({ route }: any) => {
                     username={item0[1]?.user?.userName}
                     canGoBack={() => true}
                     useTabHeight={false}
-                    likes={item.post.likes?.length}
-                    comments={item.post.comments?.length}
+                    likes={item.post?.likes?.length}
+                    comments={item.post?.comments?.length}
                     id={item._id}
-                    caption={item.post.text ?? ''}
-                    subText={item.post.subText ?? ''}
+                    caption={item.post?.text ?? ''}
+                    subText={item.post?.subText ?? ''}
                     username1={
                       item.users ? '@' + item.users[0].user.userName : '@' + item.user.userName
                     }

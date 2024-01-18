@@ -6,14 +6,13 @@ import { height } from 'utils/helpers';
 import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
 import { useSelector } from 'react-redux';
 import { useEffect } from 'react';
-import { useIsFocused } from '@react-navigation/native';
+import React from 'react';
 
-export const AddReferenceScreen = () => {
+export const AddReferenceScreen = React.memo(() => {
   const { searchText, handleChangeText, handleSearchUsers, handleLoadMore, isLoading } =
     useRequestReferenceAction();
   const searchData = useSelector(state => state.userReference.searchUsers);
   const referenceUsers = useSelector(state => state.userReference.referenceUsers);
-  const isFocused = useIsFocused();
   const isSmallScreen = height < 700;
 
   const filteredSearchData = searchData.filter(item => {
@@ -21,12 +20,8 @@ export const AddReferenceScreen = () => {
   });
 
   useEffect(() => {
-    if (searchText || isFocused) {
-      console.log(searchText);
-      console.log(searchData, searchText);
-      handleSearchUsers();
-    }
-  }, [searchText, isFocused]);
+    handleSearchUsers();
+  }, [searchText]);
 
   return (
     <View className="px-6 flex-1">
@@ -55,9 +50,9 @@ export const AddReferenceScreen = () => {
           renderItem={({ item }) => <CustomReferenceContact data={item} />}
           showsVerticalScrollIndicator={false}
           onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.8}
+          onEndReachedThreshold={0.3}
         />
       )}
     </View>
   );
-};
+});

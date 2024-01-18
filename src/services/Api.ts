@@ -667,12 +667,9 @@ class ApiClass {
   };
 
   searchUsers = async ({ searchText, page }: any) => {
-    const apiUrl =
-      searchText === ''
-        ? `user/suggestions?page=${page}`
-        : `user/suggestions?search=${searchText}&${page}`;
+    const apiUrl = `user/suggestions?search=${searchText}&page=${page}&showAll=1`;
     const result = await this.externalApi.url(apiUrl).get().json();
-    return result.data.data;
+    return result.data;
   };
 
   getNotifications = async () => {

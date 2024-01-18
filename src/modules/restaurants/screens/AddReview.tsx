@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  Pressable,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, CameraType } from 'expo-camera';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -30,6 +39,7 @@ const AddReview = ({ route }: any) => {
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
   const [recording, setRecording] = useState<Audio.Recording>();
+  const [loading, setloading] = useState(false);
 
   const { navigate } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
@@ -74,6 +84,7 @@ const AddReview = ({ route }: any) => {
   const handleProceed = () => {
     if (postType === 'Text' && !postTxt.length) return;
     setTimeout(() => {
+      setloading(false);
       navigate('PostReview', {
         postType,
         text: postTxt,
@@ -131,12 +142,12 @@ const AddReview = ({ route }: any) => {
           postType === 'Photo'
             ? 'PHOTO'
             : postType === 'Video'
-            ? 'VIDEO'
-            : pickedImage.type === 'image'
-            ? 'PHOTO'
-            : pickedImage.type === 'video'
-            ? 'VIDEO'
-            : 'PHOTO',
+              ? 'VIDEO'
+              : pickedImage.type === 'image'
+                ? 'PHOTO'
+                : pickedImage.type === 'video'
+                  ? 'VIDEO'
+                  : 'PHOTO',
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
       }),
@@ -175,6 +186,15 @@ const AddReview = ({ route }: any) => {
             className="w-full h-full z-50"
           />
         )}
+
+        {loading && postType === 'Photo' ? (
+          <View
+            className="absolute h-full w-full items-center justify-center flex-row"
+            style={{ zIndex: 999999999999 }}>
+            <ActivityIndicator color={'white'} />
+            <Text className="text-white text-1 ml-2">Capturing</Text>
+          </View>
+        ) : null}
         {postType === 'Text' && (
           <>
             <View
@@ -244,17 +264,24 @@ const AddReview = ({ route }: any) => {
               </TouchableOpacity>
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
-                onPress={
-                  postType === 'Photo' || postType === 'Video' ? onPressRecordButton : () => null
-                }>
+                onPress={() => {
+                  if (postType === 'Photo') setloading(true);
+                  if (postType === 'Photo' || postType === 'Video')
+                    onPressRecordButton(() => setloading(true));
+                }}>
                 <View
                   className={`${
                     postType === 'Photo'
                       ? 'bg-white border-[0px]'
                       : `${isRecording ? 'bg-red-600' : 'bg-saffron'} border-[3px]`
                   } w-16 rounded-[32px] h-16`}
-                  style={{ opacity: postType === 'Text' ? 0.5 : 1 }}
-                />
+                  style={{
+                    opacity: postType === 'Text' ? 0.5 : 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}>
+                  {loading && postType === 'Video' && <ActivityIndicator />}
+                </View>
               </Pressable>
               <TouchableOpacity
                 onPress={() => pickImage(MediaTypeOptions.All, false)}

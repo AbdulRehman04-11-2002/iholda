@@ -43,7 +43,7 @@ type Comment = {
   updatedAt: string;
   likes: any[]; // Define the type for likes if known
   user: {
-    _id: string;
+    _id: string | null;
     userName: string;
     photo: string | null; // Assuming photo could be a string or null
   };
@@ -189,11 +189,13 @@ const Commentsui = ({
   const onClose = () => setVisible(false);
   const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
-  const [data, setData] = useState(commentsResponse.data.commentsData.result);
+  const [data, setData] = useState<Comment[]>([]);
   const [inp, setInp] = useState('');
+  const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
 
   const user = useSelector(userSelector);
   const inpRef = useRef<TextInput>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   function getTimeDifference(dateString: string) {
     const currentDate = new Date();
@@ -204,7 +206,7 @@ const Commentsui = ({
     );
 
     if (timeDifferenceInSeconds < 60) {
-      return `${timeDifferenceInSeconds}s`;
+      return `${timeDifferenceInSeconds} seconds ago`;
     } else if (timeDifferenceInSeconds < 3600) {
       const minutes = Math.floor(timeDifferenceInSeconds / 60);
       return `${minutes} minutes ago`;
@@ -223,8 +225,46 @@ const Commentsui = ({
     }
   }
 
+  const updateComment = (
+    commentList: Comment[],
+    commentId: string,
+    isLiked?: boolean,
+    addedComment?: Comment,
+  ): Comment[] => {
+    return commentList.map(comment => {
+      if (comment._id === commentId) {
+        let itemLikes = [...comment.likes];
+
+        if (typeof isLiked !== 'undefined') {
+          if (isLiked) itemLikes = itemLikes.filter(e => e !== user.user?._id);
+          else itemLikes = [...itemLikes, user.user?._id];
+        }
+
+        return {
+          ...comment,
+          likes: itemLikes,
+          nestedComments: addedComment
+            ? [...comment.nestedComments, { ...addedComment }]
+            : comment.nestedComments,
+        };
+      } else if (comment.nestedComments) {
+        return {
+          ...comment,
+          nestedComments: updateComment(comment.nestedComments, commentId, isLiked,addedComment),
+        };
+      }
+      return comment;
+    });
+  };
+
+  const handleLikecomment = (el: Comment, isLiked: boolean) => {
+    const updatedCommentsData = updateComment(data, el._id, isLiked);
+    setData(updatedCommentsData);
+  };
+
   const comment = (item: Comment, showHorizontalDottedLine = false) => {
     const isReply = item?.nestedComments?.length;
+    const liked = item.likes.includes(user.user?._id);
     return (
       <View key={item._id} className="flex-row mb-4 mr-4">
         <View style={{ marginRight: 10, alignItems: 'center' }}>
@@ -241,7 +281,7 @@ const Commentsui = ({
               uri: getImageLink(item.user.photo ?? ''),
             }}
             resizeMode="cover"
-            style={{ width: 30, height: 30, borderRadius: 50 }}
+            style={{ width: 34, height: 34, borderRadius: 50 }}
           />
 
           {isReply ? dottedLine() : null}
@@ -253,15 +293,15 @@ const Commentsui = ({
           </View>
           <Text className={themeText({ type: 'r16' })}>{item.text}</Text>
           <View className="flex-row mt-2 items-center" style={{ marginBottom: isReply ? 15 : 0 }}>
-            <IonIcons
-              name={!item.likes.includes(user.user?._id) ? 'heart-outline' : 'heart'}
-              color={'#dd191d'}
-              size={16}
-            />
-            <Text className={themeText({ type: 'r14', class: 'font-Bold' })}>
-              {' '}
-              {item.likes.length}
-            </Text>
+            <TouchableOpacity
+              className="flex-row items-center"
+              onPress={() => handleLikecomment(item, liked)}>
+              <IonIcons name={!liked ? 'heart-outline' : 'heart'} color={'#dd191d'} size={16} />
+              <Text className={themeText({ type: 'r14', class: 'font-Bold' })}>
+                {' '}
+                {item.likes.length}
+              </Text>
+            </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
                 inpRef?.current?.focus();
@@ -320,7 +360,11 @@ const Commentsui = ({
               <Text>{data.length} comments</Text>
             </View>
           </View>
-          <ScrollView keyboardShouldPersistTaps={'always'} style={{ maxHeight: 350 }}>
+          <ScrollView
+            ref={scrollViewRef}
+            onContentSizeChange={(_, contentHeight) => set_scrollToBottomY(contentHeight)}
+            keyboardShouldPersistTaps={'always'}
+            style={{ maxHeight: 350 }}>
             {data.map(item => {
               return comment(item);
             })}
@@ -345,13 +389,13 @@ const Commentsui = ({
                 </TouchableOpacity>
               </View>
             ) : null}
-            <View className="flex-row">
+            <View className="flex-row items-center">
               <Image
                 source={{
-                  uri: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?cs=srgb&dl=pexels-simon-robben-614810.jpg&fm=jpg',
+                  uri: getImageLink(user.user?.photo.mediaId),
                 }}
                 resizeMode="cover"
-                style={{ width: 30, height: 30, borderRadius: 50, marginRight: 10 }}
+                style={{ width: 34, height: 34, borderRadius: 50, marginRight: 10 }}
               />
               <View className="bg-[#f8f8f8] py-1 px-3 rounded-md flex-1 border-[#f0f0f0] border flex-row items-center justify-between">
                 <TextInput
@@ -361,9 +405,50 @@ const Commentsui = ({
                   placeholder="Write a comment"
                   className="flex-1"
                 />
-                <IonIcons onPress={() => {
-                  // if(!selectedComment) setData(prevState)
-                }} name="send" color={'#1236f3'} size={19} />
+                <IonIcons
+                  onPress={() => {
+                    if (!inp) return;
+                    // if(!selectedComment) setData(prevState)
+                    console.log(selectedComment);
+
+                    const commentID = Math.random().toString();
+                    const postID = '';
+
+                    const commentData: Comment = {
+                      _id: commentID,
+                      createdAt: new Date().toString(),
+                      likes: [],
+                      nestedComments: [],
+                      post: postID,
+                      text: inp,
+                      updatedAt: new Date().toString(),
+                      user: {
+                        _id: user.user?._id ?? '',
+                        photo: user.user?.photo.mediaId ?? '',
+                        userName: user.user?.userName ?? '',
+                      },
+                      parent: selectedComment?.parent ?? '',
+                    };
+
+                    if (selectedComment) {
+                      const updatedCommentsData = updateComment(
+                        data,
+                        selectedComment._id,
+                        undefined,
+                        commentData,
+                      );
+                      setData(updatedCommentsData);
+                    } else setData(prevData => [...prevData, { ...commentData }]);
+
+                    setInp('');
+                    setSelectedComment(null);
+
+                    if (!selectedComment) scrollViewRef?.current?.scrollTo(_scrollToBottomY);
+                  }}
+                  name="send"
+                  color={'#1236f3'}
+                  size={19}
+                />
               </View>
             </View>
           </View>

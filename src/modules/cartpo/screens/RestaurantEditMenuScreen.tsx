@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getImageLink } from 'modules/moments/helpers/imageHelpers';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect } from 'react';
+import Api from 'services/Api';
 
 export const RestaurantEditMenuScreen = ({ navigation }: any) => {
   const restaurantData = useSelector(selectCartpoSettings);
@@ -24,7 +25,7 @@ export const RestaurantEditMenuScreen = ({ navigation }: any) => {
     const fetchMenuData = async () => {
       try {
         const response = await fetch(
-          `http://ihold.yameenyousuf.com/api/cartpo/shop/menu/${restaurantData.setting.shop._id}`,
+          `${Api.baseUrl}cartpo/shop/menu/${restaurantData.setting.shop._id}`,
           {
             method: 'GET',
             headers: {

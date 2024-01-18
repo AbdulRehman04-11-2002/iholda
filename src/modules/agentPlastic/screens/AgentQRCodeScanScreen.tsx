@@ -14,6 +14,7 @@ import { setScannedPlastic, setUserPlasticAgent } from 'store/agentPlastic/agent
 // import ErrorModal from 'components/ErrorModal';
 import CustomErrorModal from 'components/ErrorModal/errorModal';
 import { BarCodeScanner } from 'expo-barcode-scanner';
+import Api from 'services/Api';
 
 const AgentQRCodeScanScreen = () => {
   const isFocused = useIsFocused();
@@ -48,7 +49,7 @@ const AgentQRCodeScanScreen = () => {
 
   const handleContinuePress = async () => {
     try {
-      const apiUrl = `http://ihold.yameenyousuf.com/api/plastic/scan/${qrCode}/${plasticAgent}`;
+      const apiUrl = `${Api.baseUrl}plastic/scan/${qrCode}/${plasticAgent}`;
       const response = await axios.get(apiUrl);
 
       if (response.status === 200) {

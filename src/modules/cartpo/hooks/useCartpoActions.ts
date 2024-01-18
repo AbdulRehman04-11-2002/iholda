@@ -333,7 +333,7 @@ export const useCartpoActions = () => {
 
     console.log(formData, 'FORM DATA');
     try {
-      const response = await fetch('http://ihold.yameenyousuf.com/api/cartpo/shop', {
+      const response = await fetch(`${Api.baseUrl}cartpo/shop`, {
         method: 'POST',
         body: formData,
       });

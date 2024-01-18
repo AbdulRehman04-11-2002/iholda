@@ -235,7 +235,7 @@ export const useSettingActions = () => {
     }
     console.log('FORM DATA', formData);
     try {
-      const response = await wretch('http://ihold.yameenyousuf.com/api/user')
+      const response = await wretch(`${Api.baseUrl}user`)
         .headers({ 'Content-Type': 'multipart/form-data' })
         .put(formData)
         .json();
@@ -319,7 +319,7 @@ export const useSettingActions = () => {
 
   const handleGetInvitees = async () => {
     try {
-      const response = await wretch('http://ihold.yameenyousuf.com/api/user/invitees')
+      const response = await wretch(`${Api.baseUrl}user/invitees`)
         .get()
         .json(result => {
           console.log(result.data.invitationData, 'klililhdsl');
@@ -344,7 +344,7 @@ export const useSettingActions = () => {
       fcmToken: '12345678',
     };
     try {
-      const response = await wretch('http://ihold.yameenyousuf.com/api/auth/logout')
+      const response = await wretch(`${Api.baseUrl}auth/logout`)
         .post(requestBody)
         .json();
       dispatch(clearUser());

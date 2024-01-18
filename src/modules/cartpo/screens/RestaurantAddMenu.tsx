@@ -20,6 +20,7 @@ import Toast from 'react-native-toast-message';
 import { getImageLink } from 'modules/moments/helpers/imageHelpers';
 import * as yup from 'yup';
 import mime from 'mime';
+import Api from 'services/Api';
 
 const validationSchema = yup.object().shape({
   photo: yup.string().required('Photo is required'),
@@ -94,7 +95,7 @@ export const RestaurantAddMenuScreen = ({ navigation }: any) => {
 
     console.log('Form Data:', formData);
     try {
-      const response = await fetch('http://ihold.yameenyousuf.com/api/cartpo/shop/menu', {
+      const response = await fetch(`${Api.baseUrl}cartpo/shop/menu`, {
         method: 'POST',
         headers: {},
         body: formData,
@@ -132,7 +133,7 @@ export const RestaurantAddMenuScreen = ({ navigation }: any) => {
     if (selectedItem._id) {
       try {
         const response = await fetch(
-          `http://ihold.yameenyousuf.com/api/cartpo/shop/menu/${selectedItem._id}`,
+          `${Api.baseUrl}cartpo/shop/menu/${selectedItem._id}`,
           {
             method: 'DELETE',
             headers: {},

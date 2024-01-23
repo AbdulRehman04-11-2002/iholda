@@ -14,6 +14,7 @@ import {
   setTotalPages,
   setVerificationData,
 } from 'store/userReference/userReferenceSlice';
+import { debounce } from 'lodash';
 
 export const useRequestReferenceAction = () => {
   const navigation = useNavigation();
@@ -31,27 +32,29 @@ export const useRequestReferenceAction = () => {
     setSelectedOption(option);
   };
 
+  const debouncedSearch = useCallback(
+    debounce(async value => {
+      await handleSearchUsers(value);
+    }, 400),
+    [],
+  );
+
   const handleChangeText = async (value: any) => {
-    setSearchText(value);
-    await dispatch(setClearUsers());
-    if (value.trim() === '') {
-      setPage(1);
-      handleSearchUsers();
-    } else {
-      handleSearchUsers();
-    }
+    dispatch(setClearUsers());
+    await setSearchText(value);
+    setPage(1);
+    debouncedSearch(value);
   };
 
-  const handleSearchUsers = async () => {
+  const handleSearchUsers = async (value: any) => {
     if (page === 1) {
       setLoading(true);
     }
     try {
       const result = await Api.searchUsers({
-        searchText,
+        searchText: value !== '' ? value : '',
         page,
       });
-      console.log(result, 'result');
       dispatch(setTotalPages(result.pagination.totalPages));
       if (page === 1) {
         dispatch(setInitialSearchUser(result.data));
@@ -147,7 +150,7 @@ export const useRequestReferenceAction = () => {
   const handleLoadMore = () => {
     if (page < totalPages || totalPages === null) {
       setPage(page + 1);
-      handleSearchUsers();
+      handleSearchUsers(searchText);
     }
   };
 

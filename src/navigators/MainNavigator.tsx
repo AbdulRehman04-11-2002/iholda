@@ -25,8 +25,6 @@ import BottomTabsNavigator from './BottomTabsNavigator';
 import RequestReferenceStackNavigator from 'modules/requestReference/RequestReferenceNavigator';
 import AcceptReferenceStackNavigator from 'modules/acceptReference/AcceptReferenceStackNavigator';
 import SettingsStackNavigator from 'modules/settings/SettingsStackNavigator';
-import CartpoStackNavigator from 'modules/cartpo/CartpoStackNavigator';
-import CartpoTabNavigator from 'modules/cartpo/CartpoTabNavigator';
 import WalletStackNavigator from 'modules/profile/WalletStackNavigator';
 import ActivityStackNavigator from 'modules/activity/ActivityStackNavigator';
 import PlasticCollectionScreen from 'modules/activity/screens/PlasticCollectionScan';
@@ -117,7 +115,7 @@ export default function MainNavigator() {
           component={ActivityStackNavigator}
         /> */}
         {/* <MainStack.Screen options={commonOptions} name="Plastic" component={PlasticScreen} /> */}
-{/* 
+        {/* 
         <MainStack.Screen
           name="PlasticStack"
           options={commonOptions}
@@ -169,11 +167,6 @@ export default function MainNavigator() {
           component={SettingsStackNavigator}
         />
         <MainStack.Screen
-          name="CartpoStack"
-          options={commonOptions}
-          component={CartpoStackNavigator}
-        />
-        <MainStack.Screen
           name="WalletStack"
           options={commonOptions}
           component={WalletStackNavigator}
@@ -213,8 +206,6 @@ export default function MainNavigator() {
           name="PlasticActivityScreen"
           component={PlasticActivityScreen}
         />
-
-        <MainStack.Screen name="CartpoTab" options={commonOptions} component={CartpoTabNavigator} />
       </MainStack.Navigator>
     </NavigationContainer>
   );

@@ -6,6 +6,7 @@ import { useAppNavigation } from 'hooks/useAppNavigation';
 import { AuthStackParamList } from 'modules/auth/AuthStackNavigator';
 import { units, wW } from 'utils/helpers';
 import { Audio, AVPlaybackStatus } from 'expo-av';
+// @ts-ignore
 import DoubleClick from 'react-native-double-tap';
 
 import BorderedText from '../components/BorderedText';
@@ -13,7 +14,7 @@ import FeedItemIndex from '../components/FeedItemIndex';
 
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
-import { useMutation } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import Api from 'services/Api';
 import Commentsui from './CommentsUi';
 import { getAudioLink, getImageLink, getVideoLink } from 'modules/moments/helpers/imageHelpers';
@@ -55,6 +56,7 @@ interface Props {
   isFocused: boolean;
   audio?: string;
   users: any;
+  postId: string;
 }
 
 const FeedItem = ({
@@ -84,6 +86,7 @@ const FeedItem = ({
   isFocused,
   audio,
   users,
+  postId,
 }: Props) => {
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
@@ -98,7 +101,17 @@ const FeedItem = ({
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
 
-  const isItemFocused = useIsFocused();
+  const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
+    Api.getPostComments(postId),
+  );
+
+  const [commenstCount, setCommentsCount] = useState<number>(0);
+
+  useEffect(() => {
+    if (commentsData) setCommentsCount(commentsData?.data?.commentsData?.result?.length ?? 0);
+  }, [commentsData]);
+  const incrementCommentsCount = () => setCommentsCount(prev => prev + 1);
+  // console.log("🚀 ~ commentsData:", commentsData?.data.commentsData.result)
 
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -186,35 +199,6 @@ const FeedItem = ({
       playAudio();
     } else unloadAudio();
   }, [currentIndex, isFocused]);
-
-  // useEffect(() => {
-  //   if (index < 3) {
-  //     console.log('🚀 ~ current index:', currentIndex);
-  //     console.log('🚀 ~ item index:', index);
-  //     console.log('🚀 ~ item focused:', isItemFocused);
-
-  //     console.log('-------------');
-  //     console.log('-------------');
-  //     console.log('-------------');
-  //   }
-  // }, [isItemFocused]);
-  // useEffect(() => {
-  //   loadAudio();
-  // }, []);
-
-  // useEffect(() => {
-  //   if (!isFocused || currentIndex !== index) unloadAudio();
-  // }, [isFocused, currentIndex]);
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     if (currentIndex === index) {
-  //       if (audio) loadAudio();
-  //     } else if (audio) {
-  //       unloadAudio();
-  //     }
-  //   }, [currentIndex]),
-  // );
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -316,11 +300,13 @@ const FeedItem = ({
         </View>
       )}
       <Commentsui
+        incrementCommentsCount={incrementCommentsCount}
+        postId={postId}
         likes={likes}
         useTabHeight={useTabHeight}
         visible={commentModal}
         setVisible={() => setCommentModal(prev => !prev)}
-        text=""
+        comments={commentsData?.data.commentsData.result ?? null}
       />
       <FeedItemDetailsBar
         users={users}
@@ -347,7 +333,7 @@ const FeedItem = ({
         bookmarks={bookmarks}
         shares={shares}
         likes={likes}
-        comments={comments}
+        comments={commenstCount}
         onPressLike={() => {
           likePost(
             { postId: id },

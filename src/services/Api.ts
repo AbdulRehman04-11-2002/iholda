@@ -23,6 +23,7 @@ import {
 // import { GetPostsResponseType } from 'types/PostsTypes';
 import { Quiz } from 'types/QuizTypes';
 import wretch from 'wretch';
+import { CommentReqBody, CommentsResponseData } from 'modules/feed/types/feedTypes';
 
 class ApiClass {
   externalApi;
@@ -805,6 +806,14 @@ class ApiClass {
       })
       .get()
       .json(result => result);
+  getPostComments = async (postId: string): Promise<CommentsResponseData> =>
+    await this.externalApi
+      .url(`post/comments/${postId}`)
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
+      .get()
+      .json(result => result);
   getWaitingNumber = async (): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
@@ -1076,6 +1085,22 @@ class ApiClass {
         ...this._getAuthorization(this.token),
       })
       .post(reqBody)
+      .json(result => result);
+  addComment = async (reqBody: CommentReqBody): Promise<any> =>
+    await this.externalApi
+      .url('post/add-comment')
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
+      .post(reqBody)
+      .json(result => result);
+  likeComment = async (commentId: string): Promise<any> =>
+    await this.externalApi
+      .url(`post/comment/toggle-like/${commentId}`)
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
+      .put({})
       .json(result => result);
   likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi

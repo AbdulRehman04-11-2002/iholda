@@ -2,7 +2,7 @@ import { DefaultEventsMap } from '@socket.io/component-emitter';
 import io, { Socket } from 'socket.io-client';
 
 // const SOCKET_URL = 'http://ihold.yameenyousuf.com'; // <- dev
-const SOCKET_URL = 'http://167.71.137.2'; // <- dev
+const SOCKET_URL = 'http://167.71.137.2'; // <- prod
 
 class WSService {
   socket: Socket<DefaultEventsMap, DefaultEventsMap> | null = null;

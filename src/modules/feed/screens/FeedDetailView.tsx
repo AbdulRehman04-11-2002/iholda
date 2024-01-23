@@ -201,6 +201,7 @@ const FeedDetailView = ({ route }: any) => {
               <View style={{ width, paddingHorizontal: 10 }}>
                 <View className="flex-1 border-2 border-white rounded-3xl overflow-hidden mt-10">
                   <FeedItem
+                    postId={item?._id}
                     users={users}
                     isFocused={isFocused}
                     currentIndex={activeIndex}

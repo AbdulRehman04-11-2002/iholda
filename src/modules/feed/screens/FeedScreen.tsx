@@ -109,6 +109,7 @@ const FeedScreen = () => {
           // marginTop: top,
         }}>
         <FeedItem
+          postId={item?._id}
           users={users}
           isFocused={isFocused}
           currentIndex={currentIndex}

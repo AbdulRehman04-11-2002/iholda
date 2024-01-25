@@ -97,14 +97,17 @@ export const useSettingActions = () => {
       latitude: latitude,
       longitude: longitude,
     });
-    console.log(name);
+    console.log(`${name[0].city}, ${name[0].country}`, 'popopopo');
     await setCityCountry(`${name[0].city}, ${name[0].country}`);
     const updatedUserData = {
       ...userData,
-      address: cityCountry,
+      address: `${name[0].city}, ${name[0].country}`,
     };
     await dispatch(setUserInfo(updatedUserData));
-    handleUpdateSetting({ location: { latitude, longitude } });
+    handleUpdateSetting({
+      location: { latitude, longitude },
+      address: `${name[0].city}, ${name[0].country}`,
+    });
   };
 
   const handleReferralCopy = async () => {
@@ -140,13 +143,13 @@ export const useSettingActions = () => {
     navigation.goBack();
   };
 
-  const handleUpdateSetting = async ({ userLinks, image, username, location }: any) => {
-    console.log(userData.location, 'oioioio', userData.address);
+  const handleUpdateSetting = async ({ userLinks, image, username, location, address }: any) => {
+    console.log(userData.location, 'oioioio', address);
     const formData = new FormData();
     formData.append('firstName', userData.firstName);
     formData.append('lastName', userData.lastName);
     if (userData.bio) formData.append('bio', userData.bio);
-    formData.append('address', cityCountry ? cityCountry : userData.address);
+    formData.append('address', address ? address : userData.address);
     formData.append('userName', username ? username : userData.userName);
     formData.append('location[type]', 'Point');
     formData.append(
@@ -347,9 +350,7 @@ export const useSettingActions = () => {
       fcmToken: '12345678',
     };
     try {
-      const response = await wretch(`${Api.baseUrl}auth/logout`)
-        .post(requestBody)
-        .json();
+      const response = await wretch(`${Api.baseUrl}auth/logout`).post(requestBody).json();
       dispatch(clearUser());
       dispatch(setInvitees({}));
       SecureStore.deleteItemAsync('tokensAndQueryId');

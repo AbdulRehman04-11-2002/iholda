@@ -20,8 +20,8 @@ export const AddReferenceScreen = React.memo(() => {
   });
 
   useEffect(() => {
-    handleSearchUsers();
-  }, [searchText]);
+    handleSearchUsers('');
+  }, []);
 
   return (
     <View className="px-6 flex-1">

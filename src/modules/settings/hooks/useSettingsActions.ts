@@ -34,7 +34,7 @@ export const useSettingActions = () => {
 
     if (!result?.canceled) {
       const image = result.assets[0].uri;
-      handleUpdateSetting(null, image);
+      handleUpdateSetting({ image: image });
     }
   };
 
@@ -88,12 +88,8 @@ export const useSettingActions = () => {
       return;
     }
     let location = await Location.getCurrentPositionAsync({});
-    const updatedUserData = {
-      ...userData,
-      location: { coordinates: [location.coords.longitude, location.coords.latitude] },
-    };
-    dispatch(setUserInfo(updatedUserData));
-    getCityCountry(location.coords.latitude, location.coords.longitude);
+    console.log(location.coords, 'p0p0p0p00p');
+    await getCityCountry(location.coords.latitude, location.coords.longitude);
   };
 
   const getCityCountry = async (latitude: any, longitude: any) => {
@@ -108,6 +104,7 @@ export const useSettingActions = () => {
       address: cityCountry,
     };
     await dispatch(setUserInfo(updatedUserData));
+    handleUpdateSetting({ location: { latitude, longitude } });
   };
 
   const handleReferralCopy = async () => {
@@ -143,7 +140,8 @@ export const useSettingActions = () => {
     navigation.goBack();
   };
 
-  const handleUpdateSetting = async (userLinks: any, image: any, username: any) => {
+  const handleUpdateSetting = async ({ userLinks, image, username, location }: any) => {
+    console.log(userData.location, 'oioioio', userData.address);
     const formData = new FormData();
     formData.append('firstName', userData.firstName);
     formData.append('lastName', userData.lastName);
@@ -151,8 +149,14 @@ export const useSettingActions = () => {
     formData.append('address', cityCountry ? cityCountry : userData.address);
     formData.append('userName', username ? username : userData.userName);
     formData.append('location[type]', 'Point');
-    formData.append('location[coordinates][0]', userData.location.coordinates[0]);
-    formData.append('location[coordinates][1]', userData.location.coordinates[1]);
+    formData.append(
+      'location[coordinates][0]',
+      location ? location.longitude : userData.location.coordinates[0],
+    );
+    formData.append(
+      'location[coordinates][1]',
+      location ? location.latitude : userData.location.coordinates[1],
+    );
     formData.append(
       'socialLinks[0][platform]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[0]
@@ -233,7 +237,6 @@ export const useSettingActions = () => {
           type: 'image/jpeg',
         });
     }
-    console.log('FORM DATA', formData);
     try {
       const response = await wretch(`${Api.baseUrl}user`)
         .headers({ 'Content-Type': 'multipart/form-data' })
@@ -279,7 +282,7 @@ export const useSettingActions = () => {
       userName: trimmedUsername,
     };
     await dispatch(setUserInfo(updatedUserData));
-    handleUpdateSetting(null, null, trimmedUsername);
+    handleUpdateSetting({ username: trimmedUsername });
   };
 
   const handleAddPaymentAccount = async values => {

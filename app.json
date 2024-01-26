@@ -40,7 +40,7 @@
         "android.permission.ACCESS_NETWORK_STATE"
       ],
       "package": "com.bospass.bospass",
-      "versionCode": 3
+      "versionCode": 4
     },
     "web": {
       "favicon": "./assets/favicon.png"

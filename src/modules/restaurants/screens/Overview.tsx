@@ -88,7 +88,7 @@ const Overview = ({ data }: Props) => {
       </Text>
       {data?.phone ? (
         <Text className={text({ type: 'r14', class: 'py-2' })} style={{ color: 'grey' }}>
-          Contact Number: <Text style={{ color: '#000' }}>+{data?.phone}</Text>
+          Contact Number: <Text style={{ color: '#000' }}>{data?.phone}</Text>
         </Text>
       ) : null}
       <View style={{ flexDirection: 'row' }} className="py-2">

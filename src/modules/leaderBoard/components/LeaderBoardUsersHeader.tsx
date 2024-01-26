@@ -22,67 +22,73 @@ const LeaderBoardUsersHeader = ({ winners }: Props) => (
       </Text>
     </View>
     <View>
-      <View className="items-center">
-        <View className="border-4 border-white rounded-full self-center">
-          <Image
-            source={{ uri: getImageLink(winners?.first?.avatar) }}
-            className="h-16 w-16 rounded-full"
-          />
-          <View className="absolute -bottom-3 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-saffron">
-            <Text className={text({ type: 'b12', class: 'text-white' })}>1</Text>
-          </View>
-        </View>
-        <Text className={text({ type: 'm9', class: 'text-white mt-2.5 text-[10px]' })}>
-          {winners?.first?.username}
-        </Text>
-        <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
-          <Text className={text({ type: 'm12', class: 'text-black' })}>
-            {winners?.first?.point}
-          </Text>
-        </View>
-      </View>
-      <View
-        className="flex-row justify-between bottom-6"
-        style={{ marginHorizontal: units.vw * 12 }}>
-        <View className="justify-center items-center">
-          <View className="border-2 border-white rounded-full">
+      {winners?.first?.username ? (
+        <View className="items-center">
+          <View className="border-4 border-white rounded-full self-center">
             <Image
-              source={{ uri: getImageLink(winners?.second?.avatar) }}
-              className="h-10 w-10 rounded-full"
+              source={{ uri: getImageLink(winners?.first?.avatar) }}
+              className="h-16 w-16 rounded-full"
             />
-            <View className="absolute -bottom-4 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white">
-              <Text className={text({ type: 'b12', class: 'text-white' })}>2</Text>
+            <View className="absolute -bottom-3 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-saffron">
+              <Text className={text({ type: 'b12', class: 'text-white' })}>1</Text>
             </View>
           </View>
-          <Text className={text({ type: 'm12', class: 'text-white mt-4 text-[10px]' })}>
-            {winners?.second?.username}
+          <Text className={text({ type: 'm9', class: 'text-white mt-2.5 text-[10px]' })}>
+            {winners?.first?.username}
           </Text>
-          <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
+          <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
             <Text className={text({ type: 'm12', class: 'text-black' })}>
               {winners?.first?.point}
             </Text>
           </View>
         </View>
-
-        <View className="justify-center items-center">
-          <View className="border-2 border-white rounded-full ">
-            <Image
-              className="h-10 w-10 rounded-full"
-              source={{ uri: getImageLink(winners?.third?.avatar) }}
-            />
-            <View className="absolute -bottom-4 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white">
-              <Text className={text({ type: 'b12', class: 'text-white' })}>3</Text>
+      ) : null}
+      <View
+        className="flex-row justify-between bottom-6"
+        style={{ marginHorizontal: units.vw * 12 }}>
+        {winners?.second?.username ? (
+          <View className="justify-center items-center">
+            <View className="border-2 border-white rounded-full">
+              <Image
+                source={{ uri: getImageLink(winners?.second?.avatar) }}
+                className="h-10 w-10 rounded-full"
+              />
+              <View className="absolute -bottom-4 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white">
+                <Text className={text({ type: 'b12', class: 'text-white' })}>2</Text>
+              </View>
+            </View>
+            <Text className={text({ type: 'm12', class: 'text-white mt-4 text-[10px]' })}>
+              {winners?.second?.username}
+            </Text>
+            <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
+              <Text className={text({ type: 'm12', class: 'text-black' })}>
+                {winners?.first?.point}
+              </Text>
             </View>
           </View>
-          <Text className={text({ type: 'm12', class: 'text-white mt-4 text-[10px]' })}>
-            {winners?.third?.username}
-          </Text>
-          <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
-            <Text className={text({ type: 'm12', class: 'text-black' })}>
-              {winners?.third?.point}
+        ) : null}
+
+        {winners?.third?.username ? (
+          <View className="justify-center items-center">
+            <View className="border-2 border-white rounded-full ">
+              <Image
+                className="h-10 w-10 rounded-full"
+                source={{ uri: getImageLink(winners?.third?.avatar) }}
+              />
+              <View className="absolute -bottom-4 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white">
+                <Text className={text({ type: 'b12', class: 'text-white' })}>3</Text>
+              </View>
+            </View>
+            <Text className={text({ type: 'm12', class: 'text-white mt-4 text-[10px]' })}>
+              {winners?.third?.username}
             </Text>
+            <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
+              <Text className={text({ type: 'm12', class: 'text-black' })}>
+                {winners?.third?.point}
+              </Text>
+            </View>
           </View>
-        </View>
+        ) : null}
       </View>
     </View>
   </View>

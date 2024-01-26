@@ -44,7 +44,8 @@ const FeedDetailView = ({ route }: any) => {
   const [data, setData] = useState<any[]>([]);
   const [err, setErr] = useState('');
   // console.log('🚀 ~ file: FeedDetailView.tsx:45 ~ FeedDetailView ~ data:', data);
-  const {} = useAppNavigation<NavigationProp<FeedStackParamList>>();
+  // const {} = useAppNavigation<NavigationProp<FeedStackParamList>>();
+  const { user } = useSelector(userSelector);
 
   const isFocused = useIsFocused();
   const { item: item0 } = route.params;
@@ -53,10 +54,12 @@ const FeedDetailView = ({ route }: any) => {
 
   async function getTwoUserMet() {
     try {
-      console.log("🚀 ~ file: FeedDetailView.tsx:60 ~ getTwoUserMet ~ item0:", item0)
+      console.log('🚀 ~ file: FeedDetailView.tsx:60 ~ getTwoUserMet ~ item0:', item0);
       const response = await fetch(
         Api.baseUrl +
-          `met?userId=${item0[0]?.user?._id}&userId2=${item0[1]?.user?._id}`,
+          `met?userId=${item0[0]?.user?._id ?? user?._id}&userId2=${
+            item0[1]?.user?._id ?? user?._id
+          }`,
         {
           method: 'GET',
         },

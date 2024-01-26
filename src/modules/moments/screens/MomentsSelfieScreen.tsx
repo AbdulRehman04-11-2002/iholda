@@ -128,13 +128,17 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
-    let { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      return;
-    }
-    let location = await Location.getCurrentPositionAsync({});
+    try {
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        return;
+      }
+      let location = await Location.getCurrentPositionAsync({});
 
-    return location.coords;
+      return location.coords;
+    } catch (error) {
+      console.log('🚀 ~ getLocation ~ error:', error);
+    }
 
     // setLocation(location.coords);
 
@@ -213,7 +217,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             formdata.append('location[address]', adrs.city + ', ' + adrs.country);
             formdata.append('location[coordinates][0]', l.longitude);
             formdata.append('location[coordinates][1]', l.latitude);
-
 
             const resData = await postData(Api.baseUrl + 'met', formdata);
 
@@ -392,7 +395,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           selectedMoment={selectedMoment}
         />
         {!selectedMoment?.id && (
-          <RecordButton isRecording={isRecording} onPressRecord={()=>onPressRecordButton()} />
+          <RecordButton isRecording={isRecording} onPressRecord={() => onPressRecordButton()} />
         )}
       </View>
 

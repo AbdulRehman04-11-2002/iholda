@@ -5,6 +5,7 @@ import {
   NativeSyntheticEvent,
   View,
   ActivityIndicator,
+  Text,
 } from 'react-native';
 import { units } from 'utils/helpers';
 
@@ -18,20 +19,15 @@ import { userSelector } from 'store/auth/userSelectors';
 const TeamUp = () => {
   const [isVisible, setIsVisible] = useState(true);
   const { rankItems, winners, currentUser, isLoading } = useCommunityRank(true);
-  console.log("🚀 ~ file: Teamup.tsx:21 ~ TeamUp ~ rankItems:", rankItems)
   const currenUserIndex = currentUser?.point || 0;
   const { user } = useSelector(userSelector);
-
-  const numbersArray = Array.from({ length: 50 }, (_, index) => index + 4);
+  
+  const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
 
   const userIsinTop3 = useMemo(
     () => Object.values(winners).find(e => e.userId === user?._id || e.userId2 === user?._id),
     [winners],
   );
-
-  // const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-  //   setIsVisible(event.nativeEvent.contentOffset.y < units.vh * (currenUserIndex - 4) * 9.5);
-  // };
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (currenUserIndex < 7) {
@@ -56,7 +52,16 @@ const TeamUp = () => {
       <FlatList
         data={rankItems?.filter(e => e.username && e.username2)}
         onScroll={onScroll}
-        keyExtractor={item => item?._id}
+        keyExtractor={(item: any) => item?._id}
+        ListEmptyComponent={
+          isLoading ? (
+            <ActivityIndicator />
+          ) : !isWinners ? (
+            <View className="bg-black pt-10 flex-1 justify-center items-center">
+              <Text className="text-white">No data available</Text>
+            </View>
+          ) : null
+        }
         stickyHeaderIndices={[currenUserIndex - 3]}
         ListHeaderComponent={<LeaderBoardTeamUpHeader winners={winners} />}
         contentContainerStyle={{ backgroundColor: 'white' }}

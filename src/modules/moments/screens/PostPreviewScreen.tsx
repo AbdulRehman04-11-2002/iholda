@@ -50,15 +50,22 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const moments = useSelector(allMomentsSelector);
 
   async function postData(url = '', data: FormData) {
-    setIsLoading(true);
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-      body: data,
-    });
-    return { ...response.json(), status: response.status };
+    try {
+      setIsLoading(true);
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        body: data,
+      });
+      console.log('~ 12postData ',await response.text());
+
+      return { status: response.status };
+    } catch (error) {
+      console.log('🚀 ~ postData ~ error:', error);
+      return { status: 502 };
+    }
   }
 
   const makePost = async () => {
@@ -75,7 +82,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       if (mediaType === 'VIDEO') {
         const result = await VideCompressor.compress(
           mediaUri,
-          { compressionMethod: 'auto' },
+          { compressionMethod: 'auto',  },
           progress => {
             console.log('Compression Progress: ', progress);
           },
@@ -126,23 +133,24 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     formdata.append('hexCode', TEXT_POST_COLOR);
     if (postCaption) formdata.append('text', postCaption);
 
-    postData(Api.baseUrl + 'post', formdata).then(data => {
-      if (data.status !== 200) {
-        setIsLoading(true);
-        alert('Something went wrong');
-        return;
-      }
-      console.log(data);
-      setTimeout(() => {
-        setIsLoading(false);
-        reset({
-          index: 0,
-          routes: [{ name: 'BottomTabs' }],
-        });
-        // dispatchNavigation(StackActions.popToTop());
-        // goBack();
-      }, 10000);
-    });
+    postData(Api.baseUrl + 'post', formdata)
+      .then(data => {
+        if (data.status !== 200) {
+          setIsLoading(true);
+          alert('Something went wrong');
+          return;
+        }
+        setTimeout(() => {
+          setIsLoading(false);
+          reset({
+            index: 0,
+            routes: [{ name: 'BottomTabs' }],
+          });
+          // dispatchNavigation(StackActions.popToTop());
+          // goBack();
+        }, 10000);
+      })
+      .catch(() => setIsLoading(false));
   };
 
   async function startRecording() {

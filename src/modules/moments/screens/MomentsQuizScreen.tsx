@@ -64,9 +64,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     999999,
   );
 
-  const quizQuestions = data?.data.quiz.questions ?? [];
+  const quizQuestions = data?.data?.quiz?.questions ?? [];
   const currentQuestion = quizQuestions[currentQuestionIndex];
-  const quizDuration = data?.data.quiz.timeLimitInSeconds;
+  const quizDuration = data?.data?.quiz?.timeLimitInSeconds;
 
   const { counter, isFinished, restartTimer, stopTimer } = useTimer({
     initialSeconds: quizDuration,

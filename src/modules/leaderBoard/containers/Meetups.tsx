@@ -4,6 +4,7 @@ import {
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Text,
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -20,6 +21,8 @@ import { userSelector } from 'store/auth/userSelectors';
 const Meetup = () => {
   const [isVisible, setIsVisible] = useState(true);
   const { rankItems, winners, currentUser, isLoading } = useCommunityRank();
+
+  const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
   const currenUserIndex = currentUser?.point || 0;
 
   const userIsinTop3 = useMemo(
@@ -53,7 +56,15 @@ const Meetup = () => {
         data={rankItems?.filter(e => e?.username)}
         onScroll={onScroll}
         className="flex-1"
-        ListEmptyComponent={<ActivityIndicator />}
+        ListEmptyComponent={
+          isLoading ? (
+            <ActivityIndicator />
+          ) : !isWinners ? (
+            <View className="bg-black pt-10 flex-1 justify-center items-center">
+              <Text className="text-white">No data available</Text>
+            </View>
+          ) : null
+        }
         stickyHeaderIndices={[currenUserIndex - 3]}
         keyExtractor={(item, i) => i?.toString()}
         contentContainerStyle={{ backgroundColor: 'white' }}

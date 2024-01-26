@@ -8,6 +8,8 @@ import { useQuery } from 'react-query';
 import Api from 'services/Api';
 import { useEffect, useState } from 'react';
 import { UserMoment } from '../types';
+import { useSelector } from 'react-redux';
+import { userSelector } from 'store/auth/userSelectors';
 
 interface Props {
   followers: string;
@@ -32,7 +34,7 @@ const Profile = ({
 }: Props) => {
   const [data, setData] = useState<{ data: { data: UserMoment[] } }>();
   const [activeIndex, setActiveIndex] = useState(0);
-
+  const {user} = useSelector(userSelector);
   const getMets = async (getBookmarks: number) => {
     if (getBookmarks === 1) return;
     try {
@@ -90,7 +92,7 @@ const Profile = ({
         </>
       }
       renderItem={({ item, index }) => (
-        <ProfilePostItem onPress={onPressMet} item={item} index={index} />
+        <ProfilePostItem user={user ?? null} onPress={onPressMet} item={item} index={index} />
       )}
     />
   );

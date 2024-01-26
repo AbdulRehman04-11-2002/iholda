@@ -25,6 +25,7 @@ import { userSelector } from 'store/auth/userSelectors';
 import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
 import { useMutation } from 'react-query';
 import Api from 'services/Api';
+import socketService from 'services/Socket';
 
 type Props = {
   visible: boolean;
@@ -88,6 +89,7 @@ const Commentsui = ({
   postId: postID,
   incrementCommentsCount,
 }: Props) => {
+  console.log("🚀 ~ postID:", postID)
   const onClose = () => setVisible(false);
   const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
@@ -127,7 +129,12 @@ const Commentsui = ({
       } else if (comment.nestedComments) {
         return {
           ...comment,
-          nestedComments: updateComment(comment?.nestedComments ?? [], commentId, isLiked, addedComment),
+          nestedComments: updateComment(
+            comment?.nestedComments ?? [],
+            commentId,
+            isLiked,
+            addedComment,
+          ),
         };
       }
       return comment;
@@ -199,6 +206,13 @@ const Commentsui = ({
   useEffect(() => {
     if (comments) setData(comments.reverse());
   }, [comments]);
+
+  useEffect(() => {
+    socketService.on(`newComment/${postID}`, data => {
+      console.log('🚀 newComment ~ data:', data);
+      setData(data?.commentsData?.result?.reverse());
+    });
+  }, []);
 
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
@@ -275,7 +289,7 @@ const Commentsui = ({
             <View className="flex-row items-center">
               <Image
                 source={{
-                  uri: getImageLink(user.user?.photo.mediaId),
+                  uri: getImageLink(user.user?.photo?.mediaId),
                 }}
                 resizeMode="cover"
                 style={{ width: 34, height: 34, borderRadius: 50, marginRight: 10 }}
@@ -313,7 +327,7 @@ const Commentsui = ({
                           updatedAt: new Date().toString(),
                           user: {
                             _id: user.user?._id ?? '',
-                            photo: { mediaId: user.user?.photo.mediaId ?? '', mediaType: 'photo' },
+                            photo: { mediaId: user.user?.photo?.mediaId ?? '', mediaType: 'photo' },
                             userName: user.user?.userName ?? '',
                           },
                           parent: selectedComment?.parent ?? undefined,

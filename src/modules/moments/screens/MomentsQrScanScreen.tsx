@@ -38,6 +38,7 @@ const MomentsQrScanScreen = () => {
 
   const { mutate, isLoading } = useMutation(Api.postMeetup, {
     onError: async (error: any) => {
+    console.log("🚀 ~ onError: ~ error:", error)
 
       let errorMessage = 'An unknown error occurred';
 

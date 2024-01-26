@@ -59,22 +59,29 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
 
   const isFocused = useIsFocused();
-  //   const dispatch = useDispatch();
+  const dispatch = useDispatch();
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
 
   async function postData(url = '', data: FormData) {
-    setIsLoading(true);
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-      body: data,
-    });
-    setIsLoading(false);
-    return { ...(await response.json()), status: response.status };
+    try {
+      setIsLoading(true);
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        body: data,
+      });
+      setIsLoading(false);
+      console.log('~ 1postData ',await response.text());
+
+      return { status: response.status };
+    } catch (error) {
+      console.log('🚀 ~ postData ~ error:', error);
+      return { status: 502 };
+    }
   }
 
   const handlePostRestaurantReview = async () => {
@@ -91,7 +98,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
       if (mediaType === 'VIDEO') {
         const result = await VideCompressor.compress(
           mediaUri,
-          { compressionMethod: 'auto' },
+          { compressionMethod: 'auto', },
           progress => {
             console.log('Compression Progress: ', progress);
           },
@@ -133,18 +140,17 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
     formdata.append('to', restaurantId);
     formdata.append('categories[0]', selectedCategory);
 
-    postData(Api.baseUrl + 'rating', formdata).then(data => {
-      if (data.status !== 200) return alert('Something went wrong');
-      console.log(data);
-      // navigate('ReviewSuccess', { type: 'accept' });
-      reset({
-        index: 1,
-        routes: [{ name: 'BottomTabs' }, { name: 'ReviewSuccess', params: { type: 'accept' } }],
-      });
-      return;
-      dispatchNavigation(StackActions.popToTop());
-      goBack();
-    });
+    postData(Api.baseUrl + 'rating', formdata)
+      .then(data => {
+        if (data.status !== 200) return alert('Something went wrong');
+        // navigate('ReviewSuccess', { type: 'accept' });
+        reset({
+          index: 1,
+          routes: [{ name: 'BottomTabs' }, { name: 'ReviewSuccess', params: { type: 'accept' } }],
+        });
+        return;
+      })
+      .catch(() => setIsLoading(false));
   };
 
   async function startRecording() {
@@ -182,11 +188,11 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   // };
 
-  //   useEffect(() => {
-  //     return () => {
-  //       dispatch(resetState());
-  //     };
-  //   }, []);
+  useEffect(() => {
+    return () => {
+      dispatch(resetState());
+    };
+  }, []);
 
   return (
     <View className="flex-1 justify-center ">

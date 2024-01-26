@@ -7,7 +7,6 @@ import { RankItemType } from 'types/LeaderBoardTypes';
 
 export const useCommunityRank = (pair = false) => {
   const { id, username } = useSelector(userCommonInformationSelector);
-  console.log('🚀 ~ file: useCommunityRank.ts:10 ~ useCommunityRank ~ username:', username);
   const {
     data: metLeaderData,
     isLoading: metLeaderLoading,

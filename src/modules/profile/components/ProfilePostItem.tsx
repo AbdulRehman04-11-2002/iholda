@@ -6,13 +6,13 @@ import { UserMoment } from '../types';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { ResizeMode } from 'expo-av';
 import VideoPlayer from 'expo-video-player';
+import { User } from 'types/AuthTypes';
 
-type Props = { index: number; item: any; onPress?: (val: any) => void };
+type Props = { index: number; item: any; onPress?: (val: any) => void; user: User | null };
 
-const ProfilePostItem = ({ index, item, onPress }: Props) => {
+const ProfilePostItem = ({ user, item, onPress }: Props) => {
   const userQuiz = item?.post?.userQuiz ?? item?.userQuiz;
   const met = item?.post?.met ?? item?.met;
-
 
   const isMet = item?.met?._id;
   const isQuizUserdata = userQuiz !== undefined && typeof userQuiz?.users[0] !== 'string';
@@ -28,12 +28,15 @@ const ProfilePostItem = ({ index, item, onPress }: Props) => {
         ? item?.users
         : [{ user: item.user }];
 
-  const itemMediaLinks =  item?.media ?? item?.post?.media;
+  const itemMediaLinks = item?.media ?? item?.post?.media;
 
   const itemMedia = isMet ? itemMediaLinks ?? [] : itemMediaLinks;
 
   const media = userQuiz ? [userQuiz?.recording ?? userQuiz.recording] : itemMedia;
 
+  const getOtheruser = () => {
+    return users?.find((e: any) => e._id !== user?._id);
+  };
 
   return (
     <TouchableOpacity
@@ -95,11 +98,7 @@ const ProfilePostItem = ({ index, item, onPress }: Props) => {
           ) : null}
         </View>
         <Text numberOfLines={1} className={text({ type: 'b10', class: 'w-1/2 text-white' })}>
-          with
-          <Text style={{ textTransform: 'capitalize' }}>
-            {' '}
-            {users[1] ? users[1]?.user.userName : 'Yourself'}
-          </Text>
+          {users[1] ? `with ${users[1]?.user?.userName}` : users[0]?.user?.userName}
         </Text>
       </View>
     </TouchableOpacity>

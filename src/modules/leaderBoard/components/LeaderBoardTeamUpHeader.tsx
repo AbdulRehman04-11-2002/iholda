@@ -22,101 +22,118 @@ const LeaderBoardTeamUpHeader = ({ winners }: Props) => (
       </Text>
     </View>
     <View>
-      <View className="items-center">
-        <View>
-          <View className="flex-row">
-            <View className="border-4 border-saffron rounded-full self-center absolute right-6">
-              <View className="border-2 border-white rounded-full self-center">
-                <Image
-                  source={{ uri: getImageLink(winners?.first?.avatar) }}
-                  className="h-16 w-16 rounded-full"
-                />
+      {winners?.first?.userId || winners?.first?.userId2 ? (
+        <View className="items-center">
+          <View>
+            <View className="flex-row">
+              <View className="border-4 border-saffron rounded-full self-center absolute right-6">
+                <View className="border-2 border-white rounded-full self-center">
+                  <Image
+                    source={{ uri: getImageLink(winners?.first?.avatar) }}
+                    className="h-16 w-16 rounded-full"
+                  />
+                </View>
+              </View>
+              <View className="border-4 border-green-500 rounded-full self-center left-6">
+                <View className="border-2 border-white rounded-full self-center">
+                  <Image
+                    source={{ uri: getImageLink(winners?.first?.avatar2) }}
+                    className="h-16 w-16 rounded-full"
+                  />
+                </View>
               </View>
             </View>
-            <View className="border-4 border-green-500 rounded-full self-center left-6">
-              <View className="border-2 border-white rounded-full self-center">
-                <Image
-                  source={{ uri: getImageLink(winners?.first?.avatar2) }}
-                  className="h-16 w-16 rounded-full"
-                />
-              </View>
+            <View className="absolute -bottom-3 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-saffron">
+              <Text className={text({ type: 'b12', class: 'text-white' })}>1</Text>
             </View>
           </View>
-          <View className="absolute -bottom-3 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-saffron">
-            <Text className={text({ type: 'b12', class: 'text-white' })}>1</Text>
+          <Text className={text({ type: 'm12', class: 'text-white mt-3 text-[12px]' })}>
+            {winners?.first.username} & {winners?.first.username2}
+          </Text>
+          <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
+            <Text className={text({ type: 'm12', class: 'text-black' })}>
+              {winners.first.point}x
+            </Text>
           </View>
         </View>
-        <Text className={text({ type: 'm12', class: 'text-white mt-3 text-[12px]' })}>{winners?.first.username} & {winners?.first.username2}</Text>
-        <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
-          <Text className={text({ type: 'm12', class: 'text-black' })}>{winners.first.point}x</Text>
-        </View>
-      </View>
+      ) : null}
       <View
         className="flex-row justify-between bottom-6"
         style={{ marginHorizontal: units.vw * 2 }}>
-        <View>
+        {winners?.second?.userId || winners?.second?.userId2 ? (
           <View>
-            <View className="flex-row justify-center">
-              <View className="border-[3px] border-saffron rounded-full left-2">
-                <View className="border-[2px] border-white rounded-full self-center">
-                  <Image
-                    source={{ uri: getImageLink(winners?.second?.avatar) }}
-                    className="h-10 w-10 rounded-full"
-                  />
+            <View>
+              <View className="flex-row justify-center">
+                <View className="border-[3px] border-saffron rounded-full left-2">
+                  <View className="border-[2px] border-white rounded-full self-center">
+                    <Image
+                      source={{ uri: getImageLink(winners?.second?.avatar) }}
+                      className="h-10 w-10 rounded-full"
+                    />
+                  </View>
+                </View>
+                <View className="border-[3px] border-green-500 rounded-full right-2">
+                  <View className="border-[2px] border-white rounded-full self-center">
+                    <Image
+                      source={{ uri: getImageLink(winners?.second?.avatar2) }}
+                      className="h-10 w-10 rounded-full"
+                    />
+                  </View>
                 </View>
               </View>
-              <View className="border-[3px] border-green-500 rounded-full right-2">
-                <View className="border-[2px] border-white rounded-full self-center">
-                  <Image
-                    source={{ uri: getImageLink(winners?.second?.avatar2) }}
-                    className="h-10 w-10 rounded-full"
-                  />
-                </View>
+              <View className="self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white bottom-2 ">
+                <Text className={text({ type: 'b12', class: 'text-white' })}>2</Text>
               </View>
             </View>
-            <View className="self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white bottom-2 ">
-              <Text className={text({ type: 'b12', class: 'text-white' })}>2</Text>
-            </View>
-          </View>
-          <View className="items-center justify-center">
-            <Text className={text({ type: 'm12', class: 'text-white text-[10px]' })}>{winners?.second.username} & {winners?.second.username2}</Text>
-            <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
-              <Text className={text({ type: 'm12', class: 'text-black' })}>{winners.second.point}x</Text>
-            </View>
-          </View>
-        </View>
-
-        <View>
-          <View className="justify-center items-center">
-            <View className="flex-row">
-              <View className="border-[3px] border-saffron rounded-full left-2">
-                <View className="border-[2px] border-white rounded-full self-center">
-                  <Image
-                    source={{ uri: getImageLink(winners?.third?.avatar) }}
-                    className="h-10 w-10 rounded-full"
-                  />
-                </View>
-              </View>
-              <View className="border-[3px] border-green-500 rounded-full right-2">
-                <View className="border-[2px] border-white rounded-full self-center">
-                  <Image
-                    source={{ uri: getImageLink(winners?.third?.avatar2) }}
-                    className="h-10 w-10 rounded-full"
-                  />
-                </View>
+            <View className="items-center justify-center">
+              <Text className={text({ type: 'm12', class: 'text-white text-[10px]' })}>
+                {winners?.second.username} & {winners?.second.username2}
+              </Text>
+              <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
+                <Text className={text({ type: 'm12', class: 'text-black' })}>
+                  {winners.second.point}x
+                </Text>
               </View>
             </View>
-            <View className="self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white bottom-2 ">
-              <Text className={text({ type: 'b12', class: 'text-white' })}>3</Text>
+          </View>
+        ) : null}
+        {winners?.third?.userId || winners?.third?.userId2 ? (
+          <View>
+            <View className="justify-center items-center">
+              <View className="flex-row">
+                <View className="border-[3px] border-saffron rounded-full left-2">
+                  <View className="border-[2px] border-white rounded-full self-center">
+                    <Image
+                      source={{ uri: getImageLink(winners?.third?.avatar) }}
+                      className="h-10 w-10 rounded-full"
+                    />
+                  </View>
+                </View>
+                <View className="border-[3px] border-green-500 rounded-full right-2">
+                  <View className="border-[2px] border-white rounded-full self-center">
+                    <Image
+                      source={{ uri: getImageLink(winners?.third?.avatar2) }}
+                      className="h-10 w-10 rounded-full"
+                    />
+                  </View>
+                </View>
+              </View>
+              <View className="self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white bottom-2 ">
+                <Text className={text({ type: 'b12', class: 'text-white' })}>3</Text>
+              </View>
+            </View>
+            <View className="items-center justify-center">
+              <Text className={text({ type: 'm12', class: 'text-white text-[10px]' })}>
+                {winners?.third.username} & {winners?.third.username2}
+              </Text>
+              <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
+                <Text className={text({ type: 'm12', class: 'text-black' })}>
+                  {winners?.third.point}x
+                </Text>
+              </View>
             </View>
           </View>
-          <View className="items-center justify-center">
-            <Text className={text({ type: 'm12', class: 'text-white text-[10px]' })}>{winners?.third.username} & {winners?.third.username2}</Text>
-            <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
-              <Text className={text({ type: 'm12', class: 'text-black' })}>{winners?.third.point}x</Text>
-            </View>
-          </View>
-        </View>
+        ) : null}
       </View>
     </View>
   </View>

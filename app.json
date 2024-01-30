@@ -40,7 +40,7 @@
         "android.permission.ACCESS_NETWORK_STATE"
       ],
       "package": "com.ihold.user",
-      "versionCode": 6
+      "versionCode": 0
     },
     "web": {
       "favicon": "./assets/favicon.png"

@@ -89,15 +89,16 @@ const Commentsui = ({
   postId: postID,
   incrementCommentsCount,
 }: Props) => {
-  console.log("🚀 ~ postID:", postID)
+  console.log('🚀 ~ postID:', postID);
   const onClose = () => setVisible(false);
   const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
   const [data, setData] = useState<Comment[]>([]);
   const [inp, setInp] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
 
-  const { mutate: addComment, isLoading } = useMutation(Api.addComment);
+  const { mutate: addComment } = useMutation(Api.addComment);
   const { mutate: likeComment } = useMutation(Api.likeComment);
 
   const user = useSelector(userSelector);
@@ -175,7 +176,7 @@ const Commentsui = ({
         <View className="items-start">
           <View className="flex-row items-center">
             <Text className={themeText({ type: 'm16' })}>{item.user.userName}</Text>
-            <Text className={themeText({ type: 'r12' })}> {getTimeDifference(item.createdAt)}</Text>
+            <Text className={themeText({ type: 'r12' })}> {getTimeDifference(item.createdAt).replace('-', '')}</Text>
           </View>
           <Text className={themeText({ type: 'r16' })}>{item.text}</Text>
           <View className="flex-row mt-2 items-center" style={{ marginBottom: isReply ? 15 : 0 }}>
@@ -304,8 +305,10 @@ const Commentsui = ({
                 />
                 <IonIcons
                   onPress={() => {
-                    if (!inp) return;
+                    console.log("sendnig",isLoading);
                     if (isLoading) return;
+                    if (!inp) return;
+                    setIsLoading(true);
 
                     const commentReqBody: CommentReqBody = {
                       post: postID,
@@ -314,39 +317,40 @@ const Commentsui = ({
 
                     if (selectedComment) commentReqBody['parent'] = selectedComment._id;
                     else if (incrementCommentsCount) incrementCommentsCount();
+                    
+                    const commentData: Comment = {
+                      _id: Math.random().toString(),
+                      createdAt: new Date().toString(),
+                      likes: [],
+                      nestedComments: [],
+                      post: postID,
+                      text: inp,
+                      updatedAt: new Date().toString(),
+                      user: {
+                        _id: user.user?._id ?? '',
+                        photo: { mediaId: user.user?.photo?.mediaId ?? '', mediaType: 'photo' },
+                        userName: user.user?.userName ?? '',
+                      },
+                      parent: selectedComment?.parent ?? undefined,
+                    };
 
+                    if (selectedComment) {
+                      const updatedCommentsData = updateComment(
+                        data,
+                        selectedComment._id,
+                        undefined,
+                        commentData,
+                      );
+                      setData(updatedCommentsData);
+                    } else setData(prevData => [...prevData, { ...commentData }]);
+
+                    if (!selectedComment) scrollViewRef?.current?.scrollTo({x:0, y: _scrollToBottomY, animated: true});
+
+                    setInp('');
+                    setSelectedComment(null);
+                    setIsLoading(false);
                     addComment(commentReqBody, {
                       onSuccess: createdCommentData => {
-                        const commentData: Comment = {
-                          _id: createdCommentData?.data?.comment?._id,
-                          createdAt: new Date().toString(),
-                          likes: [],
-                          nestedComments: [],
-                          post: postID,
-                          text: inp,
-                          updatedAt: new Date().toString(),
-                          user: {
-                            _id: user.user?._id ?? '',
-                            photo: { mediaId: user.user?.photo?.mediaId ?? '', mediaType: 'photo' },
-                            userName: user.user?.userName ?? '',
-                          },
-                          parent: selectedComment?.parent ?? undefined,
-                        };
-
-                        if (selectedComment) {
-                          const updatedCommentsData = updateComment(
-                            data,
-                            selectedComment._id,
-                            undefined,
-                            commentData,
-                          );
-                          setData(updatedCommentsData);
-                        } else setData(prevData => [...prevData, { ...commentData }]);
-
-                        setInp('');
-                        setSelectedComment(null);
-
-                        if (!selectedComment) scrollViewRef?.current?.scrollTo(_scrollToBottomY);
                       },
                     });
                   }}

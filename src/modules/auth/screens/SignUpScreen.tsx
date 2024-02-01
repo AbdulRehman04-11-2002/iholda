@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import Button from 'components/Button';
 import { useAppNavigation } from 'hooks/useAppNavigation';
@@ -133,6 +133,12 @@ const SignUpScreen = () => {
           onClose={() => setModalVisible(false)}
           buttonTitle="CLOSE"
         />
+
+        <View className='w-full absolute bottom-0 pb-5'>
+          <TouchableOpacity onPress={() => navigate("PrivacyPolicy")}>
+            <Text className='text-black text-center underline'>Privacy Policy</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </View>
   );

@@ -16,6 +16,7 @@ import SignUpScreen from './screens/SignUpScreen';
 import UserAvatarAndUsernameUpdate from './screens/UserAvatarAndUsernameUpdate';
 import UserWaitListScreen from './screens/UserWaitListScreen';
 import PlasticStackNavigator from 'modules/plastic/PlasticStackNavigator';
+import PrivacyPolicy from './screens/PrivacyPolicy';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -30,6 +31,7 @@ export type AuthStackParamList = {
   ReferralCodeSuccessful: {result: any};
   UserAvatarAndUsernameUpdate: undefined;
   PlasticStack: any;
+  PrivacyPolicy: undefined
 };
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -47,6 +49,7 @@ export default function AuthStackNavigator() {
     <AuthStack.Navigator screenOptions={commonScreenOptions}>
       <AuthStack.Screen options={commonOptions} name="Welcome" component={WelcomeScreen} />
       <AuthStack.Screen options={commonOptions} name="SignUp" component={SignUpScreen} />
+      <AuthStack.Screen options={commonOptions} name="PrivacyPolicy" component={PrivacyPolicy} />
       <AuthStack.Screen options={commonOptions} name="ConfirmOtp" component={ConfirmOtpScreen} />
       <AuthStack.Screen
         options={commonOptions}

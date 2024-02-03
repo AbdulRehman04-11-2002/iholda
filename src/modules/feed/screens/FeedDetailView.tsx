@@ -200,10 +200,12 @@ const FeedDetailView = ({ route }: any) => {
                 : item?.users
                   ? item?.users
                   : [{ user: item.user }];
+            const quizzData = item?.userQuiz?.rawQuizData;
             return (
               <View style={{ width, paddingHorizontal: 10 }}>
                 <View className="flex-1 border-2 border-white rounded-3xl overflow-hidden mt-10">
                   <FeedItem
+                    quizzData={quizzData}
                     postId={item?._id}
                     users={users}
                     isFocused={isFocused}

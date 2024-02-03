@@ -1,4 +1,4 @@
-import { Image, View, ToastAndroid, FlatList, Dimensions } from 'react-native';
+import { Image, View, ToastAndroid, FlatList, Dimensions, Text } from 'react-native';
 import { useCallback, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useFocusEffect, useIsFocused } from '@react-navigation/native';
@@ -6,6 +6,7 @@ import { useAppNavigation } from 'hooks/useAppNavigation';
 import { AuthStackParamList } from 'modules/auth/AuthStackNavigator';
 import { units, wW } from 'utils/helpers';
 import { Audio, AVPlaybackStatus } from 'expo-av';
+import AntDesign from '@expo/vector-icons/AntDesign';
 // @ts-ignore
 import DoubleClick from 'react-native-double-tap';
 
@@ -25,6 +26,36 @@ import AppVideo from 'components/AppVideo';
 import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
 import VideoPlayer from 'expo-video-player';
+import { text } from 'theme/text';
+
+const LETTERS = [
+  'a',
+  'b',
+  'c',
+  'd',
+  'e',
+  'f',
+  'g',
+  'h',
+  'i',
+  'j',
+  'k',
+  'l',
+  'm',
+  'n',
+  'o',
+  'p',
+  'q',
+  'r',
+  's',
+  't',
+  'u',
+  'v',
+  'w',
+  'x',
+  'y',
+  'z',
+];
 
 interface Props {
   image: string;
@@ -57,6 +88,7 @@ interface Props {
   audio?: string;
   users: any;
   postId: string;
+  quizzData: any;
 }
 
 const FeedItem = ({
@@ -87,6 +119,7 @@ const FeedItem = ({
   audio,
   users,
   postId,
+  quizzData,
 }: Props) => {
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
@@ -100,6 +133,32 @@ const FeedItem = ({
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
+  const [activeQuizQestion, setActiveQuizQestion] = useState(0);
+  const activeQuizQestionRef = useRef(activeQuizQestion);
+  activeQuizQestionRef.current = activeQuizQestion;
+  // const [quizQuestionIntervalID, setQuizQuestionIntervalID] = useState<NodeJS.Timeout>();
+  const incrementNumber = () => {
+    console.log('🚀 ~ incrementNumber ~ activeQuizQestion:', activeQuizQestion);
+    if (quizzData) {
+      // if (activeQuizQestion === quizzData[activeQuizQestionRef.current]?.options?.length - 1)
+      //   setActiveQuizQestion(0);
+      // else
+      setActiveQuizQestion(prevNumber =>
+        prevNumber === quizzData?.length - 1 ? 0 : prevNumber + 1,
+      );
+    }
+  };
+
+  useEffect(() => {
+    // Function to increment the number
+
+    // Set up an interval to call incrementNumber every 2 seconds
+    const intervalId = setInterval(incrementNumber, 2000);
+    // setQuizQuestionIntervalID(intervalId);
+
+    // Cleanup the interval when the component is unmounted
+    return () => clearInterval(intervalId);
+  }, []);
 
   const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
     Api.getPostComments(postId),
@@ -190,14 +249,27 @@ const FeedItem = ({
     // Load and unload audio based on currentIndex and index
     // console.log('🚀 ~ current index:', currentIndex);
     // console.log('🚀 ~ item index:', index);
+    let intervalId;
 
     if (index < currentIndex + 3) {
       loadAudio();
     }
 
     if (currentIndex === index) {
+      // intervalId = setInterval(incrementNumber, 2000);
       playAudio();
-    } else unloadAudio();
+    } else {
+      unloadAudio();
+      // clearInterval(intervalId);
+    }
+
+    // if (isFocused) {
+    //   intervalId = setInterval(incrementNumber, 3000);
+    // } else {
+    //   clearInterval(intervalId);
+    // }
+
+    // setQuizQuestionIntervalID(intervalId);
   }, [currentIndex, isFocused]);
 
   const checkVisible = (isVisible: boolean) => {
@@ -299,6 +371,84 @@ const FeedItem = ({
           />
         </View>
       )}
+
+      {quizzData ? (
+        <>
+          <View
+            style={{
+              position: 'absolute',
+              width: '100%',
+              top: 100,
+              paddingHorizontal: 20,
+            }}>
+            <View
+              style={{
+                backgroundColor: 'rgba(0,0,0,0.3)',
+                width: '100%',
+                padding: 25,
+              }}>
+              <Text className={text({ type: 'b28', class: 'text-white text-center' })}>
+                Question {activeQuizQestion + 1 + '/' + quizzData?.length}
+              </Text>
+              <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
+                {quizzData[activeQuizQestion]?.questionText}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={{
+              backgroundColor: 'rgba(0,0,0,0.3)',
+              position: 'absolute',
+              width: '100%',
+              bottom: 185,
+              // padding: 25,
+            }}>
+            <View className="flex-row flex-wrap pr-[30px]">
+              {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
+                const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
+                return (
+                  <View
+                    key={i}
+                    style={{
+                      width: '50%',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginBottom: 10,
+                      marginTop: 5,
+                    }}>
+                    <Text className={text({ type: 'r14', class: 'text-white uppercase' })}>
+                      {LETTERS[i]}
+                    </Text>
+                    <View
+                      className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
+                      style={{
+                        backgroundColor:
+                          !selectedOption?.isCorrect && selectedOption?._id === q?._id
+                            ? '#FF0200'
+                            : q?.isCorrect
+                              ? '#00CC2C'
+                              : '#5A5858',
+                      }}>
+                      <Text className={text({ type: 'r12', class: 'text-white' })}>
+                        {q?.optionText}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+
+              <AntDesign
+                name={quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'}
+                size={35}
+                color={
+                  quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? '#00CC2C' : '#EE0E0D'
+                }
+                style={{ position: 'absolute', right: 30, top: 12 }}
+              />
+            </View>
+          </View>
+        </>
+      ) : null}
       <Commentsui
         incrementCommentsCount={incrementCommentsCount}
         postId={postId}

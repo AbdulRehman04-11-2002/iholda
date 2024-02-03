@@ -96,6 +96,8 @@ const FeedScreen = () => {
           : [{ user: item.user }];
     const itemMedia = isMet ? item?.media ?? [] : item?.media;
 
+    const quizzData = item?.userQuiz?.rawQuizData;
+
     return !itemMedia && !item?.userQuiz ? null : (
       <Pressable
         key={item._id}
@@ -109,6 +111,7 @@ const FeedScreen = () => {
           // marginTop: top,
         }}>
         <FeedItem
+          quizzData={quizzData}
           postId={item?._id}
           users={users}
           isFocused={isFocused}
@@ -177,8 +180,17 @@ const FeedScreen = () => {
           backgroundColor: 'black',
         }}>
         {!isLoading && !data?.result?.posts?.length ? (
-          <View style={{ flex: 1, backgroundColor: 'white', justifyContent: 'center', alignItems: "center", opacity: 0.9 }}>
-            <Text style={{ fontSize: 16, color: "black", width: "70%", textAlign: 'center'}}>Follow some users or make post to get started.</Text>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'white',
+              justifyContent: 'center',
+              alignItems: 'center',
+              opacity: 0.9,
+            }}>
+            <Text style={{ fontSize: 16, color: 'black', width: '70%', textAlign: 'center' }}>
+              Follow some users or make post to get started.
+            </Text>
           </View>
         ) : (
           <FlatList

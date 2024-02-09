@@ -19,6 +19,12 @@
     "production": { "autoIncrement": true }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appleId": "Bospass.com@gmail.com",
+        "ascAppId": "6477331020",
+        "appleTeamId": "B47RL2T7P9"
+      }
+    }
   }
 }

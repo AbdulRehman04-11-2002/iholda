@@ -4,7 +4,7 @@
     "slug": "holder",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/icon2.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
@@ -20,7 +20,8 @@
         "NSPhotoLibraryUsageDescription": "Allow $(PRODUCT_NAME) to access your photos.",
         "NSPhotoLibraryAddUsageDescription": "Allow $(PRODUCT_NAME) to save photos."
       },
-      "bundleIdentifier": "com.sultanbridge.Holder"
+      "bundleIdentifier": "com.iHoda.user",
+      "buildNumber": "4"
     },
     "android": {
       "adaptiveIcon": {
@@ -40,7 +41,7 @@
         "android.permission.ACCESS_NETWORK_STATE"
       ],
       "package": "com.ihold.user",
-      "versionCode": 6
+      "versionCode": 7
     },
     "web": {
       "favicon": "./assets/favicon.png"

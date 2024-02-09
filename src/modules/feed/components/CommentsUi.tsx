@@ -149,7 +149,7 @@ const Commentsui = ({
     likeComment(el._id);
   };
 
-  const comment = (item: Comment, showHorizontalDottedLine = false) => {
+  const comment = (item: Comment, showHorizontalDottedLine = false, moreNestedReplys = true, notShowVerticalLine = false) => {
     const isReply = item?.nestedComments?.length;
     const liked = item.likes.includes(user.user?._id);
     return (
@@ -171,12 +171,15 @@ const Commentsui = ({
             style={{ width: 34, height: 34, borderRadius: 50 }}
           />
 
-          {isReply ? dottedLine() : null}
+          {isReply && !notShowVerticalLine ? dottedLine() : null}
         </View>
         <View className="items-start">
           <View className="flex-row items-center">
             <Text className={themeText({ type: 'm16' })}>{item.user.userName}</Text>
-            <Text className={themeText({ type: 'r12' })}> {getTimeDifference(item.createdAt).replace('-', '')}</Text>
+            <Text className={themeText({ type: 'r12' })}>
+              {' '}
+              {getTimeDifference(item.createdAt).replace('-', '')}
+            </Text>
           </View>
           <Text className={themeText({ type: 'r16' })}>{item.text}</Text>
           <View className="flex-row mt-2 items-center" style={{ marginBottom: isReply ? 15 : 0 }}>
@@ -198,7 +201,7 @@ const Commentsui = ({
             </TouchableOpacity>
           </View>
 
-          {isReply ? item?.nestedComments?.map(item => comment(item, true)) : null}
+          <View className={!moreNestedReplys?'left-[-45px]':''}>{isReply ? item?.nestedComments?.map(item => comment(item, true, false, !moreNestedReplys ? true: false)) : null}</View>
         </View>
       </View>
     );
@@ -305,7 +308,7 @@ const Commentsui = ({
                 />
                 <IonIcons
                   onPress={() => {
-                    console.log("sendnig",isLoading);
+                    console.log('sendnig', isLoading);
                     if (isLoading) return;
                     if (!inp) return;
                     setIsLoading(true);
@@ -317,7 +320,7 @@ const Commentsui = ({
 
                     if (selectedComment) commentReqBody['parent'] = selectedComment._id;
                     else if (incrementCommentsCount) incrementCommentsCount();
-                    
+
                     const commentData: Comment = {
                       _id: Math.random().toString(),
                       createdAt: new Date().toString(),
@@ -344,14 +347,18 @@ const Commentsui = ({
                       setData(updatedCommentsData);
                     } else setData(prevData => [...prevData, { ...commentData }]);
 
-                    if (!selectedComment) scrollViewRef?.current?.scrollTo({x:0, y: _scrollToBottomY, animated: true});
+                    if (!selectedComment)
+                      scrollViewRef?.current?.scrollTo({
+                        x: 0,
+                        y: _scrollToBottomY,
+                        animated: true,
+                      });
 
                     setInp('');
                     setSelectedComment(null);
                     setIsLoading(false);
                     addComment(commentReqBody, {
-                      onSuccess: createdCommentData => {
-                      },
+                      onSuccess: createdCommentData => {},
                     });
                   }}
                   name="send"

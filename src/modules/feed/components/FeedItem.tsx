@@ -9,6 +9,7 @@ import { Audio, AVPlaybackStatus } from 'expo-av';
 import AntDesign from '@expo/vector-icons/AntDesign';
 // @ts-ignore
 import DoubleClick from 'react-native-double-tap';
+import Toast from 'react-native-toast-message';
 
 import BorderedText from '../components/BorderedText';
 import FeedItemIndex from '../components/FeedItemIndex';
@@ -138,7 +139,7 @@ const FeedItem = ({
   activeQuizQestionRef.current = activeQuizQestion;
   // const [quizQuestionIntervalID, setQuizQuestionIntervalID] = useState<NodeJS.Timeout>();
   const incrementNumber = () => {
-    console.log('🚀 ~ incrementNumber ~ activeQuizQestion:', activeQuizQestion);
+    // console.log('🚀 ~ incrementNumber ~ activeQuizQestion:', activeQuizQestion);
     if (quizzData) {
       // if (activeQuizQestion === quizzData[activeQuizQestionRef.current]?.options?.length - 1)
       //   setActiveQuizQestion(0);
@@ -506,11 +507,15 @@ const FeedItem = ({
             { postId: id },
             {
               onSuccess(data) {
-                ToastAndroid.showWithGravity(
-                  'Post shared',
-                  ToastAndroid.SHORT,
-                  ToastAndroid.CENTER,
-                );
+                // ToastAndroid.showWithGravity(
+                //   'Post shared',
+                //   ToastAndroid.SHORT,
+                //   ToastAndroid.CENTER,
+                // );
+                Toast.show({
+                  type: 'success',
+                  text1: 'Post shared',
+                });
               },
             },
           );

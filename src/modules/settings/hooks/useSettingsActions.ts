@@ -144,6 +144,8 @@ export const useSettingActions = () => {
   };
 
   const handleUpdateSetting = async ({ userLinks, image, username, location, address }: any) => {
+    // const userLinks = socialLinks;
+    console.log('user linkks: ', userLinks);
     console.log(userData.location, 'oioioio', address);
     const formData = new FormData();
     formData.append('firstName', userData.firstName);
@@ -154,11 +156,20 @@ export const useSettingActions = () => {
     formData.append('location[type]', 'Point');
     formData.append(
       'location[coordinates][0]',
-      location ? location.longitude : userData.location.coordinates[0],
+      location
+        ? location.longitude
+          ? location.longitude
+          : location.coordinates[0]
+        : userData.location.coordinates[0],
     );
+
     formData.append(
       'location[coordinates][1]',
-      location ? location.latitude : userData.location.coordinates[1],
+      location
+        ? location.latitude
+          ? location.latitude
+          : location.coordinates[1]
+        : userData.location.coordinates[1],
     );
     formData.append(
       'socialLinks[0][platform]',
@@ -232,6 +243,12 @@ export const useSettingActions = () => {
         ? userLinks.socialLinks[5].link
         : userData.socialLinks[5].link,
     );
+    console.log(
+      'Instagram: ',
+      userLinks && userLinks.socialLinks && userLinks.socialLinks[5]
+        ? userLinks.socialLinks[5].link
+        : userData.socialLinks[5].link,
+    );
     {
       image &&
         formData.append('photo', {
@@ -245,6 +262,8 @@ export const useSettingActions = () => {
         .headers({ 'Content-Type': 'multipart/form-data' })
         .put(formData)
         .json();
+
+      console.log('Link update res: ', response?.data.user);
       dispatch(setUserInfo({ ...response?.data.user, plasticAgent: response?.data?.plasticAgent }));
       Toast.show({
         type: 'success',
@@ -255,6 +274,7 @@ export const useSettingActions = () => {
       }
     } catch (error) {
       const errorText = JSON.parse(error.message);
+      console.log('Err Message: ', errorText);
       if (errorText.message === 'Username already exist') {
         Toast.show({
           type: 'error',

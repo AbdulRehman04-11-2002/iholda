@@ -11,6 +11,7 @@ import {
   StyleProp,
   TouchableWithoutFeedback,
   TouchableOpacity,
+  Platform,
 } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import Button from 'components/Button';
@@ -26,6 +27,7 @@ import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
 import { useMutation } from 'react-query';
 import Api from 'services/Api';
 import socketService from 'services/Socket';
+import { useKeyboard } from 'hooks/useKeyboard';
 
 type Props = {
   visible: boolean;
@@ -89,7 +91,7 @@ const Commentsui = ({
   postId: postID,
   incrementCommentsCount,
 }: Props) => {
-  console.log('🚀 ~ postID:', postID);
+  // console.log('🚀 ~ postID:', postID);
   const onClose = () => setVisible(false);
   const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
@@ -100,6 +102,7 @@ const Commentsui = ({
 
   const { mutate: addComment } = useMutation(Api.addComment);
   const { mutate: likeComment } = useMutation(Api.likeComment);
+  const keyboard = useKeyboard();
 
   const user = useSelector(userSelector);
   const inpRef = useRef<TextInput>(null);
@@ -149,7 +152,12 @@ const Commentsui = ({
     likeComment(el._id);
   };
 
-  const comment = (item: Comment, showHorizontalDottedLine = false, moreNestedReplys = true, notShowVerticalLine = false) => {
+  const comment = (
+    item: Comment,
+    showHorizontalDottedLine = false,
+    moreNestedReplys = true,
+    notShowVerticalLine = false,
+  ) => {
     const isReply = item?.nestedComments?.length;
     const liked = item.likes.includes(user.user?._id);
     return (
@@ -201,7 +209,13 @@ const Commentsui = ({
             </TouchableOpacity>
           </View>
 
-          <View className={!moreNestedReplys?'left-[-45px]':''}>{isReply ? item?.nestedComments?.map(item => comment(item, true, false, !moreNestedReplys ? true: false)) : null}</View>
+          <View className={!moreNestedReplys ? 'left-[-45px]' : ''}>
+            {isReply
+              ? item?.nestedComments?.map(item =>
+                  comment(item, true, false, !moreNestedReplys ? true : false),
+                )
+              : null}
+          </View>
         </View>
       </View>
     );
@@ -234,10 +248,30 @@ const Commentsui = ({
       </TouchableWithoutFeedback>
       <View
         // onPress={onClose}
-        className="flex-1 justify-end items-center"
+        className="flex-1 "
         // onPres
 
-        style={{ marginBottom: !useTabHeight ? 0 : tabBarHeight - 16 }}>
+        style={{
+          marginBottom:
+            Platform.OS === 'android'
+              ? !useTabHeight
+                ? 0
+                : tabBarHeight - 16
+              : keyboard.isKeyboardVisible
+                ? keyboard.keyboardHeight
+                : !useTabHeight
+                  ? 0
+                  : tabBarHeight - 16,
+        }}>
+        <TouchableWithoutFeedback onPress={onClose}>
+          <View
+            style={{
+              flex: 1,
+              // backgroundColor: 'rgba(0,0,0,0.5)',
+            }}
+          />
+        </TouchableWithoutFeedback>
+
         <Animated.View className="p-4 bg-white mb-2 w-full rounded" entering={SlideInDown}>
           <View
             className="flex-row justify-between w-full mb-6"

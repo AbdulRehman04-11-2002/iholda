@@ -49,7 +49,7 @@ const FeedMomentsSearchScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [searchTxt, setSearchTxt] = useState('');
   const [page, setPage] = useState(1);
-  const {navigate}: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
+  const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
 
   const isFocused = useIsFocused();
@@ -253,35 +253,39 @@ const FeedMomentsSearchScreen = () => {
                     </View>
                   </TouchableOpacity>
                 ) : isUser ? (
-                  <TouchableOpacity
-                    onPress={() => {
-                      navigate(isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain', {
-                        userId: item?._id,
-                      });
-                    }}
-                    className="p-2 flex-row items-center px-0 w-full">
-                    <Image
-                      source={{
-                        uri: item?.photo?.mediaId
-                          ? getImageLink(item?.photo?.mediaId)
-                          : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg23bqTJ8NSFQ6vjY81zv-2Av8fZY6Zls9gg&usqp=CAU',
+                  isMe(item?._id ?? '') ? null : (
+                    <TouchableOpacity
+                      onPress={() => {
+                        navigate(isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain', {
+                          userId: item?._id,
+                        });
                       }}
-                      resizeMode={item?.photo?.mediaId ? 'cover' : 'contain'}
-                      style={{ width: 40, height: 40, borderRadius: 50, marginRight: 10 }}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text className="font-semibold">{item.userName}</Text>
-                      <Text className="text-gray-500">Met {item?.metPeopleCount} people</Text>
-                    </View>
-                    <View>
-                      <TouchableOpacity
-                        onPress={() => followUnfollowUser(item?._id, isFollowed, index)}
-                        className={isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
-                        style={{ paddingVertical: 5, paddingHorizontal: 15, borderRadius: 5 }}>
-                        <Text style={{ fontSize: 13 }}>{isFollowed ? 'Following' : 'Follow'}</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </TouchableOpacity>
+                      className="p-2 flex-row items-center px-0 w-full">
+                      <Image
+                        source={{
+                          uri: item?.photo?.mediaId
+                            ? getImageLink(item?.photo?.mediaId)
+                            : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg23bqTJ8NSFQ6vjY81zv-2Av8fZY6Zls9gg&usqp=CAU',
+                        }}
+                        resizeMode={item?.photo?.mediaId ? 'cover' : 'contain'}
+                        style={{ width: 40, height: 40, borderRadius: 50, marginRight: 10 }}
+                      />
+                      <View style={{ flex: 1 }}>
+                        <Text className="font-semibold">{item.userName}</Text>
+                        <Text className="text-gray-500">Met {item?.metPeopleCount} people</Text>
+                      </View>
+                      <View>
+                        <TouchableOpacity
+                          onPress={() => followUnfollowUser(item?._id, isFollowed, index)}
+                          className={isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
+                          style={{ paddingVertical: 5, paddingHorizontal: 15, borderRadius: 5 }}>
+                          <Text style={{ fontSize: 13 }}>
+                            {isFollowed ? 'Following' : 'Follow'}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </TouchableOpacity>
+                  )
                 ) : index === 0 && searchType.slug === categories[0].slug ? null : (
                   <View className="w-[48%]  mb-1">
                     {item.post?.media[0]?.mediaType?.includes('video') ? (

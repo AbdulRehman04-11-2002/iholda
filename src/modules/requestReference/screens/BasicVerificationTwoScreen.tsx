@@ -124,7 +124,7 @@ export const BasicVerificationTwoScreen = () => {
                 <Text>Date of birth</Text>
                 <TextInput
                   placeholder={'01/09/2000'}
-                  editable={false}
+                  editable={true}
                   value={touched ? formatDate(date) : ''}
                   className={`bg-neutral-200 rounded-3xl h-12 px-4 w-full text-black ${
                     errors.dob ? 'border-red-600 border-2' : ''

@@ -74,7 +74,7 @@ const FeedItemDetailsBar = ({
       if (word.startsWith('#')) {
         // Make hashtags bold
         return (
-          <Text key={index} style={{ fontWeight: '900' }}>
+          <Text key={index} style={{ fontWeight: '700' }}>
             {word}{' '}
           </Text>
         );
@@ -194,7 +194,7 @@ const FeedItemDetailsBar = ({
                   marginTop: 8,
                   color: 'white',
                   width: '70%',
-                  fontFamily: 'Regular',
+                  // fontFamily: 'Regular',
                 }}>
                 {renderTextWithBoldHashtags(subText)}
               </Text>

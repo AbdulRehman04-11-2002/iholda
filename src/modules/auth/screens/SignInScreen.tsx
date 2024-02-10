@@ -45,22 +45,24 @@ const SignInScreen = () => {
         </Animated.Text>
       </View>
       <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
-      <Input
-        value={pin}
-        maxLength={4}
-        onChangeText={setPin}
-        placeholder="Enter Pin"
-        keyboardType="number-pad"
-        customInputClass="text-white py-5 text-18 text-center"
-      />
-      <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
-      <Button
-        type="solid"
-        title="Login"
-        onPress={onSignIn}
-        isLoading={isLoading}
-        disabled={isLoading || pin.length !== 4}
-      />
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={40}>
+        <Input
+          value={pin}
+          maxLength={4}
+          onChangeText={setPin}
+          placeholder="Enter Pin"
+          keyboardType="number-pad"
+          customInputClass="text-white py-5 text-18 text-center"
+        />
+        <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
+        <Button
+          type="solid"
+          title="Login"
+          onPress={onSignIn}
+          isLoading={isLoading}
+          disabled={isLoading || pin.length !== 4}
+        />
+      </KeyboardAvoidingView>
       <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
       <Button
         type="ghost"

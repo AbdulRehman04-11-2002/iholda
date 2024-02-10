@@ -199,7 +199,7 @@ const FeedDetailView = ({ route }: any) => {
                 ? quizUsers
                 : item?.users
                   ? item?.users
-                  : [{ user: item.user }];
+                  : [{ user: item?.user }];
             const quizzData = item?.userQuiz?.rawQuizData;
             return (
               <View style={{ width, paddingHorizontal: 10 }}>
@@ -223,13 +223,13 @@ const FeedDetailView = ({ route }: any) => {
                     caption={item.post?.text ?? ''}
                     subText={item.post?.subText ?? ''}
                     username1={
-                      item.users ? '@' + item.users[0].user.userName : '@' + item.user.userName
+                      item.users ? '@' + item.users[0]?.user?.userName : '@' + item?.user?.userName
                     }
-                    username2={item.users ? '@' + item.users[1].user.userName : ''}
-                    userpic1={item.users ? item.users[0].user.photo : item.user.photo}
-                    userpic2={item.users ? item.users[1].user.photo : ''}
-                    userId1={item.users ? item.users[0].user._id : item.user._id}
-                    userId2={item.users ? item.users[1].user._id : ''}
+                    username2={item.users[1] ? '@' + item.users[1]?.user?.userName : ''}
+                    userpic1={item.users ? item.users[0]?.user?.photo : item?.user?.photo}
+                    userpic2={item.users ? item.users[1]?.user?.photo : ''}
+                    userId1={item.users ? item.users[0]?.user?._id : item?.user?._id}
+                    userId2={item.users ? item.users[1]?.user?._id : ''}
                     media={
                       item?.post?.userQuiz ? [item?.post?.userQuiz.recording] : item?.post?.media
                     }

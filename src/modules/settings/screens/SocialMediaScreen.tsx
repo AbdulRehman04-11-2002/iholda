@@ -67,30 +67,34 @@ export const SocialMediaScreen = () => {
   };
 
   const openSocialMediaApp = (platform, socialLink) => {
+    console.log(platform);
     let webURL;
     const isFullURL =
       socialLink.startsWith('http') ||
       socialLink.startsWith('https') ||
       socialLink.startsWith('www');
 
+    console.log('isFullURL', isFullURL);
+
     switch (platform) {
       case 'facebook':
-        webURL = isFullURL ? socialLink.link : `https://www.facebook.com/${socialLink}`;
+        webURL = isFullURL ? socialLink : `https://www.facebook.com/${socialLink}`;
         break;
       case 'instagram':
-        webURL = isFullURL ? socialLink.link : `https://www.instagram.com/${socialLink}`;
+        webURL = isFullURL ? socialLink : `https://www.instagram.com/${socialLink}`;
         break;
       case 'twitter':
-        webURL = isFullURL ? socialLink.link : `https://twitter.com/${socialLink}`;
+        webURL = isFullURL ? socialLink : `https://twitter.com/${socialLink}`;
         break;
       case 'tiktok':
-        webURL = isFullURL ? socialLink.link : `https://www.tiktok.com/@${socialLink}`;
+        webURL = isFullURL ? socialLink : `https://www.tiktok.com/@${socialLink}`;
         break;
       case 'youtube':
-        webURL = isFullURL ? socialLink.link : `https://www.youtube.com/${socialLink}`;
+        console.log('P === yt');
+        webURL = isFullURL ? socialLink : `https://www.youtube.com/${socialLink}`;
         break;
       case 'website':
-        webURL = isFullURL ? socialLink.link : `http://${socialLink}`;
+        webURL = isFullURL ? socialLink : `http://${socialLink}`;
         break;
       default:
         console.error('Unsupported platform:', platform);
@@ -105,7 +109,7 @@ export const SocialMediaScreen = () => {
   };
 
   const handleLinkAccount = async index => {
-    const link = linkInput[index];
+    const link = linkInput[index]?.toLowerCase();
     if (!isValidURL(link)) {
       setInputError(prevErrors => {
         const newErrors = [...prevErrors];
@@ -120,17 +124,23 @@ export const SocialMediaScreen = () => {
     }
     const updatedUserData = {
       ...userData,
-      socialLinks: userData.socialLinks.map((socialLink, i) => ({
+      socialLinks: userData?.socialLinks?.map((socialLink, i) => ({
         ...socialLink,
         link: i === index ? link : socialLink.link,
       })),
     };
+    console.log('Updated user links: ', updatedUserData);
     setIsTextInputVisible(prevVisible => {
       const newVisible = [...prevVisible];
       newVisible[index] = false;
       return newVisible;
     });
-    await handleUpdateSetting(updatedUserData);
+    await handleUpdateSetting({
+      ...updatedUserData,
+      userLinks: { socialLinks: updatedUserData.socialLinks },
+    });
+
+    // await handleUpdateSetting(updatedUserData);
     Toast.show({
       type: 'success',
       text1: 'Link updated successfully',
@@ -139,9 +149,11 @@ export const SocialMediaScreen = () => {
   };
 
   const handleDeleteLink = async platform => {
+    console.log('Deleting link');
     const updatedSocialLinks = userData.socialLinks.map(link =>
       link.platform === platform ? { ...link, link: '' } : link,
     );
+    console.log(updatedSocialLinks);
     const updatedUserData = {
       ...userData,
       socialLinks: updatedSocialLinks,
@@ -150,7 +162,7 @@ export const SocialMediaScreen = () => {
       type: 'success',
       text1: 'Link deleted successfully',
     });
-    handleUpdateSetting(updatedUserData);
+    handleUpdateSetting({ ...updatedUserData, userLinks: { socialLinks: updatedSocialLinks } });
   };
 
   return (
@@ -160,66 +172,69 @@ export const SocialMediaScreen = () => {
         centerComponent={<Text style={{ fontSize: 16, fontWeight: '500' }}>Add Social media</Text>}
       />
       <View style={{ paddingHorizontal: 2, paddingTop: 8 }}>
-        {userData.socialLinks.map((socialLink, index) => (
-          <View key={index}>
-            <CustomSocialLink
-              title={socialLink.platform.charAt(0).toUpperCase() + socialLink.platform.slice(1)}
-              rightComponent={
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  {isTextInputVisible[index] ? (
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        backgroundColor: 'white',
-                        height: 40,
-                        paddingHorizontal: 10,
-                        borderRadius: 30,
-                        borderColor: inputError[index] ? 'red' : 'gray',
-                        borderWidth: 1,
-                      }}>
-                      <TextInput
-                        placeholder="Paste link"
-                        onChangeText={text => handleLinkInputChange(index, text)}
-                        value={linkInput[index]}
-                        style={{ width: 100 }}
-                      />
-                      <TouchableOpacity
-                        onPress={() => handleLinkAccount(index)}
-                        style={{ justifyContent: 'center', width: 'auto', paddingLeft: 7 }}>
-                        <FontAwesome5 size={20} name="check-circle" />
-                      </TouchableOpacity>
-                    </View>
-                  ) : socialLink.link !== '' ? (
-                    <View className="flex-row items-center">
-                      <TouchableOpacity
-                        className="justify-center"
-                        onPress={() => openSocialMediaApp(socialLink.platform, socialLink.link)}>
-                        <FontAwesome5
-                          size={20}
-                          name={socialLink.platform === 'website' ? 'globe' : socialLink.platform}
+        {userData.socialLinks.map((socialLink, index) => {
+          console.log('socialLink: ', socialLink);
+          return (
+            <View key={index}>
+              <CustomSocialLink
+                title={socialLink.platform.charAt(0).toUpperCase() + socialLink.platform.slice(1)}
+                rightComponent={
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    {isTextInputVisible[index] ? (
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          backgroundColor: 'white',
+                          height: 40,
+                          paddingHorizontal: 10,
+                          borderRadius: 30,
+                          borderColor: inputError[index] ? 'red' : 'gray',
+                          borderWidth: 1,
+                        }}>
+                        <TextInput
+                          placeholder="Paste link"
+                          onChangeText={text => handleLinkInputChange(index, text)}
+                          value={linkInput[index]}
+                          style={{ width: 100 }}
                         />
-                      </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => handleLinkAccount(index)}
+                          style={{ justifyContent: 'center', width: 'auto', paddingLeft: 7 }}>
+                          <FontAwesome5 size={20} name="check-circle" />
+                        </TouchableOpacity>
+                      </View>
+                    ) : socialLink.link !== '' ? (
+                      <View className="flex-row items-center">
+                        <TouchableOpacity
+                          className="justify-center"
+                          onPress={() => openSocialMediaApp(socialLink.platform, socialLink.link)}>
+                          <FontAwesome5
+                            size={20}
+                            name={socialLink.platform === 'website' ? 'globe' : socialLink.platform}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => handleDeleteLink(socialLink.platform)}
+                          style={{ justifyContent: 'center', width: 'auto', paddingLeft: 7 }}>
+                          <DeleteLinkIcon />
+                        </TouchableOpacity>
+                      </View>
+                    ) : (
                       <TouchableOpacity
-                        onPress={() => handleDeleteLink(socialLink.platform)}
-                        style={{ justifyContent: 'center', width: 'auto', paddingLeft: 7 }}>
-                        <DeleteLinkIcon />
+                        onPress={() => toggleLinkInput(index)}
+                        style={{ justifyContent: 'center', width: 'auto' }}>
+                        <Text style={{ fontSize: 16, fontWeight: '500', marginTop: 2 }}>
+                          Link Account
+                        </Text>
                       </TouchableOpacity>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      onPress={() => toggleLinkInput(index)}
-                      style={{ justifyContent: 'center', width: 'auto' }}>
-                      <Text style={{ fontSize: 16, fontWeight: '500', marginTop: 2 }}>
-                        Link Account
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              }
-            />
-          </View>
-        ))}
+                    )}
+                  </View>
+                }
+              />
+            </View>
+          );
+        })}
       </View>
     </View>
   );

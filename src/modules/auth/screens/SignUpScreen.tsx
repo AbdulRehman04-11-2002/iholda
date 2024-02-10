@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import Button from 'components/Button';
 import { useAppNavigation } from 'hooks/useAppNavigation';
 import { useLoadCountries } from 'hooks/useLoadContries';
 import { useMutation } from 'react-query';
 import Api from 'services/Api';
-import { text } from 'theme/text';
 import { CountryCodeType } from 'types/AuthTypes';
 import { INITIAL_SELECTED_COUNTRY } from 'utils/fixtures';
 
@@ -17,7 +16,6 @@ import PhoneInput from '../components/PhoneInput';
 import { setCountryCode } from 'store/auth/userSlice';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { height, verticalScale } from 'utils/helpers';
-import Toast from 'react-native-toast-message';
 import CustomErrorModal from 'components/ErrorModal/errorModal';
 
 const SignUpScreen = () => {
@@ -53,7 +51,7 @@ const SignUpScreen = () => {
       // console.log("🚀 ~ file: SignUpScreen.tsx:51 ~ SignUpScreen ~ error:", error?.message)
       if (error.message === 'Try again!') {
         setErrorText('Invalid phone number');
-        setModalVisible(true)
+        setModalVisible(true);
         // Toast.show({type:'error',text1:"Invalid phone number"});
         return;
       }
@@ -134,9 +132,9 @@ const SignUpScreen = () => {
           buttonTitle="CLOSE"
         />
 
-        <View className='w-full absolute bottom-0 pb-5'>
-          <TouchableOpacity onPress={() => navigate("PrivacyPolicy")}>
-            <Text className='text-black text-center underline'>Privacy Policy</Text>
+        <View className="w-full absolute bottom-0 pb-5">
+          <TouchableOpacity onPress={() => navigate('PrivacyPolicy')}>
+            <Text className="text-black text-center underline">Privacy Policy</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

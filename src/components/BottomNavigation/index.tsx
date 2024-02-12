@@ -24,8 +24,6 @@ const BottomNavigation = ({ navigation: { navigate }, state }: BottomTabBarProps
 
   useEffect(() => {
     socketService.on(`getNotificationsCount/${user?._id}`, ({ data }) => {
-      console.log('getNotificationsCount');
-      console.log('🚀 ~ socketService.on ~ data:', data);
       setNotifCount(data ?? 0);
     });
   }, []);

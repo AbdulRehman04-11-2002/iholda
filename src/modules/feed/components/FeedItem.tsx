@@ -28,6 +28,8 @@ import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
 import VideoPlayer from 'expo-video-player';
 import { text } from 'theme/text';
+import socketService from 'services/Socket';
+import { Comment } from '../types/feedTypes';
 
 const LETTERS = [
   'a',
@@ -90,6 +92,7 @@ interface Props {
   users: any;
   postId: string;
   quizzData: any;
+  alldata: any;
 }
 
 const FeedItem = ({
@@ -121,6 +124,7 @@ const FeedItem = ({
   users,
   postId,
   quizzData,
+  alldata
 }: Props) => {
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
@@ -130,6 +134,7 @@ const FeedItem = ({
   const { user } = useSelector(userSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
   const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
+  const [commentData, setCommentData] = useState<Comment[]>([]);
   const { mutate: bookmark } = useMutation(Api.bookMarkPost);
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
   const [commentModal, setCommentModal] = useState(false);
@@ -167,10 +172,10 @@ const FeedItem = ({
 
   const [commenstCount, setCommentsCount] = useState<number>(0);
 
-  useEffect(() => {
-    if (commentsData) setCommentsCount(commentsData?.data?.commentsData?.result?.length ?? 0);
-  }, [commentsData]);
-  const incrementCommentsCount = () => setCommentsCount(prev => prev + 1);
+  // useEffect(() => {
+  //   if (commentsData) setCommentsCount(commentsData?.data?.commentsData?.result?.length ?? 0);
+  // }, [commentsData]);
+  const incrementCommentsCount = () => null;
   // console.log("🚀 ~ commentsData:", commentsData?.data.commentsData.result)
 
   const indexRef = useRef(index);
@@ -250,11 +255,13 @@ const FeedItem = ({
     // Load and unload audio based on currentIndex and index
     // console.log('🚀 ~ current index:', currentIndex);
     // console.log('🚀 ~ item index:', index);
-    let intervalId;
+    // let intervalId;
 
     if (index < currentIndex + 3) {
       loadAudio();
     }
+    console.log("🚀 ~ useEffect ~ currentIndex:", currentIndex)
+    console.log("🚀 ~ useEffect ~ index:", index)
 
     if (currentIndex === index) {
       // intervalId = setInterval(incrementNumber, 2000);
@@ -271,11 +278,22 @@ const FeedItem = ({
     // }
 
     // setQuizQuestionIntervalID(intervalId);
-  }, [currentIndex, isFocused]);
+  }, [currentIndex, isFocused,alldata]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
   };
+
+
+
+  useEffect(() => {
+    socketService.on(`newComment/${postId}`, data => {
+      console.log('🚀 newComment ~ data:', data);
+      setCommentData(data?.commentsData?.result?.reverse());
+    });
+
+  }, []);
+
 
   return (
     <View style={{ flex: 1 }}>
@@ -458,6 +476,7 @@ const FeedItem = ({
         visible={commentModal}
         setVisible={() => setCommentModal(prev => !prev)}
         comments={commentsData?.data.commentsData.result ?? null}
+        data={commentData} setData={setCommentData}
       />
       <FeedItemDetailsBar
         users={users}
@@ -484,7 +503,7 @@ const FeedItem = ({
         bookmarks={bookmarks}
         shares={shares}
         likes={likes}
-        comments={commenstCount}
+        comments={commentData.length}
         onPressLike={() => {
           likePost(
             { postId: id },

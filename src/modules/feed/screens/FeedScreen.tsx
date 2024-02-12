@@ -50,6 +50,13 @@ const FeedScreen = () => {
   const tabBarHeight = useBottomTabBarHeight();
 
   const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
+  const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
+
+
+  const toTop = () => {
+    // use current
+    flatListRef?.current?.scrollToOffset({ animated: true, offset: 0 })
+}
 
   const isFocused = useIsFocused();
   // const { status } = userAppInit();
@@ -63,16 +70,15 @@ const FeedScreen = () => {
   };
 
   const { height: newHeight } = useWindowDimensions();
-  console.log('🚀 ~ file: FeedScreen.tsx:60 ~ FeedScreen ~ newHeight:', newHeight);
   // console.log("🚀 ~ file: FeedScreen.tsx:58 ~ FeedScreen ~ kdj:", kdj)
 
   const ITEM_HEIGHT = newHeight - (newHeight / 100) * 8;
-  console.log('🚀 ~ file: FeedScreen.tsx:64 ~ FeedScreen ~ ITEM_HEIGHT:', ITEM_HEIGHT);
   // console.log("🚀 ~ file: FeedScreen.tsx:61 ~ FeedScreen ~ height:", height)
   // units.vh * 8
   const onRefresh = () => {
-    // setRefreshing(true);
+    setRefreshing(true);
     refetch().finally(() => {
+      toTop();
       setRefreshing(false);
     });
   };
@@ -136,6 +142,7 @@ const FeedScreen = () => {
           userId1={users[0]?.user?._id}
           userId2={users[1] ? users[1]?.user?._id : ''}
           audio={item?.audio?.mediaId}
+          alldata={data?.result?.posts}
         />
       </Pressable>
     );
@@ -143,7 +150,12 @@ const FeedScreen = () => {
 
   useEffect(() => {
     if (isFocused) {
-      refetch();
+      setIndex(undefined);
+      
+      refetch().finally(() => {
+        setIndex(0);
+        toTop();
+      });
       getUpdatedUserData();
     }
   }, [isFocused]);
@@ -169,10 +181,12 @@ const FeedScreen = () => {
       {__DEV__ && <View style={{ height: StatusBar.currentHeight, backgroundColor: 'black' }} />}
       <FeedHeader />
       {isLoading ||
-        (refreshing && (
+        (refreshing && Platform.OS === 'ios' ? (
           <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
             <ActivityIndicator color={colors.saffron} size={'large'} />
           </View>
+        ) : (
+          false
         ))}
       <View
         style={{
@@ -194,6 +208,7 @@ const FeedScreen = () => {
           </View>
         ) : (
           <FlatList
+            ref={flatListRef}
             data={data?.result?.posts ?? []}
             className="bg-black"
             renderItem={renderItem}

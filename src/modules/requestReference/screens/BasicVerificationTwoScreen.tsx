@@ -77,7 +77,8 @@ export const BasicVerificationTwoScreen = () => {
   };
 
   const showDatePicker = () => {
-    setDatePickerVisibility(true);
+    console.log("🚀 ~ showDatePicker ~ true:", true)
+    setDatePickerVisibility(prev => !prev);
   };
 
   const handleDateChange = (event, selectedDate) => {
@@ -122,15 +123,21 @@ export const BasicVerificationTwoScreen = () => {
               />
               <TouchableOpacity onPress={showDatePicker}>
                 <Text>Date of birth</Text>
-                <TextInput
+                <View className={`bg-neutral-200 rounded-3xl h-12 px-4 w-full justify-center ${
+                    errors.dob ? 'border-red-600 border-2' : ''
+                  }`} >
+                  <Text style={{ color: touched ? "black": "gray"}} >{touched ? formatDate(date) : '01/09/2000'}</Text>
+                </View>
+
+                {/* <TextInput
                   placeholder={'01/09/2000'}
-                  editable={true}
+                  editable={false}
                   value={touched ? formatDate(date) : ''}
                   className={`bg-neutral-200 rounded-3xl h-12 px-4 w-full text-black ${
                     errors.dob ? 'border-red-600 border-2' : ''
                   }`}
                   placeholderTextColor={'gray'}
-                />
+                /> */}
                 <View className="h-5">
                   {errors.dob && <Text style={{ color: 'red' }}>{errors.dob}</Text>}
                 </View>

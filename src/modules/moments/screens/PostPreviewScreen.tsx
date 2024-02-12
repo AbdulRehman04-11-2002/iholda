@@ -1,4 +1,4 @@
-import { ImageBackground, Pressable, View, Image, Text, ActivityIndicator } from 'react-native';
+import { ImageBackground, Pressable, View, Image, Text, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   NavigationProp,
@@ -25,13 +25,15 @@ import { useMutation } from 'react-query';
 import Api from 'services/Api';
 import { TEXT_POST_COLOR } from '../constants';
 
-let recording = new Audio.Recording();
+// let recording = new Audio.Recording();
+// let recording : Audio.Recording;
 
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   console.log('~ isLoading:', isLoading);
-  // const [recording, setRecording] = useState<Audio.Recording | undefined>();
+  const [recording, setRecording] = useState<Audio.Recording | undefined>();
+  const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
   const [isRecording, setIsRecording] = useState(false);
 
   const {
@@ -67,6 +69,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       return { status: 502 };
     }
   }
+
+  console.log("recording?.getURI()",recordedUri);
+  
 
   const makePost = async () => {
     if (isLoading) return;
@@ -115,7 +120,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
     }
 
-    const audioUri = recording?.getURI();
+    const audioUri = recordedUri;
+    console.log("🚀 ~ makePost ~ audioUri:", audioUri)
     if (audioUri) {
       const audioObject: any = {
         name: audioUri.split('/').pop(),
@@ -148,7 +154,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           });
           // dispatchNavigation(StackActions.popToTop());
           // goBack();
-        }, 10000);
+        }, mediaType === 'PHOTO' ? 100:10000);
       })
       .catch(() => setIsLoading(false));
   };
@@ -163,8 +169,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       });
       setIsRecording(true);
       console.log('Starting recording..');
-      await recording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-      await recording.startAsync();
+
+      const { recording } = await Audio.Recording.createAsync( Audio.RecordingOptionsPresets.HIGH_QUALITY);
+
+      setRecording(recording)
+      // await recording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+      // await recording.startAsync();
       console.log('Recording started');
     } catch (err) {
       console.error('Failed to start recording', err);
@@ -174,26 +184,42 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   async function stopRecording() {
     console.log('Stopping recording..');
     setIsRecording(false);
-    await recording.stopAndUnloadAsync();
-    const uri = recording.getURI();
+
+    setRecording(undefined);
+    await recording?.stopAndUnloadAsync();
+    await Audio.setAudioModeAsync(
+      {
+        allowsRecordingIOS: false,
+      }
+    );
+
+    // await recording.stopAndUnloadAsync();
+    const uri = recording?.getURI();
     console.log('Recording stopped and stored at', uri);
+    setRecordedUri(uri);
   }
 
   const handleAudioPress = () => {
-    if (recording?.getURI() && !isRecording) {
-      recording = new Audio.Recording();
-    }
+    // if (recording?.getURI() && !isRecording) {
+    //   // recording = new Audio.Recording();
+    // }
     if (!isRecording) startRecording();
     else stopRecording();
   };
 
   useEffect(() => {
+    // recording = new Audio.Recording();
     return () => {
+      // recording = new Audio.Recording();
+      // recording.stopAndUnloadAsync();
       dispatch(resetState());
     };
   }, []);
 
+  const KeyboardAvoid = ({children}:any) => Platform.OS === "ios" ? <KeyboardAvoidingView  style={{ flex: 1}} behavior='padding'>{children}</KeyboardAvoidingView>: <>{children}</>
+
   return (
+    <KeyboardAvoid>
     <View className="flex-1 justify-center ">
       <View style={{ flex: 1, width: '100%', zIndex: 9999 }}>
         {isLoading && (
@@ -263,6 +289,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         </Pressable>
       </View>
     </View>
+    </KeyboardAvoid>
   );
 };
 

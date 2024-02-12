@@ -20,6 +20,7 @@ interface Props {
   userName?: string;
   description: string;
   otherUser?: boolean;
+  // isBookmark?: boolean;
 }
 
 const Profile = ({
@@ -31,12 +32,15 @@ const Profile = ({
   userName,
   description,
   otherUser,
+  // isBookmark = false
 }: Props) => {
   const [data, setData] = useState<{ data: { data: UserMoment[] } }>();
   const [activeIndex, setActiveIndex] = useState(0);
+  // const [isBookmark, setIsBookmark] = useState(false);
   const {user} = useSelector(userSelector);
   const getMets = async (getBookmarks: number) => {
     if (getBookmarks === 1) return;
+    // if (getBookmarks === 2) setIsBookmark(true);
     try {
       setActiveIndex(getBookmarks);
       setData({ data: { data: [] } });
@@ -92,7 +96,7 @@ const Profile = ({
         </>
       }
       renderItem={({ item, index }) => (
-        <ProfilePostItem user={user ?? null} onPress={onPressMet} item={item} index={index} />
+        <ProfilePostItem sendData={activeIndex === 2} user={user ?? null} onPress={onPressMet} item={item} index={index} />
       )}
     />
   );

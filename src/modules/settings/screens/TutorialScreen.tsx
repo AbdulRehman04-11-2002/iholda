@@ -7,6 +7,7 @@ import {
   Modal,
   ScrollView,
   SafeAreaView,
+  Platform,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 // import Modal from 'react-native-modal'
@@ -65,13 +66,14 @@ export const TutorialScreen = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, }}>
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
         <Header
+        customTopHeight={Platform.OS === "ios" ? 2: undefined}
           showBackIcon
           centerComponent={<Text className="text-black text-xl font-semibold mt-2">Tutorials</Text>}
         />
-        <View className="mt-4">
+        <View >
           <Text className="mt-2 font-semibold text-base">Recommended</Text>
           <TutorialItem title="How to deposit plastics" onPress={toggleModal} />
           <Text className={`font-semibold text-base ${isSmallScreen ? 'mt-5' : 'mt-8'}`}>
@@ -109,29 +111,31 @@ export const TutorialScreen = () => {
           animationType="slide"
           onRequestClose={toggleModal}
           style={{ backgroundColor: 'black' }}>
-          <View style={{ flex: 1, marginTop: 10 }}>
-            <View style={{ alignSelf: 'flex-end' }}>
-              <TouchableOpacity
-                style={{
-                  marginHorizontal: 16,
-                  marginVertical: 16,
-                }}
-                onPress={toggleModal}>
-                <Ionicons name="close-a" size={20} color="black" />
-              </TouchableOpacity>
+          <SafeAreaView style={{ flex: 1}}>
+            <View style={{ flex: 1, }}>
+              <View style={{ alignSelf: 'flex-end' }}>
+                <TouchableOpacity
+                  style={{
+                    marginHorizontal: 16,
+                    marginVertical: 16,
+                  }}
+                  onPress={toggleModal}>
+                  <Ionicons name="close-a" size={20} color="black" />
+                </TouchableOpacity>
+              </View>
+              <Video
+                source={TestVideo}
+                shouldPlay
+                rate={1.0}
+                volume={1.0}
+                isMuted={false}
+                isLooping
+                resizeMode={ResizeMode.CONTAIN}
+                useNativeControls
+                style={{ flex: 1 }}
+              />
             </View>
-            <Video
-              source={TestVideo}
-              shouldPlay
-              rate={1.0}
-              volume={1.0}
-              isMuted={false}
-              isLooping
-              resizeMode={ResizeMode.CONTAIN}
-              useNativeControls
-              style={{ flex: 1 }}
-            />
-          </View>
+          </SafeAreaView>
         </Modal>
       </ScrollView>
     </SafeAreaView>

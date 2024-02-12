@@ -48,12 +48,19 @@ const FeedDetailView = ({ route }: any) => {
   const { user } = useSelector(userSelector);
 
   const isFocused = useIsFocused();
-  const { item: item0 } = route.params;
+  const { item: routeData } = route.params;
+  const item0 = routeData?.users;
+  // console.log("🚀 ~ FeedDetailView ~ item0:", item0[1]?.user?.userName)
   const thumbRef: any = useRef();
   const topRef: any = useRef();
 
   async function getTwoUserMet() {
     try {
+      if (routeData?.bookmark?.post) {
+        setData([routeData?.bookmark]);
+        setIsLoading(false);
+        return;
+      }
       console.log('🚀 ~ file: FeedDetailView.tsx:60 ~ getTwoUserMet ~ item0:', item0);
       const response = await fetch(
         Api.baseUrl +
@@ -201,6 +208,8 @@ const FeedDetailView = ({ route }: any) => {
                   ? item?.users
                   : [{ user: item?.user }];
             const quizzData = item?.userQuiz?.rawQuizData;
+
+            const itemMedia = isMet ? item?.media ?? [] : item?.media ?? [];
             return (
               <View style={{ width, paddingHorizontal: 10 }}>
                 <View className="flex-1 border-2 border-white rounded-3xl overflow-hidden mt-10">
@@ -214,7 +223,7 @@ const FeedDetailView = ({ route }: any) => {
                     onPressLike={() => getTwoUserMet()}
                     shares={item.post?.shareCount}
                     bookmarks={item.post?.bookmarkCount}
-                    username={item0[1]?.user?.userName}
+                    username={item0[1]?.user?.userName ? item0[1]?.user?.userName: item0[0]?.user?.userName}
                     canGoBack={() => true}
                     useTabHeight={false}
                     likes={item.post?.likes?.length}
@@ -230,9 +239,7 @@ const FeedDetailView = ({ route }: any) => {
                     userpic2={item.users ? item.users[1]?.user?.photo : ''}
                     userId1={item.users ? item.users[0]?.user?._id : item?.user?._id}
                     userId2={item.users ? item.users[1]?.user?._id : ''}
-                    media={
-                      item?.post?.userQuiz ? [item?.post?.userQuiz.recording] : item?.post?.media
-                    }
+                    media={item?.post?.userQuiz ? [item?.post?.userQuiz.recording] : itemMedia}
                     image=""
                   />
                 </View>

@@ -8,9 +8,15 @@ import { ResizeMode } from 'expo-av';
 import VideoPlayer from 'expo-video-player';
 import { User } from 'types/AuthTypes';
 
-type Props = { index: number; item: any; onPress?: (val: any) => void; user: User | null };
+type Props = {
+  sendData?: boolean;
+  index: number;
+  item: any;
+  onPress?: (val: any) => void;
+  user: User | null;
+};
 
-const ProfilePostItem = ({ user, item, onPress }: Props) => {
+const ProfilePostItem = ({ user, item, onPress, sendData }: Props) => {
   const userQuiz = item?.post?.userQuiz ?? item?.userQuiz;
   const met = item?.post?.met ?? item?.met;
 
@@ -40,7 +46,13 @@ const ProfilePostItem = ({ user, item, onPress }: Props) => {
 
   return (
     <TouchableOpacity
-      onPress={() => onPress && onPress(users)}
+      onPress={() =>
+        onPress &&
+        onPress({
+          users,
+          bookmark: sendData ? { ...item, post: item, users: users, media: media } : {},
+        })
+      }
       style={[
         {
           height: width / 2.4,

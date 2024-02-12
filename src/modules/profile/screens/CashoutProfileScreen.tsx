@@ -1,6 +1,6 @@
 import Header from 'components/Header/Header';
 import { CustomReferenceButton } from 'modules/requestReference/components/CustomReferenceButton';
-import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, Platform } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 // import Icon from 'react-native-vector-icons/MaterialIcons';
 import Icon from '@expo/vector-icons/MaterialIcons';
@@ -38,10 +38,10 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
 
   const alert1 = (text1: string) => {
     Toast.show({
-      type: "info",
-      text1
-    })
-  }
+      type: 'info',
+      text1,
+    });
+  };
 
   const isSmallScreen = height < 700;
   // const handleValueChange = (value: string) => {
@@ -97,10 +97,14 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
               value={withdrawAmmount}
               onChangeText={val => {
                 // if(!val) return;
-                if (numbers.includes(!val?.length ? val : val[val?.length - 1]) && val.split('.').length - 1 <= 1)
+                if (
+                  numbers.includes(!val?.length ? val : val[val?.length - 1]) &&
+                  val.split('.').length - 1 <= 1
+                )
                   setWithdrawAmmount(val);
               }}
               placeholder="0"
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
               placeholderTextColor={'black'}
               keyboardType="numeric"
               style={{

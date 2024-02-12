@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import Icons from 'components/Icons';
 import { CountryCodeType } from 'types/AuthTypes';
 import { verticalScale } from '../../../utils/helpers';
@@ -36,9 +36,11 @@ const PhoneInput = ({
       <Text className="text-18 ml-1 text-white">{selectedCountry.phone}</Text>
     </Pressable>
     <TextInput
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+
       value={value}
       editable={editable}
-      returnKeyType="next"
+      // returnKeyType="next"
       keyboardType="phone-pad"
       onChangeText={onChangeText}
       style={{ letterSpacing: 2 }}

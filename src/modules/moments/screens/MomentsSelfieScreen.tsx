@@ -157,11 +157,16 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   const goToMomentsUpload = async () => {
-    if (!matchedUser || !user?.user?._id) return;
     if (isLoading) return;
+    
+    setIsLoading(true);
+    
+    
+    if (!matchedUser || !user?.user?._id) return setIsLoading(false);
     const l = await getLocation();
-
+    
     if (!l) {
+      setIsLoading(false);
       Toast.show({
         type: 'error',
         text1: 'Allow location to post quiz.',
@@ -171,7 +176,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
     const adrs = await handleLocation(l);
 
-    setIsLoading(true);
 
     let formdata = new FormData();
 

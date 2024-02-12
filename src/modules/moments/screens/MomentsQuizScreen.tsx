@@ -140,6 +140,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const postQuiz = async () => {
     if (isLoading) return;
 
+
+    setIsLoading(true);
+
     const l = await getLocation();
 
     if (!l) {
@@ -147,6 +150,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         type: 'error',
         text1: 'Allow location to post quiz.',
       });
+      setIsLoading(false);
       return;
     }
 

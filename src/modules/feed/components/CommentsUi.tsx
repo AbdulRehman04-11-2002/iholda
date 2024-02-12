@@ -37,6 +37,8 @@ type Props = {
   comments: Comment[] | null;
   postId: string;
   incrementCommentsCount: () => void;
+  data: Comment[];
+  setData: any;
 };
 
 const dottedLine = (extraStyles: StyleProp<ViewStyle> = {}) => (
@@ -90,12 +92,14 @@ const Commentsui = ({
   likes,
   postId: postID,
   incrementCommentsCount,
+  data,
+  setData,
 }: Props) => {
   // console.log('🚀 ~ postID:', postID);
   const onClose = () => setVisible(false);
   const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
-  const [data, setData] = useState<Comment[]>([]);
+  // const [data, setData] = useState<Comment[]>([]);
   const [inp, setInp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
@@ -225,12 +229,12 @@ const Commentsui = ({
     if (comments) setData(comments.reverse());
   }, [comments]);
 
-  useEffect(() => {
-    socketService.on(`newComment/${postID}`, data => {
-      console.log('🚀 newComment ~ data:', data);
-      setData(data?.commentsData?.result?.reverse());
-    });
-  }, []);
+  // useEffect(() => {
+  //   socketService.on(`newComment/${postID}`, data => {
+  //     console.log('🚀 newComment ~ data:', data);
+  //     setData(data?.commentsData?.result?.reverse());
+  //   });
+  // }, []);
 
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
@@ -379,7 +383,7 @@ const Commentsui = ({
                         commentData,
                       );
                       setData(updatedCommentsData);
-                    } else setData(prevData => [...prevData, { ...commentData }]);
+                    } else setData((prevData : any) => [...prevData, { ...commentData }]);
 
                     if (!selectedComment)
                       scrollViewRef?.current?.scrollTo({

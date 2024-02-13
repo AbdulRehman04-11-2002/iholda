@@ -41,6 +41,7 @@ import PlasticActivityScreen from 'modules/activity/screens/PlasticAgentActivity
 import DiscountUserSelect from 'modules/restaurants/screens/DiscountUserSelect';
 import DiscountQrScreen from 'modules/restaurants/screens/DiscountQrScreen';
 import PlasticScreen from 'modules/plastic/screens/PlasticScreen';
+import ReportPost from 'modules/feed/screens/ReportPost';
 
 const MainStack = createNativeStackNavigator();
 
@@ -206,6 +207,11 @@ export default function MainNavigator() {
           name="PlasticActivityScreen"
           component={PlasticActivityScreen}
         />
+         <MainStack.Screen
+        options={commonOptions}
+        name="ReportScreen"
+        component={ReportPost}
+      />
       </MainStack.Navigator>
     </NavigationContainer>
   );

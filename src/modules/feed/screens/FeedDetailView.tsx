@@ -1,14 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Image,
-  ImageBackground,
-  ListRenderItem,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -16,10 +11,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from 'hooks/useAppNavigation';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import Api from 'services/Api';
 import colors from 'theme/colors';
 import { height, width, units, wH, wW } from 'utils/helpers';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
@@ -33,11 +29,14 @@ import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
 import { ResizeMode } from 'expo-av';
 import VideoPlayer from 'expo-video-player';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import Toast from 'react-native-toast-message';
+import IonIcons from '@expo/vector-icons/Ionicons';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
 
-const FeedDetailView = ({ route }: any) => {
+const FeedDetailView = ({ route, navigation }: any) => {
   const [refreshing, setRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -46,13 +45,55 @@ const FeedDetailView = ({ route }: any) => {
   // console.log('🚀 ~ file: FeedDetailView.tsx:45 ~ FeedDetailView ~ data:', data);
   // const {} = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
+  const [postId, setPostID] = useState('');
 
+  const { navigate } = navigation;
   const isFocused = useIsFocused();
   const { item: routeData } = route.params;
   const item0 = routeData?.users;
   // console.log("🚀 ~ FeedDetailView ~ item0:", item0[1]?.user?.userName)
   const thumbRef: any = useRef();
   const topRef: any = useRef();
+
+  const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
+
+  const snapPoints = useMemo(() => ['20%'], []);
+  const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+
+  const onPenSheet = () => {
+    bottomSheetRef.current?.snapToIndex(0);
+    // bottomSheetRef.current?.expand();
+  };
+
+  const closeSheet = () => {
+    bottomSheetRef.current?.close();
+  };
+
+  const setPostId = (id: string) => {
+    onPenSheet();
+    setPostID(id);
+  };
+
+  const sharePost = () => {
+    if (isloading) return;
+    mutate(
+      { postId: postId },
+      {
+        onSuccess(data) {
+          // ToastAndroid.showWithGravity(
+          //   'Post shared',
+          //   ToastAndroid.SHORT,
+          //   ToastAndroid.CENTER,
+          // );
+          closeSheet();
+          Toast.show({
+            type: 'success',
+            text1: 'Post shared',
+          });
+        },
+      },
+    );
+  };
 
   async function getTwoUserMet() {
     try {
@@ -214,6 +255,8 @@ const FeedDetailView = ({ route }: any) => {
               <View style={{ width, paddingHorizontal: 10 }}>
                 <View className="flex-1 border-2 border-white rounded-3xl overflow-hidden mt-10">
                   <FeedItem
+                    setPostId={setPostId}
+                    alldata={[]}
                     quizzData={quizzData}
                     postId={item?._id}
                     users={users}
@@ -223,7 +266,9 @@ const FeedDetailView = ({ route }: any) => {
                     onPressLike={() => getTwoUserMet()}
                     shares={item.post?.shareCount}
                     bookmarks={item.post?.bookmarkCount}
-                    username={item0[1]?.user?.userName ? item0[1]?.user?.userName: item0[0]?.user?.userName}
+                    username={
+                      item0[1]?.user?.userName ? item0[1]?.user?.userName : item0[0]?.user?.userName
+                    }
                     canGoBack={() => true}
                     useTabHeight={false}
                     likes={item.post?.likes?.length}
@@ -291,8 +336,60 @@ const FeedDetailView = ({ route }: any) => {
           />
         </View>
       </View>
+
+      <BottomSheet
+        enableContentPanningGesture={true}
+        ref={bottomSheetRef}
+        index={-1}
+        snapPoints={snapPoints}
+        // onChange={handleSheetChanges}
+        handleIndicatorStyle={{ display: 'none' }}
+        handleStyle={{ display: 'none' }}
+        style={{
+          borderRadius: 25,
+          overflow: 'hidden',
+          zIndex: 9999999999,
+        }}
+        enablePanDownToClose
+        // index={0}
+        // snapPoints={snapPoints}
+      >
+        <View style={styles.contentContainer}>
+          <Text onPress={sharePost} style={styles.containerHeadline}>
+            Share{' '}
+          </Text>
+
+          <TouchableOpacity
+            onPress={() => {
+              navigate('ReportScreen', { postId, user });
+              closeSheet();
+            }}
+            className="bg-[#9D3939] rounded-full flex-row items-center justify-center px-16 h-[40px] self-center mt-4">
+            <IonIcons name="flag" size={18} color="white" />
+
+            <Text className="text-white text-[16px] ml-1">Report</Text>
+          </TouchableOpacity>
+        </View>
+      </BottomSheet>
     </>
   );
 };
 
 export default FeedDetailView;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  contentContainer: {
+    flex: 1,
+    alignItems: 'flex-start',
+  },
+  containerHeadline: {
+    fontSize: 14,
+    fontWeight: '400',
+    padding: 10,
+    textAlign: 'center',
+    width: '100%',
+  },
+});

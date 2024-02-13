@@ -338,7 +338,7 @@ const FeedItem = ({
                 Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width),
               );
             }}
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
               // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
               // const videoLink = getVideoLink(item.mediaId);
               return (
@@ -366,7 +366,7 @@ const FeedItem = ({
                       <VideoPlayer
                         videoProps={{
                           isLooping: true,
-                          shouldPlay: isFocused && index === currentIndex,
+                          shouldPlay: isFocused && index === currentIndex && index === activeIndex0,
                           resizeMode: ResizeMode.COVER,
                           source: {
                             uri: getVideoLink(item.mediaId),

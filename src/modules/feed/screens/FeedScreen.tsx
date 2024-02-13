@@ -23,7 +23,7 @@ import colors from 'theme/colors';
 import { height, units, wH, wW, windowSizes } from 'utils/helpers';
 import { Audio } from 'expo-av';
 import IonIcons from '@expo/vector-icons/Ionicons';
-import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';

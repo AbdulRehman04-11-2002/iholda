@@ -85,11 +85,7 @@ function FeedStackNavigator({ navigation, route }: any) {
         name="PlasticDeliveredDetails"
         component={PlasticDeliveredDetailsScreen}
       />
-      <FeedStack.Screen
-        options={commonOptions}
-        name="ReportScreen"
-        component={ReportPost}
-      />
+     
     </FeedStack.Navigator>
   );
 }

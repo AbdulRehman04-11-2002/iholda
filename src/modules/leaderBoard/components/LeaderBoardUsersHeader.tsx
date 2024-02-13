@@ -42,7 +42,7 @@ const LeaderBoardUsersHeader = ({ winners }: Props) => (
             </Text>
           </View>
         </View>
-      ) : null}
+      ) : <View className='h-10' />}
       <View
         className="flex-row justify-between bottom-6"
         style={{ marginHorizontal: units.vw * 12 }}>

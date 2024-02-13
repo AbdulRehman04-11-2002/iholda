@@ -124,7 +124,7 @@ const FeedItem = ({
   users,
   postId,
   quizzData,
-  alldata
+  alldata,
 }: Props) => {
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
@@ -225,6 +225,12 @@ const FeedItem = ({
     }
   }
 
+  function onAudioPlaybackStatusUpdate(status: AVPlaybackStatus) {
+    // status.isLoaded
+    if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) unloadAudio();
+    else if(status.isLoaded) playAudio();
+  }
+
   // Load and play audio when the component mounts or when the index changes
   async function loadAudio() {
     try {
@@ -243,9 +249,7 @@ const FeedItem = ({
         },
       );
 
-      sound.current.setOnPlaybackStatusUpdate(status => {
-        if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) unloadAudio();
-      });
+      sound.current.setOnPlaybackStatusUpdate(onAudioPlaybackStatusUpdate);
     } catch (error) {
       console.error('Error loading audio:', error);
     }
@@ -260,16 +264,17 @@ const FeedItem = ({
     if (index < currentIndex + 3) {
       loadAudio();
     }
-    console.log("🚀 ~ useEffect ~ currentIndex:", currentIndex)
-    console.log("🚀 ~ useEffect ~ index:", index)
+    console.log('🚀 ~ useEffect ~ post num:', index + 1);
+    console.log('🚀 ~ useEffect ~ currentIndex:', currentIndex);
+    console.log('🚀 ~ useEffect ~ index:', index);
 
-    if (currentIndex === index) {
-      // intervalId = setInterval(incrementNumber, 2000);
-      playAudio();
-    } else {
-      unloadAudio();
-      // clearInterval(intervalId);
-    }
+    // if (currentIndex === index) {
+    //   // intervalId = setInterval(incrementNumber, 2000);
+    //   playAudio();
+    // } else {
+    //   unloadAudio();
+    //   // clearInterval(intervalId);
+    // }
 
     // if (isFocused) {
     //   intervalId = setInterval(incrementNumber, 3000);
@@ -278,22 +283,18 @@ const FeedItem = ({
     // }
 
     // setQuizQuestionIntervalID(intervalId);
-  }, [currentIndex, isFocused,alldata]);
+  }, [currentIndex, isFocused, alldata]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
   };
-
-
 
   useEffect(() => {
     socketService.on(`newComment/${postId}`, data => {
       console.log('🚀 newComment ~ data:', data);
       setCommentData(data?.commentsData?.result?.reverse());
     });
-
   }, []);
-
 
   return (
     <View style={{ flex: 1 }}>
@@ -476,7 +477,8 @@ const FeedItem = ({
         visible={commentModal}
         setVisible={() => setCommentModal(prev => !prev)}
         comments={commentsData?.data.commentsData.result ?? null}
-        data={commentData} setData={setCommentData}
+        data={commentData}
+        setData={setCommentData}
       />
       <FeedItemDetailsBar
         users={users}

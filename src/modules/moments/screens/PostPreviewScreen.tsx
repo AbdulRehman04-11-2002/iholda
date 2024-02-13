@@ -1,4 +1,13 @@
-import { ImageBackground, Pressable, View, Image, Text, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import {
+  ImageBackground,
+  Pressable,
+  View,
+  Image,
+  Text,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   NavigationProp,
@@ -28,6 +37,15 @@ import { TEXT_POST_COLOR } from '../constants';
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
 
+const KeyboardAvoid = ({ children }: any) =>
+Platform.OS === 'ios' ? (
+  <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    {children}
+  </KeyboardAvoidingView>
+) : (
+  <View className='flex-1'>{children}</View>
+);
+
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -44,12 +62,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const { bottom } = useSafeAreaInsets();
 
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
+  console.log("🚀 ~ PostPreviewScreen ~ postType:", postType)
 
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
+  
 
   async function postData(url = '', data: FormData) {
     try {
@@ -61,7 +81,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         },
         body: data,
       });
-      console.log('~ 12postData ',await response.text());
+      console.log('~ 12postData ', await response.text());
 
       return { status: response.status };
     } catch (error) {
@@ -69,9 +89,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       return { status: 502 };
     }
   }
-
-  console.log("recording?.getURI()",recordedUri);
-  
 
   const makePost = async () => {
     if (isLoading) return;
@@ -87,7 +104,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       if (mediaType === 'VIDEO') {
         const result = await VideCompressor.compress(
           mediaUri,
-          { compressionMethod: 'auto',  },
+          { compressionMethod: 'auto' },
           progress => {
             console.log('Compression Progress: ', progress);
           },
@@ -121,7 +138,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
 
     const audioUri = recordedUri;
-    console.log("🚀 ~ makePost ~ audioUri:", audioUri)
+    console.log('🚀 ~ makePost ~ audioUri:', audioUri);
     if (audioUri) {
       const audioObject: any = {
         name: audioUri.split('/').pop(),
@@ -146,15 +163,18 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           alert('Something went wrong');
           return;
         }
-        setTimeout(() => {
-          setIsLoading(false);
-          reset({
-            index: 0,
-            routes: [{ name: 'BottomTabs' }],
-          });
-          // dispatchNavigation(StackActions.popToTop());
-          // goBack();
-        }, mediaType === 'PHOTO' ? 100:10000);
+        setTimeout(
+          () => {
+            setIsLoading(false);
+            reset({
+              index: 0,
+              routes: [{ name: 'BottomTabs' }],
+            });
+            // dispatchNavigation(StackActions.popToTop());
+            // goBack();
+          },
+          mediaType === 'PHOTO' ? 100 : 10000,
+        );
       })
       .catch(() => setIsLoading(false));
   };
@@ -170,9 +190,11 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       setIsRecording(true);
       console.log('Starting recording..');
 
-      const { recording } = await Audio.Recording.createAsync( Audio.RecordingOptionsPresets.HIGH_QUALITY);
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY,
+      );
 
-      setRecording(recording)
+      setRecording(recording);
       // await recording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
       // await recording.startAsync();
       console.log('Recording started');
@@ -187,11 +209,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     setRecording(undefined);
     await recording?.stopAndUnloadAsync();
-    await Audio.setAudioModeAsync(
-      {
-        allowsRecordingIOS: false,
-      }
-    );
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+    });
 
     // await recording.stopAndUnloadAsync();
     const uri = recording?.getURI();
@@ -216,79 +236,84 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     };
   }, []);
 
-  const KeyboardAvoid = ({children}:any) => Platform.OS === "ios" ? <KeyboardAvoidingView  style={{ flex: 1}} behavior='padding'>{children}</KeyboardAvoidingView>: <>{children}</>
+ 
 
   return (
     <KeyboardAvoid>
-    <View className="flex-1 justify-center ">
-      <View style={{ flex: 1, width: '100%', zIndex: 9999 }}>
-        {isLoading && (
-          <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
-            <ActivityIndicator size={'large'} color={'#FFF'} />
-          </View>
-        )}
-        {isFocused ? (
-          <View className="w-full h-full">
-            {postType === 'Video' ? (
-              <Video
-                isLooping
-                shouldPlay={true}
-                className="w-full h-full"
-                resizeMode={ResizeMode.COVER}
-                // useNativeControls
-                source={{
-                  uri: moments[0]?.localUri,
-                  // overrideFileExtensionAndroid: "mp4"
-                }}
-              />
-            ) : postType === 'Photo' ? (
-              <Image
-                resizeMode="cover"
-                className="flex-1 w-full"
-                source={{ uri: moments[0]?.localUri }}
-              />
-            ) : postType === 'Text' ? (
-              <>
-                <View
-                  style={{ backgroundColor: TEXT_POST_COLOR }}
-                  className={`w-full h-full justify-center items-center`}>
-                  <Text
-                    style={{
-                      zIndex: 9999,
-                      fontSize: 19,
-                      color: 'black',
-                      textAlign: 'center',
-                    }}>
-                    {text}
-                  </Text>
-                </View>
-              </>
-            ) : null}
-            <View style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
-              <View className="px-6">
-                <Header showBackIcon backIconColor="white" />
-              </View>
-              <PostPreviewSideActionBar isRecording={isRecording} onPressAudio={handleAudioPress} />
+      <View className="flex-1 justify-center ">
+        <View style={{ flex: 1, width: '100%', zIndex: 9999 }}>
+          {isLoading && (
+            <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
+              <ActivityIndicator size={'large'} color={'#FFF'} />
             </View>
-          </View>
-        ) : null}
+          )}
+          {isFocused ? (
+            <View className="w-full h-full">
+              {moments[0]?.type === 'VIDEO' ? (
+                <Video
+                  isLooping
+                  shouldPlay={true}
+                  className="w-full h-full"
+                  resizeMode={ResizeMode.COVER}
+                  // useNativeControls
+                  source={{
+                    uri: moments[0]?.localUri,
+                    // overrideFileExtensionAndroid: "mp4"
+                  }}
+                />
+              ) : moments[0]?.type === 'PHOTO' ? (
+                <Image
+                  resizeMode="cover"
+                  className="flex-1 w-full"
+                  source={{ uri: moments[0]?.localUri }}
+                />
+              ) : postType === 'Text' ? (
+                <>
+                  <View
+                    style={{ backgroundColor: TEXT_POST_COLOR }}
+                    className={`w-full h-full justify-center items-center`}>
+                    <Text
+                      style={{
+                        zIndex: 9999,
+                        fontSize: 19,
+                        color: 'black',
+                        textAlign: 'center',
+                      }}>
+                      {text}
+                    </Text>
+                  </View>
+                </>
+              ) : null}
+              <View
+                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+                >
+                <View className="px-6">
+                  <Header showBackIcon backIconColor="white" />
+                </View>
+                <PostPreviewSideActionBar
+                  isRecording={isRecording}
+                  onPressAudio={handleAudioPress}
+                />
+              </View>
+            </View>
+          ) : null}
+        </View>
+        <View
+          className="flex-row w-full px-6 bg-black"
+          style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+          <Input
+            value={caption}
+            onChangeText={setCaption}
+            placeholder="Add caption"
+            customInputClass="flex-1 mr-4"
+          />
+          <Pressable
+            onPress={makePost}
+            className="bg-blue rounded-full w-12 h-12 items-center justify-center">
+            <Icons.ArrowLeftIcon color={'white'} className="rotate-180" />
+          </Pressable>
+        </View>
       </View>
-      <View
-        className="flex-row w-full px-6 bg-black"
-        style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
-        <Input
-          value={caption}
-          onChangeText={setCaption}
-          placeholder="Add caption"
-          customInputClass="flex-1 mr-4"
-        />
-        <Pressable
-          onPress={makePost}
-          className="bg-blue rounded-full w-12 h-12 items-center justify-center">
-          <Icons.ArrowLeftIcon color={'white'} className="rotate-180" />
-        </Pressable>
-      </View>
-    </View>
     </KeyboardAvoid>
   );
 };

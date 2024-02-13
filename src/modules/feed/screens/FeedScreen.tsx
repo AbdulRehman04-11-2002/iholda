@@ -77,8 +77,10 @@ const FeedScreen = () => {
   // units.vh * 8
   const onRefresh = () => {
     setRefreshing(true);
+    setIndex(undefined);
     refetch().finally(() => {
-      toTop();
+      setIndex(0);
+      // toTop();
       setRefreshing(false);
     });
   };

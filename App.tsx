@@ -11,6 +11,7 @@ import Toast from 'react-native-toast-message';
 import { Modal, Text } from 'react-native';
 import CustomErrorModal from 'components/ErrorModal/errorModal';
 import { LogBox } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 LogBox.ignoreAllLogs();//Ignore all log notifications
 
 SplashScreen.preventAutoHideAsync();
@@ -50,6 +51,7 @@ export default function App() {
   }
 
   return (
+    <GestureHandlerRootView style={{ flex: 1}}>
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <CustomErrorModal
@@ -62,5 +64,6 @@ export default function App() {
       </QueryClientProvider>
       <Toast />
     </Provider>
+    </GestureHandlerRootView>
   );
 }

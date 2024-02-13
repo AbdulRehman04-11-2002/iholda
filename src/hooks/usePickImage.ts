@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { getImageFormatFromUrl } from 'utils/helpers';
+import * as MediaLibrary from 'expo-media-library';
 
 const usePickImage = () => {
   // TODO: make type
@@ -22,12 +23,17 @@ const usePickImage = () => {
 
     if (!result?.canceled) {
       const imageFormat = getImageFormatFromUrl(result?.assets[0].uri);
-      setPickedImage({
-        base64: `data:image/${imageFormat};base64,${result?.assets[0].base64}`,
-        uri: result?.assets[0].uri,
-        format: imageFormat,
-        type: result?.assets[0].type,
-      });
+      MediaLibrary.getAssetInfoAsync(result?.assets[0].assetId)
+        .then((val) => {
+          console.log(val, "darereere-----------");
+          setPickedImage({
+            base64: `data:image/${imageFormat};base64,${result?.assets[0].base64}`,
+            uri: val.localUri,
+            format: imageFormat,
+            type: result?.assets[0].type,
+          });
+          
+        });
     }
 
     setPickingLoading(false);

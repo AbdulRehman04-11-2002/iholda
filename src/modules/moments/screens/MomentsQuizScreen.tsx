@@ -113,6 +113,14 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   }
 
   const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
+    const test: any = {
+      latitude: 38.8951,
+      longitude: -77.0364,
+    };
+
+    if(__DEV__)return test;
+
+    
     let { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') {
       return;
@@ -129,6 +137,10 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const handleLocation = async (
     location: Location.LocationObjectCoords,
   ): Promise<{ country: string; city: string }> => {
+    const test: any = { country: 'Cameroon', city: ', Buea' };
+
+    if(__DEV__)return test;
+
     const name = await Location.reverseGeocodeAsync({
       latitude: location.latitude,
       longitude: location.longitude,
@@ -139,7 +151,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
   const postQuiz = async () => {
     if (isLoading) return;
-
 
     setIsLoading(true);
 
@@ -210,7 +221,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     postFormData.append('location[address]', adrs.city + ', ' + adrs.country);
     postFormData.append('location[coordinates][0]', l.longitude);
     postFormData.append('location[coordinates][1]', l.latitude);
-
 
     postFormData.append('post[userQuiz]', response.data.attemptedQuiz._id);
 
@@ -388,7 +398,11 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       </Text>
 
       <View>
-        <TouchableWithoutFeedback onPress={startStopRecording}>
+        <TouchableWithoutFeedback 
+        
+        // onPress={startStopRecording}
+        onPress={() => (isLoading ? null : (setIsLoading(true), startStopRecording()))}
+        >
           <View
             className={`bg-black py-3 rounded-full items-center self-center mb-4`}
             style={{ width: optionW }}>

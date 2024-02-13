@@ -813,7 +813,8 @@ class ApiClass {
         ...this._getAuthorization(this.token),
       })
       .get()
-      .json(result => result);
+      .json(result => result)
+      .catch(err => console.log('get comments error'));
   getWaitingNumber = async (): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')

@@ -139,15 +139,7 @@ const AddReview = ({ route }: any) => {
     dispatch(
       addMoment({
         type:
-          postType === 'Photo'
-            ? 'PHOTO'
-            : postType === 'Video'
-              ? 'VIDEO'
-              : pickedImage.type === 'image'
-                ? 'PHOTO'
-                : pickedImage.type === 'video'
-                  ? 'VIDEO'
-                  : 'PHOTO',
+          pickedImage.type === 'image' ? 'PHOTO' : pickedImage.type === 'video' ? 'VIDEO' : 'PHOTO',
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
       }),

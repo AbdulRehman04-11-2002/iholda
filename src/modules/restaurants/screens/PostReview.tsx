@@ -204,7 +204,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         )}
         {isFocused ? (
           <View className="w-full h-full">
-            {postType === 'Video' ? (
+            {moments[0]?.type === 'VIDEO' ? (
               <Video
                 isLooping
                 shouldPlay={true}
@@ -216,7 +216,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                   // overrideFileExtensionAndroid: "mp4"
                 }}
               />
-            ) : postType === 'Photo' ? (
+            ) :  moments[0]?.type === 'PHOTO' ? (
               <Image
                 resizeMode="cover"
                 className="flex-1 w-full"

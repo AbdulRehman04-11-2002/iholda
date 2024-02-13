@@ -71,7 +71,10 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       },
       body: data,
     });
-    return { ...(await response.json()), status: response.status };
+
+    console.log("Meet data --------",(await response.json())?.data?.met?.post);
+    
+    return { status: response.status };
   }
 
   const getMedia = async () => {
@@ -128,6 +131,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
+    const test: any = {
+      latitude: 38.8951,
+      longitude: -77.0364,
+    };
+
+    if(__DEV__)return test;
     try {
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
@@ -148,6 +157,10 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const handleLocation = async (
     location: Location.LocationObjectCoords,
   ): Promise<{ country: string; city: string }> => {
+    const test: any = { country: 'Cameroon', city: ', Buea' };
+
+    if(__DEV__)return test;
+
     const name = await Location.reverseGeocodeAsync({
       latitude: location.latitude,
       longitude: location.longitude,
@@ -158,13 +171,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
   const goToMomentsUpload = async () => {
     if (isLoading) return;
-    
+
     setIsLoading(true);
-    
-    
+
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
     const l = await getLocation();
-    
+
     if (!l) {
       setIsLoading(false);
       Toast.show({
@@ -176,14 +188,20 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
     const adrs = await handleLocation(l);
 
-
     let formdata = new FormData();
 
     const metMedia = postMomentsParams.moments;
     let imageObject: any, videoObject: any;
 
     if (metMedia.length) {
-      metMedia.forEach(async (element, index) => {
+      for (let index = 0; index < metMedia.length; index++){
+
+        const element = metMedia[index];
+
+        console.log("🚀 ~ metMedia.forEach ~ index:", index)
+        console.log("🚀 ~ metMedia.forEach ~ metMedia.length:", metMedia.length)
+
+
         if (element.type === 'PHOTO') {
           const imgRes = await ImageCompresor.compress(element.file, {
             progressDivider: 10,
@@ -201,6 +219,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           };
           // compressedMedia.push(imageObject);
           formdata.append('post[media]', imageObject);
+        
 
           if (metMedia.length - 1 === index) {
             // const media: any  = await getMedia();
@@ -288,7 +307,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             }, 10000);
           }
         }
-      });
+      };
     }
 
     // // const media: any  = await getMedia();

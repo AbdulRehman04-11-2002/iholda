@@ -108,7 +108,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       },
       body: data,
     });
-    // console.log('~ postData ~ response.text():', await response.text());
+    console.log('🚀 ~ postData ~ url:', url);
     return response;
   }
 
@@ -118,9 +118,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       longitude: -77.0364,
     };
 
-    if(__DEV__)return test;
+    if (__DEV__) return test;
 
-    
     let { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') {
       return;
@@ -139,7 +138,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   ): Promise<{ country: string; city: string }> => {
     const test: any = { country: 'Cameroon', city: ', Buea' };
 
-    if(__DEV__)return test;
+    if (__DEV__) return test;
 
     const name = await Location.reverseGeocodeAsync({
       latitude: location.latitude,
@@ -150,7 +149,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   };
 
   const postQuiz = async () => {
-    if (isLoading) return;
 
     setIsLoading(true);
 
@@ -205,6 +203,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
     const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
     const response = await resData.json();
+    console.log("🚀 ~ postQuiz ~ response:", response)
 
     if (resData.status !== 200) {
       alert('Something went wrong');
@@ -227,8 +226,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     postFormData.append('metBefore', `${matchedUser?.metBefore}`);
 
     const postResData = await postData(Api.baseUrl + 'met', postFormData);
+    console.log("🚀 ~ postQuiz ~ postResData:", await postResData.json())
+    
 
-    console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
     if (postResData.status !== 200) {
       alert('Something went wrong');
       goBack();
@@ -398,11 +398,14 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       </Text>
 
       <View>
-        <TouchableWithoutFeedback 
-        
-        // onPress={startStopRecording}
-        onPress={() => (isLoading ? null : (setIsLoading(true), startStopRecording()))}
-        >
+        <TouchableWithoutFeedback
+          // onPress={startStopRecording}
+          onPress={() => {
+            if(!isLoading){
+              setIsLoading(true);
+              startStopRecording();
+            }
+          }}>
           <View
             className={`bg-black py-3 rounded-full items-center self-center mb-4`}
             style={{ width: optionW }}>

@@ -12,6 +12,7 @@ import PlasticConfirmationScreen from 'modules/plastic/screens/PlasticConfirmati
 import PlasticQRCodeScreen from 'modules/plastic/screens/PlasticQRCodeScreen';
 import PlasticDeliveredDetailsScreen from 'modules/plastic/screens/PlasticDeliveredDetailsScreen';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import ReportPost from './screens/ReportPost';
 
 export type FeedStackParamList = {
   Feed: undefined;
@@ -21,7 +22,8 @@ export type FeedStackParamList = {
   PlasticConfirmation: any;
   PlasticQRCode: any;
   PlasticDeliveredDetails: any;
-  Plastic: any
+  Plastic: any;
+  ReportScreen: any;
 };
 
 const FeedStack = createNativeStackNavigator<FeedStackParamList>();
@@ -82,6 +84,11 @@ function FeedStackNavigator({ navigation, route }: any) {
         options={commonOptions}
         name="PlasticDeliveredDetails"
         component={PlasticDeliveredDetailsScreen}
+      />
+      <FeedStack.Screen
+        options={commonOptions}
+        name="ReportScreen"
+        component={ReportPost}
       />
     </FeedStack.Navigator>
   );

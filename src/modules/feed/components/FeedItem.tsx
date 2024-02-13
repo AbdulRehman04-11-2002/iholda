@@ -1,5 +1,5 @@
-import { Image, View, ToastAndroid, FlatList, Dimensions, Text } from 'react-native';
-import { useCallback, useEffect } from 'react';
+import { Image, View,  FlatList, Dimensions, Text } from 'react-native';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from 'hooks/useAppNavigation';
@@ -30,6 +30,7 @@ import VideoPlayer from 'expo-video-player';
 import { text } from 'theme/text';
 import socketService from 'services/Socket';
 import { Comment } from '../types/feedTypes';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 const LETTERS = [
   'a',
@@ -93,6 +94,7 @@ interface Props {
   postId: string;
   quizzData: any;
   alldata: any;
+  setPostId: any;
 }
 
 const FeedItem = ({
@@ -125,6 +127,7 @@ const FeedItem = ({
   postId,
   quizzData,
   alldata,
+  setPostId
 }: Props) => {
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
@@ -142,6 +145,8 @@ const FeedItem = ({
   const [activeQuizQestion, setActiveQuizQestion] = useState(0);
   const activeQuizQestionRef = useRef(activeQuizQestion);
   activeQuizQestionRef.current = activeQuizQestion;
+
+
   // const [quizQuestionIntervalID, setQuizQuestionIntervalID] = useState<NodeJS.Timeout>();
   const incrementNumber = () => {
     // console.log('🚀 ~ incrementNumber ~ activeQuizQestion:', activeQuizQestion);
@@ -228,7 +233,7 @@ const FeedItem = ({
   function onAudioPlaybackStatusUpdate(status: AVPlaybackStatus) {
     // status.isLoaded
     if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) unloadAudio();
-    else if(status.isLoaded) playAudio();
+    else if (status.isLoaded) playAudio();
   }
 
   // Load and play audio when the component mounts or when the index changes
@@ -297,6 +302,7 @@ const FeedItem = ({
   }, []);
 
   return (
+    <>
     <View style={{ flex: 1 }}>
       {canGoBack() && username !== undefined && (
         <MomentCameraHeader goBack={goBack} matchedUserUsername={username} />
@@ -391,6 +397,8 @@ const FeedItem = ({
           />
         </View>
       )}
+
+    
 
       {quizzData ? (
         <>
@@ -524,22 +532,24 @@ const FeedItem = ({
           );
         }}
         onPressShare={() => {
-          mutate(
-            { postId: id },
-            {
-              onSuccess(data) {
-                // ToastAndroid.showWithGravity(
-                //   'Post shared',
-                //   ToastAndroid.SHORT,
-                //   ToastAndroid.CENTER,
-                // );
-                Toast.show({
-                  type: 'success',
-                  text1: 'Post shared',
-                });
-              },
-            },
-          );
+          setPostId(id);
+          // onPenSheet()
+          // mutate(
+          //   { postId: id },
+          //   {
+          //     onSuccess(data) {
+          //       // ToastAndroid.showWithGravity(
+          //       //   'Post shared',
+          //       //   ToastAndroid.SHORT,
+          //       //   ToastAndroid.CENTER,
+          //       // );
+          //       Toast.show({
+          //         type: 'success',
+          //         text1: 'Post shared',
+          //       });
+          //     },
+          //   },
+          // );
         }}
         onPressComment={() => setCommentModal(prev => !prev)}
         onPressBookmark={() =>
@@ -559,7 +569,15 @@ const FeedItem = ({
           )
         }
       />
+
+
+
+
+
+      
     </View>
+
+    </>
   );
 };
 

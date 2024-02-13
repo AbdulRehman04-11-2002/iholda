@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -12,15 +12,18 @@ import {
   View,
   ViewToken,
   useWindowDimensions,
+  StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, useIsFocused } from '@react-navigation/native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import { useAppNavigation } from 'hooks/useAppNavigation';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import Api from 'services/Api';
 import colors from 'theme/colors';
 import { height, units, wH, wW, windowSizes } from 'utils/helpers';
 import { Audio } from 'expo-av';
+import IonIcons from '@expo/vector-icons/Ionicons';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
@@ -36,10 +39,17 @@ import SwiperFlatList from 'react-native-swiper-flatlist';
 import socketService from 'services/Socket';
 import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { TouchableOpacity } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 const FeedScreen = () => {
-  const [currentIndex, setIndex] = useState(0);
+  const [currentIndex, setIndex] = useState<undefined | number>(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [postId, setPostID] = useState('');
+
+  const { navigate }: any = useNavigation();
+
   const { user } = useSelector(userSelector);
 
   const { data, refetch, isLoading } = useQuery('feeds', Api.getFeed);
@@ -51,12 +61,50 @@ const FeedScreen = () => {
 
   const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
   const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
+  const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
 
+  const snapPoints = useMemo(() => ['20%'], []);
+  const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+
+  const onPenSheet = () => {
+    bottomSheetRef.current?.snapToIndex(0);
+    // bottomSheetRef.current?.expand();
+  };
+
+  const closeSheet = () => {
+    bottomSheetRef.current?.close();
+  };
+
+  const setPostId = (id: string) => {
+    onPenSheet();
+    setPostID(id);
+  };
 
   const toTop = () => {
     // use current
-    flatListRef?.current?.scrollToOffset({ animated: true, offset: 0 })
-}
+    flatListRef?.current?.scrollToOffset({ animated: true, offset: 0 });
+  };
+
+  const sharePost = () => {
+    if (isloading) return;
+    mutate(
+      { postId: postId },
+      {
+        onSuccess(data) {
+          // ToastAndroid.showWithGravity(
+          //   'Post shared',
+          //   ToastAndroid.SHORT,
+          //   ToastAndroid.CENTER,
+          // );
+          closeSheet();
+          Toast.show({
+            type: 'success',
+            text1: 'Post shared',
+          });
+        },
+      },
+    );
+  };
 
   const isFocused = useIsFocused();
   // const { status } = userAppInit();
@@ -119,6 +167,7 @@ const FeedScreen = () => {
           // marginTop: top,
         }}>
         <FeedItem
+          setPostId={setPostId}
           quizzData={quizzData}
           postId={item?._id}
           users={users}
@@ -153,7 +202,7 @@ const FeedScreen = () => {
   useEffect(() => {
     if (isFocused) {
       setIndex(undefined);
-      
+
       refetch().finally(() => {
         setIndex(0);
         toTop();
@@ -240,6 +289,7 @@ const FeedScreen = () => {
                 newIndex >= 0
               ) {
                 setIndex(Math.round(newIndex));
+                closeSheet();
               }
             }}
             pagingEnabled
@@ -248,9 +298,61 @@ const FeedScreen = () => {
             refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={false} />}
           />
         )}
+
+        <BottomSheet
+          enableContentPanningGesture={true}
+          ref={bottomSheetRef}
+          index={-1}
+          snapPoints={snapPoints}
+          // onChange={handleSheetChanges}
+          handleIndicatorStyle={{ display: 'none' }}
+          handleStyle={{ display: 'none' }}
+          style={{
+            borderRadius: 25,
+            overflow: 'hidden',
+            zIndex: 9999999999,
+          }}
+          enablePanDownToClose
+          // index={0}
+          // snapPoints={snapPoints}
+        >
+          <View style={styles.contentContainer}>
+            <Text onPress={sharePost} style={styles.containerHeadline}>
+              Share{' '}
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => {
+                navigate('ReportScreen', { postId, user });
+                closeSheet();
+              }}
+              className="bg-[#9D3939] rounded-full flex-row items-center justify-center px-16 h-[40px] self-center mt-4">
+              <IonIcons name="flag" size={18} color="white" />
+
+              <Text className="text-white text-[16px] ml-1">Report</Text>
+            </TouchableOpacity>
+          </View>
+        </BottomSheet>
       </View>
     </>
   );
 };
 
 export default FeedScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  contentContainer: {
+    flex: 1,
+    alignItems: 'flex-start',
+  },
+  containerHeadline: {
+    fontSize: 14,
+    fontWeight: '400',
+    padding: 10,
+    textAlign: 'center',
+    width: '100%',
+  },
+});

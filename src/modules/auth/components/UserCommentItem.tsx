@@ -15,7 +15,9 @@ const UserCommentItem = ({ bgColor, comment, username, image }: Props) => (
     className="bg-teaGreen rounded-xl p-4 mb-8 pb-8"
     style={{ backgroundColor: bgColor, minHeight: vh(18) }}>
     <View className="flex-row items-center">
-      <Image source={image} className="w-12 h-12 rounded-full" />
+      <View style={{ padding: 3,backgroundColor: "white" , alignItems: 'center', justifyContent: "center",borderRadius: 50}}>
+        <Image source={image} className="w-10 h-10 rounded-full" />
+      </View>
       <View className="flex-row ml-2 items-center">
         <Text className={text({ type: 'r15' })} style={{}}>
           {username}

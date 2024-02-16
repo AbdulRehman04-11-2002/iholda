@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from 'components/Header/Header';
 import { text } from 'theme/text';
 import { wW } from 'utils/helpers';
@@ -72,6 +72,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const { counter, secondsLeft, isFinished, restartTimer, stopTimer } = useTimer({
     initialSeconds: quizDuration,
   });
+
+  const isFocused = useIsFocused();
 
   const matchedUser = route?.params;
 
@@ -466,6 +468,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       </View>
     </>
   );
+
+  useEffect(() => {
+    if (isFocused) {
+      dispatch(resetState());
+    }
+  }, [isFocused]);
 
   useEffect(() => {
     console.log("🚀 ~ useEffect ~ moments.length:", moments.length)

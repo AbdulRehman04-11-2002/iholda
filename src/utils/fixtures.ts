@@ -1,24 +1,24 @@
-import { CommentUserAvatar } from 'components/Images';
+import { CommentUserAvatar, CommentUserAvatar1, CommentUserAvatar2, CommentUserAvatar3 } from 'components/Images';
 import colors from 'theme/colors';
 
 export const WelcomeComments = [
   {
-    username: 'Bayuga',
-    image: CommentUserAvatar,
+    username: 'Gabriel',
+    image: {uri:CommentUserAvatar1},
     bgColor: colors.teaGreen,
     comment: 'Be part of your local community growth',
   },
   {
-    username: 'Bayuga',
-    image: CommentUserAvatar,
+    username: 'Wilma',
+    image: {uri:CommentUserAvatar2},
     bgColor: colors.lightGold,
-    comment: 'Rescue plastics from your neighborhood and get rewarded instantly.',
+    comment: 'Meet friends in your local community and share amazing moments',
   },
   {
-    username: 'Bayuga',
-    image: CommentUserAvatar,
+    username: 'Kelvin',
+    image: {uri:CommentUserAvatar3},
     bgColor: colors.sunriseOrange,
-    comment: 'Meet amazing people in your local community and share moments',
+    comment: 'Earn as a local creator through views and rating restaurants.',
   },
 ];
 

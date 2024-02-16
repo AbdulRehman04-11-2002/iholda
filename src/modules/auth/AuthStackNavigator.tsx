@@ -21,7 +21,7 @@ import PrivacyPolicy from './screens/PrivacyPolicy';
 export type AuthStackParamList = {
   Welcome: undefined;
   SignUp: undefined;
-  ConfirmOtp: undefined;
+  ConfirmOtp: any;
   UserWaitList: undefined;
   SignIn: { phone: string };
   CreateUnlockPin: undefined;
@@ -32,6 +32,7 @@ export type AuthStackParamList = {
   UserAvatarAndUsernameUpdate: undefined;
   PlasticStack: any;
   PrivacyPolicy: undefined
+  ChooseAuthMethod: any
 };
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -49,6 +50,7 @@ export default function AuthStackNavigator() {
     <AuthStack.Navigator screenOptions={commonScreenOptions}>
       <AuthStack.Screen options={commonOptions} name="Welcome" component={WelcomeScreen} />
       <AuthStack.Screen options={commonOptions} name="SignUp" component={SignUpScreen} />
+      <AuthStack.Screen options={commonOptions} name="ChooseAuthMethod" component={SignUpScreen} />
       <AuthStack.Screen options={commonOptions} name="PrivacyPolicy" component={PrivacyPolicy} />
       <AuthStack.Screen options={commonOptions} name="ConfirmOtp" component={ConfirmOtpScreen} />
       <AuthStack.Screen

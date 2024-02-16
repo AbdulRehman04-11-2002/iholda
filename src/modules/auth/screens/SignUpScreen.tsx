@@ -8,6 +8,7 @@ import { useMutation } from 'react-query';
 import Api from 'services/Api';
 import { CountryCodeType } from 'types/AuthTypes';
 import { INITIAL_SELECTED_COUNTRY } from 'utils/fixtures';
+import AntDesign from '@expo/vector-icons/AntDesign';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import CountriesModal from '../components/CountriesModal';
@@ -17,24 +18,44 @@ import { setCountryCode } from 'store/auth/userSlice';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { height, verticalScale } from 'utils/helpers';
 import CustomErrorModal from 'components/ErrorModal/errorModal';
+import { text } from 'theme/text';
+import Toast from 'react-native-toast-message';
 
-const SignUpScreen = () => {
+const SignUpScreen = ({ route }: any) => {
   const { countries } = useLoadCountries();
-  const [phoneNumber, setPhoneNumber] = useState('5468167196');
+  const [phoneNumber, setPhoneNumber] = useState(route?.params?.phoneNumber??'5468167196');
   const [showCountriesModal, setShowCountriesModal] = useState(false);
-  const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
+  const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const [showPhoneConfirmationModal, setShowPhoneConfirmationModal] = useState(false);
-  const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(INITIAL_SELECTED_COUNTRY);
+  const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(route?.params?.selectedCountry??INITIAL_SELECTED_COUNTRY);
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
+  const [method, setMethod] = useState('Whatsapp');
+
+  const isSelectScreen = route?.params?.isSelectScreen;
+  console.log("🚀 ~ SignUpScreen ~ isSelectScreen:", isSelectScreen)
 
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
+  const OTPSender = useMutation(Api.verifyPhoneBeforeRegister, {
+    onSuccess: () => {
+      route?.params?.resetTimer();
+      goBack();
+    },
+    onError: (err) => {
+      console.log("🚀 ~ SignUpScreen ~ err:", err)
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+    },
+  });
+
   const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
     onSuccess: data => {
       if (data.navigateTo === 'ConfirmOtp') {
-        navigate(data.navigateTo);
+        navigate(data.navigateTo, {method: "Whatsapp",numWithoutCountryCode: phoneNumber,selectedCountry});
 
         return;
       }
@@ -72,6 +93,7 @@ const SignUpScreen = () => {
 
     const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
     const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
+
     dispatch(
       setCountryCode({
         countryCode: selectedCountry.countryCode,
@@ -103,14 +125,76 @@ const SignUpScreen = () => {
           selectedCountry={selectedCountry}
           onPressCountryCode={() => setShowCountriesModal(true)}
         />
+
+       {isSelectScreen? <Text
+          onPress={goBack}
+          className={text({ type: 'r12', class: 'mt-4 mb-8 text-center' })}
+          style={{ color: 'white' }}>
+          Receive code through?
+        </Text>:null}
+
+       {isSelectScreen? <View className="flex-row justify-between gap-20 self-center">
+          <View className="flex-row items-center ">
+            <TouchableOpacity
+              onPress={() => setMethod('Whatsapp')}
+              className="border-[1.5px] border-white rounded-[5px] p-[2px]">
+              <AntDesign
+                name="check"
+                size={16}
+                color={method !== 'Whatsapp' ? '#389DD6' : 'white'}
+              />
+            </TouchableOpacity>
+            <Text
+              onPress={() => setMethod('Whatsapp')}
+              className={text({ type: 'r14', class: 'text-white ml-2' })}>
+              Whatsapp
+            </Text>
+          </View>
+
+          <View className="flex-row items-center">
+            <TouchableOpacity
+              onPress={() => setMethod('SMS')}
+              className="border-[1.5px] border-white rounded-[5px] p-[2px]">
+              <AntDesign name="check" size={16} color={method !== 'SMS' ? '#389DD6' : 'white'} />
+            </TouchableOpacity>
+            <Text
+              onPress={() => setMethod('SMS')}
+              className={text({ type: 'r14', class: 'text-white ml-2' })}>
+              SMS
+            </Text>
+          </View>
+        </View>:null
+}
         <Button
-          title="Continue"
+          title={isSelectScreen ? 'Resend' : 'Continue'}
           type="borderedSolid"
           extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
-          isLoading={isLoading}
-          onPress={() => setShowPhoneConfirmationModal(true)}
+          isLoading={isSelectScreen?OTPSender.isLoading: isLoading}
+          onPress={() => {
+            
+            if (isSelectScreen) {
+              const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
+              const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
+
+
+              dispatch(
+                setCountryCode({
+                  countryCode: selectedCountry.countryCode,
+                  phone: formattedPhoneWithoutPlus,
+                }),
+              );
+              route?.params?.setMethod(method);
+              OTPSender.mutate({
+                phone: formattedPhoneWithoutPlus,
+                via: method === 'SMS' ? 'sim' : 'whatsapp',
+              });
+
+              return;
+            }
+            setShowPhoneConfirmationModal(true);
+          }}
           disabled={isLoading || !phoneNumber || phoneNumber.length < 4}
-          customContainer={`self-center mt-20 ${phoneNumber.length < 4 && ' opacity-40'} `}
+          customContainer={`self-center mt-10 ${phoneNumber.length < 4 && ' opacity-40'} `}
         />
         <CountriesModal
           countries={countries}

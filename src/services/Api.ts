@@ -77,13 +77,16 @@ class ApiClass {
 
   verifyPhoneBeforeRegister = async ({
     phone,
+    via = 'whatsapp'
   }: {
     phone: string;
+    via?: string
   }): Promise<VerifyPhoneBeforeRegisterResponse> =>
     await this.externalApi
       .url('otp/register')
       .post({
         phone,
+        via
       })
       .json((result): VerifyPhoneBeforeRegisterResponse => {
         this._otp = result.data.otp;

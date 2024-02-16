@@ -1,4 +1,4 @@
-import { Image, View,  FlatList, Dimensions, Text } from 'react-native';
+import { Image, View, FlatList, Dimensions, Text } from 'react-native';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useFocusEffect, useIsFocused } from '@react-navigation/native';
@@ -127,7 +127,7 @@ const FeedItem = ({
   postId,
   quizzData,
   alldata,
-  setPostId
+  setPostId,
 }: Props) => {
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
@@ -146,6 +146,9 @@ const FeedItem = ({
   const activeQuizQestionRef = useRef(activeQuizQestion);
   activeQuizQestionRef.current = activeQuizQestion;
 
+  const inervals = data?.userQuiz?.selectedQuestions
+    ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
+    : [];
 
   // const [quizQuestionIntervalID, setQuizQuestionIntervalID] = useState<NodeJS.Timeout>();
   const incrementNumber = () => {
@@ -160,16 +163,16 @@ const FeedItem = ({
     }
   };
 
-  useEffect(() => {
-    // Function to increment the number
+  // useEffect(() => {
+  //   // Function to increment the number
 
-    // Set up an interval to call incrementNumber every 2 seconds
-    const intervalId = setInterval(incrementNumber, 2000);
-    // setQuizQuestionIntervalID(intervalId);
+  //   // Set up an interval to call incrementNumber every 2 seconds
+  //   const intervalId = setInterval(incrementNumber, 2000);
+  //   // setQuizQuestionIntervalID(intervalId);
 
-    // Cleanup the interval when the component is unmounted
-    return () => clearInterval(intervalId);
-  }, []);
+  //   // Cleanup the interval when the component is unmounted
+  //   return () => clearInterval(intervalId);
+  // }, []);
 
   const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
     Api.getPostComments(postId),
@@ -195,6 +198,8 @@ const FeedItem = ({
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
   // const sound = new Audio.Sound();
   const sound = useRef(new Audio.Sound()); // Initialize the sound variable
+
+  const processedTimestamps = useRef(new Set());
 
   // Stop the current audio when the component unmounts or when the currentIndex changes
   async function unloadAudio() {
@@ -303,280 +308,295 @@ const FeedItem = ({
 
   return (
     <>
-    <View style={{ flex: 1 }}>
-      {canGoBack() && username !== undefined && (
-        <MomentCameraHeader goBack={goBack} matchedUserUsername={username} />
-      )}
-      <View
-        className="absolute z-40 flex-row space-x-2 self-center items-center"
-        style={{ paddingTop: top + (canGoBack() ? 50 : 0) }}>
-        <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
-      </View>
-      <View
-        className="absolute z-20 flex-row self-center items-center right-10"
-        style={{ top: units.vh * 20 }}>
-        <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
-      </View>
-      {media.length === 0 ? (
-        <Image
-          resizeMode="cover"
-          className="w-full h-full"
-          source={{
-            uri: 'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg',
-          }}
-        />
-      ) : (
-        <View className="flex-1 h-full">
-          <FlatList
-            data={media}
-            keyExtractor={(_, i) => i.toString()}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={ev => {
-              setActiveIndex0(
-                Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width),
-              );
-            }}
-            renderItem={({ item, index }) => {
-              // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
-              // const videoLink = getVideoLink(item.mediaId);
-              return (
-                <DoubleClick
-                  singleTap={() => {
-                    // console.log("single tap");
-                    console.log('Pressed');
-                    !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
-                  }}
-                  doubleTap={() => {
-                    console.log('double tap');
-                    likePost(
-                      { postId: id },
-                      {
-                        onSuccess(data) {
-                          if (onPressLike) onPressLike(index);
-                          setLiked(prev => !prev);
-                        },
-                      },
-                    );
-                  }}
-                  delay={200}>
-                  <>
-                    {item.mediaType.includes('video') ? (
-                      <VideoPlayer
-                        videoProps={{
-                          isLooping: true,
-                          shouldPlay: isFocused && index === currentIndex && index === activeIndex0,
-                          resizeMode: ResizeMode.COVER,
-                          source: {
-                            uri: getVideoLink(item.mediaId),
-                          },
-                        }}
-                        errorCallback={err => {
-                          console.log('🚀 ~ file: FeedItem.tsx:217 ~ err:', err);
-                        }}
-                      />
-                    ) : (
-                      <Image
-                        resizeMode="cover"
-                        // className="h-full w-full"
-                        style={{
-                          width: canGoBack() ? wW - 10 : wW,
-                          height: Dimensions.get('screen').height,
-                          // marginTop: 10
-                        }}
-                        source={{
-                          uri: getImageLink(item.mediaId),
-                        }}
-                      />
-                    )}
-                  </>
-                </DoubleClick>
-              );
-            }}
-          />
+      <View style={{ flex: 1 }}>
+        {canGoBack() && username !== undefined && (
+          <MomentCameraHeader goBack={goBack} matchedUserUsername={username} />
+        )}
+        <View
+          className="absolute z-40 flex-row space-x-2 self-center items-center"
+          style={{ paddingTop: top + (canGoBack() ? 50 : 0) }}>
+          <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
         </View>
-      )}
+        <View
+          className="absolute z-20 flex-row self-center items-center right-10"
+          style={{ top: units.vh * 20 }}>
+          <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
+        </View>
 
-    
-
-      {quizzData ? (
-        <>
-          <View
-            style={{
-              position: 'absolute',
-              width: '100%',
-              top: 100,
-              paddingHorizontal: 20,
-            }}>
+        {quizzData ? (
+          <>
+            <View
+              style={{
+                position: 'absolute',
+                width: '100%',
+                top: 100,
+                paddingHorizontal: 20,
+                zIndex: 9999,
+              }}>
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.3)',
+                  width: '100%',
+                  padding: 25,
+                }}>
+                <Text className={text({ type: 'b28', class: 'text-white text-center' })}>
+                  Question {activeQuizQestion + 1 + '/' + quizzData?.length}
+                </Text>
+                <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
+                  {quizzData[activeQuizQestion]?.questionText}
+                </Text>
+              </View>
+            </View>
             <View
               style={{
                 backgroundColor: 'rgba(0,0,0,0.3)',
+                position: 'absolute',
                 width: '100%',
-                padding: 25,
+                bottom: 185,
+                zIndex: 999999,
+                // padding: 25,
               }}>
-              <Text className={text({ type: 'b28', class: 'text-white text-center' })}>
-                Question {activeQuizQestion + 1 + '/' + quizzData?.length}
-              </Text>
-              <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
-                {quizzData[activeQuizQestion]?.questionText}
-              </Text>
-            </View>
-          </View>
-          <View
-            style={{
-              backgroundColor: 'rgba(0,0,0,0.3)',
-              position: 'absolute',
-              width: '100%',
-              bottom: 185,
-              // padding: 25,
-            }}>
-            <View className="flex-row flex-wrap pr-[30px]">
-              {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
-                const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
-                return (
-                  <View
-                    key={i}
-                    style={{
-                      width: '50%',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginBottom: 10,
-                      marginTop: 5,
-                    }}>
-                    <Text className={text({ type: 'r14', class: 'text-white uppercase' })}>
-                      {LETTERS[i]}
-                    </Text>
+              <View className="flex-row flex-wrap pr-[30px]">
+                {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
+                  const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
+                  return (
                     <View
-                      className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
+                      key={i}
                       style={{
-                        backgroundColor:
-                          !selectedOption?.isCorrect && selectedOption?._id === q?._id
-                            ? '#FF0200'
-                            : q?.isCorrect
-                              ? '#00CC2C'
-                              : '#5A5858',
+                        width: '50%',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: 10,
+                        marginTop: 5,
                       }}>
-                      <Text className={text({ type: 'r12', class: 'text-white' })}>
-                        {q?.optionText}
+                      <Text className={text({ type: 'r14', class: 'text-white uppercase' })}>
+                        {LETTERS[i]}
                       </Text>
+                      <View
+                        className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
+                        style={{
+                          backgroundColor:
+                            !selectedOption?.isCorrect && selectedOption?._id === q?._id
+                              ? '#FF0200'
+                              : q?.isCorrect
+                                ? '#00CC2C'
+                                : '#5A5858',
+                        }}>
+                        <Text className={text({ type: 'r12', class: 'text-white' })}>
+                          {q?.optionText}
+                        </Text>
+                      </View>
                     </View>
-                  </View>
-                );
-              })}
+                  );
+                })}
 
-              <AntDesign
-                name={quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'}
-                size={35}
-                color={
-                  quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? '#00CC2C' : '#EE0E0D'
-                }
-                style={{ position: 'absolute', right: 30, top: 12 }}
-              />
+                <AntDesign
+                  name={quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'}
+                  size={35}
+                  color={
+                    quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? '#00CC2C' : '#EE0E0D'
+                  }
+                  style={{ position: 'absolute', right: 30, top: 12 }}
+                />
+              </View>
             </View>
+          </>
+        ) : null}
+        {media.length === 0 ? (
+          <Image
+            resizeMode="cover"
+            className="w-full h-full"
+            source={{
+              uri: 'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg',
+            }}
+          />
+        ) : (
+          <View className="flex-1 h-full">
+            <FlatList
+              data={media}
+              keyExtractor={(_, i) => i.toString()}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={ev => {
+                setActiveIndex0(
+                  Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width),
+                );
+              }}
+              renderItem={({ item, index }) => {
+                // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
+                // const videoLink = getVideoLink(item.mediaId);
+                return (
+                  <DoubleClick
+                    singleTap={() => {
+                      // console.log("single tap");
+                      console.log('Pressed');
+                      !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
+                    }}
+                    doubleTap={() => {
+                      console.log('double tap');
+                      likePost(
+                        { postId: id },
+                        {
+                          onSuccess(data) {
+                            if (onPressLike) onPressLike(index);
+                            setLiked(prev => !prev);
+                          },
+                        },
+                      );
+                    }}
+                    delay={200}>
+                    <>
+                      {item.mediaType.includes('video') ? (
+                        <VideoPlayer
+                          videoProps={{
+                            isLooping: true,
+                            shouldPlay: isFocused && index === currentIndex,
+                            resizeMode: ResizeMode.COVER,
+                            source: {
+                              uri: getVideoLink(item.mediaId),
+                            },
+                          }}
+                          errorCallback={err => {
+                            console.log('🚀 ~ file: FeedItem.tsx:217 ~ err:', err);
+                          }}
+                          playbackCallback={(s: any) => {
+                            if (s?.isPlaying) {
+                              const timestampInSec = Math.round(
+                                s?.positionMillis / 1000,
+                              ).toString();
+                              // console.log(indexRef.current + ' video status', timestampInSec);
+
+                              if (timestampInSec == '0') {
+                                processedTimestamps.current.clear();
+                              }
+
+                              if (
+                                inervals.includes(timestampInSec) &&
+                                !processedTimestamps.current.has(timestampInSec)
+                              ) {
+                                incrementNumber();
+
+                                processedTimestamps.current.add(timestampInSec);
+                              }
+                            }
+                          }}
+                        />
+                      ) : (
+                        <Image
+                          resizeMode="cover"
+                          // className="h-full w-full"
+                          style={{
+                            width: canGoBack() ? wW - 10 : wW,
+                            height: Dimensions.get('screen').height,
+                            // marginTop: 10
+                          }}
+                          source={{
+                            uri: getImageLink(item.mediaId),
+                          }}
+                        />
+                      )}
+                    </>
+                  </DoubleClick>
+                );
+              }}
+            />
           </View>
-        </>
-      ) : null}
-      <Commentsui
-        incrementCommentsCount={incrementCommentsCount}
-        postId={postId}
-        likes={likes}
-        useTabHeight={useTabHeight}
-        visible={commentModal}
-        setVisible={() => setCommentModal(prev => !prev)}
-        comments={commentsData?.data.commentsData.result ?? null}
-        data={commentData}
-        setData={setCommentData}
-      />
-      <FeedItemDetailsBar
-        users={users}
-        userId1={userId1}
-        userId2={userId2}
-        navigate={navigate}
-        paddingBottom={canGoBack() ? 30 : 12}
-        userFirst={{
-          emotion: '😄',
-          username: username1 || '@userFirst',
-          avatar: userpic1 || null,
-        }}
-        userSecond={{
-          emotion: '😍',
-          username: username2 || '',
-          avatar: userpic2 || null,
-        }}
-        subText={subText}
-        caption={caption}
-      />
-      <FeedItemActionBar
-        liked={liked}
-        bookmarked={bookmarked}
-        bookmarks={bookmarks}
-        shares={shares}
-        likes={likes}
-        comments={commentData.length}
-        onPressLike={() => {
-          likePost(
-            { postId: id },
-            {
-              onSuccess(data) {
-                // likes++;
-                if (onPressLike) onPressLike(index);
-                setLiked(prev => !prev);
-                // ToastAndroid.showWithGravity(
-                //   'Post bookmarked',
-                //   ToastAndroid.SHORT,
-                //   ToastAndroid.CENTER,
-                // );
+        )}
+
+        <Commentsui
+          incrementCommentsCount={incrementCommentsCount}
+          postId={postId}
+          likes={likes}
+          useTabHeight={useTabHeight}
+          visible={commentModal}
+          setVisible={() => setCommentModal(prev => !prev)}
+          comments={commentsData?.data.commentsData.result ?? null}
+          data={commentData}
+          setData={setCommentData}
+        />
+        <FeedItemDetailsBar
+          users={users}
+          userId1={userId1}
+          userId2={userId2}
+          navigate={navigate}
+          paddingBottom={canGoBack() ? 30 : 12}
+          userFirst={{
+            emotion: '😄',
+            username: username1 || '@userFirst',
+            avatar: userpic1 || null,
+          }}
+          userSecond={{
+            emotion: '😍',
+            username: username2 || '',
+            avatar: userpic2 || null,
+          }}
+          subText={subText}
+          caption={caption}
+        />
+        <FeedItemActionBar
+          liked={liked}
+          bookmarked={bookmarked}
+          bookmarks={bookmarks}
+          shares={shares}
+          likes={likes}
+          comments={commentData.length}
+          onPressLike={() => {
+            likePost(
+              { postId: id },
+              {
+                onSuccess(data) {
+                  // likes++;
+                  if (onPressLike) onPressLike(index);
+                  setLiked(prev => !prev);
+                  // ToastAndroid.showWithGravity(
+                  //   'Post bookmarked',
+                  //   ToastAndroid.SHORT,
+                  //   ToastAndroid.CENTER,
+                  // );
+                },
               },
-            },
-          );
-        }}
-        onPressShare={() => {
-          setPostId(id);
-          // onPenSheet()
-          // mutate(
-          //   { postId: id },
-          //   {
-          //     onSuccess(data) {
-          //       // ToastAndroid.showWithGravity(
-          //       //   'Post shared',
-          //       //   ToastAndroid.SHORT,
-          //       //   ToastAndroid.CENTER,
-          //       // );
-          //       Toast.show({
-          //         type: 'success',
-          //         text1: 'Post shared',
-          //       });
-          //     },
-          //   },
-          // );
-        }}
-        onPressComment={() => setCommentModal(prev => !prev)}
-        onPressBookmark={() =>
-          bookmark(
-            { postId: id },
-            {
-              onSuccess(data) {
-                // ToastAndroid.showWithGravity(
-                //   'Post bookmarked',
-                //   ToastAndroid.SHORT,
-                //   ToastAndroid.CENTER,
-                // );
-                if (onPressLike) onPressLike(index);
-                setBookmarked(prev => !prev);
+            );
+          }}
+          onPressShare={() => {
+            setPostId(id);
+            // onPenSheet()
+            // mutate(
+            //   { postId: id },
+            //   {
+            //     onSuccess(data) {
+            //       // ToastAndroid.showWithGravity(
+            //       //   'Post shared',
+            //       //   ToastAndroid.SHORT,
+            //       //   ToastAndroid.CENTER,
+            //       // );
+            //       Toast.show({
+            //         type: 'success',
+            //         text1: 'Post shared',
+            //       });
+            //     },
+            //   },
+            // );
+          }}
+          onPressComment={() => setCommentModal(prev => !prev)}
+          onPressBookmark={() =>
+            bookmark(
+              { postId: id },
+              {
+                onSuccess(data) {
+                  // ToastAndroid.showWithGravity(
+                  //   'Post bookmarked',
+                  //   ToastAndroid.SHORT,
+                  //   ToastAndroid.CENTER,
+                  // );
+                  if (onPressLike) onPressLike(index);
+                  setBookmarked(prev => !prev);
+                },
               },
-            },
-          )
-        }
-      />
-
-
-
-
-
-      
-    </View>
-
+            )
+          }
+        />
+      </View>
     </>
   );
 };

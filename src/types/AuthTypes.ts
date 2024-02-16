@@ -176,6 +176,7 @@ export type User = {
   phone: string;
   dob: string;
   gender: string;
+  metPeopleCount?: number;
   photo: {
     mediaType: string;
     mediaId: string;
@@ -188,6 +189,7 @@ export type User = {
   bookmarkedCartpoShops: string[];
   address: string;
   fcmTokens: string[];
+  blockedUsers: string[];
   online: boolean;
   basicVerification: {isVerified: boolean; }| null;
   isPlasticAgent: boolean;

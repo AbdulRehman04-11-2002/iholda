@@ -10,7 +10,8 @@ const usePickImage = () => {
 
   const pickImage = async (
     type: ImagePicker.MediaTypeOptions = ImagePicker.MediaTypeOptions.Images,
-    allowsEditing = true
+    allowsEditing = true,
+    getAssetInfo = false
   ) => {
     setPickingLoading(true);
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -23,6 +24,7 @@ const usePickImage = () => {
 
     if (!result?.canceled) {
       const imageFormat = getImageFormatFromUrl(result?.assets[0].uri);
+      if(getAssetInfo)
       MediaLibrary.getAssetInfoAsync(result?.assets[0].assetId)
         .then((val) => {
           console.log(val, "darereere-----------");
@@ -33,6 +35,13 @@ const usePickImage = () => {
             type: result?.assets[0].type,
           });
           
+        });
+        else
+        setPickedImage({
+          base64: `data:image/${imageFormat};base64,${result?.assets[0].base64}`,
+          uri: result?.assets[0]?.uri,
+          format: imageFormat,
+          type: result?.assets[0].type,
         });
     }
 

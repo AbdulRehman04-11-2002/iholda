@@ -42,12 +42,13 @@ import Toast from 'react-native-toast-message';
 const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [currentQuestionIndex, setCQuestionIndex] = useState(0);
   const [correctAnswers, setCorrectAnswers] = useState<number | null>(null);
-  const [quizPermissionPopup, setQuizPermissionPopup] = useState(true);
+  const [quizPermissionPopup, setQuizPermissionPopup] = useState( true);
   const [cancleQuizModal, setCancleQuizModal] = useState(false);
   const [selectedQA, setSelectionQA] = useState<SelectedQA[]>([]);
   const [quizCompleted, setQuiizCompleted] = useState(false);
   const [showScore, setShowScore] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [intervals, setInvervals] = useState<string[]>([]);
 
   const { data } = useQuery('sampleQuizs', Api.getQuizs);
   const moments = useSelector(allMomentsSelector);
@@ -68,7 +69,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const currentQuestion = quizQuestions[currentQuestionIndex];
   const quizDuration = data?.data?.quiz?.timeLimitInSeconds;
 
-  const { counter, isFinished, restartTimer, stopTimer } = useTimer({
+  const { counter, secondsLeft, isFinished, restartTimer, stopTimer } = useTimer({
     initialSeconds: quizDuration,
   });
 
@@ -149,101 +150,126 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   };
 
   const postQuiz = async () => {
+    try {
+      const l = await getLocation();
 
-    setIsLoading(true);
+      if (!l) {
+        Toast.show({
+          type: 'error',
+          text1: 'Allow location to post quiz.',
+        });
+        setIsLoading(false);
+        return;
+      }
 
-    const l = await getLocation();
+      const adrs = await handleLocation(l);
 
-    if (!l) {
+      let formdata = new FormData();
+      const quizMedia = moments[moments.length - 1];
+
+      let videoObject: any;
+      const element = quizMedia.localUri;
+      const quizId = data?.data.quiz._id;
+
+      console.log('Uploading quiz');
+
+      if (quizMedia) {
+        const result = await Video.compress(element, { compressionMethod: 'auto' }, progress => {
+          console.log('Compression Progress: ', progress);
+        });
+        console.log('🚀 ~ postQuiz ~ result:', result);
+
+        const newVideoUri = 'file:///' + result.split('file:/').join('');
+
+        videoObject = {
+          name: result.split('/').pop(),
+          height: 800,
+          width: 600,
+          type: mime.getType(newVideoUri),
+          uri: result,
+        };
+        formdata.append('recording', videoObject);
+      }
+
+      // intervals.forEach((e, i) => {
+      //   formdata.append(`selectedQuestions[${i}][interval]`, e);
+      // });
+
+      const lastInterval = Number(intervals[intervals.length - 1]);
+
+      const finishedIn = ((quizDuration ?? 0) - lastInterval).toString();
+      formdata.append('finishedIn', finishedIn);
+      if (quizId) formdata.append('quiz', quizId);
+      if (user.user?._id) formdata.append('users[0]', user.user?._id);
+      if (matchedUser?.user._id) formdata.append('users[1]', matchedUser?.user._id);
+
+      console.log("🚀 ~ selectedQA.forEach ~ intervals:", intervals)
+      selectedQA.forEach((e, i) => {
+        formdata.append(`selectedQuestions[${i}][question]`, e.question);
+        formdata.append(`selectedQuestions[${i}][selectedOption]`, e.selectedOption);
+        formdata.append(`selectedQuestions[${i}][interval]`, intervals[i]);
+      });
+
+      const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
+      const response = await resData.json();
+      console.log('🚀 ~ postQuiz ~ response:', response);
+
+      if (resData.status !== 200) {
+        Toast.show({
+          type: 'error',
+          text1: 'Something went wrong',
+        });
+        goBack();
+        return;
+      }
+
+      const postFormData = new FormData();
+
+      if (user.user?._id) postFormData.append('users[0][user]', user.user?._id);
+      if (matchedUser?.user._id) postFormData.append('users[1][user]', matchedUser?.user._id);
+
+      postFormData.append('location[country]', adrs.city + ', ' + adrs.country);
+      postFormData.append('location[address]', adrs.city + ', ' + adrs.country);
+      postFormData.append('location[coordinates][0]', l.longitude);
+      postFormData.append('location[coordinates][1]', l.latitude);
+
+      postFormData.append('post[userQuiz]', response.data.attemptedQuiz._id);
+
+      postFormData.append('metBefore', `${matchedUser?.metBefore}`);
+
+      const postResData = await postData(Api.baseUrl + 'met', postFormData);
+      console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
+
+      if (postResData.status !== 200) {
+        Toast.show({
+          type: 'error',
+          text1: 'Something went wrong',
+        });
+        goBack();
+        return;
+      }
+      Toast.show({
+        type: 'success',
+        text1: 'Your quiz will be uploaded.',
+      });
+      // setTimeout(() => {
+        setIsLoading(false);
+        reset({
+          index: 0,
+          routes: [{ name: 'BottomTabs' }],
+        });
+        dispatch(resetState());
+      // }, 10000);
+
+      return;
+    } catch (error) {
+      console.log('🚀 ~ postQuiz ~ error:', error);
       Toast.show({
         type: 'error',
-        text1: 'Allow location to post quiz.',
+        text1: 'Something went wrong',
       });
       setIsLoading(false);
-      return;
     }
-
-    const adrs = await handleLocation(l);
-
-    let formdata = new FormData();
-    const quizMedia = moments[moments.length - 1];
-
-    let videoObject: any;
-    const element = quizMedia.localUri;
-    const quizId = data?.data.quiz._id;
-    setIsLoading(true);
-
-    if (quizMedia) {
-      const result = await Video.compress(element, { compressionMethod: 'auto' }, progress => {
-        console.log('Compression Progress: ', progress);
-      });
-      console.log('🚀 ~ postQuiz ~ result:', result);
-
-      const newVideoUri = 'file:///' + result.split('file:/').join('');
-
-      videoObject = {
-        name: result.split('/').pop(),
-        height: 800,
-        width: 600,
-        type: mime.getType(newVideoUri),
-        uri: result,
-      };
-      formdata.append('recording', videoObject);
-    }
-
-    formdata.append('finishedIn', '10');
-    if (quizId) formdata.append('quiz', quizId);
-    if (user.user?._id) formdata.append('users[0]', user.user?._id);
-    if (matchedUser?.user._id) formdata.append('users[1]', matchedUser?.user._id);
-
-    selectedQA.forEach((e, i) => {
-      formdata.append(`selectedQuestions[${i}][question]`, e.question);
-      formdata.append(`selectedQuestions[${i}][selectedOption]`, e.selectedOption);
-    });
-
-    const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
-    const response = await resData.json();
-    console.log("🚀 ~ postQuiz ~ response:", response)
-
-    if (resData.status !== 200) {
-      alert('Something went wrong');
-      goBack();
-      return;
-    }
-
-    const postFormData = new FormData();
-
-    if (user.user?._id) postFormData.append('users[0][user]', user.user?._id);
-    if (matchedUser?.user._id) postFormData.append('users[1][user]', matchedUser?.user._id);
-
-    postFormData.append('location[country]', adrs.city + ', ' + adrs.country);
-    postFormData.append('location[address]', adrs.city + ', ' + adrs.country);
-    postFormData.append('location[coordinates][0]', l.longitude);
-    postFormData.append('location[coordinates][1]', l.latitude);
-
-    postFormData.append('post[userQuiz]', response.data.attemptedQuiz._id);
-
-    postFormData.append('metBefore', `${matchedUser?.metBefore}`);
-
-    const postResData = await postData(Api.baseUrl + 'met', postFormData);
-    console.log("🚀 ~ postQuiz ~ postResData:", await postResData.json())
-    
-
-    if (postResData.status !== 200) {
-      alert('Something went wrong');
-      goBack();
-      return;
-    }
-    setTimeout(() => {
-      setIsLoading(false);
-      reset({
-        index: 0,
-        routes: [{ name: 'BottomTabs' }],
-      });
-      dispatch(resetState());
-    }, 10000);
-
-    return;
   };
 
   const onPressNext = () => {
@@ -255,6 +281,13 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     setCorrectAnswers(prevCorrecctAns =>
       prevCorrecctAns === null ? 0 + ansPoint : prevCorrecctAns + ansPoint,
     );
+
+    const selectedAnsTime = ((quizDuration ?? 0) - secondsLeft).toString();
+    console.log("🚀 ~ onPressNext ~ secondsLeft:", secondsLeft)
+    console.log("🚀 ~ onPressNext ~ quizDuration:", quizDuration)
+    console.log('🚀 ~ onPressNext ~ selectedAnsTime:', selectedAnsTime);
+    setInvervals(prev => [...prev, selectedAnsTime]);
+
     const isLastQuestion = currentQuestionIndex + 1 > quizQuestions.length - 1;
     if (isLastQuestion) {
       setQuiizCompleted(true);
@@ -262,11 +295,21 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       return;
     }
     setCQuestionIndex(prevIndex => prevIndex + 1);
+
   };
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
     setMediaType('VIDEO');
+    
+    // if (__DEV__) {
+    // setTimeout(() => {
+    //     restartTimer();
+    //     setQuizPermissionPopup(false);
+    //     startStopRecording();
+  
+    // }, 2000);
+    // }
 
     return () => {
       // setCancleQuizModal(true);
@@ -401,7 +444,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         <TouchableWithoutFeedback
           // onPress={startStopRecording}
           onPress={() => {
-            if(!isLoading){
+            if (!isLoading) {
               setIsLoading(true);
               startStopRecording();
             }
@@ -425,7 +468,11 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   );
 
   useEffect(() => {
-    if (moments.length > 0 && showScore) postQuiz();
+    console.log("🚀 ~ useEffect ~ moments.length:", moments.length)
+    console.log("🚀 ~ useEffect ~ showScore:", showScore)
+    if (moments.length > 0 && showScore) {
+      postQuiz();
+    }
   }, [moments]);
 
   return (

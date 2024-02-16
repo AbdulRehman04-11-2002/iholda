@@ -276,7 +276,7 @@ const AddReview = ({ route }: any) => {
                 </View>
               </Pressable>
               <TouchableOpacity
-                onPress={() => pickImage(MediaTypeOptions.All, false)}
+                onPress={() => pickImage(MediaTypeOptions.All, false,true)}
                 className="items-center">
                 {lastMedia && (
                   <View

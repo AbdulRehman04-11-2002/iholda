@@ -87,7 +87,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
           data?.data?.user?.followers ? data?.data?.user?.followers?.length.toString() : '0'
         }
         impression="0"
-        metPeople={data?.data?.user?.metCount ? data?.data?.user?.metCount?.toString() : '0'}
+        metPeople={data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'}
         key={0}
         metsUserId={data?.data?.user._id}
       />,

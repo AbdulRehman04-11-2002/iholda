@@ -7,8 +7,8 @@ import { QueryClient, QueryClientProvider } from 'react-query';
 import { Provider } from 'react-redux';
 import { store } from 'store/store';
 import NetInfo from '@react-native-community/netinfo';
-import Toast from 'react-native-toast-message';
-import { Modal, Text } from 'react-native';
+import Toast, { ToastConfig } from 'react-native-toast-message';
+import { Modal, Text, View } from 'react-native';
 import CustomErrorModal from 'components/ErrorModal/errorModal';
 import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -16,6 +16,24 @@ LogBox.ignoreAllLogs();//Ignore all log notifications
 
 SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient();
+
+const toastConfig: ToastConfig = {
+
+  /*
+     create a completely new type - `tomatoToast`,
+    building the layout from scratch.
+
+    I can consume any custom `props` I want.
+    They will be passed when calling the `show` method (see below)
+  */
+  appToast: ({ text1, text2 }) => (
+    <View style={{  paddingHorizontal:40, backgroundColor: 'white', borderRadius:10, justifyContent:"center",alignItems:"center",
+    paddingVertical:8,gap:5 }}>
+      <Text style={{ fontSize: 14, fontWeight:"600",color:"black"}}>{text1}</Text>
+      <Text style={{ fontSize: 14, fontWeight:"400",color:"black"}}>{text2}</Text>
+    </View>
+  )
+};
 
 export default function App() {
   const { loaded } = useLoadFonts();
@@ -62,7 +80,7 @@ export default function App() {
         />
         <MainNavigator />
       </QueryClientProvider>
-      <Toast />
+      <Toast config={toastConfig} />
     </Provider>
     </GestureHandlerRootView>
   );

@@ -30,8 +30,8 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  // baseUrl = 'http://ihold.yameenyousuf.com/api/';
-  baseUrl = 'http://167.71.137.2/api/';
+  baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  // baseUrl = 'http://167.71.137.2/api/';
 
   _otp = 0;
   _headers = {
@@ -359,6 +359,12 @@ class ApiClass {
       .url(followed ? 'user/unfollow' : 'user/follow')
       .put({ followingUserId: user })
       .json(result => result);
+ 
+      blockUnblockuser = async (user: string, followed: boolean) =>
+      await this.externalApi
+        .url(`user/block/toggle/${user}`)
+        .put({})
+        .json(result => result);
 
   updateuser = async (user: any) =>
     await this.externalApi
@@ -1074,6 +1080,14 @@ class ApiClass {
   sharePost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
       .url('post/share/' + reqBody.postId)
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
+      .post(reqBody)
+      .json(result => result);
+  reportPost = async (reqBody: { post: string }): Promise<any> =>
+    await this.externalApi
+      .url('report' )
       .headers({
         ...this._getAuthorization(this.token),
       })

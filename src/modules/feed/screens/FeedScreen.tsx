@@ -101,6 +101,7 @@ const FeedScreen = () => {
             type: 'success',
             text1: 'Post shared',
           });
+         
         },
       },
     );
@@ -323,6 +324,13 @@ const FeedScreen = () => {
 
             <TouchableOpacity
               onPress={() => {
+                // Toast.show({
+                //   type: 'appToast',
+                //   text1: 'Thank you!',
+                //   text2: 'Content reported successfully',
+                //   position:"bottom",
+                //   bottomOffset:80
+                // });
                 navigate('ReportScreen', { postId, user });
                 closeSheet();
               }}

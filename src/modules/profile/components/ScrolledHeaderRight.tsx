@@ -11,6 +11,9 @@ import { userSelector } from 'store/auth/userSelectors';
 import Api from 'services/Api';
 import { useState } from 'react';
 import Toast from 'react-native-toast-message';
+import { useQuery } from 'react-query';
+import { useAppDispatch } from 'hooks/useAppDispatch';
+import { setUser } from 'store/userDataSlice';
 
 type Props = { top: number; isCurrentUser: boolean; activeY: SharedValue<number>; user: any };
 
@@ -18,9 +21,16 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
   const navigation = useNavigation();
   const loggedInUser = useSelector(userSelector);
   const { user } = otherUser ? { user: otherUser } : useSelector(userSelector);
+  const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
   const [followed, setFollowed] = useState<boolean>(
     otherUser?.followers?.includes(loggedInUser.user?._id),
   );
+  console.log("otherUser",otherUser);
+  
+  const [blocked, setBlocked] = useState<boolean | undefined>(
+    loggedInUser?.user?.blockedUsers?.includes(otherUser?._id)
+  );
+  const dispatch = useAppDispatch();
 
   const facebook = user?.socialLinks?.find((s: any) => s?.platform === 'facebook')?.link;
   const tiktok = user?.socialLinks?.find((s: any) => s?.platform === 'tiktok')?.link;
@@ -36,11 +46,29 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
     ),
   }));
 
+  const getUpdatedUserData = async () => {
+    await refetchUserData()
+      .then(response => {
+        dispatch(setUser(response?.data?.data.user));
+      })
+      .catch(err => console.log(err));
+  };
+
   const followUnfollowUser = async (userId: string) => {
     try {
       await Api.followUnFollowUseer(userId, followed);
       setFollowed(prev => !prev);
     } catch (error) {}
+  };
+  const blockUnblockUser = async (userId: string) => {
+    try {
+      await Api.blockUnblockuser(userId, followed);
+      setBlocked(prev => !prev);
+      getUpdatedUserData();
+    } catch (error) {
+      console.log("🚀 ~ blockUnblockUser ~ error:", error)
+      
+    }
   };
 
   function isValidURL(str: string | undefined): boolean {
@@ -84,6 +112,15 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
             }
           }}
         />
+   {!isCurrentUser?     <Button
+          title={blocked ? 'Unblock ' : 'Block  '}
+          type="solid"
+          customContainer="rounded-md self-center py-1 px-3 bg-white border-b1 border-black-o-20 mb-2"
+          customTextClass={text({ type: 'r12', class: 'text-black h-4' })}
+          onPress={() => {
+            blockUnblockUser(otherUser._id)
+          }}
+        />:null}
 
         <View className="justify-around items-center mt-4">
           {/* Linking.openURL(this.state.url).catch(err => console.error("Couldn't load page", err)); */}

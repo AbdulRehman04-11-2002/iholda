@@ -72,8 +72,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       body: data,
     });
 
-    console.log("Meet data --------",(await response.json())?.data?.met?.post);
-    
+    console.log('Meet data --------', (await response.text()));
+
     return { status: response.status };
   }
 
@@ -136,7 +136,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       longitude: -77.0364,
     };
 
-    if(__DEV__)return test;
+    if (__DEV__) return test;
     try {
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
@@ -159,7 +159,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   ): Promise<{ country: string; city: string }> => {
     const test: any = { country: 'Cameroon', city: ', Buea' };
 
-    if(__DEV__)return test;
+    if (__DEV__) return test;
 
     const name = await Location.reverseGeocodeAsync({
       latitude: location.latitude,
@@ -167,6 +167,112 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     });
 
     return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
+  };
+
+  const compressAndUploadAssets = async (
+    adrs: { country: string; city: string },
+    l: Location.LocationObjectCoords,
+  ) => {
+    if (!matchedUser || !user?.user?._id) return setIsLoading(false);
+
+    const assets = postMomentsParams.moments;
+
+    const compressedAssets = []; // Array to store compressed assets
+
+    try {
+      for (const element of assets) {
+        if (element.type === 'VIDEO') {
+          // Compress video
+          const compressedVideo = await VideoCompressor.compress(
+            element.file,
+            { compressionMethod: 'auto' },
+            progress => {
+              console.log('Compression Progress: ', progress);
+            },
+          );
+
+          const newVideoUri = 'file:///' + compressedVideo.split('file:/').join('');
+
+          const videoObject = {
+            name: compressedVideo.split('/').pop(),
+            height: 1920,
+            width: 1080,
+            type: mime.getType(newVideoUri),
+            uri: compressedVideo,
+          };
+          compressedAssets.push(videoObject);
+        } else if (element.type === 'PHOTO') {
+          // Compress image
+          const compressedImage = await ImageCompresor.compress(element.file, {
+            progressDivider: 10,
+            downloadProgress: progress => {
+              console.log('Download Progress: ', progress);
+            },
+          });
+
+          const imageUri = 'file:///' + compressedImage.split('file:/').join('');
+
+          const imageObject = {
+            name: compressedImage.split('/').pop(),
+            type: mime.getType(imageUri),
+            uri: compressedImage,
+          };
+          compressedAssets.push(imageObject);
+        }
+      }
+
+      console.log('🚀 ~ compressAndUploadAssets ~ compressedAssets:', compressedAssets);
+
+      let formdata = new FormData();
+
+      compressedAssets.forEach((e: any) => {
+        formdata.append('post[media]', e);
+      });
+
+      formdata.append('post[mediaType]', 'image');
+
+      const moodScale = 1;
+
+      if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
+      formdata.append('post[visibility]', 'Public');
+      // formdata.append('post[subText]', '');
+      formdata.append('users[0][user]', user.user?._id);
+      formdata.append('users[1][user]', matchedUser?.user._id);
+      formdata.append('metBefore', `${matchedUser.metBefore}`);
+      // formdata.append('users', users);
+      formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
+
+      formdata.append('location[country]', adrs.city + ', ' + adrs.country);
+      formdata.append('location[address]', adrs.city + ', ' + adrs.country);
+      formdata.append('location[coordinates][0]', l?.longitude);
+      formdata.append('location[coordinates][1]', l?.latitude);
+
+      // Upload compressed assets to API
+
+      const resData = await postData(Api.baseUrl + 'met', formdata);
+
+      if (resData.status !== 200) return alert('Something went wrong');
+      // setTimeout(() => {
+        Toast.show({
+          type: 'success',
+          text1: 'Your moment will be uploaded.',
+        });
+        setIsLoading(false);
+        reset({
+          index: 0,
+          routes: [{ name: 'MomentsUpload', params: matchedUser }],
+        });
+        dispatch(resetState());
+      // }, 10000);
+    } catch (error) {
+      console.error('Error:', error);
+
+      setIsLoading(false);
+      Toast.show({
+        type: 'error',
+        text1: 'Some thing went wrong.',
+      });
+    }
   };
 
   const goToMomentsUpload = async () => {
@@ -194,120 +300,119 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     let imageObject: any, videoObject: any;
 
     if (metMedia.length) {
-      for (let index = 0; index < metMedia.length; index++){
+      compressAndUploadAssets(adrs, l);
+      return;
+      // for (let index = 0; index < metMedia.length; index++) {
+      //   const element = metMedia[index];
 
-        const element = metMedia[index];
+      //   console.log('🚀 ~ metMedia.forEach ~ index:', index);
+      //   console.log('🚀 ~ metMedia.forEach ~ metMedia.length:', metMedia.length);
 
-        console.log("🚀 ~ metMedia.forEach ~ index:", index)
-        console.log("🚀 ~ metMedia.forEach ~ metMedia.length:", metMedia.length)
+      //   if (element.type === 'PHOTO') {
+      //     const imgRes = await ImageCompresor.compress(element.file, {
+      //       progressDivider: 10,
+      //       downloadProgress: progress => {
+      //         console.log('downloadProgress: ', progress);
+      //       },
+      //     });
 
+      //     const imageUri = 'file:///' + imgRes.split('file:/').join('');
 
-        if (element.type === 'PHOTO') {
-          const imgRes = await ImageCompresor.compress(element.file, {
-            progressDivider: 10,
-            downloadProgress: progress => {
-              console.log('downloadProgress: ', progress);
-            },
-          });
+      //     imageObject = {
+      //       name: imgRes.split('/').pop(),
+      //       type: mime.getType(imageUri),
+      //       uri: imgRes,
+      //     };
+      //     // compressedMedia.push(imageObject);
+      //     formdata.append('post[media]', imageObject);
 
-          const imageUri = 'file:///' + imgRes.split('file:/').join('');
+      //     if (metMedia.length - 1 === index) {
+      //       // const media: any  = await getMedia();
+      //       formdata.append('post[mediaType]', 'image');
 
-          imageObject = {
-            name: imgRes.split('/').pop(),
-            type: mime.getType(imageUri),
-            uri: imgRes,
-          };
-          // compressedMedia.push(imageObject);
-          formdata.append('post[media]', imageObject);
-        
+      //       const moodScale = 1;
 
-          if (metMedia.length - 1 === index) {
-            // const media: any  = await getMedia();
-            formdata.append('post[mediaType]', 'image');
+      //       if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
+      //       formdata.append('post[visibility]', 'Public');
+      //       // formdata.append('post[subText]', '');
+      //       formdata.append('users[0][user]', user.user?._id);
+      //       formdata.append('users[1][user]', matchedUser?.user._id);
+      //       formdata.append('metBefore', `${matchedUser.metBefore}`);
+      //       // formdata.append('users', users);
+      //       formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
 
-            const moodScale = 1;
+      //       formdata.append('location[country]', adrs.city + ', ' + adrs.country);
+      //       formdata.append('location[address]', adrs.city + ', ' + adrs.country);
+      //       formdata.append('location[coordinates][0]', l.longitude);
+      //       formdata.append('location[coordinates][1]', l.latitude);
 
-            if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
-            formdata.append('post[visibility]', 'Public');
-            // formdata.append('post[subText]', '');
-            formdata.append('users[0][user]', user.user?._id);
-            formdata.append('users[1][user]', matchedUser?.user._id);
-            formdata.append('metBefore', `${matchedUser.metBefore}`);
-            // formdata.append('users', users);
-            formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
+      //       const resData = await postData(Api.baseUrl + 'met', formdata);
 
-            formdata.append('location[country]', adrs.city + ', ' + adrs.country);
-            formdata.append('location[address]', adrs.city + ', ' + adrs.country);
-            formdata.append('location[coordinates][0]', l.longitude);
-            formdata.append('location[coordinates][1]', l.latitude);
+      //       if (resData.status !== 200) return alert('Something went wrong');
+      //       setTimeout(() => {
+      //         setIsLoading(false);
+      //         reset({
+      //           index: 0,
+      //           routes: [{ name: 'MomentsUpload', params: matchedUser }],
+      //         });
+      //         dispatch(resetState());
+      //       }, 10000);
+      //     }
+      //   }
 
-            const resData = await postData(Api.baseUrl + 'met', formdata);
+      //   if (element.type === 'VIDEO') {
+      //     const result = await VideoCompressor.compress(
+      //       element.file,
+      //       { compressionMethod: 'auto' },
+      //       progress => {
+      //         console.log('Compression Progress: ', progress);
+      //       },
+      //     );
 
-            if (resData.status !== 200) return alert('Something went wrong');
-            setTimeout(() => {
-              setIsLoading(false);
-              reset({
-                index: 0,
-                routes: [{ name: 'MomentsUpload', params: matchedUser }],
-              });
-              dispatch(resetState());
-            }, 10000);
-          }
-        }
+      //     const newVideoUri = 'file:///' + result.split('file:/').join('');
 
-        if (element.type === 'VIDEO') {
-          const result = await VideoCompressor.compress(
-            element.file,
-            { compressionMethod: 'auto' },
-            progress => {
-              console.log('Compression Progress: ', progress);
-            },
-          );
+      //     videoObject = {
+      //       name: result.split('/').pop(),
+      //       height: 1920,
+      //       width: 1080,
+      //       type: mime.getType(newVideoUri),
+      //       uri: result,
+      //     };
+      //     // compressedMedia.push(videoObject);
+      //     formdata.append('post[media]', videoObject);
+      //     if (metMedia.length - 1 === index) {
+      //       // const media: any  = await getMedia();
+      //       formdata.append('post[mediaType]', 'image');
 
-          const newVideoUri = 'file:///' + result.split('file:/').join('');
+      //       const moodScale = 1;
 
-          videoObject = {
-            name: result.split('/').pop(),
-            height: 1920,
-            width: 1080,
-            type: mime.getType(newVideoUri),
-            uri: result,
-          };
-          // compressedMedia.push(videoObject);
-          formdata.append('post[media]', videoObject);
-          if (metMedia.length - 1 === index) {
-            // const media: any  = await getMedia();
-            formdata.append('post[mediaType]', 'image');
+      //       if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
+      //       formdata.append('post[visibility]', 'Public');
+      //       // formdata.append('post[subText]', '');
+      //       formdata.append('users[0][user]', user.user?._id);
+      //       formdata.append('users[1][user]', matchedUser?.user._id);
+      //       formdata.append('metBefore', `${matchedUser.metBefore}`);
+      //       // formdata.append('users', users);
+      //       formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
+      //       formdata.append('location[country]', adrs.city + ', ' + adrs.country);
+      //       formdata.append('location[address]', adrs.city + ', ' + adrs.country);
+      //       formdata.append('location[coordinates][0]', l.longitude);
+      //       formdata.append('location[coordinates][1]', l.latitude);
 
-            const moodScale = 1;
+      //       const resData = await postData(Api.baseUrl + 'met', formdata);
 
-            if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
-            formdata.append('post[visibility]', 'Public');
-            // formdata.append('post[subText]', '');
-            formdata.append('users[0][user]', user.user?._id);
-            formdata.append('users[1][user]', matchedUser?.user._id);
-            formdata.append('metBefore', `${matchedUser.metBefore}`);
-            // formdata.append('users', users);
-            formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
-            formdata.append('location[country]', adrs.city + ', ' + adrs.country);
-            formdata.append('location[address]', adrs.city + ', ' + adrs.country);
-            formdata.append('location[coordinates][0]', l.longitude);
-            formdata.append('location[coordinates][1]', l.latitude);
-
-            const resData = await postData(Api.baseUrl + 'met', formdata);
-
-            if (resData.status !== 200) return alert('Something went wrong');
-            setTimeout(() => {
-              setIsLoading(false);
-              reset({
-                index: 0,
-                routes: [{ name: 'MomentsUpload', params: matchedUser }],
-              });
-              dispatch(resetState());
-            }, 10000);
-          }
-        }
-      };
+      //       if (resData.status !== 200) return alert('Something went wrong');
+      //       setTimeout(() => {
+      //         setIsLoading(false);
+      //         reset({
+      //           index: 0,
+      //           routes: [{ name: 'MomentsUpload', params: matchedUser }],
+      //         });
+      //         dispatch(resetState());
+      //       }, 10000);
+      //     }
+      //   }
+      // }
     }
 
     // // const media: any  = await getMedia();

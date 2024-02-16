@@ -49,7 +49,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
         followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
         impression="0"
-        metPeople={user?.metCount ? user?.metCount?.toString() : '0'}
+        metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         key={0}
         metsUserId={user?._id}
       />,
@@ -65,7 +65,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
         followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
         impression="0"
-        metPeople={user?.metCount ? user?.metCount?.toString() : '0'}
+        metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         metsUserId={user?._id}
         key={0}
       />,

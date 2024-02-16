@@ -11,9 +11,86 @@ import { resetState, setMatchedUser } from 'store/moments/momentsSlice';
 import colors from 'theme/colors';
 import { text } from 'theme/text';
 import { width } from 'utils/helpers';
+import * as ImagePicker from 'expo-image-picker';
+
+
+const samepleScanData: any = {
+  message: 'qr scanned',
+  data: {
+    metBefore: true,
+    user: {
+      location: {
+        coordinates: [67.026614, 24.8810284],
+        type: 'Point',
+      },
+      _id: '65ccb0ee13e1e56eb26c995a',
+      userName: 'GhufrqnTest328',
+      firstName: 'GhufrqnTest328',
+      phone: '923032533164',
+      photo: {
+        mediaType: 'image/jpeg',
+        mediaId: 'f3958fbf-0dcf-4dd3-5beb-87ce25102500',
+      },
+      role: 'user',
+      isActive: true,
+      address: 'abcd street',
+      fcmTokens: ['123546567', '1234567'],
+      online: false,
+      followers: [],
+      following: [],
+      bookmarks: [],
+      bookmarkedCartpoShops: [],
+      countryCode: 'PK',
+      userQrCode: '3e61f1a4-d70a-4369-b453-9b9c2ccc5cac',
+      dateJoined: '2024-01-26T13:26:44.772Z',
+      lastLogin: '2024-02-15T11:48:14.922Z',
+      isReferred: true,
+      referralCode: 'ghufr15',
+      metCount: 4,
+      metPeopleCount: 2,
+      isPlasticAgent: false,
+      basicVerification: null,
+      socialLinks: [
+        {
+          platform: 'facebook',
+          link: '',
+        },
+        {
+          platform: 'website',
+          link: 'abc.co',
+        },
+        {
+          platform: 'tiktok',
+          link: 'facenpo',
+        },
+        {
+          platform: 'youtube',
+          link: 'facenpo',
+        },
+        {
+          platform: 'twitter',
+          link: 'facenpo',
+        },
+        {
+          platform: 'instagram',
+          link: 'facenpo',
+        },
+      ],
+      rewardPaid: 0,
+      linkedPaymentAccounts: [],
+      pendingReward: 0,
+      cp: 25,
+      lastCp: 0,
+      plasticRescued: 0,
+      createdAt: '2024-02-14T12:24:14.985Z',
+      updatedAt: '2024-02-15T11:48:14.922Z',
+    },
+  },
+}
 
 import MeetupAndJobButtons from '../components/MeetupAndJobButtons';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
+import { PostMomentsResponse } from 'types/MomentsTypes';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -34,11 +111,12 @@ const MomentsQrScanScreen = () => {
   const isFocused = useIsFocused();
   useQuery('currentUserProfile', Api.getUserProfile0);
   const [permission, requestPermission] = Camera.useCameraPermissions();
+  console.log('🚀 ~ MomentsQrScanScreen ~ permission:', permission);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
 
   const { mutate, isLoading } = useMutation(Api.postMeetup, {
     onError: async (error: any) => {
-    console.log("🚀 ~ onError: ~ error:", error)
+      console.log('🚀 ~ onError: ~ error:', error);
 
       let errorMessage = 'An unknown error occurred';
 
@@ -58,50 +136,52 @@ const MomentsQrScanScreen = () => {
       // Display the error message in an alert
       Alert.alert('Error', errorMessage);
     },
-    onSuccess: data => {
-      if (!data) return alert('Invalid QR Code');
-      if (!data.data.metBefore) {
-        navigate('MomentsMatch', {
-          id: 12343,
-          user: data.data.user,
-          location_name: 'No Location',
-          user_profile_image: {
-            id: 4545345,
-            image: data.data.user.photo.mediaId,
-            uploaded_at: data.data.user.updatedAt,
-          },
-          metBefore: data.data.metBefore,
-        });
-        return;
-      }
+    onSuccess: data => onSuccessMet(data),
+  });
 
-      dispatch(
-        setMatchedUser({
-          meetupId: 123,
-          id: 12343,
-          user: data.data.user,
-          metBefore: data.data.metBefore,
-          location_name: 'No Location',
-          user_profile_image: {
-            id: 123,
-            image: '',
-            uploaded_at: 'fdaskfjdsakf',
-          },
-        }),
-      );
-      navigate('MomentsSelfie', {
+  const onSuccessMet = (data: PostMomentsResponse) => {
+    if (!data) return alert('Invalid QR Code');
+    if (!data.data.metBefore) {
+      navigate('MomentsMatch', {
         id: 12343,
         user: data.data.user,
-        metBefore: data.data.metBefore,
         location_name: 'No Location',
         user_profile_image: {
           id: 4545345,
           image: data.data.user.photo.mediaId,
           uploaded_at: data.data.user.updatedAt,
         },
+        metBefore: data.data.metBefore,
       });
-    },
-  });
+      return;
+    }
+
+    dispatch(
+      setMatchedUser({
+        meetupId: 123,
+        id: 12343,
+        user: data.data.user,
+        metBefore: data.data.metBefore,
+        location_name: 'No Location',
+        user_profile_image: {
+          id: 123,
+          image: '',
+          uploaded_at: 'fdaskfjdsakf',
+        },
+      }),
+    );
+    navigate('MomentsSelfie', {
+      id: 12343,
+      user: data.data.user,
+      metBefore: data.data.metBefore,
+      location_name: 'No Location',
+      user_profile_image: {
+        id: 4545345,
+        image: data.data.user.photo.mediaId,
+        uploaded_at: data.data.user.updatedAt,
+      },
+    });
+  };
 
   const sizes = { width: width - 56, height: width - 56 };
 
@@ -122,9 +202,29 @@ const MomentsQrScanScreen = () => {
   useEffect(() => {
     if (isFocused) dispatch(resetState());
   }, [isFocused]);
+  const requestPermissions = async () => {
+    let permissionResult = await ImagePicker.getCameraPermissionsAsync();
+    if (permissionResult.status !== 'granted') {
+      permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+    }
+    if (permissionResult.status !== 'granted') {
+      alert('You must turn on camera permissions to scan code.');
+    } else {
+      // let result = await ImagePicker.launchCameraAsync({
+      //   mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+      //   allowsEditing: true,
+      //   aspect: [3, 4],
+      // });
+      requestPermission();
+    }
+  };
 
   useEffect(() => {
     requestPermission();
+
+    // if (__DEV__) {
+    //   onSuccessMet(samepleScanData);
+    // }
   }, []);
 
   return (
@@ -170,7 +270,7 @@ const MomentsQrScanScreen = () => {
               Position the QR code at the center of the square and scan to create a moment.
             </Text>
           </View>
-          <View style={{ height: 100}} />
+          <View style={{ height: 100 }} />
         </View>
 
         {/* <MeetupAndJobButtons isAbsolute={false} flow="meetup" /> */}

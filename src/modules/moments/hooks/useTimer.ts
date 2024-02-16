@@ -49,5 +49,6 @@ export const useTimer = ({ initialSeconds = 80, started = false }) => {
     totalSeconds: initialSeconds,
     restartTimer,
     stopTimer,
+    secondsLeft: (minutes*60) +  seconds
   };
 };

@@ -33,6 +33,7 @@ import { PostScreenParams } from 'types/MomentsTypes';
 import { useMutation } from 'react-query';
 import Api from 'services/Api';
 import { TEXT_POST_COLOR } from '../constants';
+import Toast from 'react-native-toast-message';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -163,8 +164,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           alert('Something went wrong');
           return;
         }
-        setTimeout(
-          () => {
+        Toast.show({
+          type: 'success',
+          text1: 'Your post will be uploaded.',
+        });
+        // setTimeout(
+        //   () => {
             setIsLoading(false);
             reset({
               index: 0,
@@ -172,9 +177,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             });
             // dispatchNavigation(StackActions.popToTop());
             // goBack();
-          },
-          mediaType === 'PHOTO' ? 100 : 10000,
-        );
+        //   },
+        //   mediaType === 'PHOTO' ? 100 : 10000,
+        // );
       })
       .catch(() => setIsLoading(false));
   };

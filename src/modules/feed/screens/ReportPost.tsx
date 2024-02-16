@@ -7,9 +7,17 @@ import { RadioButton } from 'react-native-radio-buttons-group';
 import { height } from 'utils/helpers';
 import Icons from 'components/Icons';
 import Button from 'components/Button';
+import { useMutation } from 'react-query';
+import Api from 'services/Api';
+import Toast from 'react-native-toast-message';
 
-export default function ReportPost({ navigation }: any) {
+export default function ReportPost({ navigation,route }: any) {
   const isSmallScreen = height < 700;
+  const { mutate, isLoading } = useMutation(Api.reportPost);
+
+  const postId = route?.params?.postId;
+ 
+ 
   const radioButtons = useMemo(
     () => [
       {
@@ -52,6 +60,27 @@ export default function ReportPost({ navigation }: any) {
   );
 
   const [selectedId, setSelectedId] = useState('');
+
+  const reportPost = () =>{
+    if (isLoading) return;
+    mutate(
+      { post: postId },
+      {
+        onSuccess(data) {
+         Toast.show({
+                  type: 'appToast',
+                  text1: 'Thank you!',
+                  text2: 'Content reported successfully',
+                  position:"bottom",
+                  bottomOffset:80
+                });
+
+                navigation.goBack()
+         
+        },
+      },
+    );
+  }
 
   return (
     <ScrollView
@@ -104,8 +133,9 @@ export default function ReportPost({ navigation }: any) {
               title="Report"
               type="borderedSolid"
               extraStyles={{ borderWidth: 5, borderColor: 'white', width: '70%' }}
-              isLoading={false}
-                        onPress={navigation.goBack}
+              isLoading={isLoading}
+                        // onPress={navigation.goBack}
+                        onPress={reportPost}
               disabled={selectedId === ''}
               customContainer={`self-center mt-20 ${selectedId === '' && ' opacity-40'} `}
             />

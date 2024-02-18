@@ -140,6 +140,7 @@ const MomentsQrScanScreen = () => {
   });
 
   const onSuccessMet = (data: PostMomentsResponse) => {
+    console.log("🚀 ~ onSuccessMet ~ data:", data)
     if (!data) return alert('Invalid QR Code');
     if (!data.data.metBefore) {
       navigate('MomentsMatch', {

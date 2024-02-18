@@ -176,20 +176,33 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       console.log('Uploading quiz');
 
       if (quizMedia) {
-        const result = await Video.compress(element, { compressionMethod: 'auto' }, progress => {
-          console.log('Compression Progress: ', progress);
-        });
-        console.log('🚀 ~ postQuiz ~ result:', result);
 
-        const newVideoUri = 'file:///' + result.split('file:/').join('');
+        const newVideoUri = 'file:///' + element.split('file:/').join('');
+
 
         videoObject = {
-          name: result.split('/').pop(),
+          name: element.split('/').pop(),
           height: 800,
           width: 600,
           type: mime.getType(newVideoUri),
-          uri: result,
+          uri: element,
         };
+
+
+        // const result = await Video.compress(element, { compressionMethod: 'auto' }, progress => {
+        //   console.log('Compression Progress: ', progress);
+        // });
+        // console.log('🚀 ~ postQuiz ~ result:', result);
+
+        // const newVideoUri = 'file:///' + result.split('file:/').join('');
+
+        // videoObject = {
+        //   name: result.split('/').pop(),
+        //   height: 800,
+        //   width: 600,
+        //   type: mime.getType(newVideoUri),
+        //   uri: result,
+        // };
         formdata.append('recording', videoObject);
       }
 
@@ -252,16 +265,19 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       }
       Toast.show({
         type: 'success',
-        text1: 'Your quiz will be uploaded.',
+        text1: 'Quiz Posted.',
+        text2: 'Fetching new posts please wait.',
+        autoHide: true,
+        visibilityTime: 8000,
       });
-      // setTimeout(() => {
+      setTimeout(() => {
         setIsLoading(false);
         reset({
           index: 0,
           routes: [{ name: 'BottomTabs' }],
         });
         dispatch(resetState());
-      // }, 10000);
+      }, 20000);
 
       return;
     } catch (error) {

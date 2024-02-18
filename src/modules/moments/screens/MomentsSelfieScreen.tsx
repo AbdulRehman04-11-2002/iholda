@@ -72,7 +72,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       body: data,
     });
 
-    console.log('Meet data --------', (await response.text()));
+    console.log('Meet data --------', await response.text());
 
     return { status: response.status };
   }
@@ -182,40 +182,50 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     try {
       for (const element of assets) {
         if (element.type === 'VIDEO') {
-          // Compress video
-          const compressedVideo = await VideoCompressor.compress(
-            element.file,
-            { compressionMethod: 'auto' },
-            progress => {
-              console.log('Compression Progress: ', progress);
-            },
-          );
-
-          const newVideoUri = 'file:///' + compressedVideo.split('file:/').join('');
+          const newVideoUri = 'file:///' + element.file.split('file:/').join('');
 
           const videoObject = {
-            name: compressedVideo.split('/').pop(),
+            name: element.file.split('/').pop(),
             height: 1920,
             width: 1080,
             type: mime.getType(newVideoUri),
-            uri: compressedVideo,
+            uri: element.file,
           };
+
+          // // Compress video
+          // const compressedVideo = await VideoCompressor.compress(
+          //   element.file,
+          //   { compressionMethod: 'auto' },
+          //   progress => {
+          //     console.log('Compression Progress: ', progress);
+          //   },
+          // );
+
+          // const newVideoUri = 'file:///' + compressedVideo.split('file:/').join('');
+
+          // const videoObject = {
+          //   name: compressedVideo.split('/').pop(),
+          //   height: 1920,
+          //   width: 1080,
+          //   type: mime.getType(newVideoUri),
+          //   uri: compressedVideo,
+          // };
           compressedAssets.push(videoObject);
         } else if (element.type === 'PHOTO') {
           // Compress image
-          const compressedImage = await ImageCompresor.compress(element.file, {
-            progressDivider: 10,
-            downloadProgress: progress => {
-              console.log('Download Progress: ', progress);
-            },
-          });
+          // const compressedImage = await ImageCompresor.compress(element.file, {
+          //   progressDivider: 10,
+          //   downloadProgress: progress => {
+          //     console.log('Download Progress: ', progress);
+          //   },
+          // });
 
-          const imageUri = 'file:///' + compressedImage.split('file:/').join('');
+          const imageUri = 'file:///' + element.file.split('file:/').join('');
 
           const imageObject = {
-            name: compressedImage.split('/').pop(),
+            name: element.file.split('/').pop(),
             type: mime.getType(imageUri),
-            uri: compressedImage,
+            uri: element.file,
           };
           compressedAssets.push(imageObject);
         }
@@ -253,16 +263,16 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
       if (resData.status !== 200) return alert('Something went wrong');
       // setTimeout(() => {
-        Toast.show({
-          type: 'success',
-          text1: 'Your moment will be uploaded.',
-        });
-        setIsLoading(false);
-        reset({
-          index: 0,
-          routes: [{ name: 'MomentsUpload', params: matchedUser }],
-        });
-        dispatch(resetState());
+      Toast.show({
+        type: 'success',
+        text1: 'Your moment will be uploaded.',
+      });
+      setIsLoading(false);
+      reset({
+        index: 0,
+        routes: [{ name: 'MomentsUpload', params: matchedUser }],
+      });
+      dispatch(resetState());
       // }, 10000);
     } catch (error) {
       console.error('Error:', error);
@@ -523,7 +533,18 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           selectedMoment={selectedMoment}
         />
         {!selectedMoment?.id && (
-          <RecordButton isRecording={isRecording} onPressRecord={() => onPressRecordButton()} />
+          <RecordButton
+            isRecording={isRecording}
+            onPressRecord={() => {
+              if (moments.length < 4) return onPressRecordButton();
+
+              Toast.show({
+                type: 'info',
+                text1: 'More than 4 media is not allowed.',
+              });
+
+            }}
+          />
         )}
       </View>
 

@@ -323,85 +323,7 @@ const FeedItem = ({
           <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
         </View>
 
-        {quizzData ? (
-          <>
-            <View
-              style={{
-                position: 'absolute',
-                width: '100%',
-                top: 100,
-                paddingHorizontal: 20,
-                zIndex: 9999,
-              }}>
-              <View
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.3)',
-                  width: '100%',
-                  padding: 25,
-                }}>
-                <Text className={text({ type: 'b28', class: 'text-white text-center' })}>
-                  Question {activeQuizQestion + 1 + '/' + quizzData?.length}
-                </Text>
-                <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
-                  {quizzData[activeQuizQestion]?.questionText}
-                </Text>
-              </View>
-            </View>
-            <View
-              style={{
-                backgroundColor: 'rgba(0,0,0,0.3)',
-                position: 'absolute',
-                width: '100%',
-                bottom: 185,
-                zIndex: 999999,
-                // padding: 25,
-              }}>
-              <View className="flex-row flex-wrap pr-[30px]">
-                {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
-                  const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
-                  return (
-                    <View
-                      key={i}
-                      style={{
-                        width: '50%',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: 10,
-                        marginTop: 5,
-                      }}>
-                      <Text className={text({ type: 'r14', class: 'text-white uppercase' })}>
-                        {LETTERS[i]}
-                      </Text>
-                      <View
-                        className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
-                        style={{
-                          backgroundColor:
-                            !selectedOption?.isCorrect && selectedOption?._id === q?._id
-                              ? '#FF0200'
-                              : q?.isCorrect
-                                ? '#00CC2C'
-                                : '#5A5858',
-                        }}>
-                        <Text className={text({ type: 'r12', class: 'text-white' })}>
-                          {q?.optionText}
-                        </Text>
-                      </View>
-                    </View>
-                  );
-                })}
-
-                <AntDesign
-                  name={quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'}
-                  size={35}
-                  color={
-                    quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? '#00CC2C' : '#EE0E0D'
-                  }
-                  style={{ position: 'absolute', right: 30, top: 12 }}
-                />
-              </View>
-            </View>
-          </>
-        ) : null}
+      
         {media.length === 0 ? (
           <Image
             resizeMode="cover"
@@ -451,7 +373,7 @@ const FeedItem = ({
                         <VideoPlayer
                           videoProps={{
                             isLooping: true,
-                            shouldPlay: isFocused && index === currentIndex,
+                            shouldPlay: isFocused && indexRef.current === currentIndex && activeIndex0 === index,
                             resizeMode: ResizeMode.COVER,
                             source: {
                               uri: getVideoLink(item.mediaId),
@@ -503,6 +425,84 @@ const FeedItem = ({
             />
           </View>
         )}
+
+{quizzData ? (
+          <>
+            <View
+              style={{
+                position: 'absolute',
+                width: '100%',
+                top: 100,
+                paddingHorizontal: 20,
+              }}>
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.3)',
+                  width: '100%',
+                  padding: 25,
+                }}>
+                <Text className={text({ type: 'b28', class: 'text-white text-center' })}>
+                  Question {activeQuizQestion + 1 + '/' + quizzData?.length}
+                </Text>
+                <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
+                  {quizzData[activeQuizQestion]?.questionText}
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                backgroundColor: 'rgba(0,0,0,0.3)',
+                position: 'absolute',
+                width: '100%',
+                bottom: 185,
+                // padding: 25,
+              }}>
+              <View className="flex-row flex-wrap pr-[30px]">
+                {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
+                  const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
+                  return (
+                    <View
+                      key={i}
+                      style={{
+                        width: '50%',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: 10,
+                        marginTop: 5,
+                      }}>
+                      <Text className={text({ type: 'r14', class: 'text-white uppercase' })}>
+                        {LETTERS[i]}
+                      </Text>
+                      <View
+                        className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
+                        style={{
+                          backgroundColor:
+                            !selectedOption?.isCorrect && selectedOption?._id === q?._id
+                              ? '#FF0200'
+                              : q?.isCorrect
+                                ? '#00CC2C'
+                                : '#5A5858',
+                        }}>
+                        <Text className={text({ type: 'r12', class: 'text-white' })}>
+                          {q?.optionText}
+                        </Text>
+                      </View>
+                    </View>
+                  );
+                })}
+
+                <AntDesign
+                  name={quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'}
+                  size={35}
+                  color={
+                    quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? '#00CC2C' : '#EE0E0D'
+                  }
+                  style={{ position: 'absolute', right: 30, top: 12 }}
+                />
+              </View>
+            </View>
+          </>
+        ) : null}
 
         <Commentsui
           incrementCommentsCount={incrementCommentsCount}

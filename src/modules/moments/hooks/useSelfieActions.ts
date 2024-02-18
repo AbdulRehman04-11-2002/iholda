@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, CameraType } from 'expo-camera';
+import { Camera, CameraType, VideoQuality } from 'expo-camera';
 import * as FileSystem from 'expo-file-system';
 import { useAppDispatch } from 'hooks/useAppDispatch';
 import { addMoment, deleteMoment, setCaption, setSelectedMoment } from 'store/moments/momentsSlice';
@@ -49,14 +49,20 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     const data = await cameraRef.current?.recordAsync({
       mirror: false,
       maxDuration: videoDuration,
+      quality: VideoQuality['4:3']
     });
 
     if (data?.uri) {
+      let fileInfo: any = await FileSystem.getInfoAsync(data?.uri);
+      // return fileInfo?.size;
+
+
       dispatch(
         addMoment({
           base64: '',
           type: 'VIDEO',
           localUri: data?.uri || '',
+          size:fileInfo?.size
         }),
       );
     }

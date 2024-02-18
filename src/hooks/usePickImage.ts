@@ -30,7 +30,7 @@ const usePickImage = () => {
           console.log(val, "darereere-----------");
           setPickedImage({
             base64: `data:image/${imageFormat};base64,${result?.assets[0].base64}`,
-            uri: val.localUri,
+            uri: val?.localUri? val.localUri:val?.uri,
             format: imageFormat,
             type: result?.assets[0].type,
           });

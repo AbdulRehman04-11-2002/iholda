@@ -182,12 +182,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     try {
       for (const element of assets) {
         if (element.type === 'VIDEO') {
+          console.log("🚀 ~ MomentsSelfieScreen ~ 'VIDEO' Size:", element?.size)
           const newVideoUri = 'file:///' + element.file.split('file:/').join('');
 
           const videoObject = {
             name: element.file.split('/').pop(),
-            height: 1920,
-            width: 1080,
+            width: 854,
+            height: 480,
             type: mime.getType(newVideoUri),
             uri: element.file,
           };

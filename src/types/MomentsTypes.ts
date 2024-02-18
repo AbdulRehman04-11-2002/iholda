@@ -6,6 +6,7 @@ export type MomentType = {
   base64: string;
   localUri: string;
   type: 'VIDEO' | 'PHOTO';
+  size?:number
 };
 
 // export type PostMomentsResponse = {

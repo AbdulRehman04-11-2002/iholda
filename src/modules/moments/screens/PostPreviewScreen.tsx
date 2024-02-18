@@ -39,13 +39,13 @@ import Toast from 'react-native-toast-message';
 // let recording : Audio.Recording;
 
 const KeyboardAvoid = ({ children }: any) =>
-Platform.OS === 'ios' ? (
-  <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-    {children}
-  </KeyboardAvoidingView>
-) : (
-  <View className='flex-1'>{children}</View>
-);
+  Platform.OS === 'ios' ? (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      {children}
+    </KeyboardAvoidingView>
+  ) : (
+    <View className="flex-1">{children}</View>
+  );
 
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
@@ -63,14 +63,15 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const { bottom } = useSafeAreaInsets();
 
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
-  console.log("🚀 ~ PostPreviewScreen ~ postType:", postType)
 
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
-  
+
+  console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
+  console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
 
   async function postData(url = '', data: FormData) {
     try {
@@ -82,10 +83,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         },
         body: data,
       });
-      console.log('~ 12postData ', await response.text());
-
-      return { status: response.status };
+      // console.log('~ 12postData ', await response.text());
+      
+      const resData = await response.json();
+      
+      return { resData, status: response.status };
     } catch (error) {
+      setIsLoading(false);
       console.log('🚀 ~ postData ~ error:', error);
       return { status: 502 };
     }
@@ -103,37 +107,37 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     if (mediaUri) {
       if (mediaType === 'VIDEO') {
-        const result = await VideCompressor.compress(
-          mediaUri,
-          { compressionMethod: 'auto' },
-          progress => {
-            console.log('Compression Progress: ', progress);
-          },
-        );
+        // const result = await VideCompressor.compress(
+        //   mediaUri,
+        //   { compressionMethod: 'auto' },
+        //   progress => {
+        //     console.log('Compression Progress: ', progress);
+        //   },
+        // );
 
-        const newVideoUri = 'file:///' + result.split('file:/').join('');
+        const newVideoUri = 'file:///' + mediaUri.split('file:/').join('');
 
         videoObject = {
-          name: result.split('/').pop(),
+          name: mediaUri.split('/').pop(),
           height: 1920,
           width: 1080,
           type: mime.getType(newVideoUri),
-          uri: result,
+          uri: mediaUri,
         };
       } else {
-        const imgRes = await ImageCompresor.compress(mediaUri, {
-          progressDivider: 10,
-          downloadProgress: progress => {
-            console.log('downloadProgress: ', progress);
-          },
-        });
+        // const imgRes = await ImageCompresor.compress(mediaUri, {
+        //   progressDivider: 10,
+        //   downloadProgress: progress => {
+        //     console.log('downloadProgress: ', progress);
+        //   },
+        // });
 
-        const imageUri = 'file:///' + imgRes.split('file:/').join('');
+        const imageUri = 'file:///' + mediaUri.split('file:/').join('');
 
         imageObject = {
-          name: imgRes.split('/').pop(),
+          name: mediaUri.split('/').pop(),
           type: mime.getType(imageUri),
-          uri: imgRes,
+          uri: mediaUri,
         };
       }
     }
@@ -161,7 +165,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       .then(data => {
         if (data.status !== 200) {
           setIsLoading(true);
-          alert('Something went wrong');
+          alert(data?.resData?.message ?? 'Something went wrong');
           return;
         }
         Toast.show({
@@ -170,13 +174,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         });
         // setTimeout(
         //   () => {
-            setIsLoading(false);
-            reset({
-              index: 0,
-              routes: [{ name: 'BottomTabs' }],
-            });
-            // dispatchNavigation(StackActions.popToTop());
-            // goBack();
+        setIsLoading(false);
+        reset({
+          index: 0,
+          routes: [{ name: 'BottomTabs' }],
+        });
+        // dispatchNavigation(StackActions.popToTop());
+        // goBack();
         //   },
         //   mediaType === 'PHOTO' ? 100 : 10000,
         // );
@@ -241,8 +245,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     };
   }, []);
 
- 
-
   return (
     <KeyboardAvoid>
       <View className="flex-1 justify-center ">
@@ -290,8 +292,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                 </>
               ) : null}
               <View
-                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
-                >
+                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
                 <View className="px-6">
                   <Header showBackIcon backIconColor="white" />
                 </View>

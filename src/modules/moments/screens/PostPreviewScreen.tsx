@@ -164,7 +164,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     postData(Api.baseUrl + 'post', formdata)
       .then(data => {
         if (data.status !== 200) {
-          setIsLoading(true);
+          setIsLoading(false);
           alert(data?.resData?.message ?? 'Something went wrong');
           return;
         }

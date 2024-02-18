@@ -262,13 +262,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
       const resData = await postData(Api.baseUrl + 'met', formdata);
 
+      setIsLoading(false);
       if (resData.status !== 200) return alert('Something went wrong');
       // setTimeout(() => {
       Toast.show({
         type: 'success',
         text1: 'Your moment will be uploaded.',
       });
-      setIsLoading(false);
       reset({
         index: 0,
         routes: [{ name: 'MomentsUpload', params: matchedUser }],

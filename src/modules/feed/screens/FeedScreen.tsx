@@ -23,7 +23,7 @@ import colors from 'theme/colors';
 import { height, units, wH, wW, windowSizes } from 'utils/helpers';
 import { Audio } from 'expo-av';
 import IonIcons from '@expo/vector-icons/Ionicons';
-import BottomSheet from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
@@ -228,6 +228,18 @@ const FeedScreen = () => {
   //   viewAreaCoveragePercentThreshold: 100,
   // });
 
+  const renderBackdrop = useCallback(
+		(props: any) => (
+			<BottomSheetBackdrop
+				{...props}
+        pressBehavior={"close"}
+				disappearsOnIndex={-1}
+				appearsOnIndex={0}
+			/>
+		),
+		[]
+	);
+
   return (
     <>
       {__DEV__ && <View style={{ height: StatusBar.currentHeight, backgroundColor: 'black' }} />}
@@ -301,6 +313,8 @@ const FeedScreen = () => {
         )}
 
         <BottomSheet
+        
+        backdropComponent={renderBackdrop}
           enableContentPanningGesture={true}
           ref={bottomSheetRef}
           index={-1}

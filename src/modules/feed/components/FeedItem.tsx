@@ -540,7 +540,7 @@ const FeedItem = ({
           bookmarks={bookmarks}
           shares={shares}
           likes={likes}
-          comments={commentData.length}
+          comments={commentData?.length}
           onPressLike={() => {
             likePost(
               { postId: id },

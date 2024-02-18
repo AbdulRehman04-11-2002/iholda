@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -15,7 +15,7 @@ import { useMutation, useQuery } from 'react-query';
 import Api from 'services/Api';
 import colors from 'theme/colors';
 import { height, width, units, wH, wW } from 'utils/helpers';
-import BottomSheet from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
@@ -188,6 +188,18 @@ const FeedDetailView = ({ route, navigation }: any) => {
     }
   }
 
+  const renderBackdrop = useCallback(
+		(props: any) => (
+			<BottomSheetBackdrop
+				{...props}
+        pressBehavior={"close"}
+				disappearsOnIndex={-1}
+				appearsOnIndex={0}
+			/>
+		),
+		[]
+	);
+
   useEffect(() => {
     setIsLoading(true);
     getTwoUserMet();
@@ -338,6 +350,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
       </View>
 
       <BottomSheet
+        backdropComponent={renderBackdrop}
         enableContentPanningGesture={true}
         ref={bottomSheetRef}
         index={-1}

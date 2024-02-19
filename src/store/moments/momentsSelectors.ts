@@ -26,7 +26,7 @@ export const postMomentsParamsSelector = createSelector(
   (moments, caption, meetupId = 0, mood) => ({
     caption,
     meetupId,
-    moments: moments.map(moment => ({ file: moment.localUri, type: moment.type, size: moment.size })),
+    moments: moments.map(moment => ({ file: moment.localUri, type: moment.type, size: moment?.size })),
     mood,
   }),
 );

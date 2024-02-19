@@ -187,8 +187,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
           const videoObject = {
             name: element.file.split('/').pop(),
-            width: 854,
-            height: 480,
+            height: 1920,
+            width: 1080,
             type: mime.getType(newVideoUri),
             uri: element.file,
           };

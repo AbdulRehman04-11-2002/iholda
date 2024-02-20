@@ -97,8 +97,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     setSelectionQA(prevQuestionA => [...prevQuestionA, questionAnswer]);
   };
 
-  const startStopRecording = () => {
-    onPressRecordButton();
+  const startStopRecording = (fn) => {
+    onPressRecordButton(undefined, fn);
     // navigate('MomentsMood', matchedUser && { matchedUser, selectedQA });
   };
 

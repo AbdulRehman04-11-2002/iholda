@@ -151,7 +151,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
   };
 
-  const postQuiz = async () => {
+  const postQuiz = async (e) => {
     try {
       const l = await getLocation();
 
@@ -167,7 +167,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       const adrs = await handleLocation(l);
 
       let formdata = new FormData();
-      const quizMedia = moments[moments.length - 1];
+      const quizMedia = e;
 
       let videoObject: any;
       const element = quizMedia.localUri;
@@ -464,7 +464,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           onPress={() => {
             if (!isLoading) {
               setIsLoading(true);
-              startStopRecording();
+              startStopRecording(postQuiz);
             }
           }}>
           <View
@@ -495,7 +495,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     console.log("🚀 ~ useEffect ~ moments.length:", moments.length)
     console.log("🚀 ~ useEffect ~ showScore:", showScore)
     if (moments.length > 0 && showScore) {
-      postQuiz();
+      //postQuiz();
     }
   }, [moments]);
 

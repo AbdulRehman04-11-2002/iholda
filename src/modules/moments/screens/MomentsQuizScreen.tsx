@@ -16,7 +16,7 @@ import Header from 'components/Header/Header';
 import { text } from 'theme/text';
 import { wW } from 'utils/helpers';
 import { useQuery } from 'react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Video } from 'react-native-compressor';
 import * as Location from 'expo-location';
 
@@ -44,11 +44,19 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const [correctAnswers, setCorrectAnswers] = useState<number | null>(null);
   const [quizPermissionPopup, setQuizPermissionPopup] = useState( true);
   const [cancleQuizModal, setCancleQuizModal] = useState(false);
+  const cancleQuizModalRef = useRef(cancleQuizModal);
+  cancleQuizModalRef.current = cancleQuizModal;
+
   const [selectedQA, setSelectionQA] = useState<SelectedQA[]>([]);
+  const selectedQARef = useRef(selectedQA);
+  selectedQARef.current = selectedQA;
+
   const [quizCompleted, setQuiizCompleted] = useState(false);
   const [showScore, setShowScore] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [intervals, setInvervals] = useState<string[]>([]);
+  const intervalsRef = useRef(intervals);
+  intervalsRef.current = intervals;
 
   const { data } = useQuery('sampleQuizs', Api.getQuizs);
   const moments = useSelector(allMomentsSelector);
@@ -97,7 +105,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     setSelectionQA(prevQuestionA => [...prevQuestionA, questionAnswer]);
   };
 
-  const startStopRecording = (fn) => {
+  const startStopRecording = (fn?: any) => {
+    if(fn) console.log("Stoping Video");
+    
     onPressRecordButton(undefined, fn);
     // navigate('MomentsMood', matchedUser && { matchedUser, selectedQA });
   };
@@ -152,7 +162,13 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   };
 
   const postQuiz = async (e) => {
+    if(cancleQuizModalRef.current) return;
+
+    console.log("Post quiz getting called");
+    
+    
     try {
+      console.log("🚀 ~ postQuiz ~ e:", e)
       const l = await getLocation();
 
       if (!l) {
@@ -210,7 +226,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       //   formdata.append(`selectedQuestions[${i}][interval]`, e);
       // });
 
-      const lastInterval = Number(intervals[intervals.length - 1]);
+      const refIntervals = intervalsRef.current;
+
+      const lastInterval = Number(refIntervals[refIntervals.length - 1]);
 
       const finishedIn = ((quizDuration ?? 0) - lastInterval).toString();
       formdata.append('finishedIn', finishedIn);
@@ -218,11 +236,11 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       if (user.user?._id) formdata.append('users[0]', user.user?._id);
       if (matchedUser?.user._id) formdata.append('users[1]', matchedUser?.user._id);
 
-      console.log("🚀 ~ selectedQA.forEach ~ intervals:", intervals)
-      selectedQA.forEach((e, i) => {
+      console.log("🚀 ~ selectedQA.forEach ~ intervals:", refIntervals)
+      selectedQARef.current.forEach((e, i) => {
         formdata.append(`selectedQuestions[${i}][question]`, e.question);
         formdata.append(`selectedQuestions[${i}][selectedOption]`, e.selectedOption);
-        formdata.append(`selectedQuestions[${i}][interval]`, intervals[i]);
+        formdata.append(`selectedQuestions[${i}][interval]`, refIntervals[i]);
       });
 
       const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
@@ -464,7 +482,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           onPress={() => {
             if (!isLoading) {
               setIsLoading(true);
-              startStopRecording(postQuiz);
+              startStopRecording();
             }
           }}>
           <View
@@ -540,9 +558,10 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         setVisible={setQuizPermissionPopup}
         onPressBtn1={goBack}
         onPressBtn2={() => {
+          if(! data?.data?.quiz) return;
           restartTimer();
           setQuizPermissionPopup(false);
-          startStopRecording();
+          startStopRecording(postQuiz);
         }}
         text={
           'Quiz is a fun way to meet people and try out basic quizzes together. Because we want the quizzes and rewards to be fair, users can’t delete quizzes within 24hours of posting!'

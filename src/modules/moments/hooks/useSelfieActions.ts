@@ -56,6 +56,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
       //let fileInfo: any = await FileSystem.getInfoAsync(data?.uri);
       // return fileInfo?.size;
       
+      console.log("🚀 ~ startRecording1 ~ cb2:", cb2)
 
       if(cb2) cb2(
         {
@@ -72,7 +73,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
           base64: '',
           type: 'VIDEO',
           localUri: data?.uri || '',
-          size:fileInfo?.size
+          size: 10
         }),
       );
     }
@@ -94,11 +95,12 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
   };
 
   const recordVideo = async (cb2?: (d:any) => void) => {
+    console.log("🚀 ~ recordVideo2 ~ cb2:", cb2)
     if (!permissionsGranted.microphone) {
       Alert.alert('Informing', 'Microphone permission is not accepted.', [
         {
           text: 'Start Recording',
-          onPress: startRecording,
+          onPress: () => startRecording(cb2),
         },
         {
           text: 'Go to Settings',

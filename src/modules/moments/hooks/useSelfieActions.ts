@@ -44,7 +44,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     );
   };
 
-  const startRecording = async () => {
+  const startRecording = async (cb2?: (d:any) => void) => {
     setIsRecording(true);
     const data = await cameraRef.current?.recordAsync({
       mirror: false,
@@ -53,10 +53,20 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     });
 
     if (data?.uri) {
-      let fileInfo: any = await FileSystem.getInfoAsync(data?.uri);
+      //let fileInfo: any = await FileSystem.getInfoAsync(data?.uri);
       // return fileInfo?.size;
+      
 
-
+      if(cb2) cb2(
+        {
+          base64: '',
+          type: 'VIDEO',
+          localUri: data?.uri || '',
+          size:10// for test
+        }
+        );
+      
+      
       dispatch(
         addMoment({
           base64: '',
@@ -70,12 +80,12 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     // }, 200);
   };
 
-  const onPressRecordButton = (cb?: () => void) => {
+  const onPressRecordButton = (cb?: () => void, cb2?: (d:any) => void) => {
     if (mediaType === 'PHOTO') {
       return takeShot(cb);
     }
     if (!isRecording) {
-      return recordVideo();
+      return recordVideo(cb2);
     }
 
     setIsRecording(false);
@@ -83,7 +93,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     if (cb) cb();
   };
 
-  const recordVideo = async () => {
+  const recordVideo = async (cb2?: (d:any) => void) => {
     if (!permissionsGranted.microphone) {
       Alert.alert('Informing', 'Microphone permission is not accepted.', [
         {
@@ -99,7 +109,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
       return;
     }
 
-    startRecording();
+    startRecording(cb2);
   };
 
   const stopVideo = async () => {

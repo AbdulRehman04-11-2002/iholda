@@ -117,7 +117,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        // 'Content-Type': 'multipart/form-data',
+        'Content-Type': 'multipart/form-data',
       },
       body: data,
     });

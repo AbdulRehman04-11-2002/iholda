@@ -58,7 +58,9 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
       
       console.log("🚀 ~ startRecording1 ~ cb2:", cb2)
 
-      if(cb2) cb2(
+      const isCb2 =  cb2 && typeof cb2 === 'function';
+
+      if(isCb2) cb2(
         {
           base64: '',
           type: 'VIDEO',

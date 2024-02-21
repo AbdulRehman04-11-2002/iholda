@@ -54,7 +54,7 @@ const Menu = ({id}: Props) => {
               <Antdesign size={16} name="star" color={'#c4c4c4'} /> 12
             </Text>
 
-            <Text className="pb-4">${item?.price}</Text>
+            <Text className="pb-4">{item?.price}</Text>
           </View>
         </View>
       ))}

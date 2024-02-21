@@ -24,6 +24,7 @@ const Meetup = () => {
 
   const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
   const currenUserIndex = currentUser?.point || 0;
+  const navigation: any = useNavigation();
 
   const userIsinTop3 = useMemo(
     () => Object.values(winners).find(e => e.userId === user?._id),
@@ -68,8 +69,15 @@ const Meetup = () => {
         stickyHeaderIndices={[currenUserIndex - 3]}
         keyExtractor={(item, i) => i?.toString()}
         contentContainerStyle={{ backgroundColor: 'white' }}
-        renderItem={({ item, index }) => <LeaderBoardUserItem {...item} index={index} />}
-        ListHeaderComponent={<LeaderBoardUsersHeader winners={winners} />}
+        renderItem={({ item, index }) => (
+          <LeaderBoardUserItem
+            {...item}
+            index={index}
+            navigation={navigation}
+            logginUserID={user?._id}
+          />
+        )}
+        ListHeaderComponent={<LeaderBoardUsersHeader userId={user?._id} winners={winners} />}
       />
       {userIsinTop3 ? null : isVisible ? (
         <View className="bg-green-100">

@@ -231,7 +231,7 @@ const FeedMomentsSearchScreen = () => {
                       }}
                       resizeMode="cover"
                       className="rounded-3xl overflow-hidden w-[100%] h-[240px] items-end justify-end">
-                      <View
+                      {/* <View
                         style={{
                           marginRight: 30,
                           marginBottom: 20,
@@ -241,7 +241,7 @@ const FeedMomentsSearchScreen = () => {
                         }}>
                         <Antdesign name="hearto" color={'#fff'} size={20} />
                         <Text className={text({ type: 'r12', class: 'text-white' })}>112</Text>
-                      </View>
+                      </View> */}
                     </ImageBackground>
                     <View className="flex-row justify-between mt-1 px-1">
                       <Text className={text({ type: 'r13', class: 'font-bold' })}>{item.name}</Text>

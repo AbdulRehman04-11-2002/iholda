@@ -13,13 +13,16 @@ import Input from 'components/Input';
 import colors from 'theme/colors';
 import Icons from 'components/Icons';
 
-const FollowersScreen = ({ route }: any) => {
+const FollowersScreen = ({ route,navigation }: any) => {
   const [tabIndex, setTabIndex] = useState<0 | 1 | 2>(route.params.index);
   const [data, setData] = useState<any[]>([]);
   const [dumyData, setDummyData] = useState<any[]>([]);
   const { user } = useSelector(userSelector);
   const otherUserId = route.params?.userId; // if undeffined then it is logged in user
   const otherUsername = route.params?.userName; // if undeffined then it is logged in user
+
+
+  const isMe = (id: string) => id === user?._id;
 
   async function getData() {
     let res;
@@ -116,7 +119,13 @@ const FollowersScreen = ({ route }: any) => {
 
           if (!item.userName) return null;
           return (
-            <View className="p-2 flex-row items-center px-4">
+            <TouchableOpacity
+              onPress={() => {
+                navigation?.navigate(isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain', {
+                  userId: item?._id,
+                });
+              }}
+              className="p-2 flex-row items-center px-4">
               <Image
                 source={{
                   uri: item?.photo?.mediaId
@@ -147,7 +156,7 @@ const FollowersScreen = ({ route }: any) => {
                   </TouchableOpacity>
                 )}
               </View>
-            </View>
+            </TouchableOpacity>
           );
         }}
       />

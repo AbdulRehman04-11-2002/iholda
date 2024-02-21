@@ -11,9 +11,10 @@ type Props = {
   username: string;
   isCurrentUser: boolean;
   activeY: SharedValue<number>;
+  showSettings?: boolean
 };
 
-const ScrolledHeader = ({ top, avatar, activeY, username, isCurrentUser }: Props) => {
+const ScrolledHeader = ({ top, avatar, activeY, username, isCurrentUser ,showSettings = true}: Props) => {
   const navigation: any = useNavigation();
   const headerHeight = units.vh * 8;
   const animatedStyle = useAnimatedStyle(() => ({
@@ -42,7 +43,7 @@ const ScrolledHeader = ({ top, avatar, activeY, username, isCurrentUser }: Props
         <Text className={text({ type: 'r13', class: 'text-black' })}>{username}</Text>
       </View>
       <View>
-        <Button
+        {showSettings?<Button
           type="solid"
           title={isCurrentUser ? 'Settings' : 'Follow'}
           customContainer="rounded-md self-center py-1 px-3 bg-white border-b1 border-black-o-20"
@@ -52,7 +53,7 @@ const ScrolledHeader = ({ top, avatar, activeY, username, isCurrentUser }: Props
               navigation.navigate('SettingsStack');
             }
           }}
-        />
+        />:null}
       </View>
     </Animated.View>
   );

@@ -143,6 +143,7 @@ const RestaurantHeader = ({
       </Animated.View>
       <View className="bg-white">
         <ScrolledHeader
+        showSettings={false}
           top={top}
           avatar={avatar}
           activeY={activeY}

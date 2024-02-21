@@ -15,13 +15,15 @@ import { useCommunityRank } from '../hooks/useCommunityRank';
 import colors from 'theme/colors';
 import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
+import { useNavigation } from '@react-navigation/native';
 
 const TeamUp = () => {
   const [isVisible, setIsVisible] = useState(true);
   const { rankItems, winners, currentUser, isLoading } = useCommunityRank(true);
   const currenUserIndex = currentUser?.point || 0;
   const { user } = useSelector(userSelector);
-  
+  const navigation: any = useNavigation();
+
   const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
 
   const userIsinTop3 = useMemo(
@@ -63,13 +65,25 @@ const TeamUp = () => {
           ) : null
         }
         stickyHeaderIndices={[currenUserIndex - 3]}
-        ListHeaderComponent={<LeaderBoardTeamUpHeader winners={winners} />}
+        ListHeaderComponent={<LeaderBoardTeamUpHeader logginUserID={user?._id}
+        navigation={navigation} winners={winners} />}
         contentContainerStyle={{ backgroundColor: 'white' }}
-        renderItem={({ item, index }) => <LeaderBoardTeamUpItem {...item} index={index} />}
+        renderItem={({ item, index }) => (
+          <LeaderBoardTeamUpItem
+            logginUserID={user?._id}
+            navigation={navigation}
+            {...item}
+            index={index}
+          />
+        )}
       />
       {userIsinTop3 ? null : isVisible ? (
         <View className="bg-green-100">
           <LeaderBoardTeamUpItem
+            userId={currentUser?.userId}
+            userId2={currentUser?.userId2}
+            logginUserID={user?._id}
+            navigation={navigation}
             index={currenUserIndex + 1}
             avatar={currentUser?.avatar ?? ''}
             avatar2={currentUser?.avatar2 ?? ''}

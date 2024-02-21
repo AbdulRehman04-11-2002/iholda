@@ -113,7 +113,7 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
           }}
         />
    {!isCurrentUser?     <Button
-          title={blocked ? 'Unblock ' : 'Block  '}
+          title={blocked ? 'Unblock ' : ' Block '}
           type="solid"
           customContainer="rounded-md self-center py-1 px-3 bg-white border-b1 border-black-o-20 mb-2"
           customTextClass={text({ type: 'r12', class: 'text-black h-4' })}

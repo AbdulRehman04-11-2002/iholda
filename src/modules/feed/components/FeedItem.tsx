@@ -146,6 +146,8 @@ const FeedItem = ({
   const activeQuizQestionRef = useRef(activeQuizQestion);
   activeQuizQestionRef.current = activeQuizQestion;
 
+  const [showQuizAnswer, setShowQuizAnswer] = useState(false);
+
   const inervals = data?.userQuiz?.selectedQuestions
     ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
     : [];
@@ -323,7 +325,6 @@ const FeedItem = ({
           <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
         </View>
 
-      
         {media.length === 0 ? (
           <Image
             resizeMode="cover"
@@ -373,7 +374,10 @@ const FeedItem = ({
                         <VideoPlayer
                           videoProps={{
                             isLooping: true,
-                            shouldPlay: isFocused && indexRef.current === currentIndex && activeIndex0 === index,
+                            shouldPlay:
+                              isFocused &&
+                              indexRef.current === currentIndex &&
+                              activeIndex0 === index,
                             resizeMode: ResizeMode.COVER,
                             source: {
                               uri: getVideoLink(item.mediaId),
@@ -397,7 +401,12 @@ const FeedItem = ({
                                 inervals.includes(timestampInSec) &&
                                 !processedTimestamps.current.has(timestampInSec)
                               ) {
-                                incrementNumber();
+                                setShowQuizAnswer(true);
+
+                                setTimeout(() => {
+                                  setShowQuizAnswer(false);
+                                  incrementNumber();
+                                }, 1000);
 
                                 processedTimestamps.current.add(timestampInSec);
                               }
@@ -426,7 +435,7 @@ const FeedItem = ({
           </View>
         )}
 
-{quizzData ? (
+        {quizzData ? (
           <>
             <View
               style={{
@@ -476,8 +485,9 @@ const FeedItem = ({
                       <View
                         className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
                         style={{
-                          backgroundColor:
-                            !selectedOption?.isCorrect && selectedOption?._id === q?._id
+                          backgroundColor: !showQuizAnswer
+                            ? '#5A5858'
+                            : !selectedOption?.isCorrect && selectedOption?._id === q?._id
                               ? '#FF0200'
                               : q?.isCorrect
                                 ? '#00CC2C'
@@ -491,14 +501,20 @@ const FeedItem = ({
                   );
                 })}
 
-                <AntDesign
-                  name={quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'}
-                  size={35}
-                  color={
-                    quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? '#00CC2C' : '#EE0E0D'
-                  }
-                  style={{ position: 'absolute', right: 30, top: 12 }}
-                />
+                {showQuizAnswer && (
+                  <AntDesign
+                    name={
+                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'
+                    }
+                    size={35}
+                    color={
+                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect
+                        ? '#00CC2C'
+                        : '#EE0E0D'
+                    }
+                    style={{ position: 'absolute', right: 30, top: 12 }}
+                  />
+                )}
               </View>
             </View>
           </>

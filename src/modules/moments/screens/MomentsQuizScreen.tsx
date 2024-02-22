@@ -326,7 +326,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       prevCorrecctAns === null ? 0 + ansPoint : prevCorrecctAns + ansPoint,
     );
 
-    const selectedAnsTime = ((quizDuration ?? 0) - secondsLeft).toString();
+    let selectedAnsTime = ((quizDuration ?? 0) - secondsLeft).toString();
+    if (intervals.length) selectedAnsTime = (Number(selectedAnsTime) + 2).toString();
+
     console.log('🚀 ~ onPressNext ~ secondsLeft:', secondsLeft);
     console.log('🚀 ~ onPressNext ~ quizDuration:', quizDuration);
     console.log('🚀 ~ onPressNext ~ selectedAnsTime:', selectedAnsTime);

@@ -23,16 +23,16 @@ export type AuthStackParamList = {
   SignUp: undefined;
   ConfirmOtp: any;
   UserWaitList: undefined;
-  SignIn: { phone: string };
+  SignIn: { phone: string; numWithoutCountryCode: any; selectedCountry: any };
   CreateUnlockPin: undefined;
   ResetPin: { phone: string };
-  EnterOtp: { phone: string };
+  EnterOtp: { phone: string; otp?: any };
   EnterReferralCode: undefined;
-  ReferralCodeSuccessful: {result: any};
+  ReferralCodeSuccessful: { result: any };
   UserAvatarAndUsernameUpdate: undefined;
   PlasticStack: any;
-  PrivacyPolicy: undefined
-  ChooseAuthMethod: any
+  PrivacyPolicy: undefined;
+  ChooseAuthMethod: any;
 };
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -82,12 +82,11 @@ export default function AuthStackNavigator() {
       <AuthStack.Screen options={commonOptions} name="EnterOtp" component={EnterOptScreen} />
       <AuthStack.Screen options={commonOptions} name="ResetPin" component={ResetPinScreen} />
 
-      
-        <AuthStack.Screen
-          name="PlasticStack"
-          options={commonOptions}
-          component={PlasticStackNavigator}
-        />
+      <AuthStack.Screen
+        name="PlasticStack"
+        options={commonOptions}
+        component={PlasticStackNavigator}
+      />
     </AuthStack.Navigator>
   );
 }

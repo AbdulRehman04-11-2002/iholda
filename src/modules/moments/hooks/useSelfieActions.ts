@@ -46,11 +46,10 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
 
   const startRecording = async (cb2?: (d: any) => void) => {
     setIsRecording(true);
-    const avalaibleScreenRatios = await cameraRef.current?.getSupportedRatiosAsync();
-    let str = '';
-    avalaibleScreenRatios?.forEach(e => {str += `${e},`});
+    // const avalaibleScreenRatios = await cameraRef.current?.getSupportedRatiosAsync();
+    // let str = '';
+    // avalaibleScreenRatios?.forEach(e => {str += `${e},`});
 
-    alert(str);
     const data = await cameraRef.current?.recordAsync({
       mirror: false,
       maxDuration: videoDuration,
@@ -82,7 +81,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
         }),
       );
     } else {
-      alert('Something went wrong');
+      alert('Unable to record quiz something went wrong');
     }
     // setTimeout(async () => {
     // }, 200);
@@ -93,6 +92,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
       return takeShot(cb);
     }
     if (!isRecording) {
+      // alert("starting2 record")
       return recordVideo(cb2);
     }
 

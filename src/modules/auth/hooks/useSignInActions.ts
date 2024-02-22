@@ -134,24 +134,24 @@ export const useSignInActions = () => {
             }
           } else {
             setErrorText('Invalid password');
-            setModalVisible(true)
+            setModalVisible(true);
             // if(err.message.includes('Invalid password')){
 
             // }
-            
           }
         },
       },
     );
   };
 
-  const onPressConfirmOtpConfirmationModal = () => {
+  const onPressConfirmOtpConfirmationModal = (param: any) => {
+    if(!param) param = {};
     sendCodeMutation.mutate(
       { phoneNumber: params.phone },
       {
         onSuccess: result => {
           setShowConfirmationModal(false);
-          navigate('EnterOtp', { phone: params.phone, otp: result.data.otp });
+          navigate('EnterOtp', { phone: params.phone, otp: result.data.otp, ...param });
         },
       },
     );

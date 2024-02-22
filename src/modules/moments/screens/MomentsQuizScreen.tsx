@@ -42,7 +42,7 @@ import Toast from 'react-native-toast-message';
 const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [currentQuestionIndex, setCQuestionIndex] = useState(0);
   const [correctAnswers, setCorrectAnswers] = useState<number | null>(null);
-  const [quizPermissionPopup, setQuizPermissionPopup] = useState( true);
+  const [quizPermissionPopup, setQuizPermissionPopup] = useState(true);
   const [cancleQuizModal, setCancleQuizModal] = useState(false);
   const cancleQuizModalRef = useRef(cancleQuizModal);
   cancleQuizModalRef.current = cancleQuizModal;
@@ -106,13 +106,15 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   };
 
   const startStopRecording = (fn?: any) => {
-    if(fn) console.log("Stoping Video");
-    
-    onPressRecordButton(undefined, fn);
+    if (fn) onPressRecordButton(undefined, fn);
+    else onPressRecordButton();
+
+    // onPressRecordButton(undefined, fn);
     // navigate('MomentsMood', matchedUser && { matchedUser, selectedQA });
   };
 
   async function postData(url = '', data: FormData) {
+    // setTimeout(() =>)
     setIsLoading(true);
     const response = await fetch(url, {
       method: 'POST',
@@ -161,14 +163,13 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
   };
 
-  const postQuiz = async (e) => {
-    if(cancleQuizModalRef.current) return;
+  const postQuiz = async e => {
+    if (cancleQuizModalRef.current) return;
 
-    console.log("Post quiz getting called");
-    
-    
+    console.log('Post quiz getting called');
+
     try {
-      console.log("🚀 ~ postQuiz ~ e:", e)
+      console.log('🚀 ~ postQuiz ~ e:', e);
       const l = await getLocation();
 
       if (!l) {
@@ -192,9 +193,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       console.log('Uploading quiz');
 
       if (quizMedia) {
-
         const newVideoUri = 'file:///' + element.split('file:/').join('');
-
 
         videoObject = {
           name: element.split('/').pop(),
@@ -203,7 +202,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           type: mime.getType(newVideoUri),
           uri: element,
         };
-
 
         // const result = await Video.compress(element, { compressionMethod: 'auto' }, progress => {
         //   console.log('Compression Progress: ', progress);
@@ -236,7 +234,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       if (user.user?._id) formdata.append('users[0]', user.user?._id);
       if (matchedUser?.user._id) formdata.append('users[1]', matchedUser?.user._id);
 
-      console.log("🚀 ~ selectedQA.forEach ~ intervals:", refIntervals)
+      console.log('🚀 ~ selectedQA.forEach ~ intervals:', refIntervals);
       selectedQARef.current.forEach((e, i) => {
         formdata.append(`selectedQuestions[${i}][question]`, e.question);
         formdata.append(`selectedQuestions[${i}][selectedOption]`, e.selectedOption);
@@ -319,8 +317,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     );
 
     const selectedAnsTime = ((quizDuration ?? 0) - secondsLeft).toString();
-    console.log("🚀 ~ onPressNext ~ secondsLeft:", secondsLeft)
-    console.log("🚀 ~ onPressNext ~ quizDuration:", quizDuration)
+    console.log('🚀 ~ onPressNext ~ secondsLeft:', secondsLeft);
+    console.log('🚀 ~ onPressNext ~ quizDuration:', quizDuration);
     console.log('🚀 ~ onPressNext ~ selectedAnsTime:', selectedAnsTime);
     setInvervals(prev => [...prev, selectedAnsTime]);
 
@@ -331,19 +329,18 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       return;
     }
     setCQuestionIndex(prevIndex => prevIndex + 1);
-
   };
 
   useEffect(() => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
     setMediaType('VIDEO');
-    
+
     // if (__DEV__) {
     // setTimeout(() => {
     //     restartTimer();
     //     setQuizPermissionPopup(false);
     //     startStopRecording();
-  
+
     // }, 2000);
     // }
 
@@ -510,8 +507,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   }, [isFocused]);
 
   useEffect(() => {
-    console.log("🚀 ~ useEffect ~ moments.length:", moments.length)
-    console.log("🚀 ~ useEffect ~ showScore:", showScore)
+    console.log('🚀 ~ useEffect ~ moments.length:', moments.length);
+    console.log('🚀 ~ useEffect ~ showScore:', showScore);
     if (moments.length > 0 && showScore) {
       //postQuiz();
     }
@@ -558,7 +555,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         setVisible={setQuizPermissionPopup}
         onPressBtn1={goBack}
         onPressBtn2={() => {
-          if(! data?.data?.quiz) return;
+          if (!data?.data?.quiz) return;
           restartTimer();
           setQuizPermissionPopup(false);
           startStopRecording(postQuiz);

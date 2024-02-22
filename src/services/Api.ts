@@ -1069,12 +1069,12 @@ class ApiClass {
       .get()
       .json(result => result);
 
-  createPost = async (reqBody: FormData): Promise<PostMomentsResponse> =>
+  createPost = async (reqBody: any): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url('post/')
       .headers({
         ...this._getAuthorization(this.token),
-        'Content-Type': 'multipart/form-data',
+        // 'Content-Type': 'multipart/form-data',
       })
       .post(reqBody)
       // .res();

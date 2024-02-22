@@ -76,7 +76,11 @@ const SignInScreen = () => {
         visible={showConfirmationModal}
         errorText={sendCodeErrorMessage || ''}
         isLoading={sendCodeMutation.isLoading}
-        onPressConfirm={onPressConfirmOtpConfirmationModal}
+        onPressConfirm={() => onPressConfirmOtpConfirmationModal({
+          numWithoutCountryCode: params.numWithoutCountryCode,
+          selectedCountry: params.selectedCountry,
+          method: "whatsapp"
+        })}
         onCloseModal={() => setShowConfirmationModal(false)}
       />
       <CustomErrorModal

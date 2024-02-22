@@ -30,20 +30,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
     });
   };
 
-  const OTPSender = useMutation(Api.verifyPhoneBeforeRegister, {
-    onSuccess: () => {
-      Toast.show({
-        type: 'success',
-        text1: 'Otp sent successfully.',
-      });
-    },
-    onError: () => {
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong try again.',
-      });
-    },
-  });
+ 
 
   const { error, isLoading, mutate } = useMutation(Api.verifyOtp, {
     onSuccess: result => {
@@ -94,10 +81,6 @@ const ConfirmOtpScreen = ({ route }: any) => {
               selectedCountry: route?.params?.selectedCountry
             });
             return;
-            resetTimer();
-            OTPSender.mutate({
-              phone: phone,
-            });
           }}
           disabled={remainingTime !== '00'}>
           <Text className={text({ type: 'r15', class: 'text-center text-white mb-8' })}>

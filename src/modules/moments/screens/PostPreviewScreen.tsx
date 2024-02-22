@@ -55,6 +55,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
   const [isRecording, setIsRecording] = useState(false);
 
+  const { mutateAsync } = useMutation(Api.createPost);
+
   const {
     dispatch: dispatchNavigation,
     goBack,
@@ -73,20 +75,24 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
   console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
 
-  async function postData(url = '', data: FormData) {
+  async function postData(
+    url = '',
+    data: FormData,
+    headers: any = { 'Content-Type': 'multipart/form-data' },
+  ) {
     try {
       setIsLoading(true);
       const response = await fetch(url, {
         method: 'POST',
         headers: {
-          'Content-Type': 'multipart/form-data',
+          ...headers,
         },
         body: data,
       });
       // console.log('~ 12postData ', await response.text());
-      
+
       const resData = await response.json();
-      
+
       return { resData, status: response.status };
     } catch (error) {
       setIsLoading(false);
@@ -142,6 +148,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
     }
 
+    console.log('🚀 ~ makePost ~ imageObject:', imageObject);
     const audioUri = recordedUri;
     console.log('🚀 ~ makePost ~ audioUri:', audioUri);
     if (audioUri) {
@@ -155,37 +162,62 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
 
-    formdata.append('visibility', 'Public');
     if (media) formdata.append('media', media);
-    if (caption) formdata.append('subText', caption);
-    formdata.append('hexCode', TEXT_POST_COLOR);
-    if (postCaption) formdata.append('text', postCaption);
 
-    postData(Api.baseUrl + 'post', formdata)
-      .then(data => {
-        if (data.status !== 200) {
-          setIsLoading(false);
-          alert(data?.resData?.message ?? 'Something went wrong');
-          return;
-        }
-        Toast.show({
-          type: 'success',
-          text1: 'Your post will be uploaded.',
-        });
-        // setTimeout(
-        //   () => {
-        setIsLoading(false);
-        reset({
-          index: 0,
-          routes: [{ name: 'BottomTabs' }],
-        });
-        // dispatchNavigation(StackActions.popToTop());
-        // goBack();
-        //   },
-        //   mediaType === 'PHOTO' ? 100 : 10000,
-        // );
-      })
-      .catch(() => setIsLoading(false));
+    postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
+      console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
+
+      const reqObj: any = {
+        visibility: 'Public',
+        hexCode: TEXT_POST_COLOR,
+      };
+      if (caption) reqObj['subText'] = caption;
+      if (postCaption) reqObj['text'] = postCaption;
+      reqObj['media'] = filesData?.resData.data?.data?.media;
+
+      if (filesData?.resData.data?.data?.audio)
+        reqObj['audio'] = filesData?.resData.data?.data?.audio;
+
+
+      console.log('🚀 ~ postData ~ reqObj:', reqObj);
+
+      mutateAsync(reqObj, {
+        onSuccess: data => {
+          console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
+          // if (data.status !== 200) {
+          //   setIsLoading(false);
+          //   alert(data?.resData?.message ?? 'Something went wrong');
+          //   return;
+          // }
+        },
+      });
+
+     
+
+      // postData(Api.baseUrl + 'post', reqObj, { 'Content-Type': 'application/json' }).then(data => {
+
+      // });
+    });
+
+    Toast.show({
+      type: 'success',
+      text1: 'Your post will be uploaded.',
+    });
+    // setTimeout(
+    //   () => {
+    setIsLoading(false);
+    reset({
+      index: 0,
+      routes: [{ name: 'BottomTabs' }],
+    });
+
+    // dispatchNavigation(StackActions.popToTop());
+    // goBack();
+    //   },
+    //   mediaType === 'PHOTO' ? 100 : 10000,
+    // );
+    // })
+    // .catch(() => setIsLoading(false));
   };
 
   async function startRecording() {

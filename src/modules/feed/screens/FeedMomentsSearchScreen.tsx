@@ -289,16 +289,18 @@ const FeedMomentsSearchScreen = () => {
                 ) : index === 0 && searchType.slug === categories[0].slug ? null : (
                   <View className="w-[48%]  mb-1">
                     {item.post?.media[0]?.mediaType?.includes('video') ? (
-                      <VideoPlayer
-                        videoProps={{
-                          shouldPlay: false,
-                          resizeMode: ResizeMode.COVER,
-                          source: {
-                            uri: getVideoLink(item.post?.media[0]?.mediaId),
-                          },
-                          className: 'rounded-md w-[100%] h-[240px]',
-                        }}
-                      />
+                      <View className='rounded-md overflow-hidden w-[100%] h-[240px]'>
+                        <VideoPlayer
+                          videoProps={{
+                            shouldPlay: false,
+                            resizeMode: ResizeMode.CONTAIN,
+                            source: {
+                              uri: getVideoLink(item.post?.media[0]?.mediaId),
+                            },
+                            className: 'rounded-md w-[100%] h-[100%]',
+                          }}
+                        />
+                      </View>
                     ) : (
                       <Image
                         source={{

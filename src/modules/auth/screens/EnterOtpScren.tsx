@@ -17,13 +17,18 @@ import { RootState } from 'store/store';
 import { userSelector } from 'store/auth/userSelectors';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';
 
-const EnterOptScreen = () => {
+const EnterOptScreen = ({route}: any) => {
   const [otp, setOtp] = useState('');
   const { goBack } = useNavigation();
   const { params } = useRoute<RouteProp<AuthStackParamList, 'EnterOtp'>>();
-  const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
+  const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const { remainingTime, resetTimer } = useTimer({ duration: 30, onTimeout: () => null });
-  const userInfo = useSelector((state: RootState) => state.user);
+
+  const setMethod = (m: string) => {
+    setParams({
+      method: m,
+    });
+  };
 
   const { error, isLoading, mutate } = useMutation(Api.resetPinCodeConfirm, {
     onSuccess: result => {
@@ -53,11 +58,11 @@ const EnterOptScreen = () => {
         contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
           <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm{'\n'}sms OTP code
+            Confirm {route?.params?.method}{route?.params?.method === "SMS" ? '\n':' '}OTP code
           </Text>
           <View className="flex-row items-center">
             <Text className={text({ type: 'l13', class: 'text-white opacity-80 mr-2' })}>
-              sent to {params?.phone}{' '}
+              sent to {params?.phone}
             </Text>
             <Button
               type="ghost"
@@ -69,9 +74,21 @@ const EnterOptScreen = () => {
           </View>
         </View>
         <OTPInput onChangeOtp={setOtp} />
-        <Pressable onPress={resetTimer} disabled={remainingTime !== '00'}>
+        <Pressable
+          // onPress={resetTimer}
+          onPress={() => {
+            if (remainingTime !== '00') return;
+            navigate('ChooseAuthMethod', {
+              isSelectScreen: true,
+              setMethod,
+              resetTimer,
+              phoneNumber: route?.params?.numWithoutCountryCode,
+              selectedCountry: route?.params?.selectedCountry,
+            });
+          }}
+          disabled={remainingTime !== '00'}>
           <Text className={text({ type: 'r15', class: 'text-center text-white mb-8' })}>
-            Resend {remainingTime === '00' ? '' : `in ${remainingTime}`}
+            {remainingTime === '00' ? 'Try again' : `Resend in ${remainingTime}`}
           </Text>
         </Pressable>
         {__DEV__ && (

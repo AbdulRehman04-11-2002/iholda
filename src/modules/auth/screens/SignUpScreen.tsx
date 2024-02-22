@@ -20,20 +20,25 @@ import { height, verticalScale } from 'utils/helpers';
 import CustomErrorModal from 'components/ErrorModal/errorModal';
 import { text } from 'theme/text';
 import Toast from 'react-native-toast-message';
+import { useKeyboardVisible } from 'hooks/useKeyboardVisible';
 
 const SignUpScreen = ({ route }: any) => {
   const { countries } = useLoadCountries();
-  const [phoneNumber, setPhoneNumber] = useState(route?.params?.phoneNumber??'5468167196');
+  const [phoneNumber, setPhoneNumber] = useState(route?.params?.phoneNumber ?? '5468167196');
   const [showCountriesModal, setShowCountriesModal] = useState(false);
   const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const [showPhoneConfirmationModal, setShowPhoneConfirmationModal] = useState(false);
-  const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(route?.params?.selectedCountry??INITIAL_SELECTED_COUNTRY);
+  const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(
+    route?.params?.selectedCountry ?? INITIAL_SELECTED_COUNTRY,
+  );
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const [method, setMethod] = useState('Whatsapp');
 
+  const isVisibleKeyboard = useKeyboardVisible();
+
   const isSelectScreen = route?.params?.isSelectScreen;
-  console.log("🚀 ~ SignUpScreen ~ isSelectScreen:", isSelectScreen)
+  console.log('🚀 ~ SignUpScreen ~ isSelectScreen:', isSelectScreen);
 
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
@@ -43,8 +48,8 @@ const SignUpScreen = ({ route }: any) => {
       route?.params?.resetTimer();
       goBack();
     },
-    onError: (err) => {
-      console.log("🚀 ~ SignUpScreen ~ err:", err)
+    onError: err => {
+      console.log('🚀 ~ SignUpScreen ~ err:', err);
       Toast.show({
         type: 'error',
         text1: 'Something went wrong try again.',
@@ -55,7 +60,11 @@ const SignUpScreen = ({ route }: any) => {
   const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
     onSuccess: data => {
       if (data.navigateTo === 'ConfirmOtp') {
-        navigate(data.navigateTo, {method: "Whatsapp",numWithoutCountryCode: phoneNumber,selectedCountry});
+        navigate(data.navigateTo, {
+          method: 'Whatsapp',
+          numWithoutCountryCode: phoneNumber,
+          selectedCountry,
+        });
 
         return;
       }
@@ -63,6 +72,8 @@ const SignUpScreen = ({ route }: any) => {
         const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
         navigate('SignIn', {
           phone: formattedPhone.substring(1, formattedPhone.length),
+          numWithoutCountryCode: phoneNumber,
+          selectedCountry,
         });
 
         return;
@@ -126,56 +137,57 @@ const SignUpScreen = ({ route }: any) => {
           onPressCountryCode={() => setShowCountriesModal(true)}
         />
 
-       {isSelectScreen? <Text
-          onPress={goBack}
-          className={text({ type: 'r12', class: 'mt-4 mb-8 text-center' })}
-          style={{ color: 'white' }}>
-          Receive code through?
-        </Text>:null}
+        {isSelectScreen ? (
+          <Text
+            onPress={goBack}
+            className={text({ type: 'r12', class: 'mt-4 mb-8 text-center' })}
+            style={{ color: 'white' }}>
+            Receive code through?
+          </Text>
+        ) : null}
 
-       {isSelectScreen? <View className="flex-row justify-between gap-20 self-center">
-          <View className="flex-row items-center ">
-            <TouchableOpacity
-              onPress={() => setMethod('Whatsapp')}
-              className="border-[1.5px] border-white rounded-[5px] p-[2px]">
-              <AntDesign
-                name="check"
-                size={16}
-                color={method !== 'Whatsapp' ? '#389DD6' : 'white'}
-              />
-            </TouchableOpacity>
-            <Text
-              onPress={() => setMethod('Whatsapp')}
-              className={text({ type: 'r14', class: 'text-white ml-2' })}>
-              Whatsapp
-            </Text>
-          </View>
+        {isSelectScreen ? (
+          <View className="flex-row justify-between gap-20 self-center">
+            <View className="flex-row items-center ">
+              <TouchableOpacity
+                onPress={() => setMethod('Whatsapp')}
+                className="border-[1.5px] border-white rounded-[5px] p-[2px]">
+                <AntDesign
+                  name="check"
+                  size={16}
+                  color={method !== 'Whatsapp' ? '#389DD6' : 'white'}
+                />
+              </TouchableOpacity>
+              <Text
+                onPress={() => setMethod('Whatsapp')}
+                className={text({ type: 'r14', class: 'text-white ml-2' })}>
+                Whatsapp
+              </Text>
+            </View>
 
-          <View className="flex-row items-center">
-            <TouchableOpacity
-              onPress={() => setMethod('SMS')}
-              className="border-[1.5px] border-white rounded-[5px] p-[2px]">
-              <AntDesign name="check" size={16} color={method !== 'SMS' ? '#389DD6' : 'white'} />
-            </TouchableOpacity>
-            <Text
-              onPress={() => setMethod('SMS')}
-              className={text({ type: 'r14', class: 'text-white ml-2' })}>
-              SMS
-            </Text>
+            <View className="flex-row items-center">
+              <TouchableOpacity
+                onPress={() => setMethod('SMS')}
+                className="border-[1.5px] border-white rounded-[5px] p-[2px]">
+                <AntDesign name="check" size={16} color={method !== 'SMS' ? '#389DD6' : 'white'} />
+              </TouchableOpacity>
+              <Text
+                onPress={() => setMethod('SMS')}
+                className={text({ type: 'r14', class: 'text-white ml-2' })}>
+                SMS
+              </Text>
+            </View>
           </View>
-        </View>:null
-}
+        ) : null}
         <Button
           title={isSelectScreen ? 'Resend' : 'Continue'}
           type="borderedSolid"
           extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
-          isLoading={isSelectScreen?OTPSender.isLoading: isLoading}
+          isLoading={isSelectScreen ? OTPSender.isLoading : isLoading}
           onPress={() => {
-            
             if (isSelectScreen) {
               const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
               const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
-
 
               dispatch(
                 setCountryCode({
@@ -216,11 +228,13 @@ const SignUpScreen = ({ route }: any) => {
           buttonTitle="CLOSE"
         />
 
-        <View className="w-full absolute bottom-0 pb-5">
-          <TouchableOpacity onPress={() => navigate('PrivacyPolicy')}>
-            <Text className="text-black text-center underline">Privacy Policy</Text>
-          </TouchableOpacity>
-        </View>
+        {!isVisibleKeyboard ? (
+          <View className="w-full absolute bottom-0 pb-5">
+            <TouchableOpacity onPress={() => navigate('PrivacyPolicy')}>
+              <Text className="text-black text-center underline">Privacy Policy</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );

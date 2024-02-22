@@ -44,46 +44,51 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     );
   };
 
-  const startRecording = async (cb2?: (d:any) => void) => {
+  const startRecording = async (cb2?: (d: any) => void) => {
     setIsRecording(true);
+    const avalaibleScreenRatios = await cameraRef.current?.getSupportedRatiosAsync();
+    let str = '';
+    avalaibleScreenRatios?.forEach(e => {str += `${e},`});
+
+    alert(str);
     const data = await cameraRef.current?.recordAsync({
       mirror: false,
       maxDuration: videoDuration,
-      quality: VideoQuality['4:3']
+      quality: VideoQuality['480p'],
     });
 
     if (data?.uri) {
       //let fileInfo: any = await FileSystem.getInfoAsync(data?.uri);
       // return fileInfo?.size;
-      
-      console.log("🚀 ~ startRecording1 ~ cb2:", cb2)
 
-      const isCb2 =  cb2 && typeof cb2 === 'function';
+      console.log('🚀 ~ startRecording1 ~ cb2:', cb2);
 
-      if(isCb2) cb2(
-        {
+      const isCb2 = cb2 && typeof cb2 === 'function';
+
+      if (isCb2)
+        cb2({
           base64: '',
           type: 'VIDEO',
           localUri: data?.uri || '',
-          size:10// for test
-        }
-        );
-      
-      
+          size: 10, // for test
+        });
+
       dispatch(
         addMoment({
           base64: '',
           type: 'VIDEO',
           localUri: data?.uri || '',
-          size: 10
+          size: 10,
         }),
       );
+    } else {
+      alert('Something went wrong');
     }
     // setTimeout(async () => {
     // }, 200);
   };
 
-  const onPressRecordButton = (cb?: () => void, cb2?: (d:any) => void) => {
+  const onPressRecordButton = (cb?: () => void, cb2?: (d: any) => void) => {
     if (mediaType === 'PHOTO') {
       return takeShot(cb);
     }
@@ -91,13 +96,13 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
       return recordVideo(cb2);
     }
 
-    setIsRecording(false);
     cameraRef.current?.stopRecording();
+    setIsRecording(false);
     if (cb) cb();
   };
 
-  const recordVideo = async (cb2?: (d:any) => void) => {
-    console.log("🚀 ~ recordVideo2 ~ cb2:", cb2)
+  const recordVideo = async (cb2?: (d: any) => void) => {
+    console.log('🚀 ~ recordVideo2 ~ cb2:', cb2);
     if (!permissionsGranted.microphone) {
       Alert.alert('Informing', 'Microphone permission is not accepted.', [
         {

@@ -178,7 +178,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       if (filesData?.resData.data?.data?.audio)
         reqObj['audio'] = filesData?.resData.data?.data?.audio;
 
-
       console.log('🚀 ~ postData ~ reqObj:', reqObj);
 
       mutateAsync(reqObj, {
@@ -192,8 +191,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         },
       });
 
-     
-
       // postData(Api.baseUrl + 'post', reqObj, { 'Content-Type': 'application/json' }).then(data => {
 
       // });
@@ -206,9 +203,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     // setTimeout(
     //   () => {
     setIsLoading(false);
+    const tabName: any = 'BottomTabs';
     reset({
       index: 0,
-      routes: [{ name: 'BottomTabs' }],
+      routes: [{ name: tabName }],
     });
 
     // dispatchNavigation(StackActions.popToTop());

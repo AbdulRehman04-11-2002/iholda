@@ -15,7 +15,7 @@ import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/n
 import Header from 'components/Header/Header';
 import { text } from 'theme/text';
 import { wW } from 'utils/helpers';
-import { useQuery } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Video } from 'react-native-compressor';
 import * as Location from 'expo-location';
@@ -58,6 +58,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const intervalsRef = useRef(intervals);
   intervalsRef.current = intervals;
 
+  const { mutateAsync } = useMutation(Api.attemptQuiz);
+  const { mutateAsync: createMetAsync } = useMutation(Api.postMoments);
   const { data } = useQuery('sampleQuizs', Api.getQuizs);
   const moments = useSelector(allMomentsSelector);
   const dispatch = useDispatch();
@@ -123,8 +125,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       },
       body: data,
     });
-    console.log('🚀 ~ postData ~ url:', url);
-    return response;
+    const resData = await response.json();
+    return { resData, status: response.status };
   }
 
   const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
@@ -163,147 +165,155 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
   };
 
-  const postQuiz = async e => {
+  const postQuiz = async (e: any) => {
     if (cancleQuizModalRef.current) return;
 
     console.log('Post quiz getting called');
 
-    try {
-      console.log('🚀 ~ postQuiz ~ e:', e);
-      const l = await getLocation();
+    // try {
+    console.log('🚀 ~ postQuiz ~ e:', e);
+    const l = await getLocation();
 
-      if (!l) {
-        Toast.show({
-          type: 'error',
-          text1: 'Allow location to post quiz.',
-        });
-        setIsLoading(false);
-        return;
-      }
+    if (!l) {
+      Toast.show({
+        type: 'error',
+        text1: 'Allow location to post quiz.',
+      });
+      setIsLoading(false);
+      return;
+    }
 
-      const adrs = await handleLocation(l);
+    const adrs = await handleLocation(l);
 
-      let formdata = new FormData();
-      const quizMedia = e;
+    let formdata = new FormData();
+    const quizMedia = e;
 
-      let videoObject: any;
-      const element = quizMedia.localUri;
-      const quizId = data?.data.quiz._id;
+    let videoObject: any;
+    const element = quizMedia.localUri;
+    const quizId = data?.data.quiz._id;
 
-      console.log('Uploading quiz');
+    console.log('Uploading quiz');
 
-      if (quizMedia) {
-        const newVideoUri = 'file:///' + element.split('file:/').join('');
+    if (quizMedia) {
+      const newVideoUri = 'file:///' + element.split('file:/').join('');
 
-        videoObject = {
-          name: element.split('/').pop(),
-          height: 800,
-          width: 600,
-          type: mime.getType(newVideoUri),
-          uri: element,
-        };
+      videoObject = {
+        name: element.split('/').pop(),
+        height: 800,
+        width: 600,
+        type: mime.getType(newVideoUri),
+        uri: element,
+      };
 
-        // const result = await Video.compress(element, { compressionMethod: 'auto' }, progress => {
-        //   console.log('Compression Progress: ', progress);
-        // });
-        // console.log('🚀 ~ postQuiz ~ result:', result);
+      formdata.append('recording', videoObject);
+    }
 
-        // const newVideoUri = 'file:///' + result.split('file:/').join('');
-
-        // videoObject = {
-        //   name: result.split('/').pop(),
-        //   height: 800,
-        //   width: 600,
-        //   type: mime.getType(newVideoUri),
-        //   uri: result,
-        // };
-        formdata.append('recording', videoObject);
-      }
-
-      // intervals.forEach((e, i) => {
-      //   formdata.append(`selectedQuestions[${i}][interval]`, e);
-      // });
-
+    postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
       const refIntervals = intervalsRef.current;
 
       const lastInterval = Number(refIntervals[refIntervals.length - 1]);
 
       const finishedIn = ((quizDuration ?? 0) - lastInterval).toString();
-      formdata.append('finishedIn', finishedIn);
-      if (quizId) formdata.append('quiz', quizId);
-      if (user.user?._id) formdata.append('users[0]', user.user?._id);
-      if (matchedUser?.user._id) formdata.append('users[1]', matchedUser?.user._id);
+      // formdata.append('finishedIn', finishedIn);
+      // if (quizId) formdata.append('quiz', quizId);
+      // if (user.user?._id) formdata.append('users[0]', user.user?._id);
+      // if (matchedUser?.user._id) formdata.append('users[1]', matchedUser?.user._id);
+
+      const attempQuizData: any = {
+        finishedIn,
+        quiz: quizId,
+        users: [user.user?._id, matchedUser?.user._id],
+        selectedQuestions: [],
+        recording: filesData?.resData.data?.data?.recording,
+      };
 
       console.log('🚀 ~ selectedQA.forEach ~ intervals:', refIntervals);
       selectedQARef.current.forEach((e, i) => {
-        formdata.append(`selectedQuestions[${i}][question]`, e.question);
-        formdata.append(`selectedQuestions[${i}][selectedOption]`, e.selectedOption);
-        formdata.append(`selectedQuestions[${i}][interval]`, refIntervals[i]);
+        attempQuizData.selectedQuestions.push({
+          question: e.question,
+          selectedOption: e.selectedOption,
+          interval: refIntervals[i],
+        });
       });
 
-      const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
-      const response = await resData.json();
-      console.log('🚀 ~ postQuiz ~ response:', response);
+      mutateAsync(attempQuizData, {
+        onSuccess: ddata => {
+          console.log('🚀 ~ quizData69 ~ data:', ddata?.data);
 
-      if (resData.status !== 200) {
-        Toast.show({
-          type: 'error',
-          text1: 'Something went wrong',
-        });
-        goBack();
-        return;
-      }
+          const createMetData = {
+            post: {
+              userQuiz: ddata.data.attemptedQuiz._id,
+            },
+            users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
+            metBefore: `${matchedUser?.metBefore}`,
+            location: {
+              country: adrs.city + adrs.country,
+              address: adrs.city + adrs.country,
+              coordinates: [l?.longitude, l?.latitude],
+            },
+          };
 
-      const postFormData = new FormData();
+          createMetAsync(createMetData, {
+            onSuccess: createQuizData => {
+              console.log('🚀 ~ postData ~ createQuizData:', createQuizData);
+            },
+          });
 
-      if (user.user?._id) postFormData.append('users[0][user]', user.user?._id);
-      if (matchedUser?.user._id) postFormData.append('users[1][user]', matchedUser?.user._id);
-
-      postFormData.append('location[country]', adrs.city + ', ' + adrs.country);
-      postFormData.append('location[address]', adrs.city + ', ' + adrs.country);
-      postFormData.append('location[coordinates][0]', l.longitude);
-      postFormData.append('location[coordinates][1]', l.latitude);
-
-      postFormData.append('post[userQuiz]', response.data.attemptedQuiz._id);
-
-      postFormData.append('metBefore', `${matchedUser?.metBefore}`);
-
-      const postResData = await postData(Api.baseUrl + 'met', postFormData);
-      console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
-
-      if (postResData.status !== 200) {
-        Toast.show({
-          type: 'error',
-          text1: 'Something went wrong',
-        });
-        goBack();
-        return;
-      }
-      Toast.show({
-        type: 'success',
-        text1: 'Quiz Posted.',
-        text2: 'Fetching new posts please wait.',
-        autoHide: true,
-        visibilityTime: 8000,
+          // const postResData = await postData(Api.baseUrl + 'met', postFormData);
+          // console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
+          // if (data.status !== 200) {
+          //   setIsLoading(false);
+          //   alert(data?.resData?.message ?? 'Something went wrong');
+          //   return;
+          // }
+        },
       });
-      setTimeout(() => {
-        setIsLoading(false);
-        reset({
-          index: 0,
-          routes: [{ name: 'BottomTabs' }],
-        });
-        dispatch(resetState());
-      }, 20000);
 
-      return;
-    } catch (error) {
-      console.log('🚀 ~ postQuiz ~ error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong',
-      });
-      setIsLoading(false);
-    }
+      // const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
+      // const response = await resData.json();
+      // console.log('🚀 ~ postQuiz ~ response:', response);
+
+      // if (resData.status !== 200) {
+      //   Toast.show({
+      //     type: 'error',
+      //     text1: 'Something went wrong',
+      //   });
+      //   goBack();
+      //   return;
+      // }
+
+      // if (postResData.status !== 200) {
+      //   Toast.show({
+      //     type: 'error',
+      //     text1: 'Something went wrong',
+      //   });
+      //   goBack();
+      //   return;
+      // }
+    });
+    Toast.show({
+      type: 'success',
+      text1: 'Quiz Uploaded.',
+      text2: 'Your Quiz will be uploaded',
+    });
+    setIsLoading(false);
+    reset({
+      index: 0,
+      routes: [{ name: 'BottomTabs' }],
+    });
+    dispatch(resetState());
+    // setTimeout(() => {
+    // }, 20000);
+
+    return;
+    // } catch (error) {
+    //   console.log('🚀 ~ postQuiz ~ error:', error);
+    //   Toast.show({
+    //     type: 'error',
+    //     text1: 'Something went wrong',
+    //   });
+    //   setIsLoading(false);
+    // }
   };
 
   const onPressNext = () => {

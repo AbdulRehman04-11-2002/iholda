@@ -32,7 +32,7 @@ export type MomentType = {
 // };
 
 export type PostMomentsResponse = {
-  data: { metBefore: boolean; user: LoginUser };
+  data: {post: any };
   message: string;
 };
 

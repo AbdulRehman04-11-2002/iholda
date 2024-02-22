@@ -27,6 +27,7 @@ import Api from 'services/Api';
 import { resetState } from 'store/moments/momentsSlice';
 import colors from 'theme/colors';
 import Toast from 'react-native-toast-message';
+import { useMutation } from 'react-query';
 
 const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const isFocused = useIsFocused();
@@ -54,6 +55,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     recordTimeCounter,
     onPressRecordButton,
   } = useSelfieActions();
+  const { mutateAsync } = useMutation(Api.postMoments);
 
   useEffect(() => {
     if (!isFocused) videoRef.current?.pauseAsync();
@@ -67,14 +69,14 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        // 'Content-Type': 'multipart/form-data',
+        'Content-Type': 'multipart/form-data',
       },
       body: data,
     });
 
-    console.log('Meet data --------', await response.text());
+    const resData = await response.json();
 
-    return { status: response.status };
+    return { resData, status: response.status };
   }
 
   const getMedia = async () => {
@@ -179,111 +181,102 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
     const compressedAssets = []; // Array to store compressed assets
 
-    try {
-      for (const element of assets) {
-        if (element.type === 'VIDEO') {
-          console.log("🚀 ~ MomentsSelfieScreen ~ 'VIDEO' Size:", element?.size)
-          const newVideoUri = 'file:///' + element.file.split('file:/').join('');
+    // try {
+    for (const element of assets) {
+      if (element.type === 'VIDEO') {
+        console.log("🚀 ~ MomentsSelfieScreen ~ 'VIDEO' Size:", element?.size);
+        const newVideoUri = 'file:///' + element.file.split('file:/').join('');
 
-          const videoObject = {
-            name: element.file.split('/').pop(),
-            height: 1920,
-            width: 1080,
-            type: mime.getType(newVideoUri),
-            uri: element.file,
-          };
+        const videoObject = {
+          name: element.file.split('/').pop(),
+          height: 1920,
+          width: 1080,
+          type: mime.getType(newVideoUri),
+          uri: element.file,
+        };
 
-          // // Compress video
-          // const compressedVideo = await VideoCompressor.compress(
-          //   element.file,
-          //   { compressionMethod: 'auto' },
-          //   progress => {
-          //     console.log('Compression Progress: ', progress);
-          //   },
-          // );
+        compressedAssets.push(videoObject);
+      } else if (element.type === 'PHOTO') {
+        const imageUri = 'file:///' + element.file.split('file:/').join('');
 
-          // const newVideoUri = 'file:///' + compressedVideo.split('file:/').join('');
-
-          // const videoObject = {
-          //   name: compressedVideo.split('/').pop(),
-          //   height: 1920,
-          //   width: 1080,
-          //   type: mime.getType(newVideoUri),
-          //   uri: compressedVideo,
-          // };
-          compressedAssets.push(videoObject);
-        } else if (element.type === 'PHOTO') {
-          // Compress image
-          // const compressedImage = await ImageCompresor.compress(element.file, {
-          //   progressDivider: 10,
-          //   downloadProgress: progress => {
-          //     console.log('Download Progress: ', progress);
-          //   },
-          // });
-
-          const imageUri = 'file:///' + element.file.split('file:/').join('');
-
-          const imageObject = {
-            name: element.file.split('/').pop(),
-            type: mime.getType(imageUri),
-            uri: element.file,
-          };
-          compressedAssets.push(imageObject);
-        }
+        const imageObject = {
+          name: element.file.split('/').pop(),
+          type: mime.getType(imageUri),
+          uri: element.file,
+        };
+        compressedAssets.push(imageObject);
       }
+    }
 
-      console.log('🚀 ~ compressAndUploadAssets ~ compressedAssets:', compressedAssets);
+    console.log('🚀 ~ compressAndUploadAssets ~ compressedAssets:', compressedAssets);
 
-      let formdata = new FormData();
+    let formdata = new FormData();
 
-      compressedAssets.forEach((e: any) => {
-        formdata.append('post[media]', e);
+    compressedAssets.forEach((e: any) => {
+      formdata.append('media', e);
+    });
+
+    // formdata.append('post[mediaType]', 'image');
+
+    postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
+      
+      // const moodScale = 1;
+      // mood: `${(moodScale < 0 ? 1 : moodScale).toString()}`,
+      
+      const reqobj = {
+        post: {
+          visibility: 'Public',
+          text: postMomentsParams.caption,
+          media: filesData?.resData.data?.data?.media,
+        },
+        users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
+        metBefore: matchedUser.metBefore,
+        location: {
+          country: adrs.city + adrs.country,
+          address: adrs.city + adrs.country,
+          coordinates: [l?.longitude, l?.latitude],
+        },
+      };
+
+      mutateAsync(reqobj, {
+        onSuccess: data => {
+          console.log('🚀 ~ postData69 ~ data:', data?.data);
+          // if (data.status !== 200) {
+          //   setIsLoading(false);
+          //   alert(data?.resData?.message ?? 'Something went wrong');
+          //   return;
+          // }
+        },
       });
-
-      formdata.append('post[mediaType]', 'image');
-
-      const moodScale = 1;
-
-      if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
-      formdata.append('post[visibility]', 'Public');
-      // formdata.append('post[subText]', '');
-      formdata.append('users[0][user]', user.user?._id);
-      formdata.append('users[1][user]', matchedUser?.user._id);
-      formdata.append('metBefore', `${matchedUser.metBefore}`);
-      // formdata.append('users', users);
-      formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
-
-      formdata.append('location[country]', adrs.city + ', ' + adrs.country);
-      formdata.append('location[address]', adrs.city + ', ' + adrs.country);
-      formdata.append('location[coordinates][0]', l?.longitude);
-      formdata.append('location[coordinates][1]', l?.latitude);
 
       // Upload compressed assets to API
 
-      const resData = await postData(Api.baseUrl + 'met', formdata);
+      // const resData = postData(Api.baseUrl + 'met', formdata);
 
-      setIsLoading(false);
-      if (resData.status !== 200) return alert('Something went wrong');
-      // setTimeout(() => {
-      Toast.show({
-        type: 'success',
-        text1: 'Your moment will be uploaded.',
-      });
-      reset({
-        index: 0,
-        routes: [{ name: 'MomentsUpload', params: matchedUser }],
-      });
-      dispatch(resetState());
-      // }, 10000);
-    } catch (error) {
-      console.error('Error:', error);
+      // setIsLoading(false);
+      // if (resData.status !== 200) return alert('Something went wrong');
+    });
 
-      setIsLoading(false);
-      Toast.show({
-        type: 'error',
-        text1: 'Some thing went wrong.',
-      });
-    }
+    // setTimeout(() => {
+    Toast.show({
+      type: 'success',
+      text1: 'Your moment will be uploaded.',
+    });
+    reset({
+      index: 0,
+      routes: [{ name: 'MomentsUpload', params: matchedUser }],
+    });
+    dispatch(resetState());
+    // }, 10000);
+    // } catch (error) {
+    //   console.error('Error:', error);
+
+    //   // setIsLoading(false);
+    //   // Toast.show({
+    //   //   type: 'error',
+    //   //   text1: 'Some thing went wrong.',
+    //   // });
+    // }
   };
 
   const goToMomentsUpload = async () => {
@@ -543,7 +536,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                 type: 'info',
                 text1: 'More than 4 media is not allowed.',
               });
-
             }}
           />
         )}

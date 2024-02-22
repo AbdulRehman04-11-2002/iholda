@@ -879,7 +879,7 @@ class ApiClass {
       .post({ amount: amount, phone: phone })
       .json(result => result);
 
-  postMoments = async (reqBody: FormData): Promise<PostMomentsResponse> =>
+  postMoments = async (reqBody: any): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url('met/')
       .headers({
@@ -1072,6 +1072,16 @@ class ApiClass {
   createPost = async (reqBody: any): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url('post/')
+      .headers({
+        ...this._getAuthorization(this.token),
+        // 'Content-Type': 'multipart/form-data',
+      })
+      .post(reqBody)
+      // .res();
+      .json(result => result);
+  attemptQuiz = async (reqBody: any): Promise<any> =>
+    await this.externalApi
+      .url('quiz/attempt/')
       .headers({
         ...this._getAuthorization(this.token),
         // 'Content-Type': 'multipart/form-data',

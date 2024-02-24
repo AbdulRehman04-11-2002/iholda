@@ -44,7 +44,7 @@ export const useCommunityRank = (pair = false) => {
               pointStatus: pointDiff > 0 ? 'UP' : pointDiff === 0 ? 'STABLE' : 'DOWN',
               _id: item?._id
             };
-          }),
+          }).filter(e => e.userId || e.userId2),
     [data],
   );
 

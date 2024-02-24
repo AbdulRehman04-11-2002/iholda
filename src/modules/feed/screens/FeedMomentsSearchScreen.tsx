@@ -231,7 +231,7 @@ const FeedMomentsSearchScreen = () => {
                       }}
                       resizeMode="cover"
                       className="rounded-3xl overflow-hidden w-[100%] h-[240px] items-end justify-end">
-                      {/* <View
+                      <View
                         style={{
                           marginRight: 30,
                           marginBottom: 20,
@@ -240,8 +240,10 @@ const FeedMomentsSearchScreen = () => {
                           gap: 5,
                         }}>
                         <Antdesign name="hearto" color={'#fff'} size={20} />
-                        <Text className={text({ type: 'r12', class: 'text-white' })}>112</Text>
-                      </View> */}
+                        <Text className={text({ type: 'r12', class: 'text-white' })}>
+                          {item?.likeCount ? item?.likeCount : 0}
+                        </Text>
+                      </View>
                     </ImageBackground>
                     <View className="flex-row justify-between mt-1 px-1">
                       <Text className={text({ type: 'r13', class: 'font-bold' })}>{item.name}</Text>
@@ -289,7 +291,7 @@ const FeedMomentsSearchScreen = () => {
                 ) : index === 0 && searchType.slug === categories[0].slug ? null : (
                   <View className="w-[48%]  mb-1">
                     {item.post?.media[0]?.mediaType?.includes('video') ? (
-                      <View className='rounded-md overflow-hidden w-[100%] h-[240px]'>
+                      <View className="rounded-md overflow-hidden w-[100%] h-[240px]">
                         <VideoPlayer
                           videoProps={{
                             shouldPlay: false,

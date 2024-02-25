@@ -77,16 +77,16 @@ class ApiClass {
 
   verifyPhoneBeforeRegister = async ({
     phone,
-    via = 'whatsapp'
+    via = 'whatsapp',
   }: {
     phone: string;
-    via?: string
+    via?: string;
   }): Promise<VerifyPhoneBeforeRegisterResponse> =>
     await this.externalApi
       .url('otp/register')
       .post({
         phone,
-        via
+        via,
       })
       .json((result): VerifyPhoneBeforeRegisterResponse => {
         this._otp = result.data.otp;
@@ -182,11 +182,8 @@ class ApiClass {
 
   updateUsername = async ({ username }: { username: string }): Promise<unknown> =>
     await this.externalApi
-      .url(`users/${this.queryId}/`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
-      .patch({ username })
+      .url(`user/check-username/`)
+      .post({ username })
       .json(result => result);
 
   setPin = async ({ pin }: { pin: number }): Promise<{ status: number }> =>
@@ -362,12 +359,12 @@ class ApiClass {
       .url(followed ? 'user/unfollow' : 'user/follow')
       .put({ followingUserId: user })
       .json(result => result);
- 
-      blockUnblockuser = async (user: string, followed: boolean) =>
-      await this.externalApi
-        .url(`user/block/toggle/${user}`)
-        .put({})
-        .json(result => result);
+
+  blockUnblockuser = async (user: string, followed: boolean) =>
+    await this.externalApi
+      .url(`user/block/toggle/${user}`)
+      .put({})
+      .json(result => result);
 
   updateuser = async (user: any) =>
     await this.externalApi
@@ -782,6 +779,11 @@ class ApiClass {
         console.log(result, 'asjdqjpojpwqej api');
         return result;
       });
+  updateMetDiscount = async (id: string): Promise<unknown> =>
+    await this.externalApi
+      .url(`met/discount/${id}`)
+      .put()
+      .json(result => result);
   bookmarkRestaurant = async (id: string): Promise<unknown> =>
     await this.externalApi
       .url(`user/shop/bookmark/${id}`)
@@ -1100,7 +1102,7 @@ class ApiClass {
       .json(result => result);
   reportPost = async (reqBody: { post: string }): Promise<any> =>
     await this.externalApi
-      .url('report' )
+      .url('report')
       .headers({
         ...this._getAuthorization(this.token),
       })

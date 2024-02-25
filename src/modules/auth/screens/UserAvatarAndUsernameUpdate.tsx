@@ -51,7 +51,7 @@ const UserAvatarAndUsernameUpdate = () => {
     [uploadImage.error, updateUsername.error],
   );
 
-  const onUsernameChange = newUsername => {
+  const onUsernameChange = (newUsername: string) => {
     if (!newUsername.startsWith('@')) {
       setUsername(`@${newUsername}`);
     } else {
@@ -60,15 +60,31 @@ const UserAvatarAndUsernameUpdate = () => {
   };
 
   const onContinue = async () => {
-    const cleanedUsername = username.replace('@', '');
-    dispatch(
-      setUserImageAndUsername({
-        username: cleanedUsername,
-        image: pickedImage?.uri,
-      }),
-    );
+    // username
 
-    navigate('CreateUnlockPin');
+    const cleanedUsername = username.replace('@', '');
+
+    updateUsername.mutate(
+      { username: cleanedUsername },
+      {
+        onSuccess: (res: any) => {
+          console.log('🚀 ~ onContinue ~ res:', res);
+          if (res?.data.statusCode !== 200) {
+            throw new Error('This username is already taken.');
+            return;
+          }
+
+          dispatch(
+            setUserImageAndUsername({
+              username: cleanedUsername,
+              image: pickedImage?.uri,
+            }),
+          );
+
+          navigate('CreateUnlockPin');
+        },
+      },
+    );
 
     // await uploadImage
     //   .mutateAsync({ image: pickedImage })
@@ -98,7 +114,7 @@ const UserAvatarAndUsernameUpdate = () => {
               Profile picture
             </Text>
             <Pressable
-              onPress={()=>pickImage()}
+              onPress={() => pickImage()}
               style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}>
               <Animated.View
                 className="border-4 border-dustGray rounded-full overflow-hidden bg-altoGray  w-44 h-44 self-center justify-center items-center"
@@ -156,7 +172,7 @@ const UserAvatarAndUsernameUpdate = () => {
         <View style={{ marginBottom: 0 }} />
         <Spacing />
       </ScrollView>
-      <ErrorModal errorText={errorMessage} />
+      <ErrorModal errorText={errorMessage ? 'This username is already taken.' : undefined} />
     </View>
   );
 };

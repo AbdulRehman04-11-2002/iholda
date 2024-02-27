@@ -70,7 +70,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     ios: '4:3',
     android: '1:1',
   });
-  const { cameraRef, setMediaType, onPressRecordButton, isRecording } = useSelfieActions(
+  const { cameraRef, setMediaType, onPressRecordButton, isRecording, stopVideo } = useSelfieActions(
     ratio,
     999999,
   );
@@ -117,7 +117,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
   async function postData(url = '', data: FormData) {
     // setTimeout(() =>)
-    setIsLoading(true);
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -134,17 +133,20 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       latitude: 38.8951,
       longitude: -77.0364,
     };
+    try {
+      if (__DEV__) return test;
 
-    if (__DEV__) return test;
+      let { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        return;
+      }
+      let location = await Location.getCurrentPositionAsync({});
 
-    let { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
+      return location.coords;
+    } catch (error) {
+      console.log('🚀 ~ getLocation ~ error:', error);
       return;
     }
-    let location = await Location.getCurrentPositionAsync({});
-
-    return location.coords;
-
     // setLocation(location.coords);
 
     // refetchAgents();
@@ -153,20 +155,29 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const handleLocation = async (
     location: Location.LocationObjectCoords,
   ): Promise<{ country: string; city: string }> => {
-    const test: any = { country: 'Cameroon', city: ', Buea' };
+    try {
+      const test: any = { country: 'Cameroon', city: ', Buea' };
 
-    if (__DEV__) return test;
+      if (__DEV__) return test;
 
-    const name = await Location.reverseGeocodeAsync({
-      latitude: location.latitude,
-      longitude: location.longitude,
-    });
+      const name = await Location.reverseGeocodeAsync({
+        latitude: location.latitude,
+        longitude: location.longitude,
+      });
 
-    return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
+      return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
+    } catch (error) {
+      console.log('🚀 ~ MomentsQuizScreen ~ error:', error);
+      return { country: 'Cameroon', city: ', Buea' };
+    }
   };
 
   const postQuiz = async (e: any) => {
     if (cancleQuizModalRef.current) return;
+    Toast.show({
+      type: 'success',
+      text1: 'Posting quiz',
+    })
 
     console.log('Post quiz getting called');
 
@@ -199,8 +210,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
       videoObject = {
         name: element.split('/').pop(),
-        height: 800,
-        width: 600,
+        // height: 800,
+        // width: 600,
         type: mime.getType(newVideoUri),
         uri: element,
       };
@@ -491,7 +502,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           onPress={() => {
             if (!isLoading) {
               setIsLoading(true);
-              startStopRecording();
+              stopVideo();
             }
           }}>
           <View

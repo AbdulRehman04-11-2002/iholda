@@ -119,8 +119,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
           videoObject = {
             name: result.split('/').pop(),
-            height: 1920,
-            width: 1080,
+            // height: 1920,
+            // width: 1080,
             type: mime.getType(newVideoUri),
             uri: result,
           };
@@ -219,14 +219,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     // formdata.append('post[mediaType]', 'image');
 
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
-      
       // const moodScale = 1;
       // mood: `${(moodScale < 0 ? 1 : moodScale).toString()}`,
-      
-      const reqobj = {
+
+      const reqobj : any= {
         post: {
           visibility: 'Public',
-          text: postMomentsParams.caption,
           media: filesData?.resData.data?.data?.media,
         },
         users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
@@ -237,6 +235,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           coordinates: [l?.longitude, l?.latitude],
         },
       };
+
+      if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
 
       mutateAsync(reqobj, {
         onSuccess: data => {

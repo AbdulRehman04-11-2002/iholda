@@ -19,7 +19,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
   const recordedVideoDurationRef = useRef(5);
   const { bottom, top } = useSafeAreaInsets();
   const [isRecording, setIsRecording] = useState(false);
-  const [, setRecordTimeCounter] = useState(5);
+  const [_, setRecordTimeCounter] = useState(5);
   const [mediaType, setMediaType] = useState<'VIDEO' | 'PHOTO' | 'QUIZ'>('PHOTO');
   const { permissionsGranted, permissionLoading } = useHardwarePermission();
 

@@ -66,7 +66,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   async function postData(url = '', data: FormData) {
     try {
-      setIsLoading(true);
       const response = await fetch(url, {
         method: 'POST',
         headers: {
@@ -142,6 +141,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     postData(Api.baseUrl + 'rating', formdata)
       .then(data => {
+        setIsLoading(false);
         if (data.status !== 200) return alert('Something went wrong');
         // navigate('ReviewSuccess', { type: 'accept' });
         reset({

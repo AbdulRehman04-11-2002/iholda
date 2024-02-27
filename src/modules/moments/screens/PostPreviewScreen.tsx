@@ -125,8 +125,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
         videoObject = {
           name: mediaUri.split('/').pop(),
-          height: 1920,
-          width: 1080,
+          // height: 1920,
+          // width: 1080,
           type: mime.getType(newVideoUri),
           uri: mediaUri,
         };

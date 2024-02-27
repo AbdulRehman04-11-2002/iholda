@@ -362,7 +362,7 @@ const FeedItem = ({
                         { postId: id },
                         {
                           onSuccess(data) {
-                            if (onPressLike) onPressLike(index);
+                            if (onPressLike) onPressLike(indexRef.current);
                             setLiked(prev => !prev);
                           },
                         },

@@ -352,6 +352,7 @@ const titles: any = {
 const CreateUnlockPinScreen = () => {
   LayoutAnimation.linear();
   const isVisibleKeyboard = useKeyboardVisible();
+  console.log('🚀 ~ CreateUnlockPinScreen ~ isVisibleKeyboard:', isVisibleKeyboard);
   const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
   const [pin, setPin] = useState('');
   const [rePin, setRePin] = useState('');
@@ -431,6 +432,7 @@ const CreateUnlockPinScreen = () => {
             Create your unlock pin
           </Text>
           <Input
+          returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
             maxLength={4}
             placeholder="Pin"
             onChangeText={setPin}
@@ -438,6 +440,7 @@ const CreateUnlockPinScreen = () => {
             customInputClass="text-white mb-7 py-5 text-18"
           />
           <Input
+          returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
             maxLength={4}
             placeholder="Re-enter"
             onChangeText={e => {
@@ -448,8 +451,8 @@ const CreateUnlockPinScreen = () => {
           />
         </View>
         {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}
-        {!isVisibleKeyboard?<View className="mb-8 flex-1 justify-center">
-          <Text className="text-white font-Regular ">
+        {!isVisibleKeyboard ? (
+          <Text className="text-white font-Regular mb-8 mt-10 px-2">
             By Confirming and creating your account, you agree to iHolda’s{' '}
             <Text onPress={() => onPenSheet('EULA')} className="font-Bold text-black underline ">
               EULA Terms and conditions,
@@ -467,7 +470,9 @@ const CreateUnlockPinScreen = () => {
             this platform and any user who is found to go against these terms will have their
             account suspended or terminated.
           </Text>
-        </View>: <View className='h-[50]' />}
+        ) : (
+          <View className="h-[50]" />
+        )}
         <Button
           title="Confirm"
           onPress={onConfirm}

@@ -30,8 +30,8 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  baseUrl = 'http://ihold.yameenyousuf.com/api/';
-  // baseUrl = 'http://167.71.137.2/api/';
+  // baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  baseUrl = 'http://167.71.137.2/api/';
 
   _otp = 0;
   _headers = {

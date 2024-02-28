@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
 import { useState } from 'react';
 import Api from 'services/Api';
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 type FeedItemDetailsBarProps = {
   paddingBottom?: number;
@@ -31,9 +32,24 @@ type FeedItemDetailsBarProps = {
   subText: string;
   navigate: any;
   userId1: string;
-
+  rating: number | null;
   userId2: string;
   users: any;
+};
+
+const StarRating = ({ rating }) => {
+  let stars = [];
+  for (let i = 1; i <= 5; i++) {
+    stars.push(
+      <Icon
+        key={i}
+        name={i <= rating ? 'star' : 'star-o'}
+        size={28}
+        color={i <= rating ? '#ffcb57' : 'white'}
+      />,
+    );
+  }
+  return <View style={{ flexDirection: 'row', gap: 5, marginHorizontal: 5 }}>{stars}</View>;
 };
 
 const FeedItemDetailsBar = ({
@@ -46,6 +62,7 @@ const FeedItemDetailsBar = ({
   userId1,
   userId2,
   users,
+  rating,
 }: FeedItemDetailsBarProps) => {
   const { user } = useSelector(userSelector);
   const [isFollowed, setIsFollowed] = useState(false);
@@ -102,7 +119,7 @@ const FeedItemDetailsBar = ({
               <Text className="-rotate-30 right-1.5">{userSecond.emotion}</Text>
             ) : null}
           </View>
-          <View className="flex-row mb-3">
+          <View className="flex-row mb-3 items-center">
             <TouchableOpacity
               onPress={() =>
                 navigate(isMe(userId1) ? 'ProfileStack' : 'OtherUserProfileMain', {
@@ -143,6 +160,7 @@ const FeedItemDetailsBar = ({
                 )}
               </TouchableOpacity>
             ) : null}
+            {rating && <StarRating rating={rating} />}
           </View>
           <View className="flex-row">
             <TouchableOpacity

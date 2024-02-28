@@ -31,6 +31,7 @@ import { text } from 'theme/text';
 import socketService from 'services/Socket';
 import { Comment } from '../types/feedTypes';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { restaurantReviewSelector } from 'store/restaurant/restaurantSlice';
 
 const LETTERS = [
   'a',
@@ -135,6 +136,7 @@ const FeedItem = ({
   const { top } = useSafeAreaInsets();
   const { mutate } = useMutation(Api.sharePost);
   const { user } = useSelector(userSelector);
+  const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
   const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
   const [commentData, setCommentData] = useState<Comment[]>([]);
@@ -536,6 +538,7 @@ const FeedItem = ({
           userId1={userId1}
           userId2={userId2}
           navigate={navigate}
+          rating={rating}
           paddingBottom={canGoBack() ? 30 : 12}
           userFirst={{
             emotion: '😄',
@@ -556,6 +559,7 @@ const FeedItem = ({
           bookmarks={bookmarks}
           shares={shares}
           likes={likes}
+          rating={rating}
           comments={commentData?.length}
           onPressLike={() => {
             likePost(

@@ -9,11 +9,15 @@ import colors from 'theme/colors';
 import { text } from 'theme/text';
 import { units } from 'utils/helpers';
 import { useEffect, useState } from 'react';
-
+import { restaurantReviewSelector, setSelectedPost } from 'store/restaurant/restaurantSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const FeedHeader = () => {
   const { top } = useSafeAreaInsets();
   const { navigate }: any = useAppNavigation<NavigationProp<AuthStackParamList>>();
+  const dispatch = useDispatch();
+  const { selectedRestaurant, rating } = useSelector(restaurantReviewSelector);
   // const [sound, setSound] = useState<Audio.Sound>();
 
   return (
@@ -28,26 +32,36 @@ const FeedHeader = () => {
         //   colors['black-o-40'],
         //   colors['black-o-01'],
         // ]}
-        >
-        <>
+      >
+        {rating !== null ? (
           <TouchableOpacity
-            onPress={() => navigate('Plastic')}
-            className="flex-1 justify-start items-start self-start ">
-            <Icons.PlasticLineIcon />
+            onPress={() => {
+              dispatch(setSelectedPost({ video: null, rating: null }));
+              navigate('RestaurentDetail', { item: selectedRestaurant });
+            }}>
+            <Icon name="keyboard-backspace" color="white" size={30} />
           </TouchableOpacity>
-          <View className="flex-1 justify-center items-center">
-            <Text className={text({ type: 'r15', class: 'text-white' })}>Feed</Text>
-          </View>
-          <View className="flex-1 items-end justify-center">
-            <Pressable
-              onPress={() => navigate('FeedMomentsSearch')}
-              // onPress={playSound}
-              // onPress={() => navigate('RestaurentDetail')}
-              className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center">
-              <Icons.SearchIcon />
-            </Pressable>
-          </View>
-        </>
+        ) : (
+          <>
+            <TouchableOpacity
+              onPress={() => navigate('Plastic')}
+              className="flex-1 justify-start items-start self-start ">
+              <Icons.PlasticLineIcon />
+            </TouchableOpacity>
+            <View className="flex-1 justify-center items-center">
+              <Text className={text({ type: 'r15', class: 'text-white' })}>Feed</Text>
+            </View>
+            <View className="flex-1 items-end justify-center">
+              <Pressable
+                onPress={() => navigate('FeedMomentsSearch')}
+                // onPress={playSound}
+                // onPress={() => navigate('RestaurentDetail')}
+                className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center">
+                <Icons.SearchIcon />
+              </Pressable>
+            </View>
+          </>
+        )}
       </View>
     </View>
   );

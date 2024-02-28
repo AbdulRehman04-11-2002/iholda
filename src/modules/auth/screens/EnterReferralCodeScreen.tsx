@@ -29,7 +29,6 @@ import mime from 'mime';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 
 const EnterReferralCodeScreen = () => {
-  LayoutAnimation.easeInEaseOut();
   const [modalVisible, setModalVisible] = useState(false);
   const [referralCode, setReferralCode] = useState('');
   const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
@@ -105,6 +104,7 @@ const EnterReferralCodeScreen = () => {
       // });
     });
   }, []);
+  if(Platform.OS !== "ios") LayoutAnimation.easeInEaseOut();
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>

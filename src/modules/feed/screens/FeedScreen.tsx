@@ -13,7 +13,6 @@ import {
   ViewToken,
   useWindowDimensions,
   StyleSheet,
-  BackHandler,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -43,13 +42,13 @@ import { userSelector } from 'store/auth/userSelectors';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { TouchableOpacity } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { restaurantReviewSelector, setSelectedPost } from 'store/restaurant/restaurantSlice';
+import { restaurantReviewSelector } from 'store/restaurant/restaurantSlice';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<undefined | number>(0);
   const [refreshing, setRefreshing] = useState(false);
   const [postId, setPostID] = useState('');
-  const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
+  const { selectedPost } = useSelector(restaurantReviewSelector);
   const { navigate }: any = useNavigation();
 
   const { user } = useSelector(userSelector);
@@ -110,19 +109,6 @@ const FeedScreen = () => {
 
   const isFocused = useIsFocused();
   // const { status } = userAppInit();
-
-  useEffect(() => {
-    const backAction = () => {
-      if (selectedPost && Object.keys(selectedPost).length > 0) {
-        dispatch(setSelectedPost({ video: null, rating: null }));
-        navigate('RestaurentDetail', { item: selectedRestaurant });
-        return true;
-      }
-      return false;
-    };
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-    return () => backHandler.remove();
-  }, [selectedPost, navigate, selectedRestaurant, dispatch]);
 
   const getUpdatedUserData = async () => {
     await refetchUserData()

@@ -42,13 +42,12 @@ import { userSelector } from 'store/auth/userSelectors';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { TouchableOpacity } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { restaurantReviewSelector } from 'store/restaurant/restaurantSlice';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<undefined | number>(0);
   const [refreshing, setRefreshing] = useState(false);
   const [postId, setPostID] = useState('');
-  const { selectedPost } = useSelector(restaurantReviewSelector);
+
   const { navigate }: any = useNavigation();
 
   const { user } = useSelector(userSelector);
@@ -102,6 +101,7 @@ const FeedScreen = () => {
             type: 'success',
             text1: 'Post shared',
           });
+         
         },
       },
     );
@@ -138,20 +138,19 @@ const FeedScreen = () => {
     const imageUri = getImageLink(item.media[0]?.mediaId);
 
     const isMet = item?.met?._id;
-    let users = [];
-    if (item?.met?._id && Array.isArray(item.met.users)) {
-      users = item.met.users.map(u => ({ user: u }));
-    } else if (
-      item?.userQuiz &&
-      Array.isArray(item.userQuiz.users) &&
-      typeof item.userQuiz.users[0] !== 'string'
-    ) {
-      users = item.userQuiz.users.map(u => ({ user: u }));
-    } else if (Array.isArray(item?.users)) {
-      users = item.users.map(u => ({ user: u }));
-    } else if (item?.user) {
-      users = [{ user: item.user }];
-    }
+    const isQuizUserdata =
+      item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
+
+    const quizUsers = isQuizUserdata ? item?.userQuiz?.users?.map((el: any) => ({ user: el })) : [];
+    const metUsers = isMet ? item.met?.users.map((el: any) => ({ user: el })) : [];
+
+    const users = isMet
+      ? metUsers
+      : isQuizUserdata
+        ? quizUsers
+        : item?.users
+          ? item?.users
+          : [{ user: item.user }];
     const itemMedia = isMet ? item?.media ?? [] : item?.media;
 
     const quizzData = item?.userQuiz?.rawQuizData;
@@ -230,16 +229,16 @@ const FeedScreen = () => {
   // });
 
   const renderBackdrop = useCallback(
-    (props: any) => (
-      <BottomSheetBackdrop
-        {...props}
-        pressBehavior={'close'}
-        disappearsOnIndex={-1}
-        appearsOnIndex={0}
-      />
-    ),
-    [],
-  );
+		(props: any) => (
+			<BottomSheetBackdrop
+				{...props}
+        pressBehavior={"close"}
+				disappearsOnIndex={-1}
+				appearsOnIndex={0}
+			/>
+		),
+		[]
+	);
 
   return (
     <>
@@ -274,11 +273,7 @@ const FeedScreen = () => {
         ) : (
           <FlatList
             ref={flatListRef}
-            data={
-              selectedPost && Object.keys(selectedPost).length > 0
-                ? [selectedPost]
-                : data?.result?.posts ?? []
-            }
+            data={data?.result?.posts ?? []}
             className="bg-black"
             renderItem={renderItem}
             windowSize={Platform.select({
@@ -293,6 +288,7 @@ const FeedScreen = () => {
               ios: 4,
               android: 2,
             })}
+            // removeClippedSubviews
             viewabilityConfig={{
               minimumViewTime: 100,
               waitForInteraction: true,
@@ -313,12 +309,12 @@ const FeedScreen = () => {
             decelerationRate="fast"
             snapToAlignment="start"
             refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={false} />}
-            keyExtractor={item => item._id}
           />
         )}
 
         <BottomSheet
-          backdropComponent={renderBackdrop}
+        
+        backdropComponent={renderBackdrop}
           enableContentPanningGesture={true}
           ref={bottomSheetRef}
           index={-1}

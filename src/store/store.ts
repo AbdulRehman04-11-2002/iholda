@@ -9,7 +9,6 @@ import notificationSlice from './notification/notificationSlice';
 import userDataSlice from './userDataSlice';
 import undoable from 'redux-undo';
 import inviteeSlice from './settings/inviteeSlice';
-import restaurantReviewSlice from './restaurant/restaurantSlice';
 
 export const store = configureStore({
   reducer: {
@@ -22,7 +21,6 @@ export const store = configureStore({
     notification: notificationSlice,
     userData: userDataSlice,
     invitee: inviteeSlice,
-    restaurantReview: restaurantReviewSlice,
   },
 });
 

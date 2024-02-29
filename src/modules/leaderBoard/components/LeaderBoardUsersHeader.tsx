@@ -27,7 +27,7 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
       <View>
         <Button
           type="solid"
-          title="Price : $500"
+          title="Price : X00,000"
           customContainer="bg-saffron self-center px-7 rounded-md py-3 mt-5 mb-4"
         />
         <Text className={text({ type: 'r13', class: 'text-white-o-80 text-center px-4 mb-3' })}>
@@ -38,9 +38,7 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
       <View>
         {winners?.first?.username ? (
           <View className="items-center">
-            <TouchableOpacity
-              onPress={() => navigateToUserScreen(winners.first?.userId ?? '')}
-              className="border-4 border-white rounded-full self-center">
+            <TouchableOpacity onPress={() => navigateToUserScreen(winners.first?.userId ?? "")} className="border-4 border-white rounded-full self-center">
               <Image
                 source={{ uri: getImageLink(winners?.first?.avatar) }}
                 className="h-16 w-16 rounded-full"
@@ -66,9 +64,7 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
           style={{ marginHorizontal: units.vw * 12 }}>
           {winners?.second?.username ? (
             <View className="justify-center items-center">
-              <TouchableOpacity
-                onPress={() => navigateToUserScreen(winners.second?.userId ?? '')}
-                className="border-2 border-white rounded-full">
+              <TouchableOpacity onPress={() => navigateToUserScreen(winners.second?.userId ?? "")} className="border-2 border-white rounded-full">
                 <Image
                   source={{ uri: getImageLink(winners?.second?.avatar) }}
                   className="h-10 w-10 rounded-full"
@@ -90,9 +86,7 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
 
           {winners?.third?.username ? (
             <View className="justify-center items-center">
-              <TouchableOpacity
-                onPress={() => navigateToUserScreen(winners.third?.userId ?? '')}
-                className="border-2 border-white rounded-full ">
+              <TouchableOpacity onPress={() => navigateToUserScreen(winners.third?.userId ?? "")} className="border-2 border-white rounded-full ">
                 <Image
                   className="h-10 w-10 rounded-full"
                   source={{ uri: getImageLink(winners?.third?.avatar) }}

@@ -23,13 +23,13 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
     <View className="bg-black">
       <View>
         <Button
-          title="$500"
+          title="Price"
           type="solid"
           customContainer="bg-saffron self-center px-7 rounded-md py-3 mt-5 mb-4"
         />
         <Text className={text({ type: 'r13', class: 'text-white-o-80 text-center px-4 mb-3' })}>
-          Ranking is done based on the users who have met each other the most and shared a moment
-          within a month.
+          Ranking is done based on the number of people you meet physically and shared a moment
+          with.
         </Text>
       </View>
       <View>
@@ -73,8 +73,7 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
               </View>
             </View>
             <Text className={text({ type: 'm12', class: 'text-white mt-3 text-[12px]' })}>
-              {winners?.first.username} {winners?.first.username2 ? '&' : null}
-              {winners?.first.username2}
+              {winners?.first.username} {winners?.first.username2?'&':null}{winners?.first.username2}
             </Text>
             <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
               <Text className={text({ type: 'm12', class: 'text-black' })}>
@@ -127,8 +126,7 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
               </View>
               <View className="items-center justify-center">
                 <Text className={text({ type: 'm12', class: 'text-white text-[10px]' })}>
-                  {winners?.second.username} {winners?.second.username2 ? '&' : null}
-                  {winners?.second.username2}
+                  {winners?.second.username} {winners?.second.username2?'&':null}{winners?.second.username2}
                 </Text>
                 <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
                   <Text className={text({ type: 'm12', class: 'text-black' })}>
@@ -179,8 +177,7 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
               </View>
               <View className="items-center justify-center">
                 <Text className={text({ type: 'm12', class: 'text-white text-[10px]' })}>
-                  {winners?.third.username} {winners?.third.username2 ? '&' : null}
-                  {winners?.third.username2}
+                  {winners?.third.username} {winners?.third.username2?'&':null}{winners?.third.username2}
                 </Text>
                 <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
                   <Text className={text({ type: 'm12', class: 'text-black' })}>

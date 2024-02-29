@@ -4,23 +4,18 @@ import Entypo from '@expo/vector-icons/Entypo';
 import Antdesign from '@expo/vector-icons/AntDesign';
 
 import { text } from 'theme/text';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import Api from 'services/Api';
 import { Review } from '../types';
 import VideoPlayer from 'expo-video-player';
 import { getImageLink, getVideoLink } from 'modules/moments/helpers/imageHelpers';
-import { ResizeMode, Video } from 'expo-av';
-import { useDispatch } from 'react-redux';
-import { setSelectedPost } from 'store/restaurant/restaurantSlice';
-import Icon from 'react-native-vector-icons/Entypo';
+import { ResizeMode } from 'expo-av';
 
 type ReviewType = 'all' | 'service' | 'food' | 'hygiene';
 
 export default function Reviews({ id = '' }) {
   const [reviewType, setReviewType] = useState<ReviewType>('all');
   const [reviews, setReviews] = useState<Review[]>([]);
-  const dispatch = useDispatch();
-  const navigation = useNavigation();
   const [recentReviews, setRecentReviews] = useState<Review[]>([]);
 
   const reviewsTypes: ReviewType[] = ['all', 'service', 'food', 'hygiene'];
@@ -30,7 +25,7 @@ export default function Reviews({ id = '' }) {
     const currentDate = new Date();
 
     // Calculate the date one week ago
-    const oneWeekAgo = new Date(currentDate.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const oneWeekAgo = new Date(currentDate.getTime() - 7 * 24 * 60 * 60 * 1000); // Subtracting milliseconds for a week
 
     // Filter reviews that are one week old or newer
     const recentReviews = reviews.filter(review => {
@@ -118,23 +113,16 @@ export default function Reviews({ id = '' }) {
         renderItem={({ item: c, index }) => (
           <View className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
             {c.post.media[0].mediaType.includes('video') ? (
-              <TouchableOpacity
-                onPress={() => {
-                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
-                  navigation.navigate('Feed');
-                }}>
-                <Video
-                  source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
-                  style={{ width: 220, height: 400 }}
-                  shouldPlay={false}
-                  resizeMode={ResizeMode.COVER}
-                  isLooping={false}
-                  useNativeControls={false}
-                />
-                <View className="items-center justify-center" style={{ bottom: '45%' }}>
-                  <Icon name="controller-play" size={50} color="white" />
-                </View>
-              </TouchableOpacity>
+              <VideoPlayer
+                videoProps={{
+                  shouldPlay: false,
+                  resizeMode: ResizeMode.COVER,
+                  source: {
+                    uri: getVideoLink(c.post.media[0].mediaId),
+                  },
+                  className: 'h-full w-full absolute',
+                }}
+              />
             ) : (
               <Image
                 source={{
@@ -177,25 +165,17 @@ export default function Reviews({ id = '' }) {
         renderItem={({ item: c, index }) => (
           <View className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3">
             {c.post.media[0].mediaType.includes('video') ? (
-              <TouchableOpacity
-                onPress={() => {
-                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
-                  navigation.navigate('Feed');
-                }}>
-                <Video
-                  source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
-                  style={{ width: 220, height: 400 }}
-                  shouldPlay={false}
-                  resizeMode={ResizeMode.COVER}
-                  isLooping={false}
-                  useNativeControls={false} // Explicitly set to false to hide controls
-                />
-                <View className="items-center justify-center" style={{ bottom: '45%' }}>
-                  <Icon name="controller-play" size={50} color="white" />
-                </View>
-              </TouchableOpacity>
+              <VideoPlayer
+                videoProps={{
+                  shouldPlay: false,
+                  resizeMode: ResizeMode.COVER,
+                  source: {
+                    uri: getVideoLink(c.post.media[0].mediaId),
+                  },
+                  className: 'h-full w-full absolute',
+                }}
+              />
             ) : (
-              // </TouchableOpacity>
               <Image
                 source={{
                   uri: getImageLink(c.post.media[0].mediaId),
@@ -211,7 +191,7 @@ export default function Reviews({ id = '' }) {
                   key={item}
                   name={'star'}
                   color={c.star < item ? '#c4c4c4' : '#ffc859'}
-                  size={20}
+                  size={15}
                 />
               ))}
               {/* <Antdesign name="star" color={'#ffc859'} size={15} />

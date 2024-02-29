@@ -22,12 +22,11 @@ import { FeedStackParamList } from '../FeedStackNavigator';
 import { useEffect, useState } from 'react';
 import Api from 'services/Api';
 import { getImageLink, getVideoLink } from 'modules/moments/helpers/imageHelpers';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { userSelector } from 'store/auth/userSelectors';
 import { ResizeMode } from 'expo-av';
 import Antdesign from '@expo/vector-icons/AntDesign';
 import VideoPlayer from 'expo-video-player';
-import { setSelectedRestaurant } from 'store/restaurant/restaurantSlice';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -44,7 +43,6 @@ const categories: Categories[] = [
 
 const FeedMomentsSearchScreen = () => {
   const navigation: any = useNavigation();
-  const dispatch = useDispatch();
   // TODO: add types
   const [searchResult, setSearchResult] = useState<any>([]);
   const [searchType, setSearchType] = useState<Categories>(categories[0]);
@@ -223,7 +221,6 @@ const FeedMomentsSearchScreen = () => {
                 return isRestaurant ? (
                   <TouchableOpacity
                     onPress={() => {
-                      dispatch(setSelectedRestaurant(item));
                       navigation.navigate('RestaurentDetail', { item });
                     }}
                     // className="flex-1 mx-2 mb-1 ml-4 bg-black w-full"

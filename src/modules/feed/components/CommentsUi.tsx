@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {
   Modal,
   Pressable,
@@ -13,21 +13,18 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
-import Button from 'components/Button';
-import Icons from 'components/Icons';
-import { text as themeText } from 'theme/text';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import Antdesign from '@expo/vector-icons/AntDesign';
-import IonIcons from '@expo/vector-icons/Ionicons';
-import { getImageLink } from 'modules/moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
-import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
-import { useMutation } from 'react-query';
-import Api from 'services/Api';
-import socketService from 'services/Socket';
-import { useKeyboard } from 'hooks/useKeyboard';
+import Animated, {SlideInDown} from 'react-native-reanimated';
+import {text as themeText} from '../../../theme/text';
+import {useBottomTabBarHeight} from '@react-navigation/bottom-tabs';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
+import {Comment, CommentReqBody, CommentsData} from '../types/feedTypes';
+import {useMutation} from 'react-query';
+import Api from '../../../services/Api';
+import socketService from '../../../services/Socket';
+import {useKeyboard} from '../../../hooks/useKeyboard';
 
 type Props = {
   visible: boolean;
@@ -104,8 +101,8 @@ const Commentsui = ({
   const [isLoading, setIsLoading] = useState(false);
   const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
 
-  const { mutate: addComment } = useMutation(Api.addComment);
-  const { mutate: likeComment } = useMutation(Api.likeComment);
+  const {mutate: addComment} = useMutation(Api.addComment);
+  const {mutate: likeComment} = useMutation(Api.likeComment);
   const keyboard = useKeyboard();
 
   const user = useSelector(userSelector);
@@ -131,7 +128,7 @@ const Commentsui = ({
           ...comment,
           likes: itemLikes,
           nestedComments: addedComment
-            ? [...comment.nestedComments, { ...addedComment }]
+            ? [...comment.nestedComments, {...addedComment}]
             : comment.nestedComments,
         };
       } else if (comment.nestedComments) {
@@ -166,7 +163,7 @@ const Commentsui = ({
     const liked = item.likes.includes(user.user?._id);
     return (
       <View key={item._id} className="flex-row mb-4 mr-4">
-        <View style={{ marginRight: 10, alignItems: 'center' }}>
+        <View style={{marginRight: 10, alignItems: 'center'}}>
           {showHorizontalDottedLine
             ? dottedLine({
                 position: 'absolute',
@@ -180,26 +177,34 @@ const Commentsui = ({
               uri: getImageLink(item.user.photo?.mediaId ?? ''),
             }}
             resizeMode="cover"
-            style={{ width: 34, height: 34, borderRadius: 50 }}
+            style={{width: 34, height: 34, borderRadius: 50}}
           />
 
           {isReply && !notShowVerticalLine ? dottedLine() : null}
         </View>
         <View className="items-start">
           <View className="flex-row items-center">
-            <Text className={themeText({ type: 'm16' })}>{item.user.userName}</Text>
-            <Text className={themeText({ type: 'r12' })}>
+            <Text className={themeText({type: 'm16'})}>
+              {item.user.userName}
+            </Text>
+            <Text className={themeText({type: 'r12'})}>
               {' '}
               {getTimeDifference(item.createdAt).replace('-', '')}
             </Text>
           </View>
-          <Text className={themeText({ type: 'r16' })}>{item.text}</Text>
-          <View className="flex-row mt-2 items-center" style={{ marginBottom: isReply ? 15 : 0 }}>
+          <Text className={themeText({type: 'r16'})}>{item.text}</Text>
+          <View
+            className="flex-row mt-2 items-center"
+            style={{marginBottom: isReply ? 15 : 0}}>
             <TouchableOpacity
               className="flex-row items-center"
               onPress={() => handleLikecomment(item, liked)}>
-              <IonIcons name={!liked ? 'heart-outline' : 'heart'} color={'#dd191d'} size={16} />
-              <Text className={themeText({ type: 'r14', class: 'font-Bold' })}>
+              <Ionicons
+                name={!liked ? 'heart-outline' : 'heart'}
+                color={'#dd191d'}
+                size={16}
+              />
+              <Text className={themeText({type: 'r14', class: 'font-Bold'})}>
                 {' '}
                 {item.likes.length}
               </Text>
@@ -209,7 +214,7 @@ const Commentsui = ({
                 inpRef?.current?.focus();
                 setSelectedComment(item);
               }}>
-              <Text className={themeText({ type: 'r14' })}>{'  '} Reply</Text>
+              <Text className={themeText({type: 'r14'})}>{'  '} Reply</Text>
             </TouchableOpacity>
           </View>
 
@@ -262,10 +267,10 @@ const Commentsui = ({
                 ? 0
                 : tabBarHeight - 16
               : keyboard.isKeyboardVisible
-                ? keyboard.keyboardHeight
-                : !useTabHeight
-                  ? 0
-                  : tabBarHeight - 16,
+              ? keyboard.keyboardHeight
+              : !useTabHeight
+              ? 0
+              : tabBarHeight - 16,
         }}>
         <TouchableWithoutFeedback onPress={onClose}>
           <View
@@ -276,7 +281,9 @@ const Commentsui = ({
           />
         </TouchableWithoutFeedback>
 
-        <Animated.View className="p-4 bg-white mb-2 w-full rounded" entering={SlideInDown}>
+        <Animated.View
+          className="p-4 bg-white mb-2 w-full rounded"
+          entering={SlideInDown}>
           <View
             className="flex-row justify-between w-full mb-6"
             style={{
@@ -291,7 +298,7 @@ const Commentsui = ({
                   uri: 'https://wordynerdbird.files.wordpress.com/2019/06/facebook-circle-heart-love-png-4.png',
                 }}
                 resizeMode="contain"
-                style={{ width: 20, height: 20 }}
+                style={{width: 20, height: 20}}
               />
               <Text>{likes}</Text>
             </View>
@@ -301,9 +308,11 @@ const Commentsui = ({
           </View>
           <ScrollView
             ref={scrollViewRef}
-            onContentSizeChange={(_, contentHeight) => set_scrollToBottomY(contentHeight)}
+            onContentSizeChange={(_, contentHeight) =>
+              set_scrollToBottomY(contentHeight)
+            }
             keyboardShouldPersistTaps={'always'}
-            style={{ maxHeight: 350 }}>
+            style={{maxHeight: 350}}>
             {data.map(item => {
               return comment(item);
             })}
@@ -313,10 +322,17 @@ const Commentsui = ({
               <View className="bg-[#efefef] flex-row w-full py-2 px-3 items-center mb-2 rounded">
                 <Image
                   source={{
-                    uri: getImageLink(selectedComment?.user?.photo?.mediaId ?? ''),
+                    uri: getImageLink(
+                      selectedComment?.user?.photo?.mediaId ?? '',
+                    ),
                   }}
                   resizeMode="cover"
-                  style={{ width: 25, height: 25, borderRadius: 50, marginRight: 10 }}
+                  style={{
+                    width: 25,
+                    height: 25,
+                    borderRadius: 50,
+                    marginRight: 10,
+                  }}
                 />
 
                 <Text className="text-[lightgrey] flex-1">
@@ -324,7 +340,7 @@ const Commentsui = ({
                 </Text>
 
                 <TouchableOpacity onPress={() => setSelectedComment(null)}>
-                  <IonIcons name="close" size={17} color="black" />
+                  <Ionicons name="close" size={17} color="black" />
                 </TouchableOpacity>
               </View>
             ) : null}
@@ -334,7 +350,12 @@ const Commentsui = ({
                   uri: getImageLink(user.user?.photo?.mediaId),
                 }}
                 resizeMode="cover"
-                style={{ width: 34, height: 34, borderRadius: 50, marginRight: 10 }}
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 50,
+                  marginRight: 10,
+                }}
               />
               <View className="bg-[#f8f8f8] py-1 px-3 rounded-md flex-1 border-[#f0f0f0] border flex-row items-center justify-between">
                 <TextInput
@@ -344,7 +365,7 @@ const Commentsui = ({
                   placeholder="Write a comment"
                   className="flex-1"
                 />
-                <IonIcons
+                <Ionicons
                   onPress={() => {
                     console.log('sendnig', isLoading);
                     if (isLoading) return;
@@ -356,7 +377,8 @@ const Commentsui = ({
                       text: inp,
                     };
 
-                    if (selectedComment) commentReqBody['parent'] = selectedComment._id;
+                    if (selectedComment)
+                      commentReqBody['parent'] = selectedComment._id;
                     else if (incrementCommentsCount) incrementCommentsCount();
 
                     const commentData: Comment = {
@@ -369,7 +391,10 @@ const Commentsui = ({
                       updatedAt: new Date().toString(),
                       user: {
                         _id: user.user?._id ?? '',
-                        photo: { mediaId: user.user?.photo?.mediaId ?? '', mediaType: 'photo' },
+                        photo: {
+                          mediaId: user.user?.photo?.mediaId ?? '',
+                          mediaType: 'photo',
+                        },
                         userName: user.user?.userName ?? '',
                       },
                       parent: selectedComment?.parent ?? undefined,
@@ -383,7 +408,11 @@ const Commentsui = ({
                         commentData,
                       );
                       setData(updatedCommentsData);
-                    } else setData((prevData : any) => [...prevData, { ...commentData }]);
+                    } else
+                      setData((prevData: any) => [
+                        ...prevData,
+                        {...commentData},
+                      ]);
 
                     if (!selectedComment)
                       scrollViewRef?.current?.scrollTo({

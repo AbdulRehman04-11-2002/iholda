@@ -1,6 +1,6 @@
-import { View } from 'react-native';
-import Button from 'components/Button';
-import Icons from 'components/Icons';
+import {View} from 'react-native';
+import Button from '../../../../components/Button';
+import Icons from '../../../../components/Icons';
 
 const SideProfessionBottomAction = () => (
   <View className="py-8 border-t-b1 border-black-o-20 mt-10">

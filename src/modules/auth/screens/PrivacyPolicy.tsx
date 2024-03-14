@@ -1,7 +1,7 @@
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { WebView } from 'react-native-webview';
-import colors from 'theme/colors';
+import {ActivityIndicator, View} from 'react-native';
+import {WebView} from 'react-native-webview';
+import colors from '../../../theme/colors';
 
 export default function PrivacyPolicy() {
   const IndicatorLoadingView = () => {
@@ -16,7 +16,7 @@ export default function PrivacyPolicy() {
       <WebView
         renderLoading={IndicatorLoadingView}
         startInLoadingState={true}
-        source={{ uri: 'https://www.iholda.com/privacy-policy' }}
+        source={{uri: 'https://www.iholda.com/privacy-policy'}}
       />
     </View>
   );

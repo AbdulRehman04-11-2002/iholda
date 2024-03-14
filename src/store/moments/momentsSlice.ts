@@ -1,6 +1,6 @@
-import type { PayloadAction } from '@reduxjs/toolkit';
-import { createSlice } from '@reduxjs/toolkit';
-import { MatchedUserType, MomentType } from 'types/MomentsTypes';
+import type {PayloadAction} from '@reduxjs/toolkit';
+import {createSlice} from '@reduxjs/toolkit';
+import {MatchedUserType, MomentType} from '../../types/MomentsTypes';
 
 export type momentsState = {
   mood?: string;
@@ -23,7 +23,10 @@ export const momentsSlice = createSlice({
   reducers: {
     addMoment: (state, action: PayloadAction<Omit<MomentType, 'id'>>) => ({
       ...state,
-      moments: [...state.moments, { id: state.moments.length + 1, ...action.payload }],
+      moments: [
+        ...state.moments,
+        {id: state.moments.length + 1, ...action.payload},
+      ],
     }),
 
     deleteMoment: (state, action: PayloadAction<number>) => ({
@@ -32,7 +35,10 @@ export const momentsSlice = createSlice({
       moments: state.moments.filter(moment => moment.id !== action.payload),
     }),
 
-    setSelectedMoment: (state, action: PayloadAction<MomentType | undefined>) => ({
+    setSelectedMoment: (
+      state,
+      action: PayloadAction<MomentType | undefined>,
+    ) => ({
       ...state,
       selectedMoment: action.payload,
     }),
@@ -42,7 +48,10 @@ export const momentsSlice = createSlice({
       caption: action.payload,
     }),
 
-    setMatchedUser: (state, action: PayloadAction<MatchedUserType & { meetupId: number }>) => ({
+    setMatchedUser: (
+      state,
+      action: PayloadAction<MatchedUserType & {meetupId: number}>,
+    ) => ({
       ...state,
       matchedUser: action.payload,
       meetupId: action.payload.meetupId,

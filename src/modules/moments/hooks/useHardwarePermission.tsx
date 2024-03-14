@@ -1,6 +1,8 @@
-/* eslint-disable indent */
-import { useEffect, useState } from 'react';
-import { Camera } from 'expo-camera';
+import {useEffect, useState} from 'react';
+import {
+  useCameraPermission,
+  useMicrophonePermission,
+} from 'react-native-vision-camera';
 
 type PermissionGrantedType = {
   camera: boolean | undefined;
@@ -8,13 +10,14 @@ type PermissionGrantedType = {
 };
 
 export const useHardwarePermission = () => {
-  const [permissionLoading, setPermissionLoading] = useState(false);
-  const [permissionsGranted, setPermissionsGranted] = useState<PermissionGrantedType>({
-    camera: undefined,
-    microphone: undefined,
-  });
-  const [cameraPermission, requestCameraPermission] = Camera.useCameraPermissions();
-  const [microphonePermission, requestMicrophonePermission] = Camera.useMicrophonePermissions();
+  const [permissionLoading, setPermissionLoading] = useState(true);
+  const [permissionsGranted, setPermissionsGranted] =
+    useState<PermissionGrantedType>({
+      camera: undefined,
+      microphone: undefined,
+    });
+  const cameraPermissionStatus = useCameraPermission();
+  const microphonePermissionStatus = useMicrophonePermission();
 
   const notGrantedPermissionText = () => {
     const permissions = [];
@@ -26,42 +29,35 @@ export const useHardwarePermission = () => {
       permissions.push('microphone');
     }
 
-    if (permissions.length === 0) {
-      return '';
-    }
-
-    return `You need give ${
-      permissions.length > 1
-        ? permissions.join(' and ')
-        : permissions.length === 1
-        ? permissions[0]
-        : ''
-    } permission for recording.`;
+    return permissions.length > 0
+      ? `You need to give ${permissions.join(
+          ' and ',
+        )} permission for recording.`
+      : '';
   };
 
   const requestPermissions = async () => {
-    setPermissionLoading(true);
-    await requestCameraPermission()
-      .then(result => {
-        if (result.granted) {
-          setPermissionsGranted(values => ({
-            ...values,
-            camera: true,
-          }));
-        }
-      })
-      .catch(() => null);
+    let cameraGranted = permissionsGranted.camera;
+    let microphoneGranted = permissionsGranted.microphone;
 
-    await requestMicrophonePermission()
-      .then(result => {
-        if (result.granted) {
-          setPermissionsGranted(values => ({
-            ...values,
-            microphone: true,
-          }));
-        }
-      })
-      .catch(() => null);
+    if (!cameraPermissionStatus.hasPermission) {
+      const result = await cameraPermissionStatus.requestPermission();
+      cameraGranted = result.granted;
+    } else {
+      cameraGranted = true;
+    }
+
+    if (!microphonePermissionStatus.hasPermission) {
+      await microphonePermissionStatus.requestPermission();
+      microphoneGranted = result.granted;
+    } else {
+      microphoneGranted = true;
+    }
+
+    setPermissionsGranted({
+      camera: cameraGranted,
+      microphone: microphoneGranted,
+    });
 
     setPermissionLoading(false);
   };
@@ -71,10 +67,8 @@ export const useHardwarePermission = () => {
   }, []);
 
   return {
-    cameraPermission,
     permissionLoading,
     permissionsGranted,
-    microphonePermission,
     notGrantedPermissionText,
   };
 };

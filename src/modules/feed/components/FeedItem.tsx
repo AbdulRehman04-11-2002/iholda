@@ -1,36 +1,38 @@
-import { Image, View, FlatList, Dimensions, Text } from 'react-native';
-import { useCallback, useEffect, useMemo } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, useFocusEffect, useIsFocused } from '@react-navigation/native';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import { AuthStackParamList } from 'modules/auth/AuthStackNavigator';
-import { units, wW } from 'utils/helpers';
-import { Audio, AVPlaybackStatus } from 'expo-av';
-import AntDesign from '@expo/vector-icons/AntDesign';
+import {Image, View, FlatList, Dimensions, Text} from 'react-native';
+import {useCallback, useEffect, useMemo} from 'react';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {NavigationProp} from '@react-navigation/native';
+import {useAppNavigation} from '../../../hooks/useAppNavigation';
+import {units, wW} from '../../../utils/helpers';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 // @ts-ignore
-import DoubleClick from 'react-native-double-tap';
-import Toast from 'react-native-toast-message';
-
 import BorderedText from '../components/BorderedText';
 import FeedItemIndex from '../components/FeedItemIndex';
 
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
-import { useMutation, useQuery } from 'react-query';
-import Api from 'services/Api';
+import {useMutation, useQuery} from 'react-query';
+import Api from '../../../services/Api';
 import Commentsui from './CommentsUi';
-import { getAudioLink, getImageLink, getVideoLink } from 'modules/moments/helpers/imageHelpers';
-import { useRef, useState } from 'react';
-import MomentCameraHeader from 'modules/moments/components/MomentCameraHeader';
-import { ResizeMode } from 'expo-av';
-import AppVideo from 'components/AppVideo';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
-import VideoPlayer from 'expo-video-player';
-import { text } from 'theme/text';
-import socketService from 'services/Socket';
-import { Comment } from '../types/feedTypes';
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import {
+  getAudioLink,
+  getImageLink,
+  getVideoLink,
+} from '../../../modules/moments/helpers/imageHelpers';
+import {useRef, useState} from 'react';
+import MomentCameraHeader from '../../../modules/moments/components/MomentCameraHeader';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
+import {text} from '../../../theme/text';
+import socketService from '../../../services/Socket';
+import {Comment} from '../types/feedTypes';
+import {restaurantReviewSelector} from '../../../store/restaurant/restaurantSlice';
+import {Pressable} from 'react-native';
+import Video from 'react-native-video';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import React from 'react';
+
+const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const LETTERS = [
   'a',
@@ -60,6 +62,9 @@ const LETTERS = [
   'y',
   'z',
 ];
+
+const sampleImage =
+  'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
 
 interface Props {
   image: string;
@@ -97,6 +102,22 @@ interface Props {
   setPostId: any;
 }
 
+let timer: any = null;
+const TIMEOUT = 500;
+const debounce = (onSingle: any, onDouble: any) => {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+    onDouble();
+  } else {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      onSingle();
+    }, TIMEOUT);
+  }
+};
+
 const FeedItem = ({
   username,
   image,
@@ -129,24 +150,36 @@ const FeedItem = ({
   alldata,
   setPostId,
 }: Props) => {
+  console.log(users, 'users oihefoihohfogof');
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
-
-  const { top } = useSafeAreaInsets();
-  const { mutate } = useMutation(Api.sharePost);
-  const { user } = useSelector(userSelector);
+  const sound = useRef(audioRecorderPlayer);
+  const {top} = useSafeAreaInsets();
+  const {mutate} = useMutation(Api.sharePost);
+  const {user} = useSelector(userSelector);
+  const {rating} = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
-  const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
+  const [bookmarked, setBookmarked] = useState<boolean>(
+    data?.bookmarked ?? false,
+  );
   const [commentData, setCommentData] = useState<Comment[]>([]);
-  const { mutate: bookmark } = useMutation(Api.bookMarkPost);
-  const { mutate: likePost } = useMutation(Api.likeUnlikePost);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
+  const [likesCount, setLikesCount] = useState(likes);
+  const [bookmarksCount, setBookmarksCount] = useState(bookmarks);
+
   const [activeQuizQestion, setActiveQuizQestion] = useState(0);
   const activeQuizQestionRef = useRef(activeQuizQestion);
   activeQuizQestionRef.current = activeQuizQestion;
 
   const [showQuizAnswer, setShowQuizAnswer] = useState(false);
+
+  const [isVideoPlaying, seIsVideoPlaying] = useState(false);
+  const isVideoPlayingRef = useRef(isVideoPlaying);
+  isVideoPlayingRef.current = isVideoPlaying;
+
+  const {mutate: bookmark} = useMutation(Api.bookMarkPost);
+  const {mutate: likePost} = useMutation(Api.likeUnlikePost);
 
   const inervals = data?.userQuiz?.selectedQuestions
     ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
@@ -176,7 +209,7 @@ const FeedItem = ({
   //   return () => clearInterval(intervalId);
   // }, []);
 
-  const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
+  const {data: commentsData} = useQuery(`postComments-${postId}`, () =>
     Api.getPostComments(postId),
   );
 
@@ -194,108 +227,57 @@ const FeedItem = ({
   const currentIndexRef = useRef(currentIndex);
   currentIndexRef.current = currentIndex;
 
+  // const videoRef = useRef<Video>();
+
   const isFocusedRef = useRef(isFocused);
   isFocusedRef.current = isFocused;
 
-  const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
-  // const sound = new Audio.Sound();
-  const sound = useRef(new Audio.Sound()); // Initialize the sound variable
+  const {navigate, goBack} = useAppNavigation<NavigationProp<any>>();
 
   const processedTimestamps = useRef(new Set());
 
-  // Stop the current audio when the component unmounts or when the currentIndex changes
-  async function unloadAudio() {
+  const playAudio = async () => {
+    if (!audio || !isFocused) return;
+
     try {
-      if (!audio) return;
-
-      if (sound.current && sound.current._loaded) {
-        // console.log('🚀 ~ current index:', currentIndex);
-        // console.log('🚀 ~ pausing index:', index);
-        // console.log('🚀 ~ pausing audio:', audio);
-        // console.log('');
-
-        await sound.current.stopAsync();
-      }
+      console.log('Starting audio playback...');
+      const startPlayback = async () => {
+        await audioRecorderPlayer.startPlayer(getAudioLink(audio));
+        console.log('Audio playback started');
+      };
+      await startPlayback();
+      audioRecorderPlayer.addPlayBackListener(async e => {
+        if (e.currentPosition === e.duration) {
+          console.log('Reached the end of the audio, restarting...');
+          await sound.current.stopPlayer();
+          await startPlayback();
+        }
+        return;
+      });
     } catch (error) {
-      console.log('🚀 ~ unloadAudio ~ error:', error);
+      console.error('Error playing audio:', error);
     }
-  }
+  };
 
-  async function playAudio() {
+  const stopAudio = async () => {
     try {
-      if (!audio) return;
-
-      const isAudiLoaded = sound.current._loaded;
-
-      // if (sound.current._loaded) return await sound.current.playAsync();
-
-      if (isFocused && isAudiLoaded) {
-        await sound.current.playAsync();
-      }
+      await sound.current.stopPlayer();
+      sound.current.removePlayBackListener();
     } catch (error) {
-      console.error('Error loading audio:', error);
+      console.error('Error stopping audio:', error);
     }
-  }
-
-  function onAudioPlaybackStatusUpdate(status: AVPlaybackStatus) {
-    // status.isLoaded
-    if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) unloadAudio();
-    else if (status.isLoaded) playAudio();
-  }
-
-  // Load and play audio when the component mounts or when the index changes
-  async function loadAudio() {
-    try {
-      if (!audio) return;
-
-      const isAudiLoaded = sound.current._loaded;
-      if (isAudiLoaded) return;
-
-      await sound.current.loadAsync(
-        {
-          uri: getAudioLink(audio),
-        },
-        {
-          isLooping: true,
-          shouldPlay: currentIndexRef.current === indexRef.current,
-        },
-      );
-
-      sound.current.setOnPlaybackStatusUpdate(onAudioPlaybackStatusUpdate);
-    } catch (error) {
-      console.error('Error loading audio:', error);
-    }
-  }
+  };
 
   useEffect(() => {
-    // Load and unload audio based on currentIndex and index
-    // console.log('🚀 ~ current index:', currentIndex);
-    // console.log('🚀 ~ item index:', index);
-    // let intervalId;
-
-    if (index < currentIndex + 3) {
-      loadAudio();
+    if (isFocused && currentIndex === index) {
+      playAudio();
+    } else {
+      stopAudio();
     }
-    console.log('🚀 ~ useEffect ~ post num:', index + 1);
-    console.log('🚀 ~ useEffect ~ currentIndex:', currentIndex);
-    console.log('🚀 ~ useEffect ~ index:', index);
-
-    // if (currentIndex === index) {
-    //   // intervalId = setInterval(incrementNumber, 2000);
-    //   playAudio();
-    // } else {
-    //   unloadAudio();
-    //   // clearInterval(intervalId);
-    // }
-
-    // if (isFocused) {
-    //   intervalId = setInterval(incrementNumber, 3000);
-    // } else {
-    //   clearInterval(intervalId);
-    // }
-
-    // setQuizQuestionIntervalID(intervalId);
-  }, [currentIndex, isFocused, alldata]);
+    return () => {
+      stopAudio();
+    };
+  }, [isFocused, currentIndex, index]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -308,20 +290,37 @@ const FeedItem = ({
     });
   }, []);
 
+  const onSingleTap = () =>
+    !gotoDetailOnPress ? null : navigate('FeedDetailView', {item: users});
+  const onDoubleTap = () =>
+    likePost(
+      {postId: id},
+      {
+        onSuccess() {
+          setLikesCount(prev => (liked ? prev - 1 : prev + 1));
+
+          setLiked(prev => !prev);
+        },
+      },
+    );
+  const onPress = () => {
+    debounce(onSingleTap, onDoubleTap);
+  };
+
   return (
     <>
-      <View style={{ flex: 1 }}>
+      <View style={{flex: 1}}>
         {canGoBack() && username !== undefined && (
           <MomentCameraHeader goBack={goBack} matchedUserUsername={username} />
         )}
         <View
-          className="absolute z-40 flex-row space-x-2 self-center items-center"
-          style={{ paddingTop: top + (canGoBack() ? 50 : 0) }}>
+          className="flex-row space-x-2 self-center items-center"
+          style={{paddingTop: top + (canGoBack() ? 0 : 0)}}>
           <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
         </View>
         <View
           className="absolute z-20 flex-row self-center items-center right-10"
-          style={{ top: units.vh * 20 }}>
+          style={{top: units.vh * 20}}>
           <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
         </View>
 
@@ -330,7 +329,7 @@ const FeedItem = ({
             resizeMode="cover"
             className="w-full h-full"
             source={{
-              uri: 'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg',
+              uri: sampleImage,
             }}
           />
         ) : (
@@ -343,92 +342,78 @@ const FeedItem = ({
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={ev => {
                 setActiveIndex0(
-                  Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width),
+                  Math.round(
+                    ev.nativeEvent.contentOffset.x /
+                      Dimensions.get('screen').width,
+                  ),
                 );
               }}
-              renderItem={({ item, index }) => {
+              renderItem={({item, index}) => {
                 // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
                 // const videoLink = getVideoLink(item.mediaId);
                 return (
-                  <DoubleClick
-                    singleTap={() => {
-                      // console.log("single tap");
-                      console.log('Pressed');
-                      !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
+                  <Pressable
+                    style={{
+                      flex: 1,
+                      backgroundColor: '#fff',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '100%',
                     }}
-                    doubleTap={() => {
-                      console.log('double tap');
-                      likePost(
-                        { postId: id },
-                        {
-                          onSuccess(data) {
-                            if (onPressLike) onPressLike(indexRef.current);
-                            setLiked(prev => !prev);
-                          },
-                        },
-                      );
-                    }}
-                    delay={200}>
-                    <>
-                      {item.mediaType.includes('video') ? (
-                        <VideoPlayer
-                          videoProps={{
-                            isLooping: true,
-                            shouldPlay:
-                              isFocused &&
-                              indexRef.current === currentIndex &&
-                              activeIndex0 === index,
-                            resizeMode: ResizeMode.COVER,
-                            source: {
-                              uri: getVideoLink(item.mediaId),
-                            },
-                          }}
-                          errorCallback={err => {
-                            console.log('🚀 ~ file: FeedItem.tsx:217 ~ err:', err);
-                          }}
-                          playbackCallback={(s: any) => {
-                            if (s?.isPlaying) {
-                              const timestampInSec = Math.round(
-                                s?.positionMillis / 1000,
-                              ).toString();
-                              // console.log(indexRef.current + ' video status', timestampInSec);
+                    onPress={
+                      item.mediaType.includes('video') ? undefined : onPress
+                    }>
+                    {item.mediaType.includes('video') ? (
+                      <Video
+                        source={{uri: getVideoLink(item.mediaId)}}
+                        style={{
+                          width: canGoBack() ? wW - 10 : wW,
+                          height: '100%',
+                        }}
+                        resizeMode="cover"
+                        repeat={true}
+                        paused={!isFocused || currentIndex !== index}
+                        onLoadStart={(s: any) => {
+                          if (s?.isPlaying) {
+                            if (!isVideoPlayingRef.current)
+                              seIsVideoPlaying(true);
 
-                              if (timestampInSec == '0') {
-                                processedTimestamps.current.clear();
-                              }
-
-                              if (
-                                inervals.includes(timestampInSec) &&
-                                !processedTimestamps.current.has(timestampInSec)
-                              ) {
-                                setShowQuizAnswer(true);
-
-                                setTimeout(() => {
-                                  setShowQuizAnswer(false);
-                                  incrementNumber();
-                                }, 1000);
-
-                                processedTimestamps.current.add(timestampInSec);
-                              }
+                            const timestampInSec = Math.round(
+                              s?.positionMillis / 1000,
+                            ).toString();
+                            if (timestampInSec == '0') {
+                              processedTimestamps.current.clear();
                             }
-                          }}
-                        />
-                      ) : (
-                        <Image
-                          resizeMode="cover"
-                          // className="h-full w-full"
-                          style={{
-                            width: canGoBack() ? wW - 10 : wW,
-                            height: Dimensions.get('screen').height,
-                            // marginTop: 10
-                          }}
-                          source={{
-                            uri: getImageLink(item.mediaId),
-                          }}
-                        />
-                      )}
-                    </>
-                  </DoubleClick>
+                            if (
+                              inervals.includes(timestampInSec) &&
+                              !processedTimestamps.current.has(timestampInSec)
+                            ) {
+                              setShowQuizAnswer(true);
+
+                              setTimeout(() => {
+                                setShowQuizAnswer(false);
+                                incrementNumber();
+                              }, 1000);
+
+                              processedTimestamps.current.add(timestampInSec);
+                            }
+                          }
+                        }}
+                      />
+                    ) : (
+                      <Image
+                        resizeMode="cover"
+                        style={{
+                          width: canGoBack() ? wW - 10 : wW,
+                          height: Dimensions.get('screen').height,
+                          // marginTop: 10
+                        }}
+                        source={{
+                          uri: getImageLink(item.mediaId),
+                        }}
+                      />
+                    )}
+                  </Pressable>
                 );
               }}
             />
@@ -450,10 +435,14 @@ const FeedItem = ({
                   width: '100%',
                   padding: 25,
                 }}>
-                <Text className={text({ type: 'b28', class: 'text-white text-center' })}>
+                <Text
+                  className={text({
+                    type: 'b28',
+                    class: 'text-white text-center',
+                  })}>
                   Question {activeQuizQestion + 1 + '/' + quizzData?.length}
                 </Text>
-                <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
+                <Text className={text({type: 'r16', class: 'text-white pt-5'})}>
                   {quizzData[activeQuizQestion]?.questionText}
                 </Text>
               </View>
@@ -467,44 +456,58 @@ const FeedItem = ({
                 // padding: 25,
               }}>
               <View className="flex-row flex-wrap pr-[30px]">
-                {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
-                  const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
-                  return (
-                    <View
-                      key={i}
-                      style={{
-                        width: '50%',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: 10,
-                        marginTop: 5,
-                      }}>
-                      <Text className={text({ type: 'r14', class: 'text-white uppercase' })}>
-                        {LETTERS[i]}
-                      </Text>
+                {quizzData[activeQuizQestion]?.options.map(
+                  (q: any, i: number) => {
+                    const selectedOption =
+                      quizzData[activeQuizQestion]?.selectedOption;
+                    return (
                       <View
-                        className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
+                        key={i}
                         style={{
-                          backgroundColor: !showQuizAnswer
-                            ? '#5A5858'
-                            : !selectedOption?.isCorrect && selectedOption?._id === q?._id
+                          width: '50%',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          marginBottom: 10,
+                          marginTop: 5,
+                        }}>
+                        <Text
+                          className={text({
+                            type: 'r14',
+                            class: 'text-white uppercase',
+                          })}>
+                          {LETTERS[i]}
+                        </Text>
+                        <View
+                          className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
+                          style={{
+                            backgroundColor: !showQuizAnswer
+                              ? '#5A5858'
+                              : !selectedOption?.isCorrect &&
+                                selectedOption?._id === q?._id
                               ? '#FF0200'
                               : q?.isCorrect
-                                ? '#00CC2C'
-                                : '#5A5858',
-                        }}>
-                        <Text className={text({ type: 'r12', class: 'text-white' })}>
-                          {q?.optionText}
-                        </Text>
+                              ? '#00CC2C'
+                              : '#5A5858',
+                          }}>
+                          <Text
+                            className={text({
+                              type: 'r12',
+                              class: 'text-white',
+                            })}>
+                            {q?.optionText}
+                          </Text>
+                        </View>
                       </View>
-                    </View>
-                  );
-                })}
+                    );
+                  },
+                )}
 
                 {showQuizAnswer && (
                   <AntDesign
                     name={
-                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'
+                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect
+                        ? 'check'
+                        : 'close'
                     }
                     size={35}
                     color={
@@ -512,7 +515,7 @@ const FeedItem = ({
                         ? '#00CC2C'
                         : '#EE0E0D'
                     }
-                    style={{ position: 'absolute', right: 30, top: 12 }}
+                    style={{position: 'absolute', right: 30, top: 12}}
                   />
                 )}
               </View>
@@ -536,6 +539,7 @@ const FeedItem = ({
           userId1={userId1}
           userId2={userId2}
           navigate={navigate}
+          rating={rating}
           paddingBottom={canGoBack() ? 30 : 12}
           userFirst={{
             emotion: '😄',
@@ -553,59 +557,32 @@ const FeedItem = ({
         <FeedItemActionBar
           liked={liked}
           bookmarked={bookmarked}
-          bookmarks={bookmarks}
+          bookmarks={bookmarksCount}
           shares={shares}
           likes={likes}
+          rating={rating}
           comments={commentData?.length}
           onPressLike={() => {
             likePost(
-              { postId: id },
+              {postId: id},
               {
                 onSuccess(data) {
-                  // likes++;
-                  if (onPressLike) onPressLike(index);
+                  setLikesCount(prev => (liked ? prev - 1 : prev + 1));
                   setLiked(prev => !prev);
-                  // ToastAndroid.showWithGravity(
-                  //   'Post bookmarked',
-                  //   ToastAndroid.SHORT,
-                  //   ToastAndroid.CENTER,
-                  // );
                 },
               },
             );
           }}
           onPressShare={() => {
             setPostId(id);
-            // onPenSheet()
-            // mutate(
-            //   { postId: id },
-            //   {
-            //     onSuccess(data) {
-            //       // ToastAndroid.showWithGravity(
-            //       //   'Post shared',
-            //       //   ToastAndroid.SHORT,
-            //       //   ToastAndroid.CENTER,
-            //       // );
-            //       Toast.show({
-            //         type: 'success',
-            //         text1: 'Post shared',
-            //       });
-            //     },
-            //   },
-            // );
           }}
           onPressComment={() => setCommentModal(prev => !prev)}
           onPressBookmark={() =>
             bookmark(
-              { postId: id },
+              {postId: id},
               {
-                onSuccess(data) {
-                  // ToastAndroid.showWithGravity(
-                  //   'Post bookmarked',
-                  //   ToastAndroid.SHORT,
-                  //   ToastAndroid.CENTER,
-                  // );
-                  if (onPressLike) onPressLike(index);
+                onSuccess() {
+                  setBookmarksCount(prev => (bookmarked ? prev - 1 : prev + 1));
                   setBookmarked(prev => !prev);
                 },
               },
@@ -617,4 +594,4 @@ const FeedItem = ({
   );
 };
 
-export default FeedItem;
+export default React.memo(FeedItem);

@@ -1,21 +1,22 @@
-import { useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import Header from 'components/Header/Header';
+import {useState} from 'react';
+import {FlatList, Pressable, View} from 'react-native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
 
 import JobItem from '../components/JobItem';
 import JobTabs from '../components/JobTabs';
-import { JobDashboardStackParamList } from '../JobDashboardStackNavigator';
+import {JobDashboardStackParamList} from '../JobDashboardStackNavigator';
 
 const JobDashboardScreen = () => {
   const [index, setIndex] = useState(0);
-  const { navigate } = useNavigation<NavigationProp<JobDashboardStackParamList>>();
+  const {navigate} =
+    useNavigation<NavigationProp<JobDashboardStackParamList>>();
 
   const onPressTabItem = (value: number) => () => setIndex(value);
 
   const goToJobDetails = () => {
     if (index === 2) {
-      navigate('ProfileStack', { screen: 'CompletedJobDetails' });
+      navigate('ProfileStack', {screen: 'CompletedJobDetails'});
     }
   };
 

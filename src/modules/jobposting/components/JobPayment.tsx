@@ -1,13 +1,15 @@
-import { Text, View } from 'react-native';
-import Input from 'components/Input';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
+import {Text, View} from 'react-native';
+import Input from '../../../components/Input';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
 
 import JobDetailOptionItemContainer from '../components/JobDetailOptionItemContainer';
 
 const JobPayment = () => (
   <View className="w-full">
-    <Text className={text({ type: 'm14', class: 'mb-5 text-center' })}>{'Input payment'}</Text>
+    <Text className={text({type: 'm14', class: 'mb-5 text-center'})}>
+      {'Input payment'}
+    </Text>
     <View className="flex-wrap flex-row justify-between items-center">
       <JobDetailOptionItemContainer title="2500" />
       <JobDetailOptionItemContainer title="1000" />
@@ -21,9 +23,13 @@ const JobPayment = () => (
           <Input
             placeholder="custom"
             keyboardType="numeric"
-            placeholderTextColor={false ? colors['white-o-80'] : colors['black-o-60']}
+            placeholderTextColor={
+              false ? colors['white-o-80'] : colors['black-o-60']
+            }
             customInputClass={text({
-              class: `border-0 w-full rounded-none text-${false ? 'white' : 'black'} text-center`,
+              class: `border-0 w-full rounded-none text-${
+                false ? 'white' : 'black'
+              } text-center`,
               type: 'r15',
             })}
           />

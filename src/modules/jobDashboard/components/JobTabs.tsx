@@ -1,6 +1,6 @@
-import { Pressable, Text, View } from 'react-native';
-import { text } from 'theme/text';
-import { units, width } from 'utils/helpers';
+import {Pressable, Text, View} from 'react-native';
+import {text} from '../../../theme/text';
+import {units, width} from '../../../utils/helpers';
 
 type Props = {
   tabs: string[];
@@ -35,17 +35,26 @@ const JobTabItem = ({
     <Text
       className={text({
         type: 'm13',
-        class: isActive ? (activeColor ? 'text-saffron' : 'text-black') : 'text-black-o-50',
+        class: isActive
+          ? activeColor
+            ? 'text-saffron'
+            : 'text-black'
+          : 'text-black-o-50',
       })}>
       {title}
     </Text>
   </Pressable>
 );
 
-const JobTabs = ({ activeIndex, onPressTabItem, tabs = [], activeColor }: Props) => (
+const JobTabs = ({
+  activeIndex,
+  onPressTabItem,
+  tabs = [],
+  activeColor,
+}: Props) => (
   <View
     className="flex-row  border-b-b1 bg-white border-black-o-10  w-full"
-    style={{ height: units.vh * 5 }}>
+    style={{height: units.vh * 5}}>
     {tabs.map((tab, index) => (
       <JobTabItem
         title={tab}

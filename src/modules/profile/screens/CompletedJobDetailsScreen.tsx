@@ -1,7 +1,10 @@
-import { Image, Text, View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
-import { text } from 'theme/text';
+import {Image, Text, View} from 'react-native';
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
+import {useNavigation} from '@react-navigation/native';
+import {text} from '../../../theme/text';
 
 import ClientReview from '../components/job/ClientReview';
 import JobPhotos from '../components/job/JobPhotos';
@@ -11,7 +14,7 @@ import SideProfessionBottomAction from '../components/profession/SideProfessionB
 
 const CompletedJobDetailsScreen = () => {
   const activeY = useSharedValue(0);
-  const { goBack } = useNavigation();
+  const {goBack} = useNavigation();
 
   const scrollHandler = useAnimatedScrollHandler(event => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
@@ -32,13 +35,14 @@ const CompletedJobDetailsScreen = () => {
             <View className="mt-5">
               <View className="flex-row items-center mx-4">
                 <Image
-                  source={{ uri: 'https://i.pravatar.cc/1024?img=34' }}
+                  source={{uri: 'https://i.pravatar.cc/1024?img=34'}}
                   className="h-11 w-11 rounded-full border-2 border-blue"
                 />
                 <View className="ml-2">
-                  <Text className={text({ type: 'm16' })}>Najela Claudette</Text>
+                  <Text className={text({type: 'm16'})}>Najela Claudette</Text>
                   <View className="flex-row">
-                    <Text className={text({ type: 'r12', class: 'text-black-0-40' })}>
+                    <Text
+                      className={text({type: 'r12', class: 'text-black-0-40'})}>
                       Service Provider
                     </Text>
                   </View>
@@ -46,20 +50,20 @@ const CompletedJobDetailsScreen = () => {
               </View>
               <View className="mt-0 mx-2">
                 <View className="flex-row border-b-[0.4px] border-black-o-20 px-2 py-4 justify-between mt-6">
-                  <Text className={text({ type: 'm14' })}>Payment</Text>
-                  <Text className={text({ type: 'r14' })}>5000Cfa</Text>
+                  <Text className={text({type: 'm14'})}>Payment</Text>
+                  <Text className={text({type: 'r14'})}>5000Cfa</Text>
                 </View>
                 <View className="flex-row border-b-[0.4px] border-black-o-20 px-2 py-4 justify-between">
-                  <Text className={text({ type: 'm14' })}>Total worked time</Text>
-                  <Text className={text({ type: 'r14' })}>1 Hour</Text>
+                  <Text className={text({type: 'm14'})}>Total worked time</Text>
+                  <Text className={text({type: 'r14'})}>1 Hour</Text>
                 </View>
                 <View className="flex-row border-b-[0.4px] border-black-o-20 px-2 py-4 justify-between">
-                  <Text className={text({ type: 'm14' })}>Location</Text>
-                  <Text className={text({ type: 'r14' })}>Buea</Text>
+                  <Text className={text({type: 'm14'})}>Location</Text>
+                  <Text className={text({type: 'r14'})}>Buea</Text>
                 </View>
                 <View className="flex-row border-b-[0.4px] border-black-o-20 px-2 py-4 justify-between">
-                  <Text className={text({ type: 'm14' })}>Date completed</Text>
-                  <Text className={text({ type: 'r14' })}>04 Sept 2023</Text>
+                  <Text className={text({type: 'm14'})}>Date completed</Text>
+                  <Text className={text({type: 'r14'})}>04 Sept 2023</Text>
                 </View>
               </View>
 

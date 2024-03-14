@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import {Text, View} from 'react-native';
 import {
   NavigationProp,
   RouteProp,
@@ -6,16 +6,17 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import Button from 'components/Button';
-import Header from 'components/Header/Header';
-import Icons from 'components/Icons';
-import { text } from 'theme/text';
+import Button from '../../../components/Button';
+import Header from '../../../components/Header/Header';
+import Icons from '../../../components/Icons';
+import {text} from '../../../theme/text';
 
-import { AgentPlasticStackParamList } from '../AgentPlasticNavigator';
+import {AgentPlasticStackParamList} from '../AgentPlasticNavigator';
 
 const AgentPlasticApprovedScreen = () => {
-  const { params } = useRoute<RouteProp<AgentPlasticStackParamList, 'AgentPlasticApproved'>>();
-  const { reset, goBack, navigate } = useNavigation<any>();
+  const {params} =
+    useRoute<RouteProp<AgentPlasticStackParamList, 'AgentPlasticApproved'>>();
+  const {reset, goBack, navigate} = useNavigation<any>();
 
   return (
     <View className="flex-1 bg-white items-center">
@@ -23,13 +24,17 @@ const AgentPlasticApprovedScreen = () => {
       <View className="flex-1 items-center justify-evenly">
         <View className="items-center">
           <Text
-            className={text({ type: 'l16', class: 'text-center mb-12' })}
-            style={{ marginHorizontal: 25 }}>
+            className={text({type: 'l16', class: 'text-center mb-12'})}
+            style={{marginHorizontal: 25}}>
             You approved {params.totalPlastic} Plastic drop off for @
             {params.username ? params.username : 'bayuga'}
           </Text>
           <Icons.ApprovedCircleIcon />
-          <Text className={text({ type: 'b34', class: 'text-center text-green-500 mt-12' })}>
+          <Text
+            className={text({
+              type: 'b34',
+              class: 'text-center text-green-500 mt-12',
+            })}>
             Approved
           </Text>
         </View>
@@ -39,7 +44,7 @@ const AgentPlasticApprovedScreen = () => {
           onPress={() => {
             reset({
               index: 0,
-              routes: [{ name: 'BottomTabs' }],
+              routes: [{name: 'BottomTabs'}],
             });
           }}
         />

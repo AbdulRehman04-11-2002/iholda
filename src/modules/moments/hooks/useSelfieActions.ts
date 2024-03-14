@@ -1,130 +1,141 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, CameraType, VideoQuality } from 'expo-camera';
-import * as FileSystem from 'expo-file-system';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { addMoment, deleteMoment, setCaption, setSelectedMoment } from 'store/moments/momentsSlice';
-import { MomentType } from 'types/MomentsTypes';
-import { sH, wH } from 'utils/helpers';
+import {useEffect, useRef, useState} from 'react';
+import {Alert, Linking, Platform} from 'react-native';
+import {
+  useCameraDevice,
+  Camera,
+  PhotoFile,
+  VideoFile,
+} from 'react-native-vision-camera';
+import RNFS from 'react-native-fs';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {
+  addMoment,
+  deleteMoment,
+  setCaption,
+  setSelectedMoment,
+} from '../../../store/moments/momentsSlice';
+import {MomentType} from '../../../types/MomentsTypes';
+import {sH, wH} from '../../../utils/helpers';
+import {useHardwarePermission} from './useHardwarePermission';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
-import { useHardwarePermission } from './useHardwarePermission';
-
-//TODO: add types
-export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: number = 60) => {
+export const useSelfieActions = (
+  defaultVideoDuration: number = 60,
+  device: any,
+) => {
   const timerRef = useRef(0);
-  const dispatch = useAppDispatch();
   const [videoDuration] = useState(defaultVideoDuration);
-  const cameraRef = useRef<Camera>(null);
+  const dispatch = useAppDispatch();
   const recordedVideoDurationRef = useRef(5);
-  const { bottom, top } = useSafeAreaInsets();
-  const [isRecording, setIsRecording] = useState(false);
+  const [loading, setloading] = useState(false);
+  const cameraRef = useRef<Camera>(null);
   const [_, setRecordTimeCounter] = useState(5);
-  const [mediaType, setMediaType] = useState<'VIDEO' | 'PHOTO' | 'QUIZ'>('PHOTO');
-  const { permissionsGranted, permissionLoading } = useHardwarePermission();
-
-  const ratio = defaultRatio
-    ? defaultRatio
-    : Platform.select({
-        ios: '4:3',
-        android: '16:9',
-      });
+  const [isRecording, setIsRecording] = useState(false);
+  const [mediaType, setMediaType] = useState<'VIDEO' | 'PHOTO' | 'QUIZ'>(
+    'PHOTO',
+  );
+  const {permissionsGranted, permissionLoading} = useHardwarePermission();
+  const {bottom, top} = useSafeAreaInsets();
+  const [elapsedTime, setElapsedTime] = useState(0);
 
   const takeShot = async (cb?: () => void) => {
-    const result = await cameraRef.current?.takePictureAsync({ base64: true, quality: 0.7 });
-
-    if (cb) cb();
-
-    dispatch(
-      addMoment({
-        type: 'PHOTO',
-        localUri: result?.uri || '',
-        base64: `data:image/png;base64,${result?.base64}` || '',
-      }),
-    );
+    try {
+      console.log('Photo');
+      const photo = await cameraRef?.current?.takePhoto({});
+      const base64 = await RNFS.readFile(photo.path, 'base64');
+      console.log(photo, 'photo');
+      if (cb) cb();
+      dispatch(
+        addMoment({
+          type: 'PHOTO',
+          localUri: photo.path,
+          base64: `data:image/jpg;base64,${base64}`,
+        }),
+      );
+      setloading(false);
+    } catch (error) {
+      console.error('Error taking photo:', error);
+      setloading(false);
+    }
   };
 
   const startRecording = async (cb2?: (d: any) => void) => {
-    setIsRecording(true);
-    // const avalaibleScreenRatios = await cameraRef.current?.getSupportedRatiosAsync();
-    // let str = '';
-    // avalaibleScreenRatios?.forEach(e => {str += `${e},`});
+    setIsRecording(true); // Start recording
 
-    const data = await cameraRef.current?.recordAsync({
-      mirror: false,
-      maxDuration: videoDuration,
-      quality: VideoQuality['480p'],
-    });
-
-    if (data?.uri) {
-      //let fileInfo: any = await FileSystem.getInfoAsync(data?.uri);
-      // return fileInfo?.size;
-
-      console.log('🚀 ~ startRecording1 ~ cb2:', cb2);
-
-      const isCb2 = cb2 && typeof cb2 === 'function';
-
-      if (isCb2)
-        cb2({
-          base64: '',
-          type: 'VIDEO',
-          localUri: data?.uri || '',
-          size: 10, // for test
-        });
-
-      dispatch(
-        addMoment({
-          base64: '',
-          type: 'VIDEO',
-          localUri: data?.uri || '',
-          size: 10,
-        }),
-      );
-    } else {
-      alert('Unable to record quiz something went wrong');
+    try {
+      await cameraRef.current?.startRecording({
+        videoCodec: 'h264',
+        videoBitRate: 'low',
+        onRecordingFinished: video => {
+          const isCb2 = cb2 && typeof cb2 === 'function';
+          if (isCb2) {
+            console.log('Recording finished');
+            cb2({
+              base64: '',
+              type: 'VIDEO',
+              localUri: video.path || '',
+              size: 10, // for test
+            });
+          }
+          console.log(video, 'Video recording finished');
+          dispatch(
+            addMoment({
+              base64: '',
+              type: 'VIDEO',
+              localUri: video.path || '',
+              size: 10,
+            }),
+          );
+        },
+        onRecordingError: error => {
+          console.error('Recording Error:', error);
+          setIsRecording(false); // Error occurred during recording
+        },
+      });
+    } catch (error) {
+      console.error('startRecording failed:', error);
+      setIsRecording(false); // Handle startRecording failure
     }
-    // setTimeout(async () => {
-    // }, 200);
   };
 
   const onPressRecordButton = (cb?: () => void, cb2?: (d: any) => void) => {
+    console.log(cb2);
+    if (!device) {
+      Alert.alert('Device not ready', 'The camera is not ready yet.');
+      return;
+    }
     if (mediaType === 'PHOTO') {
       return takeShot(cb);
     }
     if (!isRecording) {
-      // alert("starting2 record")
-      return recordVideo(cb2);
+      return startRecording(cb2);
     }
-
     cameraRef.current?.stopRecording();
-    setIsRecording(false);
     if (cb) cb();
   };
 
-  const recordVideo = async (cb2?: (d: any) => void) => {
-    console.log('🚀 ~ recordVideo2 ~ cb2:', cb2);
-    if (!permissionsGranted.microphone) {
-      Alert.alert('Informing', 'Microphone permission is not accepted.', [
-        {
-          text: 'Start Recording',
-          onPress: () => startRecording(cb2),
-        },
-        {
-          text: 'Go to Settings',
-          onPress: Linking.openSettings,
-        },
-      ]);
-
-      return;
-    }
-
-    startRecording(cb2);
-  };
-
-  const stopVideo = async () => {
+  const stopRecording = async () => {
     setIsRecording(false);
     setRecordTimeCounter(5);
     cameraRef.current?.stopRecording();
+  };
+
+  useEffect(() => {
+    let interval: any;
+    if (isRecording) {
+      interval = setInterval(() => {
+        setElapsedTime(prevTime => prevTime + 1);
+      }, 1000);
+    } else {
+      clearInterval(interval);
+      reset();
+    }
+
+    return () => clearInterval(interval);
+  }, [isRecording]);
+
+  const reset = () => {
+    setElapsedTime(0);
   };
 
   useEffect(() => {
@@ -136,7 +147,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
         timerRef.current += 1;
         recordedVideoDurationRef.current += 1;
         if (timerRef.current >= videoDuration) {
-          stopVideo();
+          stopRecording();
           clearInterval(interval);
         }
       }, 1000);
@@ -146,15 +157,17 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
   }, [isRecording, videoDuration]);
 
   const showCamera =
-    !permissionLoading && permissionsGranted.camera && permissionsGranted.microphone;
+    !permissionLoading &&
+    permissionsGranted.camera &&
+    permissionsGranted.microphone;
 
   const onDeleteMoment = (value: MomentType) => {
     dispatch(deleteMoment(value.id));
-
-    FileSystem.deleteAsync(value.localUri);
+    RNFS.deleteAsync(value.localUri);
   };
 
-  const onSelectedMoment = (value?: MomentType | undefined) => dispatch(setSelectedMoment(value));
+  const onSelectedMoment = (value?: MomentType | undefined) =>
+    dispatch(setSelectedMoment(value));
 
   const onChangeCaption = (value: string) => dispatch(setCaption(value));
 
@@ -165,19 +178,18 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     [],
   );
 
-  const height = Platform.select({ android: wH, ios: sH }) || 0;
+  const height = Platform.select({android: wH, ios: sH}) || 0;
   const cameraHeight = (height - top - bottom) * 0.9;
   const cameraBottomComponentHeight = (height - top - bottom) * 0.08;
 
   return {
-    ratio,
     takeShot,
     mediaType,
     cameraRef,
-    stopVideo,
+    stopRecording,
     showCamera,
     isRecording,
-    recordVideo,
+    startRecording,
     setMediaType,
     videoDuration,
     onDeleteMoment,
@@ -186,7 +198,7 @@ export const useSelfieActions = (defaultRatio?: any, defaultVideoDuration: numbe
     permissionLoading,
     permissionsGranted,
     onPressRecordButton,
-    cameraType: CameraType.front,
+    elapsedTime,
     sizes: {
       top,
       bottom,

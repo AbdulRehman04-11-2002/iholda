@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, Text, TextInput, TextInputProps } from 'react-native';
-import Icons from 'components/Icons';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
+import {Pressable, Text, TextInput, TextInputProps} from 'react-native';
+import Icons from '../../components/Icons';
+import colors from '../../theme/colors';
+import {text} from '../../theme/text';
 
 type Props = {
   statusText?: string;
@@ -32,7 +32,9 @@ const Input = ({
       </Pressable>
     )}
     {!!statusText && (
-      <Text className={text({ type: 'r10', class: 'text-gray-400 mb-1' })}>{statusText}</Text>
+      <Text className={text({type: 'r10', class: 'text-gray-400 mb-1'})}>
+        {statusText}
+      </Text>
     )}
     <TextInput
       placeholderTextColor={placeholderTextColor || colors['white-o-70']}
@@ -47,8 +49,7 @@ const Input = ({
     {rightIcon && (
       <Pressable
         onPress={onPressRightIcon}
-        className="absolute items-center mr-4 right-0 top-0 bottom-0  justify-center z-10"
-        >
+        className="absolute items-center mr-4 right-0 top-0 bottom-0  justify-center z-10">
         {rightIcon}
       </Pressable>
     )}

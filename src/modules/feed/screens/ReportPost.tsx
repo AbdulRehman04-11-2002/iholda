@@ -1,29 +1,35 @@
 import React from 'react';
-import Header from 'components/Header/Header';
-import { CustomReferenceButton } from 'modules/requestReference/components/CustomReferenceButton';
-import { useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
-import { RadioButton } from 'react-native-radio-buttons-group';
-import { height } from 'utils/helpers';
-import Icons from 'components/Icons';
-import Button from 'components/Button';
-import { useMutation } from 'react-query';
-import Api from 'services/Api';
+import Header from '../../../components/Header/Header';
+import {CustomReferenceButton} from '../../../modules/requestReference/components/CustomReferenceButton';
+import {useMemo, useState} from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+} from 'react-native';
+import {RadioButton} from 'react-native-radio-buttons-group';
+import {height} from '../../../utils/helpers';
+import Icons from '../../../components/Icons';
+import Button from '../../../components/Button';
+import {useMutation} from 'react-query';
+import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 
-export default function ReportPost({ navigation,route }: any) {
+export default function ReportPost({navigation, route}: any) {
   const isSmallScreen = height < 700;
-  const { mutate, isLoading } = useMutation(Api.reportPost);
+  const {mutate, isLoading} = useMutation(Api.reportPost);
 
   const postId = route?.params?.postId;
- 
- 
+  const otherUser = route?.params?.otherUser;
+
   const radioButtons = useMemo(
     () => [
       {
         id: '1',
-        label: 'Deceptive information ans scams',
-        value: 'Deceptive information ans scams',
+        label: 'Deceptive information and scams',
+        value: 'Deceptive information and scams',
       },
       {
         id: '2',
@@ -61,30 +67,32 @@ export default function ReportPost({ navigation,route }: any) {
 
   const [selectedId, setSelectedId] = useState('');
 
-  const reportPost = () =>{
+  const reportPost = () => {
     if (isLoading) return;
-    mutate(
-      { post: postId },
-      {
-        onSuccess(data) {
-         Toast.show({
-                  type: 'appToast',
-                  text1: 'Thank you!',
-                  text2: 'Content reported successfully',
-                  position:"bottom",
-                  bottomOffset:80
-                });
 
-                navigation.goBack()
-         
-        },
+    const reason = radioButtons.find(e => e.id === selectedId)?.value ?? '';
+    const reqObj: any = {reason};
+    if (otherUser) reqObj['reportedUser'] = otherUser._id;
+    else reqObj['post'] = postId;
+
+    mutate(reqObj, {
+      onSuccess(data) {
+        Toast.show({
+          type: 'appToast',
+          text1: 'Thank you!',
+          text2: `${otherUser ? 'Content' : 'User'} reported successfully`,
+          position: 'bottom',
+          bottomOffset: 80,
+        });
+
+        navigation.goBack();
       },
-    );
-  }
+    });
+  };
 
   return (
     <ScrollView
-      contentContainerStyle={{ flexGrow: 1, backgroundColor: 'white' }}
+      contentContainerStyle={{flexGrow: 1, backgroundColor: 'white'}}
       showsVerticalScrollIndicator={false}>
       <View className="flex-1 px-6">
         <Header
@@ -92,10 +100,15 @@ export default function ReportPost({ navigation,route }: any) {
           showBackIcon
           leftComponent={<Icons.CrossIcon />}
           centerComponent={
-            <Text style={{ fontSize: 16, fontWeight: '700', marginTop: 2 }}>Report content</Text>
+            <Text style={{fontSize: 16, fontWeight: '700', marginTop: 2}}>
+              Report {otherUser ? 'user' : 'content'}
+            </Text>
           }
         />
-        <View className={`flex-1 justify-between mt-14 ${isSmallScreen ? 'mb-24' : 'mb-36'}`}>
+        <View
+          className={`flex-1 justify-between mt-14 ${
+            isSmallScreen ? 'mb-24' : 'mb-36'
+          }`}>
           <View className="gap-4">
             {radioButtons.map(button => (
               <TouchableOpacity
@@ -111,17 +124,18 @@ export default function ReportPost({ navigation,route }: any) {
               </TouchableOpacity>
             ))}
 
-            {
-                  selectedId === '7' ?
-                  <View className='px-8 pt-2'>
-                                      <TextInput
-                                      style={{  textAlignVertical: 'top',}}
-                                        multiline={true}
-                                        numberOfLines={10}
-                                      placeholder='Type details here' placeholderTextColor={"#B3B3B3"} className='border  p-3 text-black' />
-                  </View>
-                  : null  
-            }
+            {selectedId === '7' ? (
+              <View className="px-8 pt-2">
+                <TextInput
+                  style={{textAlignVertical: 'top'}}
+                  multiline={true}
+                  numberOfLines={10}
+                  placeholder="Type details here"
+                  placeholderTextColor={'#B3B3B3'}
+                  className="border  p-3 text-black"
+                />
+              </View>
+            ) : null}
           </View>
           <View className="items-center">
             {/* <CustomReferenceButton
@@ -132,12 +146,14 @@ export default function ReportPost({ navigation,route }: any) {
             <Button
               title="Report"
               type="borderedSolid"
-              extraStyles={{ borderWidth: 5, borderColor: 'white', width: '70%' }}
+              extraStyles={{borderWidth: 5, borderColor: 'white', width: '70%'}}
               isLoading={isLoading}
-                        // onPress={navigation.goBack}
-                        onPress={reportPost}
+              // onPress={navigation.goBack}
+              onPress={reportPost}
               disabled={selectedId === ''}
-              customContainer={`self-center mt-20 ${selectedId === '' && ' opacity-40'} `}
+              customContainer={`self-center mt-20 ${
+                selectedId === '' && ' opacity-40'
+              } `}
             />
           </View>
         </View>

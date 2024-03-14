@@ -1,4 +1,4 @@
-import { Post } from "modules/profile/types";
+import {Post} from '../../../modules/profile/types';
 
 export interface Restaurant {
   _id: string;
@@ -39,8 +39,8 @@ type User = {
   firstName: string;
   lastName: string | null;
   photo: {
-      mediaType: string;
-      mediaId: string;
+    mediaType: string;
+    mediaId: string;
   };
   followers: string[];
   following: string[];

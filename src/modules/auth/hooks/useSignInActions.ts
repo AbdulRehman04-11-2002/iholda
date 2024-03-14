@@ -1,20 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
-import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import * as SecureStore from 'expo-secure-store';
-import { NavigationProp, RouteProp, useRoute } from '@react-navigation/native';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import { useKeyboardVisible } from 'hooks/useKeyboardVisible';
-import { useMutation } from 'react-query';
-import Api from 'services/Api';
-import { setUserInfo } from 'store/auth/userSlice';
-import { parseApiError } from 'utils/helpers';
+import {useEffect, useMemo, useState} from 'react';
+import {Alert} from 'react-native';
+import {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import {storage} from '../../../../App';
+import {NavigationProp, RouteProp, useRoute} from '@react-navigation/native';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {useAppNavigation} from '../../../hooks/useAppNavigation';
+import {useKeyboardVisible} from '../../../hooks/useKeyboardVisible';
+import {useMutation} from 'react-query';
+import Api from '../../../services/Api';
+import {setUserInfo} from '../../../store/auth/userSlice';
+import {parseApiError} from '../../../utils/helpers';
 
-import { AuthStackParamList } from '../AuthStackNavigator';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
-import { setUser } from 'store/userDataSlice';
+import {AuthStackParamList} from '../AuthStackNavigator';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
+import {setUser} from '../../../store/userDataSlice';
 
 export const useSignInActions = () => {
   const dispatch = useAppDispatch();
@@ -23,15 +27,15 @@ export const useSignInActions = () => {
   const [errorText, setErrorText] = useState('');
   const userInfo = useSelector(userSelector);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-  const { navigate, reset } = useAppNavigation<
+  const {navigate, reset} = useAppNavigation<
     NavigationProp<
       AuthStackParamList & {
         BottomTabs: undefined;
       }
     >
   >();
-  const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
-  const { mutate, isLoading, error } = useMutation(Api.signIn);
+  const {params} = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
+  const {mutate, isLoading, error} = useMutation(Api.signIn);
   const sendCodeMutation = useMutation(Api.sendCodeForForgotPin);
   const sharedValue = useSharedValue(44);
   const sharedPadding = useSharedValue(40);
@@ -79,7 +83,7 @@ export const useSignInActions = () => {
       },
       {
         onSuccess: result => {
-          SecureStore.setItemAsync(
+          storage.set(
             'tokensAndQueryId',
             JSON.stringify({
               queryId: result.query_id,
@@ -89,17 +93,23 @@ export const useSignInActions = () => {
           );
           Api.setQueryIdValue(result.query_id);
           console.log(result.data, 'result');
-          dispatch(setUserInfo({ ...result.data.user, plasticAgent: result.data?.plasticAgent }));
+          dispatch(
+            setUserInfo({
+              ...result.data.user,
+              plasticAgent: result.data?.plasticAgent,
+            }),
+          );
           if (!result.data.isReferred) {
             navigate('EnterReferralCode');
             return;
           }
           reset({
             index: 0,
-            routes: [{ name: 'BottomTabs' }],
+            routes: [{name: 'BottomTabs'}],
           });
         },
-        onError: (err: { message: string }) => {
+        onError: (err: {message: string}) => {
+          console.log('🚀 ~ onSignIn ~ err?.message:', err?.message);
           if (err?.message?.includes('waiting list')) {
             const parsedUserInformation = JSON.parse(err.message)?.[1];
             const userData = parsedUserInformation?.[0] as {
@@ -111,7 +121,7 @@ export const useSignInActions = () => {
               };
             };
             const userImage = parsedUserInformation?.[2] as {
-              image: { id: string; image: string; uploaded_at: string };
+              image: {id: string; image: string; uploaded_at: string};
             };
 
             Api.setTokenValue(userData.access_token);
@@ -133,7 +143,13 @@ export const useSignInActions = () => {
               Alert.alert('Informing', 'Please try again.');
             }
           } else {
-            setErrorText('Invalid password');
+            const errorMessageObject = JSON.parse(err?.message);
+            const errorMessage = errorMessageObject?.message;
+            setErrorText(
+              errorMessage.toLowerCase().includes('invalid')
+                ? 'Invalid password'
+                : errorMessage.toString(),
+            );
             setModalVisible(true);
             // if(err.message.includes('Invalid password')){
 
@@ -145,13 +161,17 @@ export const useSignInActions = () => {
   };
 
   const onPressConfirmOtpConfirmationModal = (param: any) => {
-    if(!param) param = {};
+    if (!param) param = {};
     sendCodeMutation.mutate(
-      { phoneNumber: params.phone },
+      {phoneNumber: params.phone},
       {
         onSuccess: result => {
           setShowConfirmationModal(false);
-          navigate('EnterOtp', { phone: params.phone, otp: result.data.otp, ...param });
+          navigate('EnterOtp', {
+            phone: params.phone,
+            otp: result.data.otp,
+            ...param,
+          });
         },
       },
     );

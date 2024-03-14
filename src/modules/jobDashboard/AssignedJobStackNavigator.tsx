@@ -14,7 +14,8 @@ export type AssignedJobStackParamList = {
   JobCompletedSuccess: undefined;
 };
 
-const AssignedJobStack = createNativeStackNavigator<AssignedJobStackParamList>();
+const AssignedJobStack =
+  createNativeStackNavigator<AssignedJobStackParamList>();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,

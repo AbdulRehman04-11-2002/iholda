@@ -1,15 +1,21 @@
-import { ActivityIndicator, FlatList, ListRenderItem, Text, View } from 'react-native';
-import Header from 'components/Header/Header';
-import Input from 'components/Input';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
-import { DropOffLocationItemType } from 'types/PlasticTypes';
+import {
+  ActivityIndicator,
+  FlatList,
+  ListRenderItem,
+  Text,
+  View,
+} from 'react-native';
+import Header from '../../../components/Header/Header';
+import Input from '../../../components/Input';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
+import {DropOffLocationItemType} from '../../../types/PlasticTypes';
 
 import DropOffLocationItem from '../components/DropOffLocationItem';
 import LocationClosedPopup from '../components/LocationClosedPopup';
 import useDropOffLocationListActions from '../hooks/useDropOffLocationListActions';
-import { height } from 'utils/helpers';
-import { useEffect, useState } from 'react';
+import {height} from '../../../utils/helpers';
+import {useEffect, useState} from 'react';
 
 const DropOffLocationListScreen = () => {
   const [data, setData] = useState<DropOffLocationItemType[] | null>([]);
@@ -32,8 +38,11 @@ const DropOffLocationListScreen = () => {
     ? data?.filter(item => item.name.includes(searchKeyword))
     : [];
 
-  const renderItem: ListRenderItem<DropOffLocationItemType> = ({ item }) => (
-    <DropOffLocationItem location={item} onPressLocation={onPressLocation(item)} />
+  const renderItem: ListRenderItem<DropOffLocationItemType> = ({item}) => (
+    <DropOffLocationItem
+      location={item}
+      onPressLocation={onPressLocation(item)}
+    />
   );
 
   const emptyListItem = () =>
@@ -66,7 +75,9 @@ const DropOffLocationListScreen = () => {
         showBackIcon
         centerComponent={
           <Text
-            className={`mt-2 ${isSmallScreen ? 'text-16 font-semibold' : 'text-20 font-semibold'}`}>
+            className={`mt-2 ${
+              isSmallScreen ? 'text-16 font-semibold' : 'text-20 font-semibold'
+            }`}>
             Select drop off location
           </Text>
         }
@@ -77,7 +88,7 @@ const DropOffLocationListScreen = () => {
           placeholder="search town"
           placeholderTextColor={colors['black-o-30']}
           className="rounded-xl text-black py-4"
-          style={{ marginHorizontal: 30, borderColor: 'gray', borderWidth: 1 }}
+          style={{marginHorizontal: 30, borderColor: 'gray', borderWidth: 1}}
         />
       </View>
       {isLoading && !noLocation ? (

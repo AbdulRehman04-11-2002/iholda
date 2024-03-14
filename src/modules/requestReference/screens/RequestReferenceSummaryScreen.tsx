@@ -1,14 +1,14 @@
-import Header from 'components/Header/Header';
-import { View, Text, ScrollView, Dimensions } from 'react-native';
-import { text } from 'theme/text';
+import Header from '../../../components/Header/Header';
+import {View, Text, ScrollView, Dimensions} from 'react-native';
+import {text} from '../../../theme/text';
 import StatusBarItem from '../components/StatusBarItem';
-import { height } from 'utils/helpers';
-import { selectUser } from 'store/userDataSlice';
-import { useSelector } from 'react-redux';
+import {height} from '../../../utils/helpers';
+import {selectUser} from '../../../store/userDataSlice';
+import {useSelector} from 'react-redux';
 import Toast from 'react-native-toast-message';
-import { userSelector } from 'store/auth/userSelectors';
+import {userSelector} from '../../../store/auth/userSelectors';
 
-export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
+export const RequestReferenceSummaryScreen = ({navigation}: any) => {
   const userData: any = useSelector(userSelector)?.user;
   const referenceUsers = userData?.basicVerification?.referenceUsers;
   const isSmallScreen = height < 700;
@@ -35,12 +35,14 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <ScrollView contentContainerStyle={{flexGrow: 1}}>
       <View className="px-6">
         <Header
           showBackIcon
           centerComponent={
-            <Text className={text({ type: 'm16', class: 'mt-2 text-lg' })}>Verification</Text>
+            <Text className={text({type: 'm16', class: 'mt-2 text-lg'})}>
+              Verification
+            </Text>
           }
         />
       </View>
@@ -48,7 +50,8 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
         <Text className={'text-7xl text-center font-bold tracking-tighter'}>
           {userData?.basicVerification?.isVerified ? '2O%' : '1O%'}
         </Text>
-        <Text className={text({ type: 'b18', class: 'text-center text-black mx-6' })}>
+        <Text
+          className={text({type: 'b18', class: 'text-center text-black mx-6'})}>
           Complete
         </Text>
       </View>

@@ -1,17 +1,18 @@
-import { useRef, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
-import PagerView, { PagerViewOnPageScrollEvent } from 'react-native-pager-view';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import Header from 'components/Header/Header';
+import {useRef, useState} from 'react';
+import {FlatList, Pressable, View} from 'react-native';
+import PagerView, {PagerViewOnPageScrollEvent} from 'react-native-pager-view';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
 
 import JobTabs from '../components/JobTabs';
 import PostedJobItem from '../components/PostedJobItem';
-import { JobDashboardStackParamList } from '../JobDashboardStackNavigator';
+import {JobDashboardStackParamList} from '../JobDashboardStackNavigator';
 
 const PostedJobScreen = () => {
   const [index, setIndex] = useState(0);
   const pagerViewRef = useRef<PagerView>(null);
-  const { navigate } = useNavigation<NavigationProp<JobDashboardStackParamList>>();
+  const {navigate} =
+    useNavigation<NavigationProp<JobDashboardStackParamList>>();
 
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
@@ -20,7 +21,7 @@ const PostedJobScreen = () => {
 
   const goToJobDetails = () => {
     if (index === 2) {
-      navigate('ProfileStack', { screen: 'CompletedJobDetails' });
+      navigate('ProfileStack', {screen: 'CompletedJobDetails'});
 
       return;
     }
@@ -54,7 +55,10 @@ const PostedJobScreen = () => {
           data={[1, 2, 3, 4]}
           renderItem={({}) => (
             <Pressable onPress={goToJobDetails} className="px-4">
-              <PostedJobItem type={'open'} onPressButton={() => navigate('JobApplications')} />
+              <PostedJobItem
+                type={'open'}
+                onPressButton={() => navigate('JobApplications')}
+              />
             </Pressable>
           )}
         />
@@ -63,7 +67,10 @@ const PostedJobScreen = () => {
           data={[1, 2, 3, 4]}
           renderItem={({}) => (
             <Pressable onPress={goToJobDetails} className="px-4">
-              <PostedJobItem type={'inProgress'} onPressButton={goToJobDetails} />
+              <PostedJobItem
+                type={'inProgress'}
+                onPressButton={goToJobDetails}
+              />
             </Pressable>
           )}
         />
@@ -72,7 +79,10 @@ const PostedJobScreen = () => {
           data={[1, 2, 3, 4]}
           renderItem={({}) => (
             <Pressable onPress={goToJobDetails} className="px-4">
-              <PostedJobItem type={'completed'} onPressButton={goToJobDetails} />
+              <PostedJobItem
+                type={'completed'}
+                onPressButton={goToJobDetails}
+              />
             </Pressable>
           )}
         />

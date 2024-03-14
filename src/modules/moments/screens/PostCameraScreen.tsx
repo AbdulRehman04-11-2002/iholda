@@ -1,129 +1,156 @@
-import { useEffect, useRef, useState } from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   ActivityIndicator,
   Image,
+  PermissionsAndroid,
   Platform,
   Pressable,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, CameraType } from 'expo-camera';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import Header from 'components/Header/Header';
-import Icons from 'components/Icons';
-import { text } from 'theme/text';
-import { height, width } from 'utils/helpers';
-import * as MediaLibrary from 'expo-media-library';
-import { MediaTypeOptions } from 'expo-image-picker';
-import { Audio } from 'expo-av';
-import FontAwesome6 from '@expo/vector-icons/AntDesign';
-
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {
+  NavigationProp,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
+import {text} from '../../../theme/text';
+import {height, width} from '../../../utils/helpers';
+import FontAwesome6 from 'react-native-vector-icons/AntDesign';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraFormat,
+  useCameraPermission,
+  useMicrophonePermission,
+} from 'react-native-vision-camera';
 import MeetupAndJobButtons from '../components/MeetupAndJobButtons';
 import PostCameraTabItem from '../components/PostCameraTabItem';
-import { MomentsStackParamList } from '../MomentsStackNavigator';
-import usePickImageAndUpload from 'hooks/usePickImage';
-import { useSelfieActions } from '../hooks/useSelfieActions';
-import { useDispatch, useSelector } from 'react-redux';
-import { allMomentsSelector } from 'store/moments/momentsSelectors';
-import { addMoment, resetState } from 'store/moments/momentsSlice';
-import { PostTypes } from 'types/MomentsTypes';
-import { TEXT_POST_COLOR } from '../constants';
-import * as ImagePicker from 'expo-image-picker';
+import {MomentsStackParamList} from '../MomentsStackNavigator';
+import usePickImageAndUpload from '../../../hooks/usePickImage';
+import {useSelfieActions} from '../hooks/useSelfieActions';
+import {useDispatch, useSelector} from 'react-redux';
+import {allMomentsSelector} from '../../../store/moments/momentsSelectors';
+import {addMoment, resetState} from '../../../store/moments/momentsSlice';
+import {PostTypes} from '../../../types/MomentsTypes';
+import {TEXT_POST_COLOR} from '../constants';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 
+async function hasAndroidPermission() {
+  const getCheckPermissionPromise = () => {
+    if (Platform.Version >= 33) {
+      return Promise.all([
+        PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+        ),
+        PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+        ),
+      ]).then(
+        ([hasReadMediaImagesPermission, hasReadMediaVideoPermission]) =>
+          hasReadMediaImagesPermission && hasReadMediaVideoPermission,
+      );
+    } else {
+      return PermissionsAndroid.check(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+      );
+    }
+  };
+
+  const hasPermission = await getCheckPermissionPromise();
+  if (hasPermission) {
+    return true;
+  }
+  const getRequestPermissionPromise = () => {
+    if (Platform.Version >= 33) {
+      return PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
+      ]).then(
+        statuses =>
+          statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES] ===
+            PermissionsAndroid.RESULTS.GRANTED &&
+          statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO] ===
+            PermissionsAndroid.RESULTS.GRANTED,
+      );
+    } else {
+      return PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
+      ).then(status => status === PermissionsAndroid.RESULTS.GRANTED);
+    }
+  };
+
+  return await getRequestPermissionPromise();
+}
 const PostCameraScreen = () => {
-  const [cameraType, setCameraType] = useState<CameraType>(CameraType.back);
+  const cameraPermission = useCameraPermission();
+  const microphonePermission = useMicrophonePermission();
+  const [cameraType, setCameraType] = useState<any>('back');
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
-  const [recording, setRecording] = useState<Audio.Recording>();
-  const [loading, setloading] = useState(false);
-  const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
-  const { bottom } = useSafeAreaInsets();
+  const {navigate} = useNavigation<NavigationProp<MomentsStackParamList>>();
+  const {bottom} = useSafeAreaInsets();
   const isFocused = useIsFocused();
-
   const moments = useSelector(allMomentsSelector);
-
-  const [_, requestPermission] = MediaLibrary.usePermissions();
-  const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
-  const [__, requestImagePickerPermission] = ImagePicker.useCameraPermissions();
-  const { ratio, cameraRef, isRecording, setMediaType, recordTimeCounter, onPressRecordButton } =
-    useSelfieActions();
+  const device = useCameraDevice(cameraType);
+  const {pickImage, pickedImage, pickingLoading} = usePickImageAndUpload();
+  const format = useCameraFormat(device, [{fps: 30}]);
+  const hasMicrophonePermission = useMemo(
+    () => Camera.getMicrophonePermissionStatus() === 'granted',
+    [],
+  );
+  const {
+    isRecording,
+    onPressRecordButton,
+    cameraRef,
+    loading,
+    setloading,
+    setIsRecording,
+    setMediaType,
+  } = useSelfieActions(60, device);
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
   const renderCount = useRef(0);
 
   const cameraToggle = () => {
-    setCameraType(value => (value === CameraType.front ? CameraType.back : CameraType.front));
+    setCameraType(value => (value === 'back' ? 'front' : 'back'));
   };
 
-  async function getLastMediaFromGallery() {
+  const getLastMediaFromGallery = async () => {
+    if (Platform.OS === 'android' && !(await hasAndroidPermission())) {
+      return;
+    }
     try {
-      requestPermission();
-
-      // MediaLibrary.getAssetInfoAsync
-
-      const { assets } = await MediaLibrary.getAssetsAsync({
+      const result = await CameraRoll.getPhotos({
         first: 1,
-        sortBy: MediaLibrary.SortBy.creationTime,
-        mediaType: [MediaLibrary.MediaType.photo, MediaLibrary.MediaType.video],
+        assetType: 'All',
       });
 
-      if (assets.length > 0) {
-        const lastMedia = assets[0];
-        // `lastMedia.uri` contains the URI of the last media item.
-        console.log('Last media URI:', lastMedia.uri);
-        setLastMedia(lastMedia.uri);
+      if (result.edges.length > 0) {
+        const lastPhotoUri = result.edges[0].node.image.uri;
+        console.log('Last photo URI:', lastPhotoUri);
+        setLastMedia(lastPhotoUri);
       } else {
-        console.log('No media found in the gallery.');
+        console.log('No photos found in the gallery.');
       }
     } catch (error) {
-      console.error('Error retrieving media:', error);
+      console.error('Error retrieving the last media from gallery:', error);
     }
-  }
+  };
 
   const handleProceed = () => {
     if (postType === 'Text' && !postTxt.length) return;
     setTimeout(() => {
       setloading(false);
-      navigate('PostPreview', { postType, text: postTxt });
+      navigate('PostPreview', {postType, text: postTxt});
     }, 100);
   };
-
-  async function startRecording() {
-    try {
-      console.log('Requesting permissions..');
-      await Audio.requestPermissionsAsync();
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
-
-      console.log('Starting recording..');
-      const { recording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY,
-      );
-      setRecording(recording);
-      console.log('Recording started');
-    } catch (err) {
-      console.error('Failed to start recording', err);
-    }
-  }
-
-  async function stopRecording() {
-    if (!recording) return;
-    console.log('Stopping recording..');
-    setRecording(undefined);
-    await recording?.stopAndUnloadAsync();
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: false,
-    });
-    const uri = recording?.getURI();
-    console.log('Recording stopped and stored at', uri);
-  }
 
   useEffect(() => {
     renderCount.current += 1;
@@ -144,10 +171,13 @@ const PostCameraScreen = () => {
     dispatch(
       addMoment({
         type:
-          pickedImage.type === 'image' ? 'PHOTO' : pickedImage.type === 'video' ? 'VIDEO' : 'PHOTO',
+          pickedImage.type === 'image'
+            ? 'PHOTO'
+            : pickedImage.type === 'video'
+            ? 'VIDEO'
+            : 'PHOTO',
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
-      
       }),
     );
 
@@ -155,13 +185,16 @@ const PostCameraScreen = () => {
   }, [pickedImage]);
 
   const getPermissions = async () => {
-    requestImagePickerPermission();
+    if (!cameraPermission.hasPermission) {
+      cameraPermission.requestPermission();
+    }
+    if (!microphonePermission.hasPermission) {
+      microphonePermission.requestPermission();
+    }
   };
 
   useEffect(() => {
     dispatch(resetState());
-
-    setMediaType('VIDEO');
 
     getPermissions();
 
@@ -176,20 +209,30 @@ const PostCameraScreen = () => {
   return (
     <>
       <View className="flex-1  justify-between">
-        {postType !== 'Text' && postType !== 'Audio' && isFocused && (
+        {isFocused && device ? (
           <Camera
-            ratio={ratio}
+            device={device}
+            isActive={isFocused}
+            video={true}
+            photo={true}
+            format={format}
+            onInitialized={() => console.log('Camera is ready!')}
             ref={cameraRef}
-            autoFocus={true}
-            type={cameraType}
-            className="w-full h-full z-50"
+            audio={hasMicrophonePermission}
+            style={StyleSheet.absoluteFill}
           />
+        ) : (
+          <View className="items-center justify-center flex-1 mx-6">
+            <Text className="text-center text-white text-[16px]">
+              Camera not available or permission not granted
+            </Text>
+          </View>
         )}
 
         {loading && postType === 'Photo' ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
-            style={{ zIndex: 999999999999 }}>
+            style={{zIndex: 999999999999}}>
             <ActivityIndicator color={'white'} />
             <Text className="text-white text-1 ml-2">Capturing</Text>
           </View>
@@ -197,7 +240,7 @@ const PostCameraScreen = () => {
         {postType === 'Text' && (
           <>
             <View
-              style={{ backgroundColor: TEXT_POST_COLOR }}
+              style={{backgroundColor: TEXT_POST_COLOR}}
               className={`w-full h-full z-40`}></View>
             <TextInput
               value={postTxt}
@@ -217,15 +260,20 @@ const PostCameraScreen = () => {
           </>
         )}
         <View
-          className={`flex-1 absolute z-50 justify-between px-6`}
-          style={{ width: width, height: height, paddingBottom: bottom || 16 }}>
+          className={`flex-1 justify-between px-6`}
+          style={{width: width, height: height, paddingBottom: bottom || 16}}>
           <Header
             showBackIcon
             backIconColor="white"
             onPressRight={postType !== 'Text' ? cameraToggle : handleProceed}
             rightComponent={
               postType !== 'Text' ? (
-                <FontAwesome6 style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />
+                <FontAwesome6
+                  style={{paddingTop: 3}}
+                  name="sync"
+                  size={22}
+                  color="#fff"
+                />
               ) : (
                 <Pressable>
                   <Text
@@ -240,14 +288,20 @@ const PostCameraScreen = () => {
             }
           />
           <View>
-            <View className="flex-row self-center" style={{ paddingLeft: 60 }}>
+            <View className="flex-row self-center" style={{paddingLeft: 55}}>
               <PostCameraTabItem
-                onPress={() => (setPostType('Photo'), setMediaType('PHOTO'))}
+                onPress={() => {
+                  setPostType('Photo');
+                  setMediaType('PHOTO');
+                }}
                 isActive={postType === 'Photo'}>
                 Photo
               </PostCameraTabItem>
               <PostCameraTabItem
-                onPress={() => (setPostType('Video'), setMediaType('VIDEO'))}
+                onPress={() => {
+                  setPostType('Video');
+                  setMediaType('VIDEO');
+                }}
                 isActive={postType === 'Video'}>
                 Video
               </PostCameraTabItem>
@@ -257,22 +311,27 @@ const PostCameraScreen = () => {
             </View>
             <View className="flex-row justify-between items-center mt-9">
               <TouchableOpacity className="items-center">
-                <Text className={text({ type: 'm12', class: 'text-white mt-1.5' })}>
+                <Text
+                  className={text({type: 'm12', class: 'text-white mt-1.5'})}>
                   {'             '}
                 </Text>
               </TouchableOpacity>
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
-                onPress={() => {
+                onPress={async () => {
                   if (postType === 'Photo') setloading(true);
-                  if (postType === 'Photo' || postType === 'Video')
-                    onPressRecordButton(() => setloading(true));
+                  if (postType === 'Photo' || postType === 'Video') {
+                    await setIsRecording(!isRecording);
+                    onPressRecordButton();
+                  }
                 }}>
                 <View
                   className={`${
                     postType === 'Photo'
                       ? 'bg-white border-[0px]'
-                      : `${isRecording ? 'bg-red-600' : 'bg-saffron'} border-[3px]`
+                      : `${
+                          isRecording ? 'bg-red-600' : 'bg-saffron'
+                        } border-[3px]`
                   } w-16 rounded-[32px] h-16`}
                   style={{
                     opacity: postType === 'Text' ? 0.5 : 1,
@@ -283,7 +342,7 @@ const PostCameraScreen = () => {
                 </View>
               </Pressable>
               <TouchableOpacity
-                onPress={() => pickImage(MediaTypeOptions.All, false, true)}
+                onPress={() => pickImage()}
                 className="items-center">
                 {lastMedia && (
                   <View
@@ -294,12 +353,15 @@ const PostCameraScreen = () => {
                       overflow: 'hidden',
                     }}>
                     <Image
-                      source={{ uri: lastMedia }}
+                      source={{uri: lastMedia}}
                       className="w-10 h-10 border-2 border-white"
                     />
                   </View>
                 )}
-                <Text className={text({ type: 'm12', class: 'text-white mt-1.5' })}>Upload</Text>
+                <Text
+                  className={text({type: 'm12', class: 'text-white mt-1.5'})}>
+                  Upload
+                </Text>
               </TouchableOpacity>
             </View>
             <View className="mt-5">

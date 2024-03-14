@@ -14,7 +14,8 @@ export type JobApplyingStackParamList = {
   JobApplySuccess: undefined;
 };
 
-const JobApplyingStack = createNativeStackNavigator<JobApplyingStackParamList>();
+const JobApplyingStack =
+  createNativeStackNavigator<JobApplyingStackParamList>();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,

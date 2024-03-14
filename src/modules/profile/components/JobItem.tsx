@@ -1,8 +1,8 @@
-import { getImageLink } from 'modules/moments/helpers/imageHelpers';
-import { Image, Pressable, Text, View } from 'react-native';
-import { text } from 'theme/text';
-import { PROFILE_PLACEHOLDER_IMG } from 'utils/constants';
-import { units } from 'utils/helpers';
+import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
+import {Image, Pressable, Text, View} from 'react-native';
+import {text} from '../../../theme/text';
+import {PROFILE_PLACEHOLDER_IMG} from '../../../utils/constants';
+import {units} from '../../../utils/helpers';
 
 interface Props {
   index: number;
@@ -13,7 +13,7 @@ interface Props {
   type: 'User' | 'Plastic Agent';
 }
 
-const JobItem = ({ index = 0, onPress, image, count, name, type }: Props) => {
+const JobItem = ({index = 0, onPress, image, count, name, type}: Props) => {
   const isOdd = index % 2 !== 0;
   const colors = {
     title: !isOdd ? 'grayCool' : 'white',
@@ -30,25 +30,30 @@ const JobItem = ({ index = 0, onPress, image, count, name, type }: Props) => {
     <Pressable
       onPress={onPress}
       className={`${colors.container} p-4 self-start rounded-2xl mr-4`}
-      style={{ width: units.vw * 40, minHeight: 150 }}>
+      style={{width: units.vw * 40, minHeight: 150}}>
       <View className="flex-row justify-between items-center">
         <Image
-          source={{ uri: image ? getImageLink(image) : PROFILE_PLACEHOLDER_IMG }}
+          source={{uri: image ? getImageLink(image) : PROFILE_PLACEHOLDER_IMG}}
           className={`h-8 w-8 rounded-full border-2 border-${colors.avatarBorder}`}
         />
         <View className="h-4 w-4 bg-green-500 rounded-full justify-center items-center mb-1">
-          <Text className={text({ type: 'r12', class: 'text-white' })}>{count}</Text>
+          <Text className={text({type: 'r12', class: 'text-white'})}>
+            {count}
+          </Text>
         </View>
       </View>
       <View>
         <Text
           numberOfLines={1}
-          className={text({ type: 'm12', class: `text-${colors.title} mt-1` })}>
+          className={text({type: 'm12', class: `text-${colors.title} mt-1`})}>
           {type}
         </Text>
         <Text
           numberOfLines={1}
-          className={text({ type: 'r12', class: `text-${colors.subTitle} mt-0.5` })}>
+          className={text({
+            type: 'r12',
+            class: `text-${colors.subTitle} mt-0.5`,
+          })}>
           by @{name}
         </Text>
       </View>

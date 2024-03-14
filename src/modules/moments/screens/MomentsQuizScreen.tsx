@@ -3,6 +3,7 @@ import {
   BackHandler,
   ImageBackground,
   Modal,
+  PermissionsAndroid,
   Platform,
   Pressable,
   Text,
@@ -10,43 +11,48 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import Header from 'components/Header/Header';
-import { text } from 'theme/text';
-import { wW } from 'utils/helpers';
-import { useMutation, useQuery } from 'react-query';
-import { useEffect, useRef, useState } from 'react';
-import { Video } from 'react-native-compressor';
-import * as Location from 'expo-location';
-
-import { useTimer } from '../hooks/useTimer';
-import { MomentsStackParamList } from '../MomentsStackNavigator';
-import Api from 'services/Api';
-import { numberToAlphabet } from '../helpers/sharedHelpers';
-import AppModal from 'components/AppModal';
-import ErrorModal from 'components/ErrorModal';
-import { MatchedUserType } from 'types/MomentsTypes';
-import { Option, SelectedQA } from 'types/QuizTypes';
-import { Camera, CameraType } from 'expo-camera';
-import { useSelfieActions } from '../hooks/useSelfieActions';
-import { useDispatch, useSelector } from 'react-redux';
-import { resetState } from 'store/moments/momentsSlice';
-import Animated, { SlideInDown } from 'react-native-reanimated';
-import { text as themeText } from 'theme/text';
-import { allMomentsSelector } from 'store/moments/momentsSelectors';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {
+  NavigationProp,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
+import {text} from '../../../theme/text';
+import {wW} from '../../../utils/helpers';
+import {useMutation, useQuery} from 'react-query';
+import {useEffect, useRef, useState} from 'react';
+import {Video} from 'react-native-compressor';
+import {Camera, useCameraDevice} from 'react-native-vision-camera';
+import Geolocation from 'react-native-geolocation-service';
+import {GOOGLE_API_KEY} from '../../../utils/constants';
+import {useTimer} from '../hooks/useTimer';
+import {MomentsStackParamList} from '../MomentsStackNavigator';
+import Api from '../../../services/Api';
+import {numberToAlphabet} from '../helpers/sharedHelpers';
+import AppModal from '../../../components/AppModal';
+import ErrorModal from '../../../components/ErrorModal';
+import {MatchedUserType} from '../../../types/MomentsTypes';
+import {Option, SelectedQA} from '../../../types/QuizTypes';
+import {useSelfieActions} from '../hooks/useSelfieActions';
+import {useDispatch, useSelector} from 'react-redux';
+import {resetState} from '../../../store/moments/momentsSlice';
+import Animated, {SlideInDown} from 'react-native-reanimated';
+import {text as themeText} from '../../../theme/text';
+import {allMomentsSelector} from '../../../store/moments/momentsSelectors';
 import mime from 'mime';
-import { userSelector } from 'store/auth/userSelectors';
+import {userSelector} from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
+import {Alert} from 'react-native';
 
-const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
+const MomentsQuizScreen = ({route}: {route?: {params: MatchedUserType}}) => {
   const [currentQuestionIndex, setCQuestionIndex] = useState(0);
   const [correctAnswers, setCorrectAnswers] = useState<number | null>(null);
   const [quizPermissionPopup, setQuizPermissionPopup] = useState(true);
   const [cancleQuizModal, setCancleQuizModal] = useState(false);
   const cancleQuizModalRef = useRef(cancleQuizModal);
   cancleQuizModalRef.current = cancleQuizModal;
-
+  const device = useCameraDevice('front');
   const [selectedQA, setSelectionQA] = useState<SelectedQA[]>([]);
   const selectedQARef = useRef(selectedQA);
   selectedQARef.current = selectedQA;
@@ -58,28 +64,27 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const intervalsRef = useRef(intervals);
   intervalsRef.current = intervals;
 
-  const { mutateAsync } = useMutation(Api.attemptQuiz);
-  const { mutateAsync: createMetAsync } = useMutation(Api.postMoments);
-  const { data } = useQuery('sampleQuizs', Api.getQuizs);
+  const {mutateAsync} = useMutation(Api.attemptQuiz);
+  const {mutateAsync: createMetAsync} = useMutation(Api.postMoments);
+  const {data} = useQuery('sampleQuizs', Api.getQuizs);
   const moments = useSelector(allMomentsSelector);
   const dispatch = useDispatch();
   const user = useSelector(userSelector);
-  const { goBack, reset }: any = useNavigation<NavigationProp<MomentsStackParamList>>();
-  const { bottom } = useSafeAreaInsets();
+  const {goBack, reset}: any =
+    useNavigation<NavigationProp<MomentsStackParamList>>();
+  const {bottom} = useSafeAreaInsets();
   const ratio = Platform.select({
     ios: '4:3',
     android: '1:1',
   });
-  const { cameraRef, setMediaType, onPressRecordButton, isRecording, stopVideo } = useSelfieActions(
-    ratio,
-    999999,
-  );
+  const {setMediaType, onPressRecordButton, isRecording, stopRecording} =
+    useSelfieActions(60, device);
 
   const quizQuestions = data?.data?.quiz?.questions ?? [];
   const currentQuestion = quizQuestions[currentQuestionIndex];
   const quizDuration = data?.data?.quiz?.timeLimitInSeconds;
 
-  const { counter, secondsLeft, isFinished, restartTimer, stopTimer } = useTimer({
+  const {counter, secondsLeft, isFinished, restartTimer, stopTimer} = useTimer({
     initialSeconds: quizDuration,
   });
 
@@ -98,7 +103,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       selectedOption: option._id,
       isCorrect: option.isCorrect,
     };
-    const selectectedQuestionI = selectedQA.findIndex(el => el.question === currentQuestion._id);
+    const selectectedQuestionI = selectedQA.findIndex(
+      el => el.question === currentQuestion._id,
+    );
     if (selectectedQuestionI >= 0) {
       selectedQA[selectectedQuestionI] = questionAnswer;
       setSelectionQA([...selectedQA]);
@@ -125,50 +132,71 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       body: data,
     });
     const resData = await response.json();
-    return { resData, status: response.status };
+    return {resData, status: response.status};
   }
 
-  const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
-    const test: any = {
-      latitude: 38.8951,
-      longitude: -77.0364,
-    };
+  const getLocation = async () => {
     try {
-      if (__DEV__) return test;
+      await requestLocationPermission();
 
-      let { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        return;
-      }
-      let location = await Location.getCurrentPositionAsync({});
-
-      return location.coords;
+      return new Promise((resolve, reject) => {
+        Geolocation.getCurrentPosition(
+          position => {
+            resolve(position.coords);
+          },
+          error => {
+            console.error(error);
+            reject(error);
+          },
+          {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000},
+        );
+      });
     } catch (error) {
-      console.log('🚀 ~ getLocation ~ error:', error);
-      return;
+      console.error(error);
     }
-    // setLocation(location.coords);
-
-    // refetchAgents();
   };
 
-  const handleLocation = async (
-    location: Location.LocationObjectCoords,
-  ): Promise<{ country: string; city: string }> => {
+  const requestLocationPermission = async () => {
+    if (Platform.OS === 'ios') {
+      Geolocation.requestAuthorization('whenInUse');
+    } else {
+      await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      );
+    }
+  };
+
+  const handleLocation = async (location: any) => {
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${location.latitude},${location.longitude}&key=${GOOGLE_API_KEY}`;
     try {
-      const test: any = { country: 'Cameroon', city: ', Buea' };
+      const response = await fetch(url);
+      const json = await response.json();
+      if (json.status === 'OK') {
+        const result = json.results[0];
+        const addressComponents = result.address_components;
+        const countryComponent = addressComponents.find(component =>
+          component.types.includes('country'),
+        );
+        const cityComponent = addressComponents.find(
+          component =>
+            component.types.includes('locality') ||
+            component.types.includes('administrative_area_level_1'),
+        );
 
-      if (__DEV__) return test;
-
-      const name = await Location.reverseGeocodeAsync({
-        latitude: location.latitude,
-        longitude: location.longitude,
-      });
-
-      return { country: name[0]?.country ?? 'Cameroon', city: name[0]?.city ?? ', Buea' };
+        return {
+          country: countryComponent ? countryComponent.long_name : '',
+          city: cityComponent ? cityComponent.long_name : '',
+        };
+      } else {
+        console.error(
+          'Failed to reverse geocode location:',
+          json.error_message,
+        );
+        return {country: '', city: ''};
+      }
     } catch (error) {
-      console.log('🚀 ~ MomentsQuizScreen ~ error:', error);
-      return { country: 'Cameroon', city: ', Buea' };
+      console.error('Error during reverse geocoding:', error);
+      return {country: '', city: ''};
     }
   };
 
@@ -177,7 +205,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     Toast.show({
       type: 'success',
       text1: 'Posting quiz',
-    })
+    });
 
     console.log('Post quiz getting called');
 
@@ -206,20 +234,28 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     console.log('Uploading quiz');
 
     if (quizMedia) {
-      const newVideoUri = 'file:///' + element.split('file:/').join('');
-
+      const newVideoUri = 'file://' + element;
       videoObject = {
         name: element.split('/').pop(),
         // height: 800,
         // width: 600,
         type: mime.getType(newVideoUri),
-        uri: element,
+        uri: newVideoUri,
       };
 
       formdata.append('recording', videoObject);
     }
 
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
+      if (filesData?.status === 400) {
+        alert('Unable to upload, your quiz contains inappropriate content.');
+        return;
+      }
+      if (filesData?.status !== 200) {
+        alert('Something went wrong.');
+        return;
+      }
+
       const refIntervals = intervalsRef.current;
 
       const lastInterval = Number(refIntervals[refIntervals.length - 1]);
@@ -255,7 +291,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
             post: {
               userQuiz: ddata.data.attemptedQuiz._id,
             },
-            users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
+            users: [{user: user.user?._id}, {user: matchedUser?.user._id}],
             metBefore: `${matchedUser?.metBefore}`,
             location: {
               country: adrs.city + adrs.country,
@@ -268,6 +304,11 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
             onSuccess: createQuizData => {
               console.log('🚀 ~ postData ~ createQuizData:', createQuizData);
             },
+            onError: (err: any) => {
+              const errorMessageObject = JSON.parse(err?.message);
+              const errorMessage = errorMessageObject?.message;
+              Alert.alert('Error', errorMessage);
+            },
           });
 
           // const postResData = await postData(Api.baseUrl + 'met', postFormData);
@@ -277,6 +318,11 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           //   alert(data?.resData?.message ?? 'Something went wrong');
           //   return;
           // }
+        },
+        onError: (err: any) => {
+          const errorMessageObject = JSON.parse(err?.message);
+          const errorMessage = errorMessageObject?.message;
+          Alert.alert('Error', errorMessage);
         },
       });
 
@@ -310,7 +356,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     setIsLoading(false);
     reset({
       index: 0,
-      routes: [{ name: 'BottomTabs' }],
+      routes: [{name: 'BottomTabs'}],
     });
     dispatch(resetState());
     // setTimeout(() => {
@@ -338,7 +384,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     );
 
     let selectedAnsTime = ((quizDuration ?? 0) - secondsLeft).toString();
-    if (intervals.length) selectedAnsTime = (Number(selectedAnsTime) + 2).toString();
+    if (intervals.length)
+      selectedAnsTime = (Number(selectedAnsTime) + 2).toString();
 
     console.log('🚀 ~ onPressNext ~ secondsLeft:', secondsLeft);
     console.log('🚀 ~ onPressNext ~ quizDuration:', quizDuration);
@@ -355,7 +402,10 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   };
 
   useEffect(() => {
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => true,
+    );
     setMediaType('VIDEO');
 
     // if (__DEV__) {
@@ -378,14 +428,15 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     <Modal visible={cancleQuizModal} transparent>
       <View className="flex-1 justify-center items-center bg-black-o-50">
         <Animated.View
-          style={{ maxWidth: 250 }}
+          style={{maxWidth: 250}}
           className="bg-white rounded-sm py-2 px-3 pt-5"
           entering={SlideInDown}>
           <View>
-            <Text className={themeText({ type: 'm20' })} style={{ color: '#000' }}>
+            <Text className={themeText({type: 'm20'})} style={{color: '#000'}}>
               Do you want to cancel quiz?
             </Text>
-            <View style={{ width: '100%', flexDirection: 'row', marginBottom: 20 }}>
+            <View
+              style={{width: '100%', flexDirection: 'row', marginBottom: 20}}>
               <TouchableOpacity
                 onPress={() => {
                   // stop video
@@ -394,17 +445,22 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
                     goBack();
                   }, 100);
                 }}
-                style={{ width: '50%' }}>
+                style={{width: '50%'}}>
                 <Text
-                  className={themeText({ type: 'm20', class: 'mt-8' })}
-                  style={{ color: '#000' }}>
+                  className={themeText({type: 'm20', class: 'mt-8'})}
+                  style={{color: '#000'}}>
                   Yes .
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setCancleQuizModal(false)} style={{ width: '50%' }}>
+              <TouchableOpacity
+                onPress={() => setCancleQuizModal(false)}
+                style={{width: '50%'}}>
                 <Text
-                  className={themeText({ type: 'm20', class: 'mt-8 text-center' })}
-                  style={{ color: '#000' }}>
+                  className={themeText({
+                    type: 'm20',
+                    class: 'mt-8 text-center',
+                  })}
+                  style={{color: '#000'}}>
                   No
                 </Text>
               </TouchableOpacity>
@@ -418,17 +474,20 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const quizQuestionSection = () => (
     <>
       <View>
-        <Text className={text({ type: 'b30', class: 'text-center' })}>
+        <Text className={text({type: 'b30', class: 'text-center'})}>
           Question {currentQuestionIndex + 1}/{quizQuestions?.length}
         </Text>
-        <Text className={text({ type: 'm15', class: 'mt-4 mb-8' })}>
+        <Text className={text({type: 'm15', class: 'mt-4 mb-8'})}>
           {currentQuestion?.questionText}
         </Text>
         <View className="flex-wrap flex-row justify-between ">
           {currentQuestion?.options.map((option, index) => (
-            <TouchableWithoutFeedback onPress={() => onPressAnswer(option)} key={option._id}>
+            <TouchableWithoutFeedback
+              onPress={() => onPressAnswer(option)}
+              key={option._id}>
               <View>
-                <Text className={text({ class: 'text-center mb-1', type: 'r18' })}>
+                <Text
+                  className={text({class: 'text-center mb-1', type: 'r18'})}>
                   {numberToAlphabet(index + 1)?.toUpperCase()}
                 </Text>
                 <View
@@ -437,8 +496,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
                       ? 'bg-fuchsia-700'
                       : 'bg-gray-600'
                   } py-3 rounded-full items-center`}
-                  style={{ width: optionW }}>
-                  <Text className={text({ type: 'r18', class: 'text-white' })}>
+                  style={{width: optionW}}>
+                  <Text className={text({type: 'r18', class: 'text-white'})}>
                     {option.optionText}
                   </Text>
                 </View>
@@ -447,8 +506,10 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           ))}
         </View>
       </View>
-      <Pressable className="items-center w-full mt-4 justify-center" onPress={onPressNext}>
-        <Text className={text({ type: 'm16' })}>Next</Text>
+      <Pressable
+        className="items-center w-full mt-4 justify-center"
+        onPress={onPressNext}>
+        <Text className={text({type: 'm16'})}>Next</Text>
       </Pressable>
     </>
   );
@@ -456,10 +517,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const quizPostSection = () => (
     <>
       <View>
-        <Text className={text({ type: 'b30', class: 'text-center mt-12' })}>Done!!</Text>
+        <Text className={text({type: 'b30', class: 'text-center mt-12'})}>
+          Done!!
+        </Text>
         <Text
-          className={text({ type: 'm15', class: 'mt-4 mb-8 text-center' })}
-          style={{ color: 'grey' }}>
+          className={text({type: 'm15', class: 'mt-4 mb-8 text-center'})}
+          style={{color: 'grey'}}>
           Click on post to see results
         </Text>
       </View>
@@ -471,12 +534,17 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           }}>
           <View
             className={`bg-black py-3 rounded-full items-center self-center mb-4`}
-            style={{ width: optionW }}>
-            <Text className={text({ type: 'r18', class: 'text-white' })}>Post</Text>
+            style={{width: optionW}}>
+            <Text className={text({type: 'r18', class: 'text-white'})}>
+              Post
+            </Text>
           </View>
         </TouchableWithoutFeedback>
-        <Text className={text({ type: 'r14', class: 'text-center' })} style={{ color: 'grey' }}>
-          Note: This will post your quiz and you won't be able to delete your answers within 2H
+        <Text
+          className={text({type: 'r14', class: 'text-center'})}
+          style={{color: 'grey'}}>
+          Note: This will post your quiz and you won't be able to delete your
+          answers within 2H
         </Text>
       </View>
     </>
@@ -486,13 +554,19 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     <>
       <View>
         <Text
-          className={text({ type: 'r20', class: 'text-center mt-2' })}
-          style={{ color: 'grey' }}>
+          className={text({type: 'r20', class: 'text-center mt-2'})}
+          style={{color: 'grey'}}>
           Your score
         </Text>
       </View>
 
-      <Text style={{ color: '#ff9133', fontSize: 65, fontWeight: 'bold', textAlign: 'center' }}>
+      <Text
+        style={{
+          color: '#ff9133',
+          fontSize: 65,
+          fontWeight: 'bold',
+          textAlign: 'center',
+        }}>
         {correctAnswers}/{quizQuestions?.length}
       </Text>
 
@@ -502,22 +576,26 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           onPress={() => {
             if (!isLoading) {
               setIsLoading(true);
-              stopVideo();
+              stopRecording();
             }
           }}>
           <View
             className={`bg-black py-3 rounded-full items-center self-center mb-4`}
-            style={{ width: optionW }}>
+            style={{width: optionW}}>
             {!isLoading ? (
-              <Text className={text({ type: 'r18', class: 'text-white' })}>Done</Text>
+              <Text className={text({type: 'r18', class: 'text-white'})}>
+                Done
+              </Text>
             ) : (
               <ActivityIndicator color={'#FFF'} />
             )}
           </View>
         </TouchableWithoutFeedback>
-        <Text className={text({ type: 'r14', class: 'text-center' })} style={{ color: 'grey' }}>
-          you answered {correctAnswers} question{correctAnswers && correctAnswers > 1 ? 's' : ''}{' '}
-          rightly
+        <Text
+          className={text({type: 'r14', class: 'text-center'})}
+          style={{color: 'grey'}}>
+          you answered {correctAnswers} question
+          {correctAnswers && correctAnswers > 1 ? 's' : ''} rightly
         </Text>
       </View>
     </>
@@ -540,14 +618,21 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   return (
     <View className="flex-1">
       <View className="flex-1">
-        <Camera
-          ratio={ratio}
-          ref={cameraRef}
-          autoFocus={false}
-          type={CameraType.front}
-          className="w-full h-full absolute"
-        />
-
+        {device ? (
+          <Camera
+            style={{width: '100%', height: '100%'}}
+            device={device}
+            isActive={isFocused && !quizPermissionPopup}
+            video={true}
+            photo={true}
+          />
+        ) : (
+          <View className="items-center justify-center flex-1 mx-6">
+            <Text className="text-center text-white text-[16px]">
+              Camera not available or permission not granted
+            </Text>
+          </View>
+        )}
         <View className="px-6">
           <Header
             onPressBackIcon={() => setCancleQuizModal(true)}
@@ -555,7 +640,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
             backIconColor="white"
             rightComponent={
               <View className="bg-white px-2.5">
-                <Text className={text({ type: 'b30', class: 'text-[#636363]' })}>
+                <Text className={text({type: 'b30', class: 'text-[#636363]'})}>
                   {quizPermissionPopup ? '00:00' : counter}
                 </Text>
               </View>
@@ -563,12 +648,14 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           />
         </View>
       </View>
-      <View className="flex-1 pt-4 px-6 justify-between" style={{ marginBottom: bottom || 16 }}>
+      <View
+        className="flex-1 pt-4 px-6 justify-between"
+        style={{marginBottom: bottom || 16}}>
         {quizCompleted
           ? quizPostSection()
           : showScore
-            ? quizResultSection()
-            : quizQuestionSection()}
+          ? quizResultSection()
+          : quizQuestionSection()}
       </View>
 
       {cancleQuiz()}

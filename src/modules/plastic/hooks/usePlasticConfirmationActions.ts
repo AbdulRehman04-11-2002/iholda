@@ -1,27 +1,36 @@
-import { useMemo, useState } from 'react';
-import { NavigationProp, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { useMutation } from 'react-query';
-import { useSelector } from 'react-redux';
-import Api from 'services/Api';
+import {useMemo, useState} from 'react';
+import {
+  NavigationProp,
+  RouteProp,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {useMutation} from 'react-query';
+import {useSelector} from 'react-redux';
+import Api from '../../../services/Api';
 import {
   addedPlasticSelector,
   addedPlasticTotalPriceSelector,
   plasticCountTotalSelector,
   plasticIdSelector,
-} from 'store/plastic/plasticSelectors';
-import { setPlasticId } from 'store/plastic/plasticSlice';
-import { AddPlasticResponseType } from 'types/PlasticTypes';
-import { CashAndPointsFixture } from 'utils/fixtures';
-import { parseApiError } from 'utils/helpers';
+} from '../../../store/plastic/plasticSelectors';
+import {setPlasticId} from '../../../store/plastic/plasticSlice';
+import {AddPlasticResponseType} from '../../../types/PlasticTypes';
+import {CashAndPointsFixture} from '../../../utils/fixtures';
+import {parseApiError} from '../../../utils/helpers';
 
-import { PlasticStackParamList } from '../PlasticStackNavigator';
-import { selectQrCodeData, setPlasticSupplyData, setQrCode } from 'store/plastic/userPlasticSlice';
+import {PlasticStackParamList} from '../PlasticStackNavigator';
+import {
+  selectQrCodeData,
+  setPlasticSupplyData,
+  setQrCode,
+} from '../../../store/plastic/userPlasticSlice';
 
 export const usePlasticConfirmationActions = () => {
   const dispatch = useAppDispatch();
-  const { params } = useRoute<RouteProp<PlasticStackParamList>>();
-  const { navigate } = useNavigation<NavigationProp<PlasticStackParamList>>();
+  const {params} = useRoute<RouteProp<PlasticStackParamList>>();
+  const {navigate} = useNavigation<NavigationProp<PlasticStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false);
   const [modalText, setModalText] = useState('');
 
@@ -33,14 +42,19 @@ export const usePlasticConfirmationActions = () => {
 
   const addPlastics = useMutation(Api.addPlastics);
   const updatePlastics = useMutation('dropOffLocations', Api.updatePlastics);
-  const updatePlasticRatios = useMutation('dropOffLocations', Api.updatePlasticRatios);
-
-  const [selectedRatio, setSelectedRatio] = useState<(typeof CashAndPointsFixture)[0]>(
-    CashAndPointsFixture[0],
+  const updatePlasticRatios = useMutation(
+    'dropOffLocations',
+    Api.updatePlasticRatios,
   );
 
+  const [selectedRatio, setSelectedRatio] = useState<
+    (typeof CashAndPointsFixture)[0]
+  >(CashAndPointsFixture[0]);
+
   const isLoading =
-    updatePlastics.isLoading || updatePlasticRatios.isLoading || addPlastics.isLoading;
+    updatePlastics.isLoading ||
+    updatePlasticRatios.isLoading ||
+    addPlastics.isLoading;
   const onPressRatio = (ratio: (typeof CashAndPointsFixture)[0]) => {
     setSelectedRatio(ratio);
   };
@@ -55,7 +69,7 @@ export const usePlasticConfirmationActions = () => {
 
   const onSuccessPlastics = async data => {
     dispatch(setPlasticSupplyData(data.data));
-   
+
     console.log(data.data, 'llllllllll');
     dispatch(setQrCode(data.data.plasticQrCode));
     try {
@@ -90,7 +104,10 @@ export const usePlasticConfirmationActions = () => {
       communityPointRatio: selectedRatio.point * 100,
       virtualMoneyRatio: selectedRatio.cash * 100,
       plasticAgent: params?.locationId,
-      plastics: addedPlastics.map(item => ({ size: item.size, quantity: item.count })),
+      plastics: addedPlastics.map(item => ({
+        size: item.size,
+        quantity: item.count,
+      })),
     };
 
     // if (plasticId) {

@@ -9,11 +9,11 @@ import PlasticActivityScreen from './screens/PlasticAgentActivity';
 import PlasticCollectionScreen from './screens/PlasticCollectionScan';
 import ModifyConfirmPlastic from './screens/ModifyOrConfirmPlastics';
 import PlasticApproveScreen from './screens/PlasticApproveScreen';
-import AgentPlasticApprovedScreen from 'modules/agentPlastic/screens/AgentPlasticApprovedScreen';
-import { useQuery } from 'react-query';
-import Api from 'services/Api';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
+import AgentPlasticApprovedScreen from '../../modules/agentPlastic/screens/AgentPlasticApprovedScreen';
+import {useQuery} from 'react-query';
+import Api from '../../services/Api';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../store/auth/userSelectors';
 
 export type ActivityStackParamList = {
   Activity: undefined;

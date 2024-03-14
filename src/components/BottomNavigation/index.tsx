@@ -1,37 +1,46 @@
-import { memo, useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { BottomNavigationFilledIcons, BottomNavigationIcons } from 'components/Icons';
-import colors from 'theme/colors';
-import { units } from 'utils/helpers';
+import {memo, useEffect, useState} from 'react';
+import {Platform, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
+import {
+  BottomNavigationFilledIcons,
+  BottomNavigationIcons,
+} from '../../components/Icons';
+import colors from '../../theme/colors';
+import {units} from '../../utils/helpers';
 
 import BottomNavigationItem from './BottomNavigationItem';
-import socketService from 'services/Socket';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
+import socketService from '../../services/Socket';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../store/auth/userSelectors';
 
-const BottomNavigation = ({ navigation: { navigate }, state }: BottomTabBarProps) => {
+const BottomNavigation = ({
+  navigation: {navigate},
+  state,
+}: BottomTabBarProps) => {
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ state:", )
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ navigate:", navigate)
 
   const [notifCount, setNotifCount] = useState(0);
-  const { user } = useSelector(userSelector);
+  const {user} = useSelector(userSelector);
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
-  const { bottom } = useSafeAreaInsets();
+  const {bottom} = useSafeAreaInsets();
 
   useEffect(() => {
-    socketService.on(`getNotificationsCount/${user?._id}`, ({ data }) => {
+    socketService.on(`getNotificationsCount/${user?._id}`, ({data}) => {
       setNotifCount(data ?? 0);
     });
   }, []);
 
-  if (activeRoute === 'Plastic' || activeRoute === 'PlasticDeliveredDetails') return null;
+  if (activeRoute === 'Plastic' || activeRoute === 'PlasticDeliveredDetails')
+    return null;
 
   return (
-    <View className="border-t-b1 border-t-gray-200 bg-white" style={{ height: units.vh * 8 }}>
+    <View
+      className="border-t-b1 border-t-gray-200 bg-white"
+      style={{height: units.vh * 8}}>
       <View
         className="pt-4 px-4 flex-row justify-between"
         style={{
@@ -43,7 +52,9 @@ const BottomNavigation = ({ navigation: { navigate }, state }: BottomTabBarProps
         {state?.routeNames.map((route, index) => {
           const isActive = state.index === index;
           const isRouteScreen = state.routes[state.index].state?.index === 0;
-          const Icon = isActive ? BottomNavigationFilledIcons[route] : BottomNavigationIcons[route];
+          const Icon = isActive
+            ? BottomNavigationFilledIcons[route]
+            : BottomNavigationIcons[route];
 
           // return null;
 
@@ -59,7 +70,12 @@ const BottomNavigation = ({ navigation: { navigate }, state }: BottomTabBarProps
                 onPressNavigate(route)();
                 const subState = state.routes[state.index].state;
 
-                if (isActive && subState && !isRouteScreen && subState?.routeNames?.[0]) {
+                if (
+                  isActive &&
+                  subState &&
+                  !isRouteScreen &&
+                  subState?.routeNames?.[0]
+                ) {
                   navigate(subState?.routeNames?.[0]);
                 }
               }}

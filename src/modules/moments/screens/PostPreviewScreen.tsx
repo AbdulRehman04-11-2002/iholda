@@ -7,69 +7,76 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   NavigationProp,
   StackActions,
   useIsFocused,
   useNavigation,
 } from '@react-navigation/native';
-import Header from 'components/Header/Header';
-import Icons from 'components/Icons';
-import Input from 'components/Input';
-import * as FileSystem from 'expo-file-system';
+import Header from '../../../components/Header/Header';
+import Icons from '../../../components/Icons';
+import Input from '../../../components/Input';
 import mime from 'mime';
-import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
+import {
+  Video as VideCompressor,
+  Image as ImageCompresor,
+} from 'react-native-compressor';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
-import { MomentsStackParamList } from '../MomentsStackNavigator';
-import { useDispatch, useSelector } from 'react-redux';
-import { allMomentsSelector, postMomentsParamsSelector } from 'store/moments/momentsSelectors';
-import { ResizeMode, Video, Audio } from 'expo-av';
-import { useEffect, useRef, useState } from 'react';
-import { resetState } from 'store/moments/momentsSlice';
-import { PostScreenParams } from 'types/MomentsTypes';
-import { useMutation } from 'react-query';
-import Api from 'services/Api';
-import { TEXT_POST_COLOR } from '../constants';
+import {MomentsStackParamList} from '../MomentsStackNavigator';
+import {useDispatch, useSelector} from 'react-redux';
+import {
+  allMomentsSelector,
+  postMomentsParamsSelector,
+} from '../../../store/moments/momentsSelectors';
+import {useEffect, useMemo, useRef, useState} from 'react';
+import {resetState} from '../../../store/moments/momentsSlice';
+import {PostScreenParams} from '../../../types/MomentsTypes';
+import {useMutation} from 'react-query';
+import Api from '../../../services/Api';
+import {TEXT_POST_COLOR} from '../constants';
 import Toast from 'react-native-toast-message';
+import Video from 'react-native-video';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
+const audioRecorderPlayer = new AudioRecorderPlayer();
 
-const KeyboardAvoid = ({ children }: any) =>
+const KeyboardAvoid = ({children}: any) =>
   Platform.OS === 'ios' ? (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+    <KeyboardAvoidingView style={{flex: 1}} behavior="padding">
       {children}
     </KeyboardAvoidingView>
   ) : (
     <View className="flex-1">{children}</View>
   );
 
-const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
+const PostPreviewScreen = ({route}: {route?: {params: PostScreenParams}}) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   console.log('~ isLoading:', isLoading);
-  const [recording, setRecording] = useState<Audio.Recording | undefined>();
   const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
   const [isRecording, setIsRecording] = useState(false);
 
-  const { mutateAsync } = useMutation(Api.createPost);
+  const {mutateAsync} = useMutation(Api.createPost);
 
   const {
     dispatch: dispatchNavigation,
     goBack,
     reset,
   } = useNavigation<NavigationProp<MomentsStackParamList>>();
-  const { bottom } = useSafeAreaInsets();
+  const {bottom} = useSafeAreaInsets();
 
-  const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
+  const {postType, text} = route ? route.params : {postType: 'PHOTO', text: ''};
 
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
 
-  const { caption: postCaption } = useSelector(postMomentsParamsSelector);
+  const {caption: postCaption} = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
 
   console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
@@ -78,7 +85,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   async function postData(
     url = '',
     data: FormData,
-    headers: any = { 'Content-Type': 'multipart/form-data' },
+    headers: any = {'Content-Type': 'multipart/form-data'},
   ) {
     try {
       setIsLoading(true);
@@ -93,11 +100,11 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       const resData = await response.json();
 
-      return { resData, status: response.status };
+      return {resData, status: response.status};
     } catch (error) {
       setIsLoading(false);
       console.log('🚀 ~ postData ~ error:', error);
-      return { status: 502 };
+      return {status: 502};
     }
   }
 
@@ -121,14 +128,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         //   },
         // );
 
-        const newVideoUri = 'file:///' + mediaUri.split('file:/').join('');
+        const newVideoUri = 'file://' + mediaUri;
 
         videoObject = {
           name: mediaUri.split('/').pop(),
           // height: 1920,
           // width: 1080,
           type: mime.getType(newVideoUri),
-          uri: mediaUri,
+          uri: newVideoUri,
         };
       } else {
         // const imgRes = await ImageCompresor.compress(mediaUri, {
@@ -138,12 +145,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         //   },
         // });
 
-        const imageUri = 'file:///' + mediaUri.split('file:/').join('');
+        const imageUri = 'file://' + mediaUri;
 
         imageObject = {
           name: mediaUri.split('/').pop(),
           type: mime.getType(imageUri),
-          uri: mediaUri,
+          uri: imageUri,
         };
       }
     }
@@ -152,10 +159,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     const audioUri = recordedUri;
     console.log('🚀 ~ makePost ~ audioUri:', audioUri);
     if (audioUri) {
-      const audioObject: any = {
+      const audioObject = {
         name: audioUri.split('/').pop(),
-        type: mime.getType(audioUri),
-        uri: audioUri,
+        type: 'audio/mp4', // Explicitly set the MIME type
+        uri:
+          Platform.OS === 'android'
+            ? audioUri
+            : audioUri.replace('file://', ''),
       };
       formdata.append('audio', audioObject);
     }
@@ -164,8 +174,35 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     if (media) formdata.append('media', media);
 
+    // const filesData = {
+    //   status: 200,
+    //   resData: {
+    //     data: {
+    //       data: {
+    //         media: [
+    //           {
+    //             mediaId: '336b8423ea674b34fa87a03555222b08',
+    //             mediaType: 'video/quicktime',
+    //           },
+    //         ],
+    //       },
+    //     },
+    //   },
+    // };
+
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
-      console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
+      if (filesData?.status === 400) {
+        alert('Unable to upload, your post contains inappropriate content.');
+        return;
+      }
+      if (filesData?.status !== 200) {
+        alert('Something went wrong.');
+        return;
+      }
+      console.log(
+        '🚀 ~ postData68 ~ filesData:',
+        filesData?.resData.data?.data,
+      );
 
       const reqObj: any = {
         visibility: 'Public',
@@ -189,6 +226,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           //   return;
           // }
         },
+        onError: (err: any) => {
+          const errorMessageObject = JSON.parse(err?.message);
+          const errorMessage = errorMessageObject?.message;
+          Alert.alert('Error', errorMessage);
+          console.log(err, 'lklklk');
+        },
       });
 
       // postData(Api.baseUrl + 'post', reqObj, { 'Content-Type': 'application/json' }).then(data => {
@@ -206,7 +249,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     const tabName: any = 'BottomTabs';
     reset({
       index: 0,
-      routes: [{ name: tabName }],
+      routes: [{name: tabName}],
     });
 
     // dispatchNavigation(StackActions.popToTop());
@@ -218,52 +261,30 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     // .catch(() => setIsLoading(false));
   };
 
-  async function startRecording() {
-    try {
-      console.log('Requesting permissions..');
-      await Audio.requestPermissionsAsync();
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
-      setIsRecording(true);
-      console.log('Starting recording..');
-
-      const { recording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY,
-      );
-
-      setRecording(recording);
-      // await recording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-      // await recording.startAsync();
-      console.log('Recording started');
-    } catch (err) {
-      console.error('Failed to start recording', err);
-    }
-  }
-
-  async function stopRecording() {
-    console.log('Stopping recording..');
-    setIsRecording(false);
-
-    setRecording(undefined);
-    await recording?.stopAndUnloadAsync();
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: false,
+  const startRecording = async () => {
+    const result = await audioRecorderPlayer.startRecorder();
+    audioRecorderPlayer.addRecordBackListener(e => {
+      console.log('recording', e);
+      return;
     });
+    setIsRecording(true);
+    console.log('start recording', result);
+  };
 
-    // await recording.stopAndUnloadAsync();
-    const uri = recording?.getURI();
-    console.log('Recording stopped and stored at', uri);
-    setRecordedUri(uri);
-  }
+  const stopRecording = async () => {
+    const result = await audioRecorderPlayer.stopRecorder();
+    audioRecorderPlayer.removeRecordBackListener();
+    setRecordedUri(result);
+    setIsRecording(false);
+    console.log('stop recording', result);
+  };
 
   const handleAudioPress = () => {
-    // if (recording?.getURI() && !isRecording) {
-    //   // recording = new Audio.Recording();
-    // }
-    if (!isRecording) startRecording();
-    else stopRecording();
+    if (!isRecording) {
+      startRecording();
+    } else {
+      stopRecording();
+    }
   };
 
   useEffect(() => {
@@ -274,11 +295,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       dispatch(resetState());
     };
   }, []);
-
+  const source = useMemo(
+    () => ({uri: `file://${moments[0]?.localUri}`}),
+    [moments[0]?.localUri],
+  );
   return (
     <KeyboardAvoid>
       <View className="flex-1 justify-center ">
-        <View style={{ flex: 1, width: '100%', zIndex: 9999 }}>
+        <View style={{flex: 1, width: '100%', zIndex: 9999}}>
           {isLoading && (
             <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
               <ActivityIndicator size={'large'} color={'#FFF'} />
@@ -288,26 +312,23 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             <View className="w-full h-full">
               {moments[0]?.type === 'VIDEO' ? (
                 <Video
-                  isLooping
-                  shouldPlay={true}
+                  repeat
+                  paused={false}
                   className="w-full h-full"
-                  resizeMode={ResizeMode.COVER}
+                  resizeMode={'cover'}
                   // useNativeControls
-                  source={{
-                    uri: moments[0]?.localUri,
-                    // overrideFileExtensionAndroid: "mp4"
-                  }}
+                  source={source}
                 />
               ) : moments[0]?.type === 'PHOTO' ? (
                 <Image
                   resizeMode="cover"
                   className="flex-1 w-full"
-                  source={{ uri: moments[0]?.localUri }}
+                  source={source}
                 />
               ) : postType === 'Text' ? (
                 <>
                   <View
-                    style={{ backgroundColor: TEXT_POST_COLOR }}
+                    style={{backgroundColor: TEXT_POST_COLOR}}
                     className={`w-full h-full justify-center items-center`}>
                     <Text
                       style={{
@@ -322,7 +343,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                 </>
               ) : null}
               <View
-                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                }}>
                 <View className="px-6">
                   <Header showBackIcon backIconColor="white" />
                 </View>
@@ -336,7 +363,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         </View>
         <View
           className="flex-row w-full px-6 bg-black"
-          style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+          style={{paddingBottom: bottom || 16, paddingTop: bottom || 16}}>
           <Input
             value={caption}
             onChangeText={setCaption}

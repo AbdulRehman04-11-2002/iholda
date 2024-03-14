@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
-import Button from 'components/Button';
-import Icons from 'components/Icons';
-import { text as themeText } from 'theme/text';
+import {useEffect, useState} from 'react';
+import {Modal, Pressable, Text, View} from 'react-native';
+import Animated, {SlideInDown} from 'react-native-reanimated';
+import Button from '../../components/Button';
+import {text as themeText} from '../../theme/text';
 
 type Props = {
   visible: boolean;
@@ -18,8 +17,8 @@ type Props = {
 const AppModal = ({
   visible,
   setVisible,
-  btn1Txt = "back",
-  btn2Txt = "Accept",
+  btn1Txt = 'back',
+  btn2Txt = 'Accept',
   text,
   onPressBtn1,
   onPressBtn2,
@@ -32,8 +31,8 @@ const AppModal = ({
           className="justify-center items-center p-4 bg-white rounded-xl py-5 w-full"
           entering={SlideInDown}>
           <Text
-            className={themeText({ type: 'r14', class: 'mt-4 mb-7 text-center' })}
-            style={{ color: 'grey' }}>
+            className={themeText({type: 'r14', class: 'mt-4 mb-7 text-center'})}
+            style={{color: 'grey'}}>
             {text}
           </Text>
           <View className="justify-between flex-row w-full px-6 pt-4">

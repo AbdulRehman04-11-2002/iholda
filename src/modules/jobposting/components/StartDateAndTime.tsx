@@ -1,14 +1,14 @@
-import { Modal, Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {Modal, Pressable, Text, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import Button from 'components/Button';
-import { text } from 'theme/text';
+import Button from '../../../components/Button';
+import {text} from '../../../theme/text';
 
 import JobDetailOptionItemContainer from '../components/JobDetailOptionItemContainer';
-import { useDateTimePicker } from '../hooks/useDateTimePicker';
+import {useDateTimePicker} from '../hooks/useDateTimePicker';
 
 const StartDateAndTime = () => {
-  const { bottom } = useSafeAreaInsets();
+  const {bottom} = useSafeAreaInsets();
   const {
     dateTime,
     onPressToday,
@@ -26,7 +26,9 @@ const StartDateAndTime = () => {
 
   return (
     <View>
-      <Text className={text({ type: 'm14', class: 'mb-5 text-center' })}>Date</Text>
+      <Text className={text({type: 'm14', class: 'mb-5 text-center'})}>
+        Date
+      </Text>
       <View className="flex-row justify-between">
         <JobDetailOptionItemContainer
           title="Today"
@@ -46,10 +48,16 @@ const StartDateAndTime = () => {
           itemCount={3}
           onPressItem={showDatePicker}
           isSelected={selectedDateOption === 'calendar'}
-          title={selectedDateOption === 'calendar' ? dateTime.format('DD/MM/YYYY') : 'Calendar'}
+          title={
+            selectedDateOption === 'calendar'
+              ? dateTime.format('DD/MM/YYYY')
+              : 'Calendar'
+          }
         />
       </View>
-      <Text className={text({ type: 'm14', class: 'my-5 text-center' })}>Work start time</Text>
+      <Text className={text({type: 'm14', class: 'my-5 text-center'})}>
+        Work start time
+      </Text>
       <View className="flex-wrap flex-row justify-between items-center">
         <JobDetailOptionItemContainer
           title="Asap"
@@ -61,7 +69,9 @@ const StartDateAndTime = () => {
           onPressItem={() => showTimePicker()}
           isSelected={selectedTimeOption === 'time'}
           title={
-            selectedTimeOption === 'time' ? dateTime.format('hh:mmA')?.toLowerCase() : 'Custom Time'
+            selectedTimeOption === 'time'
+              ? dateTime.format('hh:mmA')?.toLowerCase()
+              : 'Custom Time'
           }
         />
       </View>
@@ -72,7 +82,7 @@ const StartDateAndTime = () => {
           <Pressable
             onPress={() => null}
             className="bg-white w-full"
-            style={{ paddingBottom: bottom || 16 }}>
+            style={{paddingBottom: bottom || 16}}>
             <DateTimePicker
               display="spinner"
               themeVariant="light"

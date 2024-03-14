@@ -1,11 +1,19 @@
-import { memo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Slider } from '@miblanchard/react-native-slider';
-import colors from 'theme/colors';
-import { EMOTIONS } from '../constants';
+import {memo, useState} from 'react';
+import {StyleSheet, View} from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import {Slider} from '@miblanchard/react-native-slider';
+import colors from '../../../theme/colors';
+import {EMOTIONS} from '../constants';
 
-const MoodSlider = ({ onChangeMood }: { onChangeMood: (value: string) => void }) => {
+const MoodSlider = ({
+  onChangeMood,
+}: {
+  onChangeMood: (value: string) => void;
+}) => {
   const emotions = EMOTIONS;
   const [value, setValue] = useState(0);
   const sliderValue = useSharedValue(0);

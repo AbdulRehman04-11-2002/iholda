@@ -1,6 +1,6 @@
-import { Pressable, Text } from 'react-native';
-import { text } from 'theme/text';
-import { width } from 'utils/helpers';
+import {Pressable, Text} from 'react-native';
+import {text} from '../../../theme/text';
+import {width} from '../../../utils/helpers';
 
 type Props = {
   title: string;
@@ -8,7 +8,7 @@ type Props = {
   onPressTabItem: () => void;
 };
 
-const FolloweTabItem = ({ title, isSelected, onPressTabItem }: Props) => (
+const FolloweTabItem = ({title, isSelected, onPressTabItem}: Props) => (
   <Pressable
     onPress={onPressTabItem}
     className="py-3 justify-center items-center"
@@ -17,7 +17,15 @@ const FolloweTabItem = ({ title, isSelected, onPressTabItem }: Props) => (
       borderBottomWidth: 1,
       borderBottomColor: isSelected ? 'black' : 'lightgrey',
     }}>
-    <Text style={{ fontWeight: "600"}} className={text({ type: 'm13', class: isSelected || title === "Suggesstions" ? 'text-black' : 'text-[#808080]' })}>
+    <Text
+      style={{fontWeight: '600'}}
+      className={text({
+        type: 'm13',
+        class:
+          isSelected || title === 'Suggesstions'
+            ? 'text-black'
+            : 'text-[#808080]',
+      })}>
       {title}
     </Text>
   </Pressable>

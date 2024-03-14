@@ -1,6 +1,6 @@
-import { Text, View } from 'react-native';
-import Icons from 'components/Icons';
-import { text } from 'theme/text';
+import {Text, View} from 'react-native';
+import Icons from '../../../components/Icons';
+import {text} from '../../../theme/text';
 
 type Props = {
   index: number;
@@ -9,11 +9,16 @@ type Props = {
   icon: React.ReactNode;
 };
 
-const JobSpecificInfoItem = ({ index, title, value, icon }: Props) => (
-  <View className={`flex-row justify-between p-4 bg-${index % 2 === 0 ? 'white' : 'gray-100'}`}>
+const JobSpecificInfoItem = ({index, title, value, icon}: Props) => (
+  <View
+    className={`flex-row justify-between p-4 bg-${
+      index % 2 === 0 ? 'white' : 'gray-100'
+    }`}>
     <View className="flex-row  items-center">
       {icon && icon}
-      <Text className={text({ type: 'r12', class: 'ml-2 text-black-o-70' })}>{title}</Text>
+      <Text className={text({type: 'r12', class: 'ml-2 text-black-o-70'})}>
+        {title}
+      </Text>
     </View>
     <Text>{value}</Text>
   </View>

@@ -1,30 +1,35 @@
-import { FlatList, Pressable, Text, View } from 'react-native';
+import {FlatList, Pressable, Text, View} from 'react-native';
 import {
   NavigationProp,
   useFocusEffect,
   useIsFocused,
   useNavigation,
 } from '@react-navigation/native';
-import { useSelector } from 'react-redux';
-import { userCommonInformationSelector, userSelector } from 'store/auth/userSelectors';
-import { text } from 'theme/text';
-import { height } from 'utils/helpers';
+import {useSelector} from 'react-redux';
+import {
+  userCommonInformationSelector,
+  userSelector,
+} from '../../../store/auth/userSelectors';
+import {text} from '../../../theme/text';
+import {height} from '../../../utils/helpers';
 
 import JobItem from '../components/JobItem';
 import JobPostAvatarGroup from '../components/JobPostAvatarGroup';
 import MyServices from '../components/MyServices';
 import PastJobItem from '../components/profession/PastJobItem';
 import UserCommunityStatistic from '../components/UserCommunityStatistic';
-import { ProfileStackParamList } from '../ProfileStackNavigator';
-import { useQuery } from 'react-query';
-import Api from 'services/Api';
-import { useEffect, useState } from 'react';
-import socketService from 'services/Socket';
+import {ProfileStackParamList} from '../ProfileStackNavigator';
+import {useQuery} from 'react-query';
+import Api from '../../../services/Api';
+import {useEffect, useState} from 'react';
+import socketService from '../../../services/Socket';
 
 const Work = () => {
-  const { navigate } = useNavigation<NavigationProp<any>>();
-  const [upcomingDropOff, setUpcomingDropOff] = useState<{ data: any[] } | null>(null);
-  const { user } = useSelector(userSelector);
+  const {navigate} = useNavigation<NavigationProp<any>>();
+  const [upcomingDropOff, setUpcomingDropOff] = useState<{data: any[]} | null>(
+    null,
+  );
+  const {user} = useSelector(userSelector);
 
   const isFocused = useIsFocused();
 
@@ -43,7 +48,9 @@ const Work = () => {
   const onUpcomingPlastics = (data: any) => setUpcomingDropOff(data.data);
 
   const onNewPlastic = (data: any) =>
-    setUpcomingDropOff(prevDropOffs => ({ data: [data.plastic, ...(prevDropOffs?.data ?? [])] }));
+    setUpcomingDropOff(prevDropOffs => ({
+      data: [data.plastic, ...(prevDropOffs?.data ?? [])],
+    }));
 
   useEffect(() => {
     if (isFocused)
@@ -61,21 +68,26 @@ const Work = () => {
     socketService.on(`newPlastic/${user?._id}`, onNewPlastic);
 
     return () => {
-      socketService.removeListener(`getUpcomingPlastics/${user?._id}`, onUpcomingPlastics);
+      socketService.removeListener(
+        `getUpcomingPlastics/${user?._id}`,
+        onUpcomingPlastics,
+      );
       socketService.removeListener(`newPlastic/${user?._id}`, onNewPlastic);
     };
   }, []);
 
   return (
-    <View className="flex-1 bg-white pt-6 " style={{ minHeight: height + 200 }}>
+    <View className="flex-1 bg-white pt-6 " style={{minHeight: height + 200}}>
       <View className="mt-2">
-        <Text className={text({ type: 'r16', class: 'mb-3 px-6 ' })}>Active jobs</Text>
+        <Text className={text({type: 'r16', class: 'mb-3 px-6 '})}>
+          Active jobs
+        </Text>
         <FlatList
           horizontal
           data={upcomingDropOff?.data ?? []}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingLeft: 24 }}
-          renderItem={({ item, index }: any) => (
+          contentContainerStyle={{paddingLeft: 24}}
+          renderItem={({item, index}: any) => (
             <JobItem
               count={getPlasticCounts(item.plastics)}
               image={item.user?.photo?.mediaId}
@@ -88,7 +100,8 @@ const Work = () => {
         />
       </View>
       {upcomingDropOff?.data?.length === 0 ? (
-        <Text className={text({ type: 'r12', class: 'mt-1 text-black-o-50 pl-6' })}>
+        <Text
+          className={text({type: 'r12', class: 'mt-1 text-black-o-50 pl-6'})}>
           You have no active jobs.
         </Text>
       ) : null}

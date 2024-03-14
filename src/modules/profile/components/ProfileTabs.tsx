@@ -1,7 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
-import { units, width } from 'utils/helpers';
+import {Pressable, Text, View} from 'react-native';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
+import {units, width} from '../../../utils/helpers';
 
 type Props = {
   activeIndex: number;
@@ -16,26 +16,39 @@ type ProfileTabITemProps = {
   onPressTabItem: () => void;
 };
 
-const ProfileTabItem = ({ title, isActive, onPressTabItem }: ProfileTabITemProps) => (
+const ProfileTabItem = ({
+  title,
+  isActive,
+  onPressTabItem,
+}: ProfileTabITemProps) => (
   <Pressable
     style={{
       // width: width / 3,
       borderBottomWidth: isActive ? 1 : 0,
       borderBottomColor: colors.saffron,
-      flex: 1
+      flex: 1,
     }}
     onPress={onPressTabItem}
     className="justify-center items-center">
-    <Text className={text({ type: 'r13', class: isActive ? 'text-saffron' : 'text-black-o-50' })}>
+    <Text
+      className={text({
+        type: 'r13',
+        class: isActive ? 'text-saffron' : 'text-black-o-50',
+      })}>
       {title}
     </Text>
   </Pressable>
 );
 
-const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Props) => (
+const ProfileTabs = ({
+  activeIndex,
+  onPressTabItem,
+  isCurrentUser,
+  isAgent,
+}: Props) => (
   <View
     className="flex-row  border-b-b1 bg-white border-black-o-10  w-full"
-    style={{ height: units.vh * 8 }}>
+    style={{height: units.vh * 8}}>
     <ProfileTabItem
       title="Profile"
       onPressTabItem={onPressTabItem(0)}
@@ -63,7 +76,7 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
       <ProfileTabItem
         title="Shared"
         onPressTabItem={onPressTabItem(2)}
-        isActive={activeIndex === (2)}
+        isActive={activeIndex === 2}
       />
     )}
   </View>

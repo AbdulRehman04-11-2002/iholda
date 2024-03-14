@@ -1,10 +1,10 @@
-import { PropsWithChildren } from 'react';
-import { Image, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { LocationMarker } from 'components/Images';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
-import { units } from 'utils/helpers';
+import {PropsWithChildren} from 'react';
+import {Image, Text, View} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import {LocationMarker} from '../../../components/Images';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
+import {units} from '../../../utils/helpers';
 
 type JobFeedItemDetailsBarProps = {
   caption: string;
@@ -37,23 +37,41 @@ const JobFeedItemDetailsBar = ({
       <View className="flex-row items-center justify-between w-full mt-2.5">
         <View className="flex-row items-center">
           <View className="mr-4">
-            <Text className={text({ type: 'r13', class: 'text-saffron mb-1' })}>Start time</Text>
-            <Text className={text({ type: 'r14', class: 'text-white' })}>Asap</Text>
+            <Text className={text({type: 'r13', class: 'text-saffron mb-1'})}>
+              Start time
+            </Text>
+            <Text className={text({type: 'r14', class: 'text-white'})}>
+              Asap
+            </Text>
           </View>
           <View>
             <Text></Text>
             <View className="flex-row items-center">
-              <Image source={LocationMarker} className="h-5 w-3 mr-1" resizeMode="contain" />
-              <Text className={text({ type: 'r14', class: 'text-white' })}>Limbe, Cameron</Text>
+              <Image
+                source={LocationMarker}
+                className="h-5 w-3 mr-1"
+                resizeMode="contain"
+              />
+              <Text className={text({type: 'r14', class: 'text-white'})}>
+                Limbe, Cameron
+              </Text>
             </View>
           </View>
         </View>
         <View>
-          <Text className={text({ type: 'r14', class: 'text-white text-center mb-1' })}>Asap</Text>
-          <Text className={text({ type: 'b18', class: 'text-green-400' })}>5000Cfa</Text>
+          <Text
+            className={text({
+              type: 'r14',
+              class: 'text-white text-center mb-1',
+            })}>
+            Asap
+          </Text>
+          <Text className={text({type: 'b18', class: 'text-green-400'})}>
+            5000Cfa
+          </Text>
         </View>
       </View>
-      <View style={{ paddingBottom: units.vh * 2 }} className="w-full">
+      <View style={{paddingBottom: units.vh * 2}} className="w-full">
         {children}
       </View>
     </LinearGradient>

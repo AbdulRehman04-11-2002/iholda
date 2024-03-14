@@ -1,25 +1,30 @@
-import CustomProfileAvatar from 'components/CustomProfileAvatar';
-import CustomHeader from 'components/Header/CustomHeader';
-import { getImageLink } from 'modules/moments/helpers/imageHelpers';
-import { CustomReferenceButton } from 'modules/requestReference/components/CustomReferenceButton';
-import { View, Text } from 'react-native';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
+import CustomHeader from '../../../components/Header/CustomHeader';
+import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
+import {CustomReferenceButton} from '../../../modules/requestReference/components/CustomReferenceButton';
+import {View, Text} from 'react-native';
 import Toast from 'react-native-toast-message';
-import { useSelector } from 'react-redux';
-import Api from 'services/Api';
-import { text } from 'theme/text';
-import { height } from 'utils/helpers';
+import {useSelector} from 'react-redux';
+import Api from '../../../services/Api';
+import {text} from '../../../theme/text';
+import {height} from '../../../utils/helpers';
 
-export const ConfirmReferenceScreen = ({ navigation }: any) => {
-  const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
+export const ConfirmReferenceScreen = ({navigation}: any) => {
+  const selectedNotification = useSelector(
+    (state: any) => state.notification.selectedNotification,
+  );
   console.log(selectedNotification, 'selectedNotification');
   const isSmallScreen = height < 700;
 
   const handleStatusPress = async (status: string) => {
-    const result = await Api.referenceResponse(selectedNotification.sender._id, status);
+    const result = await Api.referenceResponse(
+      selectedNotification.sender._id,
+      status,
+    );
     if (status === 'accepted') {
-      navigation.navigate('ReferenceComplete', { type: 'accept' });
+      navigation.navigate('ReferenceComplete', {type: 'accept'});
     } else if (status === 'rejected') {
-      navigation.navigate('ReferenceComplete', { type: 'reject' });
+      navigation.navigate('ReferenceComplete', {type: 'reject'});
     } else {
       Toast.show({
         type: 'error',
@@ -35,7 +40,9 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
       <CustomHeader
         showBackIcon
         centerComponent={
-          <Text className={text({ type: 'm16', class: 'text-lg' })}>Confirm reference</Text>
+          <Text className={text({type: 'm16', class: 'text-lg'})}>
+            Confirm reference
+          </Text>
         }
       />
       <View
@@ -43,7 +50,9 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
           isSmallScreen ? 'my-16' : 'mt-32 mb-36'
         }`}>
         <View>
-          <Text className="text-center text-2xl font-bold mb-10">Do you know</Text>
+          <Text className="text-center text-2xl font-bold mb-10">
+            Do you know
+          </Text>
           <View>
             <CustomProfileAvatar
               photo={
@@ -52,7 +61,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
               }
               size={140}
               userName={selectedNotification.sender.userName}
-              extraStyles={{ borderWidth: 4, borderColor: 'rgb(54 83 20)' }}
+              extraStyles={{borderWidth: 4, borderColor: 'rgb(54 83 20)'}}
             />
             <Text className="text-center text-gray-900 my-2 text-lg">{`@${selectedNotification.sender.userName}`}</Text>
           </View>

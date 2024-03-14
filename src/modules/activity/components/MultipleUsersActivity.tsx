@@ -1,10 +1,10 @@
-import CustomProfileAvatar from 'components/CustomProfileAvatar';
-import { getImageLink } from 'modules/moments/helpers/imageHelpers';
-import { Image, Text, View, TouchableOpacity } from 'react-native';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
-import { selectUser } from 'store/userDataSlice';
-import { text } from 'theme/text';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
+import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
+import {Image, Text, View, TouchableOpacity} from 'react-native';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
+import {selectUser} from '../../../store/userDataSlice';
+import {text} from '../../../theme/text';
 
 type Props = {
   title: string;
@@ -25,7 +25,7 @@ const MultipleUsersActivity = ({
   user1Photo,
   time,
   onPress,
-  user2Photo
+  user2Photo,
 }: Props) => {
   const userData: any = useSelector(userSelector)?.user;
   return (
@@ -34,7 +34,7 @@ const MultipleUsersActivity = ({
         <View className="rounded-full border-[3px] border-white bg-gray-400 justify-center items-center">
           <CustomProfileAvatar
             userName={lastUserUsername}
-            photo={user1Photo }
+            photo={user1Photo}
             size={30}
           />
         </View>
@@ -47,13 +47,16 @@ const MultipleUsersActivity = ({
         </View>
       </View>
       <View className="flex-1 right-4">
-        <Text numberOfLines={2} className={text({ type: 'b15' })} style={{ color: '#606060' }}>
+        <Text
+          numberOfLines={2}
+          className={text({type: 'b15'})}
+          style={{color: '#606060'}}>
           {title}
         </Text>
-        <Text className={text({ type: 'r12', class: 'mt-1.5 mr-1.5' })}>
+        <Text className={text({type: 'r12', class: 'mt-1.5 mr-1.5'})}>
           {subTitle}
-          <Text className={text({ type: 'b12' })}>{lastUserUsername} ?</Text>
-          <Text className={text({ type: 'm12', class: 'text-red-500' })}>
+          <Text className={text({type: 'b12'})}>{lastUserUsername} ?</Text>
+          <Text className={text({type: 'm12', class: 'text-red-500'})}>
             {' '}
             {time ? time : '30s'}
           </Text>
@@ -61,7 +64,10 @@ const MultipleUsersActivity = ({
       </View>
       {momentThumbnail && (
         <View>
-          <Image source={{ uri: momentThumbnail }} className="w-10 h-10 rounded-md" />
+          <Image
+            source={{uri: momentThumbnail}}
+            className="w-10 h-10 rounded-md"
+          />
         </View>
       )}
     </TouchableOpacity>

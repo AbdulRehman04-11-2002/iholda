@@ -1,14 +1,14 @@
-import { Platform, Pressable, Text, View } from 'react-native';
-import { text } from 'theme/text';
-import { DropOffLocationItemType } from 'types/PlasticTypes';
-import { formatDays, height } from 'utils/helpers';
+import {Platform, Pressable, Text, View} from 'react-native';
+import {text} from '../../../theme/text';
+import {DropOffLocationItemType} from '../../../types/PlasticTypes';
+import {formatDays, height} from '../../../utils/helpers';
 
 type Props = {
   location: DropOffLocationItemType;
   onPressLocation: () => void;
 };
 
-const DropOffLocationItem = ({ location, onPressLocation }: Props) => {
+const DropOffLocationItem = ({location, onPressLocation}: Props) => {
   const isSmallScreen = height < 700;
   const calculateDisplayHours = (openingHour: any, closingHour: any) => {
     const parseHour = (hour: any) => {
@@ -39,7 +39,10 @@ const DropOffLocationItem = ({ location, onPressLocation }: Props) => {
       })}`}>
       <View className="flex-row justify-between items-center">
         <View>
-          <Text className={`${isSmallScreen ? 'text-14 font-Regular' : 'text-16 font-Regular'}`}>
+          <Text
+            className={`${
+              isSmallScreen ? 'text-14 font-Regular' : 'text-16 font-Regular'
+            }`}>
             {location?.name || ''}
           </Text>
         </View>
@@ -71,7 +74,8 @@ const DropOffLocationItem = ({ location, onPressLocation }: Props) => {
               ? 'text-8 font-Regular text-black-o-60'
               : 'text-10 font-Regular text-black-o-60'
           }`}>
-          Open from {calculateDisplayHours(location?.openingHour, location?.closingHour)}
+          Open from{' '}
+          {calculateDisplayHours(location?.openingHour, location?.closingHour)}
         </Text>
         <Text
           className={`${

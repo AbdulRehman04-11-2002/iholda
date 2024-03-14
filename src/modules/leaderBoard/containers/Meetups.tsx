@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -7,22 +7,23 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import colors from 'theme/colors';
-import { units } from 'utils/helpers';
+import {useNavigation} from '@react-navigation/native';
+import colors from '../../../theme/colors';
+import {units} from '../../../utils/helpers';
 
 import CurrentUserItem from '../components/CurrentUserItem';
 import LeaderBoardUserItem from '../components/LeaderBoardUserItem';
 import LeaderBoardUsersHeader from '../components/LeaderBoardUsersHeader';
-import { useCommunityRank } from '../hooks/useCommunityRank';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
+import {useCommunityRank} from '../hooks/useCommunityRank';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
 
 const Meetup = () => {
   const [isVisible, setIsVisible] = useState(true);
-  const { rankItems, winners, currentUser, isLoading } = useCommunityRank();
+  const {rankItems, winners, currentUser, isLoading} = useCommunityRank();
 
-  const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
+  const isWinners =
+    Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
   const currenUserIndex = currentUser?.point || 0;
   const navigation: any = useNavigation();
 
@@ -31,14 +32,17 @@ const Meetup = () => {
     [winners],
   );
 
-  const { user } = useSelector(userSelector);
+  const {user} = useSelector(userSelector);
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (currenUserIndex < 7) {
       return;
     }
 
-    setIsVisible(event.nativeEvent.contentOffset.y < units.vh * (currenUserIndex - 6) * 9.5);
+    setIsVisible(
+      event.nativeEvent.contentOffset.y <
+        units.vh * (currenUserIndex - 6) * 9.5,
+    );
   };
 
   useEffect(() => {
@@ -48,7 +52,12 @@ const Meetup = () => {
   }, [currenUserIndex, currentUser]);
 
   if (isLoading) {
-    return <ActivityIndicator color={colors.saffron} className="flex-1 self-center" />;
+    return (
+      <ActivityIndicator
+        color={colors.saffron}
+        className="flex-1 self-center"
+      />
+    );
   }
 
   return (
@@ -68,8 +77,8 @@ const Meetup = () => {
         }
         stickyHeaderIndices={[currenUserIndex - 3]}
         keyExtractor={(item, i) => i?.toString()}
-        contentContainerStyle={{ backgroundColor: 'white' }}
-        renderItem={({ item, index }) => (
+        contentContainerStyle={{backgroundColor: 'white'}}
+        renderItem={({item, index}) => (
           <LeaderBoardUserItem
             {...item}
             index={index}
@@ -77,7 +86,9 @@ const Meetup = () => {
             logginUserID={user?._id}
           />
         )}
-        ListHeaderComponent={<LeaderBoardUsersHeader userId={user?._id} winners={winners} />}
+        ListHeaderComponent={
+          <LeaderBoardUsersHeader userId={user?._id} winners={winners} />
+        }
       />
       {userIsinTop3 ? null : isVisible ? (
         <View className="bg-green-100">

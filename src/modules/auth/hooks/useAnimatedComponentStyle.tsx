@@ -1,6 +1,10 @@
-import { useEffect } from 'react';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { useKeyboardVisible } from 'hooks/useKeyboardVisible';
+import {useEffect} from 'react';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import {useKeyboardVisible} from '../../../hooks/useKeyboardVisible';
 
 export const useAnimatedComponentStyle = ({
   customSize = 100,
@@ -21,7 +25,9 @@ export const useAnimatedComponentStyle = ({
   useEffect(() => {
     if (isVisibleKeyboard) {
       spacingShared.value = spacingHeight;
-      customSizeShared.value = customSizeNewValue ? customSizeNewValue : customSize / 2;
+      customSizeShared.value = customSizeNewValue
+        ? customSizeNewValue
+        : customSize / 2;
     } else {
       customSizeShared.value = customSize;
       spacingShared.value = spacingHeight;
@@ -35,13 +41,15 @@ export const useAnimatedComponentStyle = ({
   const customSizeAnimatedStyle = useAnimatedStyle(() => {
     if (customComponentProperty === 'height') {
       return {
-        height: withTiming(customSizeShared.value, { duration: 100 }),
-        width: withTiming(customSizeShared.value, { duration: 100 }),
+        height: withTiming(customSizeShared.value, {duration: 100}),
+        width: withTiming(customSizeShared.value, {duration: 100}),
       };
     }
 
     return {
-      [customComponentProperty]: withTiming(customSizeShared.value, { duration: 100 }),
+      [customComponentProperty]: withTiming(customSizeShared.value, {
+        duration: 100,
+      }),
     };
   });
 

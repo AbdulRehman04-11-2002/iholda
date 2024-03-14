@@ -1,11 +1,11 @@
-import { Text, View } from 'react-native';
-import { PlasticItemType } from 'types/PlasticTypes';
+import {Text, View} from 'react-native';
+import {PlasticItemType} from '../../../types/PlasticTypes';
 
 type Props = {
-  plastic: PlasticItemType & { count: number; price: number };
+  plastic: PlasticItemType & {count: number; price: number};
 };
 
-const AddedPlasticInformationStats = ({ plastic }: Props) => {
+const AddedPlasticInformationStats = ({plastic}: Props) => {
   return (
     <View className="flex-row mb-3" key={plastic?.id}>
       <View className="basis-3/6">

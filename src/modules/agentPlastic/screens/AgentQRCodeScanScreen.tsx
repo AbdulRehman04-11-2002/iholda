@@ -1,36 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
-import { BarCodeScanningResult, Camera } from 'expo-camera';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import Button from 'components/Button';
-import Header from 'components/Header/Header';
-import { text } from 'theme/text';
-import { width } from 'utils/helpers';
+import {useEffect, useRef, useState} from 'react';
+import {Text, View} from 'react-native';
+import {
+  NavigationProp,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import Header from '../../../components/Header/Header';
+import {text} from '../../../theme/text';
+import {width} from '../../../utils/helpers';
 import axios from 'axios';
-
-import { AgentPlasticStackParamList } from '../AgentPlasticNavigator';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { setScannedPlastic, setUserPlasticAgent } from 'store/agentPlastic/agentPlasticSlice';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+  useCodeScanner,
+} from 'react-native-vision-camera';
+import {AgentPlasticStackParamList} from '../AgentPlasticNavigator';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {
+  setScannedPlastic,
+  setUserPlasticAgent,
+} from '../../../store/agentPlastic/agentPlasticSlice';
 // import ErrorModal from 'components/ErrorModal';
-import CustomErrorModal from 'components/ErrorModal/errorModal';
-import { BarCodeScanner } from 'expo-barcode-scanner';
-import Api from 'services/Api';
+import CustomErrorModal from '../../../components/ErrorModal/errorModal';
+import Api from '../../../services/Api';
 
 const AgentQRCodeScanScreen = () => {
   const isFocused = useIsFocused();
   const dispatch = useAppDispatch();
-  const { navigate } = useNavigation<NavigationProp<AgentPlasticStackParamList>>();
-  const [permission, requestPermission] = Camera.useCameraPermissions();
+  const {navigate} =
+    useNavigation<NavigationProp<AgentPlasticStackParamList>>();
+  const {hasPermission, requestPermission} = useCameraPermission();
+  const device = useCameraDevice('back');
   const [qrCode, setQrCode] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState();
   const plasticAgent = '652e726f397bc8f89cbd5a6c';
   const scanResult = useRef<
-    { encrypted_data: string; query_id: string; plastic_id: string } | undefined
+    {encrypted_data: string; query_id: string; plastic_id: string} | undefined
   >();
 
   useEffect(() => {
-    requestPermission();
+    if (!hasPermission) {
+      requestPermission();
+    }
   }, []);
 
   useEffect(() => {
@@ -39,13 +53,17 @@ const AgentQRCodeScanScreen = () => {
     }
   }, [isFocused]);
 
-  const sizes = { width: width - 56, height: width - 56 };
+  const sizes = {width: width - 56, height: width - 56};
 
-  const onBarCodeScanned = async ({ type, data }: any) => {
-    if (data) {
-      setQrCode(data);
-    }
-  };
+  const codeScanner = useCodeScanner({
+    codeTypes: ['qr', 'ean-13'],
+    onCodeScanned: codes => {
+      if (codes.length > 0 && codes[0].value) {
+        const qrCodeData = codes[0].value;
+        setQrCode(qrCodeData);
+      }
+    },
+  });
 
   const handleContinuePress = async () => {
     try {
@@ -78,8 +96,20 @@ const AgentQRCodeScanScreen = () => {
           className="overflow-hidden rounded-xl self-center mt-4 border-white border-b1"
           style={sizes}>
           {/* {permission?.granted && isFocused && ( */}
-          <BarCodeScanner onBarCodeScanned={onBarCodeScanned} style={sizes} />
-          {/* )} */}
+          {hasPermission && device ? (
+            <Camera
+              style={sizes}
+              device={device}
+              isActive={true}
+              codeScanner={codeScanner}
+            />
+          ) : (
+            <View className="items-center justify-center flex-1 mx-6">
+              <Text className="text-center text-white text-[16px]">
+                Camera not available or permission not granted
+              </Text>
+            </View>
+          )}
         </View>
       </View>
       <View className="px-7 mt-8">
@@ -97,7 +127,11 @@ const AgentQRCodeScanScreen = () => {
           })}>
           Scan the user’s QR code to check and confirm their plastic drop off.
         </Text>
-        <Button title="Scan Code" customContainer="bg-saffron mt-6" onPress={handleContinuePress} />
+        <Button
+          title="Scan Code"
+          customContainer="bg-saffron mt-6"
+          onPress={handleContinuePress}
+        />
       </View>
       {/* <ErrorModal errorText={errorText} /> */}
       <CustomErrorModal

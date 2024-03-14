@@ -1,10 +1,15 @@
-import type { PayloadAction } from '@reduxjs/toolkit';
-import { createSlice } from '@reduxjs/toolkit';
-import { DecodePlasticsQrResponseType } from 'types/AgentPlasticTypes';
+import type {PayloadAction} from '@reduxjs/toolkit';
+import {createSlice} from '@reduxjs/toolkit';
+import {DecodePlasticsQrResponseType} from '../../types/AgentPlasticTypes';
 
 type ScannedPlasticItemType = {
   plasticId: number;
-  sizes: { size: number | string; quantity: number; price: number; image: string }[];
+  sizes: {
+    size: number | string;
+    quantity: number;
+    price: number;
+    image: string;
+  }[];
 };
 
 export type AgentPlasticState = {
@@ -13,7 +18,12 @@ export type AgentPlasticState = {
   plasticOwner?: string;
   upcomingDropOffs: unknown[];
   scannedPlastics?: ScannedPlasticItemType;
-  plasticSizes: { size: number | string; quantity: number; price: number; image: string }[];
+  plasticSizes: {
+    size: number | string;
+    quantity: number;
+    price: number;
+    image: string;
+  }[];
   userPlasticAgent: any;
 };
 
@@ -31,7 +41,9 @@ export const agentPlasticSlice = createSlice({
     increasePlasticCount: (state, action: PayloadAction<number>) => ({
       ...state,
       plasticSizes: state.plasticSizes.map(item =>
-        item.size === action.payload ? { ...item, quantity: item.quantity + 1 } : item,
+        item.size === action.payload
+          ? {...item, quantity: item.quantity + 1}
+          : item,
       ),
     }),
 
@@ -39,7 +51,7 @@ export const agentPlasticSlice = createSlice({
       ...state,
       plasticSizes: state.plasticSizes.map(item =>
         item.size === action.payload
-          ? { ...item, quantity: item.quantity === 0 ? 0 : item.quantity - 1 }
+          ? {...item, quantity: item.quantity === 0 ? 0 : item.quantity - 1}
           : item,
       ),
     }),
@@ -61,7 +73,10 @@ export const agentPlasticSlice = createSlice({
       plasticSizes: action.payload.plastics,
     }),
 
-    setScannedPlastic: (state, action: PayloadAction<DecodePlasticsQrResponseType>) => {
+    setScannedPlastic: (
+      state,
+      action: PayloadAction<DecodePlasticsQrResponseType>,
+    ) => {
       const sizes = action.payload.plastics.map(item => ({
         size: Number(item.size),
         image: item.image,

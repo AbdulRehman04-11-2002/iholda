@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import {useEffect, useState} from 'react';
 
 type TimerProps = {
   duration: number;
   onTimeout: () => void;
 };
 
-export const useTimer = ({ duration, onTimeout }: TimerProps) => {
+export const useTimer = ({duration, onTimeout}: TimerProps) => {
   const [remainingTime, setRemainingTime] = useState(duration);
   let timer: NodeJS.Timer;
 
@@ -25,7 +25,8 @@ export const useTimer = ({ duration, onTimeout }: TimerProps) => {
     };
   }, [onTimeout, remainingTime]);
 
-  const remainingTimeValue = remainingTime < 10 ? `0${remainingTime}` : remainingTime;
+  const remainingTimeValue =
+    remainingTime < 10 ? `0${remainingTime}` : remainingTime;
 
   const resetTimer = () => setRemainingTime(duration);
 

@@ -1,22 +1,27 @@
-import { CommentUserAvatar, CommentUserAvatar1, CommentUserAvatar2, CommentUserAvatar3 } from 'components/Images';
-import colors from 'theme/colors';
+import {
+  CommentUserAvatar,
+  CommentUserAvatar1,
+  CommentUserAvatar2,
+  CommentUserAvatar3,
+} from '../components/Images';
+import colors from '../theme/colors';
 
 export const WelcomeComments = [
   {
     username: 'Gabriel',
-    image: {uri:CommentUserAvatar1},
+    image: {uri: CommentUserAvatar1},
     bgColor: colors.teaGreen,
     comment: 'Be part of your local community growth',
   },
   {
     username: 'Wilma',
-    image: {uri:CommentUserAvatar2},
+    image: {uri: CommentUserAvatar2},
     bgColor: colors.lightGold,
     comment: 'Meet friends in your local community and share amazing moments',
   },
   {
     username: 'Kelvin',
-    image: {uri:CommentUserAvatar3},
+    image: {uri: CommentUserAvatar3},
     bgColor: colors.sunriseOrange,
     comment: 'Earn as a local creator through views and rating restaurants.',
   },
@@ -56,5 +61,5 @@ export const CashAndPointsFixture = [
     cash: 0.2,
     point: 0.8,
   },
-  { id: 4, cash: 0, point: 1 },
+  {id: 4, cash: 0, point: 1},
 ];

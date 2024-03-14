@@ -1,9 +1,9 @@
-import { forwardRef, memo, useImperativeHandle, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import Icons from 'components/Icons';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
-import { getHitSlop, units } from 'utils/helpers';
+import {forwardRef, memo, useImperativeHandle, useRef, useState} from 'react';
+import {Pressable, Text, TextInput, View} from 'react-native';
+import Icons from '../../../../components/Icons';
+import colors from '../../../../theme/colors';
+import {text} from '../../../../theme/text';
+import {getHitSlop, units} from '../../../../utils/helpers';
 
 type Props = {
   bottom: number;
@@ -13,7 +13,7 @@ type Props = {
 };
 
 const MessageInputField = (
-  { bottom, onSendMessage, onBlurMessageInput, onFocusMessageInput }: Props,
+  {bottom, onSendMessage, onBlurMessageInput, onFocusMessageInput}: Props,
   ref: React.Ref<TextInput>,
 ) => {
   const inputValueRef = useRef('');
@@ -48,7 +48,7 @@ const MessageInputField = (
 
   return (
     <View
-      style={{ paddingBottom: bottom ? bottom : 16 }}
+      style={{paddingBottom: bottom ? bottom : 16}}
       className="w-full bg-milkWhite flex-row items-center pt-4 px-4">
       <View className="flex-1 h-11 justify-center">
         <TextInput
@@ -59,7 +59,7 @@ const MessageInputField = (
           onBlur={onBlurMessageInput}
           onFocus={onFocusMessageInput}
           placeholder="Write your massage"
-          style={{ paddingRight: units.vw * 15 }}
+          style={{paddingRight: units.vw * 15}}
           placeholderTextColor={colors['black-o-40']}
           className={text({
             type: 'r15',
@@ -71,8 +71,8 @@ const MessageInputField = (
           <Pressable
             onPress={sendMessage}
             className="absolute right-4"
-            hitSlop={getHitSlop({ value: 16, left: 4 })}>
-            <Text className={text({ type: 'm15' })}>Send</Text>
+            hitSlop={getHitSlop({value: 16, left: 4})}>
+            <Text className={text({type: 'm15'})}>Send</Text>
           </Pressable>
         )}
       </View>

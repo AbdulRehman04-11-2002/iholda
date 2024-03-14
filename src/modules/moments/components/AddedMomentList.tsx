@@ -1,9 +1,17 @@
-import { FlatList, Image, ListRenderItem, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ResizeMode, Video } from 'expo-av';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { setSelectedMoment } from 'store/moments/momentsSlice';
-import { text } from 'theme/text';
-import { MomentType } from 'types/MomentsTypes';
+import {
+  FlatList,
+  Image,
+  ListRenderItem,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import Video from 'react-native-video';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {setSelectedMoment} from '../../../store/moments/momentsSlice';
+import {text} from '../../../theme/text';
+import {MomentType} from '../../../types/MomentsTypes';
 
 type Props = {
   listHeight: number;
@@ -11,10 +19,10 @@ type Props = {
   selectedMoment?: MomentType;
 };
 
-const AddedMomentList = ({ moments, selectedMoment, listHeight }: Props) => {
+const AddedMomentList = ({moments, selectedMoment, listHeight}: Props) => {
   const dispatch = useAppDispatch();
 
-  const renderItem: ListRenderItem<MomentType> = ({ item, index }) => (
+  const renderItem: ListRenderItem<MomentType> = ({item, index}) => (
     <Pressable
       onPress={() => dispatch(setSelectedMoment(item))}
       className={`justify-center items-center w-12 h-12 overflow-hidden border-${
@@ -24,24 +32,28 @@ const AddedMomentList = ({ moments, selectedMoment, listHeight }: Props) => {
         <Image
           resizeMode="cover"
           className="w-12 h-12"
-          source={{ uri: item.localUri || item.base64 }}
+          source={{uri: `file://${item.localUri || item.base64}`}}
         />
       )}
       {item.type === 'VIDEO' && (
         <Video
           className="w-12 h-12"
-          resizeMode={ResizeMode.COVER}
-          source={{ uri: item.localUri }}
+          resizeMode={'cover'}
+          source={{uri: `file://${item.localUri}`}}
         />
       )}
       <View className="absolute h-full w-full justify-center items-center bg-black-o-10">
-        <Text className={text({ type: 'm20', class: 'text-white' })}>{index + 1}</Text>
+        <Text className={text({type: 'm20', class: 'text-white'})}>
+          {index + 1}
+        </Text>
       </View>
     </Pressable>
   );
 
   return (
-    <View className="absolute pl-4 justify-center items-center z20" style={{ height: listHeight }}>
+    <View
+      className="absolute pl-4 justify-center items-center z20"
+      style={{height: listHeight}}>
       <View className="h-[280px] justify-end items-end">
         <FlatList
           className="flex-1"

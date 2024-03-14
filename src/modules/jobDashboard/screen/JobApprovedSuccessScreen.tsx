@@ -1,15 +1,26 @@
-import { KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
-import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
-import Button from 'components/Button';
-import Icons from 'components/Icons';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import {
+  NavigationProp,
+  StackActions,
+  useNavigation,
+} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import Icons from '../../../components/Icons';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
 
 import Rate from '../components/Rate';
-import { JobDashboardStackParamList } from '../JobDashboardStackNavigator';
+import {JobDashboardStackParamList} from '../JobDashboardStackNavigator';
 
 const JobApprovedSuccessScreen = () => {
-  const { dispatch, goBack } = useNavigation<NavigationProp<JobDashboardStackParamList>>();
+  const {dispatch, goBack} =
+    useNavigation<NavigationProp<JobDashboardStackParamList>>();
 
   return (
     <KeyboardAvoidingView
@@ -26,14 +37,22 @@ const JobApprovedSuccessScreen = () => {
           </View>
         </View>
         <View className="mx-7">
-          <Text className={text({ type: 'b26', class: 'text-center mb-4' })}>Pay</Text>
-          <Text className={text({ type: 'r12', class: 'mb-4 mt-4 px-4 text-center' })}>
-            Upon your approval, @worker will now be paid the total sum due. Thank you for trusting
-            iHolda with your work.
+          <Text className={text({type: 'b26', class: 'text-center mb-4'})}>
+            Pay
+          </Text>
+          <Text
+            className={text({
+              type: 'r12',
+              class: 'mb-4 mt-4 px-4 text-center',
+            })}>
+            Upon your approval, @worker will now be paid the total sum due.
+            Thank you for trusting iHolda with your work.
           </Text>
         </View>
         <View className="w-full px-7">
-          <Text className={text({ type: 'r15', class: 'text-start mb-6 mt-4' })}>Rate worker</Text>
+          <Text className={text({type: 'r15', class: 'text-start mb-6 mt-4'})}>
+            Rate worker
+          </Text>
           <Rate value={0} />
           <TextInput
             multiline
@@ -43,8 +62,10 @@ const JobApprovedSuccessScreen = () => {
             placeholderTextColor={colors['black-o-60']}
             className="border-[0.5px] min-h-[100px] mt-4 p-5 rounded-xl"
           />
-          <Text className={text({ type: 'r12', class: 'mt-2.5 px-7 text-center' })}>
-            Write a review to help others know your honest opinion about @worker’s job.
+          <Text
+            className={text({type: 'r12', class: 'mt-2.5 px-7 text-center'})}>
+            Write a review to help others know your honest opinion about
+            @worker’s job.
           </Text>
         </View>
         <View>

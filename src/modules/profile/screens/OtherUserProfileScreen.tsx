@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
-import { userCommonInformationSelector, userSelector } from 'store/auth/userSelectors';
+import {useEffect, useState} from 'react';
+import {View} from 'react-native';
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useSelector} from 'react-redux';
+import {
+  userCommonInformationSelector,
+  userSelector,
+} from '../../../store/auth/userSelectors';
 
 import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
@@ -11,14 +17,14 @@ import Profile from '../containers/Profile';
 import Shared from '../containers/Shared';
 import Work from '../containers/Work';
 import Wallet from '../containers/Wallet';
-import { useQuery } from 'react-query';
-import Api from 'services/Api';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { SignInResponseType } from 'types/AuthTypes';
+import {useQuery} from 'react-query';
+import Api from '../../../services/Api';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
+import {SignInResponseType} from '../../../types/AuthTypes';
 
-const OtherUserProfileScreen = ({ route, navigation }: any) => {
+const OtherUserProfileScreen = ({route, navigation}: any) => {
   const activeY = useSharedValue(0);
-  const { top } = useSafeAreaInsets();
+  const {top} = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
 
   const isFocused = useIsFocused();
@@ -34,10 +40,13 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
 
   const getUser = async () => {
     try {
-      const response = await fetch(Api.baseUrl + `user?userId=${route.params.userId}`, {
-        method: 'GET',
-        headers: Api._getAuthorization(Api.token),
-      });
+      const response = await fetch(
+        Api.baseUrl + `user?userId=${route.params.userId}`,
+        {
+          method: 'GET',
+          headers: Api._getAuthorization(Api.token),
+        },
+      );
       if (response.status !== 200) return;
 
       const data = await response.json();
@@ -52,9 +61,9 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
     if (isFocused) getUser();
   }, [isFocused]);
 
-  const { user } = useSelector(userSelector);
+  const {user} = useSelector(userSelector);
 
-  const { navigate }: any = useNavigation();
+  const {navigate}: any = useNavigation();
 
   const invitedBy = data?.data.user?.invitedBy;
   const username = data?.data?.user.userName;
@@ -63,7 +72,10 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   const dateString: any = data?.data?.user?.dateJoined;
   const date = new Date(dateString);
 
-  const formattedDate = date.toLocaleString('default', { month: 'long', year: 'numeric' });
+  const formattedDate = date.toLocaleString('default', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   const joinedMonthAndYear = formattedDate;
   // const { joinedMonthAndYear } = useSelector(userCommonInformationSelector);
@@ -82,16 +94,26 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
         otherUser={true}
         userName={username}
         description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) => navigate('FeedDetailView', { item: data })}
+        onPressMet={(data: any) => navigate('FeedDetailView', {item: data})}
         followers={
-          data?.data?.user?.followers ? data?.data?.user?.followers?.length.toString() : '0'
+          data?.data?.user?.followers
+            ? data?.data?.user?.followers?.length.toString()
+            : '0'
         }
         impression="0"
-        metPeople={data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'}
+        metPeople={
+          data?.data?.user?.metPeopleCount
+            ? data?.data?.user?.metPeopleCount?.toString()
+            : '0'
+        }
         key={0}
         metsUserId={data?.data?.user._id}
       />,
-      <Community cp={data?.data?.user?.cp} lastcp={data?.data?.user?.lastCp} key={1} />,
+      <Community
+        cp={data?.data?.user?.cp}
+        lastcp={data?.data?.user?.lastCp}
+        key={1}
+      />,
       // <Wallet key={2} />,
       <Shared
         userId={data?.data?.user._id ?? ''}
@@ -112,11 +134,13 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
           ListFooterComponent={<View className="h-10" />}
           nestedScrollEnabled={false}
           className={'flex-1'}
-          renderItem={({ item }) => item}
+          renderItem={({item}) => item}
           ListHeaderComponent={
             <ProfileHeader
               navigate={navigation.push}
-              verified={data?.data?.user?.basicVerification?.isVerified ?? false}
+              verified={
+                data?.data?.user?.basicVerification?.isVerified ?? false
+              }
               user={data?.data?.user}
               top={top}
               avatar={avatar ?? ''}

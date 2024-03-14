@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import {useMemo, useState} from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -11,35 +11,35 @@ import {
   View,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { NavigationProp } from '@react-navigation/native';
-import Button from 'components/Button';
-import ErrorModal from 'components/ErrorModal';
-import Icons from 'components/Icons';
-import Input from 'components/Input';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import { useKeyboardVisible } from 'hooks/useKeyboardVisible';
-import usePickImageAndUpload from 'hooks/usePickImage';
-import { useMutation } from 'react-query';
-import Api from 'services/Api';
-import { setUserImageAndUsername } from 'store/auth/userSlice';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
-import { parseApiError, units } from 'utils/helpers';
+import {NavigationProp} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import ErrorModal from '../../../components/ErrorModal';
+import Icons from '../../../components/Icons';
+import Input from '../../../components/Input';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {useAppNavigation} from '../../../hooks/useAppNavigation';
+import {useKeyboardVisible} from '../../../hooks/useKeyboardVisible';
+import usePickImageAndUpload from '../../../hooks/usePickImage';
+import {useMutation} from 'react-query';
+import Api from '../../../services/Api';
+import {setUserImageAndUsername} from '../../../store/auth/userSlice';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
+import {parseApiError, units} from '../../../utils/helpers';
 
-import { AuthStackParamList } from '../AuthStackNavigator';
-import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
-import Header from 'components/Header/Header';
+import {AuthStackParamList} from '../AuthStackNavigator';
+import {useAnimatedComponentStyle} from '../hooks/useAnimatedComponentStyle';
+import Header from '../../../components/Header/Header';
 
 const UserAvatarAndUsernameUpdate = () => {
   const dispatch = useAppDispatch();
   const [username, setUsername] = useState('');
-  const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
-  const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
+  const {navigate} = useAppNavigation<NavigationProp<AuthStackParamList>>();
+  const {pickImage, pickedImage, pickingLoading} = usePickImageAndUpload();
   const uploadImage = useMutation(Api.uploadImage, {});
   const updateUsername = useMutation(Api.updateUsername, {});
   const isVisibleKeyboard = useKeyboardVisible();
-  const { Spacing, customSizeAnimatedStyle } = useAnimatedComponentStyle({
+  const {Spacing, customSizeAnimatedStyle} = useAnimatedComponentStyle({
     customSize: 176,
   });
 
@@ -65,7 +65,7 @@ const UserAvatarAndUsernameUpdate = () => {
     const cleanedUsername = username.replace('@', '');
 
     updateUsername.mutate(
-      { username: cleanedUsername },
+      {username: cleanedUsername},
       {
         onSuccess: (res: any) => {
           console.log('🚀 ~ onContinue ~ res:', res);
@@ -99,23 +99,30 @@ const UserAvatarAndUsernameUpdate = () => {
     //   .catch(() => null);
   };
 
-  const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.base64;
+  const isContinueButtonDisabled =
+    !username || /\s/.test(username) || !pickedImage?.base64;
   LayoutAnimation.easeInEaseOut();
 
   return (
-    <View className="flex-1 bg-blue justify-center px-7" style={{ justifyContent: 'center' }}>
+    <View
+      className="flex-1 bg-blue justify-center px-7"
+      style={{justifyContent: 'center'}}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View style={{ marginBottom: 40 }}>
+        <View style={{marginBottom: 40}}>
           <Header showBackIcon backIconColor="white" />
         </View>
         <View className="w-full">
           <View>
-            <Text className={text({ type: 'b20', class: 'text-center mb-6 text-white' })}>
+            <Text
+              className={text({
+                type: 'b20',
+                class: 'text-center mb-6 text-white',
+              })}>
               Profile picture
             </Text>
             <Pressable
               onPress={() => pickImage()}
-              style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}>
+              style={({pressed}) => ({opacity: pressed ? 0.5 : 1})}>
               <Animated.View
                 className="border-4 border-dustGray rounded-full overflow-hidden bg-altoGray  w-44 h-44 self-center justify-center items-center"
                 style={customSizeAnimatedStyle}>
@@ -138,7 +145,7 @@ const UserAvatarAndUsernameUpdate = () => {
                     <Image
                       className="w-full h-full"
                       resizeMode="contain"
-                      source={{ uri: pickedImage.uri }}
+                      source={{uri: pickedImage.uri}}
                     />
                   </Animated.View>
                 )}
@@ -147,7 +154,11 @@ const UserAvatarAndUsernameUpdate = () => {
           </View>
           <Spacing />
           <View>
-            <Text className={text({ type: 'l20', class: 'text-white text-center mb-4' })}>
+            <Text
+              className={text({
+                type: 'l20',
+                class: 'text-white text-center mb-4',
+              })}>
               Username
             </Text>
             <Input
@@ -158,21 +169,25 @@ const UserAvatarAndUsernameUpdate = () => {
               placeholderTextColor={colors['white-o-60']}
             />
           </View>
-          <View style={{ marginBottom: isVisibleKeyboard ? units.vh * 5 : 80 }} />
+          <View style={{marginBottom: isVisibleKeyboard ? units.vh * 5 : 80}} />
           <Button
             title="Continue"
             onPress={onContinue}
             type="borderedSolid"
-            extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
+            extraStyles={{borderWidth: 5, borderColor: 'white', width: 190}}
             disabled={isContinueButtonDisabled}
             isLoading={updateUsername.isLoading || uploadImage.isLoading}
-            customContainer={`self-center mt-4 ${isContinueButtonDisabled && 'opacity-50'}`}
+            customContainer={`self-center mt-4 ${
+              isContinueButtonDisabled && 'opacity-50'
+            }`}
           />
         </View>
-        <View style={{ marginBottom: 0 }} />
+        <View style={{marginBottom: 0}} />
         <Spacing />
       </ScrollView>
-      <ErrorModal errorText={errorMessage ? 'This username is already taken.' : undefined} />
+      <ErrorModal
+        errorText={errorMessage ? 'This username is already taken.' : undefined}
+      />
     </View>
   );
 };

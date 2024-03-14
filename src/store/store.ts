@@ -1,4 +1,4 @@
-import { configureStore } from '@reduxjs/toolkit';
+import {configureStore} from '@reduxjs/toolkit';
 import agentPlasticSlice from './agentPlastic/agentPlasticSlice';
 import userSlice from './auth/userSlice';
 import momentsSlice from './moments/momentsSlice';
@@ -7,8 +7,8 @@ import userPlasticSlice from './plastic/userPlasticSlice';
 import userReferenceSlice from './userReference/userReferenceSlice';
 import notificationSlice from './notification/notificationSlice';
 import userDataSlice from './userDataSlice';
-import undoable from 'redux-undo';
 import inviteeSlice from './settings/inviteeSlice';
+import restaurantReviewSlice from './restaurant/restaurantSlice';
 
 export const store = configureStore({
   reducer: {
@@ -21,6 +21,7 @@ export const store = configureStore({
     notification: notificationSlice,
     userData: userDataSlice,
     invitee: inviteeSlice,
+    restaurantReview: restaurantReviewSlice,
   },
 });
 

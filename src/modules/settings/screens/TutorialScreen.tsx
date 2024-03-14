@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -11,15 +11,15 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 // import Modal from 'react-native-modal'
-import Header from 'components/Header/Header';
-import { Video, ResizeMode } from 'expo-av';
-import { height } from 'utils/helpers';
-import { verticalScale } from '../../../utils/helpers';
+import Video from 'react-native-video';
+import Header from '../../../components/Header/Header';
+import {height} from '../../../utils/helpers';
+import {verticalScale} from '../../../utils/helpers';
 const TestVideo = require('../../../../assets/testVideo.mp4');
 
 const window = Dimensions.get('window');
 const isSmallScreen = height < 700;
-const TutorialItem = ({ title, onPress, extraClass, extraStyles }) => {
+const TutorialItem = ({title, onPress, extraClass, extraStyles}) => {
   const containerHeight = window.height * 0.23;
 
   return (
@@ -66,41 +66,51 @@ export const TutorialScreen = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, }}>
+    <SafeAreaView style={{flex: 1}}>
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
         <Header
-        customTopHeight={Platform.OS === "ios" ? 2: undefined}
+          customTopHeight={Platform.OS === 'ios' ? 2 : undefined}
           showBackIcon
-          centerComponent={<Text className="text-black text-xl font-semibold mt-2">Tutorials</Text>}
+          centerComponent={
+            <Text className="text-black text-xl font-semibold mt-2">
+              Tutorials
+            </Text>
+          }
         />
-        <View >
+        <View>
           <Text className="mt-2 font-semibold text-base">Recommended</Text>
           <TutorialItem title="How to deposit plastics" onPress={toggleModal} />
-          <Text className={`font-semibold text-base ${isSmallScreen ? 'mt-5' : 'mt-8'}`}>
+          <Text
+            className={`font-semibold text-base ${
+              isSmallScreen ? 'mt-5' : 'mt-8'
+            }`}>
             Plastics
           </Text>
           <View className="flex-row mt-2 w-full">
             <TutorialItem
               extraClass={'mr-2'}
-              extraStyles={{ width: '49%' }}
+              extraStyles={{width: '49%'}}
               title="How to deposit plastics"
               onPress={toggleModal}
             />
             <TutorialItem
-              extraStyles={{ width: '49%' }}
+              extraStyles={{width: '49%'}}
               title="How to Cash Out"
               onPress={toggleModal}
             />
           </View>
-          <View className={`flex-row w-full ${isSmallScreen ? 'mt-2 mb-6' : 'mt-2'}`}>
+          <View
+            className={`flex-row w-full ${
+              isSmallScreen ? 'mt-2 mb-6' : 'mt-2'
+            }`}>
             <TutorialItem
               extraClass={'mr-2'}
-              extraStyles={{ width: '49%' }}
+              extraStyles={{width: '49%'}}
               title="How to become an agent"
               onPress={toggleModal}
             />
             <TutorialItem
-              extraStyles={{ width: '49%' }}
+              extraStyles={{width: '49%'}}
               title="How much does iHolda pay per plastic"
               onPress={toggleModal}
             />
@@ -110,10 +120,10 @@ export const TutorialScreen = () => {
           visible={isModalVisible}
           animationType="slide"
           onRequestClose={toggleModal}
-          style={{ backgroundColor: 'black' }}>
-          <SafeAreaView style={{ flex: 1}}>
-            <View style={{ flex: 1, }}>
-              <View style={{ alignSelf: 'flex-end' }}>
+          style={{backgroundColor: 'black'}}>
+          <SafeAreaView style={{flex: 1}}>
+            <View style={{flex: 1}}>
+              <View style={{alignSelf: 'flex-end'}}>
                 <TouchableOpacity
                   style={{
                     marginHorizontal: 16,
@@ -125,14 +135,12 @@ export const TutorialScreen = () => {
               </View>
               <Video
                 source={TestVideo}
-                shouldPlay
                 rate={1.0}
                 volume={1.0}
-                isMuted={false}
-                isLooping
-                resizeMode={ResizeMode.CONTAIN}
-                useNativeControls
-                style={{ flex: 1 }}
+                muted={true}
+                repeat
+                resizeMode={'contain'}
+                style={{flex: 1}}
               />
             </View>
           </SafeAreaView>

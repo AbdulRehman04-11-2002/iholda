@@ -1,11 +1,11 @@
-import { View } from 'react-native';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import Button from 'components/Button';
+import {View} from 'react-native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import Button from '../../../components/Button';
 
-import { AssignedJobStackParamList } from '../AssignedJobStackNavigator';
+import {AssignedJobStackParamList} from '../AssignedJobStackNavigator';
 
-const JobStatusAction = ({ isJobOwner }: { isJobOwner?: boolean }) => {
-  const { navigate } = useNavigation<NavigationProp<AssignedJobStackParamList>>();
+const JobStatusAction = ({isJobOwner}: {isJobOwner?: boolean}) => {
+  const {navigate} = useNavigation<NavigationProp<AssignedJobStackParamList>>();
   const navigateToScreen = () => {
     navigate(isJobOwner ? 'JobApprovedSuccess' : 'JobCompletedSuccess');
   };
@@ -15,7 +15,9 @@ const JobStatusAction = ({ isJobOwner }: { isJobOwner?: boolean }) => {
       <Button
         onPress={navigateToScreen}
         title={isJobOwner ? 'Approve & close' : 'Complete job'}
-        customContainer={`bg-${isJobOwner ? 'darkBlue' : 'black'} rounded-xl mx-6`}
+        customContainer={`bg-${
+          isJobOwner ? 'darkBlue' : 'black'
+        } rounded-xl mx-6`}
       />
     </View>
   );

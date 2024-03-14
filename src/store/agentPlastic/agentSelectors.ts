@@ -1,12 +1,14 @@
-import { createSelector } from '@reduxjs/toolkit';
-import { RootState } from 'store/store';
-import { deepEqual } from 'utils/helpers';
+import {createSelector} from '@reduxjs/toolkit';
+import {RootState} from '../../store/store';
+import {deepEqual} from '../../utils/helpers';
 
 type AgentPlasticRootState = Pick<RootState, 'agentPlastic'>;
 
-export const agentPlasticSelector = (state: AgentPlasticRootState) => state.agentPlastic;
+export const agentPlasticSelector = (state: AgentPlasticRootState) =>
+  state.agentPlastic;
 
-export const agentPlasticSizeSelector = (state: RootState) => state.agentPlastic.plasticSizes || [];
+export const agentPlasticSizeSelector = (state: RootState) =>
+  state.agentPlastic.plasticSizes || [];
 
 export const agentPlasticCountTotalSelector = createSelector(
   agentPlasticSizeSelector,
@@ -21,13 +23,15 @@ export const agentPlasticCountTotalSelector = createSelector(
   },
 );
 
-export const addedPlasticSelector = createSelector(agentPlasticSelector, plastics =>
-  plastics.plasticSizes
-    .map(plastic => ({
-      ...plastic,
-      price: plastic.quantity * Number(plastic.price) || 0,
-    }))
-    .filter(plastic => plastic.quantity > 0),
+export const addedPlasticSelector = createSelector(
+  agentPlasticSelector,
+  plastics =>
+    plastics.plasticSizes
+      .map(plastic => ({
+        ...plastic,
+        price: plastic.quantity * Number(plastic.price) || 0,
+      }))
+      .filter(plastic => plastic.quantity > 0),
 );
 
 export const addedPlasticTotalPriceSelector = createSelector(
@@ -60,15 +64,24 @@ export const isChangedPlasticSelector = createSelector(
   },
 );
 
-export const plasticsOwnerInformationSelector = createSelector(agentPlasticSelector, plastic => ({
-  queryId: plastic.queryId,
-  plasticId: plastic.plasticId,
-  username: plastic.plasticOwner,
-}));
+export const plasticsOwnerInformationSelector = createSelector(
+  agentPlasticSelector,
+  plastic => ({
+    queryId: plastic.queryId,
+    plasticId: plastic.plasticId,
+    username: plastic.plasticOwner,
+  }),
+);
 
-export const queryIdSelector = createSelector(agentPlasticSelector, plastic => plastic.queryId);
+export const queryIdSelector = createSelector(
+  agentPlasticSelector,
+  plastic => plastic.queryId,
+);
 
-export const plasticIdSelector = createSelector(agentPlasticSelector, plastic => plastic.plasticId);
+export const plasticIdSelector = createSelector(
+  agentPlasticSelector,
+  plastic => plastic.plasticId,
+);
 
 export const upcomingDropOffs = createSelector(
   agentPlasticSelector,

@@ -1,6 +1,12 @@
-import { FlatList, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  View,
+} from 'react-native';
 import PagerView from 'react-native-pager-view';
-import colors from 'theme/colors';
+import colors from '../../../theme/colors';
 
 import AssignedJobHeader from '../components/AssignedJobHeader';
 import MessageInputField from '../components/chat/RenderInputToolbar';
@@ -8,7 +14,7 @@ import UserBubble from '../components/chat/UserBubble';
 import DoneSection from '../components/DoneSection';
 import JobTabs from '../components/JobTabs';
 import ToDoSection from '../components/ToDoSection';
-import { useAssignedJobActions } from '../hooks/useAssignedJobActions';
+import {useAssignedJobActions} from '../hooks/useAssignedJobActions';
 
 const AssignedJobScreen = () => {
   const {
@@ -33,7 +39,7 @@ const AssignedJobScreen = () => {
     <View className="flex-1 bg-white">
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.select({ android: undefined, ios: 'padding' })}>
+        behavior={Platform.select({android: undefined, ios: 'padding'})}>
         <AssignedJobHeader scrollY={scrollY} />
         <JobTabs
           activeIndex={tabIndex}
@@ -65,8 +71,8 @@ const AssignedJobScreen = () => {
               ios: 4,
               android: 2,
             })}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
-            renderItem={({ item, index }) => (
+            contentContainerStyle={{paddingHorizontal: 16, paddingBottom: 20}}
+            renderItem={({item, index}) => (
               <UserBubble
                 index={index}
                 message={`${index} - ${item}`}

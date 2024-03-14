@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
-import Header from 'components/Header/Header';
-import { text } from 'theme/text';
+import {useState} from 'react';
+import {Text, View} from 'react-native';
+import Header from '../../../components/Header/Header';
+import {text} from '../../../theme/text';
 
 import LeaderBoardTabItem from '../components/LeaderBoardTabItem';
 import Community from '../containers/Community';
@@ -15,7 +15,9 @@ const LeaderBoardScreen = () => {
     <View className="bg-black flex-1">
       <Header
         centerComponent={
-          <Text className={text({ type: 'm18', class: 'text-white' })}>Leaderboard</Text>
+          <Text className={text({type: 'm18', class: 'text-white'})}>
+            Leaderboard
+          </Text>
         }
       />
       <View className="flex-row justify-between items-center border-b-b1 border-white-o-30">

@@ -1,7 +1,10 @@
-import { Image, Text, View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
-import { text } from 'theme/text';
+import {Image, Text, View} from 'react-native';
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
+import {useNavigation} from '@react-navigation/native';
+import {text} from '../../../theme/text';
 
 import EducationSection from '../components/profession/EducationSection';
 import PastExperience from '../components/profession/PastExperience';
@@ -11,7 +14,7 @@ import ProfessionProfileHeader from '../components/profession/ProfessionProfileH
 
 const MainProfessionProfileScreen = () => {
   const activeY = useSharedValue(0);
-  const { goBack } = useNavigation();
+  const {goBack} = useNavigation();
 
   const scrollHandler = useAnimatedScrollHandler(event => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
@@ -32,19 +35,20 @@ const MainProfessionProfileScreen = () => {
             <View className="mt-5">
               <View className="flex-row items-center mx-4">
                 <Image
-                  source={{ uri: 'https://i.pravatar.cc/1024?img=34' }}
+                  source={{uri: 'https://i.pravatar.cc/1024?img=34'}}
                   className="h-11 w-11 rounded-full border-2 border-blue"
                 />
                 <View className="ml-2">
-                  <Text className={text({ type: 'm16' })}>Najela Claudette</Text>
+                  <Text className={text({type: 'm16'})}>Najela Claudette</Text>
                 </View>
               </View>
               <View className="mt-8 mx-4">
-                <Text className={text({ type: 'b16' })}>About</Text>
-                <Text className={text({ type: 'r14', class: 'mt-3' })}>
-                  About Experienced accountant specializing in financial analysis, tax planning, and
-                  audit. Committed to delivering precise financial insights and strategic guidance
-                  for business growth. Let&apos;s connect and explore opportunities for
+                <Text className={text({type: 'b16'})}>About</Text>
+                <Text className={text({type: 'r14', class: 'mt-3'})}>
+                  About Experienced accountant specializing in financial
+                  analysis, tax planning, and audit. Committed to delivering
+                  precise financial insights and strategic guidance for business
+                  growth. Let&apos;s connect and explore opportunities for
                   collaboration in the finance world. #Accounting #Finance #CPA
                 </Text>
               </View>

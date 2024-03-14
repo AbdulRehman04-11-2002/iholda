@@ -1,4 +1,4 @@
-import { AuthStackParamList } from 'modules/auth/AuthStackNavigator';
+import {AuthStackParamList} from '../modules/auth/AuthStackNavigator';
 
 export type _User = {
   created_at: string;
@@ -151,9 +151,9 @@ export type SignInResponseDataType = {
 
 export type PlasticAgent = {
   dropoffLocation: {
-      type: string;
-      coordinates: [number, number];
-      address: string;
+    type: string;
+    coordinates: [number, number];
+    address: string;
   };
   _id: string;
   agentId: string;
@@ -166,7 +166,6 @@ export type PlasticAgent = {
   updatedAt: string;
   __v: number;
 };
-
 
 export type User = {
   _id: string;
@@ -191,10 +190,10 @@ export type User = {
   fcmTokens: string[];
   blockedUsers: string[];
   online: boolean;
-  basicVerification: {isVerified: boolean; }| null;
+  basicVerification: {isVerified: boolean} | null;
   isPlasticAgent: boolean;
   followers: string[];
-  invited_by: { user: { username: string } };
+  invited_by: {user: {username: string}};
   following: string[];
   bookmarks: string[];
   userQrCode: string;
@@ -211,9 +210,13 @@ export type User = {
   invitedBy: User;
   cp?: number;
   lastCp?: number;
-  socialLinks?: { platform: string; link: null | string }[];
-  linkedPaymentAccounts?: { number: string; default: string; confirmNumber: string }[];
-  plasticAgent: PlasticAgent 
+  socialLinks?: {platform: string; link: null | string}[];
+  linkedPaymentAccounts?: {
+    number: string;
+    default: string;
+    confirmNumber: string;
+  }[];
+  plasticAgent: PlasticAgent;
 };
 
 export type LocationType = {

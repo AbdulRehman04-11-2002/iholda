@@ -1,29 +1,32 @@
 import React from 'react';
-import { Linking, Platform, ScrollView } from 'react-native';
-import Header from 'components/Header/Header';
-import { View, Text, TouchableOpacity } from 'react-native';
+import {Linking, Platform, ScrollView} from 'react-native';
+import Header from '../../../components/Header/Header';
+import {View, Text, TouchableOpacity} from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Userpic } from 'react-native-userpic';
-import { FacebookIcon } from '../../../../assets/facebook';
-import { LinkIcon } from '../../../../assets/link';
-import { ReferralGiftIcon } from '../../../../assets/referralGift';
-import { useSettingActions } from '../hooks/useSettingsActions';
-import { selectUser } from 'store/userDataSlice';
-import { useSelector } from 'react-redux';
-import { useFocusEffect } from '@react-navigation/native';
-import CustomHeader from 'components/Header/CustomHeader';
-import { selectInvitedInvitees, selectPendingInvitees } from 'store/settings/inviteeSlice';
-import { getImageLink } from 'modules/moments/helpers/imageHelpers';
+import {Userpic} from 'react-native-userpic';
+import {FacebookIcon} from '../../../../assets/facebook';
+import {LinkIcon} from '../../../../assets/link';
+import {ReferralGiftIcon} from '../../../../assets/referralGift';
+import {useSettingActions} from '../hooks/useSettingsActions';
+import {selectUser} from '../../../store/userDataSlice';
+import {useSelector} from 'react-redux';
+import {useFocusEffect} from '@react-navigation/native';
+import CustomHeader from '../../../components/Header/CustomHeader';
+import {
+  selectInvitedInvitees,
+  selectPendingInvitees,
+} from '../../../store/settings/inviteeSlice';
+import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
 import Share from 'react-native-share';
-import { userSelector } from 'store/auth/userSelectors';
+import {userSelector} from '../../../store/auth/userSelectors';
 
-const InvitedUser = ({ avatar, name }: any) => {
+const InvitedUser = ({avatar, name}: any) => {
   return (
-    <View style={{ marginRight: 8 }}>
+    <View style={{marginRight: 8}}>
       {avatar ? (
-        <Userpic size={56} source={{ uri: avatar }} />
+        <Userpic size={56} source={{uri: avatar}} />
       ) : name ? (
         <Userpic size={56} name={name} />
       ) : (
@@ -36,7 +39,7 @@ const InvitedUser = ({ avatar, name }: any) => {
 };
 
 export const ReferralScreen = () => {
-  const { handleGetInvitees } = useSettingActions();
+  const {handleGetInvitees} = useSettingActions();
   const invitedInvitees = useSelector(selectInvitedInvitees);
   const pendingInvitees = useSelector(selectPendingInvitees);
   const invitedInviteesWithEmptyObjects = [...invitedInvitees];
@@ -76,14 +79,18 @@ export const ReferralScreen = () => {
   });
 
   const userData = useSelector(userSelector)?.user;
-  const { handleReferralCopy } = useSettingActions();
+  const {handleReferralCopy} = useSettingActions();
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{flexGrow: 1}}>
       <View className="px-5">
         <CustomHeader
           showBackIcon
           centerComponent={
-            <Text style={{ fontSize: 16, fontWeight: '500', color: 'gray' }}>Referrals</Text>
+            <Text style={{fontSize: 16, fontWeight: '500', color: 'gray'}}>
+              Referrals
+            </Text>
           }
         />
       </View>
@@ -94,44 +101,57 @@ export const ReferralScreen = () => {
               Invite a friend and get 500F with them
             </Text>
             <View className="flex-row items-center justify-around mx-3 mt-4 px-2">
-              <View className="border-black rounded-xl py-3 w-1/2" style={{ borderWidth: 1 }}>
-                <Text className="text-center text-base font-bold">{userData.rewardPaid} F</Text>
-                <Text className="text-xs font-normal text-center">Total reward paid</Text>
+              <View
+                className="border-black rounded-xl py-3 w-1/2"
+                style={{borderWidth: 1}}>
+                <Text className="text-center text-base font-bold">
+                  {userData.rewardPaid} F
+                </Text>
+                <Text className="text-xs font-normal text-center">
+                  Total reward paid
+                </Text>
               </View>
               <View className="w-10"></View>
-              <View className="border-black rounded-xl py-3 w-1/2" style={{ borderWidth: 1 }}>
-                <Text className="text-center text-base font-bold">{userData.pendingReward} F</Text>
-                <Text className="text-xs font-normal text-center">Total reward pending</Text>
+              <View
+                className="border-black rounded-xl py-3 w-1/2"
+                style={{borderWidth: 1}}>
+                <Text className="text-center text-base font-bold">
+                  {userData.pendingReward} F
+                </Text>
+                <Text className="text-xs font-normal text-center">
+                  Total reward pending
+                </Text>
               </View>
             </View>
           </View>
         </View>
-        <View style={{ alignItems: 'center', paddingBottom: 5 }}>
+        <View style={{alignItems: 'center', paddingBottom: 5}}>
           <ReferralGiftIcon widthAndHeight={'90'} />
         </View>
         <View className="items-center justify-center">
           <TouchableOpacity
             className="flex-row items-center bg-neutral-200 justify-between rounded-md py-4 pr-6 pl-4"
-            style={{ width: '75%' }}
+            style={{width: '75%'}}
             onPress={handleReferralCopy}>
-            <Text style={{ textAlign: 'center' }}>Your Referral code</Text>
+            <Text style={{textAlign: 'center'}}>Your Referral code</Text>
             <View className="flex-row items-center gap-2">
               <Text>{userData.referralCode}</Text>
               <Ionicons name="copy" size={15} color="black" />
             </View>
           </TouchableOpacity>
         </View>
-        <View className={'flex-row justify-between my-6 px-5 items-center w-full'}>
+        <View
+          className={'flex-row justify-between my-6 px-5 items-center w-full'}>
           <TouchableOpacity
             className="flex-row items-center justify-center rounded-lg py-4 h-full bg-[#ECEFE3] w-1/2"
-            style={{ marginRight: '1%' }}
+            style={{marginRight: '1%'}}
             onPress={handleReferralCopy}>
             <Text className="text-center mr-2">Share Referral link</Text>
             <LinkIcon />
           </TouchableOpacity>
           <TouchableOpacity
             className="flex-row items-center justify-center rounded-lg py-4 h-full bg-[#ECEFE3] w-1/2"
-            style={{ marginLeft: '1%' }}
+            style={{marginLeft: '1%'}}
             onPress={shareToMessenger}>
             <FacebookIcon />
             <Text className="text-center ml-2">Share to</Text>
@@ -143,7 +163,9 @@ export const ReferralScreen = () => {
             {invitedInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={index}
-                avatar={invitee?.photo?.mediaId && getImageLink(invitee.photo.mediaId)}
+                avatar={
+                  invitee?.photo?.mediaId && getImageLink(invitee.photo.mediaId)
+                }
                 name={invitee.userName && invitee.userName}
               />
             ))}
@@ -157,7 +179,9 @@ export const ReferralScreen = () => {
             {pendingInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={index}
-                avatar={invitee?.photo?.mediaId && getImageLink(invitee.photo.mediaId)}
+                avatar={
+                  invitee?.photo?.mediaId && getImageLink(invitee.photo.mediaId)
+                }
                 name={invitee.userName && invitee.userName}
               />
             ))}

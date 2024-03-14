@@ -1,6 +1,6 @@
-import type { PayloadAction } from '@reduxjs/toolkit';
-import { createSlice } from '@reduxjs/toolkit';
-import { User } from 'types/AuthTypes';
+import type {PayloadAction} from '@reduxjs/toolkit';
+import {createSlice} from '@reduxjs/toolkit';
+import {User} from '../../types/AuthTypes';
 
 export type UserState = {
   user?: User;
@@ -37,22 +37,37 @@ export const userSlice = createSlice({
 
     setUserImageAndUsername: (
       state,
-      action: PayloadAction<{ username: string; image: string }>,
+      action: PayloadAction<{username: string; image: string}>,
     ) => {
-      state = { ...state, userImage: action.payload.image, username: action.payload.username };
+      state = {
+        ...state,
+        userImage: action.payload.image,
+        username: action.payload.username,
+      };
 
       return state;
     },
 
-    setCountryCode: (state, action: PayloadAction<{ countryCode: string; phone: string }>) => {
-      state = { ...state, countryCode: action.payload.countryCode, phone: action.payload.phone };
+    setCountryCode: (
+      state,
+      action: PayloadAction<{countryCode: string; phone: string}>,
+    ) => {
+      state = {
+        ...state,
+        countryCode: action.payload.countryCode,
+        phone: action.payload.phone,
+      };
 
       return state;
     },
 
     setTokensAndQueryId: (
       state,
-      action: PayloadAction<{ accessToken: string; refreshToken: string; queryId: string }>,
+      action: PayloadAction<{
+        accessToken: string;
+        refreshToken: string;
+        queryId: string;
+      }>,
     ) => {
       state = {
         ...state,
@@ -66,7 +81,11 @@ export const userSlice = createSlice({
   },
 });
 
-export const { setUserInfo, setUserImageAndUsername, setTokensAndQueryId, setCountryCode } =
-  userSlice.actions;
+export const {
+  setUserInfo,
+  setUserImageAndUsername,
+  setTokensAndQueryId,
+  setCountryCode,
+} = userSlice.actions;
 
 export default userSlice.reducer;

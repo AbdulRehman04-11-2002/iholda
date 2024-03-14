@@ -1,11 +1,13 @@
-import { Text, View } from 'react-native';
-import Input from 'components/Input';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
+import {Text, View} from 'react-native';
+import Input from '../../../components/Input';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
 
 const JobLocation = () => (
   <View className="w-full">
-    <Text className={text({ type: 'm14', class: 'mb-5 text-center' })}>{'Job location'}</Text>
+    <Text className={text({type: 'm14', class: 'mb-5 text-center'})}>
+      {'Job location'}
+    </Text>
     <Input
       placeholder="Use current location"
       placeholderTextColor={colors['black-o-30']}
@@ -14,7 +16,11 @@ const JobLocation = () => (
         class: 'border-b1 border-black rounded-md w-full',
       })}
     />
-    <Text className={text({ type: 'r12', class: 'my-5 text-center text-black-o-40' })}>
+    <Text
+      className={text({
+        type: 'r12',
+        class: 'my-5 text-center text-black-o-40',
+      })}>
       {'or  input address below'}
     </Text>
     <View className="w-full">

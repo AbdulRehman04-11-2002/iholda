@@ -1,40 +1,38 @@
-import { useSelector, useDispatch } from 'react-redux';
-import * as ImagePicker from 'expo-image-picker';
-import Api from 'services/Api';
-import * as Clipboard from 'expo-clipboard';
-import { clearUser, selectUser, setUser } from 'store/userDataSlice';
-import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
-import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
+import {useSelector, useDispatch} from 'react-redux';
+import Api from '../../../services/Api';
+import {clearUser, selectUser, setUser} from '../../../store/userDataSlice';
+import {useEffect, useState} from 'react';
+import {CommonActions, useNavigation, useRoute} from '@react-navigation/native';
 import wretch from 'wretch';
-import { setInvitees } from 'store/settings/inviteeSlice';
-import * as SecureStore from 'expo-secure-store';
+import {setInvitees} from '../../../store/settings/inviteeSlice';
 import Toast from 'react-native-toast-message';
-import { setUserInfo } from 'store/auth/userSlice';
-import { userSelector } from 'store/auth/userSelectors';
+import {setUserInfo} from '../../../store/auth/userSlice';
+import {userSelector} from '../../../store/auth/userSelectors';
+import Geolocation from 'react-native-geolocation-service';
+import {launchImageLibrary} from 'react-native-image-picker';
+import Clipboard from '@react-native-clipboard/clipboard';
+import {storage} from '../../../../App';
+import {GOOGLE_API_KEY} from '../../../utils/constants';
+import {PermissionsAndroid, Platform} from 'react-native';
 
 export const useSettingActions = () => {
   const userData: any = useSelector(userSelector)?.user;
   const route = useRoute();
   const [cityCountry, setCityCountry] = useState<any>(userData.address);
-  // const [lat, setLat] = useState<any>(userData?.location?.coordinates[0]);
-  // const [lng, setLng] = useState<any>(userData?.location?.coordinates[1]);
   const navigation = useNavigation();
   const [isLoading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
   const pickImage = async () => {
-    const result: any = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      base64: true,
-      aspect: [1, 1],
+    const result = await launchImageLibrary({
+      mediaType: 'photo',
+      includeBase64: false,
       quality: 1,
-    }).catch(() => null);
+    });
 
-    if (!result?.canceled) {
-      const image = result.assets[0].uri;
-      handleUpdateSetting({ image: image });
+    if (!result.didCancel && result.assets) {
+      const imageUri = result.assets[0].uri;
+      handleUpdateSetting({image: imageUri});
     }
   };
 
@@ -47,7 +45,7 @@ export const useSettingActions = () => {
   };
 
   const handleSubmit = async (values: any) => {
-    const { oldPassword, newPassword, confirmPassword } = values;
+    const {oldPassword, newPassword, confirmPassword} = values;
     try {
       const result = await Api.changePassword({
         oldPassword: parseInt(oldPassword),
@@ -81,37 +79,88 @@ export const useSettingActions = () => {
       }
     }
   };
+  const requestLocationPermission = async () => {
+    if (Platform.OS === 'ios') {
+      Geolocation.requestAuthorization('whenInUse');
+      return true;
+    }
+    if (Platform.OS === 'android') {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          {
+            title: 'Location Permission',
+            message: 'This app needs access to your location.',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          },
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    }
+
+    return false;
+  };
 
   const handleLocationPress = async () => {
-    let { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      return;
+    await requestLocationPermission();
+    Geolocation.getCurrentPosition(
+      position => {
+        getCityCountry(position.coords.latitude, position.coords.longitude);
+      },
+      error => {
+        console.error(error);
+      },
+      {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000},
+    );
+  };
+
+  const getCityCountry = async (latitude, longitude) => {
+    console.log(latitude, longitude, ';klklklkl');
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_API_KEY}`;
+    try {
+      const response = await fetch(url);
+      const json = await response.json();
+
+      if (json.status === 'OK' && json.results[0]) {
+        const addressComponents = json.results[0].address_components;
+        let city = '',
+          country = '';
+        addressComponents.forEach(component => {
+          if (component.types.includes('locality')) {
+            city = component.long_name;
+          } else if (component.types.includes('country')) {
+            country = component.long_name;
+          }
+        });
+
+        console.log(`${city}, ${country}`, 'popopopo');
+        await setCityCountry(`${city}, ${country}`);
+
+        const updatedUserData = {
+          ...userData,
+          address: `${city}, ${country}`,
+        };
+        await dispatch(setUserInfo(updatedUserData));
+
+        handleUpdateSetting({
+          location: {latitude, longitude},
+          address: `${city}, ${country}`,
+        });
+      } else {
+        console.error('Google Geocoding API error: ', json.error_message);
+      }
+    } catch (error) {
+      console.error('Error during reverse geocoding:', error);
     }
-    let location = await Location.getCurrentPositionAsync({});
-    console.log(location.coords, 'p0p0p0p00p');
-    await getCityCountry(location.coords.latitude, location.coords.longitude);
   };
 
-  const getCityCountry = async (latitude: any, longitude: any) => {
-    const name = await Location.reverseGeocodeAsync({
-      latitude: latitude,
-      longitude: longitude,
-    });
-    console.log(`${name[0].city}, ${name[0].country}`, 'popopopo');
-    await setCityCountry(`${name[0].city}, ${name[0].country}`);
-    const updatedUserData = {
-      ...userData,
-      address: `${name[0].city}, ${name[0].country}`,
-    };
-    await dispatch(setUserInfo(updatedUserData));
-    handleUpdateSetting({
-      location: { latitude, longitude },
-      address: `${name[0].city}, ${name[0].country}`,
-    });
-  };
-
-  const handleReferralCopy = async () => {
-    await Clipboard.setStringAsync(userData.referralCode);
+  const handleReferralCopy = () => {
+    Clipboard.setString(userData.referralCode);
     Toast.show({
       type: 'success',
       text1: 'Referral Code Successfully Copied',
@@ -124,7 +173,7 @@ export const useSettingActions = () => {
     navigation.dispatch(
       CommonActions.reset({
         index: 0,
-        routes: [{ name: 'Auth' }],
+        routes: [{name: 'Auth'}],
       }),
     );
   };
@@ -143,7 +192,13 @@ export const useSettingActions = () => {
     navigation.goBack();
   };
 
-  const handleUpdateSetting = async ({ userLinks, image, username, location, address }: any) => {
+  const handleUpdateSetting = async ({
+    userLinks,
+    image,
+    username,
+    location,
+    address,
+  }: any) => {
     // const userLinks = socialLinks;
     console.log('user linkks: ', userLinks);
     console.log(userData.location, 'oioioio', address);
@@ -259,19 +314,21 @@ export const useSettingActions = () => {
     }
     try {
       const response = await wretch(`${Api.baseUrl}user`)
-        .headers({ 'Content-Type': 'multipart/form-data' })
+        .headers({'Content-Type': 'multipart/form-data'})
         .put(formData)
         .json();
 
       console.log('Link update res: ', response?.data.user);
-      dispatch(setUserInfo({ ...response?.data.user, plasticAgent: response?.data?.plasticAgent }));
+      dispatch(
+        setUserInfo({
+          ...response?.data.user,
+          plasticAgent: response?.data?.plasticAgent,
+        }),
+      );
       Toast.show({
         type: 'success',
         text1: 'Profile Updated Successfully',
       });
-      if (route.name === 'EditProfile' || route.name === 'Username') {
-        navigation.goBack();
-      }
     } catch (error) {
       const errorText = JSON.parse(error.message);
       console.log('Err Message: ', errorText);
@@ -282,7 +339,8 @@ export const useSettingActions = () => {
           text2: 'This username already exists. Please try again',
         });
       } else if (
-        errorText.message === '"bio" length must be less than or equal to 30 characters long'
+        errorText.message ===
+        '"bio" length must be less than or equal to 30 characters long'
       ) {
         Toast.show({
           type: 'error',
@@ -305,7 +363,7 @@ export const useSettingActions = () => {
       userName: trimmedUsername,
     };
     await dispatch(setUserInfo(updatedUserData));
-    handleUpdateSetting({ username: trimmedUsername });
+    handleUpdateSetting({username: trimmedUsername});
   };
 
   const handleAddPaymentAccount = async values => {
@@ -315,7 +373,10 @@ export const useSettingActions = () => {
       confirmNumber: values.confirmNumber,
     };
 
-    const allPaymentAccounts = [...userData.linkedPaymentAccounts, paymentAccountData];
+    const allPaymentAccounts = [
+      ...userData.linkedPaymentAccounts,
+      paymentAccountData,
+    ];
 
     try {
       const result = await Api.setPaymentAccount({
@@ -326,7 +387,9 @@ export const useSettingActions = () => {
       });
 
       if (result.message === 'payment account added') {
-        dispatch(setUserInfo({ ...userData, linkedPaymentAccounts: allPaymentAccounts }));
+        dispatch(
+          setUserInfo({...userData, linkedPaymentAccounts: allPaymentAccounts}),
+        );
         Toast.show({
           type: 'success',
           text1: 'Payment Account Added',
@@ -357,7 +420,7 @@ export const useSettingActions = () => {
       const pendingInvitees = response.data.invitationData.filter(
         invitee => invitee.status === 'pending',
       );
-      dispatch(setInvitees({ invitedInvitees, pendingInvitees }));
+      dispatch(setInvitees({invitedInvitees, pendingInvitees}));
       console.log('Invitees:', response);
     } catch (error) {
       console.error('API Error:', error);
@@ -370,14 +433,16 @@ export const useSettingActions = () => {
       fcmToken: '12345678',
     };
     try {
-      const response = await wretch(`${Api.baseUrl}auth/logout`).post(requestBody).json();
+      const response = await wretch(`${Api.baseUrl}auth/logout`)
+        .post(requestBody)
+        .json();
       dispatch(clearUser());
       dispatch(setInvitees({}));
-      SecureStore.deleteItemAsync('tokensAndQueryId');
+      storage.delete('tokensAndQueryId');
       setLoading(false);
       navigation.reset({
         index: 0,
-        routes: [{ name: 'Auth' }],
+        routes: [{name: 'Auth'}],
       });
       return true;
     } catch (error) {

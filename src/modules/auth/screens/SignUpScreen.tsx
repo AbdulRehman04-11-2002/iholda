@@ -1,33 +1,37 @@
-import { useEffect, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { NavigationProp } from '@react-navigation/native';
-import Button from 'components/Button';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import { useLoadCountries } from 'hooks/useLoadContries';
-import { useMutation } from 'react-query';
-import Api from 'services/Api';
-import { CountryCodeType } from 'types/AuthTypes';
-import { INITIAL_SELECTED_COUNTRY } from 'utils/fixtures';
-import AntDesign from '@expo/vector-icons/AntDesign';
+import {useEffect, useState} from 'react';
+import {ScrollView, Text, TouchableOpacity, View} from 'react-native';
+import {NavigationProp} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import {useAppNavigation} from '../../../hooks/useAppNavigation';
+import {useLoadCountries} from '../../../hooks/useLoadContries';
+import {useMutation} from 'react-query';
+import Api from '../../../services/Api';
+import {CountryCodeType} from '../../../types/AuthTypes';
+import {INITIAL_SELECTED_COUNTRY} from '../../../utils/fixtures';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 
-import { AuthStackParamList } from '../AuthStackNavigator';
+import {AuthStackParamList} from '../AuthStackNavigator';
 import CountriesModal from '../components/CountriesModal';
 import PhoneConfirmationModal from '../components/PhoneConfirmationModal';
 import PhoneInput from '../components/PhoneInput';
-import { setCountryCode } from 'store/auth/userSlice';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { height, verticalScale } from 'utils/helpers';
-import CustomErrorModal from 'components/ErrorModal/errorModal';
-import { text } from 'theme/text';
+import {setCountryCode} from '../../../store/auth/userSlice';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {height, verticalScale} from '../../../utils/helpers';
+import CustomErrorModal from '../../../components/ErrorModal/errorModal';
+import {text} from '../../../theme/text';
 import Toast from 'react-native-toast-message';
-import { useKeyboardVisible } from 'hooks/useKeyboardVisible';
+import {useKeyboardVisible} from '../../../hooks/useKeyboardVisible';
 
-const SignUpScreen = ({ route }: any) => {
-  const { countries } = useLoadCountries();
-  const [phoneNumber, setPhoneNumber] = useState(route?.params?.phoneNumber ?? '5468167196');
+const SignUpScreen = ({route}: any) => {
+  const {countries} = useLoadCountries();
+  const [phoneNumber, setPhoneNumber] = useState(
+    route?.params?.phoneNumber ?? '5468167196',
+  );
   const [showCountriesModal, setShowCountriesModal] = useState(false);
-  const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
-  const [showPhoneConfirmationModal, setShowPhoneConfirmationModal] = useState(false);
+  const {navigate, goBack} =
+    useAppNavigation<NavigationProp<AuthStackParamList>>();
+  const [showPhoneConfirmationModal, setShowPhoneConfirmationModal] =
+    useState(false);
   const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(
     route?.params?.selectedCountry ?? INITIAL_SELECTED_COUNTRY,
   );
@@ -57,7 +61,7 @@ const SignUpScreen = ({ route }: any) => {
     },
   });
 
-  const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
+  const {isLoading, mutate} = useMutation(Api.verifyPhoneBeforeRegister, {
     onSuccess: data => {
       if (data.navigateTo === 'ConfirmOtp') {
         navigate(data.navigateTo, {
@@ -126,7 +130,11 @@ const SignUpScreen = ({ route }: any) => {
         }}>
         <Text
           className="mb-16"
-          style={{ fontSize: isSmallScreen ? 42 : 48, color: 'white', fontWeight: '600' }}>
+          style={{
+            fontSize: isSmallScreen ? 42 : 48,
+            color: 'white',
+            fontWeight: '600',
+          }}>
           Enter your{'\n'}Phone Number
         </Text>
         <PhoneInput
@@ -140,8 +148,8 @@ const SignUpScreen = ({ route }: any) => {
         {isSelectScreen ? (
           <Text
             onPress={goBack}
-            className={text({ type: 'r12', class: 'mt-4 mb-8 text-center' })}
-            style={{ color: 'white' }}>
+            className={text({type: 'r12', class: 'mt-4 mb-8 text-center'})}
+            style={{color: 'white'}}>
             Receive code through?
           </Text>
         ) : null}
@@ -160,7 +168,7 @@ const SignUpScreen = ({ route }: any) => {
               </TouchableOpacity>
               <Text
                 onPress={() => setMethod('Whatsapp')}
-                className={text({ type: 'r14', class: 'text-white ml-2' })}>
+                className={text({type: 'r14', class: 'text-white ml-2'})}>
                 Whatsapp
               </Text>
             </View>
@@ -169,11 +177,15 @@ const SignUpScreen = ({ route }: any) => {
               <TouchableOpacity
                 onPress={() => setMethod('SMS')}
                 className="border-[1.5px] border-white rounded-[5px] p-[2px]">
-                <AntDesign name="check" size={16} color={method !== 'SMS' ? '#389DD6' : 'white'} />
+                <AntDesign
+                  name="check"
+                  size={16}
+                  color={method !== 'SMS' ? '#389DD6' : 'white'}
+                />
               </TouchableOpacity>
               <Text
                 onPress={() => setMethod('SMS')}
-                className={text({ type: 'r14', class: 'text-white ml-2' })}>
+                className={text({type: 'r14', class: 'text-white ml-2'})}>
                 SMS
               </Text>
             </View>
@@ -182,12 +194,15 @@ const SignUpScreen = ({ route }: any) => {
         <Button
           title={isSelectScreen ? 'Resend' : 'Continue'}
           type="borderedSolid"
-          extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
+          extraStyles={{borderWidth: 5, borderColor: 'white', width: 190}}
           isLoading={isSelectScreen ? OTPSender.isLoading : isLoading}
           onPress={() => {
             if (isSelectScreen) {
               const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
-              const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
+              const formattedPhoneWithoutPlus = formattedPhone.replace(
+                /\+/g,
+                '',
+              );
 
               dispatch(
                 setCountryCode({
@@ -206,7 +221,9 @@ const SignUpScreen = ({ route }: any) => {
             setShowPhoneConfirmationModal(true);
           }}
           disabled={isLoading || !phoneNumber || phoneNumber.length < 4}
-          customContainer={`self-center mt-10 ${phoneNumber.length < 4 && ' opacity-40'} `}
+          customContainer={`self-center mt-10 ${
+            phoneNumber.length < 4 && ' opacity-40'
+          } `}
         />
         <CountriesModal
           countries={countries}
@@ -230,9 +247,19 @@ const SignUpScreen = ({ route }: any) => {
 
         {!isVisibleKeyboard ? (
           <View className="w-full absolute bottom-0 pb-5">
-            <TouchableOpacity onPress={() => navigate('PrivacyPolicy')}>
-              <Text className="text-black text-center underline">Privacy Policy</Text>
-            </TouchableOpacity>
+            <View className="flex-row justify-center">
+              <Text
+                onPress={() => navigate('PrivacyPolicy')}
+                className="text-black text-center underline">
+                Privacy Policy
+              </Text>
+              <Text className="text-black text-center mx-1">|</Text>
+              <Text
+                onPress={() => navigate('ContactUs')}
+                className="text-black text-center underline">
+                Contact us
+              </Text>
+            </View>
           </View>
         ) : null}
       </ScrollView>

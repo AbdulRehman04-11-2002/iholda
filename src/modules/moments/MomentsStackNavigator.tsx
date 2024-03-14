@@ -14,7 +14,11 @@ import MomentsSelfieScreen from './screens/MomentsSelfieScreen';
 import MomentsUploadScreen from './screens/MomentsUploadScreen';
 import PostCameraScreen from './screens/PostCameraScreen';
 import PostPreviewScreen from './screens/PostPreviewScreen';
-import { MatchedUserType, MomentsMoodParams, PostScreenParams } from 'types/MomentsTypes';
+import {
+  MatchedUserType,
+  MomentsMoodParams,
+  PostScreenParams,
+} from '../../types/MomentsTypes';
 
 export type MomentsStackParamList = {
   PostCamera: undefined;
@@ -33,10 +37,11 @@ const MomentsStack = createNativeStackNavigator<MomentsStackParamList>();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
+  gestureEnabled: false,
 };
 
 const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
+  animation: 'simple_push',
 };
 
 export default function MomentsStackNavigator() {
@@ -77,7 +82,11 @@ export default function MomentsStackNavigator() {
         options={commonOptions}
         component={MomentDetailsScreen}
       />
-      <MomentsStack.Screen name="PostCamera" options={commonOptions} component={PostCameraScreen} />
+      <MomentsStack.Screen
+        name="PostCamera"
+        options={commonOptions}
+        component={PostCameraScreen}
+      />
       <MomentsStack.Screen
         name="PostPreview"
         options={commonOptions}

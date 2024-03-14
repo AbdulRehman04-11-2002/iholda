@@ -3,7 +3,7 @@ import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-import { JobPostingType } from 'types/JobPostingTypes';
+import {JobPostingType} from '../../types/JobPostingTypes';
 
 import JobPostingDetailsScreen from './screen/JobPostingDetailsScreen';
 import JobPostingSuccessScreen from './screen/JobPostingSuccessScreen';

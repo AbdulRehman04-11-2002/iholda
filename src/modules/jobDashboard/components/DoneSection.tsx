@@ -1,6 +1,6 @@
-import { ScrollView, Text, View } from 'react-native';
-import { text } from 'theme/text';
-import { width } from 'utils/helpers';
+import {ScrollView, Text, View} from 'react-native';
+import {text} from '../../../theme/text';
+import {width} from '../../../utils/helpers';
 
 import AssignedJobTaskItem from '../components/AssignedJobTaskItem';
 import JobStatusAction from '../components/JobStatusAction';
@@ -10,13 +10,13 @@ type Props = {
   onHandleOpenTaskDetail: (value: number) => () => void;
 };
 
-const DoneSection = ({ activeTaskItem, onHandleOpenTaskDetail }: Props) => (
+const DoneSection = ({activeTaskItem, onHandleOpenTaskDetail}: Props) => (
   <ScrollView
-    style={{ width: width - 32 }}
-    contentContainerStyle={{ paddingBottom: 24 }}
+    style={{width: width - 32}}
+    contentContainerStyle={{paddingBottom: 24}}
     className="mx-4 bg-green-500 mt-6 rounded-t-3xl p-4">
     <View>
-      <Text className={text({ type: 'm13', class: 'mb-4' })}>Done (10)</Text>
+      <Text className={text({type: 'm13', class: 'mb-4'})}>Done (10)</Text>
     </View>
     <AssignedJobTaskItem
       status="done"

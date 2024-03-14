@@ -1,13 +1,17 @@
-import { View, Text, Linking } from 'react-native';
-import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import Button from 'components/Button';
-import Icons from 'components/Icons';
-import { text } from 'theme/text';
-import { units } from 'utils/helpers';
-import { useNavigation } from '@react-navigation/native';
-import { TouchableOpacity } from 'react-native';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
+import {View, Text, Linking} from 'react-native';
+import Animated, {
+  interpolate,
+  SharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
+import Button from '../../../components/Button';
+import Icons from '../../../components/Icons';
+import {text} from '../../../theme/text';
+import {units} from '../../../utils/helpers';
+import {useNavigation} from '@react-navigation/native';
+import {TouchableOpacity} from 'react-native';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
 
 type Props = {
   top: number;
@@ -28,7 +32,7 @@ const RestaurantScrolledHeaderRight = ({
   isBookmarked,
 }: Props) => {
   const navigation = useNavigation();
-  const { user } = useSelector(userSelector);
+  const {user} = useSelector(userSelector);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -42,24 +46,22 @@ const RestaurantScrolledHeaderRight = ({
     <Animated.View
       className="flex-1 items-end pr-6 absolute right-0 bottom-5"
       style={animatedStyle}>
-      <View className="w-full" style={{ marginTop: units.vh * 3 + top }}>
+      <View className="w-full" style={{marginTop: units.vh * 3 + top}}>
         <View className="justify-around items-center bottom-0">
-          <View style={{ height: units.vh * 2 }} />
+          <View style={{height: units.vh * 2}} />
           <TouchableOpacity onPress={onPressLike}>
             <Icons.HeartIcon
               color={isLiked ? 'red' : 'white'}
               fill={isLiked ? 'red' : 'transparent'}
             />
           </TouchableOpacity>
-          <View style={{ height: units.vh * 2 }} />
+          <View style={{height: units.vh * 2}} />
           <TouchableOpacity>
             <Icons.ShareIcon />
           </TouchableOpacity>
-          <View style={{ height: units.vh * 2 }} />
+          <View style={{height: units.vh * 2}} />
           <TouchableOpacity onPress={onPressBookmark}>
-            <Icons.BookmarkIcon
-              fill={isBookmarked ? 'white' : 'transparent'}
-            />
+            <Icons.BookmarkIcon fill={isBookmarked ? 'white' : 'transparent'} />
           </TouchableOpacity>
         </View>
       </View>

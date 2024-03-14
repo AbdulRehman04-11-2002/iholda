@@ -8,34 +8,37 @@ import {
   Pressable,
   TouchableOpacity,
 } from 'react-native';
-import { NavigationProp } from '@react-navigation/native';
-import Button from 'components/Button';
-import Header from 'components/Header/Header';
-import Icons from 'components/Icons';
-import { useAppDispatch } from 'hooks/useAppDispatch';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import { useMutation, useQuery } from 'react-query';
-import { useSelector } from 'react-redux';
-import Api from 'services/Api';
-import { plasticCountTotalSelector, plasticSizeSelector } from 'store/plastic/plasticSelectors';
+import {NavigationProp} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import Header from '../../../components/Header/Header';
+import Icons from '../../../components/Icons';
+import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import {useAppNavigation} from '../../../hooks/useAppNavigation';
+import {useMutation, useQuery} from 'react-query';
+import {useSelector} from 'react-redux';
+import Api from '../../../services/Api';
+import {
+  plasticCountTotalSelector,
+  plasticSizeSelector,
+} from '../../../store/plastic/plasticSelectors';
 import {
   decreasePlasticCount,
   increasePlasticCount,
   setPlasticsSize,
-} from 'store/plastic/plasticSlice';
-import { text } from 'theme/text';
-import { getHitSlop, units } from 'utils/helpers';
+} from '../../../store/plastic/plasticSlice';
+import {text} from '../../../theme/text';
+import {getHitSlop, units} from '../../../utils/helpers';
 
 import PlasticItem from '../../plastic/components/PlasticItem';
-import { PlasticStackParamList } from '../../plastic/PlasticStackNavigator';
+import {PlasticStackParamList} from '../../plastic/PlasticStackNavigator';
 import PlasticCounter from '../components/PlasticCounter';
-import { useState } from 'react';
+import {useState} from 'react';
 const Bottle = require('../../../../assets/images/bottleLabel.png');
 const DefaultImage = require('../../../../assets/images/bottle.png');
 const BiggerBottle = require('../../../../assets/images/biggerBottle.png');
 const BiggestBottle = require('../../../../assets/images/biggestBottle.png');
 
-const ModifyConfirmPlastic = ({ route }: any) => {
+const ModifyConfirmPlastic = ({route}: any) => {
   const scannedData = route.params.data;
 
   const temp = scannedData.plastics.find((e: any) => e.size === '1L');
@@ -44,7 +47,9 @@ const ModifyConfirmPlastic = ({ route }: any) => {
 
   const [oneLQuantity, setOneLQuantity] = useState(temp ? temp?.quantity : 0);
   const [twoLQuantity, setTwoLQuantity] = useState(temp1 ? temp1?.quantity : 0);
-  const [FiveLQuantity, setFiveLQuantity] = useState(temp2 ? temp2?.quantity : 0);
+  const [FiveLQuantity, setFiveLQuantity] = useState(
+    temp2 ? temp2?.quantity : 0,
+  );
 
   const countStates: any = {
     '1L': oneLQuantity,
@@ -62,9 +67,9 @@ const ModifyConfirmPlastic = ({ route }: any) => {
   //   const plasticSizes = useSelector(plasticSizeSelector);
 
   //   const totalPlastic = useSelector(plasticCountTotalSelector);
-  const { navigate } = useAppNavigation<NavigationProp<any>>();
+  const {navigate} = useAppNavigation<NavigationProp<any>>();
 
-  const { mutateAsync, isLoading } = useMutation(Api.approvedPlasticDelivery);
+  const {mutateAsync, isLoading} = useMutation(Api.approvedPlasticDelivery);
 
   const getImageForSize = (size: '1L' | '1.5L' | '5L') => {
     if (size === '1L') {
@@ -93,9 +98,12 @@ const ModifyConfirmPlastic = ({ route }: any) => {
   };
 
   const handlePlasticSupply = () => {
-    const requirePlasticData: { size: string; quantity: number }[] = scannedData?.plastics.map(
-      (e: any) => ({ size: e.size, quantity: e?.quantity, perUnitCp: e?.perUnitCp }),
-    );
+    const requirePlasticData: {size: string; quantity: number}[] =
+      scannedData?.plastics.map((e: any) => ({
+        size: e.size,
+        quantity: e?.quantity,
+        perUnitCp: e?.perUnitCp,
+      }));
     //
     let plastics: any[] = JSON.parse(JSON.stringify(requirePlasticData));
 
@@ -121,7 +129,10 @@ const ModifyConfirmPlastic = ({ route }: any) => {
       {
         onSuccess: () => {
           const totalPlastic = getPlasticCount();
-          navigate('PlasticApproveScreen', { username: scannedData?.user?.userName, totalPlastic });
+          navigate('PlasticApproveScreen', {
+            username: scannedData?.user?.userName,
+            totalPlastic,
+          });
         },
         onError: error => {
           console.log('🚀 ~ handlePlasticSupply ~ error:', error);
@@ -135,7 +146,10 @@ const ModifyConfirmPlastic = ({ route }: any) => {
   return (
     <ScrollView
       className="flex-1 bg-white py-2"
-      contentContainerStyle={{ justifyContent: 'space-between', paddingBottom: 16 }}>
+      contentContainerStyle={{
+        justifyContent: 'space-between',
+        paddingBottom: 16,
+      }}>
       <View className="px-6">
         <Header showBackIcon title={scannedData?.user?.userName} />
       </View>
@@ -150,7 +164,7 @@ const ModifyConfirmPlastic = ({ route }: any) => {
           />
         ))}
       </View>
-      <View className="px-7 " style={{ marginTop: units.vh * 2 }}>
+      <View className="px-7 " style={{marginTop: units.vh * 2}}>
         <View
           style={{
             borderWidth: 1,
@@ -160,10 +174,12 @@ const ModifyConfirmPlastic = ({ route }: any) => {
             flexDirection: 'row',
             justifyContent: 'space-between',
           }}>
-          <Text style={{ marginVertical: 20, fontWeight: '400', fontSize: 18 }}>
+          <Text style={{marginVertical: 20, fontWeight: '400', fontSize: 18}}>
             Total plastics = {getPlasticCount()}
           </Text>
-          <Text className={text({ type: 'm20' })} style={{ marginVertical: 20, color: '#5b5858' }}>
+          <Text
+            className={text({type: 'm20'})}
+            style={{marginVertical: 20, color: '#5b5858'}}>
             = {getPlasticsPrice(scannedData?.plastics)}cfa
           </Text>
         </View>
@@ -179,7 +195,9 @@ const ModifyConfirmPlastic = ({ route }: any) => {
             alignSelf: 'center',
             marginTop: 20,
           }}>
-          <Text style={{ color: 'white', fontSize: 18, fontWeight: '500' }}>Confirm</Text>
+          <Text style={{color: 'white', fontSize: 18, fontWeight: '500'}}>
+            Confirm
+          </Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -187,10 +205,14 @@ const ModifyConfirmPlastic = ({ route }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: { height: units.vw * 56, width: units.vh * 44 },
-  imageContainer: { height: units.vh * 24, paddingTop: units.vh * 1, marginTop: units.vh * 1 },
-  textContainer: { height: units.vh * 16, flexDirection: 'row' },
-  h8: { height: units.vh * 8 },
+  container: {height: units.vw * 56, width: units.vh * 44},
+  imageContainer: {
+    height: units.vh * 24,
+    paddingTop: units.vh * 1,
+    marginTop: units.vh * 1,
+  },
+  textContainer: {height: units.vh * 16, flexDirection: 'row'},
+  h8: {height: units.vh * 8},
 });
 
 export default ModifyConfirmPlastic;

@@ -1,8 +1,8 @@
-import { memo } from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
-import Icons from 'components/Icons';
-import { CountryCodeType } from 'types/AuthTypes';
-import { verticalScale } from '../../../utils/helpers';
+import {memo} from 'react';
+import {Platform, Pressable, Text, TextInput, View} from 'react-native';
+import Icons from '../../../components/Icons';
+import {CountryCodeType} from '../../../types/AuthTypes';
+import {verticalScale} from '../../../utils/helpers';
 
 type Props = {
   value: string;
@@ -36,14 +36,13 @@ const PhoneInput = ({
       <Text className="text-18 ml-1 text-white">{selectedCountry.phone}</Text>
     </Pressable>
     <TextInput
-              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-
+      returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
       value={value}
       editable={editable}
       // returnKeyType="next"
       keyboardType="phone-pad"
       onChangeText={onChangeText}
-      style={{ letterSpacing: 2 }}
+      style={{letterSpacing: 2}}
       className="text-24 flex-1 text-white mr-6 "
     />
   </View>

@@ -2,53 +2,76 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  PermissionsAndroid,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import Animated, { SlideInLeft } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
-import Button from 'components/Button';
-import { useQuery } from 'react-query';
-import { useSelector } from 'react-redux';
-import Api from 'services/Api';
-import { matchedUserSelector } from 'store/moments/momentsSelectors';
-import { text } from 'theme/text';
-import { formatDateDifference, units, width } from 'utils/helpers';
-import * as Location from 'expo-location';
+import Animated, {SlideInLeft} from 'react-native-reanimated';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {
+  NavigationProp,
+  StackActions,
+  useNavigation,
+} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import {useQuery} from 'react-query';
+import {useSelector} from 'react-redux';
+import Api from '../../../services/Api';
+import {matchedUserSelector} from '../../../store/moments/momentsSelectors';
+import {text} from '../../../theme/text';
+import {formatDateDifference, units, width} from '../../../utils/helpers';
+import Geolocation from 'react-native-geolocation-service';
+import {MomentsStackParamList} from '../MomentsStackNavigator';
+import {MatchedUserType} from '../../../types/MomentsTypes';
+import {getImageLink} from '../helpers/imageHelpers';
+import {useEffect, useState} from 'react';
+import {Restaurant} from '../../../modules/restaurants/types';
 
-import { MomentsStackParamList } from '../MomentsStackNavigator';
-import { MatchedUserType } from 'types/MomentsTypes';
-import { getImageLink } from '../helpers/imageHelpers';
-import { useEffect, useState } from 'react';
-import { Restaurant } from 'modules/restaurants/types';
-
-const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
+const MomentsUploadScreen = ({route}: {route?: {params: MatchedUserType}}) => {
   const [moments, setMoments] = useState<Restaurant[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { top, bottom } = useSafeAreaInsets();
+  const {top, bottom} = useSafeAreaInsets();
 
   const matchedUser = route?.params;
 
-  const getLocation = async (): Promise<Location.LocationObjectCoords | undefined> => {
-    let { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') {
-      return;
-    }
-    let location = await Location.getCurrentPositionAsync({});
-
-    return location.coords;
-
-    // setLocation(location.coords);
-
-    // refetchAgents();
+  const getLocation = async () => {
+    return new Promise((resolve, reject) => {
+      Geolocation.getCurrentPosition(
+        position => {
+          resolve(position.coords);
+        },
+        error => {
+          console.log(error.code, error.message);
+          reject(error);
+        },
+        {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000},
+      );
+    });
   };
 
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
-  const { dispatch, reset } = useNavigation<NavigationProp<any>>();
+  async function requestLocationPermission() {
+    if (Platform.OS === 'android') {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          console.log('You can use the location');
+        } else {
+          console.log('Location permission denied');
+        }
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+  }
+
+  const {data} = useQuery('currentUserProfile', Api.getUserProfile0);
+  const {dispatch, reset} = useNavigation<NavigationProp<any>>();
 
   const navigateToRoot = () => {
     dispatch(StackActions.popToTop);
@@ -58,16 +81,21 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
     // RestaurentDetail
     reset({
       index: 1,
-      routes: [{ name: 'BottomTabs' }, { name: 'RestaurentDetail', params: { item: e } }],
+      routes: [
+        {name: 'BottomTabs'},
+        {name: 'RestaurentDetail', params: {item: e}},
+      ],
     });
   };
 
   useEffect(() => {
     setIsLoading(true);
-    getLocation().then(coords => {
-      Api.getRestaurents(coords).then(res => {
-        setMoments(res.data.cartpoShops);
-        setIsLoading(false);
+    requestLocationPermission().then(() => {
+      getLocation().then(coords => {
+        Api.getRestaurents(coords).then(res => {
+          setMoments(res.data.cartpoShops);
+          setIsLoading(false);
+        });
       });
     });
   }, []);
@@ -79,23 +107,31 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
         paddingTop: top + 16,
         paddingBottom: bottom === 0 ? 16 : bottom,
       }}>
-      <Text className={text({ type: 'b44', class: 'text-white-o-70 text-center px-10 mb-3' })}>
+      <Text
+        className={text({
+          type: 'b44',
+          class: 'text-white-o-70 text-center px-10 mb-3',
+        })}>
         All Done!
       </Text>
-      <Text className={text({ type: 'r16', class: 'text-white text-center px-10 mb-3' })}>
+      <Text
+        className={text({
+          type: 'r16',
+          class: 'text-white text-center px-10 mb-3',
+        })}>
         You met {matchedUser?.user.userName} in person{' '}
         {!matchedUser?.metBefore ? 'for the first time' : ''}.
       </Text>
       <View className="flex-row self-center mb-2 mt-4">
         <View className="overflow-hidden border-white rounded-2xl border-4  -rotate-30 ">
           <Image
-            source={{ uri: getImageLink(data?.data.user.photo.mediaId) }}
+            source={{uri: getImageLink(data?.data.user.photo.mediaId)}}
             className="w-16 h-16"
           />
         </View>
         <View className="overflow-hidden border-white  rounded-2xl border-4 -left-8 top-2 rotate-30">
           <Image
-            source={{ uri: getImageLink(matchedUser?.user_profile_image.image) }}
+            source={{uri: getImageLink(matchedUser?.user_profile_image.image)}}
             className="w-16 h-16"
           />
         </View>
@@ -103,14 +139,14 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
       <View className="h-3 bg-white rounded-full overflow-hidden  my-8 mx-10">
         <Animated.View
           entering={SlideInLeft}
-          style={{ width: '100%' }}
+          style={{width: '100%'}}
           className="h-3 bg-yellowishOrange"
         />
       </View>
-      <Text className={text({ class: 'text-white text-center mb-4' })}>
-        To celebrate your {!matchedUser?.metBefore ? 'first' : ''} meet up, here is{' '}
-        <Text style={{ color: '#ffc401', fontWeight: '800' }}>50% OFF</Text> to dine in at any of
-        these restaurants today.
+      <Text className={text({class: 'text-white text-center mb-4'})}>
+        To celebrate your {!matchedUser?.metBefore ? 'first' : ''} meet up, here
+        is <Text style={{color: '#ffc401', fontWeight: '800'}}>50% OFF</Text> to
+        dine in at any of these restaurants today.
       </Text>
       <View>
         {isLoading && <ActivityIndicator />}
@@ -118,25 +154,27 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
           horizontal
           data={moments || []}
           contentContainerStyle={styles.contentContainer}
-          keyExtractor={(item) => item?._id}
-          renderItem={({ item }) => (
+          keyExtractor={item => item?._id}
+          renderItem={({item}) => (
             <TouchableOpacity
               onPress={() => onPressRestaurant(item)}
-              style={{ width: width / 2.1, marginRight: 15 }}>
-              <View style={styles.image} className="rounded-3xl overflow-hidden border-4 mr-10">
+              style={{width: width / 2.1, marginRight: 15}}>
+              <View
+                style={styles.image}
+                className="rounded-3xl overflow-hidden border-4 mr-10">
                 <Image
                   resizeMode="cover"
                   className="w-full h-full"
-                  source={{ uri: getImageLink(item?.coverImage?.mediaId) }}
+                  source={{uri: getImageLink(item?.coverImage?.mediaId)}}
                 />
               </View>
               <View className="flex-row justify-between px-2">
                 <Text
-                  style={{ width: '70%' }}
-                  className={text({ type: 'r16', class: 'text-white' })}>
+                  style={{width: '70%'}}
+                  className={text({type: 'r16', class: 'text-white'})}>
                   {item?.name}
                 </Text>
-                <Text className={text({ type: 'b16', class: 'text-white' })}>
+                <Text className={text({type: 'b16', class: 'text-white'})}>
                   {item?.averageRating?.toFixed(0)}.0
                 </Text>
               </View>
@@ -155,8 +193,8 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
 };
 
 const styles = StyleSheet.create({
-  contentContainer: { paddingLeft: units.vw * 12 },
-  image: { height: units.vh * 30, width: '100%' },
+  contentContainer: {paddingLeft: units.vw * 12},
+  image: {height: units.vh * 30, width: '100%'},
 });
 
 export default MomentsUploadScreen;

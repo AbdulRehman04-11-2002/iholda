@@ -1,19 +1,26 @@
-import { FlatList, NativeScrollEvent, NativeSyntheticEvent, Text, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
-import { NavigationProp } from '@react-navigation/native';
-import Button from 'components/Button';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import { text } from 'theme/text';
+import {
+  FlatList,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Text,
+  View,
+} from 'react-native';
+import {useSharedValue} from 'react-native-reanimated';
+import {NavigationProp} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import {useAppNavigation} from '../../../hooks/useAppNavigation';
+import {text} from '../../../theme/text';
 
 import AgreementSection from '../components/AgreementSection';
 import JobInfoSection from '../components/JobInfoSection';
 import JobPostingHeader from '../components/JobPostingHeader';
 import JobTodoListSection from '../components/JobTodoListSection';
-import { JobApplyingStackParamList } from '../JobApplyingStackNavigator';
+import {JobApplyingStackParamList} from '../JobApplyingStackNavigator';
 
 const PrivateJobDetailsScreen = () => {
   const scrollY = useSharedValue(0);
-  const { navigate, goBack } = useAppNavigation<NavigationProp<JobApplyingStackParamList>>();
+  const {navigate, goBack} =
+    useAppNavigation<NavigationProp<JobApplyingStackParamList>>();
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (event.nativeEvent.contentOffset.y < 0) {
@@ -30,7 +37,11 @@ const PrivateJobDetailsScreen = () => {
         onScroll={onScroll}
         stickyHeaderIndices={[0]}
         ListHeaderComponent={
-          <JobPostingHeader goBack={goBack} onSave={() => null} scrollY={scrollY} />
+          <JobPostingHeader
+            goBack={goBack}
+            onSave={() => null}
+            scrollY={scrollY}
+          />
         }
         ListFooterComponent={<View className="h-10" />}
         nestedScrollEnabled={false}
@@ -40,24 +51,26 @@ const PrivateJobDetailsScreen = () => {
             <JobInfoSection>
               <View className="mt-4 mx-4">
                 <View className="border-b-[0.3px] border-black-o-20 flex-row justify-between py-3">
-                  <Text className={text({ type: 'm14' })}>Pay</Text>
-                  <Text className={text({ type: 'r14' })}>5000Cfa</Text>
+                  <Text className={text({type: 'm14'})}>Pay</Text>
+                  <Text className={text({type: 'r14'})}>5000Cfa</Text>
                 </View>
                 <View className="border-b-[0.3px] border-black-o-20 flex-row justify-between py-3 mt-1">
-                  <Text className={text({ type: 'm14' })}>Location</Text>
-                  <Text className={text({ type: 'r14' })}>Buea</Text>
+                  <Text className={text({type: 'm14'})}>Location</Text>
+                  <Text className={text({type: 'r14'})}>Buea</Text>
                 </View>
                 <View className="border-b-[0.3px] border-black-o-20 flex-row justify-between py-3 mt-1">
-                  <Text className={text({ type: 'm14' })}>Time</Text>
-                  <Text className={text({ type: 'r14' })}>Asap</Text>
+                  <Text className={text({type: 'm14'})}>Time</Text>
+                  <Text className={text({type: 'r14'})}>Asap</Text>
                 </View>
                 <View className="border-b-[0.3px] border-black-o-20 flex-row justify-between py-3 mt-1">
-                  <Text className={text({ type: 'm14' })}>Work Duration</Text>
-                  <Text className={text({ type: 'r14' })}>1 Hour</Text>
+                  <Text className={text({type: 'm14'})}>Work Duration</Text>
+                  <Text className={text({type: 'r14'})}>1 Hour</Text>
                 </View>
                 <View className="border-b-[0.3px] border-black-o-20 flex-row justify-between py-3 mt-1">
-                  <Text className={text({ type: 'm14' })}>No. of workers needed</Text>
-                  <Text className={text({ type: 'r14' })}>1</Text>
+                  <Text className={text({type: 'm14'})}>
+                    No. of workers needed
+                  </Text>
+                  <Text className={text({type: 'r14'})}>1</Text>
                 </View>
               </View>
             </JobInfoSection>

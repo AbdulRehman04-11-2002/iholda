@@ -1,16 +1,18 @@
-import { useEffect, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
-import { useQuery } from 'react-query';
-import Api from 'services/Api';
-import { setTokensAndQueryId, setUserInfo } from 'store/auth/userSlice';
-
-import { useAppDispatch } from './useAppDispatch';
-import { setUser } from 'store/userDataSlice';
+import {useEffect, useState} from 'react';
+import {useQuery} from 'react-query';
+import Api from '../services/Api';
+import {useAppDispatch} from './useAppDispatch';
+import {setUser} from '../store/userDataSlice';
+import {setTokensAndQueryId} from '../store/auth/userSlice';
+import {setUserInfo} from '../store/auth/userSlice';
+import {storage} from '../../App';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
-  const [status, setStatus] = useState<'IDLE' | 'LOADING' | 'FAILED' | 'SUCCESS'>('IDLE');
-  const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0, {
+  const [status, setStatus] = useState<
+    'IDLE' | 'LOADING' | 'FAILED' | 'SUCCESS'
+  >('IDLE');
+  const {data, refetch} = useQuery('currentUserProfile', Api.getUserProfile0, {
     refetchOnMount: false,
   });
 
@@ -19,29 +21,23 @@ export const userAppInit = () => {
       return;
     }
 
-    const result = await SecureStore.getItemAsync(key);
+    const result = storage.getString(key);
 
     if (result) {
-      const { queryId, accessToken, refreshToken } = JSON.parse(result) as {
-        queryId: string;
-        accessToken: string;
-        refreshToken: string;
-      };
+      const {queryId, accessToken, refreshToken} = JSON.parse(result);
 
-      dispatch(setTokensAndQueryId({ queryId, accessToken, refreshToken }));
+      dispatch(setTokensAndQueryId({queryId, accessToken, refreshToken}));
 
       Api.setQueryIdValue(queryId);
       Api.setTokenValue(accessToken);
 
-      return { queryId, accessToken, refreshToken };
+      return {queryId, accessToken, refreshToken};
     }
 
     return;
   };
 
   const getProfile = async () => {
-    // setStatus('FAILED');
-    // return;
     setStatus('LOADING');
     const result = await getTokensAndQueryId('tokensAndQueryId');
 
@@ -59,7 +55,8 @@ export const userAppInit = () => {
   useEffect(() => {
     if (data) {
       console.log('🚀 ~ file: useAppInit.ts:62 ~ useEffect ~ data:', data);
-      dispatch(setUserInfo({ ...data.data.user, plasticAgent: data.data?.plasticAgent }));
+      dispatch(setUserInfo(data.data.user));
+      dispatch(setUser(data.data.user));
     }
   }, [data]);
 
@@ -67,5 +64,5 @@ export const userAppInit = () => {
     getProfile();
   }, []);
 
-  return { data, status };
+  return {data, status};
 };

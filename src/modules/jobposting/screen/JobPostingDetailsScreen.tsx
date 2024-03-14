@@ -1,10 +1,15 @@
-import { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import Button from 'components/Button';
-import Header from 'components/Header/Header';
-import { text } from 'theme/text';
+import {useState} from 'react';
+import {ScrollView, Text, TextInput, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {
+  NavigationProp,
+  RouteProp,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import Header from '../../../components/Header/Header';
+import {text} from '../../../theme/text';
 
 import AddMediaSection from '../components/AddMediaSection';
 import AddTaskSection from '../components/AddTaskSection';
@@ -15,12 +20,13 @@ import JobPostingSelectOptionModal from '../components/JobPostingSelectOptionMod
 import NumberOfWorkers from '../components/NumberOfWorkers';
 import StartDateAndTime from '../components/StartDateAndTime';
 import WorkDuration from '../components/WorkDuration';
-import { JobPostingStackParamList } from '../JobPostingStackNavigator';
+import {JobPostingStackParamList} from '../JobPostingStackNavigator';
 
 const JobPostingDetailsScreen = () => {
-  const { bottom } = useSafeAreaInsets();
-  const { params } = useRoute<RouteProp<JobPostingStackParamList, 'JobPostingDetails'>>();
-  const { navigate } = useNavigation<NavigationProp<JobPostingStackParamList>>();
+  const {bottom} = useSafeAreaInsets();
+  const {params} =
+    useRoute<RouteProp<JobPostingStackParamList, 'JobPostingDetails'>>();
+  const {navigate} = useNavigation<NavigationProp<JobPostingStackParamList>>();
   const [visible, setVisible] = useState(false);
   const [modalContentType, setModalContentType] = useState('');
 
@@ -35,7 +41,7 @@ const JobPostingDetailsScreen = () => {
         <Header
           showBackIcon
           centerComponent={
-            <Text className={text({ type: 'r15', class: 'text-black' })}>
+            <Text className={text({type: 'r15', class: 'text-black'})}>
               {`${params.jobType} Job Details`}
             </Text>
           }
@@ -79,7 +85,7 @@ const JobPostingDetailsScreen = () => {
         <AddTaskSection />
         <AddMediaSection />
       </ScrollView>
-      <View style={{ marginBottom: bottom || 16 }}>
+      <View style={{marginBottom: bottom || 16}}>
         <Button
           title="Post"
           customContainer="py-2 self-center px-20 mt-2"

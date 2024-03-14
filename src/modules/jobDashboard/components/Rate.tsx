@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import Icons from 'components/Icons';
+import {useState} from 'react';
+import {Pressable, View} from 'react-native';
+import Icons from '../../../components/Icons';
 
-const Rate = ({ value = 0 }: { value: number }) => {
+const Rate = ({value = 0}: {value: number}) => {
   const [rating, setRating] = useState(value);
 
   const onPressStar = (index: number) => () => setRating(index);

@@ -1,20 +1,30 @@
 import React from 'react';
-import { Image, Text, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
-import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import Icons from 'components/Icons';
-import { text } from 'theme/text';
+import {
+  Image,
+  Text,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
+import Animated, {
+  interpolate,
+  SharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
+import Icons from '../../../components/Icons';
+import {text} from '../../../theme/text';
 // import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
-import { units } from 'utils/helpers';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
+import {units} from '../../../utils/helpers';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 
 import ProfileTabs from '../../profile/components/ProfileTabs';
 import ScrolledHeader from '../../profile/components/ScrolledHeader';
 import RestaurantScrolledHeaderRight from './ScrolledHeaderRight';
-import { getImageLink } from 'modules/moments/helpers/imageHelpers';
+import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
 import RestaurantsTabs from './RestaurantsTabs';
-import Header from 'components/Header/Header';
-import { useNavigation } from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
+import {useNavigation} from '@react-navigation/native';
 
 type Props = {
   top: number;
@@ -76,13 +86,18 @@ const RestaurantHeader = ({
   return (
     <>
       <Animated.View
-        style={[{ height: headerImageHeight }, animatedHeaderStyle]}
+        style={[{height: headerImageHeight}, animatedHeaderStyle]}
         className={'z-30 flex-row overflow-hidden w-full'}>
-        <Image className="w-full h-full absolute bg-black" source={{ uri: hederThumbnail }} />
-        <View className=" h-full justify-end px-6" style={{ paddingBottom: units.vh * 2 }}>
-          <View style={{ flexDirection: 'row', gap: 20 }}>
+        <Image
+          className="w-full h-full absolute bg-black"
+          source={{uri: hederThumbnail}}
+        />
+        <View
+          className=" h-full justify-end px-6"
+          style={{paddingBottom: units.vh * 2}}>
+          <View style={{flexDirection: 'row', gap: 20}}>
             <TouchableWithoutFeedback onPress={onPressDirection}>
-              <View style={{ alignItems: 'center' }}>
+              <View style={{alignItems: 'center'}}>
                 <View
                   style={{
                     backgroundColor: '#0684fa',
@@ -94,12 +109,12 @@ const RestaurantHeader = ({
                   }}>
                   <FontAwesome5 name="directions" color={'#FFF'} size={20} />
                 </View>
-                <Text style={{ color: 'white' }}>Direction</Text>
+                <Text style={{color: 'white'}}>Direction</Text>
               </View>
             </TouchableWithoutFeedback>
 
             <TouchableWithoutFeedback onPress={onPressContact}>
-              <View style={{ alignItems: 'center' }}>
+              <View style={{alignItems: 'center'}}>
                 <View
                   style={{
                     backgroundColor: '#3cc03c',
@@ -111,11 +126,13 @@ const RestaurantHeader = ({
                   }}>
                   <Ionicons name="call" color={'#FFF'} size={18} />
                 </View>
-                <Text style={{ color: 'white' }}>Call</Text>
+                <Text style={{color: 'white'}}>Call</Text>
               </View>
             </TouchableWithoutFeedback>
 
-            <TouchableOpacity onPress={onPressReview} style={{ alignItems: 'center' }}>
+            <TouchableOpacity
+              onPress={onPressReview}
+              style={{alignItems: 'center'}}>
               <View
                 style={{
                   backgroundColor: '#676766',
@@ -127,7 +144,7 @@ const RestaurantHeader = ({
                 }}>
                 <Ionicons name="camera-outline" color={'#FFF'} size={18} />
               </View>
-              <Text style={{ color: 'white' }}>Add Review</Text>
+              <Text style={{color: 'white'}}>Add Review</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -143,7 +160,7 @@ const RestaurantHeader = ({
       </Animated.View>
       <View className="bg-white">
         <ScrolledHeader
-        showSettings={false}
+          showSettings={false}
           top={top}
           avatar={avatar}
           activeY={activeY}

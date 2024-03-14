@@ -1,6 +1,6 @@
-import { Pressable, Text } from 'react-native';
-import { text } from 'theme/text';
-import { width } from 'utils/helpers';
+import {Pressable, Text} from 'react-native';
+import {text} from '../../../theme/text';
+import {width} from '../../../utils/helpers';
 
 type Props = {
   title?: string;
@@ -41,7 +41,9 @@ const JobDetailOptionItemContainer = ({
         <Text
           className={text({
             type: 'r15',
-            class: isSelected ? 'text-white ' + customTextClass : 'text-black ' + customTextClass,
+            class: isSelected
+              ? 'text-white ' + customTextClass
+              : 'text-black ' + customTextClass,
           })}>
           {title}
         </Text>

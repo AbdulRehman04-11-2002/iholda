@@ -1,7 +1,7 @@
-import { Modal, Text, View } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
-import Button from 'components/Button';
-import { text } from 'theme/text';
+import {Modal, Text, View} from 'react-native';
+import Animated, {SlideInDown} from 'react-native-reanimated';
+import Button from '../../../components/Button';
+import {text} from '../../../theme/text';
 
 type Props = {
   visible: boolean;
@@ -20,19 +20,27 @@ const OtpPhoneConfirmationModal = ({
   onCloseModal,
   onPressConfirm,
 }: Props) => (
-  <Modal statusBarTranslucent visible={visible} onRequestClose={onCloseModal} transparent>
+  <Modal
+    statusBarTranslucent
+    visible={visible}
+    onRequestClose={onCloseModal}
+    transparent>
     <View
       className=" flex-1 justify-center items-center px-4 overflow-hidden"
-      style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+      style={{backgroundColor: 'rgba(0,0,0,0.5)'}}>
       <Animated.View
         entering={SlideInDown}
         className="bg-white my-20 w-full rounded-2xl overflow-hidden px-7 py-7">
-        <Text className={text({ type: 'r18', class: 'text-center mb-7' })}>
+        <Text className={text({type: 'r18', class: 'text-center mb-7'})}>
           An OTP will be sent to this number:{' '}
-          <Text className={text({ class: 'font-Medium' })}>{phoneNumber}</Text>
+          <Text className={text({class: 'font-Medium'})}>{phoneNumber}</Text>
         </Text>
         {errorText && (
-          <Text className={text({ type: 'r18', class: 'text-center mb-4 text-red-500' })}>
+          <Text
+            className={text({
+              type: 'r18',
+              class: 'text-center mb-4 text-red-500',
+            })}>
             Try again.
           </Text>
         )}

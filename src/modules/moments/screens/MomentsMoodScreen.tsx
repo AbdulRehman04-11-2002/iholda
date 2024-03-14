@@ -1,24 +1,27 @@
-import { useRef, useState } from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import Button from 'components/Button';
-import Header from 'components/Header/Header';
-import { useMutation, useQuery } from 'react-query';
-import { useDispatch, useSelector } from 'react-redux';
-import Api from 'services/Api';
-import { matchedUserSelector, postMomentsParamsSelector } from 'store/moments/momentsSelectors';
-import { resetState, setMood } from 'store/moments/momentsSlice';
-import { text } from 'theme/text';
-import { Video, Image as ImageCompresor } from 'react-native-compressor';
+import {useRef, useState} from 'react';
+import {Image, ScrollView, Text, View} from 'react-native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import Button from '../../../components/Button';
+import Header from '../../../components/Header/Header';
+import {useMutation, useQuery} from 'react-query';
+import {useDispatch, useSelector} from 'react-redux';
+import Api from '../../../services/Api';
+import {
+  matchedUserSelector,
+  postMomentsParamsSelector,
+} from '../../../store/moments/momentsSelectors';
+import {resetState, setMood} from '../../../store/moments/momentsSlice';
+import {text} from '../../../theme/text';
+import {Video, Image as ImageCompresor} from 'react-native-compressor';
 import mime from 'mime';
 
 import MoodSlider from '../components/MoodSlider';
-import { MomentsStackParamList } from '../MomentsStackNavigator';
-import { MatchedUserType, MomentsMoodParams } from 'types/MomentsTypes';
-import { getImageLink } from '../helpers/imageHelpers';
-import { EMOTIONS } from '../constants';
+import {MomentsStackParamList} from '../MomentsStackNavigator';
+import {MatchedUserType, MomentsMoodParams} from '../../../types/MomentsTypes';
+import {getImageLink} from '../helpers/imageHelpers';
+import {EMOTIONS} from '../constants';
 
-const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } }) => {
+const MomentsMoodScreen = ({route}: {route?: {params: MomentsMoodParams}}) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const dispatch = useDispatch();
@@ -27,8 +30,8 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
 
   // const { mutate, isLoading } = useMutation(Api.postMoments);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
-  const { reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
+  const {data} = useQuery('currentUserProfile', Api.getUserProfile0);
+  const {reset} = useNavigation<NavigationProp<MomentsStackParamList>>();
 
   async function postData(url = '', data: FormData) {
     setIsLoading(true);
@@ -41,7 +44,7 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
     });
     setIsLoading(false);
     // console.log("🚀 ~ file: MomentsMoodScreen.tsx:43 ~ postData ~ response.json():", await  response.text())
-    return { ...(await response.json()), status: response.status };
+    return {...(await response.json()), status: response.status};
   }
 
   const goToMomentsUpload = async () => {
@@ -76,7 +79,7 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
         if (element.type === 'VIDEO') {
           const result = await Video.compress(
             element.file,
-            { compressionMethod: 'auto' },
+            {compressionMethod: 'auto'},
             progress => {
               console.log('Compression Progress: ', progress);
             },
@@ -99,7 +102,8 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
 
     const moodScale = EMOTIONS.findIndex(e => e === postMomentsParams.mood) + 1;
 
-    if (postMomentsParams.caption) formdata.append('post[text]', postMomentsParams.caption);
+    if (postMomentsParams.caption)
+      formdata.append('post[text]', postMomentsParams.caption);
     formdata.append('post[visibility]', 'Public');
     // formdata.append('post[subText]', '');
     formdata.append('users[0][user]', data?.data.user._id);
@@ -113,7 +117,7 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
     if (resData.status !== 200) return alert('Something went wrong');
     reset({
       index: 0,
-      routes: [{ name: 'MomentsUpload', params: matchedUser }],
+      routes: [{name: 'MomentsUpload', params: matchedUser}],
     });
     dispatch(resetState());
 
@@ -131,10 +135,16 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
   };
 
   return (
-    <ScrollView className="bg-black px-7 pb-6 flex-1" contentContainerStyle={{ flex: 1 }}>
+    <ScrollView
+      className="bg-black px-7 pb-6 flex-1"
+      contentContainerStyle={{flex: 1}}>
       <Header
         centerComponent={
-          <Text className={text({ type: 'r16', class: 'text-white text-center px-10' })}>
+          <Text
+            className={text({
+              type: 'r16',
+              class: 'text-white text-center px-10',
+            })}>
             You met @{matchedUser?.user.userName} in person{' '}
             {!matchedUser?.metBefore ? 'for the first time' : ''}. {'\n \n'}
           </Text>
@@ -142,26 +152,38 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
       />
       <View className="flex-1 justify-evenly">
         <View>
-          <Text className={text({ class: 'text-white text-center mt-7', type: 'm28' })}>
+          <Text
+            className={text({
+              class: 'text-white text-center mt-7',
+              type: 'm28',
+            })}>
             <Text className="text-white-o-70">1x</Text>🎉
           </Text>
           <View className="flex-row self-center mb-20 mt-10">
             <View className="overflow-hidden border-white rounded-3xl border-4  -rotate-30 ">
               <Image
-                source={{ uri: getImageLink(data?.data.user.photo.mediaId) }}
+                source={{uri: getImageLink(data?.data.user.photo.mediaId)}}
                 className="w-20 h-20"
               />
             </View>
             <View className="overflow-hidden border-white  rounded-3xl border-4   -left-8 top-2 rotate-30">
               <Image
-                source={{ uri: getImageLink(matchedUser?.user_profile_image.image) }}
+                source={{
+                  uri: getImageLink(matchedUser?.user_profile_image.image),
+                }}
                 className="w-20 h-20"
               />
             </View>
           </View>
         </View>
         <View>
-          <Text className={text({ type: 'b26', class: 'text-white text-center px-10' })}>Mood</Text>
+          <Text
+            className={text({
+              type: 'b26',
+              class: 'text-white text-center px-10',
+            })}>
+            Mood
+          </Text>
           <MoodSlider onChangeMood={mood => dispatch(setMood(mood))} />
         </View>
         <View>

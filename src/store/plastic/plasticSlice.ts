@@ -1,10 +1,10 @@
-import type { PayloadAction } from '@reduxjs/toolkit';
-import { createSlice } from '@reduxjs/toolkit';
-import { PlasticItemType } from 'types/PlasticTypes';
+import type {PayloadAction} from '@reduxjs/toolkit';
+import {createSlice} from '@reduxjs/toolkit';
+import {PlasticItemType} from '../../types/PlasticTypes';
 
 export type PlasticState = {
   plasticId: number | undefined;
-  plasticSizes: (PlasticItemType & { count: number })[];
+  plasticSizes: (PlasticItemType & {count: number})[];
 };
 
 const initialState: PlasticState = {
@@ -18,13 +18,13 @@ export const plasticSlice = createSlice({
   reducers: {
     setPlasticsSize: (state, action: PayloadAction<PlasticItemType[]>) => ({
       ...state,
-      plasticSizes: action.payload.map(item => ({ ...item, count: 0 })),
+      plasticSizes: action.payload.map(item => ({...item, count: 0})),
     }),
 
     increasePlasticCount: (state, action: PayloadAction<number>) => ({
       ...state,
       plasticSizes: state.plasticSizes.map(item =>
-        item._id === action.payload ? { ...item, count: item.count + 1 } : item,
+        item._id === action.payload ? {...item, count: item.count + 1} : item,
       ),
     }),
 
@@ -32,7 +32,7 @@ export const plasticSlice = createSlice({
       ...state,
       plasticSizes: state.plasticSizes.map(item =>
         item._id === action.payload
-          ? { ...item, count: item.count === 0 ? 0 : item.count - 1 }
+          ? {...item, count: item.count === 0 ? 0 : item.count - 1}
           : item,
       ),
     }),
@@ -44,7 +44,11 @@ export const plasticSlice = createSlice({
   },
 });
 
-export const { setPlasticsSize, increasePlasticCount, decreasePlasticCount, setPlasticId } =
-  plasticSlice.actions;
+export const {
+  setPlasticsSize,
+  increasePlasticCount,
+  decreasePlasticCount,
+  setPlasticId,
+} = plasticSlice.actions;
 
 export default plasticSlice.reducer;

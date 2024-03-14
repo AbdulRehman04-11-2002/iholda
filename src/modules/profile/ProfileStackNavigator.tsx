@@ -3,7 +3,7 @@ import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-import JobDashboardStackNavigator from 'modules/jobDashboard/JobDashboardStackNavigator';
+import JobDashboardStackNavigator from '../../modules/jobDashboard/JobDashboardStackNavigator';
 
 import CompletedJobDetailsScreen from './screens/CompletedJobDetailsScreen';
 import MainProfessionProfileScreen from './screens/MainProfessionProfile';
@@ -38,7 +38,11 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 export default function ProfileStackNavigator() {
   return (
     <ProfileStack.Navigator screenOptions={commonScreenOptions}>
-      <ProfileStack.Screen options={commonOptions} name="Profile" component={ProfileScreen} />
+      <ProfileStack.Screen
+        options={commonOptions}
+        name="Profile"
+        component={ProfileScreen}
+      />
       <ProfileStack.Screen
         options={commonOptions}
         name="OtherUserProfile"

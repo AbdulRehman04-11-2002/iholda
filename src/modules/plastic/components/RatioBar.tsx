@@ -1,5 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
-import { text } from 'theme/text';
+import {Pressable, Text, View} from 'react-native';
+import {text} from '../../../theme/text';
 
 type RatioBarProps = {
   cash: number;
@@ -16,18 +16,24 @@ const RatioBar = ({
   onPressRatio,
   customContainerClass,
 }: RatioBarProps) => (
-  <Pressable className={`flex-row w-full ${customContainerClass}`} onPress={onPressRatio}>
+  <Pressable
+    className={`flex-row w-full ${customContainerClass}`}
+    onPress={onPressRatio}>
     <View className="basis-5/6 mr-3">
       <View className="flex-row overflow-hidden rounded-full">
         <View
           className="h-10 bg-slate-600  justify-center items-center"
-          style={{ width: `${cash * 100}%` }}>
-          <Text className={text({ type: 'r18', class: 'text-white' })}>{`${cash * 100}%`}</Text>
+          style={{width: `${cash * 100}%`}}>
+          <Text className={text({type: 'r18', class: 'text-white'})}>{`${
+            cash * 100
+          }%`}</Text>
         </View>
         <View
           className="h-10 bg-green-500 justify-center items-center"
-          style={{ width: `${point * 100}%` }}>
-          <Text className={text({ type: 'r18', class: 'text-white' })}>{`${point * 100}%`}</Text>
+          style={{width: `${point * 100}%`}}>
+          <Text className={text({type: 'r18', class: 'text-white'})}>{`${
+            point * 100
+          }%`}</Text>
         </View>
       </View>
     </View>

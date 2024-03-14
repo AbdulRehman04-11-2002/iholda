@@ -1,6 +1,6 @@
-import { Image, Text, View } from 'react-native';
-import Button from 'components/Button';
-import { text } from 'theme/text';
+import {Image, Text, View} from 'react-native';
+import Button from '../../../components/Button';
+import {text} from '../../../theme/text';
 
 type Props = {
   title: string;
@@ -25,15 +25,24 @@ const CommonActivity = ({
   <View className="flex-row items-center mb-7">
     <View className="flex-row">
       <View className="rounded-full bg-gray-400 justify-center items-center">
-        <Image source={{ uri: avatars.user1 }} className="w-11 h-11 rounded-full" />
+        <Image
+          source={{uri: avatars.user1}}
+          className="w-11 h-11 rounded-full"
+        />
       </View>
     </View>
     <View className="ml-4 flex-1">
-      <Text numberOfLines={2} className={text({ type: 'b15' })} style={{ color: '#606060' }}>
+      <Text
+        numberOfLines={2}
+        className={text({type: 'b15'})}
+        style={{color: '#606060'}}>
         {title}
       </Text>
-      <Text className={text({ type: 'r12', class: ' mt-1.5' })}>
-        {subTitle} <Text className={text({ type: 'm12', class: 'text-red-500' })}>{time}</Text>
+      <Text className={text({type: 'r12', class: ' mt-1.5'})}>
+        {subTitle}{' '}
+        <Text className={text({type: 'm12', class: 'text-red-500'})}>
+          {time}
+        </Text>
       </Text>
     </View>
     <View>
@@ -41,10 +50,10 @@ const CommonActivity = ({
         <Button
           title="Follow back"
           customContainer="bg-lightBlue px-2 py-1.5 rounded-md"
-          customTextClass={text({ type: 'r12', class: 'text-black' })}
+          customTextClass={text({type: 'r12', class: 'text-black'})}
         />
       ) : postThumbnail ? (
-        <Image source={{ uri: postThumbnail }} className="w-10 h-10 rounded-md" />
+        <Image source={{uri: postThumbnail}} className="w-10 h-10 rounded-md" />
       ) : null}
     </View>
   </View>

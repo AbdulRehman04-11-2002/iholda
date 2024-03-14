@@ -1,8 +1,8 @@
-import { View } from 'react-native';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import Header from 'components/Header/Header';
+import {View} from 'react-native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
 
-import { MomentsStackParamList } from '../MomentsStackNavigator';
+import {MomentsStackParamList} from '../MomentsStackNavigator';
 
 const MomentDetailsScreen = () => {
   const {} = useNavigation<NavigationProp<MomentsStackParamList>>();

@@ -10,47 +10,56 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import Header from 'components/Header/Header';
-import Icons from 'components/Icons';
-import Input from 'components/Input';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
+import {
+  NavigationProp,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
+import Icons from '../../../components/Icons';
+import Input from '../../../components/Input';
+import {useAppNavigation} from '../../../hooks/useAppNavigation';
+import colors from '../../../theme/colors';
+import {text} from '../../../theme/text';
 
-import { FeedStackParamList } from '../FeedStackNavigator';
-import { useEffect, useState } from 'react';
-import Api from 'services/Api';
-import { getImageLink, getVideoLink } from 'modules/moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
-import { ResizeMode } from 'expo-av';
-import Antdesign from '@expo/vector-icons/AntDesign';
-import VideoPlayer from 'expo-video-player';
+import {FeedStackParamList} from '../FeedStackNavigator';
+import {useEffect, useState} from 'react';
+import Api from '../../../services/Api';
+import {
+  getImageLink,
+  getVideoLink,
+} from '../../../modules/moments/helpers/imageHelpers';
+import {useDispatch, useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
+import Video from 'react-native-video';
+import Antdesign from 'react-native-vector-icons/AntDesign';
+import {setSelectedRestaurant} from '../../../store/restaurant/restaurantSlice';
 
 type Categories =
-  | { slug: 'all'; name: 'All' }
-  | { slug: 'video'; name: 'Videos' }
-  | { slug: 'restaurant'; name: 'Restaurant' }
-  | { slug: 'user'; name: 'People' };
+  | {slug: 'all'; name: 'All'}
+  | {slug: 'video'; name: 'Videos'}
+  | {slug: 'restaurant'; name: 'Restaurant'}
+  | {slug: 'user'; name: 'People'};
 
 const categories: Categories[] = [
-  { slug: 'all', name: 'All' },
-  { slug: 'video', name: 'Videos' },
-  { slug: 'user', name: 'People' },
-  { slug: 'restaurant', name: 'Restaurant' },
+  {slug: 'all', name: 'All'},
+  {slug: 'video', name: 'Videos'},
+  {slug: 'user', name: 'People'},
+  {slug: 'restaurant', name: 'Restaurant'},
 ];
 
 const FeedMomentsSearchScreen = () => {
   const navigation: any = useNavigation();
+  const dispatch = useDispatch();
   // TODO: add types
   const [searchResult, setSearchResult] = useState<any>([]);
   const [searchType, setSearchType] = useState<Categories>(categories[0]);
   const [isLoading, setIsLoading] = useState(false);
   const [searchTxt, setSearchTxt] = useState('');
   const [page, setPage] = useState(1);
-  const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
-  const { user } = useSelector(userSelector);
+  const {navigate}: any =
+    useAppNavigation<NavigationProp<FeedStackParamList>>();
+  const {user} = useSelector(userSelector);
 
   const isFocused = useIsFocused();
 
@@ -64,7 +73,7 @@ const FeedMomentsSearchScreen = () => {
     const response = await fetch(url, {
       method: 'GET',
     });
-    return { ...(await response.json()), status: response.status };
+    return {...(await response.json()), status: response.status};
   }
 
   const search = async (query: boolean = false, specificPage?: number) => {
@@ -79,12 +88,17 @@ const FeedMomentsSearchScreen = () => {
     // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (searchType.slug === 'video') setSearchResult(res.data?.metUsers);
     if (searchType.slug === 'user')
-      setSearchResult(res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)));
-    if (searchType.slug === 'restaurant') setSearchResult(res.data?.restaurants);
+      setSearchResult(
+        res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)),
+      );
+    if (searchType.slug === 'restaurant')
+      setSearchResult(res.data?.restaurants);
     // item?.followers?.includes(user?._id)
     if (searchType.slug === 'all')
       setSearchResult([
-        ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
+        ...res.data?.users
+          ?.filter((e: any) => !e?.followers?.includes(user?._id))
+          ?.slice(0, 3),
         ...res.data?.metUsers,
       ]);
     setIsLoading(false);
@@ -93,17 +107,23 @@ const FeedMomentsSearchScreen = () => {
     // else setSearchResult(prevState => prevState.concat(res.data));
   };
 
-  const followUnfollowUser = async (userId: string, followed: boolean, userIndex: number) => {
+  const followUnfollowUser = async (
+    userId: string,
+    followed: boolean,
+    userIndex: number,
+  ) => {
     try {
       await Api.followUnFollowUseer(userId, followed);
 
       // const userIndex = searchResult.findIndex((d: any) => d._id == userId);
 
       const followers = followed
-        ? searchResult[userIndex].followers.filter((f: string) => f !== user?._id)
+        ? searchResult[userIndex].followers.filter(
+            (f: string) => f !== user?._id,
+          )
         : [...searchResult[userIndex].followers, user?._id];
 
-      searchResult[userIndex] = { ...searchResult[userIndex], followers };
+      searchResult[userIndex] = {...searchResult[userIndex], followers};
 
       setSearchResult([...searchResult]);
     } catch (error) {
@@ -116,15 +136,22 @@ const FeedMomentsSearchScreen = () => {
       //Footer View with Load More button
       <View>
         <TouchableOpacity activeOpacity={0.9}>
-          {isLoading ? <ActivityIndicator style={{ marginLeft: 8 }} /> : null}
+          {isLoading ? <ActivityIndicator style={{marginLeft: 8}} /> : null}
         </TouchableOpacity>
       </View>
     );
   };
 
-  const isCloseToBottom = ({ layoutMeasurement, contentOffset, contentSize }: any) => {
+  const isCloseToBottom = ({
+    layoutMeasurement,
+    contentOffset,
+    contentSize,
+  }: any) => {
     const paddingToBottom = 20;
-    return layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom;
+    return (
+      layoutMeasurement.height + contentOffset.y >=
+      contentSize.height - paddingToBottom
+    );
   };
 
   const searchList = (page?: number) => {
@@ -170,11 +197,13 @@ const FeedMomentsSearchScreen = () => {
           horizontal
           keyExtractor={e => e.slug}
           showsHorizontalScrollIndicator={false}
-          renderItem={({ item: c, index }) => (
+          renderItem={({item: c, index}) => (
             <TouchableOpacity
               onPress={() => setSearchType(c)}
               className={
-                (searchType.slug === c.slug ? 'bg-[#ffde71] ' : 'border border-[#808080]') +
+                (searchType.slug === c.slug
+                  ? 'bg-[#ffde71] '
+                  : 'border border-[#808080]') +
                 'flex-grow-0 py-1 px-4 rounded-[50px] mx-1'
               }
               style={
@@ -195,24 +224,30 @@ const FeedMomentsSearchScreen = () => {
                       marginLeft: index === 0 ? 45 : 12,
                     }
               }>
-              <Text className={text({ type: 'm16', class: 'text-center' })}>{c.name}</Text>
+              <Text className={text({type: 'm16', class: 'text-center'})}>
+                {c.name}
+              </Text>
             </TouchableOpacity>
           )}
         />
       </View>
 
-      <View style={{ height: 20 }} />
+      <View style={{height: 20}} />
 
       <ScrollView className="px-5">
         {isLoading ? (
           <ActivityIndicator />
         ) : (
-          <View className={`flex-row justify-between`} style={{ flexWrap: 'wrap' }}>
+          <View
+            className={`flex-row justify-between`}
+            style={{flexWrap: 'wrap'}}>
             {searchResult?.map((item: any, index: number) => {
               // const isUser = item?.users && item?.users[0]?.metCount !== undefined;
               const isUser = !item?.post;
               const isRestaurant = item?.merchant;
-              const isFollowed = isUser ? item?.followers?.includes(user?._id) : false;
+              const isFollowed = isUser
+                ? item?.followers?.includes(user?._id)
+                : false;
 
               // if (index === 0) console.log(item);
 
@@ -221,10 +256,13 @@ const FeedMomentsSearchScreen = () => {
                 return isRestaurant ? (
                   <TouchableOpacity
                     onPress={() => {
-                      navigation.navigate('RestaurentDetail', { item });
+                      dispatch(setSelectedRestaurant(item));
+                      navigation.navigate('RestaurentDetail', {item});
                     }}
                     // className="flex-1 mx-2 mb-1 ml-4 bg-black w-full"
-                    className={`${index === 0 ? 'w-[100%]' : 'w-[49%]'} mt-2 pl-0`}>
+                    className={`${
+                      index === 0 ? 'w-[100%]' : 'w-[49%]'
+                    } mt-2 pl-0`}>
                     <ImageBackground
                       source={{
                         uri: getImageLink(item?.coverImage?.mediaId),
@@ -240,17 +278,23 @@ const FeedMomentsSearchScreen = () => {
                           gap: 5,
                         }}>
                         <Antdesign name="hearto" color={'#fff'} size={20} />
-                        <Text className={text({ type: 'r12', class: 'text-white' })}>
+                        <Text
+                          className={text({type: 'r12', class: 'text-white'})}>
                           {item?.likeCount ? item?.likeCount : 0}
                         </Text>
                       </View>
                     </ImageBackground>
                     <View className="flex-row justify-between mt-1 px-1">
-                      <Text className={text({ type: 'r13', class: 'font-bold' })}>{item.name}</Text>
+                      <Text className={text({type: 'r13', class: 'font-bold'})}>
+                        {item.name}
+                      </Text>
                       <View className="flex-row items-center gap-3">
                         <Antdesign name="star" color={'#ffc859'} size={15} />
 
-                        <Text className={text({ type: 'r13', class: 'font-bold' })}>5.0</Text>
+                        <Text
+                          className={text({type: 'r13', class: 'font-bold'})}>
+                          5.0
+                        </Text>
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -258,9 +302,14 @@ const FeedMomentsSearchScreen = () => {
                   isMe(item?._id ?? '') ? null : (
                     <TouchableOpacity
                       onPress={() => {
-                        navigate(isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain', {
-                          userId: item?._id,
-                        });
+                        navigate(
+                          isMe(item?._id ?? '')
+                            ? 'ProfileStack'
+                            : 'OtherUserProfileMain',
+                          {
+                            userId: item?._id,
+                          },
+                        );
                       }}
                       className="p-2 flex-row items-center px-0 w-full">
                       <Image
@@ -270,37 +319,51 @@ const FeedMomentsSearchScreen = () => {
                             : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg23bqTJ8NSFQ6vjY81zv-2Av8fZY6Zls9gg&usqp=CAU',
                         }}
                         resizeMode={item?.photo?.mediaId ? 'cover' : 'contain'}
-                        style={{ width: 40, height: 40, borderRadius: 50, marginRight: 10 }}
+                        style={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 50,
+                          marginRight: 10,
+                        }}
                       />
-                      <View style={{ flex: 1 }}>
+                      <View style={{flex: 1}}>
                         <Text className="font-semibold">{item.userName}</Text>
-                        <Text className="text-gray-500">Met {item?.metPeopleCount} people</Text>
+                        <Text className="text-gray-500">
+                          Met {item?.metPeopleCount} people
+                        </Text>
                       </View>
                       <View>
                         <TouchableOpacity
-                          onPress={() => followUnfollowUser(item?._id, isFollowed, index)}
-                          className={isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
-                          style={{ paddingVertical: 5, paddingHorizontal: 15, borderRadius: 5 }}>
-                          <Text style={{ fontSize: 13 }}>
+                          onPress={() =>
+                            followUnfollowUser(item?._id, isFollowed, index)
+                          }
+                          className={
+                            isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'
+                          }
+                          style={{
+                            paddingVertical: 5,
+                            paddingHorizontal: 15,
+                            borderRadius: 5,
+                          }}>
+                          <Text style={{fontSize: 13}}>
                             {isFollowed ? 'Following' : 'Follow'}
                           </Text>
                         </TouchableOpacity>
                       </View>
                     </TouchableOpacity>
                   )
-                ) : index === 0 && searchType.slug === categories[0].slug ? null : (
+                ) : index === 0 &&
+                  searchType.slug === categories[0].slug ? null : (
                   <View className="w-[48%]  mb-1">
                     {item.post?.media[0]?.mediaType?.includes('video') ? (
                       <View className="rounded-md overflow-hidden w-[100%] h-[240px]">
-                        <VideoPlayer
-                          videoProps={{
-                            shouldPlay: false,
-                            resizeMode: ResizeMode.CONTAIN,
-                            source: {
-                              uri: getVideoLink(item.post?.media[0]?.mediaId),
-                            },
-                            className: 'rounded-md w-[100%] h-[100%]',
+                        <Video
+                          paused={true}
+                          resizeMode="contain"
+                          source={{
+                            uri: getVideoLink(item.post?.media[0]?.mediaId),
                           }}
+                          className="rounded-md w-[100%] h-[100%]"
                         />
                       </View>
                     ) : (
@@ -312,12 +375,14 @@ const FeedMomentsSearchScreen = () => {
                         className="rounded-md w-[100%] h-[240px]"
                       />
                     )}
-                    <Text className={text({ type: 'r12' })}>{item.metTitle}</Text>
+                    <Text className={text({type: 'r12'})}>{item.metTitle}</Text>
                     <View className="flex-row justify-between mt-1">
-                      <Text className={text({ type: 'r12' })} style={{ fontWeight: 'bold' }}>
+                      <Text
+                        className={text({type: 'r12'})}
+                        style={{fontWeight: 'bold'}}>
                         @{item?.users ? item.users[0]?.userName : ''}
                       </Text>
-                      <Text className={text({ type: 'r12' })}>
+                      <Text className={text({type: 'r12'})}>
                         {item.post?.likes?.length} likes
                       </Text>
                     </View>

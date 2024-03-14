@@ -3,15 +3,16 @@ import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-import { ConfirmReferenceScreen } from './screens/ConfirmReferenceScreen';
-import { ConfirmedReferenceScreen } from './screens/ConfirmedReferenceScreen';
+import {ConfirmReferenceScreen} from './screens/ConfirmReferenceScreen';
+import {ConfirmedReferenceScreen} from './screens/ConfirmedReferenceScreen';
 
 export type AcceptReferenceStackParamList = {
   ConfirmReference: undefined;
   ReferenceComplete: undefined;
 };
 
-const AcceptReferenceStack = createNativeStackNavigator<AcceptReferenceStackParamList>();
+const AcceptReferenceStack =
+  createNativeStackNavigator<AcceptReferenceStackParamList>();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,

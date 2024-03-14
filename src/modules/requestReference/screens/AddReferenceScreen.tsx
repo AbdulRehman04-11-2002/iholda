@@ -1,18 +1,25 @@
-import Header from 'components/Header/Header';
-import { View, Text, TextInput, FlatList, ActivityIndicator } from 'react-native';
-import { text } from 'theme/text';
-import { CustomReferenceContact } from '../components/CustomReferenceContact';
-import { height } from 'utils/helpers';
-import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
-import { useSelector } from 'react-redux';
-import { useEffect } from 'react';
+import Header from '../../../components/Header/Header';
+import {View, Text, TextInput, FlatList, ActivityIndicator} from 'react-native';
+import {text} from '../../../theme/text';
+import {CustomReferenceContact} from '../components/CustomReferenceContact';
+import {height} from '../../../utils/helpers';
+import {useRequestReferenceAction} from '../hooks/useRequestReferenceActions';
+import {useSelector} from 'react-redux';
+import {useEffect} from 'react';
 import React from 'react';
 
 export const AddReferenceScreen = React.memo(() => {
-  const { searchText, handleChangeText, handleSearchUsers, handleLoadMore, isLoading } =
-    useRequestReferenceAction();
+  const {
+    searchText,
+    handleChangeText,
+    handleSearchUsers,
+    handleLoadMore,
+    isLoading,
+  } = useRequestReferenceAction();
   const searchData = useSelector(state => state.userReference.searchUsers);
-  const referenceUsers = useSelector(state => state.userReference.referenceUsers);
+  const referenceUsers = useSelector(
+    state => state.userReference.referenceUsers,
+  );
   const isSmallScreen = height < 700;
 
   const filteredSearchData = searchData.filter(item => {
@@ -28,7 +35,9 @@ export const AddReferenceScreen = React.memo(() => {
       <Header
         showBackIcon
         centerComponent={
-          <Text className={text({ type: 'm16', class: 'mt-2 text-lg' })}>Reference</Text>
+          <Text className={text({type: 'm16', class: 'mt-2 text-lg'})}>
+            Reference
+          </Text>
         }
       />
       <View className={`mb-6 ${isSmallScreen ? 'mt-8' : 'mt-12'}`}>
@@ -47,7 +56,7 @@ export const AddReferenceScreen = React.memo(() => {
         <FlatList
           data={filteredSearchData}
           keyExtractor={item => item._id}
-          renderItem={({ item }) => <CustomReferenceContact data={item} />}
+          renderItem={({item}) => <CustomReferenceContact data={item} />}
           showsVerticalScrollIndicator={false}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.3}

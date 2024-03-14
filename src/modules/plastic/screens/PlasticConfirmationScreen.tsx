@@ -1,17 +1,17 @@
-import { ScrollView, Text, View } from 'react-native';
-import Button from 'components/Button';
-import ErrorModal from 'components/ErrorModal';
-import Header from 'components/Header/Header';
-import { text } from 'theme/text';
-import { CashAndPointsFixture } from 'utils/fixtures';
+import {ScrollView, Text, View} from 'react-native';
+import Button from '../../../components/Button';
+import ErrorModal from '../../../components/ErrorModal';
+import Header from '../../../components/Header/Header';
+import {text} from '../../../theme/text';
+import {CashAndPointsFixture} from '../../../utils/fixtures';
 
 import AddedPlasticInformationLabel from '../components/AddedPlasticInformationLabel';
 import AddedPlasticInformationStats from '../components/AddedPlasticInformationStats';
 import AddedPlasticTotalInformation from '../components/AddedPlasticTotalInformation';
 import RatioBar from '../components/RatioBar';
 import ResultBarCashAndPoints from '../components/ResultBarCashAndPoint';
-import { usePlasticConfirmationActions } from '../hooks/usePlasticConfirmationActions';
-import CustomErrorModal from 'components/ErrorModal/errorModal';
+import {usePlasticConfirmationActions} from '../hooks/usePlasticConfirmationActions';
+import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 
 const PlasticConfirmationScreen = () => {
   const {
@@ -26,7 +26,7 @@ const PlasticConfirmationScreen = () => {
     modalVisible,
     modalClose,
     modalText,
-    getTotalCp
+    getTotalCp,
   } = usePlasticConfirmationActions();
 
   return (
@@ -37,10 +37,18 @@ const PlasticConfirmationScreen = () => {
         {addedPlastics.map(plastic => (
           <AddedPlasticInformationStats key={plastic._id} plastic={plastic} />
         ))}
-        <AddedPlasticTotalInformation totalPlastic={totalPlastic} totalPrice={totalPrice} />
+        <AddedPlasticTotalInformation
+          totalPlastic={totalPlastic}
+          totalPrice={totalPrice}
+        />
         <View>
-          <Text className={text({ type: 'r12', class: 'text-center text-black-o-70. mb-8' })}>
-            Choose how you want to split your reward between cash and community points
+          <Text
+            className={text({
+              type: 'r12',
+              class: 'text-center text-black-o-70. mb-8',
+            })}>
+            Choose how you want to split your reward between cash and community
+            points
           </Text>
         </View>
         <View>

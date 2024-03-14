@@ -1,15 +1,15 @@
-import { View } from 'react-native';
+import {View} from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
-import { useQuery } from 'react-query';
-import Api from 'services/Api';
-import { useEffect, useState } from 'react';
-import { UserMoment } from '../types';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
+import {useQuery} from 'react-query';
+import Api from '../../../services/Api';
+import {useEffect, useState} from 'react';
+import {UserMoment} from '../types';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
 
 interface Props {
   followers: string;
@@ -32,9 +32,9 @@ const Profile = ({
   userName,
   description,
   otherUser,
-  // isBookmark = false
-}: Props) => {
-  const [data, setData] = useState<{ data: { data: UserMoment[] } }>();
+}: // isBookmark = false
+Props) => {
+  const [data, setData] = useState<{data: {data: UserMoment[]}}>();
   const [activeIndex, setActiveIndex] = useState(0);
   // const [isBookmark, setIsBookmark] = useState(false);
   const {user} = useSelector(userSelector);
@@ -43,7 +43,7 @@ const Profile = ({
     // if (getBookmarks === 2) setIsBookmark(true);
     try {
       setActiveIndex(getBookmarks);
-      setData({ data: { data: [] } });
+      setData({data: {data: []}});
       const response = await fetch(
         `${Api.baseUrl}${getBookmarks ? 'user/bookmarks' : 'met'}?${
           metsUserId ? `userId=${metsUserId}` : ''
@@ -57,10 +57,10 @@ const Profile = ({
 
       const data = await response.json();
       console.log(
-        getBookmarks === 2 ? { data: { data: data?.data?.posts } } : data,
+        getBookmarks === 2 ? {data: {data: data?.data?.posts}} : data,
       );
 
-      setData(getBookmarks === 2 ? { data: { data: data?.data?.posts } } : data);
+      setData(getBookmarks === 2 ? {data: {data: data?.data?.posts}} : data);
     } catch (error) {
       console.log('🚀 ~ getRatings ~ error:', error);
     }
@@ -91,12 +91,23 @@ const Profile = ({
           />
           <View className="border-[0.5px] border-black-o-10" />
           {!otherUser ? (
-            <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={i => getMets(i)} />
-          ) : <View className='h-5' />}
+            <ProfilePostTabs
+              activeIndex={activeIndex}
+              onPressTabItem={i => getMets(i)}
+            />
+          ) : (
+            <View className="h-5" />
+          )}
         </>
       }
-      renderItem={({ item, index }) => (
-        <ProfilePostItem sendData={activeIndex === 2} user={user ?? null} onPress={onPressMet} item={item} index={index} />
+      renderItem={({item, index}) => (
+        <ProfilePostItem
+          sendData={activeIndex === 2}
+          user={user ?? null}
+          onPress={onPressMet}
+          item={item}
+          index={index}
+        />
       )}
     />
   );

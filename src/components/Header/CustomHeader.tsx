@@ -1,11 +1,9 @@
 import React from 'react';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icons from 'components/Icons';
-import { useAppNavigation } from 'hooks/useAppNavigation';
-import { text } from 'theme/text';
-import { getHitSlop } from 'utils/helpers';
-import { verticalScale } from '../../utils/helpers';
+import {Pressable, Text, TouchableOpacity, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import Icons from '../../components/Icons';
+import {useAppNavigation} from '../../hooks/useAppNavigation';
+import {getHitSlop} from '../../utils/helpers';
 
 type Props = {
   title?: string;
@@ -31,29 +29,31 @@ const CustomHeader = ({
   customTopHeight,
   extraTitleStyles,
 }: Props) => {
-  const { top } = useSafeAreaInsets();
-  const { goBack } = useAppNavigation<{ goBack: () => void }>();
+  const {top} = useSafeAreaInsets();
+  const {goBack} = useAppNavigation<{goBack: () => void}>();
 
   return (
     <View
       className="flex-row items-center content-center justify-between self-center"
-      style={{ marginTop: customTopHeight || top + 8, zIndex: 10 }}>
+      style={{marginTop: customTopHeight || top + 8, zIndex: 10}}>
       <View className="w-1/4">
         {showBackIcon && (
-          <TouchableOpacity onPress={goBack} hitSlop={getHitSlop({ value: 20 })}>
+          <TouchableOpacity onPress={goBack} hitSlop={getHitSlop({value: 20})}>
             <Icons.ArrowLeftIcon color={backIconColor} />
           </TouchableOpacity>
         )}
       </View>
       <View className="w-1/2 items-center">
         {title && !centerComponent && (
-          <Text style={[{ fontSize: 14, textAlign: 'center' }, extraTitleStyles]}>{title}</Text>
+          <Text style={[{fontSize: 14, textAlign: 'center'}, extraTitleStyles]}>
+            {title}
+          </Text>
         )}
         {!!centerComponent && centerComponent}
       </View>
       <View className="w-1/4">
         {!!rightComponent && (
-          <Pressable onPress={onPressRight} hitSlop={getHitSlop({ value: 20 })}>
+          <Pressable onPress={onPressRight} hitSlop={getHitSlop({value: 20})}>
             {rightComponent}
           </Pressable>
         )}

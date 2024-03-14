@@ -1,12 +1,16 @@
-import { memo } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
-import Header from 'components/Header/Header';
-import Icons from 'components/Icons';
-import colors from 'theme/colors';
-import { text } from 'theme/text';
-import { getHitSlop, units } from 'utils/helpers';
+import {memo} from 'react';
+import {Pressable, Text, View} from 'react-native';
+import Animated, {
+  interpolate,
+  SharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
+import {LinearGradient} from 'react-native-linear-gradient';
+import Header from '../../../../components/Header/Header';
+import Icons from '../../../../components/Icons';
+import colors from '../../../../theme/colors';
+import {text} from '../../../../theme/text';
+import {getHitSlop, units} from '../../../../utils/helpers';
 
 type Props = {
   title?: string;
@@ -66,7 +70,9 @@ const ProfessionProfileHeader = ({
   });
 
   return (
-    <Animated.View className="z-10  w-full" style={animatedImageAndContainerStyle}>
+    <Animated.View
+      className="z-10  w-full"
+      style={animatedImageAndContainerStyle}>
       <LG
         colors={[
           colors['black-o-025'],
@@ -80,20 +86,29 @@ const ProfessionProfileHeader = ({
           leftComponent={
             <Pressable
               onPress={goBack}
-              hitSlop={getHitSlop({ value: 20 })}
+              hitSlop={getHitSlop({value: 20})}
               className="bg-white p-1.5 rounded-full w-10 h-10 justify-center items-center z-20">
               <Icons.ArrowLeftIcon />
             </Pressable>
           }
           centerComponent={
-            <Animated.View className="mx-2 flex-shrink" style={opacityHeaderStyle}>
+            <Animated.View
+              className="mx-2 flex-shrink"
+              style={opacityHeaderStyle}>
               <Text
                 numberOfLines={2}
-                className={text({ type: 'b18', class: 'text-white text-center' })}>
+                className={text({
+                  type: 'b18',
+                  class: 'text-white text-center',
+                })}>
                 {title}
               </Text>
               {
-                <Text className={text({ type: 'r12', class: 'text-white text-center' })}>
+                <Text
+                  className={text({
+                    type: 'r12',
+                    class: 'text-white text-center',
+                  })}>
                   {location}
                 </Text>
               }
@@ -108,16 +123,30 @@ const ProfessionProfileHeader = ({
       </LG>
       <Animated.Image
         className={'w-full bg-black'}
-        source={{ uri: 'https://i.pravatar.cc/1024?img=34' }}
-        style={[{ width: '100%', height: units.vh * 50 }, animatedImageAndContainerStyle]}
+        source={{uri: 'https://i.pravatar.cc/1024?img=34'}}
+        style={[
+          {width: '100%', height: units.vh * 50},
+          animatedImageAndContainerStyle,
+        ]}
       />
       {isPassive && (
         <Animated.View
-          className={'w-full bg-black-o-60 absolute z-20 items-center justify-center'}
-          style={[{ width: '100%', height: units.vh * 50 }, animatedImageAndContainerStyle]}>
+          className={
+            'w-full bg-black-o-60 absolute z-20 items-center justify-center'
+          }
+          style={[
+            {width: '100%', height: units.vh * 50},
+            animatedImageAndContainerStyle,
+          ]}>
           <Animated.View style={opacityDateStyle}>
-            <Text className={text({ type: 'b24', class: 'text-white-o-60' })}>Task completed</Text>
-            <Text className={text({ type: 'b24', class: 'text-white-o-60 text-center' })}>
+            <Text className={text({type: 'b24', class: 'text-white-o-60'})}>
+              Task completed
+            </Text>
+            <Text
+              className={text({
+                type: 'b24',
+                class: 'text-white-o-60 text-center',
+              })}>
               04-09-2023
             </Text>
           </Animated.View>
@@ -134,14 +163,18 @@ const ProfessionProfileHeader = ({
         className="items-center justify-between flex-row absolute w-full bottom-0 px-4 pb-2 z-30"
         style={opacityBottomContainerStyle}>
         <View>
-          <Text className={text({ type: 'b24', class: 'text-white' })}>{title}</Text>
+          <Text className={text({type: 'b24', class: 'text-white'})}>
+            {title}
+          </Text>
           {!!subtitle && (
-            <Text className={text({ type: 'r16', class: 'text-white' })}>
+            <Text className={text({type: 'r16', class: 'text-white'})}>
               At <Text className="text-green-400">{subtitle}</Text>
             </Text>
           )}
           {!!location && (
-            <Text className={text({ type: 'r16', class: 'text-white' })}>{location}</Text>
+            <Text className={text({type: 'r16', class: 'text-white'})}>
+              {location}
+            </Text>
           )}
         </View>
         <Pressable onPress={onSave} className="items-center justify-center">

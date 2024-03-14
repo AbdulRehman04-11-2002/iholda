@@ -1,21 +1,25 @@
-import { Image, Text, View } from 'react-native';
-import Button from 'components/Button';
-import Icons from 'components/Icons';
-import { text } from 'theme/text';
-import { height } from 'utils/helpers';
+import {Image, Text, View} from 'react-native';
+import Button from '../../../components/Button';
+import Icons from '../../../components/Icons';
+import {text} from '../../../theme/text';
+import {height} from '../../../utils/helpers';
 
 import TransactionInOut from '../components/TransactionInOut';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { useQuery } from 'react-query';
-import Api from 'services/Api';
-import { useEffect } from 'react';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
+import {useQuery} from 'react-query';
+import Api from '../../../services/Api';
+import {useEffect} from 'react';
 
 const Wallet = () => {
   const navigation: any = useNavigation();
-  const { data, refetch, isLoading } = useQuery('walletBalance', Api.getWalletBalance, {
-    refetchOnWindowFocus: true,
-  });
-  const { data: transactions, refetch: refetchTransactions } = useQuery(
+  const {data, refetch, isLoading} = useQuery(
+    'walletBalance',
+    Api.getWalletBalance,
+    {
+      refetchOnWindowFocus: true,
+    },
+  );
+  const {data: transactions, refetch: refetchTransactions} = useQuery(
     'walletTransactions',
     Api.getTransactions,
     {
@@ -37,7 +41,10 @@ const Wallet = () => {
       hour12: true,
     };
 
-    const formattedDateString = new Intl.DateTimeFormat('en-US', options).format(inputDate);
+    const formattedDateString = new Intl.DateTimeFormat(
+      'en-US',
+      options,
+    ).format(inputDate);
 
     return formattedDateString;
   };
@@ -53,23 +60,28 @@ const Wallet = () => {
   // console.log('🚀 ~ file: Wallet.tsx:17 ~ Wal ~ wallet:', data?.data?.wallet);
   // plastic/balance
   return (
-    <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
+    <View
+      className="flex-1 bg-white pt-6 px-6"
+      style={{minHeight: height + 200}}>
       <View className="border-b1 rounded-xl p-6">
-        <Text className={text({ class: 'text-center', type: 'm12' })}>Available balance</Text>
-        <Text className={text({ class: 'text-center mt-7', type: 'b44' })}>
-          {data?.data?.wallet?.availableBalance?.toFixed(2) ?? 0}cfa
+        <Text className={text({class: 'text-center', type: 'm12'})}>
+          Available balance
+        </Text>
+        <Text className={text({class: 'text-center mt-7', type: 'b44'})}>
+          {data?.data?.wallet?.availableBalance?.toFixed(2) ?? 0}
         </Text>
         <Button
           title="Cash Out"
           type="solid"
           customContainer="bg-green-600 mt-6"
           onPress={() =>
-            !isLoading && navigation.navigate('WalletStack', { wallet: data?.data?.wallet })
+            !isLoading &&
+            navigation.navigate('WalletStack', {wallet: data?.data?.wallet})
           }
         />
       </View>
       <View className="mt-11">
-        <Text className={text({ type: 'm10', class: 'text-black-o-50 mb-6' })}>
+        <Text className={text({type: 'm10', class: 'text-black-o-50 mb-6'})}>
           Past transactions
         </Text>
         {transactions?.data?.transactionData?.map((item: any) => (

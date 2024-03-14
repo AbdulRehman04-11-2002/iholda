@@ -1,17 +1,18 @@
-import { useRef, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
-import PagerView, { PagerViewOnPageScrollEvent } from 'react-native-pager-view';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import Header from 'components/Header/Header';
+import {useRef, useState} from 'react';
+import {FlatList, Pressable, View} from 'react-native';
+import PagerView, {PagerViewOnPageScrollEvent} from 'react-native-pager-view';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import Header from '../../../components/Header/Header';
 
 import AppliedUserItem from '../components/AppliedUserItem';
 import JobTabs from '../components/JobTabs';
-import { JobDashboardStackParamList } from '../JobDashboardStackNavigator';
+import {JobDashboardStackParamList} from '../JobDashboardStackNavigator';
 
 const JobApplicationsScreen = () => {
   const [index, setIndex] = useState(0);
   const pagerViewRef = useRef<PagerView>(null);
-  const { navigate } = useNavigation<NavigationProp<JobDashboardStackParamList>>();
+  const {navigate} =
+    useNavigation<NavigationProp<JobDashboardStackParamList>>();
 
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
@@ -19,7 +20,7 @@ const JobApplicationsScreen = () => {
   };
 
   const goToProfile = () => {
-    navigate('ProfileStack', { screen: 'OtherUserProfile' });
+    navigate('ProfileStack', {screen: 'OtherUserProfile'});
   };
 
   const onPageScroll = (e: PagerViewOnPageScrollEvent) => {

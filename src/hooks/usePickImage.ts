@@ -1,51 +1,41 @@
-import { useState } from 'react';
-import * as ImagePicker from 'expo-image-picker';
-import { getImageFormatFromUrl } from 'utils/helpers';
-import * as MediaLibrary from 'expo-media-library';
+import {useState} from 'react';
+import {
+  ImagePickerResponse,
+  launchImageLibrary,
+} from 'react-native-image-picker';
+import {getImageFormatFromUrl} from '../utils/helpers';
 
 const usePickImage = () => {
-  // TODO: make type
-  const [pickedImage, setPickedImage] = useState<any>('');
+  const [pickedImage, setPickedImage] = useState(null);
   const [pickingLoading, setPickingLoading] = useState(false);
 
-  const pickImage = async (
-    type: ImagePicker.MediaTypeOptions = ImagePicker.MediaTypeOptions.Images,
-    allowsEditing = true,
-    getAssetInfo = false
-  ) => {
+  const pickImage = async (type = 'photo') => {
     setPickingLoading(true);
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: type,
-      allowsEditing,
-      base64: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    }).catch(() => null);
 
-    if (!result?.canceled) {
-      const imageFormat = getImageFormatFromUrl(result?.assets[0].uri);
-      if(getAssetInfo)
-      MediaLibrary.getAssetInfoAsync(result?.assets[0].assetId)
-        .then((val) => {
-          console.log(val, "darereere-----------");
-          setPickedImage({
-            base64: `data:image/${imageFormat};base64,${result?.assets[0].base64}`,
-            uri: val?.localUri? val.localUri:val?.uri,
-            format: imageFormat,
-            type: result?.assets[0].type,
-          });
-          
-        });
-        else
+    const options = {
+      mediaType: type,
+      includeBase64: true,
+      quality: 1,
+    };
+
+    launchImageLibrary(options, (response: ImagePickerResponse) => {
+      if (response.didCancel) {
+        console.log('User cancelled image picker');
+      } else if (response.errorCode) {
+        console.log('ImagePicker Error: ', response.errorMessage);
+      } else {
+        const source = response.assets[0];
+        const imageFormat = getImageFormatFromUrl(source.uri);
+
         setPickedImage({
-          base64: `data:image/${imageFormat};base64,${result?.assets[0].base64}`,
-          uri: result?.assets[0]?.uri,
+          base64: `data:image/${imageFormat};base64,${source.base64}`,
+          uri: source.uri,
           format: imageFormat,
-          type: result?.assets[0].type,
+          type: source.type,
         });
-    }
-
-    setPickingLoading(false);
+      }
+      setPickingLoading(false);
+    });
   };
 
   return {

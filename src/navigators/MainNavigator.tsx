@@ -1,47 +1,51 @@
 import * as React from 'react';
-import { ActivityIndicator, View, Text } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import {ActivityIndicator, View, Text} from 'react-native';
+import {NavigationContainer} from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-import { userAppInit } from 'hooks/useAppInit';
-import AgentPlasticStackNavigator from 'modules/agentPlastic/AgentPlasticNavigator';
-import AuthStackNavigator from 'modules/auth/AuthStackNavigator';
-import FeedDetailsScreen from 'modules/feed/screens/FeedDetailScreen';
-import FeedMomentsSearchScreen from 'modules/feed/screens/FeedMomentsSearchScreen';
-import JobApplyingStackNavigator from 'modules/jobApplying/JobApplyingStackNavigator';
-import AssignedJobStackNavigator from 'modules/jobDashboard/AssignedJobStackNavigator';
-import JobPostingStackNavigator from 'modules/jobposting/JobPostingStackNavigator';
-import MomentsStackNavigator from 'modules/moments/MomentsStackNavigator';
-import PlasticStackNavigator from 'modules/plastic/PlasticStackNavigator';
-import { useSelector } from 'react-redux';
-import Api from 'services/Api';
-import { queryIdSelector, tokensSelector, userSelector } from 'store/auth/userSelectors';
-import socketService from 'services/Socket';
-import colors from 'theme/colors';
+import {userAppInit} from '../hooks/useAppInit';
+import AgentPlasticStackNavigator from '../modules/agentPlastic/AgentPlasticNavigator';
+import AuthStackNavigator from '../modules/auth/AuthStackNavigator';
+import FeedDetailsScreen from '../modules/feed/screens/FeedDetailScreen';
+import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
+import JobApplyingStackNavigator from '../modules/jobApplying/JobApplyingStackNavigator';
+import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackNavigator';
+import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
+import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
+import PlasticStackNavigator from '../modules/plastic/PlasticStackNavigator';
+import {useSelector} from 'react-redux';
+import Api from '../services/Api';
+import {
+  queryIdSelector,
+  tokensSelector,
+  userSelector,
+} from '../store/auth/userSelectors';
+import socketService from '../services/Socket';
+import colors from '../theme/colors';
 
 import BottomTabsNavigator from './BottomTabsNavigator';
-import RequestReferenceStackNavigator from 'modules/requestReference/RequestReferenceNavigator';
-import AcceptReferenceStackNavigator from 'modules/acceptReference/AcceptReferenceStackNavigator';
-import SettingsStackNavigator from 'modules/settings/SettingsStackNavigator';
-import WalletStackNavigator from 'modules/profile/WalletStackNavigator';
-import ActivityStackNavigator from 'modules/activity/ActivityStackNavigator';
-import PlasticCollectionScreen from 'modules/activity/screens/PlasticCollectionScan';
-import ModifyConfirmPlastic from 'modules/activity/screens/ModifyOrConfirmPlastics';
-import AgentPlasticApprovedScreen from 'modules/agentPlastic/screens/AgentPlasticApprovedScreen';
-import FollowersScreen from 'modules/profile/screens/FollowersScreen';
-import RestaurentDetail from 'modules/restaurants/screens/RestaurantDetail';
-import AddReview from 'modules/restaurants/screens/AddReview';
-import PostReview from 'modules/restaurants/screens/PostReview';
-import { ReviewSuccess } from 'modules/restaurants/screens/ReviewSuccess';
-import FeedDetailView from 'modules/feed/screens/FeedDetailView';
-import OtherUserProfileScreen from 'modules/profile/screens/OtherUserProfileScreen';
-import PlasticActivityScreen from 'modules/activity/screens/PlasticAgentActivity';
-import DiscountUserSelect from 'modules/restaurants/screens/DiscountUserSelect';
-import DiscountQrScreen from 'modules/restaurants/screens/DiscountQrScreen';
-import PlasticScreen from 'modules/plastic/screens/PlasticScreen';
-import ReportPost from 'modules/feed/screens/ReportPost';
+import RequestReferenceStackNavigator from '../modules/requestReference/RequestReferenceNavigator';
+import AcceptReferenceStackNavigator from '../modules/acceptReference/AcceptReferenceStackNavigator';
+import SettingsStackNavigator from '../modules/settings/SettingsStackNavigator';
+import WalletStackNavigator from '../modules/profile/WalletStackNavigator';
+import ActivityStackNavigator from '../modules/activity/ActivityStackNavigator';
+import PlasticCollectionScreen from '../modules/activity/screens/PlasticCollectionScan';
+import ModifyConfirmPlastic from '../modules/activity/screens/ModifyOrConfirmPlastics';
+import AgentPlasticApprovedScreen from '../modules/agentPlastic/screens/AgentPlasticApprovedScreen';
+import FollowersScreen from '../modules/profile/screens/FollowersScreen';
+import RestaurentDetail from '../modules/restaurants/screens/RestaurantDetail';
+import AddReview from '../modules/restaurants/screens/AddReview';
+import PostReview from '../modules/restaurants/screens/PostReview';
+import {ReviewSuccess} from '../modules/restaurants/screens/ReviewSuccess';
+import FeedDetailView from '../modules/feed/screens/FeedDetailView';
+import OtherUserProfileScreen from '../modules/profile/screens/OtherUserProfileScreen';
+import PlasticActivityScreen from '../modules/activity/screens/PlasticAgentActivity';
+import DiscountUserSelect from '../modules/restaurants/screens/DiscountUserSelect';
+import DiscountQrScreen from '../modules/restaurants/screens/DiscountQrScreen';
+import PlasticScreen from '../modules/plastic/screens/PlasticScreen';
+import ReportPost from '../modules/feed/screens/ReportPost';
 
 const MainStack = createNativeStackNavigator();
 
@@ -58,7 +62,7 @@ export default function MainNavigator() {
   const queryId = useSelector(queryIdSelector);
   const userData = useSelector(userSelector);
   console.log(userData);
-  const { status } = userAppInit();
+  const {status} = userAppInit();
 
   React.useEffect(() => {
     socketService.initializeSocket();
@@ -79,9 +83,15 @@ export default function MainNavigator() {
       <MainStack.Navigator
         screenOptions={commonScreenOptions}
         initialRouteName={
-          status === 'SUCCESS' && userData.user?.isReferred ? 'BottomTabs' : 'Auth'
+          status === 'SUCCESS' && userData.user?.isReferred
+            ? 'BottomTabs'
+            : 'Auth'
         }>
-        <MainStack.Screen options={commonOptions} name="Auth" component={AuthStackNavigator} />
+        <MainStack.Screen
+          options={commonOptions}
+          name="Auth"
+          component={AuthStackNavigator}
+        />
         <MainStack.Screen
           name="BottomTabs"
           options={commonOptions}
@@ -89,10 +99,14 @@ export default function MainNavigator() {
         />
         <MainStack.Screen
           name="MomentsStackNav"
-          options={commonOptions}
+          options={{gestureEnabled: false, headerShown: false}}
           component={MomentsStackNavigator}
         />
-        <MainStack.Screen options={commonOptions} name="Followers" component={FollowersScreen} />
+        <MainStack.Screen
+          options={commonOptions}
+          name="Followers"
+          component={FollowersScreen}
+        />
 
         <MainStack.Screen
           name="PlasticColllectionScan"
@@ -130,7 +144,7 @@ export default function MainNavigator() {
         <MainStack.Screen
           name="FeedDetails"
           component={FeedDetailsScreen}
-          options={{ ...commonOptions, animation: 'slide_from_bottom' }}
+          options={{...commonOptions, animation: 'slide_from_bottom'}}
         />
         <MainStack.Screen
           name="FeedMomentsSearch"
@@ -177,9 +191,21 @@ export default function MainNavigator() {
           options={commonOptions}
           component={RestaurentDetail}
         />
-        <MainStack.Screen name="AddReview" options={commonOptions} component={AddReview} />
-        <MainStack.Screen name="PostReview" options={commonOptions} component={PostReview} />
-        <MainStack.Screen name="ReviewSuccess" options={commonOptions} component={ReviewSuccess} />
+        <MainStack.Screen
+          name="AddReview"
+          options={commonOptions}
+          component={AddReview}
+        />
+        <MainStack.Screen
+          name="PostReview"
+          options={commonOptions}
+          component={PostReview}
+        />
+        <MainStack.Screen
+          name="ReviewSuccess"
+          options={commonOptions}
+          component={ReviewSuccess}
+        />
         <MainStack.Screen
           name="DiscountUserSelect"
           options={commonOptions}
@@ -207,11 +233,11 @@ export default function MainNavigator() {
           name="PlasticActivityScreen"
           component={PlasticActivityScreen}
         />
-         <MainStack.Screen
-        options={commonOptions}
-        name="ReportScreen"
-        component={ReportPost}
-      />
+        <MainStack.Screen
+          options={commonOptions}
+          name="ReportScreen"
+          component={ReportPost}
+        />
       </MainStack.Navigator>
     </NavigationContainer>
   );

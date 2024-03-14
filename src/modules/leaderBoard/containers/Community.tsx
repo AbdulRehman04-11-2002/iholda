@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import {useEffect, useState} from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -6,19 +6,19 @@ import {
   NativeSyntheticEvent,
   View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import colors from 'theme/colors';
-import { units } from 'utils/helpers';
+import {useNavigation} from '@react-navigation/native';
+import colors from '../../../theme/colors';
+import {units} from '../../../utils/helpers';
 
 import CurrentUserItem from '../components/CurrentUserItem';
 import LeaderBoardUserItem from '../components/LeaderBoardUserItem';
 import LeaderBoardUsersHeader from '../components/LeaderBoardUsersHeader';
-import { useCommunityRank } from '../hooks/useCommunityRank';
+import {useCommunityRank} from '../hooks/useCommunityRank';
 
 const Community = () => {
   const {} = useNavigation();
   const [isVisible, setIsVisible] = useState(true);
-  const { rankItems, winners, currentUser, isLoading } = useCommunityRank();
+  const {rankItems, winners, currentUser, isLoading} = useCommunityRank();
   const currenUserIndex = currentUser.position || 0;
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -26,7 +26,10 @@ const Community = () => {
       return;
     }
 
-    setIsVisible(event.nativeEvent.contentOffset.y < units.vh * (currenUserIndex - 6) * 9.5);
+    setIsVisible(
+      event.nativeEvent.contentOffset.y <
+        units.vh * (currenUserIndex - 6) * 9.5,
+    );
   };
 
   useEffect(() => {
@@ -36,7 +39,12 @@ const Community = () => {
   }, [currenUserIndex]);
 
   if (isLoading) {
-    return <ActivityIndicator color={colors.saffron} className="flex-1 self-center" />;
+    return (
+      <ActivityIndicator
+        color={colors.saffron}
+        className="flex-1 self-center"
+      />
+    );
   }
 
   return (
@@ -48,8 +56,8 @@ const Community = () => {
         ListEmptyComponent={<ActivityIndicator />}
         stickyHeaderIndices={[currenUserIndex - 3]}
         keyExtractor={item => item.userId.toString()}
-        contentContainerStyle={{ backgroundColor: 'white' }}
-        renderItem={({ item }) => <LeaderBoardUserItem {...item} />}
+        contentContainerStyle={{backgroundColor: 'white'}}
+        renderItem={({item}) => <LeaderBoardUserItem {...item} />}
         ListHeaderComponent={<LeaderBoardUsersHeader winners={winners} />}
       />
       {isVisible && (

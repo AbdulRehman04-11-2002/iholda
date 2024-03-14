@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import {useState, useEffect, useMemo} from 'react';
 import {
   FlatList,
   NativeScrollEvent,
@@ -7,27 +7,31 @@ import {
   ActivityIndicator,
   Text,
 } from 'react-native';
-import { units } from 'utils/helpers';
+import {units} from '../../../utils/helpers';
 
 import LeaderBoardTeamUpHeader from '../components/LeaderBoardTeamUpHeader';
 import LeaderBoardTeamUpItem from '../components/LeaderBoardTeamUpItem';
-import { useCommunityRank } from '../hooks/useCommunityRank';
-import colors from 'theme/colors';
-import { useSelector } from 'react-redux';
-import { userSelector } from 'store/auth/userSelectors';
-import { useNavigation } from '@react-navigation/native';
+import {useCommunityRank} from '../hooks/useCommunityRank';
+import colors from '../../../theme/colors';
+import {useSelector} from 'react-redux';
+import {userSelector} from '../../../store/auth/userSelectors';
+import {useNavigation} from '@react-navigation/native';
 
 const TeamUp = () => {
   const [isVisible, setIsVisible] = useState(true);
-  const { rankItems, winners, currentUser, isLoading } = useCommunityRank(true);
+  const {rankItems, winners, currentUser, isLoading} = useCommunityRank(true);
   const currenUserIndex = currentUser?.point || 0;
-  const { user } = useSelector(userSelector);
+  const {user} = useSelector(userSelector);
   const navigation: any = useNavigation();
 
-  const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
+  const isWinners =
+    Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
 
   const userIsinTop3 = useMemo(
-    () => Object.values(winners).find(e => e.userId === user?._id || e.userId2 === user?._id),
+    () =>
+      Object.values(winners).find(
+        e => e.userId === user?._id || e.userId2 === user?._id,
+      ),
     [winners],
   );
 
@@ -36,7 +40,10 @@ const TeamUp = () => {
       return;
     }
 
-    setIsVisible(event.nativeEvent.contentOffset.y < units.vh * (currenUserIndex - 6) * 9.5);
+    setIsVisible(
+      event.nativeEvent.contentOffset.y <
+        units.vh * (currenUserIndex - 6) * 9.5,
+    );
   };
 
   useEffect(() => {
@@ -46,7 +53,12 @@ const TeamUp = () => {
   }, [currenUserIndex]);
 
   if (isLoading) {
-    return <ActivityIndicator color={colors.saffron} className="flex-1 self-center" />;
+    return (
+      <ActivityIndicator
+        color={colors.saffron}
+        className="flex-1 self-center"
+      />
+    );
   }
 
   return (
@@ -65,10 +77,15 @@ const TeamUp = () => {
           ) : null
         }
         stickyHeaderIndices={[currenUserIndex - 3]}
-        ListHeaderComponent={<LeaderBoardTeamUpHeader logginUserID={user?._id}
-        navigation={navigation} winners={winners} />}
-        contentContainerStyle={{ backgroundColor: 'white' }}
-        renderItem={({ item, index }) => (
+        ListHeaderComponent={
+          <LeaderBoardTeamUpHeader
+            logginUserID={user?._id}
+            navigation={navigation}
+            winners={winners}
+          />
+        }
+        contentContainerStyle={{backgroundColor: 'white'}}
+        renderItem={({item, index}) => (
           <LeaderBoardTeamUpItem
             logginUserID={user?._id}
             navigation={navigation}

@@ -1,18 +1,30 @@
 import 'react-native-gesture-handler';
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import MainNavigator from './src/navigators/MainNavigator';
-import {QueryClient, QueryClientProvider} from 'react-query';
-import {Provider} from 'react-redux';
-import {store} from './src/store/store';
+import { QueryClient, QueryClientProvider } from 'react-query';
+import { Provider } from 'react-redux';
+import { store } from './src/store/store';
 import NetInfo from '@react-native-community/netinfo';
-import Toast, {ToastConfig} from 'react-native-toast-message';
-import {Modal, Text, View} from 'react-native';
+import Toast, { ToastConfig } from 'react-native-toast-message';
+import { Modal, PermissionsAndroid, Platform, Text, View } from 'react-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
-import {LogBox} from 'react-native';
-import {GestureHandlerRootView} from 'react-native-gesture-handler';
-import {MMKV} from 'react-native-mmkv';
+import { LogBox } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { MMKV } from 'react-native-mmkv';
 export const storage = new MMKV();
 LogBox.ignoreAllLogs(); //Ignore all log notifications
+import messaging from '@react-native-firebase/messaging';
+
+async function requestUserPermission() {
+  const authStatus = await messaging().requestPermission();
+  const enabled =
+    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+
+  if (enabled) {
+    console.log('Authorization status:', authStatus);
+  }
+}
 
 const queryClient = new QueryClient();
 
@@ -24,7 +36,7 @@ const toastConfig: ToastConfig = {
     I can consume any custom `props` I want.
     They will be passed when calling the `show` method (see below)
   */
-  appToast: ({text1, text2}) => (
+  appToast: ({ text1, text2 }) => (
     <View
       style={{
         paddingHorizontal: 40,
@@ -35,17 +47,23 @@ const toastConfig: ToastConfig = {
         paddingVertical: 8,
         gap: 5,
       }}>
-      <Text style={{fontSize: 14, fontWeight: '600', color: 'black'}}>
-        {text1}
-      </Text>
-      <Text style={{fontSize: 14, fontWeight: '400', color: 'black'}}>
-        {text2}
-      </Text>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: 'black' }}>{text1}</Text>
+      <Text style={{ fontSize: 14, fontWeight: '400', color: 'black' }}>{text2}</Text>
     </View>
   ),
 };
 
 const App = () => {
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      requestUserPermission();
+    } else if (Platform.OS === 'android') {
+      PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    }
+    messaging().setBackgroundMessageHandler(async remoteMessage => {
+      console.log('Message handled in the background!', remoteMessage);
+    });
+  }, []);
   const [networkErrorVisible, setNetworkErrorVisible] = useState(false);
 
   const checkNetworkStatus = async () => {
@@ -58,15 +76,33 @@ const App = () => {
   };
 
   useEffect(() => {
+    if (Platform.OS === 'ios') {
+      requestUserPermission();
+    }
+    messaging().setBackgroundMessageHandler(async remoteMessage => {
+      console.log('Message handled in the background!', remoteMessage);
+    });
+
+    const fetchAndLogToken = async () => {
+      const fcmToken = await messaging().getToken();
+      if (fcmToken) {
+        console.log('Your Firebase Token is:', fcmToken);
+      } else {
+        console.log('Failed to get FCM token');
+      }
+    };
+
+    fetchAndLogToken();
+
     const unsubscribe = NetInfo.addEventListener(state => {
       setNetworkErrorVisible(!state.isConnected);
     });
-    checkNetworkStatus();
+
     return unsubscribe;
   }, []);
 
   return (
-    <GestureHandlerRootView style={{flex: 1}}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <Provider store={store}>
         <QueryClientProvider client={queryClient}>
           <CustomErrorModal

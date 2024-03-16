@@ -140,6 +140,7 @@ const ProfileScreen = ({route, navigation}: any) => {
         renderItem={({item}) => item}
         ListHeaderComponent={
           <ProfileHeader
+            navigation={navigation}
             navigate={navigation.push}
             user={user}
             verified={user?.basicVerification?.isVerified ?? false}

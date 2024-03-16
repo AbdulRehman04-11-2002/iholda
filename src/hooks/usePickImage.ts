@@ -1,18 +1,25 @@
-import {useState} from 'react';
+import { useState } from 'react';
 import {
+  ImageLibraryOptions,
   ImagePickerResponse,
+  MediaType,
   launchImageLibrary,
 } from 'react-native-image-picker';
-import {getImageFormatFromUrl} from '../utils/helpers';
+import { getImageFormatFromUrl } from '../utils/helpers';
 
 const usePickImage = () => {
-  const [pickedImage, setPickedImage] = useState(null);
+  const [pickedImage, setPickedImage] = useState<{
+    base64: string;
+    uri: string;
+    format: string;
+    type?: string;
+  }>();
   const [pickingLoading, setPickingLoading] = useState(false);
 
-  const pickImage = async (type = 'photo') => {
+  const pickImage = async (type: MediaType = 'photo') => {
     setPickingLoading(true);
 
-    const options = {
+    const options: ImageLibraryOptions = {
       mediaType: type,
       includeBase64: true,
       quality: 1,
@@ -23,13 +30,13 @@ const usePickImage = () => {
         console.log('User cancelled image picker');
       } else if (response.errorCode) {
         console.log('ImagePicker Error: ', response.errorMessage);
-      } else {
-        const source = response.assets[0];
+      } else if (response?.assets) {
+        const source = response?.assets[0];
         const imageFormat = getImageFormatFromUrl(source.uri);
 
         setPickedImage({
           base64: `data:image/${imageFormat};base64,${source.base64}`,
-          uri: source.uri,
+          uri: source.uri ?? '',
           format: imageFormat,
           type: source.type,
         });

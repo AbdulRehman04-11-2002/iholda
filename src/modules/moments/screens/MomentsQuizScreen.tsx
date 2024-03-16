@@ -174,11 +174,11 @@ const MomentsQuizScreen = ({route}: {route?: {params: MatchedUserType}}) => {
       if (json.status === 'OK') {
         const result = json.results[0];
         const addressComponents = result.address_components;
-        const countryComponent = addressComponents.find(component =>
+        const countryComponent = addressComponents.find((component:any) =>
           component.types.includes('country'),
         );
         const cityComponent = addressComponents.find(
-          component =>
+          (component:any) =>
             component.types.includes('locality') ||
             component.types.includes('administrative_area_level_1'),
         );
@@ -211,7 +211,7 @@ const MomentsQuizScreen = ({route}: {route?: {params: MatchedUserType}}) => {
 
     // try {
     console.log('🚀 ~ postQuiz ~ e:', e);
-    const l = await getLocation();
+    const l:any = await getLocation();
 
     if (!l) {
       Toast.show({
@@ -248,11 +248,11 @@ const MomentsQuizScreen = ({route}: {route?: {params: MatchedUserType}}) => {
 
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
       if (filesData?.status === 400) {
-        alert('Unable to upload, your quiz contains inappropriate content.');
+        Alert.alert('Error','Unable to upload, your quiz contains inappropriate content.');
         return;
       }
       if (filesData?.status !== 200) {
-        alert('Something went wrong.');
+        Alert.alert('Error','Something went wrong.');
         return;
       }
 

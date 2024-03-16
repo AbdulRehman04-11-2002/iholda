@@ -1,0 +1,1 @@
+export const modalSelector = (state: any) => state.modal;

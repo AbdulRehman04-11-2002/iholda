@@ -1,28 +1,20 @@
-import {useEffect, useRef, useState} from 'react';
-import {Alert, Linking, Platform} from 'react-native';
-import {
-  useCameraDevice,
-  Camera,
-  PhotoFile,
-  VideoFile,
-} from 'react-native-vision-camera';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Linking, Platform } from 'react-native';
+import { useCameraDevice, Camera, PhotoFile, VideoFile } from 'react-native-vision-camera';
 import RNFS from 'react-native-fs';
-import {useAppDispatch} from '../../../hooks/useAppDispatch';
+import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import {
   addMoment,
   deleteMoment,
   setCaption,
   setSelectedMoment,
 } from '../../../store/moments/momentsSlice';
-import {MomentType} from '../../../types/MomentsTypes';
-import {sH, wH} from '../../../utils/helpers';
-import {useHardwarePermission} from './useHardwarePermission';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import { MomentType } from '../../../types/MomentsTypes';
+import { sH, wH } from '../../../utils/helpers';
+import { useHardwarePermission } from './useHardwarePermission';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export const useSelfieActions = (
-  defaultVideoDuration: number = 60,
-  device: any,
-) => {
+export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: any) => {
   const timerRef = useRef(0);
   const [videoDuration] = useState(defaultVideoDuration);
   const dispatch = useAppDispatch();
@@ -31,17 +23,19 @@ export const useSelfieActions = (
   const cameraRef = useRef<Camera>(null);
   const [_, setRecordTimeCounter] = useState(5);
   const [isRecording, setIsRecording] = useState(false);
-  const [mediaType, setMediaType] = useState<'VIDEO' | 'PHOTO' | 'QUIZ'>(
-    'PHOTO',
-  );
-  const {permissionsGranted, permissionLoading} = useHardwarePermission();
-  const {bottom, top} = useSafeAreaInsets();
+  const [mediaType, setMediaType] = useState<'VIDEO' | 'PHOTO' | 'QUIZ'>('PHOTO');
+  const { permissionsGranted, permissionLoading } = useHardwarePermission();
+  const { bottom, top } = useSafeAreaInsets();
   const [elapsedTime, setElapsedTime] = useState(0);
 
   const takeShot = async (cb?: () => void) => {
     try {
       console.log('Photo');
       const photo = await cameraRef?.current?.takePhoto({});
+      if (!photo) {
+        setloading(false);
+        return;
+      }
       const base64 = await RNFS.readFile(photo.path, 'base64');
       console.log(photo, 'photo');
       if (cb) cb();
@@ -50,7 +44,7 @@ export const useSelfieActions = (
           type: 'PHOTO',
           localUri: photo.path,
           base64: `data:image/jpg;base64,${base64}`,
-        }),
+        })
       );
       setloading(false);
     } catch (error) {
@@ -63,7 +57,7 @@ export const useSelfieActions = (
     setIsRecording(true); // Start recording
 
     try {
-      await cameraRef.current?.startRecording({
+      cameraRef.current?.startRecording({
         videoCodec: 'h264',
         videoBitRate: 'low',
         onRecordingFinished: video => {
@@ -84,7 +78,7 @@ export const useSelfieActions = (
               type: 'VIDEO',
               localUri: video.path || '',
               size: 10,
-            }),
+            })
           );
         },
         onRecordingError: error => {
@@ -157,17 +151,14 @@ export const useSelfieActions = (
   }, [isRecording, videoDuration]);
 
   const showCamera =
-    !permissionLoading &&
-    permissionsGranted.camera &&
-    permissionsGranted.microphone;
+    !permissionLoading && permissionsGranted.camera && permissionsGranted.microphone;
 
   const onDeleteMoment = (value: MomentType) => {
     dispatch(deleteMoment(value.id));
-    RNFS.deleteAsync(value.localUri);
+    // RNFS?.deleteAsync(value.localUri);
   };
 
-  const onSelectedMoment = (value?: MomentType | undefined) =>
-    dispatch(setSelectedMoment(value));
+  const onSelectedMoment = (value?: MomentType | undefined) => dispatch(setSelectedMoment(value));
 
   const onChangeCaption = (value: string) => dispatch(setCaption(value));
 
@@ -175,10 +166,10 @@ export const useSelfieActions = (
     () => () => {
       onSelectedMoment();
     },
-    [],
+    []
   );
 
-  const height = Platform.select({android: wH, ios: sH}) || 0;
+  const height = Platform.select({ android: wH, ios: sH }) || 0;
   const cameraHeight = (height - top - bottom) * 0.9;
   const cameraBottomComponentHeight = (height - top - bottom) * 0.08;
 
@@ -193,8 +184,11 @@ export const useSelfieActions = (
     setMediaType,
     videoDuration,
     onDeleteMoment,
+    setIsRecording,
     onChangeCaption,
     onSelectedMoment,
+    loading,
+    setloading,
     permissionLoading,
     permissionsGranted,
     onPressRecordButton,

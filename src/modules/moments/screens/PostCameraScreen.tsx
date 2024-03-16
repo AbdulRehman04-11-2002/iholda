@@ -42,7 +42,7 @@ import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 
 async function hasAndroidPermission() {
   const getCheckPermissionPromise = () => {
-    if (Platform.Version >= 33) {
+    if (Platform.Version >= '33' ) {
       return Promise.all([
         PermissionsAndroid.check(
           PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
@@ -66,7 +66,7 @@ async function hasAndroidPermission() {
     return true;
   }
   const getRequestPermissionPromise = () => {
-    if (Platform.Version >= 33) {
+    if (Platform.Version >= '33') {
       return PermissionsAndroid.requestMultiple([
         PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
         PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
@@ -119,7 +119,7 @@ const PostCameraScreen = () => {
   const renderCount = useRef(0);
 
   const cameraToggle = () => {
-    setCameraType(value => (value === 'back' ? 'front' : 'back'));
+    setCameraType((value:any) => (value === 'back' ? 'front' : 'back'));
   };
 
   const getLastMediaFromGallery = async () => {

@@ -9,6 +9,7 @@ import notificationSlice from './notification/notificationSlice';
 import userDataSlice from './userDataSlice';
 import inviteeSlice from './settings/inviteeSlice';
 import restaurantReviewSlice from './restaurant/restaurantSlice';
+import modalSlice from './modal/modalSlice';
 
 export const store = configureStore({
   reducer: {
@@ -22,6 +23,7 @@ export const store = configureStore({
     userData: userDataSlice,
     invitee: inviteeSlice,
     restaurantReview: restaurantReviewSlice,
+    modal: modalSlice
   },
 });
 

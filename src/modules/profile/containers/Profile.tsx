@@ -1,15 +1,16 @@
-import {View} from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
-import {useQuery} from 'react-query';
+import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import {useEffect, useState} from 'react';
-import {UserMoment} from '../types';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { useEffect, useState } from 'react';
+import { UserMoment } from '../types';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useIsFocused } from '@react-navigation/native';
 
 interface Props {
   followers: string;
@@ -34,41 +35,64 @@ const Profile = ({
   otherUser,
 }: // isBookmark = false
 Props) => {
-  const [data, setData] = useState<{data: {data: UserMoment[]}}>();
+  const [data, setData] = useState<{ data: { data: UserMoment[] } }>();
   const [activeIndex, setActiveIndex] = useState(0);
-  // const [isBookmark, setIsBookmark] = useState(false);
-  const {user} = useSelector(userSelector);
-  const getMets = async (getBookmarks: number) => {
-    if (getBookmarks === 1) return;
-    // if (getBookmarks === 2) setIsBookmark(true);
+  // const [itemIndex, setItemIndex] = useState(false);
+  const { user } = useSelector(userSelector);
+  const isFocused = useIsFocused();
+
+  const getMets = async (selectedIndex: number) => {
+    if(otherUser) selectedIndex = 1;
+
+    const shouldGetPost = selectedIndex === 0;
+    const shouldGetMet = selectedIndex === 1;
+    const shouldGetBookmark = selectedIndex === 2;
+
     try {
-      setActiveIndex(getBookmarks);
-      setData({data: {data: []}});
-      const response = await fetch(
-        `${Api.baseUrl}${getBookmarks ? 'user/bookmarks' : 'met'}?${
-          metsUserId ? `userId=${metsUserId}` : ''
-        }`,
-        {
-          method: 'GET',
-          headers: Api._getAuthorization(Api.token),
-        },
-      );
+      setActiveIndex(selectedIndex);
+      setData({ data: { data: [] } });
+
+      const userId = metsUserId ? `?userId=${metsUserId}` : '';
+
+      const metEndpoint = `met${userId}`;
+      const bookmarkEndpoint = `user/bookmarks${userId}`;
+      const postEndpoint = `post/user/${metsUserId}`;
+
+      let endpoint = shouldGetPost ? postEndpoint : shouldGetMet ? metEndpoint : bookmarkEndpoint;
+      console.log('🚀 ~ getMets ~ endpoint:', endpoint);
+
+      const response = await fetch(`${Api.baseUrl}${endpoint}`, {
+        method: 'GET',
+        headers: Api._getAuthorization(Api.token),
+      });
       if (response.status !== 200) return;
 
       const data = await response.json();
-      console.log(
-        getBookmarks === 2 ? {data: {data: data?.data?.posts}} : data,
-      );
+      console.log('🚀 ~ getMets ~ data:', data);
+      // console.log(selectedIndex === 2 ? { data: { data: data?.data?.posts } } : data);
+      const postdata: any = [];
 
-      setData(getBookmarks === 2 ? {data: {data: data?.data?.posts}} : data);
+      if (shouldGetPost) {
+        data?.data?.result?.posts?.forEach((element: any) => {
+          if (!element?.met) postdata.push(element);
+        });
+      }
+
+      setData(
+        shouldGetBookmark
+          ? { data: { data: data?.data?.posts } }
+          : shouldGetPost
+          ? { data: { data: postdata } }
+          : data
+      );
     } catch (error) {
       console.log('🚀 ~ getRatings ~ error:', error);
     }
   };
 
   useEffect(() => {
-    getMets(0);
-  }, []);
+    if (isFocused) getMets(activeIndex?activeIndex:0);
+  }, [isFocused]);
 
   return (
     <Animated.FlatList
@@ -91,18 +115,15 @@ Props) => {
           />
           <View className="border-[0.5px] border-black-o-10" />
           {!otherUser ? (
-            <ProfilePostTabs
-              activeIndex={activeIndex}
-              onPressTabItem={i => getMets(i)}
-            />
+            <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={i => getMets(i)} />
           ) : (
             <View className="h-5" />
           )}
         </>
       }
-      renderItem={({item, index}) => (
+      renderItem={({ item, index }) => (
         <ProfilePostItem
-          sendData={activeIndex === 2}
+          sendData={activeIndex === 0 || activeIndex === 2}
           user={user ?? null}
           onPress={onPressMet}
           item={item}

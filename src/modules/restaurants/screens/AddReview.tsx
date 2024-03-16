@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -10,51 +10,48 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {
-  NavigationProp,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import {text} from '../../../theme/text';
-import {height, width} from '../../../utils/helpers';
+import { text } from '../../../theme/text';
+import { height, width } from '../../../utils/helpers';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 
 import MeetupAndJobButtons from '../../moments/components/MeetupAndJobButtons';
 import PostCameraTabItem from '../../moments/components/PostCameraTabItem';
-import {MomentsStackParamList} from '../../moments/MomentsStackNavigator';
+import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
 import usePickImageAndUpload from '../../../hooks/usePickImage';
-import {useSelfieActions} from '../../moments/hooks/useSelfieActions';
-import {useDispatch, useSelector} from 'react-redux';
-import {allMomentsSelector} from '../../../store/moments/momentsSelectors';
-import {addMoment, resetState} from '../../../store/moments/momentsSlice';
-import {PostTypes} from '../../../types/MomentsTypes';
-import {TEXT_POST_COLOR} from '../../moments/constants';
-import {CameraRoll} from '@react-native-camera-roll/camera-roll';
-import {Camera, useCameraDevice} from 'react-native-vision-camera';
+import { useSelfieActions } from '../../moments/hooks/useSelfieActions';
+import { useDispatch, useSelector } from 'react-redux';
+import { allMomentsSelector } from '../../../store/moments/momentsSelectors';
+import { addMoment, resetState } from '../../../store/moments/momentsSlice';
+import { PostTypes } from '../../../types/MomentsTypes';
+import { TEXT_POST_COLOR } from '../../moments/constants';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 
-const AddReview = ({route}: any) => {
+const AddReview = ({ route }: any) => {
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
   const [loading, setloading] = useState(false);
-  const [cameraType, setCameraType] = useState<any>('back');
-  const {navigate} = useNavigation<NavigationProp<any>>();
-  const {bottom} = useSafeAreaInsets();
+  const [cameraType, setCameraType] = useState<'front' | 'back'>('back');
+  const { navigate } = useNavigation<NavigationProp<any>>();
+  const { bottom } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const device = useCameraDevice(cameraType);
   const moments = useSelector(allMomentsSelector);
-  const {pickImage, pickedImage, pickingLoading} = usePickImageAndUpload();
-  const {
-    cameraRef,
-    isRecording,
-    setMediaType,
-    recordTimeCounter,
-    onPressRecordButton,
-  } = useSelfieActions(60, device);
+  const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
+  const { cameraRef, isRecording, setMediaType, elapsedTime, onPressRecordButton } =
+    useSelfieActions(60, device);
   const dispatch = useDispatch();
+
+  const formatTime = (time: number) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    return `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  };
 
   const cameraToggle = () => {
     setCameraType(value => (value === 'back' ? 'front' : 'back'));
@@ -104,14 +101,10 @@ const AddReview = ({route}: any) => {
     dispatch(
       addMoment({
         type:
-          pickedImage.type === 'image'
-            ? 'PHOTO'
-            : pickedImage.type === 'video'
-            ? 'VIDEO'
-            : 'PHOTO',
+          pickedImage.type === 'image' ? 'PHOTO' : pickedImage.type === 'video' ? 'VIDEO' : 'PHOTO',
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
-      }),
+      })
     );
 
     handleProceed();
@@ -154,7 +147,7 @@ const AddReview = ({route}: any) => {
         {loading && postType === 'Photo' ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
-            style={{zIndex: 999999999999}}>
+            style={{ zIndex: 999999999999 }}>
             <ActivityIndicator color={'white'} />
             <Text className="text-white text-1 ml-2">Capturing</Text>
           </View>
@@ -162,7 +155,7 @@ const AddReview = ({route}: any) => {
         {postType === 'Text' && (
           <>
             <View
-              style={{backgroundColor: TEXT_POST_COLOR}}
+              style={{ backgroundColor: TEXT_POST_COLOR }}
               className={`w-full h-full z-40`}></View>
             <TextInput
               value={postTxt}
@@ -183,19 +176,14 @@ const AddReview = ({route}: any) => {
         )}
         <View
           className={`flex-1 absolute z-50 justify-between px-6`}
-          style={{width: width, height: height, paddingBottom: bottom || 16}}>
+          style={{ width: width, height: height, paddingBottom: bottom || 16 }}>
           <Header
             showBackIcon
             backIconColor="white"
             onPressRight={postType !== 'Text' ? cameraToggle : handleProceed}
             rightComponent={
               postType !== 'Text' ? (
-                <FontAwesome6
-                  style={{paddingTop: 3}}
-                  name="sync"
-                  size={22}
-                  color="#fff"
-                />
+                <FontAwesome6 style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />
               ) : (
                 <Pressable>
                   <Text
@@ -210,54 +198,74 @@ const AddReview = ({route}: any) => {
             }
           />
           <View>
-            <View className="flex-row self-center" style={{paddingLeft: 60}}>
-              <PostCameraTabItem
-                onPress={() => (setPostType('Photo'), setMediaType('PHOTO'))}
-                isActive={postType === 'Photo'}>
-                Photo
-              </PostCameraTabItem>
-              <PostCameraTabItem
-                onPress={() => (setPostType('Video'), setMediaType('VIDEO'))}
-                isActive={postType === 'Video'}>
-                Video
-              </PostCameraTabItem>
-              {/* <PostCameraTabItem isActive={postType === 'Text'} >
-
+            {!isRecording && (
+              <View className="flex-row self-center" style={{ paddingLeft: 60 }}>
+                <PostCameraTabItem
+                  onPress={() => (setPostType('Photo'), setMediaType('PHOTO'))}
+                  isActive={postType === 'Photo'}>
+                  Photo
+                </PostCameraTabItem>
+                <PostCameraTabItem
+                  onPress={() => (setPostType('Video'), setMediaType('VIDEO'))}
+                  isActive={postType === 'Video'}>
+                  Video
+                </PostCameraTabItem>
+                {/* <PostCameraTabItem isActive={postType === 'Text'} >
+                
               </PostCameraTabItem> */}
-            </View>
+              </View>
+            )}
+            {isRecording && (
+              <Text className={text({ type: 'm18', class: 'text-white self-center' })}>
+                {formatTime(elapsedTime)}
+              </Text>
+            )}
             <View className="flex-row justify-between items-center mt-9 mb-20">
               <TouchableOpacity className="items-center">
-                <Text
-                  className={text({type: 'm12', class: 'text-white mt-1.5'})}>
+                <Text className={text({ type: 'm12', class: 'text-white mt-1.5' })}>
                   {'             '}
                 </Text>
               </TouchableOpacity>
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
+                style={{
+                  backgroundColor: isRecording ? 'transparent' : 'white',
+                  borderWidth: 4,
+                  borderColor: 'white',
+                }}
                 onPress={() => {
                   if (postType === 'Photo') setloading(true);
                   if (postType === 'Photo' || postType === 'Video')
                     onPressRecordButton(() => setloading(true));
                 }}>
-                <View
-                  className={`${
-                    postType === 'Photo'
-                      ? 'bg-white border-[0px]'
-                      : `${
-                          isRecording ? 'bg-red-600' : 'bg-saffron'
-                        } border-[3px]`
-                  } w-16 rounded-[32px] h-16`}
-                  style={{
-                    opacity: postType === 'Text' ? 0.5 : 1,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}>
-                  {loading && postType === 'Video' && <ActivityIndicator />}
-                </View>
+                {postType === 'Photo' && (
+                  <View
+                    className={`bg-white border-[0px] w-16 rounded-[32px] h-16`}
+                    style={{
+                      opacity: 1,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    {loading && <ActivityIndicator />}
+                  </View>
+                )}
+                {postType === 'Video' && (
+                  <View
+                    className={`${
+                      isRecording
+                        ? 'bg-red-600 rounded-[0px] h-7 w-7 border-none'
+                        : 'bg-saffron w-full rounded-full h-full border-[3px] '
+                    }`}
+                    style={{
+                      opacity: 1,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                    {loading && <ActivityIndicator />}
+                  </View>
+                )}
               </Pressable>
-              <TouchableOpacity
-                onPress={() => pickImage()}
-                className="items-center">
+              <TouchableOpacity onPress={() => pickImage()} className="items-center">
                 {lastMedia && (
                   <View
                     style={{
@@ -267,15 +275,12 @@ const AddReview = ({route}: any) => {
                       overflow: 'hidden',
                     }}>
                     <Image
-                      source={{uri: lastMedia}}
+                      source={{ uri: lastMedia }}
                       className="w-10 h-10 border-2 border-white"
                     />
                   </View>
                 )}
-                <Text
-                  className={text({type: 'm12', class: 'text-white mt-1.5'})}>
-                  Upload
-                </Text>
+                <Text className={text({ type: 'm12', class: 'text-white mt-1.5' })}>Upload</Text>
               </TouchableOpacity>
             </View>
             {/* <View className="mt-5">

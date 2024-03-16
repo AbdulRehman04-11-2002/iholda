@@ -92,6 +92,7 @@ class ApiClass {
       .post({
         phone,
         via,
+        role:"user"
       })
       .json((result): VerifyPhoneBeforeRegisterResponse => {
         this._otp = result.data.otp;
@@ -153,6 +154,7 @@ class ApiClass {
         password: pin,
         fcmToken: fcmToken,
         countryCode: countryCode,
+        role:"user"
       })
       .json((result: SignInResponseType) => {
         this.token = result.data.accessToken;
@@ -748,6 +750,34 @@ class ApiClass {
         return result;
       });
   };
+  // for met
+  deletePost = async (id: string) => {
+    await this.externalApi
+      .url(`met/${id}`)
+      .delete()
+      .json(result => {
+        console.log(result);
+        return result;
+      });
+  };
+  // for posst
+  deleteUserPost = async (id: string) => {
+    await this.externalApi
+      .url(`post/${id}`)
+      .delete()
+      .json(result => {
+        console.log(result);
+        return result;
+      });
+  };
+  checkRestaurantVisitStatus = async (id: string): Promise<any> =>
+  await this.externalApi
+    .url(`cartpo/already-visit?restaurantId=${id}`)
+    .headers({
+      ...this._getAuthorization(this.token),
+    })
+    .get()
+    .json(result => result);
   setPaymentAccount = async ({
     number,
     default: paymentDefault,

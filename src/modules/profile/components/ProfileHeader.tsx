@@ -4,6 +4,7 @@ import {
   View,
   StyleSheet,
   TouchableWithoutFeedback,
+  TouchableOpacity,
 } from 'react-native';
 import Animated, {
   interpolate,
@@ -38,6 +39,7 @@ type Props = {
   verified: boolean;
   isAgent?: boolean;
   navigate: any;
+  navigation:any;
 };
 
 const ProfileHeader = ({
@@ -55,6 +57,7 @@ const ProfileHeader = ({
   verified,
   isAgent = false,
   navigate,
+  navigation
 }: Props) => {
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
@@ -99,6 +102,11 @@ const ProfileHeader = ({
         <View
           className=" h-full justify-end px-6"
           style={{paddingBottom: units.vh * 2}}>
+              {!isCurrentUser ? (
+            <TouchableOpacity onPress={navigation.goBack} style={{ position: 'absolute', top: 35, left: 15 }}>
+              <MaterialIcon name="keyboard-backspace" size={24} color={'white'} />
+            </TouchableOpacity>
+          ) : null}
           <View className="flex-row">
             <Text
               className={text({type: 'b20', class: 'text-white mr-1 mb-3'})}>

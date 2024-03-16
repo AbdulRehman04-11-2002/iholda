@@ -5,11 +5,14 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useSelector} from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import {
   userCommonInformationSelector,
   userSelector,
 } from '../../../store/auth/userSelectors';
+import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
+import Spinner from 'react-native-loading-spinner-overlay';
+
 
 import ProfileHeader from '../../profile/components/ProfileHeader';
 import Community from '../../profile/containers/Community';
@@ -31,6 +34,7 @@ const RestaurentDetail = ({route, navigation}: any) => {
   const restaurantData: Restaurant = route.params?.item;
   const {user} = useSelector(userSelector);
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [spinner, setSpinner] = useState(false);
   const [isLiked, setIsLiked] = useState(
     restaurantData.likes.includes(user?._id ?? ''),
   );
@@ -43,9 +47,18 @@ const RestaurentDetail = ({route, navigation}: any) => {
   );
   const {mutate, isLoading} = useMutation(Api.bookmarkRestaurant);
   const {mutate: likeRestaurant} = useMutation(Api.likeRestaurant);
+  const { mutate: getVisitStatus, isLoading: getVisitStatusLoading } = useMutation(
+    Api.checkRestaurantVisitStatus,
+  );
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');
   const avatar = getImageLink(restaurantData.coverImage.mediaId);
+
+  const dispatch = useDispatch();
+
+  const closeModal = () => {
+    dispatch(showModal(modalInitialState));
+  };
 
   const lat = restaurantData.location.coordinates[1];
   const lng = restaurantData.location.coordinates[0];
@@ -102,6 +115,7 @@ const RestaurentDetail = ({route, navigation}: any) => {
 
   return (
     <View className="flex-1 bg-[#f9f9f9]">
+       <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
       <View style={{position: 'absolute', top: 0, left: 30}}>
         <Header backIconColor="#FFFF" showBackIcon />
       </View>
@@ -132,11 +146,38 @@ const RestaurentDetail = ({route, navigation}: any) => {
             hederThumbnail={avatar}
             monthAndYear={joinedMonthAndYear}
             onPressTabItem={onPressTabItem}
-            onPressReview={() =>
-              navigation.navigate('AddReview', {
-                restaurantId: restaurantData._id,
-              })
-            }
+            onPressReview={() => {
+              // navigation.navigate('AddReview', { restaurantId: restaurantData._id });
+
+              // return;
+
+              if (getVisitStatusLoading) return;
+
+              setSpinner(true);
+
+              getVisitStatus(restaurantData._id, {
+                onSuccess: res => {
+                  setSpinner(false);
+                  navigation.navigate('AddReview', { restaurantId: restaurantData._id });
+                  console.log('🚀 ~ RestaurentDetail ~ res1:', res);
+                },
+                onError: err => {
+                  console.log('🚀 ~ RestaurentDetail ~ err1:', err);
+                  setSpinner(false);
+                  dispatch(
+                    showModal({
+                      visible: true,
+                      text1: 'Review not allowed',
+                      text2:
+                        'You need to have purchase from this restaurant in order to review it.',
+                      buttonText: 'Close',
+                      buttonCallback: closeModal,
+                      closeModal: closeModal,
+                    }),
+                  );
+                },
+              });
+            }}
             onPressDirection={() => url && Linking.openURL(url)}
             onPressContact={() =>
               restaurantData?.phone &&

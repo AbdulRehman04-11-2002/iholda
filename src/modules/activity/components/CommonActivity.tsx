@@ -1,4 +1,4 @@
-import {Image, Text, View} from 'react-native';
+import {Image, Text, TouchableOpacity, View} from 'react-native';
 import Button from '../../../components/Button';
 import {text} from '../../../theme/text';
 
@@ -7,6 +7,7 @@ type Props = {
   subTitle: string;
   postThumbnail?: string;
   showFollowBack?: boolean;
+  onPressAvatar?: () => void;
   avatars: {
     user1: string;
     user2: string;
@@ -21,15 +22,15 @@ const CommonActivity = ({
   postThumbnail,
   showFollowBack,
   time = '30s',
+  onPressAvatar
 }: Props) => (
   <View className="flex-row items-center mb-7">
     <View className="flex-row">
-      <View className="rounded-full bg-gray-400 justify-center items-center">
-        <Image
-          source={{uri: avatars.user1}}
-          className="w-11 h-11 rounded-full"
-        />
-      </View>
+    <TouchableOpacity
+        onPress={onPressAvatar}
+        className="rounded-full bg-gray-400 justify-center items-center">
+        <Image source={{ uri: avatars.user1 }} className="w-11 h-11 rounded-full" />
+      </TouchableOpacity>
     </View>
     <View className="ml-4 flex-1">
       <Text

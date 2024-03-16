@@ -82,7 +82,7 @@ const MomentsQrScanScreen = () => {
 
   const onSuccessMet = (data: PostMomentsResponse) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
-    if (!data) return alert('Invalid QR Code');
+    if (!data) return Alert.alert('Error','Invalid QR Code');
     if (!data.data.metBefore) {
       navigate('MomentsMatch', {
         id: 12343,
@@ -152,7 +152,7 @@ const MomentsQrScanScreen = () => {
             showBackIcon
             backIconColor="white"
             rightComponent={<Icons.QrCodeIcon />}
-            onInitialized={() => console.log('Camera is ready!')}
+            // onInitialized={() => console.log('Camera is ready!')}
             onPressRight={() => navigate('MomentsQrCode')}
           />
           <View

@@ -137,6 +137,7 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
           renderItem={({item}) => item}
           ListHeaderComponent={
             <ProfileHeader
+              navigation={navigation}
               navigate={navigation.push}
               verified={
                 data?.data?.user?.basicVerification?.isVerified ?? false

@@ -1,5 +1,5 @@
-import {PropsWithChildren} from 'react';
-import {Pressable, View} from 'react-native';
+import { PropsWithChildren } from 'react';
+import { Pressable, View } from 'react-native';
 import Icons from '../../../components/Icons';
 
 type Props = {
@@ -24,27 +24,15 @@ const ItemContainer = ({
   </Pressable>
 );
 
-const ProfilePostTabs = ({
-  activeIndex,
-  onPressTabItem,
-}: Omit<Props, 'index'>) => (
+const ProfilePostTabs = ({ activeIndex, onPressTabItem }: Omit<Props, 'index'>) => (
   <View className="justify-between flex-row mb-4 mt-5">
-    <ItemContainer
-      onPressTabItem={onPressTabItem}
-      activeIndex={activeIndex}
-      index={0}>
+    <ItemContainer onPressTabItem={onPressTabItem} activeIndex={activeIndex} index={0}>
+      <Icons.NineDotsIcon fill={activeIndex === 0 ? '#000' : undefined} />
+    </ItemContainer>
+    <ItemContainer onPressTabItem={onPressTabItem} activeIndex={activeIndex} index={1}>
       <Icons.SmilingFacesIcon />
     </ItemContainer>
-    <ItemContainer
-      onPressTabItem={onPressTabItem}
-      activeIndex={activeIndex}
-      index={1}>
-      <Icons.NineDotsIcon />
-    </ItemContainer>
-    <ItemContainer
-      onPressTabItem={onPressTabItem}
-      activeIndex={activeIndex}
-      index={2}>
+    <ItemContainer onPressTabItem={onPressTabItem} activeIndex={activeIndex} index={2}>
       <Icons.BookMarkIconProfile />
     </ItemContainer>
   </View>

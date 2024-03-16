@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -8,58 +8,74 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {NavigationProp, useIsFocused} from '@react-navigation/native';
-import {useAppNavigation} from '../../../hooks/useAppNavigation';
-import {useMutation, useQuery} from 'react-query';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NavigationProp, useIsFocused } from '@react-navigation/native';
+import { useAppNavigation } from '../../../hooks/useAppNavigation';
+import { useMutation, useQuery } from 'react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
-import {height, width, units, wH, wW} from '../../../utils/helpers';
-import BottomSheet, {BottomSheetBackdrop} from '@gorhom/bottom-sheet';
+import { height, width, units, wH, wW } from '../../../utils/helpers';
+import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
 import JobFeedItem from '../components/JobFeedItem';
-import {FeedStackParamList} from '../FeedStackNavigator';
+import { FeedStackParamList } from '../FeedStackNavigator';
 // import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import {Post} from '../../../types/PostsTypes';
-import {
-  getImageLink,
-  getVideoLink,
-} from '../../../modules/moments/helpers/imageHelpers';
-import {text} from '../../../theme/text';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { Post } from '../../../types/PostsTypes';
+import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
+import { text } from '../../../theme/text';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 import Video from 'react-native-video';
-import {BottomSheetMethods} from '@gorhom/bottom-sheet/lib/typescript/types';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import PostOptionsBottom from '../components/PostOptionsBottom';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
 
-const FeedDetailView = ({route, navigation}: any) => {
+const FeedDetailView = ({ route, navigation }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<any[]>([]);
   const [err, setErr] = useState('');
   // console.log('🚀 ~ file: FeedDetailView.tsx:45 ~ FeedDetailView ~ data:', data);
   // const {} = useAppNavigation<NavigationProp<FeedStackParamList>>();
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
   const [postId, setPostID] = useState('');
+  const [metId, setMetId] = useState<string>();
 
-  const {navigate} = navigation;
+  const { navigate } = navigation;
   const isFocused = useIsFocused();
-  const {item: item0} = route.params;
-  // console.log("🚀 ~ FeedDetailView ~ item0:", item0[1]?.user?.userName)
+  const { item: routeData } = route.params;
+  const item0 = routeData;
+  const fetchUsersData = item0?.users ? item0?.users : item0;
+
   const thumbRef: any = useRef();
   const topRef: any = useRef();
+  const showOnlyPost = routeData?.bookmark?.post;
 
-  const {mutate, isLoading: isloading} = useMutation(Api.sharePost);
+  const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
 
   const snapPoints = useMemo(() => ['20%'], []);
-  const bottomSheetRef: React.Ref<BottomSheetMethods> =
-    useRef<BottomSheet>(null);
+  const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+
+  const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+
+  const onPenPostSheet = (postID: string, metID?: string) => {
+    setMetId(metID);
+    setPostID(postID);
+    postOptSheetRef.current?.snapToIndex(0);
+
+    // bottomSheetRef.current?.expand();
+  };
+
+  const closePostSheet = () => {
+    postOptSheetRef.current?.close();
+  };
 
   const onPenSheet = () => {
     bottomSheetRef.current?.snapToIndex(0);
@@ -78,7 +94,7 @@ const FeedDetailView = ({route, navigation}: any) => {
   const sharePost = () => {
     if (isloading) return;
     mutate(
-      {postId: postId},
+      { postId: postId },
       {
         onSuccess(data) {
           // ToastAndroid.showWithGravity(
@@ -92,7 +108,7 @@ const FeedDetailView = ({route, navigation}: any) => {
             text1: 'Post shared',
           });
         },
-      },
+      }
     );
   };
 
@@ -103,19 +119,15 @@ const FeedDetailView = ({route, navigation}: any) => {
         setIsLoading(false);
         return;
       }
-      console.log(
-        '🚀 ~ file: FeedDetailView.tsx:60 ~ getTwoUserMet ~ item0:',
-        item0,
-      );
-      const response = await fetch(
-        Api.baseUrl +
-          `met?userId=${item0[0]?.user?._id ?? user?._id}&userId2=${
-            item0[1]?.user?._id ?? user?._id
-          }`,
-        {
-          method: 'GET',
-        },
-      );
+      console.log('🚀 ~ FeedDetailView ~ fetchUsersData:', fetchUsersData);
+
+      const userId1 = fetchUsersData[0]?.user?._id ? fetchUsersData[0]?.user?._id : user?._id;
+      const userId2 = fetchUsersData[1]?.user?._id ? fetchUsersData[1]?.user?._id : user?._id;
+      const url = Api.baseUrl + `met?userId=${userId1}&userId2=${userId2}`;
+      console.log('🚀 ~ getTwoUserMet ~ url:', url);
+      const response = await fetch(url, {
+        method: 'GET',
+      });
 
       if (response?.status !== 200) return setIsLoading(false);
 
@@ -128,7 +140,7 @@ const FeedDetailView = ({route, navigation}: any) => {
       }
 
       if (!res?.data?.data?.length) setErr('No moments found');
-      console.log(res.data.data, 'oioioi');
+      console.log(res.data.data?.length, 'oioioi');
       setData(res.data.data);
       setIsLoading(false);
     } catch (error) {
@@ -138,9 +150,10 @@ const FeedDetailView = ({route, navigation}: any) => {
 
   const scollToIndex = (index: number) => {
     setActiveIndex(index);
-    topRef?.current?.scrollToOffset({
-      offset: index * width,
+    topRef?.current?.scrollTo({
+      x: index * width,
       animated: true,
+      y: 0,
     });
 
     if (index * (IMG_SIZE + SPACING) - IMG_SIZE / 2 > width / 2) {
@@ -161,7 +174,7 @@ const FeedDetailView = ({route, navigation}: any) => {
     const providedDate = new Date(dateString);
 
     const timeDifferenceInSeconds = Math.floor(
-      (currentDate.valueOf() - providedDate.valueOf()) / 1000,
+      (currentDate.valueOf() - providedDate.valueOf()) / 1000
     );
 
     if (timeDifferenceInSeconds <= 86400) {
@@ -201,7 +214,7 @@ const FeedDetailView = ({route, navigation}: any) => {
         appearsOnIndex={0}
       />
     ),
-    [],
+    []
   );
 
   useEffect(() => {
@@ -223,49 +236,40 @@ const FeedDetailView = ({route, navigation}: any) => {
           {isLoading ? (
             <ActivityIndicator color={colors.saffron} size={'large'} />
           ) : err ? (
-            <Text
-              className={text({type: 'm14', class: 'text-white text-center'})}>
-              {err}
-            </Text>
+            <Text className={text({ type: 'm14', class: 'text-white text-center' })}>{err}</Text>
           ) : null}
         </View>
       ) : null}
+      {showOnlyPost ? (
+        <TouchableOpacity
+          className="absolute top-8 left-3 z-[9999999]"
+          onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={30} color="white" />
+        </TouchableOpacity>
+      ) : null}
       <View className="absolute top-0 left-0 w-full h-full bg-black">
-        <FlatList
-          ref={topRef}
-          data={data}
-          keyExtractor={(_, i) => i.toString()}
-          horizontal
-          pagingEnabled
+        <ScrollView
           showsHorizontalScrollIndicator={false}
-          // onMomentumScrollEnd={ev => {
-          //   // scollToIndex(Math.floor(ev.nativeEvent.contentOffset.x / width));
-          //   setActiveIndex(Math.round(ev.nativeEvent.contentOffset.x / width));
-          // }}
-
-          onMomentumScrollEnd={({nativeEvent}) => {
+          pagingEnabled
+          onMomentumScrollEnd={({ nativeEvent }) => {
             const newIndex = nativeEvent.contentOffset.x / width;
-            if (
-              newIndex !== activeIndex &&
-              newIndex < data.length &&
-              newIndex >= 0
-            ) {
+            if (newIndex !== activeIndex && newIndex < data.length && newIndex >= 0) {
               setActiveIndex(Math.round(newIndex));
             }
           }}
-          renderItem={({item, index}) => {
-            const isMet = item?.met?._id;
+          horizontal
+          ref={topRef}
+          className="flex-1 flex-row">
+          {data?.map((item, index) => {
+            const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
             const isQuizUserdata =
-              item?.userQuiz !== undefined &&
-              typeof item?.userQuiz?.users[0] !== 'string';
+              item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
 
             const quizUsers = isQuizUserdata
-              ? item?.userQuiz?.users?.map((el: any) => ({user: el}))
+              ? item?.userQuiz?.users?.map((el: any) => ({ user: el }))
               : [];
             const metUsers =
-              isMet && item.met?.users
-                ? item.met?.users?.map((el: any) => ({user: el}))
-                : [];
+              isMet && item.met?.users ? item.met?.users?.map((el: any) => ({ user: el })) : [];
 
             const users = isMet
               ? metUsers
@@ -273,17 +277,31 @@ const FeedDetailView = ({route, navigation}: any) => {
               ? quizUsers
               : item?.users
               ? item?.users
-              : [{user: item?.user}];
+              : [{ user: item?.user }];
             const quizzData = item?.userQuiz?.rawQuizData;
 
-            const itemMedia = isMet
-              ? item?.post?.media ?? []
-              : item?.post?.media ?? [];
+            const itemMedia = item?.post?.media ?? [];
+            // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
+            // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
+            const metCount = index + 1;
+
+
+            // if(index === 3){
+            //   console.log('item isMet-----------',isMet);
+            //   console.log('item users-----------',item.users ? '@' + item.users[0]?.user?.userName : '@' + item?.user?.userName);
+
+            // }
             return (
-              <View style={{width, paddingHorizontal: 10}}>
-                <View className="flex-1 border-2 border-white rounded-3xl overflow-hidden mt-10">
+              <View style={{ width, paddingHorizontal: !showOnlyPost ? 10 : 0 }}>
+                <View
+                  className={`flex-1 ${
+                    !showOnlyPost ? 'border-white rounded-3xl mt-10 border-2 overflow-hidden' : ''
+                  }`}>
                   <FeedItem
+                    onPressPostOpts={onPenPostSheet}
+                    isMet={isMet}
                     setPostId={setPostId}
+                    metCount={metCount}
                     alldata={[]}
                     quizzData={quizzData}
                     postId={item?._id}
@@ -295,9 +313,9 @@ const FeedDetailView = ({route, navigation}: any) => {
                     shares={item.post?.shareCount}
                     bookmarks={item.post?.bookmarkCount}
                     username={
-                      item0[1]?.user?.userName
-                        ? item0[1]?.user?.userName
-                        : item0[0]?.user?.userName
+                      fetchUsersData[1]?.user?.userName
+                        ? fetchUsersData[1]?.user?.userName
+                        : fetchUsersData[0]?.user?.userName
                     }
                     canGoBack={() => true}
                     useTabHeight={false}
@@ -307,87 +325,88 @@ const FeedDetailView = ({route, navigation}: any) => {
                     caption={item.post?.text ?? ''}
                     subText={item.post?.subText ?? ''}
                     username1={
-                      item.users
-                        ? '@' + item.users[0]?.user?.userName
-                        : '@' + item?.user?.userName
+                      item.users ? '@' + item.users[0]?.user?.userName : '@' + item?.user?.userName
                     }
-                    username2={
-                      item.users[1] ? '@' + item.users[1]?.user?.userName : ''
-                    }
-                    userpic1={
-                      item.users
-                        ? item.users[0]?.user?.photo
-                        : item?.user?.photo
-                    }
+                    username2={item.users[1] ? '@' + item.users[1]?.user?.userName : ''}
+                    userpic1={item.users ? item.users[0]?.user?.photo : item?.user?.photo}
                     userpic2={item.users ? item.users[1]?.user?.photo : ''}
-                    userId1={
-                      item.users ? item.users[0]?.user?._id : item?.user?._id
-                    }
+                    userId1={item.users ? item.users[0]?.user?._id : item?.user?._id}
                     userId2={item.users ? item.users[1]?.user?._id : ''}
-                    media={
-                      item?.post?.userQuiz
-                        ? [item?.post?.userQuiz.recording]
-                        : itemMedia
-                    }
+                    media={item?.post?.userQuiz ? [item?.post?.userQuiz.recording] : itemMedia}
                     image=""
                   />
                 </View>
               </View>
             );
-          }}
-        />
+          })}
+        </ScrollView>
 
-        <View className="flex-row mt-3">
-          <FlatList
-            ref={thumbRef}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={data[0]?.post?.media}
-            keyExtractor={(e, i) => i.toString()}
-            renderItem={({item, index}) => (
-              <TouchableOpacity
-                onPress={() => scollToIndex(index)}
-                className="items-center">
-                <View
-                  className="w-[65] h-[80] bg-black border-2 rounded-xl ml-4 overflow-hidden justify-center items-center"
-                  style={{
-                    borderColor: activeIndex === index ? '#87ff28' : 'white',
-                  }}>
-                  {item.mediaType.includes('video') ? (
-                    <Video
-                      paused={true}
-                      resizeMode="cover"
-                      source={{
-                        uri: getVideoLink(item.mediaId),
-                      }}
-                    />
-                  ) : (
-                    <Image
-                      resizeMode="cover"
-                      // className="h-full w-full"
-                      className="w-full h-full absolute"
-                      source={{
-                        uri: getImageLink(item.mediaId),
-                      }}
-                    />
-                  )}
+        {!showOnlyPost ? (
+          <View className="flex-row mt-3">
+            <FlatList
+              ref={thumbRef}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              data={data}
+              keyExtractor={(e, i) => i.toString()}
+              renderItem={({ item, index }) => {
+                const metCount = index + 1;
+                // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
+                // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
+                return (
+                  <TouchableOpacity onPress={() => scollToIndex(index)} className="items-center">
+                    <View
+                      className="w-[65] h-[80] bg-black border-2 rounded-xl ml-4 overflow-hidden justify-center items-center"
+                      style={{
+                        borderColor: activeIndex === index ? '#87ff28' : 'white',
+                      }}>
+                      {item.post?.media[0]?.mediaType.includes('video') ? (
+                        <Video
+                          paused={true}
+                          resizeMode="cover"
+                          source={{
+                            uri: getVideoLink(item?.post?.media[0]?.mediaId),
+                          }}
+                        />
+                      ) : (
+                        <Image
+                          resizeMode="cover"
+                          // className="h-full w-full"
+                          className="w-full h-full absolute"
+                          source={{
+                            uri: getImageLink(item?.post?.media[0]?.mediaId),
+                          }}
+                        />
+                      )}
 
-                  <Text className={text({type: 'r32', class: 'text-white'})}>
-                    {index + 1}
-                  </Text>
-                </View>
-                <Text
-                  className={text({
-                    type: 'r12',
-                    class: 'text-white pl-4 mt-1',
-                  })}>
-                  {getTimeDifference(data[0]?.post?.createdAt)}
-                </Text>
-              </TouchableOpacity>
-            )}
-          />
-        </View>
+                      <Text className={text({ type: 'r32', class: 'text-white' })}>
+                        {' '}
+                        {metCount}
+                      </Text>
+                    </View>
+                    <Text
+                      className={text({
+                        type: 'r12',
+                        class: 'text-white pl-4 mt-1',
+                      })}>
+                      {getTimeDifference(data[0]?.post?.createdAt)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              }}
+            />
+          </View>
+        ) : (
+          false
+        )}
       </View>
+
+      <PostOptionsBottom
+        metId={metId}
+        postId={postId}
+        sheetRef={postOptSheetRef}
+        snapPoints={snapPoints}
+      />
 
       <BottomSheet
         backdropComponent={renderBackdrop}
@@ -396,8 +415,8 @@ const FeedDetailView = ({route, navigation}: any) => {
         index={-1}
         snapPoints={snapPoints}
         // onChange={handleSheetChanges}
-        handleIndicatorStyle={{display: 'none'}}
-        handleStyle={{display: 'none'}}
+        handleIndicatorStyle={{ display: 'none' }}
+        handleStyle={{ display: 'none' }}
         style={{
           borderRadius: 25,
           overflow: 'hidden',
@@ -414,7 +433,7 @@ const FeedDetailView = ({route, navigation}: any) => {
 
           <TouchableOpacity
             onPress={() => {
-              navigate('ReportScreen', {postId, user});
+              navigate('ReportScreen', { postId, user });
               closeSheet();
             }}
             className="bg-[#9D3939] rounded-full flex-row items-center justify-center px-16 h-[40px] self-center mt-4">

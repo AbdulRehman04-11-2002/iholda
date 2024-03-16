@@ -9,7 +9,7 @@ import {
   Keyboard,
   Alert,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   NavigationProp,
   StackActions,
@@ -21,31 +21,29 @@ import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import mime from 'mime';
 import Antdesign from 'react-native-vector-icons/AntDesign';
-import {
-  Video as VideCompressor,
-  Image as ImageCompresor,
-} from 'react-native-compressor';
+import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
+import CircularProgress from 'react-native-circular-progress-indicator';
 
 import PostPreviewSideActionBar from '../../moments/components/PostPreviewSideActionBar';
-import {MomentsStackParamList} from '../../moments/MomentsStackNavigator';
-import {useDispatch, useSelector} from 'react-redux';
+import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   allMomentsSelector,
   postMomentsParamsSelector,
 } from '../../../store/moments/momentsSelectors';
-import {useEffect, useRef, useState} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Video from 'react-native-video';
-import {resetState} from '../../../store/moments/momentsSlice';
-import {PostScreenParams} from '../../../types/MomentsTypes';
-import {useMutation} from 'react-query';
+import { resetState } from '../../../store/moments/momentsSlice';
+import { PostScreenParams } from '../../../types/MomentsTypes';
+import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
-import {TEXT_POST_COLOR} from '../../moments/constants';
-import {text as themeText} from '../../../theme/text';
-import {useKeyboardVisible} from '../../../hooks/useKeyboardVisible';
+import { TEXT_POST_COLOR } from '../../moments/constants';
+import { text as themeText } from '../../../theme/text';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Toast from 'react-native-toast-message';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 
-const PostReview = ({route}: {route?: {params: any}}) => {
+const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   //   console.log('~ isLoading:', isLoading);
@@ -58,20 +56,16 @@ const PostReview = ({route}: {route?: {params: any}}) => {
 
   const isKeyboardVisible = useKeyboardVisible();
 
-  const {
-    dispatch: dispatchNavigation,
-    goBack,
-    reset,
-  } = useNavigation<NavigationProp<any>>();
-  const {bottom} = useSafeAreaInsets();
-  const {mutateAsync} = useMutation(Api.createRating);
+  const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
+  const { bottom } = useSafeAreaInsets();
+  const { mutateAsync } = useMutation(Api.createRating);
 
-  const {postType, text} = route ? route.params : {postType: 'PHOTO', text: ''};
+  const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
 
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
 
-  const {caption: postCaption} = useSelector(postMomentsParamsSelector);
+  const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
 
   async function postData(url = '', data: FormData) {
@@ -85,10 +79,10 @@ const PostReview = ({route}: {route?: {params: any}}) => {
       });
       const resData = await response.json();
 
-      return {resData, status: response.status};
+      return { resData, status: response.status };
     } catch (error) {
       console.log('🚀 ~ postData ~ error:', error);
-      return {status: 502};
+      return { status: 502 };
     }
   }
 
@@ -147,12 +141,12 @@ const PostReview = ({route}: {route?: {params: any}}) => {
       .then(filesData => {
         if (filesData?.status === 400) {
           setIsLoading(false);
-          alert('Unable to upload, your post contains inappropriate content.');
+          Alert.alert('Error','Unable to upload, your quiz contains inappropriate content.');
           return;
         }
         if (filesData?.status !== 200) {
           setIsLoading(false);
-          alert('Something went wrong.');
+          Alert.alert('Error','Something went wrong.');
           return;
         }
 
@@ -175,8 +169,8 @@ const PostReview = ({route}: {route?: {params: any}}) => {
             reset({
               index: 1,
               routes: [
-                {name: 'BottomTabs'},
-                {name: 'ReviewSuccess', params: {type: 'accept'}},
+                { name: 'BottomTabs' },
+                { name: 'ReviewSuccess', params: { type: 'accept' } },
               ],
             });
             return;
@@ -209,18 +203,38 @@ const PostReview = ({route}: {route?: {params: any}}) => {
   return (
     <AppKeyboardAvoidView>
       <View className="flex-1 justify-center ">
-        <View style={{flex: 1, width: '100%', zIndex: 9999}}>
-          {isLoading && (
+        {isLoading && (
+          <View className="absolute w-full h-full z-[999999999] justify-center items-center">
+            <CircularProgress
+              value={95}
+              inActiveStrokeColor={'#ffff'}
+              inActiveStrokeOpacity={1}
+              progressValueColor={'#fff'}
+              valueSuffix={'%'}
+              activeStrokeWidth={8}
+              inActiveStrokeWidth={8}
+              radius={60}
+              progressValueFontSize={18}
+              valueSuffixStyle={{ fontSize: 18 }}
+              onAnimationComplete={() => {
+                // alert('callback');
+              }}
+            />
+          </View>
+        )}
+        <View style={{ flex: 1, width: '100%', zIndex: 9999 }}>
+          {/* {isLoading && (
             <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
               <ActivityIndicator size={'large'} color={'#FFF'} />
             </View>
-          )}
+          )} */}
           {isFocused ? (
             <View className="w-full h-full">
               {moments[0]?.type === 'VIDEO' ? (
                 <Video
-                  isLooping
-                  shouldPlay={true}
+                  repeat
+                  // isLooping
+                  // shouldPlay={true}
                   className="w-full h-full"
                   resizeMode={'cover'}
                   // useNativeControls
@@ -233,12 +247,12 @@ const PostReview = ({route}: {route?: {params: any}}) => {
                 <Image
                   resizeMode="cover"
                   className="flex-1 w-full"
-                  source={{uri: moments[0].localUri}}
+                  source={{ uri: moments[0].localUri }}
                 />
               ) : postType === 'Text' ? (
                 <>
                   <View
-                    style={{backgroundColor: TEXT_POST_COLOR}}
+                    style={{ backgroundColor: TEXT_POST_COLOR }}
                     className={`w-full h-full justify-center items-center`}>
                     <Text
                       style={{
@@ -266,26 +280,14 @@ const PostReview = ({route}: {route?: {params: any}}) => {
                 <View
                   className={`bottom-${
                     isKeyboardVisible ? 0 : 2
-                  } absolute w-full justify-center items-center px-${
-                    isKeyboardVisible ? 0 : 5
-                  }`}>
+                  } absolute w-full justify-center items-center px-${isKeyboardVisible ? 0 : 5}`}>
                   <View className="flex-row justify-center gap-2 bottom-4">
                     {[1, 2, 3, 4, 5].map(e => (
                       <TouchableOpacity onPress={() => setSelectedRating(e)}>
                         {selectedRating >= e ? (
-                          <Antdesign
-                            key={e}
-                            name="star"
-                            color={'#ffc859'}
-                            size={30}
-                          />
+                          <Antdesign key={e} name="star" color={'#ffc859'} size={30} />
                         ) : (
-                          <Antdesign
-                            key={e}
-                            name="staro"
-                            color={'#FFF'}
-                            size={30}
-                          />
+                          <Antdesign key={e} name="staro" color={'#FFF'} size={30} />
                         )}
                       </TouchableOpacity>
                     ))}
@@ -293,9 +295,7 @@ const PostReview = ({route}: {route?: {params: any}}) => {
 
                   <View
                     className={
-                      isKeyboardVisible
-                        ? 'w-full bg-white rounded-t-2xl px-2 pb-10'
-                        : 'w-full'
+                      isKeyboardVisible ? 'w-full bg-white rounded-t-2xl px-2 pb-10' : 'w-full'
                     }>
                     {isKeyboardVisible && (
                       <TouchableOpacity onPress={Keyboard.dismiss}>
@@ -316,13 +316,9 @@ const PostReview = ({route}: {route?: {params: any}}) => {
                             ? 'Write review here'
                             : 'Add your experience and review here. (Optional)'
                         }
-                        customInputClass={
-                          !isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'
-                        }
-                        style={{color: isKeyboardVisible ? 'black' : 'white'}}
-                        placeholderTextColor={
-                          isKeyboardVisible ? '#000' : '#fff'
-                        }
+                        customInputClass={!isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'}
+                        style={{ color: isKeyboardVisible ? 'black' : 'white' }}
+                        placeholderTextColor={isKeyboardVisible ? '#000' : '#fff'}
                       />
 
                       {isKeyboardVisible && (
@@ -360,7 +356,7 @@ const PostReview = ({route}: {route?: {params: any}}) => {
         {!isKeyboardVisible && (
           <View
             className="flex-row w-full px-6 bg-black justify-center"
-            style={{paddingBottom: bottom || 16, paddingTop: bottom || 16}}>
+            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
             <Pressable
               // onPress={() => navigate('ReviewSuccess', { type: 'accept' })}
               onPress={

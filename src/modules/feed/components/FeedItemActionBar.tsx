@@ -10,6 +10,7 @@ type FeedItemActionBarProps = {
   onPressShare: () => void;
   onPressComment: () => void;
   onPressBookmark: () => void;
+  onPressPostOpts: () => void;
   likes: number;
   comments: number;
   bookmarks: number;
@@ -32,6 +33,7 @@ const FeedItemActionBar = ({
   liked,
   rating,
   bookmarked,
+  onPressPostOpts
 }: FeedItemActionBarProps) => (
   <View
     className={` w-9 absolute right-7 z-30 ${
@@ -81,6 +83,10 @@ const FeedItemActionBar = ({
         </Text>
       </TouchableOpacity>
     )}
+    <TouchableOpacity className="mb-7" onPress={onPressPostOpts} hitSlop={getHitSlop({})}>
+      {/* <Icons.CaretDownIcon /> */}
+      <Feather name="dots-three-horizontal" color={'white'} size={30} />
+    </TouchableOpacity>
   </View>
 );
 

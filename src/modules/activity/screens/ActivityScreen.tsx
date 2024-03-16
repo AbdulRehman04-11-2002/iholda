@@ -1,35 +1,28 @@
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
-import {useIsFocused, useNavigation} from '@react-navigation/native';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import {text} from '../../../theme/text';
+import { text } from '../../../theme/text';
 
 import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
 import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
-import {useQuery} from 'react-query';
+import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import {useEffect, useState} from 'react';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {useDispatch, useSelector} from 'react-redux';
-import {selectNotification} from '../../../store/notification/notificationSlice';
-import {selectUser} from '../../../store/userDataSlice';
+import { useEffect, useState } from 'react';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectNotification } from '../../../store/notification/notificationSlice';
+import { selectUser } from '../../../store/userDataSlice';
 import colors from '../../../theme/colors';
 import socketService from '../../../services/Socket';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 const ActivityScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [page, setPage] = useState(1);
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
 
   // const notifications = useQuery('getNotifications', Api.getNotifications);
   const navigation: any = useNavigation();
@@ -42,7 +35,7 @@ const ActivityScreen = () => {
     const providedDate = new Date(dateString);
 
     const timeDifferenceInSeconds = Math.floor(
-      (currentDate.valueOf() - providedDate.valueOf()) / 1000,
+      (currentDate.valueOf() - providedDate.valueOf()) / 1000
     );
 
     if (timeDifferenceInSeconds < 60) {
@@ -77,17 +70,16 @@ const ActivityScreen = () => {
       if (page === null) return;
       setIsLoading(true);
       const response = await fetch(
-        Api.baseUrl +
-          `user/notifications?page=${staticPage ? staticPage : page}`,
+        Api.baseUrl + `user/notifications?page=${staticPage ? staticPage : page}`,
         {
           method: 'GET', // *GET, POST, PUT, DELETE, etc.
           headers: {
             'Content-Type': 'application/json',
             ...Api._getAuthorization(Api.token),
           },
-        },
+        }
       );
-      const {data: notifications} = await response.json();
+      const { data: notifications } = await response.json();
       console.log('🚀 ~ getNotifications ~ notifications:', notifications);
       if (staticPage) setData(notifications?.data ?? []);
       else setData(prev => [...prev, ...(notifications?.data ?? [])]);
@@ -100,6 +92,13 @@ const ActivityScreen = () => {
   };
 
   const renderFooter = () => (isLoading ? <ActivityIndicator /> : null);
+
+  const isMe = (id: string) => id === user?._id;
+  const navigateToUserProfile = (userId: any) => {
+    navigation?.navigate(isMe(userId) ? 'ProfileStack' : 'OtherUserProfileMain', {
+      userId: userId,
+    });
+  };
 
   useEffect(() => {
     if (isFocused) {
@@ -116,7 +115,7 @@ const ActivityScreen = () => {
   return (
     <View className="flex-1 bg-white px-6">
       <Header />
-      <Text className={text({type: 'b32', class: 'mb-10'})}>Activity</Text>
+      <Text className={text({ type: 'b32', class: 'mb-10' })}>Activity</Text>
       {!data?.length ? (
         <View
           style={{
@@ -129,9 +128,7 @@ const ActivityScreen = () => {
           {isLoading ? (
             <ActivityIndicator color={colors.saffron} size={'large'} />
           ) : (
-            <Text style={{fontSize: 16, color: 'black'}}>
-              No Activity found.
-            </Text>
+            <Text style={{ fontSize: 16, color: 'black' }}>No Activity found.</Text>
           )}
         </View>
       ) : (
@@ -140,30 +137,24 @@ const ActivityScreen = () => {
           data={data}
           keyExtractor={n => n._id}
           refreshControl={
-            <RefreshControl
-              onRefresh={() => getNotifications(1)}
-              refreshing={false}
-            />
+            <RefreshControl onRefresh={() => getNotifications(1)} refreshing={false} />
           }
-          renderItem={({item}) => {
+          renderItem={({ item }) => {
+            console.log(item, 'item');
             return item.type === 'Met' ? (
               <SharedMomentActivity
                 avatars={{
-                  user1: getImageLink(
-                    item?.met?.users[0]?.user?.photo?.mediaId,
-                  ),
-                  user2: getImageLink(
-                    item?.met?.users[1]?.user?.photo?.mediaId,
-                  ),
+                  user1: getImageLink(item?.met?.users[0]?.user?.photo?.mediaId),
+                  user2: getImageLink(item?.met?.users[1]?.user?.photo?.mediaId),
                 }}
                 momentThumbnail={
-                  item.post?.mediaType === 'image'
-                    ? getImageLink(item.post?.media[0]?.mediaId)
-                    : ''
+                  item.post?.mediaType === 'image' ? getImageLink(item.post?.media[0]?.mediaId) : ''
                 }
                 title={item.title}
                 subTitle={item.body}
                 time={getTimeDifference(item.createdAt)}
+                onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
+                onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
               />
             ) : item.type === 'Reference-Check' ? (
               <MultipleUsersActivity
@@ -173,10 +164,10 @@ const ActivityScreen = () => {
                 subTitle={item.body}
                 user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
                 user2Photo={getImageLink(userData?.photo?.mediaId)}
+                onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                 momentThumbnail={
-                  item?.post &&
-                  item.post?.mediaType &&
-                  item.post?.mediaType?.includes('image')
+                  item?.post && item.post?.mediaType && item.post?.mediaType?.includes('image')
                     ? getImageLink(item.post.media[0]?.mediaId)
                     : ''
                 }
@@ -192,6 +183,7 @@ const ActivityScreen = () => {
                   user1: getImageLink(item?.sender?.photo?.mediaId),
                   user2: 'https://i.pravatar.cc/150?img=36',
                 }}
+                onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
               />
             ) : item.type === 'Shared' ? (
               <CommonActivity
@@ -207,16 +199,15 @@ const ActivityScreen = () => {
                   user1: getImageLink(item?.sender?.photo?.mediaId),
                   user2: 'https://i.pravatar.cc/150?img=36',
                 }}
+                onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
               />
             ) : item.type === 'Like-Met' ? (
               <MultipleUsersActivity
                 time={getTimeDifference(item.createdAt)}
-                user1Photo={getImageLink(
-                  item?.met?.users[0]?.user?.photo?.mediaId,
-                )}
-                user2Photo={getImageLink(
-                  item?.met?.users[1]?.user?.photo?.mediaId,
-                )}
+                user1Photo={getImageLink(item?.met?.users[0]?.user?.photo?.mediaId)}
+                user2Photo={getImageLink(item?.met?.users[1]?.user?.photo?.mediaId)}
+                onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
+                onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
                 title={item.title}
                 lastUserUsername=""
                 subTitle={item.body}
@@ -237,6 +228,7 @@ const ActivityScreen = () => {
                   user1: getImageLink(item?.sender?.photo?.mediaId),
                   user2: 'https://i.pravatar.cc/150?img=36',
                 }}
+                onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
               />
             ) : (
               <></>

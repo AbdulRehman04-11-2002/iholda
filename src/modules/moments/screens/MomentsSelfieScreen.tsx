@@ -59,7 +59,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
   const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState(false);
   const caption = useSelector(captionSelector);
-  const device = useCameraDevice('back');
+  const device = useCameraDevice('front');
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
@@ -187,11 +187,11 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
       if (json.status === 'OK') {
         const result = json.results[0];
         const addressComponents = result.address_components;
-        const countryComponent = addressComponents.find(component =>
+        const countryComponent = addressComponents.find((component:any) =>
           component.types.includes('country'),
         );
         const cityComponent = addressComponents.find(
-          component =>
+          (component:any) =>
             component.types.includes('locality') ||
             component.types.includes('administrative_area_level_1'),
         );
@@ -215,7 +215,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
 
   const compressAndUploadAssets = async (
     adrs: {country: string; city: string},
-    l: Location.LocationObjectCoords,
+    l: any,
   ) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
 
@@ -264,11 +264,11 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
       // const moodScale = 1;
       // mood: `${(moodScale < 0 ? 1 : moodScale).toString()}`,
       if (filesData?.status === 400) {
-        alert('Unable to upload, your met contains inappropriate content.');
+        Alert.alert('Error','Unable to upload, your met contains inappropriate content.');
         return;
       }
       if (filesData?.status !== 200) {
-        alert('Something went wrong.');
+        Alert.alert('Error','Something went wrong.');
         return;
       }
 

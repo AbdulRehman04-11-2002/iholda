@@ -31,6 +31,7 @@ import {Pressable} from 'react-native';
 import Video from 'react-native-video';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import React from 'react';
+import ImageWithLoader from '../../../components/Image';
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
 
@@ -85,6 +86,7 @@ interface Props {
   gotoDetailOnPress?: boolean;
   data?: any;
   canGoBack?: () => boolean;
+  onPressPostOpts: (id: string,metId?:string) => void;
   username?: string;
   bookmarks: number;
   shares: number;
@@ -100,6 +102,8 @@ interface Props {
   quizzData: any;
   alldata: any;
   setPostId: any;
+  metCount:any;
+  isMet: any;
 }
 
 let timer: any = null;
@@ -149,8 +153,11 @@ const FeedItem = ({
   quizzData,
   alldata,
   setPostId,
+  metCount,
+  isMet,
+  onPressPostOpts,
 }: Props) => {
-  console.log(users, 'users oihefoihohfogof');
+  // console.log(users, 'users oihefoihohfogof');
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
   const sound = useRef(audioRecorderPlayer);
@@ -185,41 +192,22 @@ const FeedItem = ({
     ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
     : [];
 
-  // const [quizQuestionIntervalID, setQuizQuestionIntervalID] = useState<NodeJS.Timeout>();
   const incrementNumber = () => {
-    // console.log('🚀 ~ incrementNumber ~ activeQuizQestion:', activeQuizQestion);
     if (quizzData) {
-      // if (activeQuizQestion === quizzData[activeQuizQestionRef.current]?.options?.length - 1)
-      //   setActiveQuizQestion(0);
-      // else
+     
       setActiveQuizQestion(prevNumber =>
         prevNumber === quizzData?.length - 1 ? 0 : prevNumber + 1,
       );
     }
   };
 
-  // useEffect(() => {
-  //   // Function to increment the number
-
-  //   // Set up an interval to call incrementNumber every 2 seconds
-  //   const intervalId = setInterval(incrementNumber, 2000);
-  //   // setQuizQuestionIntervalID(intervalId);
-
-  //   // Cleanup the interval when the component is unmounted
-  //   return () => clearInterval(intervalId);
-  // }, []);
-
   const {data: commentsData} = useQuery(`postComments-${postId}`, () =>
     Api.getPostComments(postId),
   );
 
-  const [commenstCount, setCommentsCount] = useState<number>(0);
+  // const [commenstCount, setCommentsCount] = useState<number>(0);
 
-  // useEffect(() => {
-  //   if (commentsData) setCommentsCount(commentsData?.data?.commentsData?.result?.length ?? 0);
-  // }, [commentsData]);
   const incrementCommentsCount = () => null;
-  // console.log("🚀 ~ commentsData:", commentsData?.data.commentsData.result)
 
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -227,7 +215,6 @@ const FeedItem = ({
   const currentIndexRef = useRef(currentIndex);
   currentIndexRef.current = currentIndex;
 
-  // const videoRef = useRef<Video>();
 
   const isFocusedRef = useRef(isFocused);
   isFocusedRef.current = isFocused;
@@ -268,16 +255,16 @@ const FeedItem = ({
     }
   };
 
-  useEffect(() => {
-    if (isFocused && currentIndex === index) {
-      playAudio();
-    } else {
-      stopAudio();
-    }
-    return () => {
-      stopAudio();
-    };
-  }, [isFocused, currentIndex, index]);
+  // useEffect(() => {
+  //   if (isFocused && currentIndex === index) {
+  //     playAudio();
+  //   } else {
+  //     stopAudio();
+  //   }
+  //   return () => {
+  //     stopAudio();
+  //   };
+  // }, [isFocused, currentIndex, index]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -309,20 +296,23 @@ const FeedItem = ({
 
   return (
     <>
-      <View style={{flex: 1}}>
+      <View style={{width: "100%",height: "100%" }}>
         {canGoBack() && username !== undefined && (
-          <MomentCameraHeader goBack={goBack} matchedUserUsername={username} />
+          <MomentCameraHeader goBack={goBack} matchedUserUsername={isMet?username:undefined} />
         )}
         <View
-          className="flex-row space-x-2 self-center items-center"
-          style={{paddingTop: top + (canGoBack() ? 0 : 0)}}>
+          className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]"
+          // style={{paddingTop: 20}}
+          >
           <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
         </View>
-        <View
-          className="absolute z-20 flex-row self-center items-center right-10"
-          style={{top: units.vh * 20}}>
-          <BorderedText size={50}>{activeIndex0 + 1}</BorderedText>
-        </View>
+        {metCount ? (
+          <View
+            className="absolute z-20 flex-row self-center items-center right-10"
+            style={{ top: units.vh * 20 }}>
+            <BorderedText size={50}>{metCount}</BorderedText>
+          </View>
+        ) : null}
 
         {media.length === 0 ? (
           <Image
@@ -355,7 +345,6 @@ const FeedItem = ({
                   <Pressable
                     style={{
                       flex: 1,
-                      backgroundColor: '#fff',
                       alignItems: 'center',
                       justifyContent: 'center',
                       width: '100%',
@@ -401,7 +390,7 @@ const FeedItem = ({
                         }}
                       />
                     ) : (
-                      <Image
+                      <ImageWithLoader
                         resizeMode="cover"
                         style={{
                           width: canGoBack() ? wW - 10 : wW,
@@ -526,7 +515,7 @@ const FeedItem = ({
         <Commentsui
           incrementCommentsCount={incrementCommentsCount}
           postId={postId}
-          likes={likes}
+          likes={likesCount}
           useTabHeight={useTabHeight}
           visible={commentModal}
           setVisible={() => setCommentModal(prev => !prev)}
@@ -559,9 +548,10 @@ const FeedItem = ({
           bookmarked={bookmarked}
           bookmarks={bookmarksCount}
           shares={shares}
-          likes={likes}
+          likes={likesCount}
           rating={rating}
           comments={commentData?.length}
+          onPressPostOpts={() =>onPressPostOpts(id,isMet)}
           onPressLike={() => {
             likePost(
               {postId: id},

@@ -441,7 +441,7 @@ const ActivityStackIcon = (props: SvgProps) => (
 const NineDotsIcon = (props: SvgProps) => (
   <Svg width={24} height={24} fill="none" {...props}>
     <Path
-      fill="#707070"
+      fill={props?.fill??"#707070"}
       d="M.66.636h6v6h-6zM.66 8.636h6v6h-6zM.66 16.636h6v6h-6zM9.66.636h6v6h-6zM9.66 8.636h6v6h-6zM9.66 16.636h6v6h-6zM18.66.636h6v6h-6zM18.66 8.636h6v6h-6zM18.66 16.636h6v6h-6z"
     />
   </Svg>

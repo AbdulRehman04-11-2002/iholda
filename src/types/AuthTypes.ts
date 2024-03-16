@@ -127,6 +127,7 @@ export enum VerifyPhoneBeforeRegisterMessage {
 }
 
 export enum VerifyOTPMessage {
+  OTP_VERIFIED = 'OTP verified successfully',
   OTP_VERIFIED_USER_NOT_REGISTERED = 'otp verified but user is not registered',
   OTP_NOT_FOUND = 'OTP not found',
 }
@@ -204,7 +205,7 @@ export type User = {
   referralCode: string;
   createdAt: string;
   updatedAt: string;
-  location: Location;
+  location: any;
   __v: number;
   metCount?: number;
   invitedBy: User;

@@ -1,10 +1,10 @@
 import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {Image, Text, View, TouchableOpacity} from 'react-native';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {selectUser} from '../../../store/userDataSlice';
-import {text} from '../../../theme/text';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { Image, Text, View, TouchableOpacity } from 'react-native';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { selectUser } from '../../../store/userDataSlice';
+import { text } from '../../../theme/text';
 
 type Props = {
   title: string;
@@ -15,6 +15,8 @@ type Props = {
   onPress?: any;
   user1Photo?: any;
   user2Photo?: any;
+  onPressAvatar1?: () => void;
+  onPressAvatar2?: () => void;
 };
 
 const MultipleUsersActivity = ({
@@ -23,6 +25,8 @@ const MultipleUsersActivity = ({
   momentThumbnail,
   lastUserUsername,
   user1Photo,
+  onPressAvatar1,
+  onPressAvatar2,
   time,
   onPress,
   user2Photo,
@@ -31,32 +35,25 @@ const MultipleUsersActivity = ({
   return (
     <TouchableOpacity className="flex-row items-center mb-7" onPress={onPress}>
       <View className="flex-row">
-        <View className="rounded-full border-[3px] border-white bg-gray-400 justify-center items-center">
-          <CustomProfileAvatar
-            userName={lastUserUsername}
-            photo={user1Photo}
-            size={30}
-          />
-        </View>
-        <View className="rounded-full  right-7 border-[3px] border-white bg-gray-400 top-2.5 ">
-          <CustomProfileAvatar
-            userName={userData.userName}
-            photo={user2Photo}
-            size={30}
-          />
-        </View>
+        <TouchableOpacity
+          onPress={onPressAvatar1}
+          className="rounded-full border-[3px] border-white bg-gray-400 justify-center items-center">
+          <CustomProfileAvatar userName={lastUserUsername} photo={user1Photo} size={30} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={onPressAvatar2}
+          className="rounded-full  right-7 border-[3px] border-white bg-gray-400 top-2.5 ">
+          <CustomProfileAvatar userName={userData.userName} photo={user2Photo} size={30} />
+        </TouchableOpacity>
       </View>
       <View className="flex-1 right-4">
-        <Text
-          numberOfLines={2}
-          className={text({type: 'b15'})}
-          style={{color: '#606060'}}>
+        <Text numberOfLines={2} className={text({ type: 'b15' })} style={{ color: '#606060' }}>
           {title}
         </Text>
-        <Text className={text({type: 'r12', class: 'mt-1.5 mr-1.5'})}>
+        <Text className={text({ type: 'r12', class: 'mt-1.5 mr-1.5' })}>
           {subTitle}
-          <Text className={text({type: 'b12'})}>{lastUserUsername} ?</Text>
-          <Text className={text({type: 'm12', class: 'text-red-500'})}>
+          <Text className={text({ type: 'b12' })}>{lastUserUsername} ?</Text>
+          <Text className={text({ type: 'm12', class: 'text-red-500' })}>
             {' '}
             {time ? time : '30s'}
           </Text>
@@ -64,10 +61,7 @@ const MultipleUsersActivity = ({
       </View>
       {momentThumbnail && (
         <View>
-          <Image
-            source={{uri: momentThumbnail}}
-            className="w-10 h-10 rounded-md"
-          />
+          <Image source={{ uri: momentThumbnail }} className="w-10 h-10 rounded-md" />
         </View>
       )}
     </TouchableOpacity>

@@ -30,7 +30,7 @@ export default function SelectUserBotttom({
   selectedUsers,
   setSelectedUsers,
 }: Props) {
-  console.log("🚀 ~ selectedUsers:", selectedUsers)
+  console.log('🚀 ~ selectedUsers:', selectedUsers);
   const { data } = useQuery('currentUserProfile', Api.getUserFollowing);
 
   const snapPoints = useMemo(() => ['100%'], []);
@@ -53,20 +53,15 @@ export default function SelectUserBotttom({
   );
 
   const onPressItem = (e: any) => {
-                    const itemId = e?._id;
-                    if (!itemId) {
-                      // Handle the case where e or its _id property is null or undefined
-                      return;
-                    }
-                  
-                    if (selectedUsers.includes(itemId)) {
-                      // If the item is already selected, remove it
-                      setSelectedUsers((prevUsers: any[]) => prevUsers.filter(user => user._id !== itemId));
-                    } else {
-                      // If the item is not selected, add it to the selected list
-                      setSelectedUsers((prevUsers: any[]) => [...prevUsers, e?._id]);
-                    }
-                  };
+    const itemId = e?._id;
+    if (!itemId) return;
+
+    if (selectedUsers.includes(itemId)) {
+      setSelectedUsers((prevUsers: any[]) => prevUsers.filter(user => user._id != itemId));
+    } else {
+      setSelectedUsers((prevUsers: any[]) => [...prevUsers, itemId]);
+    }
+  };
 
   const renderItem = useCallback(
     ({ item: e }: any) => (

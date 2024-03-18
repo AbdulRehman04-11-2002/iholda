@@ -52,7 +52,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState(false);
   const caption = useSelector(captionSelector);
-  const device = useCameraDevice('front');
+  const [cameraType, setCameraType] = useState<any>('back');
+  const device = useCameraDevice(cameraType);
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
@@ -75,7 +76,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   } = useSelfieActions(60, device);
   const { mutateAsync } = useMutation(Api.postMoments);
 
+  const cameraToggle = () => {
+  };
+  
   useEffect(() => {
+    setTimeout(() => {
+      setCameraType('front');
+    }, 200);
     if (!isFocused) {
       videoRef.current?.pauseAsync();
     }

@@ -1,7 +1,7 @@
 /* eslint-disable prettier/prettier */
-import {QUIZ_ID} from '../modules/moments/constants';
-import {UserMoment} from '../modules/profile/types';
-import {DecodePlasticsQrResponseType} from '../types/AgentPlasticTypes';
+import { QUIZ_ID } from '../modules/moments/constants';
+import { UserMoment } from '../modules/profile/types';
+import { DecodePlasticsQrResponseType } from '../types/AgentPlasticTypes';
 import {
   LoginParameters,
   LoginResponse,
@@ -12,31 +12,25 @@ import {
   VerifyPhoneBeforeRegisterMessage,
   VerifyPhoneBeforeRegisterResponse,
 } from '../types/AuthTypes';
-import {CommunityRankItemType} from '../types/LeaderBoardTypes';
-import {
-  GetMomentsResponseType,
-  PostMomentsResponse,
-} from '../types/MomentsTypes';
+import { CommunityRankItemType } from '../types/LeaderBoardTypes';
+import { GetMomentsResponseType, PostMomentsResponse } from '../types/MomentsTypes';
 import {
   AddPlasticResponseType,
   DropOffLocationItemType,
   PlasticItemType,
 } from '../types/PlasticTypes';
 // import { GetPostsResponseType } from 'types/PostsTypes';
-import {Quiz} from '../types/QuizTypes';
+import { Quiz } from '../types/QuizTypes';
 import wretch from 'wretch';
-import {
-  CommentReqBody,
-  CommentsResponseData,
-} from '../modules/feed/types/feedTypes';
+import { CommentReqBody, CommentsResponseData } from '../modules/feed/types/feedTypes';
 
 class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
   queryId = '';
-  baseUrl = 'http://ihold.yameenyousuf.com/api/';
-  // baseUrl = 'http://167.71.137.2/api/';
+  // baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  baseUrl = 'http://167.71.137.2/api/';
 
   _otp = 0;
   _headers = {
@@ -100,30 +94,26 @@ class ApiClass {
         return {
           ...result,
           navigateTo:
-            result.message ===
-              VerifyPhoneBeforeRegisterMessage.OTP_GENERATED_SUCCESSFULLY &&
+            result.message === VerifyPhoneBeforeRegisterMessage.OTP_GENERATED_SUCCESSFULLY &&
             'ConfirmOtp',
         };
       })
       .catch(err => {
         const error = JSON.parse(err.message);
-        if (
-          error?.message ===
-          VerifyPhoneBeforeRegisterMessage.PHONE_NUMBER_IS_EXIST
-        ) {
+        if (error?.message === VerifyPhoneBeforeRegisterMessage.PHONE_NUMBER_IS_EXIST) {
           return {
             navigateTo: 'SignIn',
             message: error?.message || '',
           };
         }
 
-        throw {message: 'Try again!'};
+        throw { message: 'Try again!' };
       });
 
-  verifyOtp = async ({otp}: {otp: string}) =>
+  verifyOtp = async ({ otp }: { otp: string }) =>
     await this.externalApi
       .url('otp/verify')
-      .put({otp})
+      .put({ otp })
       .json((result: VerifyOTPResponse) => {
         if (result.message === VerifyOTPMessage.OTP_NOT_FOUND) {
           throw result;
@@ -132,13 +122,12 @@ class ApiClass {
         return {
           ...result,
           navigateTo:
-            result.message ===
-              VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED &&
+            result.message === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED &&
             'UserAvatarAndUsernameUpdate',
         };
       })
       .catch(err => {
-        throw {message: JSON.parse(err.message)?.message};
+        throw { message: JSON.parse(err.message)?.message };
       });
 
   signIn = async ({
@@ -163,7 +152,7 @@ class ApiClass {
         return result;
       });
 
-  signUp = async ({phone}: {phone: string}): Promise<SignUpResponse> =>
+  signUp = async ({ phone }: { phone: string }): Promise<SignUpResponse> =>
     await this.externalApi
       .url('users/')
       .post({
@@ -177,41 +166,34 @@ class ApiClass {
         return result;
       });
 
-  confirmOtp = async ({otp}: {otp: string}): Promise<{status: number}> =>
+  confirmOtp = async ({ otp }: { otp: string }): Promise<{ status: number }> =>
     await this.externalApi
       .url(`users/confirm-otp/?query-id=${this.queryId}`)
-      .post({otp})
+      .post({ otp })
       .json((result: LoginResponse) => result);
 
-  uploadImage = async ({image}: {image: string}): Promise<unknown> =>
+  uploadImage = async ({ image }: { image: string }): Promise<unknown> =>
     await this.externalApi
       .url(`userprofiles/${this.queryId}/images/`)
       .headers({
         ...this._getAuthorization(this.token),
       })
-      .post({image})
+      .post({ image })
       .json(result => result);
 
-  updateUsername = async ({username}: {username: string}): Promise<unknown> =>
+  updateUsername = async ({ username }: { username: string }): Promise<unknown> =>
     await this.externalApi
       .url(`user/check-username/`)
-      .post({username})
+      .post({ username })
       .json(result => result);
 
-  setPin = async ({pin}: {pin: number}): Promise<{status: number}> =>
+  setPin = async ({ pin }: { pin: number }): Promise<{ status: number }> =>
     await this.externalApi
       .url(`users/${this.queryId}/pin/`)
-      .post({pin})
+      .post({ pin })
       .json(result => result);
 
-  authRegister = async ({
-    userName,
-    phone,
-    dob,
-    password,
-    countryCode,
-    fcmToken,
-  }: any) => {
+  authRegister = async ({ userName, phone, dob, password, countryCode, fcmToken }: any) => {
     try {
       return await this.externalApi
         .url('auth/register')
@@ -231,7 +213,7 @@ class ApiClass {
     }
   };
 
-  registerMerchant = async ({phone, password}: any) => {
+  registerMerchant = async ({ phone, password }: any) => {
     try {
       return await this.externalApi
         .url('auth/register')
@@ -250,7 +232,7 @@ class ApiClass {
     }
   };
 
-  loginMerchant = async ({phone, password}: any) => {
+  loginMerchant = async ({ phone, password }: any) => {
     try {
       return await this.externalApi
         .url('auth/login')
@@ -269,7 +251,7 @@ class ApiClass {
     }
   };
 
-  scanQRCode = async ({qrCode, userId}: any) => {
+  scanQRCode = async ({ qrCode, userId }: any) => {
     try {
       return await this.externalApi
         .url('cartpo/qr')
@@ -339,11 +321,11 @@ class ApiClass {
     }
   };
 
-  withdrawBalance = async ({amount}: any) => {
+  withdrawBalance = async ({ amount }: any) => {
     try {
       return await this.externalApi
         .url(`cartpo/withdraw`)
-        .post({amount: amount})
+        .post({ amount: amount })
         .json(result => {
           console.log(result);
           return result;
@@ -367,16 +349,16 @@ class ApiClass {
     }
   };
 
-  setReferralCode = async ({referralCode}: {referralCode: string}) =>
+  setReferralCode = async ({ referralCode }: { referralCode: string }) =>
     await this.externalApi
       .url('user/referral-code')
-      .put({referralCode: referralCode.toString()})
+      .put({ referralCode: referralCode.toString() })
       .json(result => result);
 
   followUnFollowUseer = async (user: string, followed: boolean) =>
     await this.externalApi
       .url(followed ? 'user/unfollow' : 'user/follow')
-      .put({followingUserId: user})
+      .put({ followingUserId: user })
       .json(result => result);
 
   blockUnblockuser = async (user: string, followed: boolean) =>
@@ -403,40 +385,28 @@ class ApiClass {
         return result;
       });
 
-  sendCodeForForgotPin = async ({phoneNumber}: {phoneNumber: string}) =>
+  sendCodeForForgotPin = async ({ phoneNumber }: { phoneNumber: string }) =>
     await this.externalApi
       .url('otp/generate')
-      .post({phone: phoneNumber})
+      .post({ phone: phoneNumber })
       .json(result => {
         console.log(result, 'eeeeeee');
         return result;
       });
 
-  resetPinCodeConfirm = async ({
-    phoneNumber,
-    code,
-  }: {
-    phoneNumber: string;
-    code: string;
-  }) =>
+  resetPinCodeConfirm = async ({ phoneNumber, code }: { phoneNumber: string; code: string }) =>
     await this.externalApi
       .url('otp/verify')
-      .put({otp: code})
+      .put({ otp: code })
       .json(result => {
         console.log(result, 'cohewoihdoiehoid');
         return result;
       });
 
-  resetPinCodeFromCode = async ({
-    phoneNumber,
-    pin,
-  }: {
-    phoneNumber: string;
-    pin: number;
-  }) =>
+  resetPinCodeFromCode = async ({ phoneNumber, pin }: { phoneNumber: string; pin: number }) =>
     await this.externalApi
       .url('auth/reset-password')
-      .put({password: pin, confirmPassword: pin})
+      .put({ password: pin, confirmPassword: pin })
       .json(result => {
         console.log(result, 'dddddddddddddd');
         return result;
@@ -464,16 +434,12 @@ class ApiClass {
   //       return result.data.data;
   //     });
 
-  getDropOffLocations = async (
-    coords?: any,
-  ): Promise<DropOffLocationItemType[]> =>
+  getDropOffLocations = async (coords?: any): Promise<DropOffLocationItemType[]> =>
     await this.externalApi
       .url(
         `plastic/agents?page=1${
-          !coords
-            ? ''
-            : `&latitude=${coords?.latitude}&longitude=${coords?.longitude}`
-        }`,
+          !coords ? '' : `&latitude=${coords?.latitude}&longitude=${coords?.longitude}`
+        }`
       )
       .get()
       .json(result => {
@@ -490,7 +456,7 @@ class ApiClass {
     plasticAgent: string;
     virtualMoneyRatio: any;
     communityPointRatio: any;
-    plastics: {size: number; quantity: number}[];
+    plastics: { size: number; quantity: number }[];
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url('plastic')
@@ -512,14 +478,14 @@ class ApiClass {
     plasticId,
   }: {
     plasticId: number;
-    sizes: {size: number | string; quantity: number}[];
+    sizes: { size: number | string; quantity: number }[];
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url(`plastics/${plasticId}/`)
       .headers({
         ...this._getAuthorization(this.token),
       })
-      .patch({sizes})
+      .patch({ sizes })
       .json(result => result);
 
   updatePlasticsSizesx = async ({
@@ -529,14 +495,14 @@ class ApiClass {
   }: {
     queryId: string;
     plasticId: number;
-    sizes: {size: number | string; quantity: number}[];
+    sizes: { size: number | string; quantity: number }[];
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url(`plastics/${plasticId}/`)
       .headers({
         ...this._getAuthorization(this.token),
       })
-      .patch({sizes, queryId})
+      .patch({ sizes, queryId })
       .json(result => result);
 
   updatePlastics = async ({
@@ -548,7 +514,7 @@ class ApiClass {
     plasticId: number;
     dropOffLocation: number | undefined;
     userType: 'AGENT' | 'USER';
-    sizes: {size: number; quantity: number}[];
+    sizes: { size: number; quantity: number }[];
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url(`plastics/${plasticId}/`)
@@ -649,7 +615,7 @@ class ApiClass {
       .get()
       .json(result => result);
 
-  getDropOffLocationByAgentId = async ({id}: {id: number}): Promise<boolean> =>
+  getDropOffLocationByAgentId = async ({ id }: { id: number }): Promise<boolean> =>
     await this.externalApi
       .url(`plastics/drop-off-locations/?agent-id=${id}`)
       .headers({
@@ -688,7 +654,7 @@ class ApiClass {
     email: string;
     city: string;
     country: string;
-    referenceUsers: {user: string}[];
+    referenceUsers: { user: string }[];
   }) => {
     return await this.externalApi
       .url('user/verify/basic')
@@ -707,7 +673,7 @@ class ApiClass {
       });
   };
 
-  searchUsers = async ({searchText, page}: any) => {
+  searchUsers = async ({ searchText, page }: any) => {
     const apiUrl = `user/suggestions?search=${searchText}&page=${page}&showAll=1`;
     const result = await this.externalApi.url(apiUrl).get().json();
     return result.data;
@@ -834,7 +800,7 @@ class ApiClass {
       .post({
         plasticId: queryId,
         plasticAgent: plasticId,
-        ...(plastics ? {plastics} : null),
+        ...(plastics ? { plastics } : null),
       })
       .json(result => {
         console.log(result, 'asjdqjpojpwqej api');
@@ -922,11 +888,7 @@ class ApiClass {
       .post({})
       .json(result => result);
 
-  postMeetup = async ({
-    queryId,
-  }: {
-    queryId: string;
-  }): Promise<PostMomentsResponse> =>
+  postMeetup = async ({ queryId }: { queryId: string }): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url(`user/qr?q=${queryId}`)
       .headers({
@@ -936,13 +898,7 @@ class ApiClass {
       .json(result => result);
   // .catch(err => err);
 
-  agentScan = async ({
-    queryId,
-    agentId,
-  }: {
-    queryId: string;
-    agentId: string;
-  }): Promise<any> =>
+  agentScan = async ({ queryId, agentId }: { queryId: string; agentId: string }): Promise<any> =>
     await this.externalApi
       .url(`plastic/scan/${queryId}/${agentId}`)
       .headers({
@@ -951,13 +907,13 @@ class ApiClass {
       .get()
       .json(result => result);
 
-  withdrawFromWallet = async ({amount, phone}: any): Promise<any> =>
+  withdrawFromWallet = async ({ amount, phone }: any): Promise<any> =>
     await this.externalApi
       .url(`plastic/withdraw`)
       .headers({
         ...this._getAuthorization(this.token),
       })
-      .post({amount: amount, phone: phone})
+      .post({ amount: amount, phone: phone })
       .json(result => result);
 
   postMoments = async (reqBody: any): Promise<PostMomentsResponse> =>
@@ -971,14 +927,14 @@ class ApiClass {
   getUserMoments = async (
     userId?: string,
     userId2?: string,
-    page?: number,
-  ): Promise<{data: {data: UserMoment[]}}> =>
+    page?: number
+  ): Promise<{ data: { data: UserMoment[] } }> =>
     await this.externalApi
       .url(
         'met?' +
           (userId ? `userId=${userId}` : '') +
           (userId2 ? `userId2=${userId2}` : '') +
-          (page ? `page=${page}` : ''),
+          (page ? `page=${page}` : '')
       )
       .headers({
         ...this._getAuthorization(this.token),
@@ -1059,7 +1015,7 @@ class ApiClass {
         userName: string;
         firstName: null | string;
         lastName: null | string;
-        photo: null | {mediaType: string; mediaId: string};
+        photo: null | { mediaType: string; mediaId: string };
       };
       metCount: 1;
     }[]
@@ -1079,7 +1035,7 @@ class ApiClass {
         userName: string;
         firstName: null | string;
         lastName: null | string;
-        photo: null | {mediaType: string; mediaId: string};
+        photo: null | { mediaType: string; mediaId: string };
       }[];
       metCount: 1;
     }[]
@@ -1092,7 +1048,7 @@ class ApiClass {
       .get()
       .json(result => result.data.data);
 
-  getQuizs = async (): Promise<{data: {quiz: Quiz}}> =>
+  getQuizs = async (): Promise<{ data: { quiz: Quiz } }> =>
     await this.externalApi
       .url('quiz/' + QUIZ_ID)
       .headers({
@@ -1103,7 +1059,7 @@ class ApiClass {
         console.log(result);
         return result;
       });
-  getFollowers = async (userId?: string): Promise<{data: any}> =>
+  getFollowers = async (userId?: string): Promise<{ data: any }> =>
     await this.externalApi
       .url(`user/followers${userId ? `?userId=${userId}` : ''}`)
       .headers({
@@ -1111,7 +1067,7 @@ class ApiClass {
       })
       .get()
       .json(result => result);
-  getMets = async (userId?: string): Promise<{data: any}> =>
+  getMets = async (userId?: string): Promise<{ data: any }> =>
     await this.externalApi
       .url(`met/users${userId ? `?userId=${userId}` : ''}`)
       .headers({
@@ -1120,7 +1076,7 @@ class ApiClass {
       .get()
       .json(result => result);
 
-  getRecentMets = async (): Promise<{data: any}> =>
+  getRecentMets = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url(`met/recent-users`)
       .headers({
@@ -1128,7 +1084,7 @@ class ApiClass {
       })
       .get()
       .json(result => result);
-  getRestaurantMenu = async (id: string): Promise<{data: any}> =>
+  getRestaurantMenu = async (id: string): Promise<{ data: any }> =>
     await this.externalApi
       .url(`cartpo/shop/menu/${id}`)
       .headers({
@@ -1136,7 +1092,7 @@ class ApiClass {
       })
       .get()
       .json(result => result);
-  getMets0 = async (): Promise<{data: any}> =>
+  getMets0 = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('met/users')
       .headers({
@@ -1144,7 +1100,7 @@ class ApiClass {
       })
       .get()
       .json(result => result);
-  getSuggestions = async (): Promise<{data: any}> =>
+  getSuggestions = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('user/suggestions')
       .headers({
@@ -1184,7 +1140,7 @@ class ApiClass {
       // .res();
       .json(result => result);
 
-  sharePost = async (reqBody: {postId: string}): Promise<any> =>
+  sharePost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
       .url('post/share/' + reqBody.postId)
       .headers({
@@ -1204,7 +1160,7 @@ class ApiClass {
       })
       .post(reqBody)
       .json(result => result);
-  bookMarkPost = async (reqBody: {postId: string}): Promise<any> =>
+  bookMarkPost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
       .url('user/bookmark/' + reqBody.postId)
       .headers({
@@ -1228,7 +1184,7 @@ class ApiClass {
       })
       .put({})
       .json(result => result);
-  likeUnlikePost = async (reqBody: {postId: string}): Promise<any> =>
+  likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
       .url('post/like/' + reqBody.postId)
       .headers({

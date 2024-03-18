@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "620986393747",
+    "project_id": "iholda-24a4f",
+    "storage_bucket": "iholda-24a4f.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:620986393747:android:c54c1de873f6e9ddc1d966",
+        "android_client_info": {
+          "package_name": "com.ihold.user"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCub0JYA7yURQu2VBiLWOELMSDMCKXP1-g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

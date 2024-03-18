@@ -9,7 +9,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   NavigationProp,
   StackActions,
@@ -20,72 +20,97 @@ import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import mime from 'mime';
-import {
-  Video as VideCompressor,
-  Image as ImageCompresor,
-} from 'react-native-compressor';
+import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
-import {MomentsStackParamList} from '../MomentsStackNavigator';
-import {useDispatch, useSelector} from 'react-redux';
+import { MomentsStackParamList } from '../MomentsStackNavigator';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   allMomentsSelector,
   postMomentsParamsSelector,
 } from '../../../store/moments/momentsSelectors';
-import {useEffect, useMemo, useRef, useState} from 'react';
-import {resetState} from '../../../store/moments/momentsSlice';
-import {PostScreenParams} from '../../../types/MomentsTypes';
-import {useMutation} from 'react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { resetState } from '../../../store/moments/momentsSlice';
+import { PostScreenParams } from '../../../types/MomentsTypes';
+import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
-import {TEXT_POST_COLOR} from '../constants';
+import { TEXT_POST_COLOR } from '../constants';
 import Toast from 'react-native-toast-message';
 import Video from 'react-native-video';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import BottomSheet from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/BottomSheet';
+import SelectUserBotttom from '../../feed/components/SelectUserBotttom';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
 const audioRecorderPlayer = new AudioRecorderPlayer();
 
-const KeyboardAvoid = ({children}: any) =>
+const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
-    <KeyboardAvoidingView style={{flex: 1}} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       {children}
     </KeyboardAvoidingView>
   ) : (
     <View className="flex-1">{children}</View>
   );
 
-const PostPreviewScreen = ({route}: {route?: {params: PostScreenParams}}) => {
+const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   console.log('~ isLoading:', isLoading);
   const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
   const [isRecording, setIsRecording] = useState(false);
+  const [visibility, setVisiblity] = useState('Everyone');
+  const [selectedUsers, setSelectedUsers] = useState([]);
 
-  const {mutateAsync} = useMutation(Api.createPost);
+  const snapPoints = useMemo(() => ['25%'], []);
+  const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+  const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+
+  const { mutateAsync } = useMutation(Api.createPost);
 
   const {
     dispatch: dispatchNavigation,
     goBack,
     reset,
   } = useNavigation<NavigationProp<MomentsStackParamList>>();
-  const {bottom} = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
 
-  const {postType, text} = route ? route.params : {postType: 'PHOTO', text: ''};
+  const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
 
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
 
-  const {caption: postCaption} = useSelector(postMomentsParamsSelector);
+  const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
 
   console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
   console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
 
+  const openSelectUserSheet = () => {
+    selectUserSheetRef.current?.snapToIndex(0);
+  };
+
+  const closeSelectUserSheet = () => {
+    selectUserSheetRef.current?.close();
+  };
+
+  const openPostSheet = () => {
+    postOptSheetRef.current?.snapToIndex(0);
+  };
+
+  const closePostSheet = () => {
+    postOptSheetRef.current?.close();
+  };
+
   async function postData(
     url = '',
     data: FormData,
-    headers: any = {'Content-Type': 'multipart/form-data'},
+    headers: any = { 'Content-Type': 'multipart/form-data' }
   ) {
     try {
       setIsLoading(true);
@@ -100,11 +125,11 @@ const PostPreviewScreen = ({route}: {route?: {params: PostScreenParams}}) => {
 
       const resData = await response.json();
 
-      return {resData, status: response.status};
+      return { resData, status: response.status };
     } catch (error) {
       setIsLoading(false);
       console.log('🚀 ~ postData ~ error:', error);
-      return {status: 502};
+      return { status: 502 };
     }
   }
 
@@ -162,10 +187,7 @@ const PostPreviewScreen = ({route}: {route?: {params: PostScreenParams}}) => {
       const audioObject = {
         name: audioUri.split('/').pop(),
         type: 'audio/mp4', // Explicitly set the MIME type
-        uri:
-          Platform.OS === 'android'
-            ? audioUri
-            : audioUri.replace('file://', ''),
+        uri: Platform.OS === 'android' ? audioUri : audioUri.replace('file://', ''),
       };
       formdata.append('audio', audioObject);
     }
@@ -192,17 +214,14 @@ const PostPreviewScreen = ({route}: {route?: {params: PostScreenParams}}) => {
 
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
       if (filesData?.status === 400) {
-        alert('Unable to upload, your post contains inappropriate content.');
+        Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
         return;
       }
       if (filesData?.status !== 200) {
-        alert('Something went wrong.');
+        Alert.alert('Error', 'Something went wrong.');
         return;
       }
-      console.log(
-        '🚀 ~ postData68 ~ filesData:',
-        filesData?.resData.data?.data,
-      );
+      console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
 
       const reqObj: any = {
         visibility: 'Public',
@@ -249,7 +268,7 @@ const PostPreviewScreen = ({route}: {route?: {params: PostScreenParams}}) => {
     const tabName: any = 'BottomTabs';
     reset({
       index: 0,
-      routes: [{name: tabName}],
+      routes: [{ name: tabName }],
     });
 
     // dispatchNavigation(StackActions.popToTop());
@@ -295,89 +314,108 @@ const PostPreviewScreen = ({route}: {route?: {params: PostScreenParams}}) => {
       dispatch(resetState());
     };
   }, []);
-  const source = useMemo(
-    () => ({uri: `file://${moments[0]?.localUri}`}),
-    [moments[0]?.localUri],
-  );
+  const source = useMemo(() => ({ uri: `file://${moments[0]?.localUri}` }), [moments[0]?.localUri]);
   return (
-    <KeyboardAvoid>
-      <View className="flex-1 justify-center ">
-        <View style={{flex: 1, width: '100%', zIndex: 9999}}>
-          {isLoading && (
-            <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
-              <ActivityIndicator size={'large'} color={'#FFF'} />
-            </View>
-          )}
-          {isFocused ? (
-            <View className="w-full h-full">
-              {moments[0]?.type === 'VIDEO' ? (
-                <Video
-                  repeat
-                  paused={false}
-                  className="w-full h-full"
-                  resizeMode={'cover'}
-                  // useNativeControls
-                  source={source}
-                />
-              ) : moments[0]?.type === 'PHOTO' ? (
-                <Image
-                  resizeMode="cover"
-                  className="flex-1 w-full"
-                  source={source}
-                />
-              ) : postType === 'Text' ? (
-                <>
-                  <View
-                    style={{backgroundColor: TEXT_POST_COLOR}}
-                    className={`w-full h-full justify-center items-center`}>
-                    <Text
-                      style={{
-                        zIndex: 9999,
-                        fontSize: 19,
-                        color: 'black',
-                        textAlign: 'center',
-                      }}>
-                      {text}
-                    </Text>
-                  </View>
-                </>
-              ) : null}
-              <View
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100%',
-                }}>
-                <View className="px-6">
-                  <Header showBackIcon backIconColor="white" />
-                </View>
-                <PostPreviewSideActionBar
-                  isRecording={isRecording}
-                  onPressAudio={handleAudioPress}
-                />
+    <>
+      <KeyboardAvoid>
+        <View className="flex-1 justify-center ">
+          <View style={{ flex: 1, width: '100%', zIndex: 0 }}>
+            {isLoading && (
+              <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
+                <ActivityIndicator size={'large'} color={'#FFF'} />
               </View>
+            )}
+            {isFocused ? (
+              <View className="w-full h-full">
+                {moments[0]?.type === 'VIDEO' ? (
+                  <Video
+                    repeat
+                    paused={false}
+                    className="w-full h-full"
+                    resizeMode={'cover'}
+                    // useNativeControls
+                    source={source}
+                  />
+                ) : moments[0]?.type === 'PHOTO' ? (
+                  <Image resizeMode="cover" className="flex-1 w-full" source={source} />
+                ) : postType === 'Text' ? (
+                  <>
+                    <View
+                      style={{ backgroundColor: TEXT_POST_COLOR }}
+                      className={`w-full h-full justify-center items-center`}>
+                      <Text
+                        style={{
+                          zIndex: 9999,
+                          fontSize: 19,
+                          color: 'black',
+                          textAlign: 'center',
+                        }}>
+                        {text}
+                      </Text>
+                    </View>
+                  </>
+                ) : null}
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                  }}>
+                  <View className="px-6">
+                    <Header showBackIcon backIconColor="white" />
+                  </View>
+                  <View
+                    className="w-full px-6 absolute bottom-0"
+                    style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+                    <PostPreviewSideActionBar
+                      isRecording={isRecording}
+                      onPressAudio={handleAudioPress}
+                    />
+                    <Input
+                      value={caption}
+                      onChangeText={setCaption}
+                      placeholder="Add caption"
+                      placeholderTextColor={'white'}
+                      customInputClass="flex-1 bg-black rounded-[15px] py-4"
+                    />
+                  </View>
+                </View>
+              </View>
+            ) : null}
+          </View>
+          <View
+            className="flex-row w-full px-6 bg-black"
+            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+            <View className="w-1/2 items-center flex-row">
+              <Text className="text-[#999999]">To:</Text>
+              <Text onPress={openPostSheet} className="text-white ml-3 justify-center">
+                Everyone
+              </Text>
+              <MaterialIcons name="keyboard-arrow-down" color="white" size={16} />
             </View>
-          ) : null}
+            <Pressable
+              onPress={makePost}
+              className="bg-white rounded-full py-2 w-1/2 items-center justify-center">
+              <Text className="text-black">Post</Text>
+            </Pressable>
+          </View>
         </View>
-        <View
-          className="flex-row w-full px-6 bg-black"
-          style={{paddingBottom: bottom || 16, paddingTop: bottom || 16}}>
-          <Input
-            value={caption}
-            onChangeText={setCaption}
-            placeholder="Add caption"
-            customInputClass="flex-1 mr-4"
-          />
-          <Pressable
-            onPress={makePost}
-            className="bg-blue rounded-full w-12 h-12 items-center justify-center">
-            <Icons.ArrowLeftIcon color={'white'} className="rotate-180" />
-          </Pressable>
-        </View>
-      </View>
-    </KeyboardAvoid>
+      </KeyboardAvoid>
+      <PostVisiblityBottom
+        onPressTo={openSelectUserSheet}
+        visibility={visibility}
+        setVisiblity={setVisiblity}
+        sheetRef={postOptSheetRef}
+        snapPoints={snapPoints}
+      />
+      <SelectUserBotttom
+        selectedUsers={selectedUsers}
+        setSelectedUsers={setSelectedUsers}
+        sheetRef={selectUserSheetRef}
+      />
+    </>
   );
 };
 

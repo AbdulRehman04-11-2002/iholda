@@ -41,6 +41,9 @@ const throttle = (func: any, delay: number) => {
   };
 };
 
+const sizes = {width: width - 56, height: width - 56};
+
+
 const MomentsQrScanScreen = () => {
   const dispatch = useDispatch();
   const {hasPermission, requestPermission} = useCameraPermission();
@@ -80,7 +83,7 @@ const MomentsQrScanScreen = () => {
     onSuccess: data => onSuccessMet(data),
   });
 
-  const onSuccessMet = (data: PostMomentsResponse) => {
+  const onSuccessMet = (data: any) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
     if (!data) return Alert.alert('Error','Invalid QR Code');
     if (!data.data.metBefore) {
@@ -125,7 +128,6 @@ const MomentsQrScanScreen = () => {
     });
   };
 
-  const sizes = {width: width - 56, height: width - 56};
 
   const onBarCodeScanned = useCallback((codes: Code[]) => {
     if (isLoading) return;
@@ -162,7 +164,7 @@ const MomentsQrScanScreen = () => {
               <Camera
                 style={sizes}
                 device={device}
-                isActive={isFocused}
+                isActive={true}
                 codeScanner={codeScanner}
               />
             ) : (

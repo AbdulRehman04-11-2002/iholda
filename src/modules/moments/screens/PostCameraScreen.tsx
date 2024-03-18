@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -11,15 +11,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {
-  NavigationProp,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import {text} from '../../../theme/text';
-import {height, width} from '../../../utils/helpers';
+import { text } from '../../../theme/text';
+import { height, width } from '../../../utils/helpers';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import {
   Camera,
@@ -30,34 +26,28 @@ import {
 } from 'react-native-vision-camera';
 import MeetupAndJobButtons from '../components/MeetupAndJobButtons';
 import PostCameraTabItem from '../components/PostCameraTabItem';
-import {MomentsStackParamList} from '../MomentsStackNavigator';
+import { MomentsStackParamList } from '../MomentsStackNavigator';
 import usePickImageAndUpload from '../../../hooks/usePickImage';
-import {useSelfieActions} from '../hooks/useSelfieActions';
-import {useDispatch, useSelector} from 'react-redux';
-import {allMomentsSelector} from '../../../store/moments/momentsSelectors';
-import {addMoment, resetState} from '../../../store/moments/momentsSlice';
-import {PostTypes} from '../../../types/MomentsTypes';
-import {TEXT_POST_COLOR} from '../constants';
-import {CameraRoll} from '@react-native-camera-roll/camera-roll';
+import { useSelfieActions } from '../hooks/useSelfieActions';
+import { useDispatch, useSelector } from 'react-redux';
+import { allMomentsSelector } from '../../../store/moments/momentsSelectors';
+import { addMoment, resetState } from '../../../store/moments/momentsSlice';
+import { PostTypes } from '../../../types/MomentsTypes';
+import { TEXT_POST_COLOR } from '../constants';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 
 async function hasAndroidPermission() {
   const getCheckPermissionPromise = () => {
-    if (Platform.Version >= '33' ) {
+    if (Platform.Version >= '33') {
       return Promise.all([
-        PermissionsAndroid.check(
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
-        ),
-        PermissionsAndroid.check(
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
-        ),
+        PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES),
+        PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO),
       ]).then(
         ([hasReadMediaImagesPermission, hasReadMediaVideoPermission]) =>
-          hasReadMediaImagesPermission && hasReadMediaVideoPermission,
+          hasReadMediaImagesPermission && hasReadMediaVideoPermission
       );
     } else {
-      return PermissionsAndroid.check(
-        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-      );
+      return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
     }
   };
 
@@ -75,12 +65,12 @@ async function hasAndroidPermission() {
           statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES] ===
             PermissionsAndroid.RESULTS.GRANTED &&
           statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO] ===
-            PermissionsAndroid.RESULTS.GRANTED,
+            PermissionsAndroid.RESULTS.GRANTED
       );
     } else {
-      return PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-      ).then(status => status === PermissionsAndroid.RESULTS.GRANTED);
+      return PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE).then(
+        status => status === PermissionsAndroid.RESULTS.GRANTED
+      );
     }
   };
 
@@ -93,16 +83,16 @@ const PostCameraScreen = () => {
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
-  const {navigate} = useNavigation<NavigationProp<MomentsStackParamList>>();
-  const {bottom} = useSafeAreaInsets();
+  const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
+  const { bottom } = useSafeAreaInsets();
   const isFocused = useIsFocused();
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
-  const {pickImage, pickedImage, pickingLoading} = usePickImageAndUpload();
-  const format = useCameraFormat(device, [{fps: 30}]);
+  const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
+  const format = useCameraFormat(device, [{ fps: 30 }]);
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
-    [],
+    []
   );
   const {
     isRecording,
@@ -119,7 +109,7 @@ const PostCameraScreen = () => {
   const renderCount = useRef(0);
 
   const cameraToggle = () => {
-    setCameraType((value:any) => (value === 'back' ? 'front' : 'back'));
+    setCameraType((value: any) => (value === 'back' ? 'front' : 'back'));
   };
 
   const getLastMediaFromGallery = async () => {
@@ -148,14 +138,14 @@ const PostCameraScreen = () => {
     if (postType === 'Text' && !postTxt.length) return;
     setTimeout(() => {
       setloading(false);
-      navigate('PostPreview', {postType, text: postTxt});
+      navigate('PostPreview', { postType, text: postTxt });
     }, 100);
   };
 
-  useEffect(() => {
-    renderCount.current += 1;
-    console.log('Component has rendered:', renderCount.current, 'times');
-  });
+  // useEffect(() => {
+  //   renderCount.current += 1;
+  //   console.log('Component has rendered:', renderCount.current, 'times');
+  // });
 
   useEffect(() => {
     console.log('🚀 ~ moments.length:', moments.length);
@@ -171,14 +161,10 @@ const PostCameraScreen = () => {
     dispatch(
       addMoment({
         type:
-          pickedImage.type === 'image'
-            ? 'PHOTO'
-            : pickedImage.type === 'video'
-            ? 'VIDEO'
-            : 'PHOTO',
+          pickedImage.type === 'image' ? 'PHOTO' : pickedImage.type === 'video' ? 'VIDEO' : 'PHOTO',
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
-      }),
+      })
     );
 
     handleProceed();
@@ -194,6 +180,8 @@ const PostCameraScreen = () => {
   };
 
   useEffect(() => {
+    setMediaType('VIDEO');
+    
     dispatch(resetState());
 
     getPermissions();
@@ -232,7 +220,7 @@ const PostCameraScreen = () => {
         {loading && postType === 'Photo' ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
-            style={{zIndex: 999999999999}}>
+            style={{ zIndex: 999999999999 }}>
             <ActivityIndicator color={'white'} />
             <Text className="text-white text-1 ml-2">Capturing</Text>
           </View>
@@ -240,7 +228,7 @@ const PostCameraScreen = () => {
         {postType === 'Text' && (
           <>
             <View
-              style={{backgroundColor: TEXT_POST_COLOR}}
+              style={{ backgroundColor: TEXT_POST_COLOR }}
               className={`w-full h-full z-40`}></View>
             <TextInput
               value={postTxt}
@@ -261,19 +249,14 @@ const PostCameraScreen = () => {
         )}
         <View
           className={`flex-1 justify-between px-6`}
-          style={{width: width, height: height, paddingBottom: bottom || 16}}>
+          style={{ width: width, height: height, paddingBottom: bottom || 16 }}>
           <Header
             showBackIcon
             backIconColor="white"
             onPressRight={postType !== 'Text' ? cameraToggle : handleProceed}
             rightComponent={
               postType !== 'Text' ? (
-                <FontAwesome6
-                  style={{paddingTop: 3}}
-                  name="sync"
-                  size={22}
-                  color="#fff"
-                />
+                <FontAwesome6 style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />
               ) : (
                 <Pressable>
                   <Text
@@ -288,7 +271,7 @@ const PostCameraScreen = () => {
             }
           />
           <View>
-            <View className="flex-row self-center" style={{paddingLeft: 55}}>
+            <View className="flex-row self-center" style={{ paddingLeft: 55 }}>
               <PostCameraTabItem
                 onPress={() => {
                   setPostType('Photo');
@@ -311,17 +294,16 @@ const PostCameraScreen = () => {
             </View>
             <View className="flex-row justify-between items-center mt-9">
               <TouchableOpacity className="items-center">
-                <Text
-                  className={text({type: 'm12', class: 'text-white mt-1.5'})}>
+                <Text className={text({ type: 'm12', class: 'text-white mt-1.5' })}>
                   {'             '}
                 </Text>
               </TouchableOpacity>
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
-                onPress={async () => {
+                onPress={() => {
                   if (postType === 'Photo') setloading(true);
                   if (postType === 'Photo' || postType === 'Video') {
-                    await setIsRecording(!isRecording);
+                    // setIsRecording(!isRecording);
                     onPressRecordButton();
                   }
                 }}>
@@ -329,9 +311,7 @@ const PostCameraScreen = () => {
                   className={`${
                     postType === 'Photo'
                       ? 'bg-white border-[0px]'
-                      : `${
-                          isRecording ? 'bg-red-600' : 'bg-saffron'
-                        } border-[3px]`
+                      : `${isRecording ? 'bg-red-600' : 'bg-saffron'} border-[3px]`
                   } w-16 rounded-[32px] h-16`}
                   style={{
                     opacity: postType === 'Text' ? 0.5 : 1,
@@ -341,9 +321,7 @@ const PostCameraScreen = () => {
                   {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
-              <TouchableOpacity
-                onPress={() => pickImage()}
-                className="items-center">
+              <TouchableOpacity onPress={() => pickImage()} className="items-center">
                 {lastMedia && (
                   <View
                     style={{
@@ -353,15 +331,12 @@ const PostCameraScreen = () => {
                       overflow: 'hidden',
                     }}>
                     <Image
-                      source={{uri: lastMedia}}
+                      source={{ uri: lastMedia }}
                       className="w-10 h-10 border-2 border-white"
                     />
                   </View>
                 )}
-                <Text
-                  className={text({type: 'm12', class: 'text-white mt-1.5'})}>
-                  Upload
-                </Text>
+                <Text className={text({ type: 'm12', class: 'text-white mt-1.5' })}>Upload</Text>
               </TouchableOpacity>
             </View>
             <View className="mt-5">

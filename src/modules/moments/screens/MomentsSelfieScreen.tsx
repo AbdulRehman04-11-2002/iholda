@@ -8,14 +8,10 @@ import {
   Text,
   View,
 } from 'react-native';
-import {Camera, useCameraDevice} from 'react-native-vision-camera';
+import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import Video from 'react-native-video';
-import {
-  NavigationProp,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
-import {useDispatch, useSelector} from 'react-redux';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   allMomentsSelector,
   captionSelector,
@@ -24,38 +20,35 @@ import {
   selectedMomentSelector,
 } from '../../../store/moments/momentsSelectors';
 import Geolocation from 'react-native-geolocation-service';
-import {
-  Video as VideoCompressor,
-  Image as ImageCompresor,
-} from 'react-native-compressor';
+import { Video as VideoCompressor, Image as ImageCompresor } from 'react-native-compressor';
 
 import AddedMomentList from '../components/AddedMomentList';
 import MomentCameraBottom from '../components/MomentCameraBottom';
 import MomentCameraHeader from '../components/MomentCameraHeader';
 import RecordButton from '../components/RecordButton';
-import {useSelfieActions} from '../hooks/useSelfieActions';
-import {MomentsStackParamList} from '../MomentsStackNavigator';
-import {MatchedUserType} from '../../../types/MomentsTypes';
-import {useEffect, useRef, useState} from 'react';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { useSelfieActions } from '../hooks/useSelfieActions';
+import { MomentsStackParamList } from '../MomentsStackNavigator';
+import { MatchedUserType } from '../../../types/MomentsTypes';
+import { useEffect, useRef, useState } from 'react';
+import { userSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
 import Api from '../../../services/Api';
-import {resetState} from '../../../store/moments/momentsSlice';
+import { resetState } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
 import Toast from 'react-native-toast-message';
-import {useMutation} from 'react-query';
-import {GOOGLE_API_KEY} from '../../../utils/constants';
+import { useMutation } from 'react-query';
+import { GOOGLE_API_KEY } from '../../../utils/constants';
 
-const KeyboardAvoid = ({children}: any) =>
+const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
-    <KeyboardAvoidingView style={{flex: 1}} behavior="padding">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       {children}
     </KeyboardAvoidingView>
   ) : (
     <View className="flex-1">{children}</View>
   );
 
-const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
+const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState(false);
   const caption = useSelector(captionSelector);
@@ -65,10 +58,9 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
   const postMomentsParams = useSelector(postMomentsParamsSelector);
   const user = useSelector(userSelector);
   const matchedUser = route?.params;
-  const {goBack, navigate, reset} =
-    useNavigation<NavigationProp<MomentsStackParamList>>();
+  const { goBack, navigate, reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const dispatch = useDispatch();
-  const videoRef = useRef(null);
+  const videoRef: any = useRef(null);
   const {
     sizes,
     cameraRef,
@@ -81,7 +73,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
     onSelectedMoment,
     onPressRecordButton,
   } = useSelfieActions(60, device);
-  const {mutateAsync} = useMutation(Api.postMoments);
+  const { mutateAsync } = useMutation(Api.postMoments);
 
   useEffect(() => {
     if (!isFocused) {
@@ -108,7 +100,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
 
     const resData = await response.json();
 
-    return {resData, status: response.status};
+    return { resData, status: response.status };
   }
 
   const getMedia = async () => {
@@ -141,10 +133,10 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
         if (element.type === 'VIDEO') {
           const result = await VideoCompressor.compress(
             element.file,
-            {compressionMethod: 'auto'},
+            { compressionMethod: 'auto' },
             progress => {
               console.log('Compression Progress: ', progress);
-            },
+            }
           );
 
           const newVideoUri = 'file://' + result;
@@ -174,7 +166,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
           console.error(error);
           reject(error);
         },
-        {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000},
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
       );
     });
   };
@@ -187,13 +179,13 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
       if (json.status === 'OK') {
         const result = json.results[0];
         const addressComponents = result.address_components;
-        const countryComponent = addressComponents.find((component:any) =>
-          component.types.includes('country'),
+        const countryComponent = addressComponents.find((component: any) =>
+          component.types.includes('country')
         );
         const cityComponent = addressComponents.find(
-          (component:any) =>
+          (component: any) =>
             component.types.includes('locality') ||
-            component.types.includes('administrative_area_level_1'),
+            component.types.includes('administrative_area_level_1')
         );
 
         return {
@@ -201,22 +193,16 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
           city: cityComponent ? cityComponent.long_name : '',
         };
       } else {
-        console.error(
-          'Failed to reverse geocode location:',
-          json.error_message,
-        );
-        return {country: '', city: ''};
+        console.error('Failed to reverse geocode location:', json.error_message);
+        return { country: '', city: '' };
       }
     } catch (error) {
       console.error('Error during reverse geocoding:', error);
-      return {country: '', city: ''};
+      return { country: '', city: '' };
     }
   };
 
-  const compressAndUploadAssets = async (
-    adrs: {country: string; city: string},
-    l: any,
-  ) => {
+  const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
 
     const assets = postMomentsParams.moments;
@@ -249,10 +235,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
       }
     }
 
-    console.log(
-      '🚀 ~ compressAndUploadAssets ~ compressedAssets:',
-      compressedAssets,
-    );
+    console.log('🚀 ~ compressAndUploadAssets ~ compressedAssets:', compressedAssets);
 
     let formdata = new FormData();
 
@@ -264,11 +247,11 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
       // const moodScale = 1;
       // mood: `${(moodScale < 0 ? 1 : moodScale).toString()}`,
       if (filesData?.status === 400) {
-        Alert.alert('Error','Unable to upload, your met contains inappropriate content.');
+        Alert.alert('Error', 'Unable to upload, your met contains inappropriate content.');
         return;
       }
       if (filesData?.status !== 200) {
-        Alert.alert('Error','Something went wrong.');
+        Alert.alert('Error', 'Something went wrong.');
         return;
       }
 
@@ -277,7 +260,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
           visibility: 'Public',
           media: filesData?.resData.data?.data?.media,
         },
-        users: [{user: user.user?._id}, {user: matchedUser?.user._id}],
+        users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
         metBefore: matchedUser.metBefore,
         location: {
           country: adrs.city + adrs.country,
@@ -286,8 +269,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
         },
       };
 
-      if (postMomentsParams.caption)
-        reqobj['post']['text'] = postMomentsParams.caption;
+      if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
 
       mutateAsync(reqobj, {
         onSuccess: data => {
@@ -307,7 +289,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
     });
     reset({
       index: 0,
-      routes: [{name: 'MomentsUpload', params: matchedUser}],
+      routes: [{ name: 'MomentsUpload', params: matchedUser }],
     });
     dispatch(resetState());
   };
@@ -345,9 +327,9 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
     <KeyboardAvoid>
       <View
         className="flex-1 bg-black px-4"
-        style={{paddingBottom: sizes.bottom, paddingTop: 10}}>
+        style={{ paddingBottom: sizes.bottom, paddingTop: 10 }}>
         <View
-          style={{marginTop: sizes.top}}
+          style={{ marginTop: sizes.top }}
           className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
           <MomentCameraHeader
             goBack={goBack}
@@ -359,12 +341,12 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
           />
           {selectedMoment && isLoading ? (
             <View
-              style={{zIndex: 9999}}
+              style={{ zIndex: 9999 }}
               className=" absolute h-full w-full justify-center items-center z-[999999]">
               <ActivityIndicator color={colors.saffron} size={'large'} />
             </View>
           ) : null}
-          <View style={{height: sizes.cameraHeight - 25, zIndex: -1}}>
+          <View style={{ height: sizes.cameraHeight - 25, zIndex: -1 }}>
             {isFocused && !selectedMoment && showCamera && (
               <View
                 style={{
@@ -390,7 +372,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
             {selectedMoment &&
               (selectedMoment.type === 'PHOTO' ? (
                 <Image
-                  source={{uri: `file://${selectedMoment.localUri}`}}
+                  source={{ uri: `file://${selectedMoment.localUri}` }}
                   className="w-full h-full"
                 />
               ) : (
@@ -400,7 +382,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
                   paused={false}
                   className="w-full h-full"
                   resizeMode={'cover'}
-                  source={{uri: `file://${selectedMoment.localUri}`}}
+                  source={{ uri: `file://${selectedMoment.localUri}` }}
                 />
               ))}
             {/* {selectedMoment && isLoading ? (
@@ -432,9 +414,7 @@ const MomentsSelfieScreen = ({route}: {route?: {params: MatchedUserType}}) => {
         <MomentCameraBottom
           caption={caption}
           mediaType={mediaType}
-          onPressQuiz={() =>
-            matchedUser && navigate('MomentsQuiz', {...matchedUser})
-          }
+          onPressQuiz={() => matchedUser && navigate('MomentsQuiz', { ...matchedUser })}
           onPressMediaType={setMediaType}
           selectedMoment={selectedMoment}
           onChangeCaption={onChangeCaption}

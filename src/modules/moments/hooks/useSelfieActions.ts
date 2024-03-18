@@ -104,7 +104,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
     if (!isRecording) {
       return startRecording(cb2);
     }
-    cameraRef.current?.stopRecording();
+    stopRecording();
     if (cb) cb();
   };
 

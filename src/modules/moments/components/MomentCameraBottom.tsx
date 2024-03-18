@@ -60,7 +60,7 @@ const MomentCameraBottom = ({
       <View>
         <View className="flex-row w-full justify-between  mt-5 ">
           <View className="flex-row pl-8">
-            <Pressable
+            {/* <Pressable
               onPress={() => {
                 onPressQuiz();
                 onPressMediaType('VIDEO');
@@ -73,7 +73,7 @@ const MomentCameraBottom = ({
                 })}>
                 Quiz
               </Text>
-            </Pressable>
+            </Pressable> */}
             <Pressable onPress={() => onPressMediaType('VIDEO')}>
               <Text
                 className={text({

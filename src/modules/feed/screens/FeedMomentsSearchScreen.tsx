@@ -4,6 +4,8 @@ import {
   FlatList,
   Image,
   ImageBackground,
+  Modal,
+  SafeAreaView,
   ScrollView,
   Text,
   TextInput,
@@ -26,6 +28,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Video from 'react-native-video';
 import Antdesign from 'react-native-vector-icons/AntDesign';
+import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 
 type Categories =
@@ -49,9 +52,16 @@ const FeedMomentsSearchScreen = () => {
   const [searchType, setSearchType] = useState<Categories>(categories[0]);
   const [isLoading, setIsLoading] = useState(false);
   const [searchTxt, setSearchTxt] = useState('');
+  const [videoUri, setVideoUri] = useState('');
   const [page, setPage] = useState(1);
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
+
+  const [isModalVisible, setModalVisible] = useState(false);
+
+  const toggleModal = () => {
+    setModalVisible(prev => !prev);
+  };
 
   const isFocused = useIsFocused();
 
@@ -311,7 +321,13 @@ const FeedMomentsSearchScreen = () => {
                     </TouchableOpacity>
                   )
                 ) : index === 0 && searchType.slug === categories[0].slug ? null : (
-                  <View className="w-[48%]  mb-1">
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!item.post?.media[0]?.mediaType?.includes('video')) return;
+                      setVideoUri(item.post?.media[0]?.mediaId);
+                      toggleModal();
+                    }}
+                    className="w-[48%] mb-1">
                     {item.post?.media[0]?.mediaType?.includes('video') ? (
                       <View className="rounded-md overflow-hidden w-[100%] h-[240px]">
                         <Video
@@ -341,11 +357,41 @@ const FeedMomentsSearchScreen = () => {
                         {item.post?.likes?.length} likes
                       </Text>
                     </View>
-                  </View>
+                  </TouchableOpacity>
                 );
             })}
           </View>
         )}
+
+        <Modal
+          visible={isModalVisible}
+          animationType="slide"
+          onRequestClose={toggleModal}
+          style={{ backgroundColor: 'black' }}>
+          <SafeAreaView style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}>
+              <View style={{ alignSelf: 'flex-end' }}>
+                <TouchableOpacity
+                  style={{
+                    marginHorizontal: 16,
+                    marginVertical: 16,
+                  }}
+                  onPress={toggleModal}>
+                  <Ionicons name="close-a" size={20} color="black" />
+                </TouchableOpacity>
+              </View>
+              <Video
+                source={{ uri: getVideoLink(videoUri) }}
+                rate={1.0}
+                volume={1.0}
+                muted={true}
+                repeat
+                resizeMode={'contain'}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </SafeAreaView>
+        </Modal>
       </ScrollView>
 
       {/* <View className="bg-cultured px-4 py-3 rounded-xl flex-row mt-5 items-center">

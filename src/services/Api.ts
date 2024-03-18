@@ -878,6 +878,14 @@ class ApiClass {
       })
       .get()
       .json(result => result);
+  getUserFollowing = async (): Promise<any> =>
+    await this.externalApi
+      .url('user/following')
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
+      .get()
+      .json(result => result);
   getPostComments = async (postId: string): Promise<CommentsResponseData> =>
     await this.externalApi
       .url(`post/comments/${postId}`)

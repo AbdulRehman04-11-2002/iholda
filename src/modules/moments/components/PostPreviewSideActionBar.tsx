@@ -3,7 +3,7 @@ import Icons from '../../../components/Icons';
 
 // TODO Add Types
 const PostPreviewSideActionBar = ({onPressAudio, isRecording}: any) => (
-  <View className="flex-1 absolute z-40 right-0 bottom-8 items-center self-center justify-center mr-6">
+  <View className="flex-1 z-40 bottom-4 self-center justify-center w-full items-end">
     {/* <Pressable className="mb-8">
       <Icons.AaIcon />
     </Pressable>

@@ -57,8 +57,11 @@ export default function SelectUserBotttom({
     if (!itemId) return;
 
     if (selectedUsers.includes(itemId)) {
-      setSelectedUsers((prevUsers: any[]) => prevUsers.filter(user => user._id != itemId));
+      console.log('user exists');
+
+      setSelectedUsers((prevUsers: any[]) => prevUsers.filter(user => user != itemId));
     } else {
+      console.log('user does not exists');
       setSelectedUsers((prevUsers: any[]) => [...prevUsers, itemId]);
     }
   };

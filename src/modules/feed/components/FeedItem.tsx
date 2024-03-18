@@ -1,9 +1,9 @@
-import {Image, View, FlatList, Dimensions, Text} from 'react-native';
-import {useCallback, useEffect, useMemo} from 'react';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {NavigationProp} from '@react-navigation/native';
-import {useAppNavigation} from '../../../hooks/useAppNavigation';
-import {units, wW} from '../../../utils/helpers';
+import { Image, View, FlatList, Dimensions, Text } from 'react-native';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NavigationProp } from '@react-navigation/native';
+import { useAppNavigation } from '../../../hooks/useAppNavigation';
+import { units, wW } from '../../../utils/helpers';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 // @ts-ignore
 import BorderedText from '../components/BorderedText';
@@ -11,7 +11,7 @@ import FeedItemIndex from '../components/FeedItemIndex';
 
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
-import {useMutation, useQuery} from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import Api from '../../../services/Api';
 import Commentsui from './CommentsUi';
 import {
@@ -19,15 +19,15 @@ import {
   getImageLink,
   getVideoLink,
 } from '../../../modules/moments/helpers/imageHelpers';
-import {useRef, useState} from 'react';
+import { useRef, useState } from 'react';
 import MomentCameraHeader from '../../../modules/moments/components/MomentCameraHeader';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {text} from '../../../theme/text';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { text } from '../../../theme/text';
 import socketService from '../../../services/Socket';
-import {Comment} from '../types/feedTypes';
-import {restaurantReviewSelector} from '../../../store/restaurant/restaurantSlice';
-import {Pressable} from 'react-native';
+import { Comment } from '../types/feedTypes';
+import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
+import { Pressable } from 'react-native';
 import Video from 'react-native-video';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import React from 'react';
@@ -72,6 +72,7 @@ interface Props {
   username1?: string;
   username2?: string;
   userpic1?: any;
+  showCrossIcon?: any;
   useTabHeight?: boolean;
   userpic2?: any;
   caption: string;
@@ -86,7 +87,7 @@ interface Props {
   gotoDetailOnPress?: boolean;
   data?: any;
   canGoBack?: () => boolean;
-  onPressPostOpts: (id: string,metId?:string) => void;
+  onPressPostOpts: (id: string, metId?: string) => void;
   username?: string;
   bookmarks: number;
   shares: number;
@@ -102,7 +103,7 @@ interface Props {
   quizzData: any;
   alldata: any;
   setPostId: any;
-  metCount:any;
+  metCount: any;
   isMet: any;
 }
 
@@ -156,24 +157,24 @@ const FeedItem = ({
   metCount,
   isMet,
   onPressPostOpts,
+  showCrossIcon,
 }: Props) => {
   // console.log(users, 'users oihefoihohfogof');
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
   const sound = useRef(audioRecorderPlayer);
-  const {top} = useSafeAreaInsets();
-  const {mutate} = useMutation(Api.sharePost);
-  const {user} = useSelector(userSelector);
-  const {rating} = useSelector(restaurantReviewSelector);
+  const { top } = useSafeAreaInsets();
+  const { mutate } = useMutation(Api.sharePost);
+  const { user } = useSelector(userSelector);
+  const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
-  const [bookmarked, setBookmarked] = useState<boolean>(
-    data?.bookmarked ?? false,
-  );
+  const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
   const [likesCount, setLikesCount] = useState(likes);
   const [bookmarksCount, setBookmarksCount] = useState(bookmarks);
+  const [videoPaused, setVideoPaused] = useState(false);
 
   const [activeQuizQestion, setActiveQuizQestion] = useState(0);
   const activeQuizQestionRef = useRef(activeQuizQestion);
@@ -185,8 +186,8 @@ const FeedItem = ({
   const isVideoPlayingRef = useRef(isVideoPlaying);
   isVideoPlayingRef.current = isVideoPlaying;
 
-  const {mutate: bookmark} = useMutation(Api.bookMarkPost);
-  const {mutate: likePost} = useMutation(Api.likeUnlikePost);
+  const { mutate: bookmark } = useMutation(Api.bookMarkPost);
+  const { mutate: likePost } = useMutation(Api.likeUnlikePost);
 
   const inervals = data?.userQuiz?.selectedQuestions
     ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
@@ -194,15 +195,14 @@ const FeedItem = ({
 
   const incrementNumber = () => {
     if (quizzData) {
-     
       setActiveQuizQestion(prevNumber =>
-        prevNumber === quizzData?.length - 1 ? 0 : prevNumber + 1,
+        prevNumber === quizzData?.length - 1 ? 0 : prevNumber + 1
       );
     }
   };
 
-  const {data: commentsData} = useQuery(`postComments-${postId}`, () =>
-    Api.getPostComments(postId),
+  const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
+    Api.getPostComments(postId)
   );
 
   // const [commenstCount, setCommentsCount] = useState<number>(0);
@@ -215,11 +215,10 @@ const FeedItem = ({
   const currentIndexRef = useRef(currentIndex);
   currentIndexRef.current = currentIndex;
 
-
   const isFocusedRef = useRef(isFocused);
   isFocusedRef.current = isFocused;
 
-  const {navigate, goBack} = useAppNavigation<NavigationProp<any>>();
+  const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
 
   const processedTimestamps = useRef(new Set());
 
@@ -278,32 +277,38 @@ const FeedItem = ({
   }, []);
 
   const onSingleTap = () =>
-    !gotoDetailOnPress ? null : navigate('FeedDetailView', {item: users});
+    !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
   const onDoubleTap = () =>
     likePost(
-      {postId: id},
+      { postId: id },
       {
         onSuccess() {
           setLikesCount(prev => (liked ? prev - 1 : prev + 1));
 
           setLiked(prev => !prev);
         },
-      },
+      }
     );
-  const onPress = () => {
-    debounce(onSingleTap, onDoubleTap);
+  const onPress = (video: boolean) => {
+    const singlePress = video ? () => setVideoPaused(prev => !prev) : onSingleTap;
+
+    debounce(singlePress, onDoubleTap);
   };
 
   return (
     <>
-      <View style={{width: "100%",height: "100%" }}>
+      <View style={{ width: '100%', height: '100%' }}>
         {canGoBack() && username !== undefined && (
-          <MomentCameraHeader goBack={goBack} matchedUserUsername={isMet?username:undefined} />
+          <MomentCameraHeader
+            showCrossIcon={showCrossIcon}
+            goBack={goBack}
+            matchedUserUsername={isMet ? username : undefined}
+          />
         )}
         <View
           className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]"
           // style={{paddingTop: 20}}
-          >
+        >
           <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
         </View>
         {metCount ? (
@@ -332,13 +337,10 @@ const FeedItem = ({
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={ev => {
                 setActiveIndex0(
-                  Math.round(
-                    ev.nativeEvent.contentOffset.x /
-                      Dimensions.get('screen').width,
-                  ),
+                  Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width)
                 );
               }}
-              renderItem={({item, index}) => {
+              renderItem={({ item, index }) => {
                 // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
                 // const videoLink = getVideoLink(item.mediaId);
                 return (
@@ -349,27 +351,29 @@ const FeedItem = ({
                       justifyContent: 'center',
                       width: '100%',
                     }}
-                    onPress={
-                      item.mediaType.includes('video') ? undefined : onPress
-                    }>
+                    onPress={() => onPress(item.mediaType.includes('video'))}>
                     {item.mediaType.includes('video') ? (
                       <Video
-                        source={{uri: getVideoLink(item.mediaId)}}
+                        source={{ uri: getVideoLink(item.mediaId) }}
                         style={{
                           width: canGoBack() ? wW - 10 : wW,
                           height: '100%',
                         }}
                         resizeMode="cover"
                         repeat={true}
-                        paused={!isFocused || currentIndex !== index}
+                        playWhenInactive
+                        // paused={!isFocused || currentIndex !== index}
+                        paused={
+                          !isFocused ||
+                          indexRef.current !== currentIndex ||
+                          activeIndex0 !== index ||
+                          videoPaused
+                        }
                         onLoadStart={(s: any) => {
                           if (s?.isPlaying) {
-                            if (!isVideoPlayingRef.current)
-                              seIsVideoPlaying(true);
+                            if (!isVideoPlayingRef.current) seIsVideoPlaying(true);
 
-                            const timestampInSec = Math.round(
-                              s?.positionMillis / 1000,
-                            ).toString();
+                            const timestampInSec = Math.round(s?.positionMillis / 1000).toString();
                             if (timestampInSec == '0') {
                               processedTimestamps.current.clear();
                             }
@@ -431,7 +435,7 @@ const FeedItem = ({
                   })}>
                   Question {activeQuizQestion + 1 + '/' + quizzData?.length}
                 </Text>
-                <Text className={text({type: 'r16', class: 'text-white pt-5'})}>
+                <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
                   {quizzData[activeQuizQestion]?.questionText}
                 </Text>
               </View>
@@ -445,58 +449,52 @@ const FeedItem = ({
                 // padding: 25,
               }}>
               <View className="flex-row flex-wrap pr-[30px]">
-                {quizzData[activeQuizQestion]?.options.map(
-                  (q: any, i: number) => {
-                    const selectedOption =
-                      quizzData[activeQuizQestion]?.selectedOption;
-                    return (
+                {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
+                  const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
+                  return (
+                    <View
+                      key={i}
+                      style={{
+                        width: '50%',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: 10,
+                        marginTop: 5,
+                      }}>
+                      <Text
+                        className={text({
+                          type: 'r14',
+                          class: 'text-white uppercase',
+                        })}>
+                        {LETTERS[i]}
+                      </Text>
                       <View
-                        key={i}
+                        className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
                         style={{
-                          width: '50%',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginBottom: 10,
-                          marginTop: 5,
+                          backgroundColor: !showQuizAnswer
+                            ? '#5A5858'
+                            : !selectedOption?.isCorrect && selectedOption?._id === q?._id
+                            ? '#FF0200'
+                            : q?.isCorrect
+                            ? '#00CC2C'
+                            : '#5A5858',
                         }}>
                         <Text
                           className={text({
-                            type: 'r14',
-                            class: 'text-white uppercase',
+                            type: 'r12',
+                            class: 'text-white',
                           })}>
-                          {LETTERS[i]}
+                          {q?.optionText}
                         </Text>
-                        <View
-                          className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
-                          style={{
-                            backgroundColor: !showQuizAnswer
-                              ? '#5A5858'
-                              : !selectedOption?.isCorrect &&
-                                selectedOption?._id === q?._id
-                              ? '#FF0200'
-                              : q?.isCorrect
-                              ? '#00CC2C'
-                              : '#5A5858',
-                          }}>
-                          <Text
-                            className={text({
-                              type: 'r12',
-                              class: 'text-white',
-                            })}>
-                            {q?.optionText}
-                          </Text>
-                        </View>
                       </View>
-                    );
-                  },
-                )}
+                    </View>
+                  );
+                })}
 
                 {showQuizAnswer && (
                   <AntDesign
                     name={
-                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect
-                        ? 'check'
-                        : 'close'
+                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'
                     }
                     size={35}
                     color={
@@ -504,7 +502,7 @@ const FeedItem = ({
                         ? '#00CC2C'
                         : '#EE0E0D'
                     }
-                    style={{position: 'absolute', right: 30, top: 12}}
+                    style={{ position: 'absolute', right: 30, top: 12 }}
                   />
                 )}
               </View>
@@ -551,16 +549,16 @@ const FeedItem = ({
           likes={likesCount}
           rating={rating}
           comments={commentData?.length}
-          onPressPostOpts={() =>onPressPostOpts(id,isMet)}
+          onPressPostOpts={() => onPressPostOpts(id, isMet)}
           onPressLike={() => {
             likePost(
-              {postId: id},
+              { postId: id },
               {
                 onSuccess(data) {
                   setLikesCount(prev => (liked ? prev - 1 : prev + 1));
                   setLiked(prev => !prev);
                 },
-              },
+              }
             );
           }}
           onPressShare={() => {
@@ -569,13 +567,13 @@ const FeedItem = ({
           onPressComment={() => setCommentModal(prev => !prev)}
           onPressBookmark={() =>
             bookmark(
-              {postId: id},
+              { postId: id },
               {
                 onSuccess() {
                   setBookmarksCount(prev => (bookmarked ? prev - 1 : prev + 1));
                   setBookmarked(prev => !prev);
                 },
-              },
+              }
             )
           }
         />

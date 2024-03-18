@@ -41,6 +41,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<any[]>([]);
+  // console.log("🚀 ~ FeedDetailView ~ data:", data)
   const [err, setErr] = useState('');
   // console.log('🚀 ~ file: FeedDetailView.tsx:45 ~ FeedDetailView ~ data:', data);
   // const {} = useAppNavigation<NavigationProp<FeedStackParamList>>();
@@ -52,6 +53,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const isFocused = useIsFocused();
   const { item: routeData } = route.params;
   const item0 = routeData;
+  console.log('🚀 ~ FeedDetailView ~ item0:', item0);
   const fetchUsersData = item0?.users ? item0?.users : item0;
 
   const thumbRef: any = useRef();
@@ -257,10 +259,12 @@ const FeedDetailView = ({ route, navigation }: any) => {
               setActiveIndex(Math.round(newIndex));
             }
           }}
+          nestedScrollEnabled
           horizontal
           ref={topRef}
           className="flex-1 flex-row">
           {data?.map((item, index) => {
+            console.log('🚀 ~ {data?.map ~ item:', item);
             const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
             const isQuizUserdata =
               item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
@@ -281,10 +285,10 @@ const FeedDetailView = ({ route, navigation }: any) => {
             const quizzData = item?.userQuiz?.rawQuizData;
 
             const itemMedia = item?.post?.media ?? [];
+            console.log('🚀 ~ {data?.map ~ itemMedia:', itemMedia);
             // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
             // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
             const metCount = index + 1;
-
 
             // if(index === 3){
             //   console.log('item isMet-----------',isMet);
@@ -298,6 +302,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
                     !showOnlyPost ? 'border-white rounded-3xl mt-10 border-2 overflow-hidden' : ''
                   }`}>
                   <FeedItem
+                    showCrossIcon={!showOnlyPost}
                     onPressPostOpts={onPenPostSheet}
                     isMet={isMet}
                     setPostId={setPostId}

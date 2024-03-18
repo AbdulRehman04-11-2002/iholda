@@ -73,12 +73,16 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     onChangeCaption,
     onSelectedMoment,
     onPressRecordButton,
+    elapsedTime,
   } = useSelfieActions(60, device);
   const { mutateAsync } = useMutation(Api.postMoments);
 
-  const cameraToggle = () => {
+  const formatTime = (time: number) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    return `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
   };
-  
+
   useEffect(() => {
     setTimeout(() => {
       setCameraType('front');
@@ -346,7 +350,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
               selectedMoment && onDeleteMoment(selectedMoment);
             }}
           />
-          {selectedMoment && isLoading ? (
+          {isLoading ? (
             <View
               style={{ zIndex: 9999 }}
               className=" absolute h-full w-full justify-center items-center z-[999999]">
@@ -405,6 +409,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           />
           {!selectedMoment?.id && (
             <RecordButton
+              time={formatTime(elapsedTime)}
+              postType={mediaType}
               isRecording={isRecording}
               onPressRecord={() => {
                 if (moments.length < 4) return onPressRecordButton();
@@ -428,6 +434,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           onSelectedMoment={onSelectedMoment}
           onPressNext={() => goToMomentsUpload()}
           sectionHeight={sizes.cameraBottomComponentHeight}
+          showNextBtn={moments?.length > 0}
         />
       </View>
     </KeyboardAvoid>

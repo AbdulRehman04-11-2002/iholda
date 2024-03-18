@@ -323,9 +323,21 @@ const FeedMomentsSearchScreen = () => {
                 ) : index === 0 && searchType.slug === categories[0].slug ? null : (
                   <TouchableOpacity
                     onPress={() => {
-                      if (!item.post?.media[0]?.mediaType?.includes('video')) return;
-                      setVideoUri(item.post?.media[0]?.mediaId);
-                      toggleModal();
+                      if (!item?.post?.media[0]?.mediaType?.includes('video')) return;
+                      const users = item?.users?.map((e: any) => ({
+                        user: e,
+                      }));
+                      const met = {
+                        _id: item?.post?.met,
+                        users: item?.users,
+                      };
+                      const data = {
+                        users: users,
+                        bookmark: { post: { ...item?.post, users: users, met },met,users },
+                      };
+                      navigation.navigate('FeedDetailView', { item: data });
+                      // setVideoUri(item.post?.media[0]?.mediaId);
+                      // toggleModal();
                     }}
                     className="w-[48%] mb-1">
                     {item.post?.media[0]?.mediaType?.includes('video') ? (

@@ -122,7 +122,7 @@ const PostCameraScreen = () => {
         assetType: 'All',
       });
 
-      if (result.edges.length > 0) {
+      if (result.edges?.length > 0) {
         const lastPhotoUri = result.edges[0].node.image.uri;
         console.log('Last photo URI:', lastPhotoUri);
         setLastMedia(lastPhotoUri);
@@ -135,7 +135,7 @@ const PostCameraScreen = () => {
   };
 
   const handleProceed = () => {
-    if (postType === 'Text' && !postTxt.length) return;
+    if (postType === 'Text' && !postTxt?.length) return;
     setTimeout(() => {
       setloading(false);
       navigate('PostPreview', { postType, text: postTxt });
@@ -148,8 +148,8 @@ const PostCameraScreen = () => {
   // });
 
   useEffect(() => {
-    console.log('🚀 ~ moments.length:', moments.length);
-    if (!moments.length || renderCount.current === 1) return;
+    console.log('🚀 ~ moments.length:', moments?.length);
+    if (!moments?.length || renderCount.current === 1) return;
 
     handleProceed();
   }, [moments]);

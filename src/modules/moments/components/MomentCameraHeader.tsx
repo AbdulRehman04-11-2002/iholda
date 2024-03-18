@@ -8,6 +8,7 @@ type Props = {
   selectedMomentId?: number;
   matchedUserUsername?: string;
   onDeleteMoment?: () => void;
+  showCrossIcon?:any;
 };
 
 const MomentCameraHeader = ({
@@ -15,6 +16,7 @@ const MomentCameraHeader = ({
   onDeleteMoment,
   selectedMomentId,
   matchedUserUsername,
+  showCrossIcon = true
 }: Props) => (
   <View className="absolute w-full"  style={{ zIndex: 9999999999 }}>
     <Header
@@ -31,7 +33,7 @@ const MomentCameraHeader = ({
       }
       onPressLeft={goBack}
       onPressRight={onDeleteMoment ? onDeleteMoment : () => null}
-      leftComponent={<Icons.CrossIcon color="white" className="ml-4 z-20" />}
+      leftComponent={showCrossIcon?<Icons.CrossIcon color="white" className="ml-4 z-20" />:<View className='h-10' />}
       rightComponent={selectedMomentId && <Icons.TrashIcon color="white" className="mr-5 z-20" />}
     />
   </View>

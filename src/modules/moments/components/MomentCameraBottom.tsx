@@ -1,9 +1,9 @@
-import {KeyboardAvoidingView, Pressable, Text, View} from 'react-native';
+import { KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
 import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
-import {text} from '../../../theme/text';
-import {MomentType} from '../../../types/MomentsTypes';
-import {getHitSlop} from '../../../utils/helpers';
+import { text } from '../../../theme/text';
+import { MomentType } from '../../../types/MomentsTypes';
+import { getHitSlop } from '../../../utils/helpers';
 
 type Props = {
   caption: string;
@@ -15,6 +15,7 @@ type Props = {
   mediaType: 'VIDEO' | 'PHOTO' | 'QUIZ';
   onChangeCaption: (value: string) => void;
   onPressMediaType: (value: 'VIDEO' | 'PHOTO' | 'QUIZ') => void;
+  showNextBtn: boolean;
 };
 
 const MomentCameraBottom = ({
@@ -27,6 +28,7 @@ const MomentCameraBottom = ({
   onChangeCaption,
   onSelectedMoment,
   onPressMediaType,
+  showNextBtn,
 }: Props) => (
   <>
     {selectedMoment && (
@@ -36,9 +38,10 @@ const MomentCameraBottom = ({
       //   className="flex-1 flex-row w-full justify-center items-center mt-2">
       <View
         className="justify-center items-center absolute bottom-0 right-0 left-0 px-6"
-        style={{height: sectionHeight}}>
+        style={{ height: sectionHeight }}>
         <View className="flex-row">
           <Input
+            returnKeyType={'done'}
             value={caption}
             placeholder="Add caption"
             onChangeText={onChangeCaption}
@@ -49,7 +52,7 @@ const MomentCameraBottom = ({
           <Pressable
             onPress={onPressNext}
             className="w-12 h-12 justify-center items-center rounded-full bg-blue self-end"
-            hitSlop={getHitSlop({value: 12})}>
+            hitSlop={getHitSlop({ value: 12 })}>
             <Icons.ArrowLeftIcon color={'white'} className="rotate-180" />
           </Pressable>
         </View>
@@ -78,10 +81,7 @@ const MomentCameraBottom = ({
               <Text
                 className={text({
                   type: 'm18',
-                  class:
-                    mediaType === 'VIDEO'
-                      ? 'text-blue pr-4'
-                      : 'text-white pr-4',
+                  class: mediaType === 'VIDEO' ? 'text-blue pr-4' : 'text-white pr-4',
                 })}>
                 Video
               </Text>
@@ -90,18 +90,19 @@ const MomentCameraBottom = ({
               <Text
                 className={text({
                   type: 'm18',
-                  class:
-                    mediaType === 'PHOTO' ? 'text-blue' : 'text-white pr-4',
+                  class: mediaType === 'PHOTO' ? 'text-blue' : 'text-white pr-4',
                 })}>
                 Photo
               </Text>
             </Pressable>
           </View>
-          {/* <Pressable onPress={onPressNext}>
-            <Text className={text({ type: 'm18', class: 'text-white mr-5 text-white-o-60' })}>
-              Next
-            </Text>
-          </Pressable> */}
+          {showNextBtn ? (
+            <Pressable
+              className="bg-white items-center justify-center px-10 py-2 rounded-full"
+              onPress={onPressNext}>
+              <Text className={text({ type: 'm16', class: '  text-black' })}>Next</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     )}

@@ -1,34 +1,30 @@
-import React, {useEffect, useState} from 'react';
-import {
-  FlatList,
-  Image,
-  ImageBackground,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { FlatList, Image, ImageBackground, Modal, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import Video from 'react-native-video';
-import {text} from '../../../theme/text';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import { text } from '../../../theme/text';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Api from '../../../services/Api';
-import {Review} from '../types';
-import {
-  getImageLink,
-  getVideoLink,
-} from '../../../modules/moments/helpers/imageHelpers';
-import {useDispatch} from 'react-redux';
-import {setSelectedPost} from '../../../store/restaurant/restaurantSlice';
+import { Review } from '../types';
+import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
+import { useDispatch } from 'react-redux';
+import Ionicons from 'react-native-vector-icons/Fontisto';
+import { setSelectedPost } from '../../../store/restaurant/restaurantSlice';
 import Icon from 'react-native-vector-icons/Entypo';
 
 type ReviewType = 'all' | 'service' | 'food' | 'hygiene';
 
-export default function Reviews({id = ''}) {
+export default function Reviews({ id = '' }) {
   const [reviewType, setReviewType] = useState<ReviewType>('all');
   const [reviews, setReviews] = useState<Review[]>([]);
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const [recentReviews, setRecentReviews] = useState<Review[]>([]);
+  const [videoUri, setVideoUri] = useState('');
+  const [isModalVisible, setModalVisible] = useState(false);
+  const toggleModal = () => {
+    setModalVisible(prev => !prev);
+  };
 
   const reviewsTypes: ReviewType[] = ['all', 'service', 'food', 'hygiene'];
 
@@ -37,9 +33,7 @@ export default function Reviews({id = ''}) {
     const currentDate = new Date();
 
     // Calculate the date one week ago
-    const oneWeekAgo = new Date(
-      currentDate.getTime() - 7 * 24 * 60 * 60 * 1000,
-    );
+    const oneWeekAgo = new Date(currentDate.getTime() - 7 * 24 * 60 * 60 * 1000);
 
     // Filter reviews that are one week old or newer
     const recentReviews = reviews.filter(review => {
@@ -56,11 +50,11 @@ export default function Reviews({id = ''}) {
         Api.baseUrl + `rating/cartpo-shop/${id}?category=${reviewType}`,
         {
           method: 'GET',
-        },
+        }
       );
       if (response.status !== 200) return;
 
-      const {data: res} = await response.json();
+      const { data: res } = await response.json();
       setReviews(res.data);
       setRecentReviews(getRecentReviews(res.data));
     } catch (error) {
@@ -78,9 +72,7 @@ export default function Reviews({id = ''}) {
 
   return (
     <View className="px-2">
-      <Text className={text({type: 'b18', class: 'pl-1 pt-5'})}>
-        Sort reviews by
-      </Text>
+      <Text className={text({ type: 'b18', class: 'pl-1 pt-5' })}>Sort reviews by</Text>
 
       <View className="flex-row mt-4 pl-1">
         <FlatList
@@ -88,7 +80,7 @@ export default function Reviews({id = ''}) {
           horizontal
           keyExtractor={e => e}
           showsHorizontalScrollIndicator={false}
-          renderItem={({item: c, index}) => (
+          renderItem={({ item: c, index }) => (
             <TouchableOpacity
               onPress={() => setReviewType(c)}
               className={'flex-grow-0 py-2.5 px-8 rounded-2xl mr-6 mb-1'}
@@ -108,9 +100,7 @@ export default function Reviews({id = ''}) {
               <Text
                 className={text({
                   type: 'm16',
-                  class: `text-center ${
-                    reviewType !== c ? 'text-black' : 'text-white'
-                  } capitalize`,
+                  class: `text-center ${reviewType !== c ? 'text-black' : 'text-white'} capitalize`,
                 })}>
                 {c}
               </Text>
@@ -120,7 +110,7 @@ export default function Reviews({id = ''}) {
       </View>
 
       {recentReviews.length ? (
-        <Text className={text({type: 'r15', class: 'pl-1 pt-5'})}>Recent</Text>
+        <Text className={text({ type: 'r15', class: 'pl-1 pt-5' })}>Recent</Text>
       ) : null}
 
       <FlatList
@@ -128,25 +118,23 @@ export default function Reviews({id = ''}) {
         horizontal
         keyExtractor={e => e._id}
         showsHorizontalScrollIndicator={false}
-        renderItem={({item: c, index}) => (
+        renderItem={({ item: c, index }) => (
           <View className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
             {c.post.media[0].mediaType.includes('video') ? (
               <TouchableOpacity
                 onPress={() => {
-                  dispatch(setSelectedPost({video: c.post, rating: c.star}));
+                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
                   navigation.navigate('Feed');
                 }}>
                 <Video
-                  source={{uri: getVideoLink(c.post.media[0].mediaId)}}
-                  style={{width: '100%', height: '100%'}}
+                  source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
+                  style={{ width: '100%', height: '100%' }}
                   resizeMode="cover"
-                  controlTimeout={1500} // hide controls after ms of inactivity
-                  useNativeControls
+                  // controlTimeout={1500} // hide controls after ms of inactivity
+                  // useNativeControls
                   paused={true}
                 />
-                <View
-                  className="items-center justify-center"
-                  style={{bottom: '45%'}}>
+                <View className="items-center justify-center" style={{ bottom: '45%' }}>
                   <Icon name="controller-play" size={50} color="white" />
                 </View>
               </TouchableOpacity>
@@ -181,7 +169,7 @@ export default function Reviews({id = ''}) {
       />
 
       {reviews.length ? (
-        <Text className={text({type: 'r15', class: 'pl-1 pt-5'})}>More</Text>
+        <Text className={text({ type: 'r15', class: 'pl-1 pt-5' })}>More</Text>
       ) : null}
 
       <FlatList
@@ -189,25 +177,26 @@ export default function Reviews({id = ''}) {
         keyExtractor={e => e._id}
         showsHorizontalScrollIndicator={false}
         numColumns={2}
-        renderItem={({item: c, index}) => (
+        renderItem={({ item: c, index }) => (
           <View className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3">
             {c.post.media[0].mediaType.includes('video') ? (
               <TouchableOpacity
                 onPress={() => {
-                  dispatch(setSelectedPost({video: c.post, rating: c.star}));
+                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
                   navigation.navigate('Feed');
                 }}>
                 <Video
-                  source={{uri: getVideoLink(c.post.media[0].mediaId)}}
-                  style={{width: 220, height: 400}}
-                  shouldPlay={false}
-                  resizeMode={ResizeMode.COVER}
-                  isLooping={false}
-                  useNativeControls={false} // Explicitly set to false to hide controls
+                  source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
+                  style={{ width: 220, height: 400 }}
+                  resizeMode="cover"
+                  paused={true}
+
+                  // shouldPlay={false}
+                  // resizeMode={ResizeMode.COVER}
+                  // isLooping={false}
+                  // useNativeControls={false} // Explicitly set to false to hide controls
                 />
-                <View
-                  className="items-center justify-center"
-                  style={{bottom: '45%'}}>
+                <View className="items-center justify-center" style={{ bottom: '45%' }}>
                   <Icon name="controller-play" size={50} color="white" />
                 </View>
               </TouchableOpacity>
@@ -240,6 +229,36 @@ export default function Reviews({id = ''}) {
           </View>
         )}
       />
+
+      <Modal
+        visible={isModalVisible}
+        animationType="slide"
+        onRequestClose={toggleModal}
+        style={{ backgroundColor: 'black' }}>
+        <SafeAreaView style={{ flex: 1 }}>
+          <View style={{ flex: 1 }}>
+            <View style={{ alignSelf: 'flex-end' }}>
+              <TouchableOpacity
+                style={{
+                  marginHorizontal: 16,
+                  marginVertical: 16,
+                }}
+                onPress={toggleModal}>
+                <Ionicons name="close-a" size={20} color="black" />
+              </TouchableOpacity>
+            </View>
+            <Video
+              source={{ uri: getVideoLink(videoUri) }}
+              rate={1.0}
+              volume={1.0}
+              muted={true}
+              repeat
+              resizeMode={'contain'}
+              style={{ flex: 1 }}
+            />
+          </View>
+        </SafeAreaView>
+      </Modal>
     </View>
   );
 }

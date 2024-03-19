@@ -1,4 +1,4 @@
-package com.iholda;
+package com.ihold.user;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;

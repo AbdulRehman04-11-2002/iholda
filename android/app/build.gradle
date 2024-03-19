@@ -74,7 +74,7 @@ android {
 
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.iholda"
+    namespace "com.ihold.user"
     defaultConfig {
         applicationId "com.ihold.user"
         minSdkVersion rootProject.ext.minSdkVersion

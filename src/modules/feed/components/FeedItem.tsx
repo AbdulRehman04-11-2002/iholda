@@ -174,13 +174,16 @@ const FeedItem = ({
   const [activeIndex0, setActiveIndex0] = useState(0);
   const [likesCount, setLikesCount] = useState(likes);
   const [bookmarksCount, setBookmarksCount] = useState(bookmarks);
+
   const [videoPaused, setVideoPaused] = useState(false);
+  const videoPausedRef = useRef(videoPaused);
+  videoPausedRef.current = videoPaused;
 
-  const [activeQuizQestion, setActiveQuizQestion] = useState(0);
-  const activeQuizQestionRef = useRef(activeQuizQestion);
-  activeQuizQestionRef.current = activeQuizQestion;
+  // const [activeQuizQestion, setActiveQuizQestion] = useState(0);
+  // const activeQuizQestionRef = useRef(activeQuizQestion);
+  // activeQuizQestionRef.current = activeQuizQestion;
 
-  const [showQuizAnswer, setShowQuizAnswer] = useState(false);
+  // const [showQuizAnswer, setShowQuizAnswer] = useState(false);
 
   const [isVideoPlaying, seIsVideoPlaying] = useState(false);
   const isVideoPlayingRef = useRef(isVideoPlaying);
@@ -189,17 +192,17 @@ const FeedItem = ({
   const { mutate: bookmark } = useMutation(Api.bookMarkPost);
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
 
-  const inervals = data?.userQuiz?.selectedQuestions
-    ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
-    : [];
+  // const inervals = data?.userQuiz?.selectedQuestions
+  //   ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
+  //   : [];
 
-  const incrementNumber = () => {
-    if (quizzData) {
-      setActiveQuizQestion(prevNumber =>
-        prevNumber === quizzData?.length - 1 ? 0 : prevNumber + 1
-      );
-    }
-  };
+  // const incrementNumber = () => {
+  //   if (quizzData) {
+  //     setActiveQuizQestion(prevNumber =>
+  //       prevNumber === quizzData?.length - 1 ? 0 : prevNumber + 1
+  //     );
+  //   }
+  // };
 
   const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
     Api.getPostComments(postId)
@@ -226,7 +229,21 @@ const FeedItem = ({
     console.log('Audio playback started');
   };
 
-  const onAudioEnd = async (e: PlayBackType) => {
+  const stopAudio = async () => {
+    try {
+      await sound.current.stopPlayer();
+      sound.current.removePlayBackListener();
+    } catch (error) {
+      console.error('Error stopping audio:', error);
+    }
+  };
+
+  const onPlayBack = async (e: PlayBackType) => {
+    if(indexRef.current === 0)console.log("🚀 ~ onPlayBack ~ e:", e)
+    if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) {
+      stopAudio();
+    } else if (!videoPausedRef.current) playAudio();
+
     if (e.currentPosition !== e.duration) return;
 
     console.log('Reached the end of the audio, restarting...');
@@ -240,31 +257,23 @@ const FeedItem = ({
     try {
       console.log('Starting audio playback...');
       await startPlayback();
-      audioRecorderPlayer.addPlayBackListener(onAudioEnd);
+      audioRecorderPlayer.addPlayBackListener(onPlayBack);
     } catch (error) {
       console.error('Error playing audio:', error);
     }
   };
 
-  const stopAudio = async () => {
-    try {
-      await sound.current.stopPlayer();
-      sound.current.removePlayBackListener();
-    } catch (error) {
-      console.error('Error stopping audio:', error);
-    }
-  };
-
   useEffect(() => {
-    if (isFocused && currentIndex === index && !videoPaused) {
+    if (isFocused && currentIndex === index) {
       playAudio();
-    } else {
-      stopAudio();
     }
+    // else {
+    //   stopAudio();
+    // }
     // return () => {
     //   stopAudio();
     // };
-  }, [isFocused, currentIndex, index, videoPaused]);
+  }, [isFocused, currentIndex]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -290,8 +299,14 @@ const FeedItem = ({
         },
       }
     );
+
+  const onVideoSingleTap = () => {
+    setVideoPaused(prev => !prev);
+    if(videoPausedRef.current)stopAudio();
+    else playAudio()
+  };
   const onPress = (video: boolean) => {
-    const singlePress = video ? () => setVideoPaused(prev => !prev) : onSingleTap;
+    const singlePress = video ? onVideoSingleTap : onSingleTap;
 
     debounce(singlePress, onDoubleTap);
   };
@@ -370,9 +385,9 @@ const FeedItem = ({
                           activeIndex0 !== index ||
                           videoPaused
                         }
-                        // onLoadStart={(s: any) => {
+                        // onPlaybackStateChanged={s => {
                         //   if (s?.isPlaying) {
-                        //     // if (!isVideoPlayingRef.current) seIsVideoPlaying(true);
+                        //     if (!isVideoPlayingRef.current) seIsVideoPlaying(true);
 
                         //     // const timestampInSec = Math.round(s?.positionMillis / 1000).toString();
                         //     // if (timestampInSec == '0') {
@@ -392,13 +407,14 @@ const FeedItem = ({
                         //     //   processedTimestamps.current.add(timestampInSec);
                         //     // }
                         //   } else {
-                        //     // if (isVideoPlayingRef.current) seIsVideoPlaying(false);
-                        //     // await sound.current.pauseAsync();
+                        //     if (isVideoPlayingRef.current) seIsVideoPlaying(false);
+                        //     stopAudio();
                         //   }
                         // }}
                       />
                     ) : (
                       <ImageWithLoader
+                        onImageLoaded={() => videoPausedRef.current && setVideoPaused(false)}
                         resizeMode="cover"
                         style={{
                           width: canGoBack() ? wW - 10 : wW,
@@ -417,7 +433,7 @@ const FeedItem = ({
           </View>
         )}
 
-        {quizzData ? (
+        {/* {quizzData ? (
           <>
             <View
               style={{
@@ -512,7 +528,7 @@ const FeedItem = ({
               </View>
             </View>
           </>
-        ) : null}
+        ) : null} */}
 
         <Commentsui
           incrementCommentsCount={incrementCommentsCount}

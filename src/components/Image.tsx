@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { View, Image, ActivityIndicator, StyleSheet } from 'react-native';
 
-const ImageWithLoader = ({ source, ...imageProps }:any) => {
+const ImageWithLoader = ({ source, onImageLoaded, ...imageProps }: any) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const onLoad = () => {
     setIsLoading(false);
+    if (onImageLoaded) onImageLoaded();
   };
 
   return (

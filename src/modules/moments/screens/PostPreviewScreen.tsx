@@ -180,14 +180,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
     }
 
-    console.log('🚀 ~ makePost ~ imageObject:', imageObject);
-    const audioUri = recordedUri;
+    const audioUri = recordedUri?.replace('file:////', 'file:///');
+    // const audioUri = recordedUri;
     console.log('🚀 ~ makePost ~ audioUri:', audioUri);
     if (audioUri) {
       const audioObject = {
         name: audioUri.split('/').pop(),
-        type: 'audio/mp4', // Explicitly set the MIME type
-        uri: Platform.OS === 'android' ? audioUri : audioUri.replace('file://', ''),
+        type: 'audio/mp4',
+        uri: audioUri,
       };
       formdata.append('audio', audioObject);
     }

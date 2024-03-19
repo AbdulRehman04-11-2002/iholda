@@ -10,9 +10,9 @@ const PostPreviewSideActionBar = ({onPressAudio, isRecording}: any) => (
     <Pressable className="mb-8">
       <Icons.MusicSignIcon />
     </Pressable> */}
-    {/* <Pressable onPress={onPressAudio}>
+    <Pressable onPress={onPressAudio}>
       <Icons.CircleMicrophoneIcon color={isRecording ? '#05a9f4' : undefined} />
-    </Pressable> */}
+    </Pressable>
   </View>
 );
 

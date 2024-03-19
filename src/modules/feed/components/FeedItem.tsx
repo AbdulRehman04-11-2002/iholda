@@ -29,7 +29,7 @@ import { Comment } from '../types/feedTypes';
 import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
 import { Pressable } from 'react-native';
 import Video from 'react-native-video';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import AudioRecorderPlayer, { PlayBackType } from 'react-native-audio-recorder-player';
 import React from 'react';
 import ImageWithLoader from '../../../components/Image';
 
@@ -220,26 +220,27 @@ const FeedItem = ({
 
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
 
-  const processedTimestamps = useRef(new Set());
+  // const processedTimestamps = useRef(new Set());
+  const startPlayback = async () => {
+    await audioRecorderPlayer.startPlayer(getAudioLink(audio));
+    console.log('Audio playback started');
+  };
+
+  const onAudioEnd = async (e: PlayBackType) => {
+    if (e.currentPosition !== e.duration) return;
+
+    console.log('Reached the end of the audio, restarting...');
+    await sound.current.stopPlayer();
+    await startPlayback();
+  };
 
   const playAudio = async () => {
     if (!audio || !isFocused) return;
 
     try {
       console.log('Starting audio playback...');
-      const startPlayback = async () => {
-        await audioRecorderPlayer.startPlayer(getAudioLink(audio));
-        console.log('Audio playback started');
-      };
       await startPlayback();
-      audioRecorderPlayer.addPlayBackListener(async e => {
-        if (e.currentPosition === e.duration) {
-          console.log('Reached the end of the audio, restarting...');
-          await sound.current.stopPlayer();
-          await startPlayback();
-        }
-        return;
-      });
+      audioRecorderPlayer.addPlayBackListener(onAudioEnd);
     } catch (error) {
       console.error('Error playing audio:', error);
     }
@@ -254,16 +255,16 @@ const FeedItem = ({
     }
   };
 
-  // useEffect(() => {
-  //   if (isFocused && currentIndex === index) {
-  //     playAudio();
-  //   } else {
-  //     stopAudio();
-  //   }
-  //   return () => {
-  //     stopAudio();
-  //   };
-  // }, [isFocused, currentIndex, index]);
+  useEffect(() => {
+    if (isFocused && currentIndex === index && !videoPaused) {
+      playAudio();
+    } else {
+      stopAudio();
+    }
+    // return () => {
+    //   stopAudio();
+    // };
+  }, [isFocused, currentIndex, index, videoPaused]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -369,29 +370,32 @@ const FeedItem = ({
                           activeIndex0 !== index ||
                           videoPaused
                         }
-                        onLoadStart={(s: any) => {
-                          if (s?.isPlaying) {
-                            if (!isVideoPlayingRef.current) seIsVideoPlaying(true);
+                        // onLoadStart={(s: any) => {
+                        //   if (s?.isPlaying) {
+                        //     // if (!isVideoPlayingRef.current) seIsVideoPlaying(true);
 
-                            const timestampInSec = Math.round(s?.positionMillis / 1000).toString();
-                            if (timestampInSec == '0') {
-                              processedTimestamps.current.clear();
-                            }
-                            if (
-                              inervals.includes(timestampInSec) &&
-                              !processedTimestamps.current.has(timestampInSec)
-                            ) {
-                              setShowQuizAnswer(true);
+                        //     // const timestampInSec = Math.round(s?.positionMillis / 1000).toString();
+                        //     // if (timestampInSec == '0') {
+                        //     //   processedTimestamps.current.clear();
+                        //     // }
+                        //     // if (
+                        //     //   inervals.includes(timestampInSec) &&
+                        //     //   !processedTimestamps.current.has(timestampInSec)
+                        //     // ) {
+                        //     //   setShowQuizAnswer(true);
 
-                              setTimeout(() => {
-                                setShowQuizAnswer(false);
-                                incrementNumber();
-                              }, 1000);
+                        //     //   setTimeout(() => {
+                        //     //     setShowQuizAnswer(false);
+                        //     //     incrementNumber();
+                        //     //   }, 1000);
 
-                              processedTimestamps.current.add(timestampInSec);
-                            }
-                          }
-                        }}
+                        //     //   processedTimestamps.current.add(timestampInSec);
+                        //     // }
+                        //   } else {
+                        //     // if (isVideoPlayingRef.current) seIsVideoPlaying(false);
+                        //     // await sound.current.pauseAsync();
+                        //   }
+                        // }}
                       />
                     ) : (
                       <ImageWithLoader

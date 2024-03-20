@@ -21,6 +21,7 @@ import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import mime from 'mime';
 import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
+import Upload from 'react-native-background-upload';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -193,6 +194,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
+    console.log('🚀 ~ makePost ~ media:', media);
 
     if (media) formdata.append('media', media);
 
@@ -211,6 +213,50 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     //     },
     //   },
     // };
+
+    const options: any = {
+      url: Api.baseUrl + 'post/upload',
+      field: 'media',
+      type: 'multipart',
+      path: mediaUri.replace("file://", ""),
+      method: 'POST',
+      // maxRetries: 2, // set retry count (Android only). Default 2
+      // Below are options only supported on Android
+      notification: {
+        enabled: true,
+      },
+    };
+
+  
+    //   console.log("🚀 ~ Upload.getFileInfo ~ options:", options)
+
+    //   Upload.startUpload(options)
+    //     .then(uploadId => {
+    //       console.log('Upload started');
+    //       Upload.addListener('progress', uploadId, data => {
+    //         console.log(`Progress: ${data.progress}%`);
+    //       });
+    //       Upload.addListener('error', uploadId, data => {
+    //         setIsLoading(false);
+    //         console.log(`Error: `);
+    //         console.log(data);
+    //       });
+    //       Upload.addListener('cancelled', uploadId, data => {
+    //         setIsLoading(false);
+    //         console.log(`Cancelled!`);
+    //       });
+    //       Upload.addListener('completed', uploadId, data => {
+    //         // data includes responseCode: number and responseBody: Object
+    //         setIsLoading(false);
+    //         console.log('Completed!');
+    //       });
+    //     })
+    //     .catch(err => {
+    //       setIsLoading(false);
+    //       console.log('Upload error!', err);
+    //     });
+ 
+    // return;
 
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
       if (filesData?.status === 400) {

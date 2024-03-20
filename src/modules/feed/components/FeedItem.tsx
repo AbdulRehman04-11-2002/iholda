@@ -1,4 +1,4 @@
-import { Image, View, FlatList, Dimensions, Text } from 'react-native';
+import { Image, View, FlatList, Dimensions, Text, AppState } from 'react-native';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp } from '@react-navigation/native';
@@ -226,7 +226,7 @@ const FeedItem = ({
   // const processedTimestamps = useRef(new Set());
   const startPlayback = async () => {
     await audioRecorderPlayer.startPlayer(getAudioLink(audio));
-    console.log('Audio playback started');
+    // console.log('Audio playback started');
   };
 
   const stopAudio = async () => {
@@ -239,14 +239,14 @@ const FeedItem = ({
   };
 
   const onPlayBack = async (e: PlayBackType) => {
-    if(indexRef.current === 0)console.log("🚀 ~ onPlayBack ~ e:", e)
+    // if (indexRef.current === 0) console.log('🚀 ~ onPlayBack ~ e:', e);
     if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) {
       stopAudio();
     } else if (!videoPausedRef.current) playAudio();
 
     if (e.currentPosition !== e.duration) return;
 
-    console.log('Reached the end of the audio, restarting...');
+    // console.log('Reached the end of the audio, restarting...');
     await sound.current.stopPlayer();
     await startPlayback();
   };
@@ -255,7 +255,7 @@ const FeedItem = ({
     if (!audio || !isFocused) return;
 
     try {
-      console.log('Starting audio playback...');
+      // console.log('Starting audio playback...');
       await startPlayback();
       audioRecorderPlayer.addPlayBackListener(onPlayBack);
     } catch (error) {
@@ -264,16 +264,28 @@ const FeedItem = ({
   };
 
   useEffect(() => {
-    if (isFocused && currentIndex === index) {
-      playAudio();
-    }
-    // else {
-    //   stopAudio();
-    // }
-    // return () => {
-    //   stopAudio();
-    // };
-  }, [isFocused, currentIndex]);
+    const subscription = AppState.addEventListener('change', status => {
+      if (status === 'background' || status === 'inactive') {
+        stopAudio();
+      } else if(isFocusedRef.current) playAudio();
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  // useEffect(() => {
+  //   if (isFocused && currentIndex === index) {
+  //     playAudio();
+  //   }
+  //   // else {
+  //   //   stopAudio();
+  //   // }
+  //   // return () => {
+  //   //   stopAudio();
+  //   // };
+  // }, [isFocused, currentIndex]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -302,8 +314,8 @@ const FeedItem = ({
 
   const onVideoSingleTap = () => {
     setVideoPaused(prev => !prev);
-    if(videoPausedRef.current)stopAudio();
-    else playAudio()
+    if (videoPausedRef.current) stopAudio();
+    else playAudio();
   };
   const onPress = (video: boolean) => {
     const singlePress = video ? onVideoSingleTap : onSingleTap;
@@ -385,6 +397,7 @@ const FeedItem = ({
                           activeIndex0 !== index ||
                           videoPaused
                         }
+                        onLoad={playAudio}
                         // onPlaybackStateChanged={s => {
                         //   if (s?.isPlaying) {
                         //     if (!isVideoPlayingRef.current) seIsVideoPlaying(true);

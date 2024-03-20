@@ -85,7 +85,9 @@ const FeedMomentsSearchScreen = () => {
       Api.baseUrl +
       `met/all?type=${searchType.slug}&page=1&limit=100` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
+      console.log("🚀 ~ search ~ url:", url)
     const res = await getData(url);
+    console.log("🚀 ~ search ~ res:", res)
 
     // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (searchType.slug === 'video') setSearchResult(res.data?.metUsers);

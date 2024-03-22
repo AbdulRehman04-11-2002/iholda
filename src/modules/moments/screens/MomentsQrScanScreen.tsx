@@ -1,23 +1,19 @@
-import {useCallback, useEffect, useRef} from 'react';
-import {ActivityIndicator, Alert, ScrollView, Text, View} from 'react-native';
-import {
-  NavigationProp,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, Alert, ScrollView, Text, View } from 'react-native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import {useMutation, useQuery} from 'react-query';
-import {useDispatch} from 'react-redux';
+import { useMutation, useQuery } from 'react-query';
+import { useDispatch } from 'react-redux';
 import Api from '../../../services/Api';
-import {resetState, setMatchedUser} from '../../../store/moments/momentsSlice';
+import { resetState, setMatchedUser } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
-import {text} from '../../../theme/text';
-import {width} from '../../../utils/helpers';
+import { text } from '../../../theme/text';
+import { width } from '../../../utils/helpers';
 
 import MeetupAndJobButtons from '../components/MeetupAndJobButtons';
-import {MomentsStackParamList} from '../MomentsStackNavigator';
-import {PostMomentsResponse} from '../../../types/MomentsTypes';
+import { MomentsStackParamList } from '../MomentsStackNavigator';
+import { PostMomentsResponse } from '../../../types/MomentsTypes';
 import {
   Camera,
   Code,
@@ -26,6 +22,7 @@ import {
   useCameraPermission,
   useCodeScanner,
 } from 'react-native-vision-camera';
+import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -41,16 +38,17 @@ const throttle = (func: any, delay: number) => {
   };
 };
 
-const sizes = {width: width - 56, height: width - 56};
-
+const sizes = { width: width - 56, height: width - 56 };
 
 const MomentsQrScanScreen = () => {
   const dispatch = useDispatch();
-  const {hasPermission, requestPermission} = useCameraPermission();
+  const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [isError, setIsErrror] = useState(false);
   const isFocused = useIsFocused();
   useQuery('currentUserProfile', Api.getUserProfile0);
-  const {navigate} = useNavigation<NavigationProp<MomentsStackParamList>>();
+  const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
 
   useEffect(() => {
     if (!hasPermission) {
@@ -58,8 +56,14 @@ const MomentsQrScanScreen = () => {
     }
   }, []);
 
-  const {mutate, isLoading} = useMutation(Api.postMeetup, {
+  const closeModal = () => {
+    dispatch(showModal(modalInitialState));
+    setIsErrror(false)
+  };
+
+  const { mutate, isLoading } = useMutation(Api.postMeetup, {
     onError: async (error: any) => {
+      setIsErrror(true);
       console.log('🚀 ~ onError: ~ error:', error);
 
       let errorMessage = 'An unknown error occurred';
@@ -77,15 +81,24 @@ const MomentsQrScanScreen = () => {
         ? "Your location must be close to the other user's location. Please make sure you're nearby and try again."
         : errorMessage;
 
+        dispatch(
+          showModal({
+            visible: true,
+            text1: 'Error',
+            text2: errorMessage,
+            buttonText: 'Close',
+            buttonCallback: closeModal,
+            closeModal: closeModal,
+          }))
       // Display the error message in an alert
-      Alert.alert('Error', errorMessage);
+      // Alert.alert('Error', errorMessage, [{ text: 'Ok', onPress: () => setIsErrror(false) }]);
     },
     onSuccess: data => onSuccessMet(data),
   });
 
   const onSuccessMet = (data: any) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
-    if (!data) return Alert.alert('Error','Invalid QR Code');
+    if (!data) return Alert.alert('Error', 'Invalid QR Code');
     if (!data.data.metBefore) {
       navigate('MomentsMatch', {
         id: 12343,
@@ -113,7 +126,7 @@ const MomentsQrScanScreen = () => {
           image: '',
           uploaded_at: 'fdaskfjdsakf',
         },
-      }),
+      })
     );
     navigate('MomentsSelfie', {
       id: 12343,
@@ -128,18 +141,19 @@ const MomentsQrScanScreen = () => {
     });
   };
 
-
   const onBarCodeScanned = useCallback((codes: Code[]) => {
     if (isLoading) return;
     console.log('gettinig data------------');
     const value = codes[0]?.value;
     if (value == null) return;
-    mutate({queryId: value});
+    mutate({ queryId: value });
   }, []);
 
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13'],
-    onCodeScanned: onBarCodeScanned,
+    onCodeScanned: throttle((data: any) => {
+      onBarCodeScanned(data);
+    }, 1000),
   });
 
   useEffect(() => {
@@ -162,10 +176,11 @@ const MomentsQrScanScreen = () => {
             className="overflow-hidden rounded-xl self-center mt-4 border-white border-b1">
             {hasPermission && device ? (
               <Camera
-                style={sizes}
+                style={isInitialized ? sizes : StyleSheet.absoluteFill}
                 device={device}
                 isActive={true}
-                codeScanner={codeScanner}
+                codeScanner={isError ? undefined : codeScanner}
+                onInitialized={() => setIsInitialized(true)}
               />
             ) : (
               <View className="items-center justify-center flex-1 mx-6">
@@ -191,11 +206,10 @@ const MomentsQrScanScreen = () => {
                 type: 'r15',
                 class: 'text-center',
               })}>
-              Position the QR code at the center of the square and scan to
-              create a moment.
+              Position the QR code at the center of the square and scan to create a moment.
             </Text>
           </View>
-          <View style={{height: 100}} />
+          <View style={{ height: 100 }} />
         </View>
 
         {/* <MeetupAndJobButtons isAbsolute={false} flow="meetup" /> */}

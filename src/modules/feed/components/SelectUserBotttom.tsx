@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Text, TouchableOpacity, View, StyleSheet, Image } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
@@ -32,6 +32,11 @@ export default function SelectUserBotttom({
 }: Props) {
   console.log('🚀 ~ selectedUsers:', selectedUsers);
   const { data } = useQuery('currentUserProfile', Api.getUserFollowing);
+  const [users, setUsers] = useState<any>();
+
+  useEffect(() => {
+    if (data) setUsers(data);
+  }, [data]);
 
   const snapPoints = useMemo(() => ['100%'], []);
 
@@ -137,7 +142,14 @@ export default function SelectUserBotttom({
             }}
             cursorColor="black"
             // value={searchTxt}
-            //             onChangeText={search}
+            onChangeText={e => {
+              if (!e) return setUsers(data);
+              const filteredList = data?.data?.data.filter(({ userName }: any) =>
+                userName?.toLowerCase()?.includes(e?.toLowerCase())
+              );
+
+              setUsers({ data: { data: filteredList } });
+            }}
             placeholderTextColor={colors['black-o-30']}
             placeholder="Search"
             customInputClass="text-black py-2"
@@ -145,7 +157,7 @@ export default function SelectUserBotttom({
         </View>
 
         <BottomSheetFlatList
-          data={data?.data?.data}
+          data={users?.data?.data}
           keyExtractor={(i: any) => i?._id}
           renderItem={renderItem}
         />

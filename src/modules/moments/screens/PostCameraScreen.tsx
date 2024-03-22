@@ -123,7 +123,7 @@ const PostCameraScreen = () => {
       });
 
       if (result.edges?.length > 0) {
-        const lastPhotoUri = result.edges[0].node.image.uri;
+        const lastPhotoUri = result?.edges[0]?.node?.image?.uri;
         console.log('Last photo URI:', lastPhotoUri);
         setLastMedia(lastPhotoUri);
       } else {

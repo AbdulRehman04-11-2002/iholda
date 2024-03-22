@@ -3,12 +3,13 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  PermissionsAndroid,
   Platform,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { Camera, useCameraDevice, useCameraFormat } from 'react-native-vision-camera';
 import Video from 'react-native-video';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -33,11 +34,24 @@ import { useEffect, useRef, useState } from 'react';
 import { userSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
 import Api from '../../../services/Api';
-import { resetState } from '../../../store/moments/momentsSlice';
+import { resetState, setSelectedMoment } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
 import Toast from 'react-native-toast-message';
 import { useMutation } from 'react-query';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
+import { uploadFile } from '../../../services/Upload';
+import { generateUniqueId } from '../../../utils/helpers';
+import {
+  addPost,
+  completeProgress,
+  updateProgress,
+} from '../../../store/postProgress/progressSlice';
+import RNFetchBlob from 'rn-fetch-blob';
+
+type LocationAddress = {
+  country: any;
+  city: any;
+};
 
 const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
@@ -56,12 +70,16 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const device = useCameraDevice(cameraType);
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
+  const [isInitialized, setIsInitialized] = useState(false);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
   const user = useSelector(userSelector);
   const matchedUser = route?.params;
   const { goBack, navigate, reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const dispatch = useDispatch();
   const videoRef: any = useRef(null);
+  const format = useCameraFormat(device, [
+    { videoResolution: { width: 640, height: 480 }, pixelFormat: 'native' },
+  ]);
   const {
     sizes,
     cameraRef,
@@ -99,87 +117,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       videoRef.current?.playAsync();
   }, [isFocused]);
 
-  async function postData(url = '', data: FormData) {
-    setIsLoading(true);
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-      body: data,
-    });
 
-    const resData = await response.json();
-
-    return { resData, status: response.status };
-  }
-
-  const getMedia = async () => {
-    const metMedia = postMomentsParams.moments;
-    let imageObject: any, videoObject: any;
-
-    const compressedMedia: any[] = [];
-
-    if (metMedia.length) {
-      metMedia.forEach(async (element, index) => {
-        if (element.type === 'PHOTO') {
-          const imgRes = await ImageCompresor.compress(element.file, {
-            progressDivider: 10,
-            downloadProgress: progress => {
-              console.log('downloadProgress: ', progress);
-            },
-          });
-
-          const imageUri = 'file://' + imgRes;
-
-          imageObject = {
-            name: imgRes.split('/').pop(),
-            type: mime.getType(imageUri),
-            uri: imageUri,
-          };
-          compressedMedia.push(imageObject);
-          if (metMedia.length - 1 === index) goToMomentsUpload();
-        }
-
-        if (element.type === 'VIDEO') {
-          const result = await VideoCompressor.compress(
-            element.file,
-            { compressionMethod: 'auto' },
-            progress => {
-              console.log('Compression Progress: ', progress);
-            }
-          );
-
-          const newVideoUri = 'file://' + result;
-
-          videoObject = {
-            name: result.split('/').pop(),
-            // height: 1920,
-            // width: 1080,
-            type: mime.getType(newVideoUri),
-            uri: newVideoUri,
-          };
-          compressedMedia.push(videoObject);
-          if (metMedia.length - 1 === index) goToMomentsUpload();
-        }
-      });
+  const requestLocationPermission = async () => {
+    if (Platform.OS === 'ios') {
+      Geolocation.requestAuthorization('whenInUse');
+    } else {
+      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
     }
-    // return compressedMedia;
-  };
-
-  const getLocation = async () => {
-    return new Promise((resolve, reject) => {
-      Geolocation.getCurrentPosition(
-        position => {
-          resolve(position.coords);
-        },
-        error => {
-          console.error(error);
-          reject(error);
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
-      );
-    });
   };
 
   const handleLocation = async (location: any) => {
@@ -213,6 +157,54 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     }
   };
 
+  const handleCreateMet = async (filesData: any, adrs: LocationAddress, l: any) => {
+    if (!matchedUser || !user?.user?._id) {
+      dispatch(completeProgress({ id: filesData?.id }));
+
+      return;
+    }
+
+    if (filesData?.status === 400) {
+      Alert.alert('Error', 'Unable to upload, your met contains inappropriate content.');
+      dispatch(completeProgress({ id: filesData?.id }));
+      return;
+    }
+    if (filesData?.status !== 200) {
+      Alert.alert('Error', 'Something went wrong.');
+      dispatch(completeProgress({ id: filesData?.id }));
+      return;
+    }
+
+    const reqobj: any = {
+      post: {
+        visibility: 'Public',
+        media: filesData?.resData.data?.data?.media,
+      },
+      users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
+      metBefore: matchedUser.metBefore,
+      location: {
+        country: adrs.city + adrs.country,
+        address: adrs.city + adrs.country,
+        coordinates: [l?.longitude, l?.latitude],
+      },
+    };
+
+    if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
+
+    mutateAsync(reqobj, {
+      onSuccess: data => {
+        console.log('🚀 ~ postData69 ~ data:', data?.data);
+        dispatch(completeProgress({ id: filesData?.id }));
+      },
+      onError: (err: any) => {
+        const errorMessageObject = JSON.parse(err?.message);
+        const errorMessage = errorMessageObject?.message;
+        Alert.alert('Error', errorMessage);
+        dispatch(completeProgress({ id: filesData?.id }));
+      },
+    });
+  };
+
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
 
@@ -224,7 +216,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     for (const element of assets) {
       if (element.type === 'VIDEO') {
         console.log("🚀 ~ MomentsSelfieScreen ~ 'VIDEO' Size:", element?.size);
-        const newVideoUri = 'file://' + element.file;
+        const newVideoUri = element.file;
+        // const newVideoUri = 'file://' + element.file;
         const videoObject = {
           name: element.file.split('/').pop(),
           height: 1920,
@@ -246,54 +239,44 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       }
     }
 
-    console.log('🚀 ~ compressAndUploadAssets ~ compressedAssets:', compressedAssets);
 
-    let formdata = new FormData();
+    const uploadData: any[] = [];
+   
 
     compressedAssets.forEach((e: any) => {
-      formdata.append('media', e);
-    });
-
-    postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
-      // const moodScale = 1;
-      // mood: `${(moodScale < 0 ? 1 : moodScale).toString()}`,
-      if (filesData?.status === 400) {
-        Alert.alert('Error', 'Unable to upload, your met contains inappropriate content.');
-        return;
-      }
-      if (filesData?.status !== 200) {
-        Alert.alert('Error', 'Something went wrong.');
-        return;
-      }
-
-      const reqobj: any = {
-        post: {
-          visibility: 'Public',
-          media: filesData?.resData.data?.data?.media,
-        },
-        users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
-        metBefore: matchedUser.metBefore,
-        location: {
-          country: adrs.city + adrs.country,
-          address: adrs.city + adrs.country,
-          coordinates: [l?.longitude, l?.latitude],
-        },
-      };
-
-      if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
-
-      mutateAsync(reqobj, {
-        onSuccess: data => {
-          console.log('🚀 ~ postData69 ~ data:', data?.data);
-        },
-        onError: (err: any) => {
-          const errorMessageObject = JSON.parse(err?.message);
-          const errorMessage = errorMessageObject?.message;
-          Alert.alert('Error', errorMessage);
-        },
+      uploadData.push({
+        name: 'media',
+        filename: e.name,
+        data: RNFetchBlob.wrap(e.uri),
+        type: e.type,
       });
     });
 
+    const id = generateUniqueId();
+    dispatch(addPost({ thumbnail: compressedAssets[0].uri, id, isCompleted: false, progress: 0 }));
+
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        console.log('🚀 ~ compressAndUploadAssets ~ rId:', rId, d, d?.data?.data?.media);
+        handleCreateMet(
+          {
+            status: d?.statusCode,
+            resData: d,
+            id: rId,
+          },
+          adrs,
+          l
+        );
+      },
+      id,
+      (postId, progress) => {
+        console.log('postId, progress', postId, progress);
+        dispatch(updateProgress({ id: postId, progress }));
+      }
+    );
+    
+    setIsLoading(false);
     Toast.show({
       type: 'success',
       text1: 'Your moment will be uploaded.',
@@ -311,25 +294,38 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     setIsLoading(true);
 
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
-    const l = await getLocation();
+    Geolocation.getCurrentPosition(
+      async position => {
+        if (!position.coords) {
+          setIsLoading(false);
+          Toast.show({
+            type: 'error',
+            text1: 'Allow location to post quiz.',
+          });
+          requestLocationPermission();
+          return;
+        }
 
-    if (!l) {
-      setIsLoading(false);
-      Toast.show({
-        type: 'error',
-        text1: 'Allow location to post quiz.',
-      });
-      return;
-    }
+        const adrs = await handleLocation(position.coords);
 
-    const adrs = await handleLocation(l);
+        const metMedia = postMomentsParams.moments;
 
-    const metMedia = postMomentsParams.moments;
-
-    if (metMedia.length) {
-      compressAndUploadAssets(adrs, l);
-      return;
-    }
+        if (metMedia.length) {
+          compressAndUploadAssets(adrs, position.coords);
+          return;
+        }
+      },
+      error => {
+        setIsLoading(false);
+        Toast.show({
+          type: 'error',
+          text1: 'Allow location to post quiz.',
+        });
+        requestLocationPermission();
+        return error;
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+    );
 
     return;
   };
@@ -368,13 +364,17 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                 }}>
                 {device && (
                   <Camera
-                    style={StyleSheet.absoluteFill}
+                    format={format}
+                    style={
+                      isInitialized ? { width: '99.5%', height: '99.5%' } : StyleSheet.absoluteFill
+                    }
                     ref={cameraRef}
                     device={device}
                     photo={true}
                     video={true}
                     audio={true}
                     isActive={isFocused && showCamera && !selectedMoment}
+                    onInitialized={() => setIsInitialized(true)}
                   />
                 )}
               </View>
@@ -433,6 +433,10 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           onChangeCaption={onChangeCaption}
           onSelectedMoment={onSelectedMoment}
           onPressNext={() => goToMomentsUpload()}
+          onPressNextText={() => {
+            if(!moments[0]) return;
+            dispatch(setSelectedMoment(moments[0]))
+          }}
           sectionHeight={sizes.cameraBottomComponentHeight}
           showNextBtn={moments?.length > 0}
         />

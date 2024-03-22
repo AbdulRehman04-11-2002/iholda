@@ -80,6 +80,7 @@ const FeedItemDetailsBar = ({
   const [numOfSubTextLines, setNumOfSubTextLines] = useState<
     number | undefined
   >(2);
+   
   const followUnfollowUser = async (userId: string, userNum: number) => {
     try {
       await Api.followUnFollowUseer(userId, false);
@@ -92,8 +93,11 @@ const FeedItemDetailsBar = ({
   };
 
   const isMe = (id: string) => id === user?._id;
-  const isUser1AlreadyFollowed = users[0]?.user?.followers?.includes(user?._id);
-  const isUser2AlreadyFollowed = users[1]?.user?.followers?.includes(user?._id);
+  // const isUser1AlreadyFollowed = users[0]?.user?.followers?.includes(user?._id);
+  // const isUser2AlreadyFollowed = users[1]?.user?.followers?.includes(user?._id);
+  const isUser1AlreadyFollowed = user?.following?.includes(userId1);
+
+  const isUser2AlreadyFollowed = user?.following?.includes(userId2);
 
   const renderTextWithBoldHashtags = (captiontext: string) => {
     if (!captiontext) return '';

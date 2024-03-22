@@ -1,46 +1,41 @@
-import {memo, useEffect, useState} from 'react';
-import {Platform, View} from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
-import {
-  BottomNavigationFilledIcons,
-  BottomNavigationIcons,
-} from '../../components/Icons';
+import { memo, useEffect, useState } from 'react';
+import { Platform, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { BottomNavigationFilledIcons, BottomNavigationIcons } from '../../components/Icons';
 import colors from '../../theme/colors';
-import {units} from '../../utils/helpers';
+import { units } from '../../utils/helpers';
 
 import BottomNavigationItem from './BottomNavigationItem';
 import socketService from '../../services/Socket';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../store/auth/userSelectors';
+import { useDispatch, useSelector } from 'react-redux';
+import { userSelector } from '../../store/auth/userSelectors';
+import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
 
-const BottomNavigation = ({
-  navigation: {navigate},
-  state,
-}: BottomTabBarProps) => {
+const BottomNavigation = ({ navigation: { navigate, reset }, state }: BottomTabBarProps) => {
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ state:", )
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ navigate:", navigate)
 
   const [notifCount, setNotifCount] = useState(0);
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
-  const {bottom} = useSafeAreaInsets();
+  const dispatch = useDispatch();
+  const { bottom } = useSafeAreaInsets();
+  const { selectedPost } = useSelector(restaurantReviewSelector);
+  console.log('🚀 ~ selectedPost:', selectedPost);
 
   useEffect(() => {
-    socketService.on(`getNotificationsCount/${user?._id}`, ({data}) => {
+    socketService.on(`getNotificationsCount/${user?._id}`, ({ data }) => {
       setNotifCount(data ?? 0);
     });
   }, []);
 
-  if (activeRoute === 'Plastic' || activeRoute === 'PlasticDeliveredDetails')
-    return null;
+  if (activeRoute === 'Plastic' || activeRoute === 'PlasticDeliveredDetails') return null;
 
   return (
-    <View
-      className="border-t-b1 border-t-gray-200 bg-white"
-      style={{height: units.vh * 8}}>
+    <View className="border-t-b1 border-t-gray-200 bg-white" style={{ height: units.vh * 8 }}>
       <View
         className="pt-4 px-4 flex-row justify-between"
         style={{
@@ -52,9 +47,7 @@ const BottomNavigation = ({
         {state?.routeNames.map((route, index) => {
           const isActive = state.index === index;
           const isRouteScreen = state.routes[state.index].state?.index === 0;
-          const Icon = isActive
-            ? BottomNavigationFilledIcons[route]
-            : BottomNavigationIcons[route];
+          const Icon = isActive ? BottomNavigationFilledIcons[route] : BottomNavigationIcons[route];
 
           // return null;
 
@@ -63,19 +56,23 @@ const BottomNavigation = ({
               key={route}
               notifCount={route !== 'ActivityStack' ? undefined : notifCount}
               onPress={() => {
+                console.log('🚀 ~ {state?.routeNames.map ~ route:', route);
                 if (route === 'MomentsStack') {
                   return onPressNavigate('MomentsStackNav')();
+                }
+                if (route === 'FeedStack' && selectedPost && Object.keys(selectedPost).length > 0) {
+                  dispatch(setSelectedPost({ video: null, rating: null }));
+                  reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs' }],
+                  });
+                  return;
                 }
 
                 onPressNavigate(route)();
                 const subState = state.routes[state.index].state;
 
-                if (
-                  isActive &&
-                  subState &&
-                  !isRouteScreen &&
-                  subState?.routeNames?.[0]
-                ) {
+                if (isActive && subState && !isRouteScreen && subState?.routeNames?.[0]) {
                   navigate(subState?.routeNames?.[0]);
                 }
               }}

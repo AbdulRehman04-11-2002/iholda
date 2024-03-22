@@ -184,15 +184,15 @@ const Commentsui = ({
         </View>
         <View className="items-start">
           <View className="flex-row items-center">
-            <Text className={themeText({type: 'm16'})}>
+            <Text className={themeText({type: 'm16', class:"text-black"})}>
               {item.user.userName}
             </Text>
-            <Text className={themeText({type: 'r12'})}>
+            <Text className={themeText({type: 'r12',class:"text-black"})}>
               {' '}
               {getTimeDifference(item.createdAt).replace('-', '')}
             </Text>
           </View>
-          <Text className={themeText({type: 'r16'})}>{item.text}</Text>
+          <Text className={themeText({type: 'r16',class:"text-black"})}>{item.text}</Text>
           <View
             className="flex-row mt-2 items-center"
             style={{marginBottom: isReply ? 15 : 0}}>
@@ -204,7 +204,7 @@ const Commentsui = ({
                 color={'#dd191d'}
                 size={16}
               />
-              <Text className={themeText({type: 'r14', class: 'font-Bold'})}>
+              <Text className={themeText({type: 'r14', class: 'font-Bold text-black'})}>
                 {' '}
                 {item.likes.length}
               </Text>
@@ -214,7 +214,7 @@ const Commentsui = ({
                 inpRef?.current?.focus();
                 setSelectedComment(item);
               }}>
-              <Text className={themeText({type: 'r14'})}>{'  '} Reply</Text>
+              <Text className={themeText({type: 'r14',class:"text-black"})}>{'  '} Reply</Text>
             </TouchableOpacity>
           </View>
 
@@ -300,10 +300,10 @@ const Commentsui = ({
                 resizeMode="contain"
                 style={{width: 20, height: 20}}
               />
-              <Text>{likes}</Text>
+              <Text className='text-black'>{likes}</Text>
             </View>
             <View className="flex-row gap-1">
-              <Text>{data.length} comments</Text>
+              <Text className='text-black'>{data.length} comments</Text>
             </View>
           </View>
           <ScrollView
@@ -363,7 +363,7 @@ const Commentsui = ({
                   onChangeText={setInp}
                   ref={inpRef}
                   placeholder="Write a comment"
-                  className="flex-1"
+                  className="flex-1 text-black"
                 />
                 <Ionicons
                   onPress={() => {

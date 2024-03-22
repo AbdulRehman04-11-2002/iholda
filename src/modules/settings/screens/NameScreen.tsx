@@ -51,6 +51,7 @@ const NameScreen = () => {
                   paddingBottom: 15,
                   borderRadius: 10,
                   paddingHorizontal: 16,
+                  color: "black"
                 }}
                 placeholder="add your name"
                 onChangeText={handleChange('name')}

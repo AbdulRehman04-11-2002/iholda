@@ -48,6 +48,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const { user } = useSelector(userSelector);
   const [postId, setPostID] = useState('');
   const [metId, setMetId] = useState<string>();
+  const [postViewWidth, setPostViewWidth] = useState(wW - 10);
 
   const { navigate } = navigation;
   const isFocused = useIsFocused();
@@ -55,6 +56,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const item0 = routeData;
   console.log('🚀 ~ FeedDetailView ~ item0:', item0);
   const fetchUsersData = item0?.users ? item0?.users : item0;
+  const [showDelete, setShowDelete] = useState(true);
 
   const thumbRef: any = useRef();
   const topRef: any = useRef();
@@ -67,9 +69,10 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
-  const onPenPostSheet = (postID: string, metID?: string) => {
+  const onPenPostSheet = (postID: string, id1: any, id2: any, metID?: string) => {
     setMetId(metID);
     setPostID(postID);
+    setShowDelete(id1 == user?._id || id2 == user?._id);
     postOptSheetRef.current?.snapToIndex(0);
 
     // bottomSheetRef.current?.expand();
@@ -152,11 +155,11 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
   const scollToIndex = (index: number) => {
     setActiveIndex(index);
-    topRef?.current?.scrollTo({
-      x: index * width,
-      animated: true,
-      y: 0,
-    });
+    // topRef?.current?.scrollTo({
+    //   x: index * width,
+    //   animated: true,
+    //   y: 0,
+    // });
 
     if (index * (IMG_SIZE + SPACING) - IMG_SIZE / 2 > width / 2) {
       thumbRef.current?.scrollToOffset({
@@ -224,6 +227,93 @@ const FeedDetailView = ({ route, navigation }: any) => {
     getTwoUserMet();
   }, []);
 
+  const renderItem = () => {
+    const index = activeIndex;
+    const item = data[activeIndex];
+    if (!item) return;
+    console.log('🚀 ~ {data?.map ~ item:', item);
+    const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
+    const isQuizUserdata =
+      item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
+
+    const quizUsers = isQuizUserdata ? item?.userQuiz?.users?.map((el: any) => ({ user: el })) : [];
+    const metUsers =
+      isMet && item.met?.users ? item.met?.users?.map((el: any) => ({ user: el })) : [];
+
+    const users = isMet
+      ? metUsers
+      : isQuizUserdata
+      ? quizUsers
+      : item?.users
+      ? item?.users
+      : [{ user: item?.user }];
+    const quizzData = item?.userQuiz?.rawQuizData;
+
+    const itemMedia = item?.post?.media ?? [];
+    console.log('🚀 ~ {data?.map ~ itemMedia:', itemMedia);
+    // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
+    // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
+    const metCount = index + 1;
+
+    // if(index === 3){
+    //   console.log('item isMet-----------',isMet);
+    //   console.log('item users-----------',item.users ? '@' + item.users[0]?.user?.userName : '@' + item?.user?.userName);
+
+    // }
+    return (
+      <View style={{ width, paddingHorizontal: !showOnlyPost ? 10 : 0 }}>
+        <View
+          // onLayout={event => {
+          //   const { x, y, width, height } = event.nativeEvent.layout;
+          //   // setPostViewWidth(width);
+          // }}
+          className={`flex-1 ${
+            !showOnlyPost ? 'border-white rounded-3xl mt-10 border-2 overflow-hidden' : ''
+          }`}>
+          <FeedItem
+            showCrossIcon={!showOnlyPost}
+            onPressPostOpts={onPenPostSheet}
+            isMet={isMet}
+            setPostId={setPostId}
+            metCount={metCount}
+            alldata={[]}
+            quizzData={quizzData}
+            postId={item?._id}
+            users={users}
+            isFocused={isFocused}
+            currentIndex={activeIndex}
+            index={index}
+            onPressLike={() => getTwoUserMet()}
+            shares={item.post?.shareCount}
+            bookmarks={item.post?.bookmarkCount}
+            username={
+              fetchUsersData[1]?.user?.userName
+                ? fetchUsersData[1]?.user?.userName
+                : fetchUsersData[0]?.user?.userName
+            }
+            canGoBack={() => (showOnlyPost ? false : true)}
+            useTabHeight={false}
+            likes={item.post?.likes?.length}
+            comments={item.post?.comments?.length}
+            id={item._id}
+            caption={item.post?.text ?? ''}
+            subText={item.post?.subText ?? ''}
+            username1={
+              item.users ? '@' + item.users[0]?.user?.userName : '@' + item?.user?.userName
+            }
+            username2={item.users[1] ? '@' + item.users[1]?.user?.userName : ''}
+            userpic1={item.users ? item.users[0]?.user?.photo : item?.user?.photo}
+            userpic2={item.users ? item.users[1]?.user?.photo : ''}
+            userId1={item.users ? item.users[0]?.user?._id : item?.user?._id}
+            userId2={item.users ? item.users[1]?.user?._id : ''}
+            media={item?.post?.userQuiz ? [item?.post?.userQuiz.recording] : itemMedia}
+            image=""
+          />
+        </View>
+      </View>
+    );
+  };
+
   return (
     <>
       {/* <FeedHeader /> */}
@@ -250,101 +340,21 @@ const FeedDetailView = ({ route, navigation }: any) => {
         </TouchableOpacity>
       ) : null}
       <View className="absolute top-0 left-0 w-full h-full bg-black">
-        <ScrollView
-          showsHorizontalScrollIndicator={false}
-          pagingEnabled
-          onMomentumScrollEnd={({ nativeEvent }) => {
-            const newIndex = nativeEvent.contentOffset.x / width;
-            if (newIndex !== activeIndex && newIndex < data.length && newIndex >= 0) {
-              setActiveIndex(Math.round(newIndex));
-            }
-          }}
-          nestedScrollEnabled
-          horizontal
+        <View
+          // showsHorizontalScrollIndicator={false}
+          // pagingEnabled
+          // onMomentumScrollEnd={({ nativeEvent }) => {
+          //   const newIndex = nativeEvent.contentOffset.x / width;
+          //   if (newIndex !== activeIndex && newIndex < data.length && newIndex >= 0) {
+          //     setActiveIndex(Math.round(newIndex));
+          //   }
+          // }}
+          // nestedScrollEnabled={true}
+          // horizontal
           ref={topRef}
           className="flex-1 flex-row">
-          {data?.map((item, index) => {
-            console.log('🚀 ~ {data?.map ~ item:', item);
-            const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
-            const isQuizUserdata =
-              item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
-
-            const quizUsers = isQuizUserdata
-              ? item?.userQuiz?.users?.map((el: any) => ({ user: el }))
-              : [];
-            const metUsers =
-              isMet && item.met?.users ? item.met?.users?.map((el: any) => ({ user: el })) : [];
-
-            const users = isMet
-              ? metUsers
-              : isQuizUserdata
-              ? quizUsers
-              : item?.users
-              ? item?.users
-              : [{ user: item?.user }];
-            const quizzData = item?.userQuiz?.rawQuizData;
-
-            const itemMedia = item?.post?.media ?? [];
-            console.log('🚀 ~ {data?.map ~ itemMedia:', itemMedia);
-            // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
-            // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
-            const metCount = index + 1;
-
-            // if(index === 3){
-            //   console.log('item isMet-----------',isMet);
-            //   console.log('item users-----------',item.users ? '@' + item.users[0]?.user?.userName : '@' + item?.user?.userName);
-
-            // }
-            return (
-              <View style={{ width, paddingHorizontal: !showOnlyPost ? 10 : 0 }}>
-                <View
-                  className={`flex-1 ${
-                    !showOnlyPost ? 'border-white rounded-3xl mt-10 border-2 overflow-hidden' : ''
-                  }`}>
-                  <FeedItem
-                    showCrossIcon={!showOnlyPost}
-                    onPressPostOpts={onPenPostSheet}
-                    isMet={isMet}
-                    setPostId={setPostId}
-                    metCount={metCount}
-                    alldata={[]}
-                    quizzData={quizzData}
-                    postId={item?._id}
-                    users={users}
-                    isFocused={isFocused}
-                    currentIndex={activeIndex}
-                    index={index}
-                    onPressLike={() => getTwoUserMet()}
-                    shares={item.post?.shareCount}
-                    bookmarks={item.post?.bookmarkCount}
-                    username={
-                      fetchUsersData[1]?.user?.userName
-                        ? fetchUsersData[1]?.user?.userName
-                        : fetchUsersData[0]?.user?.userName
-                    }
-                    canGoBack={() => true}
-                    useTabHeight={false}
-                    likes={item.post?.likes?.length}
-                    comments={item.post?.comments?.length}
-                    id={item._id}
-                    caption={item.post?.text ?? ''}
-                    subText={item.post?.subText ?? ''}
-                    username1={
-                      item.users ? '@' + item.users[0]?.user?.userName : '@' + item?.user?.userName
-                    }
-                    username2={item.users[1] ? '@' + item.users[1]?.user?.userName : ''}
-                    userpic1={item.users ? item.users[0]?.user?.photo : item?.user?.photo}
-                    userpic2={item.users ? item.users[1]?.user?.photo : ''}
-                    userId1={item.users ? item.users[0]?.user?._id : item?.user?._id}
-                    userId2={item.users ? item.users[1]?.user?._id : ''}
-                    media={item?.post?.userQuiz ? [item?.post?.userQuiz.recording] : itemMedia}
-                    image=""
-                  />
-                </View>
-              </View>
-            );
-          })}
-        </ScrollView>
+          {renderItem()}
+        </View>
 
         {!showOnlyPost ? (
           <View className="flex-row mt-3">
@@ -407,6 +417,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
       </View>
 
       <PostOptionsBottom
+        showDelete={showDelete}
         metId={metId}
         postId={postId}
         sheetRef={postOptSheetRef}

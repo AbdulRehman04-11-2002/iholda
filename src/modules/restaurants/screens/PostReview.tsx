@@ -42,10 +42,14 @@ import { text as themeText } from '../../../theme/text';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Toast from 'react-native-toast-message';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
+import { generateUniqueId } from '../../../utils/helpers';
+import RNFetchBlob from 'rn-fetch-blob';
+import { uploadFile } from '../../../services/Upload';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [postProgress, setPostProgress] = useState(0);
   //   console.log('~ isLoading:', isLoading);
   // const [recording, setRecording] = useState<Audio.Recording | undefined>();
   const [isRecording, setIsRecording] = useState(false);
@@ -137,22 +141,34 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     if (media) formdata.append('media', media);
 
-    postData(Api.baseUrl + 'post/upload', formdata)
-      .then(filesData => {
-        if (filesData?.status === 400) {
+    const id = generateUniqueId();
+
+    const uploadData = [
+      {
+        name: 'media',
+        filename: media?.name,
+        type: media?.type,
+        data: RNFetchBlob.wrap(media?.uri),
+      },
+    ];
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        console.log('🚀 ~ makePost ~ d:', d);
+        if (d?.statusCode === 400) {
           setIsLoading(false);
-          Alert.alert('Error','Unable to upload, your quiz contains inappropriate content.');
+          Alert.alert('Error', 'Unable to upload, your quiz contains inappropriate content.');
           return;
         }
-        if (filesData?.status !== 200) {
+        if (d?.statusCode !== 200) {
           setIsLoading(false);
-          Alert.alert('Error','Something went wrong.');
+          Alert.alert('Error', 'Something went wrong.');
           return;
         }
 
         const reqData: any = {
           post: {
-            media: filesData?.resData.data?.data?.media,
+            media: d.data?.data?.media,
           },
           star: selectedRating,
           to: restaurantId,
@@ -182,16 +198,15 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             Alert.alert('Error', errorMessage);
           },
         });
+      },
+      id,
+      (postId, progress) => {
+        // dispatch(updateProgress({ id: postId, progress }));
+        setPostProgress(progress);
+      }
+    );
 
-        // if (caption.trim().length) formdata.append('post[text]', caption);
-        // formdata.append('star', selectedRating.toString());
-
-        // formdata.append('to', restaurantId);
-        // formdata.append('categories[0]', selectedCategory);
-
-        // navigate('ReviewSuccess', { type: 'accept' });
-      })
-      .catch(() => setIsLoading(false));
+    return;
   };
 
   useEffect(() => {
@@ -206,7 +221,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         {isLoading && (
           <View className="absolute w-full h-full z-[999999999] justify-center items-center">
             <CircularProgress
-              value={95}
+              value={postProgress}
               inActiveStrokeColor={'#ffff'}
               inActiveStrokeOpacity={1}
               progressValueColor={'#fff'}
@@ -247,7 +262,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                 <Image
                   resizeMode="cover"
                   className="flex-1 w-full"
-                  source={{ uri: moments[0].localUri }}
+                  source={{ uri: moments[0].localUri?.includes("file://") ? moments[0].localUri: "file://" + moments[0].localUri }}
                 />
               ) : postType === 'Text' ? (
                 <>

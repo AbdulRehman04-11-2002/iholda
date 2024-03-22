@@ -14,6 +14,7 @@ import {
   useWindowDimensions,
   StyleSheet,
   BackHandler,
+  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -47,10 +48,14 @@ import {
   setSelectedPost,
 } from '../../../store/restaurant/restaurantSlice';
 import PostOptionsBottom from '../components/PostOptionsBottom';
+import { progressSelector } from '../../../store/postProgress/progressSelector';
+import { progressState } from '../../../store/postProgress/progressSlice';
+import CircularProgress from 'react-native-circular-progress-indicator';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [showDelete, setShowDelete] = useState(true);
   const [postId, setPostID] = useState('');
   const [metId, setMetId] = useState<string>();
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
@@ -60,6 +65,7 @@ const FeedScreen = () => {
   const queryClient = useQueryClient();
   const { data, refetch, isLoading } = useQuery('feeds', Api.getFeed);
   const [voices, setSound] = useState<(any | undefined)[]>([]);
+  const postsProgresses = useSelector(progressSelector);
 
   const dispatch = useAppDispatch();
   const { top } = useSafeAreaInsets();
@@ -74,9 +80,10 @@ const FeedScreen = () => {
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
-  const onPenPostSheet = (postID: string, metID?: string) => {
+  const onPenPostSheet = (postID: string, id1: any, id2: any, metID?: string) => {
     setMetId(metID);
     setPostID(postID);
+    setShowDelete(id1 == user?._id || id2 == user?._id);
     postOptSheetRef.current?.snapToIndex(0);
 
     // bottomSheetRef.current?.expand();
@@ -308,6 +315,36 @@ const FeedScreen = () => {
           false
         ))}
 
+      {postsProgresses.map(
+        (e: progressState) =>
+          !e.isCompleted && (
+            <View className="absolute top-[102px] left-5 rounded-full z-[999999] overflow-hidden">
+              <Image
+                source={{
+                  uri: e.thumbnail,
+                }}
+                className="absolute w-full h-full"
+              />
+              <CircularProgress
+                value={e.progress}
+                inActiveStrokeColor={'#ffff'}
+                inActiveStrokeOpacity={1}
+                progressValueColor={'#fff'}
+                valueSuffix={'%'}
+                activeStrokeWidth={2}
+                inActiveStrokeWidth={2}
+                radius={20}
+                progressValueFontSize={11}
+                valueSuffixStyle={{ fontSize: 11 }}
+                progressValueStyle={{ fontWeight: '500' }}
+                onAnimationComplete={() => {
+                  // alert('callback');
+                }}
+              />
+            </View>
+          )
+      )}
+
       <View
         style={{
           flex: 1,
@@ -379,6 +416,7 @@ const FeedScreen = () => {
         )}
 
         <PostOptionsBottom
+          showDelete={showDelete}
           callback={getNewData}
           metId={metId}
           postId={postId}

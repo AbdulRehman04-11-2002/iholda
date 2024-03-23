@@ -8,6 +8,8 @@ import FeedStackNavigator from '../modules/feed/FeedStackNavigator';
 import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import ProfileStackNavigator from '../modules/profile/ProfileStackNavigator';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../store/auth/userSelectors';
 
 const Tab = createBottomTabNavigator();
 
@@ -17,10 +19,12 @@ const commonOptions: BottomTabNavigationOptions = {
 };
 
 function BottomTabsNavigator() {
+  const { user } = useSelector(userSelector);
+  // console.log("🚀 ~ BottomTabsNavigator ~ user:", user)
   return (
     <Tab.Navigator
       screenOptions={commonOptions}
-      tabBar={props => <BottomNavigation {...props} />}>
+      tabBar={props => <BottomNavigation user={user} {...props} />}>
       <Tab.Screen name="FeedStack" component={FeedStackNavigator} />
       <Tab.Screen
         name="LeaderBoardStack"
@@ -28,7 +32,7 @@ function BottomTabsNavigator() {
       />
       <Tab.Screen
         name="MomentsStack"
-        options={{gestureEnabled: false, headerShown: false}}
+        options={{headerShown: false}}
         component={MomentsStackNavigator}
       />
       <Tab.Screen name="ActivityStack" component={ActivityStackNavigator} />

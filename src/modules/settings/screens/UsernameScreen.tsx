@@ -55,6 +55,7 @@ const UsernameScreen = () => {
                   paddingHorizontal: 16,
                   color:"black"
                 }}
+                placeholderTextColor={'black'}
                 placeholder="add your @username"
                 onChangeText={handleChange('username')}
                 onBlur={handleBlur('username')}

@@ -11,13 +11,22 @@ import socketService from '../../services/Socket';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../store/auth/userSelectors';
 import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
+import { User } from '../../types/AuthTypes';
 
-const BottomNavigation = ({ navigation: { navigate, reset }, state }: BottomTabBarProps) => {
+interface ExtendedBottomTabBarProps extends BottomTabBarProps {
+  user?: User;
+}
+
+const BottomNavigation = ({
+  navigation: { navigate, reset },
+  state,
+  user,
+}: ExtendedBottomTabBarProps) => {
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ state:", )
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ navigate:", navigate)
 
   const [notifCount, setNotifCount] = useState(0);
-  const { user } = useSelector(userSelector);
+  // const { user } = useSelector(userSelector);
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
@@ -76,7 +85,7 @@ const BottomNavigation = ({ navigation: { navigate, reset }, state }: BottomTabB
                   navigate(subState?.routeNames?.[0]);
                 }
               }}
-              icon={<Icon color={isActive ? colors.altoGray : colors.black} />}
+              icon={<Icon user={user} color={isActive ? colors.altoGray : colors.black} />}
             />
           );
         })}

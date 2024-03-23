@@ -361,6 +361,7 @@ const Commentsui = ({
                 <TextInput
                   value={inp}
                   onChangeText={setInp}
+                  placeholderTextColor={'black'}
                   ref={inpRef}
                   placeholder="Write a comment"
                   className="flex-1 text-black"

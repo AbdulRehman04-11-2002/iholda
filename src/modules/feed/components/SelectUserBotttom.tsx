@@ -31,7 +31,7 @@ export default function SelectUserBotttom({
   setSelectedUsers,
 }: Props) {
   console.log('🚀 ~ selectedUsers:', selectedUsers);
-  const { data } = useQuery('currentUserProfile', Api.getUserFollowing);
+  const { data } = useQuery('userFollowing', Api.getUserFollowing);
   const [users, setUsers] = useState<any>();
 
   useEffect(() => {

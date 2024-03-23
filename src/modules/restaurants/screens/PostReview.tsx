@@ -94,7 +94,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
     if (isLoading) return;
     setIsLoading(true);
 
-    let formdata = new FormData();
+    // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
     const mediaType = moments[0]?.type;
 
@@ -110,7 +110,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         //   },
         // );
 
-        const newVideoUri = 'file://' + mediaUri;
+        // const newVideoUri = 'file://' + mediaUri;
+        const newVideoUri = mediaUri;
 
         videoObject = {
           name: mediaUri.split('/').pop(),
@@ -120,17 +121,17 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           uri: newVideoUri,
         };
       } else {
-        const imgRes = await ImageCompresor.compress(mediaUri, {
-          progressDivider: 10,
-          downloadProgress: progress => {
-            console.log('downloadProgress: ', progress);
-          },
-        });
+        // const imgRes = await ImageCompresor.compress(mediaUri, {
+        //   progressDivider: 10,
+        //   downloadProgress: progress => {
+        //     console.log('downloadProgress: ', progress);
+        //   },
+        // });
 
-        const imageUri = 'file://' + imgRes;
+        const imageUri = 'file://' + mediaUri;
 
         imageObject = {
-          name: imgRes.split('/').pop(),
+          name: mediaUri.split('/').pop(),
           type: mime.getType(imageUri),
           uri: imageUri,
         };
@@ -139,7 +140,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
 
-    if (media) formdata.append('media', media);
+    // if (media) formdata.append('media', media);
 
     const id = generateUniqueId();
 

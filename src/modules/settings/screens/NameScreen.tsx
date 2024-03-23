@@ -54,6 +54,7 @@ const NameScreen = () => {
                   color: "black"
                 }}
                 placeholder="add your name"
+                placeholderTextColor={'black'}
                 onChangeText={handleChange('name')}
                 onBlur={handleBlur('name')}
                 value={values.name}

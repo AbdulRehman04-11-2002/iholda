@@ -227,12 +227,13 @@ const FeedDetailView = ({ route, navigation }: any) => {
     getTwoUserMet();
   }, []);
 
-  const renderItem = () => {
-    const index = activeIndex;
-    const item = data[activeIndex];
+  const renderItem = (item: any, index: number) => {
+    // const index = activeIndex;
+    // const item = data[activeIndex];
     if (!item) return;
-    console.log('🚀 ~ {data?.map ~ item:', item);
+    // console.log('🚀 ~ {data?.map ~ item:', item?.post?.likes);
     const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
+    const postID = isMet === item?._id ? item?.post?._id : item?._id;
     const isQuizUserdata =
       item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
 
@@ -250,7 +251,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
     const quizzData = item?.userQuiz?.rawQuizData;
 
     const itemMedia = item?.post?.media ?? [];
-    console.log('🚀 ~ {data?.map ~ itemMedia:', itemMedia);
+    // console.log('🚀 ~ {data?.map ~ itemMedia:', itemMedia);
     // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
     // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
     const metCount = index + 1;
@@ -261,7 +262,12 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
     // }
     return (
-      <View style={{ width, paddingHorizontal: !showOnlyPost ? 10 : 0 }}>
+      <View
+        style={{
+          width,
+          paddingHorizontal: !showOnlyPost ? 10 : 0,
+          display: index === activeIndex ? 'flex' : 'none',
+        }}>
         <View
           // onLayout={event => {
           //   const { x, y, width, height } = event.nativeEvent.layout;
@@ -278,11 +284,12 @@ const FeedDetailView = ({ route, navigation }: any) => {
             metCount={metCount}
             alldata={[]}
             quizzData={quizzData}
-            postId={item?._id}
+            postId={postID}
             users={users}
             isFocused={isFocused}
             currentIndex={activeIndex}
             index={index}
+            data={item?.post}
             onPressLike={() => getTwoUserMet()}
             shares={item.post?.shareCount}
             bookmarks={item.post?.bookmarkCount}
@@ -295,7 +302,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             useTabHeight={false}
             likes={item.post?.likes?.length}
             comments={item.post?.comments?.length}
-            id={item._id}
+            id={postID}
             caption={item.post?.text ?? ''}
             subText={item.post?.subText ?? ''}
             username1={
@@ -353,7 +360,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
           // horizontal
           ref={topRef}
           className="flex-1 flex-row">
-          {renderItem()}
+          {data.map(renderItem)}
         </View>
 
         {!showOnlyPost ? (
@@ -365,6 +372,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
               data={data}
               keyExtractor={(e, i) => i.toString()}
               renderItem={({ item, index }) => {
+                // console.log('🚀 ~ item:', item?.post?.media);
                 const metCount = index + 1;
                 // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
                 // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
@@ -379,6 +387,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
                         <Video
                           paused={true}
                           resizeMode="cover"
+                          className="w-full h-full"
                           source={{
                             uri: getVideoLink(item?.post?.media[0]?.mediaId),
                           }}
@@ -394,10 +403,19 @@ const FeedDetailView = ({ route, navigation }: any) => {
                         />
                       )}
 
-                      <Text className={text({ type: 'r32', class: 'text-white' })}>
-                        {' '}
-                        {metCount}
-                      </Text>
+                      <View
+                        style={{
+                          ...StyleSheet.absoluteFillObject,
+                          backgroundColor: 'rgba(0,0,0,0.3)',
+                        }}
+                      />
+
+                      <View className="absolute w-full h-full justify-center items-center">
+                        <Text className={text({ type: 'r32', class: 'text-white ml-[-5px]' })}>
+                          {' '}
+                          {metCount}
+                        </Text>
+                      </View>
                     </View>
                     <Text
                       className={text({

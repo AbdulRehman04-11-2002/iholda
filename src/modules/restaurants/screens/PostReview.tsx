@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Keyboard,
   Alert,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -52,13 +53,20 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const [postProgress, setPostProgress] = useState(0);
   //   console.log('~ isLoading:', isLoading);
   // const [recording, setRecording] = useState<Audio.Recording | undefined>();
-  const [isRecording, setIsRecording] = useState(false);
+  // const [isRecording, setIsRecording] = useState(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [selectedRating, setSelectedRating] = useState(4);
   const [selectedCategory, setSelectedCategory] = useState('service');
 
   const restaurantId = route?.params?.restaurantId;
+  const ref_input: any = useRef();
+  // const isKeyboardVisible = useKeyboardVisible();
 
-  const isKeyboardVisible = useKeyboardVisible();
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     setIsKeyboardVisible(keyboardVisible)
+  //   }, 100);
+  // },[keyboardVisible])
 
   const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
@@ -263,7 +271,11 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                 <Image
                   resizeMode="cover"
                   className="flex-1 w-full"
-                  source={{ uri: moments[0].localUri?.includes("file://") ? moments[0].localUri: "file://" + moments[0].localUri }}
+                  source={{
+                    uri: moments[0].localUri?.includes('file://')
+                      ? moments[0].localUri
+                      : 'file://' + moments[0].localUri,
+                  }}
                 />
               ) : postType === 'Text' ? (
                 <>
@@ -309,35 +321,25 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                     ))}
                   </View>
 
-                  <View
-                    className={
-                      isKeyboardVisible ? 'w-full bg-white rounded-t-2xl px-2 pb-10' : 'w-full'
-                    }>
-                    {isKeyboardVisible && (
-                      <TouchableOpacity onPress={Keyboard.dismiss}>
+                  {isKeyboardVisible ? (
+                    <View className={'w-full bg-white rounded-t-2xl px-2 pb-10'}>
+                      <TouchableOpacity
+                        // onPress={Keyboard.dismiss}
+                        onPress={() => setIsKeyboardVisible(false)}>
                         <Icons.CrossIcon className="ml-1 mt-2 mb-3" />
                       </TouchableOpacity>
-                    )}
-                    <View
-                      className={
-                        isKeyboardVisible
-                          ? 'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'
-                          : 'w-full'
-                      }>
-                      <Input
-                        value={caption}
-                        onChangeText={setCaption}
-                        placeholder={
-                          !isKeyboardVisible
-                            ? 'Write review here'
-                            : 'Add your experience and review here. (Optional)'
-                        }
-                        customInputClass={!isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'}
-                        style={{ color: isKeyboardVisible ? 'black' : 'white' }}
-                        placeholderTextColor={isKeyboardVisible ? '#000' : '#fff'}
-                      />
+                      <View className={'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'}>
+                        <Input
+                          // ref=/{ref_input}
+                          autoFocus
+                          value={caption}
+                          onChangeText={setCaption}
+                          placeholder={'Add your experience and review here. (Optional)'}
+                          customInputClass={!isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'}
+                          style={{ color: isKeyboardVisible ? 'black' : 'white' }}
+                          placeholderTextColor={isKeyboardVisible ? '#000' : '#fff'}
+                        />
 
-                      {isKeyboardVisible && (
                         <View className="flex-row gap-2 mt-24">
                           {['service', 'food', 'hygiene'].map(c => (
                             <TouchableOpacity
@@ -360,9 +362,32 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                             </TouchableOpacity>
                           ))}
                         </View>
-                      )}
+                      </View>
                     </View>
-                  </View>
+                  ) : (
+                    <View className={`w-full `}>
+                      <View className={'w-full'}>
+                        <TouchableWithoutFeedback
+                          onPress={() => {
+                            setIsKeyboardVisible(true);
+                            //  setTimeout(() => {
+                            //    ref_input?.current?.focus();
+                            //  }, 100);
+                          }}>
+                          <View
+                            style={{
+                              borderWidth: 1,
+                              borderColor: 'white',
+                              paddingHorizontal: 20,
+                              paddingVertical: 15,
+                              borderRadius: 50,
+                            }}>
+                            <Text className="w-full px-0 py-0 text-white">Write review here</Text>
+                          </View>
+                        </TouchableWithoutFeedback>
+                      </View>
+                    </View>
+                  )}
                 </View>
                 {/* <PostPreviewSideActionBar onPressAudio={handleAudioPress} /> */}
               </View>

@@ -375,6 +375,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                     audio={true}
                     isActive={isFocused && showCamera && !selectedMoment}
                     onInitialized={() => setIsInitialized(true)}
+                    orientation='portrait'
                   />
                 )}
               </View>

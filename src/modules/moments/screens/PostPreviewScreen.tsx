@@ -10,18 +10,10 @@ import {
   Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  NavigationProp,
-  StackActions,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import mime from 'mime';
-import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
-import RNFS from 'react-native-fs';
 import RNFetchBlob from 'rn-fetch-blob';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
@@ -152,6 +144,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     if (filesData?.status !== 200) {
       Alert.alert('Error', 'Something went wrong.');
       dispatch(completeProgress({ id: filesData?.id }));
+      throw new Error('Post create error:' + filesData?.resData?.message);
       return;
     }
     console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);

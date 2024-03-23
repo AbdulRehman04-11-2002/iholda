@@ -24,6 +24,7 @@
     "@react-navigation/native": "^6.1.14",
     "@react-navigation/native-stack": "^6.9.22",
     "@reduxjs/toolkit": "^1.9.7",
+    "@sentry/react-native": "^5.20.0",
     "axios": "^1.6.7",
     "class-variance-authority": "^0.7.0",
     "dayjs": "^1.11.10",

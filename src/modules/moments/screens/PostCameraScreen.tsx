@@ -323,7 +323,7 @@ const PostCameraScreen = () => {
                   {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
-              <TouchableOpacity onPress={() => pickImage()} className="items-center">
+              <TouchableOpacity onPress={() => pickImage("mixed")} className="items-center">
                 {lastMedia && (
                   <View
                     style={{

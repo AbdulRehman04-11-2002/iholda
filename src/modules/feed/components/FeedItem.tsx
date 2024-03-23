@@ -163,16 +163,19 @@ const FeedItem = ({
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
   const sound = useRef(audioRecorderPlayer);
-  const { top } = useSafeAreaInsets();
-  const { mutate } = useMutation(Api.sharePost);
+  // const { top } = useSafeAreaInsets();
+  // const { mutate } = useMutation(Api.sharePost);
   const { user } = useSelector(userSelector);
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
+  // console.log('🚀 ~ user:', user?._id);
+  // console.log('🚀 ~ data?.likes:', data?.likes);
+  // console.log('🚀 ~ liked:', liked);
   const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
-  const [likesCount, setLikesCount] = useState(likes);
+  const [likesCount, setLikesCount] = useState(0);
   const [bookmarksCount, setBookmarksCount] = useState(bookmarks);
 
   const [videoPaused, setVideoPaused] = useState(false);
@@ -222,6 +225,13 @@ const FeedItem = ({
   isFocusedRef.current = isFocused;
 
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
+
+  useEffect(() => {
+    if (user) {
+      setLiked(data?.likes?.includes(user?._id));
+      setLikesCount(data?.likes?.length)
+    }
+  }, [data?.likes, user]);
 
   // const processedTimestamps = useRef(new Set());
   const startPlayback = async () => {
@@ -356,7 +366,7 @@ const FeedItem = ({
             }}
           />
         ) : (
-          <View className="flex-1 h-full">
+          <View className="h-full ">
             <FlatList
               data={media}
               keyExtractor={(_, i) => i.toString()}
@@ -368,7 +378,7 @@ const FeedItem = ({
                   Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width)
                 );
               }}
-              contentContainerStyle={{ borderWidth: 4, borderColor: 'blue' }}
+              // contentContainerStyle={{ borderWidth: 4, borderColor: 'blue' }}
               // style={{
               //   borderWidth:2,
               //   borderColor:"blue"
@@ -386,7 +396,7 @@ const FeedItem = ({
 
                       // borderWidth: 2,
                       // borderColor:"white",
-                      width: canGoBack() ? wW - 26 : wW,
+                      width: canGoBack() ? wW - 22 : wW,
                       height: '100%',
                     }}
                     onPress={() => onPress(item.mediaType.includes('video'))}>
@@ -439,7 +449,7 @@ const FeedItem = ({
                     ) : (
                       <ImageWithLoader
                         onImageLoaded={() => {
-                          console.log('🚀 ~ current:', videoPausedRef.current);
+                          // console.log('🚀 ~ current:', videoPausedRef.current);
                           playAudio();
                         }}
                         resizeMode="cover"
@@ -599,6 +609,8 @@ const FeedItem = ({
           comments={commentData?.length}
           onPressPostOpts={() => onPressPostOpts(id, userId1, userId2, isMet)}
           onPressLike={() => {
+            console.log('like');
+
             likePost(
               { postId: id },
               {

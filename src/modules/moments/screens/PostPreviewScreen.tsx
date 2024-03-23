@@ -193,7 +193,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     if (isLoading) return;
     setIsLoading(true);
 
-    let formdata = new FormData();
+    // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
     const mediaType = moments[0]?.type;
 
@@ -209,7 +209,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         //   },
         // );
 
-        const newVideoUri = 'file://' + mediaUri;
+        let newVideoUri = mediaUri;
+        // if (!newVideoUri.includes('file://')) newVideoUri = 'file://' + mediaUri;
 
         videoObject = {
           name: mediaUri.split('/').pop(),
@@ -245,13 +246,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         type: 'audio/mp4',
         uri: audioUri,
       };
-      formdata.append('audio', audioObject);
+      // formdata.append('audio', audioObject);
     }
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
 
-    if (media) formdata.append('media', media);
+    // if (media) formdata.append('media', media);
 
     const id = generateUniqueId();
 

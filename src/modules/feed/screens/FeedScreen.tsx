@@ -155,7 +155,7 @@ const FeedScreen = () => {
     const backAction = () => {
       if (selectedPost && Object.keys(selectedPost).length > 0) {
         dispatch(setSelectedPost({ video: null, rating: null }));
-        navigate('RestaurentDetail', { item: selectedRestaurant });
+        navigate('RestaurentDetail', { item: selectedRestaurant,index:2 });
         return true;
       }
       return false;
@@ -315,35 +315,37 @@ const FeedScreen = () => {
           false
         ))}
 
-      {postsProgresses.map(
-        (e: progressState) =>
-          !e.isCompleted && (
-            <View className="absolute top-[102px] left-5 rounded-full z-[999999] overflow-hidden">
-              <Image
-                source={{
-                  uri: e.thumbnail,
-                }}
-                className="absolute w-full h-full"
-              />
-              <CircularProgress
-                value={e.progress}
-                inActiveStrokeColor={'#ffff'}
-                inActiveStrokeOpacity={1}
-                progressValueColor={'#fff'}
-                valueSuffix={'%'}
-                activeStrokeWidth={2}
-                inActiveStrokeWidth={2}
-                radius={20}
-                progressValueFontSize={11}
-                valueSuffixStyle={{ fontSize: 11 }}
-                progressValueStyle={{ fontWeight: '500' }}
-                onAnimationComplete={() => {
-                  // alert('callback');
-                }}
-              />
-            </View>
-          )
-      )}
+      <View className="absolute top-[102px] left-5 gap-1">
+        {postsProgresses.map(
+          (e: progressState) =>
+            !e.isCompleted && (
+              <View className="rounded-full z-[999999] overflow-hidden">
+                <Image
+                  source={{
+                    uri: e.thumbnail,
+                  }}
+                  className="absolute w-full h-full"
+                />
+                <CircularProgress
+                  value={e.progress}
+                  inActiveStrokeColor={'#ffff'}
+                  inActiveStrokeOpacity={1}
+                  progressValueColor={'#fff'}
+                  valueSuffix={'%'}
+                  activeStrokeWidth={2}
+                  inActiveStrokeWidth={2}
+                  radius={20}
+                  progressValueFontSize={11}
+                  valueSuffixStyle={{ fontSize: 11 }}
+                  progressValueStyle={{ fontWeight: '500' }}
+                  onAnimationComplete={() => {
+                    // alert('callback');
+                  }}
+                />
+              </View>
+            )
+        )}
+      </View>
 
       <View
         style={{

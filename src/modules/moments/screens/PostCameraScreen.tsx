@@ -36,26 +36,25 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 
+const getCheckPermissionPromise = async () => {
+  if (Platform.Version >= '33') {
+    return Promise.all([
+      PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES),
+      PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO),
+    ]).then(
+      ([hasReadMediaImagesPermission, hasReadMediaVideoPermission]) =>
+        hasReadMediaImagesPermission && hasReadMediaVideoPermission
+    );
+  } else {
+    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
+  }
+};
 async function hasAndroidPermission() {
-  const getCheckPermissionPromise = () => {
-    if (Platform.Version >= '33') {
-      return Promise.all([
-        PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES),
-        PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO),
-      ]).then(
-        ([hasReadMediaImagesPermission, hasReadMediaVideoPermission]) =>
-          hasReadMediaImagesPermission && hasReadMediaVideoPermission
-      );
-    } else {
-      return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
-    }
-  };
-
   const hasPermission = await getCheckPermissionPromise();
   if (hasPermission) {
     return true;
   }
-  const getRequestPermissionPromise = () => {
+  const getRequestPermissionPromise = async () => {
     if (Platform.Version >= '33') {
       return PermissionsAndroid.requestMultiple([
         PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
@@ -172,21 +171,24 @@ const PostCameraScreen = () => {
 
   const getPermissions = async () => {
     if (!cameraPermission.hasPermission) {
-      cameraPermission.requestPermission();
+      await cameraPermission.requestPermission();
     }
     if (!microphonePermission.hasPermission) {
-      microphonePermission.requestPermission();
+      await microphonePermission.requestPermission();
     }
+
+
+    getLastMediaFromGallery();
   };
 
   useEffect(() => {
     setMediaType('VIDEO');
-    
+
     dispatch(resetState());
 
     getPermissions();
 
-    getLastMediaFromGallery();
+    // getLastMediaFromGallery();
 
     return () => {
       // if (isRecordingRef.current) onPressRecordButton();

@@ -229,7 +229,7 @@ const FeedItem = ({
   useEffect(() => {
     if (user) {
       setLiked(data?.likes?.includes(user?._id));
-      setLikesCount(data?.likes?.length)
+      setLikesCount(data?.likes?.length);
     }
   }, [data?.likes, user]);
 
@@ -453,11 +453,11 @@ const FeedItem = ({
                           playAudio();
                         }}
                         resizeMode="cover"
+                        poo
                         style={{
                           width: '100%',
-                          // height: '100%',
                           height: Dimensions.get('screen').height,
-                          marginLeft: -3,
+                          // marginLeft: -3,
                         }}
                         source={{
                           uri: getImageLink(item.mediaId),

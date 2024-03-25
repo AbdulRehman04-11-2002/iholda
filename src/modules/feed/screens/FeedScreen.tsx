@@ -51,6 +51,8 @@ import PostOptionsBottom from '../components/PostOptionsBottom';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { progressState } from '../../../store/postProgress/progressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
+import mime from 'mime';
+import Video from 'react-native-video';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
@@ -155,7 +157,7 @@ const FeedScreen = () => {
     const backAction = () => {
       if (selectedPost && Object.keys(selectedPost).length > 0) {
         dispatch(setSelectedPost({ video: null, rating: null }));
-        navigate('RestaurentDetail', { item: selectedRestaurant,index:2 });
+        navigate('RestaurentDetail', { item: selectedRestaurant, index: 2 });
         return true;
       }
       return false;
@@ -320,12 +322,23 @@ const FeedScreen = () => {
           (e: progressState) =>
             !e.isCompleted && (
               <View className="rounded-full z-[999999] overflow-hidden">
-                <Image
-                  source={{
-                    uri: e.thumbnail,
-                  }}
-                  className="absolute w-full h-full"
-                />
+                {mime.getType(e.thumbnail)?.toLowerCase()?.includes('video') ? (
+                  <Video
+                    resizeMode="cover"
+                    paused
+                    source={{
+                      uri: e.thumbnail,
+                    }}
+                    className="absolute w-full h-full"
+                  />
+                ) : (
+                  <Image
+                    source={{
+                      uri: e.thumbnail,
+                    }}
+                    className="absolute w-full h-full"
+                  />
+                )}
                 <CircularProgress
                   value={e.progress}
                   inActiveStrokeColor={'#ffff'}

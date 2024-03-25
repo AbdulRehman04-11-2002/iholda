@@ -46,7 +46,7 @@ import {
   completeProgress,
   updateProgress,
 } from '../../../store/postProgress/progressSlice';
-import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 
 type LocationAddress = {
   country: any;
@@ -70,6 +70,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const device = useCameraDevice(cameraType);
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
+  const [isCameraReady, setIsCameraReady] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
   const user = useSelector(userSelector);
@@ -102,9 +103,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      setCameraType('front');
-    }, 200);
+    
     if (!isFocused) {
       videoRef.current?.pauseAsync();
     }
@@ -116,6 +115,17 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     if (isFocused && selectedMoment && selectedMoment.type === 'VIDEO')
       videoRef.current?.playAsync();
   }, [isFocused]);
+  useEffect(() => {
+    setTimeout(() => {
+            setCameraType('front');
+          }, 200);
+    // setTimeout(() => {
+    //   setIsCameraReady(true)
+    //   setTimeout(() => {
+    //     setCameraType('front');
+    //   }, 200);
+    // }, 500);
+  }, []);
 
 
   const requestLocationPermission = async () => {
@@ -354,7 +364,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             </View>
           ) : null}
           <View style={{ height: sizes.cameraHeight - 25, zIndex: -1 }}>
-            {isFocused && !selectedMoment && showCamera && (
+            {isFocused && !selectedMoment && showCamera && isCameraReady && (
               <View
                 style={{
                   top: 0,

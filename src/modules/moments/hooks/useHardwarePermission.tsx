@@ -41,15 +41,15 @@ export const useHardwarePermission = () => {
     let microphoneGranted = permissionsGranted.microphone;
 
     if (!cameraPermissionStatus.hasPermission) {
-      const result = await cameraPermissionStatus.requestPermission();
-      cameraGranted = result.granted;
+      cameraGranted = await cameraPermissionStatus.requestPermission();
+      // cameraGranted = result.granted;
     } else {
       cameraGranted = true;
     }
 
     if (!microphonePermissionStatus.hasPermission) {
-      await microphonePermissionStatus.requestPermission();
-      microphoneGranted = result.granted;
+      microphoneGranted = await microphonePermissionStatus.requestPermission();
+      // microphoneGranted = result.granted;
     } else {
       microphoneGranted = true;
     }

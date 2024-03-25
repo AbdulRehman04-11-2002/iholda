@@ -2,7 +2,7 @@ import axios from 'axios';
 import BackgroundService from 'react-native-background-actions';
 import RNFS from 'react-native-fs';
 import Api from './Api';
-import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 
 type Data = { name: string; filename: string; type: string; data: string }[];
 type OnSuccess = (data: any, id: any) => void;
@@ -30,8 +30,6 @@ const uploadFileInChunks = async (filePath: string, currentFileSize: number) => 
         },
         data: JSON.stringify(requestBody),
       });
-      console.log('🚀 ~ uploadFileInChunks ~ res:', res?.data?.data?.data);
-
       let percentage = Math.round((offset / fileSize) * 100);
       console.log('filesize, offset ', fileSize, offset);
       await BackgroundService.updateNotification({
@@ -91,7 +89,9 @@ export const uploadFile = async (
       //       });
     })
     // listen to download progress event
-    .progress(async (received, total) => {
+    .progress(async (r, t) => {
+      const received = Number(r);
+      const total = Number(t);
       const progress = ((received / total) * 100).toString();
       let progressPercentage = parseInt(progress);
 
@@ -107,7 +107,6 @@ export const uploadFile = async (
     .then(async resp => {
       // ...
       const responseData = JSON.parse(resp.data);
-      //       console.log("🚀 ~ responseData:", responseData)
       onSuccess(responseData, id);
 
       //       await BackgroundService.updateNotification({
@@ -116,8 +115,6 @@ export const uploadFile = async (
     })
     .catch(async err => {
       // ...
-      console.log('🚀 ~ makePost ~ err:', err);
-
       onSuccess(err, id);
       //       await BackgroundService.updateNotification({
       //         taskDesc: 'File upload Failed',

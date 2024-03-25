@@ -14,7 +14,7 @@ import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/n
 import Header from '../../../components/Header/Header';
 import Input from '../../../components/Input';
 import mime from 'mime';
-import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -62,7 +62,7 @@ const KeyboardAvoid = ({ children }: any) =>
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  console.log('~ isLoading:', isLoading);
+  // const [paused, setPaused] = useState(true);
   const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
   const [isRecording, setIsRecording] = useState(false);
   const [visibility, setVisiblity] = useState('Everyone');
@@ -75,8 +75,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const { mutateAsync } = useMutation(Api.createPost);
 
   const {
-    dispatch: dispatchNavigation,
-    goBack,
+    // dispatch: dispatchNavigation,
+    // goBack,
     reset,
   } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { bottom } = useSafeAreaInsets();
@@ -88,9 +88,16 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
+  console.log("🚀 ~ PostPreviewScreen ~ moments:", moments)
 
-  console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
-  console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
+  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
+  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
+
+  // useEffect(() => {
+  //  setTimeout(() => {
+  //    setPaused(false)
+  //  }, 1500);
+  // },[])
 
   const openSelectUserSheet = () => {
     selectUserSheetRef.current?.snapToIndex(0);
@@ -406,6 +413,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                   <Video
                     repeat
                     paused={false}
+                    // au
                     className="w-full h-full"
                     resizeMode={'cover'}
                     // useNativeControls

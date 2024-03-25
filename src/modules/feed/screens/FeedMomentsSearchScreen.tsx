@@ -282,7 +282,7 @@ const FeedMomentsSearchScreen = () => {
                         <Antdesign name="star" color={'#ffc859'} size={15} />
 
                         <Text className={text({ type: 'r13', class: 'font-bold' })}>
-                          {item?.averageRating?.toFixed(0)}.0
+                          {Math.floor(item?.averageRating)}.0
                         </Text>
                       </View>
                     </View>

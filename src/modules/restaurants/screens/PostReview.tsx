@@ -44,7 +44,7 @@ import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Toast from 'react-native-toast-message';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import { generateUniqueId } from '../../../utils/helpers';
-import RNFetchBlob from 'rn-fetch-blob';
+import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile } from '../../../services/Upload';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
@@ -382,7 +382,9 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                               paddingVertical: 15,
                               borderRadius: 50,
                             }}>
-                            <Text className="w-full px-0 py-0 text-white">Write review here</Text>
+                            <Text className="w-full px-0 py-0 text-white">
+                              {caption.trim() ? caption : 'Write review here'}
+                            </Text>
                           </View>
                         </TouchableWithoutFeedback>
                       </View>

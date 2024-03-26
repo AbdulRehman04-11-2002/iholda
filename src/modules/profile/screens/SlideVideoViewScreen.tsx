@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import Video, { ResizeMode } from 'react-native-video';
+import Video from 'react-native-video';
 import Icons from '../../../components/Icons';
 import Header from '../../../components/Header/Header';
 import FeedItemDetailsBar from '../../feed/components/FeedItemDetailsBar';
@@ -31,7 +31,7 @@ export const SlideViewScreen = ({ route }) => {
           uri: getVideoLink(videoDetails.post.media[0].mediaId),
         }}
         style={StyleSheet.absoluteFill}
-        resizeMode={ResizeMode.COVER}
+        resizeMode={"cover"}
         repeat={true}
         paused={false}
       />

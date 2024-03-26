@@ -57,7 +57,7 @@ import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { progressState } from '../../../store/postProgress/progressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import mime from 'mime';
-import Video from 'react-native-fast-video';
+import Video from 'react-native-video';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);

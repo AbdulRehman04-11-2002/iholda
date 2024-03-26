@@ -5,7 +5,7 @@ import { useIsFocused } from '@react-navigation/native';
 import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import { SendIcon } from '../../../../assets/referralGift';
-import Video, { ResizeMode } from 'react-native-video';
+import Video from 'react-native-video';
 import mime from 'mime';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
@@ -150,7 +150,7 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
           <Video
             source={{ uri: recordedVideo }}
             style={StyleSheet.absoluteFill}
-            resizeMode={ResizeMode.COVER}
+            resizeMode={"cover"}
             repeat={true}
             paused={false}
           />

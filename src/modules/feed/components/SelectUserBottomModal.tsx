@@ -24,7 +24,7 @@ export const SelectUserBottomModal = ({
   setSharePostModal,
   setIsVisible,
 }: Props) => {
-  const { data } = useQuery('currentUserProfile', Api.getUserFollowing);
+  const { data } = useQuery('getUserFollowing', Api.getUserFollowing);
   const [searchText, setSearchText] = useState('');
   const onPressItem = (e: any) => {
     const itemId = e?._id;

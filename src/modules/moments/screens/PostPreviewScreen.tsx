@@ -30,7 +30,7 @@ import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../constants';
 import Toast from 'react-native-toast-message';
-import Video from 'react-native-fast-video';
+import Video from 'react-native-video';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';

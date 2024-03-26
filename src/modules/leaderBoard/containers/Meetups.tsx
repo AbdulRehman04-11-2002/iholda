@@ -87,7 +87,7 @@ const Meetup = () => {
           />
         )}
         ListHeaderComponent={
-          <LeaderBoardUsersHeader userId={user?._id} winners={winners} />
+          <LeaderBoardUsersHeader userId={user?._id ?? ""} winners={winners} />
         }
       />
       {userIsinTop3 ? null : isVisible ? (

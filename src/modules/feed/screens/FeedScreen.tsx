@@ -82,7 +82,7 @@ const FeedScreen = () => {
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
-  const onPenPostSheet = (postID: string, id1: any, id2: any, metID?: string) => {
+  const openPostSheet = (postID: string, id1: any, id2: any, metID?: string) => {
     setMetId(metID);
     setPostID(postID);
     setShowDelete(id1 == user?._id || id2 == user?._id);
@@ -225,7 +225,7 @@ const FeedScreen = () => {
           // marginTop: top,
         }}>
         <FeedItem
-          onPressPostOpts={onPenPostSheet}
+          onPressPostOpts={openPostSheet}
           isMet={isMet}
           metCount={item?.met?.metCount}
           setPostId={setPostId}

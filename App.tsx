@@ -18,6 +18,7 @@ import * as Sentry from '@sentry/react-native';
 
 Sentry.init({
   dsn: 'https://cdef76f6ade83e9e37b6595f71c287d4@o4506960797171712.ingest.us.sentry.io/4506960801562624',
+  tracesSampleRate: 1.0,
 });
 
 async function requestUserPermission() {

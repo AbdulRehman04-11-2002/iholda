@@ -16,10 +16,12 @@ export type RankItemType = {
   position: number;
   username: string;
   username2: string;
-  userId: string | number;
-  userId2: string | number;
+  userId: string;
+  userId2: string;
   pointStatus: 'UP' | 'DOWN' | 'STABLE';
   index?: number;
+  isUser1Deleted: boolean;
+  isUser2Deleted: boolean;
 };
 
 export type User = {

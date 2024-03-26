@@ -40,7 +40,7 @@ const FeedHeader = () => {
           <TouchableOpacity
             onPress={() => {
               dispatch(setSelectedPost({video: null, rating: null}));
-              navigate('RestaurentDetail', {item: selectedRestaurant});
+              navigate('RestaurentDetail', {item: selectedRestaurant,index: 2 });
             }}>
             <Icon name="keyboard-backspace" color="white" size={30} />
           </TouchableOpacity>

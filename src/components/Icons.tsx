@@ -339,7 +339,7 @@ export const SearchIcon = (props: SvgProps) => (
   <Svg width={30} height={24} fill="none" {...props}>
     <G filter="url(#a)">
       <Path
-        stroke="#fff"
+        stroke={props.color}
         strokeLinecap="round"
         strokeWidth={1.643}
         d="m25.714 22.643-5.042-5.052m2.794-6.75a9.554 9.554 0 1 1-19.108 0 9.554 9.554 0 0 1 19.108 0Z"
@@ -981,6 +981,7 @@ export default {
   BorderedVerifiedIcon,
   CircleMicrophoneIcon,
   SmallVerifiedCircleIcon,
+  LeaderBoardIcon,
 };
 
 interface ExtendedSvgProps extends SvgProps {
@@ -993,7 +994,7 @@ export const BottomNavigationIcons: {
   HomeStack: () => <HomeFeedIcon color={colors.smokeGray} />,
   FeedStack: () => <PlasticIcon color={colors.smokeGray} />,
   MomentsStack: () => <MomentsIcon color={colors.smokeGray} />,
-  LeaderBoardStack: () => <LeaderBoardIcon color={colors.smokeGray} />,
+  FeedMomentsSearch: () => <SearchIcon color={colors.smokeGray} />,
   ActivityStack: () => <ActivityStackIcon color={colors.smokeGray} />,
   ProfileStack: props => (
     <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-transparent">
@@ -1005,8 +1006,8 @@ export const BottomNavigationIcons: {
 export const BottomNavigationFilledIcons: {
   [key in string]: (props: ExtendedSvgProps) => React.JSX.Element;
 } = {
-  HomeStack: ({}) => <HomeFeedIcon color={colors.saffron} />,
-  LeaderBoardStack: () => <LeaderBoardIcon color={colors.saffron} />,
+  HomeStack: () => <HomeFeedIcon color={colors.saffron} />,
+  FeedMomentsSearch: () => <SearchIcon color={colors.saffron} />,
   FeedStack: () => <PlasticIcon color={colors.saffron} />,
   ProfileStack: props => (
     <View className="h-8 w-8 rounded-full bg-smokeGray border-2 border-saffron">

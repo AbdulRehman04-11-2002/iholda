@@ -15,16 +15,17 @@ import { User } from '../../types/AuthTypes';
 
 interface ExtendedBottomTabBarProps extends BottomTabBarProps {
   user?: User;
+  isRecordButtonVisible: boolean;
 }
 
 const BottomNavigation = ({
   navigation: { navigate, reset },
   state,
   user,
+  isRecordButtonVisible,
 }: ExtendedBottomTabBarProps) => {
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ state:", )
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ navigate:", navigate)
-
   const [notifCount, setNotifCount] = useState(0);
   // const { user } = useSelector(userSelector);
   const routes = state?.routes[0]?.state?.routes;
@@ -41,7 +42,13 @@ const BottomNavigation = ({
     });
   }, []);
 
-  if (activeRoute === 'Plastic' || activeRoute === 'PlasticDeliveredDetails') return null;
+  if (
+    isRecordButtonVisible ||
+    activeRoute === 'Plastic' ||
+    activeRoute === 'PlasticDeliveredDetails' ||
+    activeRoute === 'FeedMomentsSearch'
+  )
+    return null;
 
   return (
     <View className="border-t-b1 border-t-gray-200 bg-white" style={{ height: units.vh * 8 }}>
@@ -55,9 +62,9 @@ const BottomNavigation = ({
         }}>
         {state?.routeNames.map((route, index) => {
           const isActive = state.index === index;
+          console.log(route, 'route');
           const isRouteScreen = state.routes[state.index].state?.index === 0;
           const Icon = isActive ? BottomNavigationFilledIcons[route] : BottomNavigationIcons[route];
-
           // return null;
 
           return (

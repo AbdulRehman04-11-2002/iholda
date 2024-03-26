@@ -1,15 +1,9 @@
-import {useEffect, useState} from 'react';
-import {View} from 'react-native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useSelector} from 'react-redux';
-import {
-  userCommonInformationSelector,
-  userSelector,
-} from '../../../store/auth/userSelectors';
+import { useEffect, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDispatch, useSelector } from 'react-redux';
+import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 
 import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
@@ -17,16 +11,23 @@ import Profile from '../containers/Profile';
 import Shared from '../containers/Shared';
 import Work from '../containers/Work';
 import Wallet from '../containers/Wallet';
-import {useQuery} from 'react-query';
+import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import {useIsFocused, useNavigation} from '@react-navigation/native';
-import {SignInResponseType} from '../../../types/AuthTypes';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { SignInResponseType } from '../../../types/AuthTypes';
+import { Slide } from '../containers/Slide';
+import {
+  setRecordButtonFalse,
+  setReelSelectedUserId,
+  toggleRecordButtonVisibility,
+} from '../../../store/uiSlice';
 
-const OtherUserProfileScreen = ({route, navigation}: any) => {
+const OtherUserProfileScreen = ({ route, navigation }: any) => {
+  const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
   const activeY = useSharedValue(0);
-  const {top} = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
-
+  const dispatch = useDispatch();
   const isFocused = useIsFocused();
   // const { data, refetch } = useQuery(
   //   'otherUserProfile',
@@ -40,18 +41,16 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
 
   const getUser = async () => {
     try {
-      const response = await fetch(
-        Api.baseUrl + `user?userId=${route.params.userId}`,
-        {
-          method: 'GET',
-          headers: Api._getAuthorization(Api.token),
-        },
-      );
+      const response = await fetch(Api.baseUrl + `user?userId=${route.params.userId}`, {
+        method: 'GET',
+        headers: Api._getAuthorization(Api.token),
+      });
       if (response.status !== 200) return;
 
       const data = await response.json();
 
       setData(data);
+      dispatch(setReelSelectedUserId(data.data.user));
     } catch (error) {
       console.log('🚀 ~ getRatings ~ error:', error);
     }
@@ -61,9 +60,9 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
     if (isFocused) getUser();
   }, [isFocused]);
 
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
 
-  const {navigate}: any = useNavigation();
+  const { navigate }: any = useNavigation();
 
   const invitedBy = data?.data.user?.invitedBy;
   const username = data?.data?.user.userName;
@@ -81,6 +80,12 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
   // const { joinedMonthAndYear } = useSelector(userCommonInformationSelector);
 
   const onPressTabItem = (value: number) => () => {
+    console.log(value);
+    if (value === 3) {
+      dispatch(toggleRecordButtonVisibility());
+    } else {
+      dispatch(setRecordButtonFalse());
+    }
     setIndex(value);
   };
 
@@ -94,26 +99,18 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
         otherUser={true}
         userName={username}
         description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) => navigate('FeedDetailView', {item: data})}
+        onPressMet={(data: any) => navigate('FeedDetailView', { item: data })}
         followers={
-          data?.data?.user?.followers
-            ? data?.data?.user?.followers?.length.toString()
-            : '0'
+          data?.data?.user?.followers ? data?.data?.user?.followers?.length.toString() : '0'
         }
         impression="0"
         metPeople={
-          data?.data?.user?.metPeopleCount
-            ? data?.data?.user?.metPeopleCount?.toString()
-            : '0'
+          data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
         }
         key={0}
         metsUserId={data?.data?.user._id}
       />,
-      <Community
-        cp={data?.data?.user?.cp}
-        lastcp={data?.data?.user?.lastCp}
-        key={1}
-      />,
+      <Community cp={data?.data?.user?.cp} lastcp={data?.data?.user?.lastCp} key={1} />,
       // <Wallet key={2} />,
       <Shared
         userId={data?.data?.user._id ?? ''}
@@ -121,6 +118,7 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
         loginUserId={user?._id ?? ''}
         key={2}
       />,
+      <Slide key={3} otherProfile={true} />,
     ]?.[index] || [];
 
   return (
@@ -134,14 +132,12 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
           ListFooterComponent={<View className="h-10" />}
           nestedScrollEnabled={false}
           className={'flex-1'}
-          renderItem={({item}) => item}
+          renderItem={({ item }) => item}
           ListHeaderComponent={
             <ProfileHeader
               navigation={navigation}
               navigate={navigation.push}
-              verified={
-                data?.data?.user?.basicVerification?.isVerified ?? false
-              }
+              verified={data?.data?.user?.basicVerification?.isVerified ?? false}
               user={data?.data?.user}
               top={top}
               avatar={avatar ?? ''}
@@ -158,6 +154,15 @@ const OtherUserProfileScreen = ({route, navigation}: any) => {
           }
         />
       ) : null}
+      {isRecordButtonVisible && (
+        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+          <TouchableOpacity
+            className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
+            onPress={() => navigation.navigate('SlideRecord')}>
+            <View className="w-9 h-9 bg-red-500 rounded-full" />
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };

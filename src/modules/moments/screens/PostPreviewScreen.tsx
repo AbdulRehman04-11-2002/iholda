@@ -88,7 +88,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
-  console.log("🚀 ~ PostPreviewScreen ~ moments:", moments)
+  console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
@@ -162,6 +162,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     };
     if (caption) reqObj['subText'] = caption;
     if (postCaption) reqObj['text'] = postCaption;
+    if (selectedUsers && selectedUsers.length > 0) {
+      reqObj['receiver'] = selectedUsers[0]._id;
+      reqObj['visibility'] = 'Private';
+    }
     reqObj['media'] = filesData?.resData.data?.data?.media;
 
     if (filesData?.resData.data?.data?.audio)
@@ -188,7 +192,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       },
     });
   };
-
   const makePost = async () => {
     if (isLoading) return;
     setIsLoading(true);
@@ -474,7 +477,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             <View className="w-1/2 items-center flex-row">
               <Text className="text-[#999999]">To:</Text>
               <Text onPress={openPostSheet} className="text-white ml-3 justify-center">
-                Everyone
+                {selectedUsers?.length > 0 ? selectedUsers[0].userName : 'Everyone'}
               </Text>
               <MaterialIcons name="keyboard-arrow-down" color="white" size={16} />
             </View>
@@ -487,7 +490,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         </View>
       </KeyboardAvoid>
       <PostVisiblityBottom
-        onPressTo={openSelectUserSheet}
+        onPressTo={() => {
+          openSelectUserSheet();
+          setVisiblity('/To');
+        }}
         visibility={visibility}
         setVisiblity={setVisiblity}
         sheetRef={postOptSheetRef}

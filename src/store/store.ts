@@ -1,4 +1,4 @@
-import {configureStore} from '@reduxjs/toolkit';
+import { configureStore } from '@reduxjs/toolkit';
 import agentPlasticSlice from './agentPlastic/agentPlasticSlice';
 import userSlice from './auth/userSlice';
 import momentsSlice from './moments/momentsSlice';
@@ -10,6 +10,7 @@ import userDataSlice from './userDataSlice';
 import inviteeSlice from './settings/inviteeSlice';
 import restaurantReviewSlice from './restaurant/restaurantSlice';
 import modalSlice from './modal/modalSlice';
+import uiSlice from './uiSlice';
 import progressSlice from './postProgress/progressSlice';
 
 export const store = configureStore({
@@ -25,6 +26,7 @@ export const store = configureStore({
     invitee: inviteeSlice,
     restaurantReview: restaurantReviewSlice,
     modal: modalSlice,
+    ui: uiSlice,
     progress: progressSlice,
   },
 });

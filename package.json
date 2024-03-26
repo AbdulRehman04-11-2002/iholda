@@ -27,6 +27,7 @@
     "@sentry/react-native": "^5.20.0",
     "axios": "^1.6.7",
     "class-variance-authority": "^0.7.0",
+    "date-fns": "^3.6.0",
     "dayjs": "^1.11.10",
     "formik": "^2.4.5",
     "mime": "^3.0.0",

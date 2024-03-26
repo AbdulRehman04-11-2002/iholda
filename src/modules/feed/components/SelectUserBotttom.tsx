@@ -59,15 +59,16 @@ export default function SelectUserBotttom({
 
   const onPressItem = (e: any) => {
     const itemId = e?._id;
+    const userName = e.userName;
     if (!itemId) return;
+    const isUserAlreadySelected = selectedUsers.some((user: any) => user._id === itemId);
 
-    if (selectedUsers.includes(itemId)) {
+    if (isUserAlreadySelected) {
       console.log('user exists');
-
-      setSelectedUsers((prevUsers: any[]) => prevUsers.filter(user => user != itemId));
+      setSelectedUsers([]);
     } else {
       console.log('user does not exists');
-      setSelectedUsers((prevUsers: any[]) => [...prevUsers, itemId]);
+      setSelectedUsers([{ _id: itemId, userName }]);
     }
   };
 
@@ -90,7 +91,9 @@ export default function SelectUserBotttom({
             style={{
               height: '100%',
               width: '100%',
-              backgroundColor: !selectedUsers.includes(e?._id) ? 'transparent' : '#000000',
+              backgroundColor: selectedUsers.some((user: any) => user._id === e._id)
+                ? '#000000'
+                : 'transparent',
               borderRadius: 100,
             }}
           />

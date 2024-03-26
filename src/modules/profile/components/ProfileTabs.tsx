@@ -1,7 +1,7 @@
-import {Pressable, Text, View} from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import colors from '../../../theme/colors';
-import {text} from '../../../theme/text';
-import {units, width} from '../../../utils/helpers';
+import { text } from '../../../theme/text';
+import { units, width } from '../../../utils/helpers';
 
 type Props = {
   activeIndex: number;
@@ -16,11 +16,7 @@ type ProfileTabITemProps = {
   onPressTabItem: () => void;
 };
 
-const ProfileTabItem = ({
-  title,
-  isActive,
-  onPressTabItem,
-}: ProfileTabITemProps) => (
+const ProfileTabItem = ({ title, isActive, onPressTabItem }: ProfileTabITemProps) => (
   <Pressable
     style={{
       // width: width / 3,
@@ -40,15 +36,10 @@ const ProfileTabItem = ({
   </Pressable>
 );
 
-const ProfileTabs = ({
-  activeIndex,
-  onPressTabItem,
-  isCurrentUser,
-  isAgent,
-}: Props) => (
+const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Props) => (
   <View
     className="flex-row  border-b-b1 bg-white border-black-o-10  w-full"
-    style={{height: units.vh * 8}}>
+    style={{ height: units.vh * 8 }}>
     <ProfileTabItem
       title="Profile"
       onPressTabItem={onPressTabItem(0)}
@@ -59,18 +50,18 @@ const ProfileTabs = ({
       isActive={activeIndex === 1}
       onPressTabItem={onPressTabItem(1)}
     />
-    {isAgent && (
+    {/* {isAgent && (
       <ProfileTabItem
         title="Work"
         isActive={activeIndex === 2}
         onPressTabItem={onPressTabItem(2)}
       />
-    )}
+    )} */}
     {isCurrentUser ? (
       <ProfileTabItem
         title="Wallet"
-        onPressTabItem={onPressTabItem(isAgent ? 3 : 2)}
-        isActive={activeIndex === (isAgent ? 3 : 2)}
+        onPressTabItem={onPressTabItem(2)}
+        isActive={activeIndex === 2}
       />
     ) : (
       <ProfileTabItem
@@ -79,6 +70,7 @@ const ProfileTabs = ({
         isActive={activeIndex === 2}
       />
     )}
+    <ProfileTabItem title="Slide" isActive={activeIndex === 3} onPressTabItem={onPressTabItem(3)} />
   </View>
 );
 

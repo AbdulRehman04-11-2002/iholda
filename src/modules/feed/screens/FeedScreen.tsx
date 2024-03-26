@@ -23,8 +23,11 @@ import { useMutation, useQuery, useQueryClient } from 'react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { height, units, wH, wW, windowSizes } from '../../../utils/helpers';
+import FeatherIcons from 'react-native-vector-icons/Feather';
+import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import IonIcons from 'react-native-vector-icons/Ionicons';
-import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import Modal from 'react-native-modal';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
@@ -48,6 +51,8 @@ import {
   setSelectedPost,
 } from '../../../store/restaurant/restaurantSlice';
 import PostOptionsBottom from '../components/PostOptionsBottom';
+import { setRecordButtonFalse } from '../../../store/uiSlice.ts';
+import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { progressState } from '../../../store/postProgress/progressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
@@ -68,6 +73,7 @@ const FeedScreen = () => {
   const { data, refetch, isLoading } = useQuery('feeds', Api.getFeed);
   const [voices, setSound] = useState<(any | undefined)[]>([]);
   const postsProgresses = useSelector(progressSelector);
+  const [selectedUsers, setSelectedUsers] = useState([]);
 
   const dispatch = useAppDispatch();
   const { top } = useSafeAreaInsets();
@@ -76,10 +82,11 @@ const FeedScreen = () => {
   const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
   const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
   const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
-
   const snapPoints = useMemo(() => ['20%'], []);
   const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
-
+  const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
+  const [isShareOptionsVisible, setIsShareOptionsVisible] = useState(false);
+  const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
   const openPostSheet = (
@@ -97,21 +104,13 @@ const FeedScreen = () => {
     // bottomSheetRef.current?.expand();
   };
 
-  const closePostSheet = () => {
-    postOptSheetRef.current?.close();
-  };
-
-  const onPenSheet = () => {
-    bottomSheetRef.current?.snapToIndex(0);
-    // bottomSheetRef.current?.expand();
-  };
-
   const closeSheet = () => {
     bottomSheetRef.current?.close();
   };
 
   const setPostId = (id: string) => {
-    onPenSheet();
+    setIsShareOptionsVisible(true);
+    setIsShareUserListVisible(true);
     setPostID(id);
   };
 
@@ -122,8 +121,10 @@ const FeedScreen = () => {
 
   const sharePost = () => {
     if (isloading) return;
+    setSharePostModalVisible(false);
+    setIsShareUserListVisible(false);
     mutate(
-      { postId: postId },
+      { postId: postId, receiver: selectedUsers[0]?._id },
       {
         onSuccess(data) {
           // ToastAndroid.showWithGravity(
@@ -131,7 +132,6 @@ const FeedScreen = () => {
           //   ToastAndroid.SHORT,
           //   ToastAndroid.CENTER,
           // );
-          closeSheet();
           Toast.show({
             type: 'success',
             text1: 'Post shared',
@@ -143,12 +143,10 @@ const FeedScreen = () => {
               (feedItem: any) => feedItem._id === postId
             );
             if (index !== -1) {
-              // Update the feed item at the specified index
               const newData = [...prevData];
               newData[index].shareCount += 1;
               return newData;
             }
-            // If the feed item is not found, return the previous data as is
             return prevData;
           });
         },
@@ -267,6 +265,14 @@ const FeedScreen = () => {
     );
   };
 
+  const shareModalIcons = [
+    { name: 'flag', label: 'Report', iconComponent: IonIcons },
+    { name: 'download', label: 'Save video', iconComponent: FeatherIcons },
+    { name: 'shield', label: 'Not interested', iconComponent: SimpleLineIcons },
+    { name: 'upload', label: 'Share to', iconComponent: FeatherIcons },
+    { name: 'bookmark', label: 'Save', iconComponent: IonIcons },
+  ];
+
   const getNewData = () => {
     setIndex(undefined);
 
@@ -279,6 +285,7 @@ const FeedScreen = () => {
 
   useEffect(() => {
     if (isFocused) {
+      dispatch(setRecordButtonFalse());
       getNewData();
     }
   }, [isFocused]);
@@ -298,18 +305,6 @@ const FeedScreen = () => {
   //   waitForInteraction: true,
   //   viewAreaCoveragePercentThreshold: 100,
   // });
-
-  const renderBackdrop = useCallback(
-    (props: any) => (
-      <BottomSheetBackdrop
-        {...props}
-        pressBehavior={'close'}
-        disappearsOnIndex={-1}
-        appearsOnIndex={0}
-      />
-    ),
-    []
-  );
 
   return (
     <>
@@ -446,48 +441,47 @@ const FeedScreen = () => {
           snapPoints={snapPoints}
         />
 
-        <BottomSheet
-          backdropComponent={renderBackdrop}
-          enableContentPanningGesture={true}
-          ref={bottomSheetRef}
-          index={-1}
-          snapPoints={snapPoints}
-          // onChange={handleSheetChanges}
-          handleIndicatorStyle={{ display: 'none' }}
-          handleStyle={{ display: 'none' }}
-          style={{
-            borderRadius: 25,
-            overflow: 'hidden',
-            zIndex: 9999999999,
-          }}
-          enablePanDownToClose
-          // index={0}
-          // snapPoints={snapPoints}
-        >
-          <View style={styles.contentContainer}>
-            <Text onPress={sharePost} style={styles.containerHeadline}>
-              Share{' '}
-            </Text>
-
-            <TouchableOpacity
-              onPress={() => {
-                // Toast.show({
-                //   type: 'appToast',
-                //   text1: 'Thank you!',
-                //   text2: 'Content reported successfully',
-                //   position:"bottom",
-                //   bottomOffset:80
-                // });
-                navigate('ReportScreen', { postId, user });
-                closeSheet();
-              }}
-              className="bg-[#9D3939] rounded-full flex-row items-center justify-center px-16 h-[40px] self-center mt-4">
-              <IonIcons name="flag" size={18} color="white" />
-
-              <Text className="text-white text-[16px] ml-1">Report</Text>
+        <Modal
+          isVisible={isShareOptionsVisible}
+          onSwipeComplete={() => setIsShareOptionsVisible(false)}
+          swipeDirection={['down']}
+          backdropOpacity={0.1}
+          onBackdropPress={() => setIsShareOptionsVisible(false)}
+          style={styles.modal}>
+          <View style={styles.modalContent}>
+            <Text style={styles.containerHeadline}>Share</Text>
+            <View className="flex-row justify-between items-start">
+              {shareModalIcons.map(icon => (
+                <TouchableOpacity key={icon.label} className="flex flex-col items-center w-1/5">
+                  <View className="p-2 rounded-full bg-[#7f7f7f]">
+                    <icon.iconComponent name={icon.name} size={20} color="white" />
+                  </View>
+                  <Text className="text-[10px] mt-1 text-center">{icon.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </Modal>
+        <SelectUserBottomModal
+          selectedUsers={selectedUsers}
+          setSelectedUsers={setSelectedUsers} // Ensure this is correctly passed
+          isVisible={isShareUserListVisible}
+          setIsVisible={setIsShareUserListVisible}
+          setSharePostModal={setSharePostModalVisible}
+        />
+        <Modal
+          isVisible={sharePostModalVisible}
+          backdropOpacity={0.1}
+          onSwipeComplete={() => setSharePostModalVisible(false)}
+          swipeDirection={['down']}
+          onBackdropPress={() => setSharePostModalVisible(false)}
+          style={styles.modal}>
+          <View style={styles.modalContent}>
+            <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
+              <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
             </TouchableOpacity>
           </View>
-        </BottomSheet>
+        </Modal>
       </View>
     </>
   );
@@ -501,7 +495,6 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    alignItems: 'flex-start',
   },
   containerHeadline: {
     fontSize: 14,
@@ -509,5 +502,18 @@ const styles = StyleSheet.create({
     padding: 10,
     textAlign: 'center',
     width: '100%',
+  },
+  modal: {
+    justifyContent: 'flex-end',
+    margin: 0,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 25,
+    borderColor: 'rgba(0, 0, 0, 0.1)',
   },
 });

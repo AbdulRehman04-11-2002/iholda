@@ -9,6 +9,7 @@ import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNa
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import ProfileStackNavigator from '../modules/profile/ProfileStackNavigator';
 import { useSelector } from 'react-redux';
+import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 import { userSelector } from '../store/auth/userSelectors';
 
 const Tab = createBottomTabNavigator();
@@ -20,19 +21,18 @@ const commonOptions: BottomTabNavigationOptions = {
 
 function BottomTabsNavigator() {
   const { user } = useSelector(userSelector);
-  // console.log("🚀 ~ BottomTabsNavigator ~ user:", user)
+  const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
   return (
     <Tab.Navigator
       screenOptions={commonOptions}
-      tabBar={props => <BottomNavigation user={user} {...props} />}>
+      tabBar={props => (
+        <BottomNavigation user={user} isRecordButtonVisible={isRecordButtonVisible} {...props} />
+      )}>
       <Tab.Screen name="FeedStack" component={FeedStackNavigator} />
-      <Tab.Screen
-        name="LeaderBoardStack"
-        component={LeaderBoardStackNavigator}
-      />
+      <Tab.Screen name="FeedMomentsSearch" component={FeedMomentsSearchScreen} />
       <Tab.Screen
         name="MomentsStack"
-        options={{headerShown: false}}
+        options={{ headerShown: false }}
         component={MomentsStackNavigator}
       />
       <Tab.Screen name="ActivityStack" component={ActivityStackNavigator} />

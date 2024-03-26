@@ -1,0 +1,152 @@
+import React, { useCallback, useState } from 'react';
+import { Text, TouchableOpacity, View, StyleSheet, Image, FlatList } from 'react-native';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+import Input from '../../../components/Input';
+import colors from '../../../theme/colors';
+import Icons from '../../../components/Icons';
+import Api from '../../../services/Api';
+import { useQuery } from 'react-query';
+import Modal from 'react-native-modal';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
+
+interface Props {
+  isVisible: boolean;
+  setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedUsers: string[];
+  setSelectedUsers: React.Dispatch<React.SetStateAction<string[]>>;
+  setSharePostModal: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export const SelectUserBottomModal = ({
+  selectedUsers,
+  setSelectedUsers,
+  isVisible,
+  setSharePostModal,
+  setIsVisible,
+}: Props) => {
+  const { data } = useQuery('currentUserProfile', Api.getUserFollowing);
+  const [searchText, setSearchText] = useState('');
+  const onPressItem = (e: any) => {
+    const itemId = e?._id;
+    const userName = e.userName;
+    if (!itemId) return;
+    const isUserAlreadySelected = selectedUsers.some((user: any) => user._id === itemId);
+
+    if (isUserAlreadySelected) {
+      setSelectedUsers(selectedUsers.filter((user: any) => user._id !== itemId));
+    } else {
+      setSelectedUsers([{ _id: itemId, userName }]);
+      setSharePostModal(true);
+    }
+  };
+
+  const filteredData = data?.data?.data?.filter((user: any) =>
+    user?.userName?.toLowerCase().includes(searchText?.toLowerCase())
+  );
+
+  const renderItem = useCallback(
+    ({ item: e }: any) => (
+      <TouchableOpacity
+        onPress={() => onPressItem(e)}
+        className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center">
+        <View
+          //           onPress={() => onPressItem(e)}
+          style={{
+            borderColor: '#000000',
+            width: 24,
+            height: 24,
+            borderRadius: 15,
+            borderWidth: 2,
+            padding: 3,
+          }}>
+          <View
+            style={{
+              height: '100%',
+              width: '100%',
+              backgroundColor: selectedUsers.some((user: any) => user._id === e._id)
+                ? '#000000'
+                : 'transparent',
+              borderRadius: 100,
+            }}
+          />
+        </View>
+        <Image
+          source={{ uri: getImageLink(e?.photo?.mediaId) }}
+          className="h-10 w-10 rounded-full ml-2"
+          resizeMode="cover"
+        />
+        <Text className="text-[#494949] font-medium ml-4">{e?.userName}</Text>
+      </TouchableOpacity>
+    ),
+    [selectedUsers]
+  );
+
+  return (
+    <Modal
+      isVisible={isVisible}
+      onBackdropPress={() => setIsVisible(false)}
+      onRequestClose={() => setIsVisible(false)}
+      style={styles.modal}>
+      <View style={styles.modalContainer}>
+        <View style={styles.contentContainer}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => setIsVisible(false)}>
+              <AntDesign name="close" size={20} color="black" />
+            </TouchableOpacity>
+            <Text style={styles.title}>Select user</Text>
+            <View />
+          </View>
+
+          <View className="my-4 mx-3">
+            <Input
+              style={{
+                backgroundColor: '#f4f4f4',
+                paddingRight: 50,
+                color: 'black',
+              }}
+              cursorColor="black"
+              value={searchText}
+              onChangeText={setSearchText}
+              placeholderTextColor={colors['black-o-30']}
+              placeholder="Search"
+              customInputClass="text-black py-2"
+            />
+          </View>
+
+          <FlatList data={filteredData} keyExtractor={(i: any) => i?._id} renderItem={renderItem} />
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    margin: 0,
+  },
+  modal: {
+    justifyContent: 'flex-end',
+    margin: 0,
+  },
+  contentContainer: {
+    backgroundColor: 'white',
+    padding: 20,
+    width: '100%',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '90%',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: 'black',
+  },
+});

@@ -86,7 +86,7 @@ class ApiClass {
       .post({
         phone,
         via,
-        role:"user"
+        role: 'user',
       })
       .json((result): VerifyPhoneBeforeRegisterResponse => {
         this._otp = result.data.otp;
@@ -143,7 +143,7 @@ class ApiClass {
         password: pin,
         fcmToken: fcmToken,
         countryCode: countryCode,
-        role:"user"
+        role: 'user',
       })
       .json((result: SignInResponseType) => {
         this.token = result.data.accessToken;
@@ -262,6 +262,30 @@ class ApiClass {
         .json(result => {
           return result;
         });
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getReelChats = async (page: any) => {
+    try {
+      return await this.externalApi
+        .url(`reel-chat?page=${page}`)
+        .get()
+        .json(result => {
+          return result;
+        });
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getReelMessages = async ({ userId, page = 1, limit = 10 }) => {
+    console.log(userId, page, limit, 'getReels');
+    try {
+      const url = `reel-chat/messages/${userId}?page=${page}&limit=${limit}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
     } catch (error) {
       throw error;
     }
@@ -737,13 +761,13 @@ class ApiClass {
       });
   };
   checkRestaurantVisitStatus = async (id: string): Promise<any> =>
-  await this.externalApi
-    .url(`cartpo/already-visit?restaurantId=${id}`)
-    .headers({
-      ...this._getAuthorization(this.token),
-    })
-    .get()
-    .json(result => result);
+    await this.externalApi
+      .url(`cartpo/already-visit?restaurantId=${id}`)
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
+      .get()
+      .json(result => result);
   setPaymentAccount = async ({
     number,
     default: paymentDefault,

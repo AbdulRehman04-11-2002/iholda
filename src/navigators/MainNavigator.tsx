@@ -43,6 +43,7 @@ import DiscountQrScreen from '../modules/restaurants/screens/DiscountQrScreen';
 import PlasticScreen from '../modules/plastic/screens/PlasticScreen';
 import ReportPost from '../modules/feed/screens/ReportPost';
 import DeletePostModal from '../modules/feed/components/DeletePostModal';
+import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
 
 const MainStack = createNativeStackNavigator();
 
@@ -135,9 +136,9 @@ export default function MainNavigator() {
             options={{ ...commonOptions, animation: 'slide_from_bottom' }}
           />
           <MainStack.Screen
-            name="FeedMomentsSearch"
+            name="LeaderBoardStack"
             options={commonOptions}
-            component={FeedMomentsSearchScreen}
+            component={LeaderBoardStackNavigator}
           />
           <MainStack.Screen
             name="JobPostingStack"

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {View} from 'react-native';
+import { View } from 'react-native';
 import Svg, {
   Circle,
   ClipPath,
@@ -78,12 +78,7 @@ const WarningIcon = (props: SvgProps) => (
 );
 
 export const CrossIcon = (props: SvgProps) => (
-  <Svg
-    className="ionicon"
-    viewBox="0 0 512 512"
-    width={32}
-    height={32}
-    {...props}>
+  <Svg className="ionicon" viewBox="0 0 512 512" width={32} height={32} {...props}>
     <Path
       fill={props.color || 'black'}
       stroke={props.color || 'black'}
@@ -162,15 +157,7 @@ const ApprovedCircleIcon = (props: SvgProps) => (
       strokeWidth={9}
       d="m63.5 96.5 20.412 14.845a2 2 0 0 0 2.772-.411L116.5 71.5"
     />
-    <Rect
-      width={179}
-      height={179}
-      x={1}
-      y={1}
-      stroke="#52C3FF"
-      strokeWidth={2}
-      rx={89.5}
-    />
+    <Rect width={179} height={179} x={1} y={1} stroke="#52C3FF" strokeWidth={2} rx={89.5} />
   </Svg>
 );
 
@@ -351,11 +338,10 @@ export const SearchIcon = (props: SvgProps) => (
   <Svg width={30} height={24} fill="none" {...props}>
     <G filter="url(#a)">
       <Path
-        stroke="#fff"
+        stroke={props.color}
         strokeLinecap="round"
         strokeWidth={1.643}
         d="m25.714 22.643-5.042-5.052m2.794-6.75a9.554 9.554 0 1 1-19.108 0 9.554 9.554 0 0 1 19.108 0Z"
-        shapeRendering="crispEdges"
       />
     </G>
     <Defs></Defs>
@@ -380,14 +366,7 @@ const MagnitudeIcon = (props: SvgProps) => (
 
 const PaymentReceivedIcon = (props: SvgProps) => (
   <Svg width={40} height={44} fill="none" {...props}>
-    <Rect
-      width={39.204}
-      height={42.803}
-      x={0.378}
-      y={0.258}
-      fill="#CFFAEA"
-      rx={13.765}
-    />
+    <Rect width={39.204} height={42.803} x={0.378} y={0.258} fill="#CFFAEA" rx={13.765} />
     <Path
       fill="#00A86B"
       d="m9.114 19.318.093 11.83s.123.775.557.93c.434.154 9.632.216 9.632.216h7.928s.495-.03.557-.278c.027-.106.019-1.893.002-3.893l-4.758-.125.016-3.886h4.7l-.022-1.759-.03-1.858-.307-.476-16.82.135s-.805-.093-.929-.279c-.124-.185-.62-.557-.62-.557Z"
@@ -441,7 +420,7 @@ const ActivityStackIcon = (props: SvgProps) => (
 const NineDotsIcon = (props: SvgProps) => (
   <Svg width={24} height={24} fill="none" {...props}>
     <Path
-      fill={props?.fill??"#707070"}
+      fill={props?.fill ?? '#707070'}
       d="M.66.636h6v6h-6zM.66 8.636h6v6h-6zM.66 16.636h6v6h-6zM9.66.636h6v6h-6zM9.66 8.636h6v6h-6zM9.66 16.636h6v6h-6zM18.66.636h6v6h-6zM18.66 8.636h6v6h-6zM18.66 16.636h6v6h-6z"
     />
   </Svg>
@@ -459,30 +438,9 @@ const BookMarkIconProfile = (props: SvgProps) => (
 
 const SmilingFacesIcon = (props: SvgProps) => (
   <Svg width={40} height={26} fill="none" {...props}>
-    <Rect
-      width={20.549}
-      height={20.549}
-      x={0.694}
-      y={2.344}
-      fill="#fff"
-      rx={10.275}
-    />
-    <Rect
-      width={1.274}
-      height={1.274}
-      x={6.309}
-      y={8.836}
-      fill="#000"
-      rx={0.637}
-    />
-    <Rect
-      width={1.274}
-      height={1.274}
-      x={14.433}
-      y={8.836}
-      fill="#000"
-      rx={0.637}
-    />
+    <Rect width={20.549} height={20.549} x={0.694} y={2.344} fill="#fff" rx={10.275} />
+    <Rect width={1.274} height={1.274} x={6.309} y={8.836} fill="#000" rx={0.637} />
+    <Rect width={1.274} height={1.274} x={14.433} y={8.836} fill="#000" rx={0.637} />
     <Path
       fill="#000"
       d="M15.067 13.934c.354 0 .647.29.575.636-.058.283-.156.56-.292.827a3.878 3.878 0 0 1-1.018 1.24 4.886 4.886 0 0 1-1.525.829 5.648 5.648 0 0 1-1.798.29 5.648 5.648 0 0 1-1.799-.29 4.886 4.886 0 0 1-1.524-.829 3.878 3.878 0 0 1-1.019-1.24 3.298 3.298 0 0 1-.292-.827c-.072-.346.222-.636.576-.636s.633.292.73.633c.043.146.1.29.171.43.172.338.424.644.74.902.318.258.695.463 1.11.603.414.14.858.211 1.307.211.448 0 .893-.072 1.307-.211.415-.14.791-.345 1.109-.603a2.82 2.82 0 0 0 .74-.902c.072-.14.128-.284.17-.43.098-.34.377-.633.732-.633Z"
@@ -662,14 +620,7 @@ const HalfStarIcon = (props: SvgProps) => (
 
 const CashOutIcon = (props: SvgProps) => (
   <Svg width={40} height={44} fill="none" {...props}>
-    <Rect
-      width={39.219}
-      height={42.823}
-      x={0.378}
-      y={0.258}
-      fill="#FDD5D7"
-      rx={13.765}
-    />
+    <Rect width={39.219} height={42.823} x={0.378} y={0.258} fill="#FDD5D7" rx={13.765} />
     <Path
       fill="#FD3C4A"
       d="m20.14 11.116 1.215 1.485a.2.2 0 0 1 .045.127v5.12a.2.2 0 0 1-.2.2h-2.404a.2.2 0 0 1 0-.4h2.203V12.8l-1.014-1.24-.989 1.21v3.075a.2.2 0 0 1-.4 0v-3.147a.2.2 0 0 1 .045-.127l1.19-1.455a.207.207 0 0 1 .31 0ZM25.226 26.065a.2.2 0 0 1 .4 0 .6.6 0 1 1-.598-.599.2.2 0 0 1 0 .4.199.199 0 1 0 .198.199Z"
@@ -691,14 +642,7 @@ const CashOutIcon = (props: SvgProps) => (
 
 const CashInIcon = (props: SvgProps) => (
   <Svg width={40} height={44} fill="none" {...props}>
-    <Rect
-      width={39.204}
-      height={42.803}
-      x={0.378}
-      y={0.258}
-      fill="#CFFAEA"
-      rx={13.765}
-    />
+    <Rect width={39.204} height={42.803} x={0.378} y={0.258} fill="#CFFAEA" rx={13.765} />
     <Path
       fill="#00A86B"
       d="m9.114 19.318.093 11.83s.123.775.557.93c.434.154 9.632.216 9.632.216h7.928s.495-.03.557-.278c.027-.106.019-1.893.002-3.893l-4.758-.125.016-3.886h4.7l-.022-1.759-.03-1.858-.307-.476-16.82.135s-.805-.093-.929-.279c-.124-.185-.62-.557-.62-.557Z"
@@ -770,13 +714,7 @@ const OutlineCameraIcon = (props: SvgProps) => (
       strokeWidth={2.115}
       d="M4.645 14.909a4.503 4.503 0 0 1 4.503-4.504 3.837 3.837 0 0 0 3.193-1.708l.32-.48a4.581 4.581 0 0 1 3.812-2.04h2.095c1.36 0 2.649.603 3.52 1.648l.987 1.186a3.876 3.876 0 0 0 2.979 1.395h.089a4.582 4.582 0 0 1 4.581 4.581v9.868a4.582 4.582 0 0 1-4.581 4.582H9.226a4.582 4.582 0 0 1-4.581-4.582v-9.946Z"
     />
-    <Circle
-      cx={17.685}
-      cy={19.216}
-      r={5.991}
-      stroke="#fff"
-      strokeWidth={2.115}
-    />
+    <Circle cx={17.685} cy={19.216} r={5.991} stroke="#fff" strokeWidth={2.115} />
   </Svg>
 );
 
@@ -811,10 +749,7 @@ const TinyTickIcon = (props: SvgProps) => (
       d="m4.896 6.85 5.899-5.9 1.474 1.475-5.898 5.9-1.475-1.476ZM3.42 8.323 4.896 6.85 1.946 3.9.472 5.375l2.95 2.95Z"
       clipRule="evenodd"
     />
-    <Path
-      fill="#fff"
-      d="M3.421 8.324 4.896 9.8 6.37 8.324 4.896 6.85 3.42 8.324Z"
-    />
+    <Path fill="#fff" d="M3.421 8.324 4.896 9.8 6.37 8.324 4.896 6.85 3.42 8.324Z" />
     <Path
       fill="#0584FA"
       fillOpacity={0.1}
@@ -884,12 +819,7 @@ const TinyShareIcon = (props: SvgProps) => (
 
 const PlusIcon = (props: SvgProps) => (
   <Svg width={28} height={28} fill="none" {...props}>
-    <Path
-      stroke="#000"
-      strokeOpacity={0.6}
-      strokeWidth={4.098}
-      d="M13.659 0v14m0 14V14m0 0H28 0"
-    />
+    <Path stroke="#000" strokeOpacity={0.6} strokeWidth={4.098} d="M13.659 0v14m0 14V14m0 0H28 0" />
   </Svg>
 );
 
@@ -936,10 +866,7 @@ const RatingStarIcon = (props: SvgProps) => (
 const SwitchCameraIcon = (props: SvgProps) => (
   <Svg width={28} height={22} fill="none" {...props}>
     <Circle cx={14.32} cy={11} r={9.755} stroke="#fff" strokeWidth={2.491} />
-    <Path
-      fill="#000"
-      d="M20.68 9.27h7.131v4.992h-7.13zM0 6.418h7.131v5.705H0z"
-    />
+    <Path fill="#000" d="M20.68 9.27h7.131v4.992h-7.13zM0 6.418h7.131v5.705H0z" />
     <Path
       fill="#fff"
       d="M4.058 9.64a.477.477 0 0 1 .795-.007l2.07 3.049a.477.477 0 0 1-.39.745l-4.08.04a.477.477 0 0 1-.405-.738l2.01-3.088ZM24.221 11.562a.477.477 0 0 1-.794.015l-2.099-3.029a.477.477 0 0 1 .383-.748l4.08-.079a.477.477 0 0 1 .411.734l-1.98 3.107Z"
@@ -969,11 +896,7 @@ const MusicSignIcon = (props: SvgProps) => (
   <Svg width={25} height={31} fill="none" {...props}>
     <Path fill="url(#a)" d="M0 0h25v30.435H0z" />
     <Defs>
-      <Pattern
-        id="a"
-        width={1}
-        height={1}
-        patternContentUnits="objectBoundingBox">
+      <Pattern id="a" width={1} height={1} patternContentUnits="objectBoundingBox">
         <Use xlinkHref="#b" transform="scale(.00124 .00102)" />
       </Pattern>
       <Image
@@ -988,13 +911,7 @@ const MusicSignIcon = (props: SvgProps) => (
 
 const CircleMicrophoneIcon = (props: SvgProps) => (
   <Svg width={31} height={31} fill="none" {...props}>
-    <Circle
-      cx={15.5}
-      cy={15.435}
-      r={14.423}
-      stroke={props.color ?? '#fff'}
-      strokeWidth={1.154}
-    />
+    <Circle cx={15.5} cy={15.435} r={14.423} stroke={props.color ?? '#fff'} strokeWidth={1.154} />
     <Path
       fill={props.color ?? '#fff'}
       d="M15.315 17.449c.689 0 1.35-.258 1.838-.716.487-.458.761-1.08.761-1.728V11.34c0-.648-.274-1.27-.761-1.728a2.686 2.686 0 0 0-1.838-.716c-.69 0-1.351.258-1.839.716a2.372 2.372 0 0 0-.761 1.728v3.665c0 .648.274 1.27.761 1.728a2.686 2.686 0 0 0 1.838.716Zm-1.3-6.11c0-.323.137-.634.38-.863.244-.23.575-.358.92-.358.344 0 .675.129.919.358.243.23.38.54.38.864v3.665c0 .324-.137.635-.38.864-.244.23-.575.358-.92.358-.344 0-.675-.129-.919-.358-.243-.229-.38-.54-.38-.864V11.34Zm6.499 3.666a.593.593 0 0 0-.19-.432.671.671 0 0 0-.46-.179.672.672 0 0 0-.46.18.593.593 0 0 0-.19.431c0 .972-.411 1.905-1.142 2.592a4.03 4.03 0 0 1-2.757 1.074 4.03 4.03 0 0 1-2.758-1.074 3.558 3.558 0 0 1-1.142-2.592.593.593 0 0 0-.19-.432.671.671 0 0 0-.46-.179.672.672 0 0 0-.46.18.593.593 0 0 0-.19.431 4.722 4.722 0 0 0 1.302 3.23 5.309 5.309 0 0 0 3.248 1.615v1.264h-1.3a.671.671 0 0 0-.46.18.593.593 0 0 0-.19.431c0 .162.068.318.19.432a.671.671 0 0 0 .46.18h3.9a.671.671 0 0 0 .459-.18.593.593 0 0 0 .19-.432.593.593 0 0 0-.19-.432.671.671 0 0 0-.46-.179h-1.3V19.85a5.309 5.309 0 0 0 3.248-1.615 4.723 4.723 0 0 0 1.302-3.23Z"
@@ -1062,6 +979,7 @@ export default {
   BorderedVerifiedIcon,
   CircleMicrophoneIcon,
   SmallVerifiedCircleIcon,
+  LeaderBoardIcon,
 };
 
 export const BottomNavigationIcons: {
@@ -1070,7 +988,7 @@ export const BottomNavigationIcons: {
   HomeStack: () => <HomeFeedIcon color={colors.smokeGray} />,
   FeedStack: () => <PlasticIcon color={colors.smokeGray} />,
   MomentsStack: () => <MomentsIcon color={colors.smokeGray} />,
-  LeaderBoardStack: () => <LeaderBoardIcon color={colors.smokeGray} />,
+  FeedMomentsSearch: () => <SearchIcon color={colors.smokeGray} />,
   ActivityStack: () => <ActivityStackIcon color={colors.smokeGray} />,
   ProfileStack: () => (
     <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-transparent">
@@ -1083,7 +1001,7 @@ export const BottomNavigationFilledIcons: {
   [key in string]: (props: SvgProps) => React.JSX.Element;
 } = {
   HomeStack: () => <HomeFeedIcon color={colors.saffron} />,
-  LeaderBoardStack: () => <LeaderBoardIcon color={colors.saffron} />,
+  FeedMomentsSearch: () => <SearchIcon color={colors.saffron} />,
   FeedStack: () => <PlasticIcon color={colors.saffron} />,
   ProfileStack: () => (
     <View className="h-8 w-8 rounded-full bg-smokeGray border-2 border-saffron">

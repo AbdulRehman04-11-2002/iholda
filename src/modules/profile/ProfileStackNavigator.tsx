@@ -11,6 +11,8 @@ import OtherUserProfileScreen from './screens/OtherUserProfileScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import SideProfessionProfileScreen from './screens/SideProfessionProfile';
 import FollowersScreen from './screens/FollowersScreen';
+import { SlideRecordScreen } from './screens/SlideRecordScreen';
+import { SlideViewScreen } from './screens/SlideVideoViewScreen';
 
 export type ProfileStackParamList = {
   Profile: undefined;
@@ -38,11 +40,7 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 export default function ProfileStackNavigator() {
   return (
     <ProfileStack.Navigator screenOptions={commonScreenOptions}>
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="Profile"
-        component={ProfileScreen}
-      />
+      <ProfileStack.Screen options={commonOptions} name="Profile" component={ProfileScreen} />
       <ProfileStack.Screen
         options={commonOptions}
         name="OtherUserProfile"
@@ -67,6 +65,16 @@ export default function ProfileStackNavigator() {
         options={commonOptions}
         name="JobDashboardStack"
         component={JobDashboardStackNavigator}
+      />
+      <ProfileStack.Screen
+        options={commonOptions}
+        name="SlideRecord"
+        component={SlideRecordScreen}
+      />
+      <ProfileStack.Screen
+        options={commonOptions}
+        name="SlideVideoView"
+        component={SlideViewScreen}
       />
     </ProfileStack.Navigator>
   );

@@ -181,16 +181,17 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
     }
 
-    const audioUri = recordedUri?.replace('file:////', 'file:///');
     // const audioUri = recordedUri;
-    console.log('🚀 ~ makePost ~ audioUri:', audioUri);
-    if (audioUri) {
-      const audioObject = {
-        name: audioUri.split('/').pop(),
-        type: 'audio/mp4',
-        uri: audioUri,
-      };
-      formdata.append('audio', audioObject);
+    if (recordedUri) {
+      const audioUri = recordedUri?.replace('file:////', 'file:///');
+      if (audioUri) {
+        const audioObject = {
+          name: audioUri.split('/').pop(),
+          type: 'audio/mp4',
+          uri: audioUri,
+        };
+        formdata.append('audio', audioObject);
+      }
     }
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
@@ -218,7 +219,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       url: Api.baseUrl + 'post/upload',
       field: 'media',
       type: 'multipart',
-      path: mediaUri.replace("file://", ""),
+      path: mediaUri.replace('file://', ''),
       method: 'POST',
       // maxRetries: 2, // set retry count (Android only). Default 2
       // Below are options only supported on Android
@@ -227,7 +228,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       },
     };
 
-  
     //   console.log("🚀 ~ Upload.getFileInfo ~ options:", options)
 
     //   Upload.startUpload(options)
@@ -255,9 +255,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     //       setIsLoading(false);
     //       console.log('Upload error!', err);
     //     });
- 
     // return;
-
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
       if (filesData?.status === 400) {
         Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
@@ -280,6 +278,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       if (filesData?.resData.data?.data?.audio)
         reqObj['audio'] = filesData?.resData.data?.data?.audio;
 
+      if (selectedUsers && selectedUsers.length > 0) {
+        reqObj['visibility'] = 'Private';
+        reqObj['receiver'] = selectedUsers[0]._id; // Assuming selectedUsers is the array you want to pass
+      }
       console.log('🚀 ~ postData ~ reqObj:', reqObj);
 
       mutateAsync(reqObj, {
@@ -437,7 +439,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             <View className="w-1/2 items-center flex-row">
               <Text className="text-[#999999]">To:</Text>
               <Text onPress={openPostSheet} className="text-white ml-3 justify-center">
-                Everyone
+                {selectedUsers?.length > 0 ? selectedUsers[0].userName : 'Everyone'}
               </Text>
               <MaterialIcons name="keyboard-arrow-down" color="white" size={16} />
             </View>

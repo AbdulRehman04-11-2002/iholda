@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Text, TouchableOpacity, View, StyleSheet, Image } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
@@ -32,14 +32,16 @@ export default function SelectUserBotttom({
 }: Props) {
   console.log('🚀 ~ selectedUsers:', selectedUsers);
   const { data } = useQuery('currentUserProfile', Api.getUserFollowing);
-
+  const [searchText, setSearchText] = useState('');
   const snapPoints = useMemo(() => ['100%'], []);
 
   const closeSheet = () => {
     // @ts-ignore
     sheetRef?.current?.close();
   };
-
+  const filteredData = data?.data?.data?.filter((user: any) =>
+    user?.userName?.toLowerCase().includes(searchText?.toLowerCase())
+  );
   const Backdrop = useCallback(
     (props: any) => (
       <BottomSheetBackdrop
@@ -53,16 +55,18 @@ export default function SelectUserBotttom({
   );
 
   const onPressItem = (e: any) => {
+    console.log(e);
     const itemId = e?._id;
+    const userName = e.userName;
     if (!itemId) return;
+    const isUserAlreadySelected = selectedUsers.some((user: any) => user._id === itemId);
 
-    if (selectedUsers.includes(itemId)) {
+    if (isUserAlreadySelected) {
       console.log('user exists');
-
-      setSelectedUsers((prevUsers: any[]) => prevUsers.filter(user => user != itemId));
+      setSelectedUsers([]);
     } else {
       console.log('user does not exists');
-      setSelectedUsers((prevUsers: any[]) => [...prevUsers, itemId]);
+      setSelectedUsers([{ _id: itemId, userName }]);
     }
   };
 
@@ -85,7 +89,9 @@ export default function SelectUserBotttom({
             style={{
               height: '100%',
               width: '100%',
-              backgroundColor: !selectedUsers.includes(e?._id) ? 'transparent' : '#000000',
+              backgroundColor: selectedUsers.some((user: any) => user._id === e._id)
+                ? '#000000'
+                : 'transparent',
               borderRadius: 100,
             }}
           />
@@ -136,8 +142,8 @@ export default function SelectUserBotttom({
               color: 'black',
             }}
             cursorColor="black"
-            // value={searchTxt}
-            //             onChangeText={search}
+            value={searchText}
+            onChangeText={setSearchText}
             placeholderTextColor={colors['black-o-30']}
             placeholder="Search"
             customInputClass="text-black py-2"
@@ -145,7 +151,7 @@ export default function SelectUserBotttom({
         </View>
 
         <BottomSheetFlatList
-          data={data?.data?.data}
+          data={filteredData}
           keyExtractor={(i: any) => i?._id}
           renderItem={renderItem}
         />

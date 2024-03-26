@@ -1,52 +1,48 @@
-import {useEffect, useState} from 'react';
-import {View} from 'react-native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useSelector} from 'react-redux';
-import {
-  userCommonInformationSelector,
-  userSelector,
-} from '../../../store/auth/userSelectors';
+import { useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
+import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 
 import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
 import Profile from '../containers/Profile';
 import Wallet from '../containers/Wallet';
 import Shared from '../containers/Shared';
-import {selectUser, setUser} from '../../../store/userDataSlice';
-import {useAppDispatch} from '../../../hooks/useAppDispatch';
-import {setUserInfo} from '../../../store/auth/userSlice';
+import { selectUser, setUser } from '../../../store/userDataSlice';
+import { useAppDispatch } from '../../../hooks/useAppDispatch';
+import { setUserInfo } from '../../../store/auth/userSlice';
 import Api from '../../../services/Api';
-import {useQuery} from 'react-query';
+import { useQuery } from 'react-query';
 import Work from '../containers/Work';
-import {useIsFocused} from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
+import { Slide } from '../containers/Slide';
+import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
 
-const ProfileScreen = ({route, navigation}: any) => {
+const ProfileScreen = ({ route, navigation }: any) => {
   const activeY = useSharedValue(0);
-  const {top} = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
+  const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
   // console.log("🚀 ~ file: ProfileScreen.tsx:26 ~ ProfileScreen ~ user:", user?.basicVerification)
   const invitedBy = user?.invitedBy?.userName;
-  const {username, avatar, joinedMonthAndYear} = useSelector(
-    userCommonInformationSelector,
-  );
-  const {refetch: refetchUserData} = useQuery(
-    'getCurrentUserProfile',
-    Api.getUserProfile0,
-  );
+  const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
+  const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   const dispatch = useAppDispatch();
 
   const isFocused = useIsFocused();
 
-  const {data, refetch} = useQuery('currentUserProfile', Api.getUserProfile0);
+  const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
 
+  const handleRecordButtonShow = () => {
+    dispatch(toggleRecordButtonVisibility());
+  };
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
+    dispatch(setRecordButtonFalse());
   };
 
   const scrollHandler = useAnimatedScrollHandler(event => {
@@ -57,55 +53,33 @@ const ProfileScreen = ({route, navigation}: any) => {
     [
       <Profile
         description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) =>
-          navigation.navigate('FeedDetailView', {item: data})
-        }
-        followers={
-          data?.data.user?.followers
-            ? data?.data.user?.followers?.length.toString()
-            : '0'
-        }
+        onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
+        followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
         impression="0"
-        metPeople={
-          user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'
-        }
+        metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         key={0}
         metsUserId={user?._id}
       />,
-      <Community
-        cp={data?.data.user?.cp ?? '0'}
-        lastcp={data?.data.user?.lastCp}
-        key={1}
-      />,
-      <Work key={2} />,
-      <Wallet key={3} />,
+      <Community cp={data?.data.user?.cp ?? '0'} lastcp={data?.data.user?.lastCp} key={1} />,
+      // <Work key={2} />,
+      <Wallet key={2} />,
+      <Slide key={3} />,
     ]?.[index] || [];
 
   const RenderedComponent =
     [
       <Profile
         description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) =>
-          navigation.navigate('FeedDetailView', {item: data})
-        }
-        followers={
-          data?.data.user?.followers
-            ? data?.data.user?.followers?.length.toString()
-            : '0'
-        }
+        onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
+        followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
         impression="0"
-        metPeople={
-          user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'
-        }
+        metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         metsUserId={user?._id}
         key={0}
       />,
-      <Community
-        cp={data?.data.user?.cp ?? '0'}
-        lastcp={data?.data.user?.lastCp}
-        key={1}
-      />,
+      <Community cp={data?.data.user?.cp ?? '0'} lastcp={data?.data.user?.lastCp} key={1} />,
       <Wallet key={2} />,
+      <Slide key={3} handleRecordButtonShow={handleRecordButtonShow} />,
     ]?.[index] || [];
 
   const getUpdatedUserData = async () => {
@@ -128,16 +102,14 @@ const ProfileScreen = ({route, navigation}: any) => {
     <View className="flex-1 bg-white">
       <Animated.FlatList
         numColumns={3}
-        data={[
-          user?.isPlasticAgent ? AgentRenderedComponent : RenderedComponent,
-        ]}
+        data={[user?.isPlasticAgent ? AgentRenderedComponent : RenderedComponent]}
         onScroll={scrollHandler}
         stickyHeaderIndices={[0]}
         ListFooterComponent={<View className="h-10" />}
         nestedScrollEnabled={false}
         // horizontal
         className={'flex-1'}
-        renderItem={({item}) => item}
+        renderItem={({ item }) => item}
         ListHeaderComponent={
           <ProfileHeader
             navigation={navigation}
@@ -159,6 +131,15 @@ const ProfileScreen = ({route, navigation}: any) => {
           />
         }
       />
+      {isRecordButtonVisible && (
+        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+          <TouchableOpacity
+            className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
+            onPress={() => navigation.navigate('SlideRecord')}>
+            <View className="w-9 h-9 bg-red-500 rounded-full" />
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };

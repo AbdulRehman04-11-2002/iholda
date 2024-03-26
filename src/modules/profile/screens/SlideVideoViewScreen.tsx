@@ -3,7 +3,7 @@ import Video, { ResizeMode } from 'react-native-video';
 import Icons from '../../../components/Icons';
 import Header from '../../../components/Header/Header';
 import FeedItemDetailsBar from '../../feed/components/FeedItemDetailsBar';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
+import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { NavigationProp } from '@react-navigation/native';
 
@@ -28,7 +28,7 @@ export const SlideViewScreen = ({ route }) => {
       </View>
       <Video
         source={{
-          uri: getImageLink(videoDetails.post.media[0].mediaId),
+          uri: getVideoLink(videoDetails.post.media[0].mediaId),
         }}
         style={StyleSheet.absoluteFill}
         resizeMode={ResizeMode.COVER}

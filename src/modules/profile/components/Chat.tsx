@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
+import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import Api from '../../../services/Api';
 import Video, { ResizeMode } from 'react-native-video';
 import { useSelector } from 'react-redux';
@@ -91,7 +91,7 @@ const Chat = React.memo(({ reelId }: any) => {
           <>
             <View className="relative rounded-t-md w-[49%] h-48">
               <Video
-                source={{ uri: getImageLink(item.post.media[0].mediaId) }}
+                source={{ uri: getVideoLink(item.post.media[0].mediaId) }}
                 resizeMode={ResizeMode.COVER}
                 paused={true}
                 style={{

@@ -1,12 +1,12 @@
-import {useMemo} from 'react';
-import {useQuery} from 'react-query';
-import {useSelector} from 'react-redux';
+import { useMemo } from 'react';
+import { useQuery } from 'react-query';
+import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
-import {userCommonInformationSelector} from '../../../store/auth/userSelectors';
-import {RankItemType} from '../../../types/LeaderBoardTypes';
+import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
+import { RankItemType } from '../../../types/LeaderBoardTypes';
 
 export const useCommunityRank = (pair = false) => {
-  const {id, username} = useSelector(userCommonInformationSelector);
+  const { id, username } = useSelector(userCommonInformationSelector);
   const {
     data: metLeaderData,
     isLoading: metLeaderLoading,
@@ -30,12 +30,8 @@ export const useCommunityRank = (pair = false) => {
             ?.map((item: any) => {
               const pointDiff = Number(item.metCount ?? '0') - Number(0);
 
-              const username1 = item?.users
-                ? item.users[0]?.userName
-                : item.user?.userName;
-              const username2 = item?.users
-                ? item.users[1]?.userName
-                : item.user?.userName;
+              const username1 = item?.users ? item.users[0]?.userName : item.user?.userName;
+              const username2 = item?.users ? item.users[1]?.userName : item.user?.userName;
 
               return {
                 point: item.metCount?.toString() ?? '',
@@ -44,32 +40,29 @@ export const useCommunityRank = (pair = false) => {
                 position: item.metCount,
                 username: username1 === username ? 'You' : username1,
                 username2: username2 === username ? 'You' : username2,
-                avatar: item?.users
-                  ? item.users[0]?.photo?.mediaId
-                  : item.user?.photo?.mediaId,
-                avatar2: item?.users
-                  ? item.users[1]?.photo?.mediaId
-                  : item.user?.photo?.mediaId,
-                pointStatus:
-                  pointDiff > 0 ? 'UP' : pointDiff === 0 ? 'STABLE' : 'DOWN',
+                avatar: item?.users ? item.users[0]?.photo?.mediaId : item.user?.photo?.mediaId,
+                avatar2: item?.users ? item.users[1]?.photo?.mediaId : item.user?.photo?.mediaId,
+                pointStatus: pointDiff > 0 ? 'UP' : pointDiff === 0 ? 'STABLE' : 'DOWN',
                 _id: item?._id,
+                isUser1Deleted: item?.users ? item.users[0]?.isDeleted : item.user?.isDeleted,
+                isUser2Deleted: item?.users ? item.users[1]?.isDeleted : false,
               };
             })
-            .filter(e => e.userId || e.userId2),
-    [data],
+            .filter((e: any) => e.userId || e.userId2),
+    [data]
   );
 
   const currentUser = useMemo(() => {
     const validRankItems = rankItems?.filter(e => e?.username);
     const currUserIndex = validRankItems?.findIndex(
-      item => item.userId === id || item.userId2 === id,
+      item => item.userId === id || item.userId2 === id
     );
 
     if (currUserIndex === -1) {
       return null;
     }
 
-    return {...validRankItems[currUserIndex], point: currUserIndex};
+    return { ...validRankItems[currUserIndex], point: currUserIndex };
   }, [rankItems]);
 
   const winners = {

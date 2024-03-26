@@ -12,8 +12,14 @@ import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MMKV } from 'react-native-mmkv';
 export const storage = new MMKV();
-LogBox.ignoreAllLogs(); //Ignore all log notifications
+// LogBox.ignoreAllLogs(); //Ignore all log notifications
 import messaging from '@react-native-firebase/messaging';
+import * as Sentry from '@sentry/react-native';
+
+Sentry.init({
+  dsn: 'https://cdef76f6ade83e9e37b6595f71c287d4@o4506960797171712.ingest.us.sentry.io/4506960801562624',
+  tracesSampleRate: 1.0,
+});
 
 async function requestUserPermission() {
   const authStatus = await messaging().requestPermission();
@@ -119,4 +125,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default Sentry.wrap(App);

@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, Image, ImageBackground, Modal, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  Image,
+  ImageBackground,
+  Modal,
+  SafeAreaView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import Video from 'react-native-video';
 import { text } from '../../../theme/text';
@@ -119,13 +128,14 @@ export default function Reviews({ id = '' }) {
         keyExtractor={e => e._id}
         showsHorizontalScrollIndicator={false}
         renderItem={({ item: c, index }) => (
-          <View className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
+          <TouchableOpacity
+            onPress={() => {
+              dispatch(setSelectedPost({ video: c.post, rating: c.star }));
+              navigation.navigate('Feed');
+            }}
+            className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
             {c.post.media[0].mediaType.includes('video') ? (
-              <TouchableOpacity
-                onPress={() => {
-                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
-                  navigation.navigate('Feed');
-                }}>
+              <View className='absolute h-full w-full'>
                 <Video
                   source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
                   style={{ width: '100%', height: '100%' }}
@@ -134,10 +144,10 @@ export default function Reviews({ id = '' }) {
                   // useNativeControls
                   paused={true}
                 />
-                <View className="items-center justify-center" style={{ bottom: '45%' }}>
+                <View className="items-center justify-center absolute w-full h-full">
                   <Icon name="controller-play" size={50} color="white" />
                 </View>
-              </TouchableOpacity>
+              </View>
             ) : (
               <Image
                 source={{
@@ -164,7 +174,7 @@ export default function Reviews({ id = '' }) {
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} /> */}
             </View>
-          </View>
+          </TouchableOpacity>
         )}
       />
 
@@ -178,13 +188,19 @@ export default function Reviews({ id = '' }) {
         showsHorizontalScrollIndicator={false}
         numColumns={2}
         renderItem={({ item: c, index }) => (
-          <View className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3">
+          <TouchableOpacity
+            onPress={() => {
+              dispatch(setSelectedPost({ video: c.post, rating: c.star }));
+              navigation.navigate('Feed');
+            }}
+            className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3">
+            {/* <TouchableOpacity
+              onPress={() => {
+                dispatch(setSelectedPost({ video: c.post, rating: c.star }));
+                navigation.navigate('Feed');
+              }}> */}
             {c.post.media[0].mediaType.includes('video') ? (
-              <TouchableOpacity
-                onPress={() => {
-                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
-                  navigation.navigate('Feed');
-                }}>
+              <View className='absolute h-full w-full'>
                 <Video
                   source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
                   style={{ width: 220, height: 400 }}
@@ -196,10 +212,10 @@ export default function Reviews({ id = '' }) {
                   // isLooping={false}
                   // useNativeControls={false} // Explicitly set to false to hide controls
                 />
-                <View className="items-center justify-center" style={{ bottom: '45%' }}>
+                <View className="items-center justify-center absolute w-full h-full">
                   <Icon name="controller-play" size={50} color="white" />
                 </View>
-              </TouchableOpacity>
+              </View>
             ) : (
               // </TouchableOpacity>
               <Image
@@ -210,7 +226,7 @@ export default function Reviews({ id = '' }) {
                 className="h-full w-full absolute "
               />
             )}
-
+            {/* </TouchableOpacity> */}
             <View className="flex-row absolute bottom-2 justify-center gap-1">
               {[1, 2, 3, 4, 5].map(item => (
                 <Antdesign
@@ -226,7 +242,7 @@ export default function Reviews({ id = '' }) {
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} /> */}
             </View>
-          </View>
+          </TouchableOpacity>
         )}
       />
 

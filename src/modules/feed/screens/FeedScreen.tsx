@@ -14,6 +14,7 @@ import {
   useWindowDimensions,
   StyleSheet,
   BackHandler,
+  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -50,13 +51,18 @@ import {
   setSelectedPost,
 } from '../../../store/restaurant/restaurantSlice';
 import PostOptionsBottom from '../components/PostOptionsBottom';
-import ShareUserList from '../../../components/ShareUserList.tsx';
 import { setRecordButtonFalse } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
+import { progressSelector } from '../../../store/postProgress/progressSelector';
+import { progressState } from '../../../store/postProgress/progressSlice';
+import CircularProgress from 'react-native-circular-progress-indicator';
+import mime from 'mime';
+import Video from 'react-native-video';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [showDelete, setShowDelete] = useState(true);
   const [postId, setPostID] = useState('');
   const [metId, setMetId] = useState<string>();
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
@@ -65,6 +71,8 @@ const FeedScreen = () => {
   const { user } = useSelector(userSelector);
   const queryClient = useQueryClient();
   const { data, refetch, isLoading } = useQuery('feeds', Api.getFeed);
+  const [voices, setSound] = useState<(any | undefined)[]>([]);
+  const postsProgresses = useSelector(progressSelector);
   const [selectedUsers, setSelectedUsers] = useState([]);
 
   const dispatch = useAppDispatch();
@@ -81,9 +89,10 @@ const FeedScreen = () => {
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
-  const onPenPostSheet = (postID: string, metID?: string) => {
+  const openPostSheet = (postID: string, id1: any, id2: any, metID?: string) => {
     setMetId(metID);
     setPostID(postID);
+    setShowDelete(id1 == user?._id || id2 == user?._id);
     postOptSheetRef.current?.snapToIndex(0);
 
     // bottomSheetRef.current?.expand();
@@ -146,7 +155,7 @@ const FeedScreen = () => {
     const backAction = () => {
       if (selectedPost && Object.keys(selectedPost).length > 0) {
         dispatch(setSelectedPost({ video: null, rating: null }));
-        navigate('RestaurentDetail', { item: selectedRestaurant });
+        navigate('RestaurentDetail', { item: selectedRestaurant, index: 2 });
         return true;
       }
       return false;
@@ -214,7 +223,7 @@ const FeedScreen = () => {
           // marginTop: top,
         }}>
         <FeedItem
-          onPressPostOpts={onPenPostSheet}
+          onPressPostOpts={openPostSheet}
           isMet={isMet}
           metCount={item?.met?.metCount}
           setPostId={setPostId}
@@ -303,6 +312,49 @@ const FeedScreen = () => {
           false
         ))}
 
+      <View className="absolute top-[102px] left-5 gap-1">
+        {postsProgresses.map(
+          (e: progressState) =>
+            !e.isCompleted && (
+              <View className="rounded-full z-[999999] overflow-hidden">
+                {mime.getType(e.thumbnail)?.toLowerCase()?.includes('video') ? (
+                  <Video
+                    resizeMode="cover"
+                    paused
+                    source={{
+                      uri: e.thumbnail,
+                    }}
+                    className="absolute w-full h-full"
+                  />
+                ) : (
+                  <Image
+                    source={{
+                      uri: e.thumbnail,
+                    }}
+                    className="absolute w-full h-full"
+                  />
+                )}
+                <CircularProgress
+                  value={e.progress}
+                  inActiveStrokeColor={'#ffff'}
+                  inActiveStrokeOpacity={1}
+                  progressValueColor={'#fff'}
+                  valueSuffix={'%'}
+                  activeStrokeWidth={2}
+                  inActiveStrokeWidth={2}
+                  radius={20}
+                  progressValueFontSize={11}
+                  valueSuffixStyle={{ fontSize: 11 }}
+                  progressValueStyle={{ fontWeight: '500' }}
+                  onAnimationComplete={() => {
+                    // alert('callback');
+                  }}
+                />
+              </View>
+            )
+        )}
+      </View>
+
       <View
         style={{
           flex: 1,
@@ -374,6 +426,7 @@ const FeedScreen = () => {
         )}
 
         <PostOptionsBottom
+          showDelete={showDelete}
           callback={getNewData}
           metId={metId}
           postId={postId}

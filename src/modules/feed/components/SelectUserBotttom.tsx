@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Text, TouchableOpacity, View, StyleSheet, Image } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
@@ -31,17 +31,20 @@ export default function SelectUserBotttom({
   setSelectedUsers,
 }: Props) {
   console.log('🚀 ~ selectedUsers:', selectedUsers);
-  const { data } = useQuery('currentUserProfile', Api.getUserFollowing);
-  const [searchText, setSearchText] = useState('');
+  const { data } = useQuery('userFollowing', Api.getUserFollowing);
+  const [users, setUsers] = useState<any>();
+
+  useEffect(() => {
+    if (data) setUsers(data);
+  }, [data]);
+
   const snapPoints = useMemo(() => ['100%'], []);
 
   const closeSheet = () => {
     // @ts-ignore
     sheetRef?.current?.close();
   };
-  const filteredData = data?.data?.data?.filter((user: any) =>
-    user?.userName?.toLowerCase().includes(searchText?.toLowerCase())
-  );
+
   const Backdrop = useCallback(
     (props: any) => (
       <BottomSheetBackdrop
@@ -142,8 +145,15 @@ export default function SelectUserBotttom({
               color: 'black',
             }}
             cursorColor="black"
-            value={searchText}
-            onChangeText={setSearchText}
+            // value={searchTxt}
+            onChangeText={e => {
+              if (!e) return setUsers(data);
+              const filteredList = data?.data?.data.filter(({ userName }: any) =>
+                userName?.toLowerCase()?.includes(e?.toLowerCase())
+              );
+
+              setUsers({ data: { data: filteredList } });
+            }}
             placeholderTextColor={colors['black-o-30']}
             placeholder="Search"
             customInputClass="text-black py-2"
@@ -151,7 +161,7 @@ export default function SelectUserBotttom({
         </View>
 
         <BottomSheetFlatList
-          data={filteredData}
+          data={users?.data?.data}
           keyExtractor={(i: any) => i?._id}
           renderItem={renderItem}
         />

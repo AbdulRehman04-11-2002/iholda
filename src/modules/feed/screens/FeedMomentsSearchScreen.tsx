@@ -85,9 +85,9 @@ const FeedMomentsSearchScreen = () => {
       Api.baseUrl +
       `met/all?type=${searchType.slug}&page=1&limit=100` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
-      console.log("🚀 ~ search ~ url:", url)
+    console.log('🚀 ~ search ~ url:', url);
     const res = await getData(url);
-    console.log("🚀 ~ search ~ res:", res)
+    console.log('🚀 ~ search ~ res:', res);
 
     // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (searchType.slug === 'video') setSearchResult(res.data?.metUsers);
@@ -99,7 +99,13 @@ const FeedMomentsSearchScreen = () => {
       setSearchResult([
         ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
         ...res.data?.metUsers,
+        ...res.data?.restaurants,
       ]);
+      // setSearchResult([
+      //   ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
+      //   ...res.data?.metUsers,
+      //   ...res.data?.metUsers,
+      // ]);
     setIsLoading(false);
 
     // if (specificPage || query) setSearchResult(res.data);
@@ -275,7 +281,9 @@ const FeedMomentsSearchScreen = () => {
                       <View className="flex-row items-center gap-3">
                         <Antdesign name="star" color={'#ffc859'} size={15} />
 
-                        <Text className={text({ type: 'r13', class: 'font-bold' })}>5.0</Text>
+                        <Text className={text({ type: 'r13', class: 'font-bold' })}>
+                          {Math.floor(item?.averageRating)}.0
+                        </Text>
                       </View>
                     </View>
                   </TouchableOpacity>
@@ -335,7 +343,7 @@ const FeedMomentsSearchScreen = () => {
                       };
                       const data = {
                         users: users,
-                        bookmark: { post: { ...item?.post, users: users, met },met,users },
+                        bookmark: { post: { ...item?.post, users: users, met }, met, users },
                       };
                       navigation.navigate('FeedDetailView', { item: data });
                       // setVideoUri(item.post?.media[0]?.mediaId);

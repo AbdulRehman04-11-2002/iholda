@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Keyboard,
   Alert,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -42,19 +43,30 @@ import { text as themeText } from '../../../theme/text';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Toast from 'react-native-toast-message';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
+import { generateUniqueId } from '../../../utils/helpers';
+import RNFetchBlob from 'react-native-blob-util';
+import { uploadFile } from '../../../services/Upload';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [postProgress, setPostProgress] = useState(0);
   //   console.log('~ isLoading:', isLoading);
   // const [recording, setRecording] = useState<Audio.Recording | undefined>();
-  const [isRecording, setIsRecording] = useState(false);
+  // const [isRecording, setIsRecording] = useState(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [selectedRating, setSelectedRating] = useState(4);
   const [selectedCategory, setSelectedCategory] = useState('service');
 
   const restaurantId = route?.params?.restaurantId;
+  const ref_input: any = useRef();
+  // const isKeyboardVisible = useKeyboardVisible();
 
-  const isKeyboardVisible = useKeyboardVisible();
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     setIsKeyboardVisible(keyboardVisible)
+  //   }, 100);
+  // },[keyboardVisible])
 
   const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
@@ -90,7 +102,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
     if (isLoading) return;
     setIsLoading(true);
 
-    let formdata = new FormData();
+    // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
     const mediaType = moments[0]?.type;
 
@@ -106,7 +118,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         //   },
         // );
 
-        const newVideoUri = 'file://' + mediaUri;
+        // const newVideoUri = 'file://' + mediaUri;
+        const newVideoUri = mediaUri;
 
         videoObject = {
           name: mediaUri.split('/').pop(),
@@ -116,17 +129,17 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           uri: newVideoUri,
         };
       } else {
-        const imgRes = await ImageCompresor.compress(mediaUri, {
-          progressDivider: 10,
-          downloadProgress: progress => {
-            console.log('downloadProgress: ', progress);
-          },
-        });
+        // const imgRes = await ImageCompresor.compress(mediaUri, {
+        //   progressDivider: 10,
+        //   downloadProgress: progress => {
+        //     console.log('downloadProgress: ', progress);
+        //   },
+        // });
 
-        const imageUri = 'file://' + imgRes;
+        const imageUri = 'file://' + mediaUri;
 
         imageObject = {
-          name: imgRes.split('/').pop(),
+          name: mediaUri.split('/').pop(),
           type: mime.getType(imageUri),
           uri: imageUri,
         };
@@ -135,24 +148,36 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
 
-    if (media) formdata.append('media', media);
+    // if (media) formdata.append('media', media);
 
-    postData(Api.baseUrl + 'post/upload', formdata)
-      .then(filesData => {
-        if (filesData?.status === 400) {
+    const id = generateUniqueId();
+
+    const uploadData = [
+      {
+        name: 'media',
+        filename: media?.name,
+        type: media?.type,
+        data: RNFetchBlob.wrap(media?.uri),
+      },
+    ];
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        console.log('🚀 ~ makePost ~ d:', d);
+        if (d?.statusCode === 400) {
           setIsLoading(false);
-          Alert.alert('Error','Unable to upload, your quiz contains inappropriate content.');
+          Alert.alert('Error', 'Unable to upload, your quiz contains inappropriate content.');
           return;
         }
-        if (filesData?.status !== 200) {
+        if (d?.statusCode !== 200) {
           setIsLoading(false);
-          Alert.alert('Error','Something went wrong.');
+          Alert.alert('Error', 'Something went wrong.');
           return;
         }
 
         const reqData: any = {
           post: {
-            media: filesData?.resData.data?.data?.media,
+            media: d.data?.data?.media,
           },
           star: selectedRating,
           to: restaurantId,
@@ -182,16 +207,15 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             Alert.alert('Error', errorMessage);
           },
         });
+      },
+      id,
+      (postId, progress) => {
+        // dispatch(updateProgress({ id: postId, progress }));
+        setPostProgress(progress);
+      }
+    );
 
-        // if (caption.trim().length) formdata.append('post[text]', caption);
-        // formdata.append('star', selectedRating.toString());
-
-        // formdata.append('to', restaurantId);
-        // formdata.append('categories[0]', selectedCategory);
-
-        // navigate('ReviewSuccess', { type: 'accept' });
-      })
-      .catch(() => setIsLoading(false));
+    return;
   };
 
   useEffect(() => {
@@ -206,7 +230,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         {isLoading && (
           <View className="absolute w-full h-full z-[999999999] justify-center items-center">
             <CircularProgress
-              value={95}
+              value={postProgress}
               inActiveStrokeColor={'#ffff'}
               inActiveStrokeOpacity={1}
               progressValueColor={'#fff'}
@@ -247,7 +271,11 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                 <Image
                   resizeMode="cover"
                   className="flex-1 w-full"
-                  source={{ uri: moments[0].localUri }}
+                  source={{
+                    uri: moments[0].localUri?.includes('file://')
+                      ? moments[0].localUri
+                      : 'file://' + moments[0].localUri,
+                  }}
                 />
               ) : postType === 'Text' ? (
                 <>
@@ -293,35 +321,25 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                     ))}
                   </View>
 
-                  <View
-                    className={
-                      isKeyboardVisible ? 'w-full bg-white rounded-t-2xl px-2 pb-10' : 'w-full'
-                    }>
-                    {isKeyboardVisible && (
-                      <TouchableOpacity onPress={Keyboard.dismiss}>
+                  {isKeyboardVisible ? (
+                    <View className={'w-full bg-white rounded-t-2xl px-2 pb-10'}>
+                      <TouchableOpacity
+                        // onPress={Keyboard.dismiss}
+                        onPress={() => setIsKeyboardVisible(false)}>
                         <Icons.CrossIcon className="ml-1 mt-2 mb-3" />
                       </TouchableOpacity>
-                    )}
-                    <View
-                      className={
-                        isKeyboardVisible
-                          ? 'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'
-                          : 'w-full'
-                      }>
-                      <Input
-                        value={caption}
-                        onChangeText={setCaption}
-                        placeholder={
-                          !isKeyboardVisible
-                            ? 'Write review here'
-                            : 'Add your experience and review here. (Optional)'
-                        }
-                        customInputClass={!isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'}
-                        style={{ color: isKeyboardVisible ? 'black' : 'white' }}
-                        placeholderTextColor={isKeyboardVisible ? '#000' : '#fff'}
-                      />
+                      <View className={'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'}>
+                        <Input
+                          // ref=/{ref_input}
+                          autoFocus
+                          value={caption}
+                          onChangeText={setCaption}
+                          placeholder={'Add your experience and review here. (Optional)'}
+                          customInputClass={!isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'}
+                          style={{ color: isKeyboardVisible ? 'black' : 'white' }}
+                          placeholderTextColor={isKeyboardVisible ? '#000' : '#fff'}
+                        />
 
-                      {isKeyboardVisible && (
                         <View className="flex-row gap-2 mt-24">
                           {['service', 'food', 'hygiene'].map(c => (
                             <TouchableOpacity
@@ -344,9 +362,34 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                             </TouchableOpacity>
                           ))}
                         </View>
-                      )}
+                      </View>
                     </View>
-                  </View>
+                  ) : (
+                    <View className={`w-full `}>
+                      <View className={'w-full'}>
+                        <TouchableWithoutFeedback
+                          onPress={() => {
+                            setIsKeyboardVisible(true);
+                            //  setTimeout(() => {
+                            //    ref_input?.current?.focus();
+                            //  }, 100);
+                          }}>
+                          <View
+                            style={{
+                              borderWidth: 1,
+                              borderColor: 'white',
+                              paddingHorizontal: 20,
+                              paddingVertical: 15,
+                              borderRadius: 50,
+                            }}>
+                            <Text className="w-full px-0 py-0 text-white">
+                              {caption.trim() ? caption : 'Write review here'}
+                            </Text>
+                          </View>
+                        </TouchableWithoutFeedback>
+                      </View>
+                    </View>
+                  )}
                 </View>
                 {/* <PostPreviewSideActionBar onPressAudio={handleAudioPress} /> */}
               </View>

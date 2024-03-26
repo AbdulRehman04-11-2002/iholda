@@ -11,6 +11,7 @@ import inviteeSlice from './settings/inviteeSlice';
 import restaurantReviewSlice from './restaurant/restaurantSlice';
 import modalSlice from './modal/modalSlice';
 import uiSlice from './uiSlice';
+import progressSlice from './postProgress/progressSlice';
 
 export const store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ export const store = configureStore({
     restaurantReview: restaurantReviewSlice,
     modal: modalSlice,
     ui: uiSlice,
+    progress: progressSlice,
   },
 });
 

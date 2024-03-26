@@ -16,6 +16,7 @@ import Svg, {
 import colors from '../theme/colors';
 
 import ProfileAvatar from './BottomNavigation/ProfileAvatar';
+import { User } from '../types/AuthTypes';
 
 const VerifiedBadgeIcon = (props: SvgProps) => (
   <Svg width={12} height={12} fill="none" {...props}>
@@ -257,7 +258,7 @@ const PlasticLineIcon = (props: SvgProps) => (
         fill={colors['black-o-30']}
         fillOpacity={0.35}
         rx={20}
-        shapeRendering="crispEdges"
+        // shapeRendering="crispEdges"
       />
       <Path
         stroke="#fff"
@@ -276,7 +277,7 @@ const PlasticLineIcon = (props: SvgProps) => (
         stroke="#fff"
         strokeWidth={1.057}
         rx={19.471}
-        shapeRendering="crispEdges"
+        // shapeRendering="crispEdges"
       />
     </G>
     <Defs></Defs>
@@ -342,6 +343,7 @@ export const SearchIcon = (props: SvgProps) => (
         strokeLinecap="round"
         strokeWidth={1.643}
         d="m25.714 22.643-5.042-5.052m2.794-6.75a9.554 9.554 0 1 1-19.108 0 9.554 9.554 0 0 1 19.108 0Z"
+        // shapeRendering="crispEdges"
       />
     </G>
     <Defs></Defs>
@@ -982,30 +984,34 @@ export default {
   LeaderBoardIcon,
 };
 
+interface ExtendedSvgProps extends SvgProps {
+  user?: User;
+}
+
 export const BottomNavigationIcons: {
-  [key in string]: (props: SvgProps) => React.JSX.Element;
+  [key in string]: (props: ExtendedSvgProps) => React.JSX.Element;
 } = {
   HomeStack: () => <HomeFeedIcon color={colors.smokeGray} />,
   FeedStack: () => <PlasticIcon color={colors.smokeGray} />,
   MomentsStack: () => <MomentsIcon color={colors.smokeGray} />,
   FeedMomentsSearch: () => <SearchIcon color={colors.smokeGray} />,
   ActivityStack: () => <ActivityStackIcon color={colors.smokeGray} />,
-  ProfileStack: () => (
+  ProfileStack: props => (
     <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-transparent">
-      <ProfileAvatar />
+      <ProfileAvatar user={props?.user} />
     </View>
   ),
 };
 
 export const BottomNavigationFilledIcons: {
-  [key in string]: (props: SvgProps) => React.JSX.Element;
+  [key in string]: (props: ExtendedSvgProps) => React.JSX.Element;
 } = {
   HomeStack: () => <HomeFeedIcon color={colors.saffron} />,
   FeedMomentsSearch: () => <SearchIcon color={colors.saffron} />,
   FeedStack: () => <PlasticIcon color={colors.saffron} />,
-  ProfileStack: () => (
+  ProfileStack: props => (
     <View className="h-8 w-8 rounded-full bg-smokeGray border-2 border-saffron">
-      <ProfileAvatar />
+      <ProfileAvatar user={props.user} />
     </View>
   ),
   MomentsStack: () => <MomentsIcon color={colors.saffron} />,

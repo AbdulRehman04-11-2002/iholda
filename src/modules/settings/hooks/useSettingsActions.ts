@@ -139,14 +139,14 @@ export const useSettingActions = () => {
         });
 
         console.log(`${city}, ${country}`, 'popopopo');
-        await setCityCountry(`${city}, ${country}`);
+      setCityCountry(`${city}, ${country}`);
 
         const updatedUserData = {
           ...userData,
           address: `${city}, ${country}`,
         };
-        await dispatch(setUserInfo(updatedUserData));
-
+        dispatch(setUserInfo(updatedUserData));
+        
         handleUpdateSetting({
           location: {latitude, longitude},
           address: `${city}, ${country}`,

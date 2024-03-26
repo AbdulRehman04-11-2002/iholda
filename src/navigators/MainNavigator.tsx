@@ -59,7 +59,7 @@ export default function MainNavigator() {
   const tokens = useSelector(tokensSelector);
   const queryId = useSelector(queryIdSelector);
   const userData = useSelector(userSelector);
-  console.log(userData);
+  console.log("🚀 ~ MainNavigator ~ userData:", userData)
   const { status } = userAppInit();
 
   React.useEffect(() => {

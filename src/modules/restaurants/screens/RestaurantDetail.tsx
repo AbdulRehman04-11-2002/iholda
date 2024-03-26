@@ -40,7 +40,7 @@ const RestaurentDetail = ({route, navigation}: any) => {
   );
   const activeY = useSharedValue(0);
   const {top} = useSafeAreaInsets();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(route?.params?.index ?? 0);
   const invitedBy = user?.invitedBy?.userName;
   const {username, joinedMonthAndYear} = useSelector(
     userCommonInformationSelector,
@@ -102,7 +102,7 @@ const RestaurentDetail = ({route, navigation}: any) => {
   };
 
   useEffect(() => {
-    if (userData?.data.user.bookmarkedCartpoShops.includes(restaurantData._id))
+    if (userData?.data.user?.bookmarkedCartpoShops?.includes(restaurantData._id))
       setIsBookmarked(true);
   }, [userData]);
 

@@ -86,8 +86,8 @@ interface Props {
   }[];
   gotoDetailOnPress?: boolean;
   data?: any;
-  canGoBack?: () => boolean;
-  onPressPostOpts: (id: string, metId?: string) => void;
+  canGoBack?: () => boolean | number;
+  onPressPostOpts: (id: string, id1: any, id2: any, metId?: string) => void;
   username?: string;
   bookmarks: number;
   shares: number;
@@ -163,16 +163,19 @@ const FeedItem = ({
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
   const sound = useRef(audioRecorderPlayer);
-  const { top } = useSafeAreaInsets();
-  const { mutate } = useMutation(Api.sharePost);
+  // const { top } = useSafeAreaInsets();
+  // const { mutate } = useMutation(Api.sharePost);
   const { user } = useSelector(userSelector);
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
+  // console.log('🚀 ~ user:', user?._id);
+  // console.log('🚀 ~ data?.likes:', data?.likes);
+  // console.log('🚀 ~ liked:', liked);
   const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
-  const [likesCount, setLikesCount] = useState(likes);
+  const [likesCount, setLikesCount] = useState(0);
   const [bookmarksCount, setBookmarksCount] = useState(bookmarks);
 
   const [videoPaused, setVideoPaused] = useState(false);
@@ -223,6 +226,13 @@ const FeedItem = ({
 
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
 
+  useEffect(() => {
+    if (user) {
+      setLiked(data?.likes?.includes(user?._id));
+      setLikesCount(data?.likes?.length);
+    }
+  }, [data?.likes, user]);
+
   // const processedTimestamps = useRef(new Set());
   const startPlayback = async () => {
     await audioRecorderPlayer.startPlayer(getAudioLink(audio));
@@ -267,7 +277,7 @@ const FeedItem = ({
     const subscription = AppState.addEventListener('change', status => {
       if (status === 'background' || status === 'inactive') {
         stopAudio();
-      } else if(isFocusedRef.current) playAudio();
+      } else if (isFocusedRef.current) playAudio();
     });
 
     return () => {
@@ -356,7 +366,7 @@ const FeedItem = ({
             }}
           />
         ) : (
-          <View className="flex-1 h-full">
+          <View className="h-full ">
             <FlatList
               data={media}
               keyExtractor={(_, i) => i.toString()}
@@ -368,23 +378,34 @@ const FeedItem = ({
                   Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width)
                 );
               }}
+              // contentContainerStyle={{ borderWidth: 4, borderColor: 'blue' }}
+              // style={{
+              //   borderWidth:2,
+              //   borderColor:"blue"
+              // }}
               renderItem={({ item, index }) => {
                 // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
                 // const videoLink = getVideoLink(item.mediaId);
                 return (
                   <Pressable
                     style={{
-                      flex: 1,
+                      // flex: 1,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: '100%',
+                      // width: '100%',
+
+                      // borderWidth: 2,
+                      // borderColor:"white",
+                      width: canGoBack() ? wW - 22 : wW,
+                      height: '100%',
                     }}
                     onPress={() => onPress(item.mediaType.includes('video'))}>
                     {item.mediaType.includes('video') ? (
                       <Video
                         source={{ uri: getVideoLink(item.mediaId) }}
+                        // @ts-ignore
                         style={{
-                          width: canGoBack() ? wW - 10 : wW,
+                          width: '100%',
                           height: '100%',
                         }}
                         resizeMode="cover"
@@ -427,12 +448,16 @@ const FeedItem = ({
                       />
                     ) : (
                       <ImageWithLoader
-                        onImageLoaded={() => videoPausedRef.current && setVideoPaused(false)}
+                        onImageLoaded={() => {
+                          // console.log('🚀 ~ current:', videoPausedRef.current);
+                          playAudio();
+                        }}
                         resizeMode="cover"
+                        poo
                         style={{
-                          width: canGoBack() ? wW - 10 : wW,
+                          width: '100%',
                           height: Dimensions.get('screen').height,
-                          // marginTop: 10
+                          // marginLeft: -3,
                         }}
                         source={{
                           uri: getImageLink(item.mediaId),
@@ -582,8 +607,10 @@ const FeedItem = ({
           likes={likesCount}
           rating={rating}
           comments={commentData?.length}
-          onPressPostOpts={() => onPressPostOpts(id, isMet)}
+          onPressPostOpts={() => onPressPostOpts(id, userId1, userId2, isMet)}
           onPressLike={() => {
+            console.log('like');
+
             likePost(
               { postId: id },
               {

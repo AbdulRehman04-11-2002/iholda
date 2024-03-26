@@ -1,31 +1,40 @@
-import {Image, Text, TouchableOpacity, View} from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Button from '../../../components/Button';
-import {text} from '../../../theme/text';
-import {units} from '../../../utils/helpers';
-import {RankItemType} from '../../../types/LeaderBoardTypes';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
+import { text } from '../../../theme/text';
+import { units } from '../../../utils/helpers';
+import { RankItemType } from '../../../types/LeaderBoardTypes';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import Toast from 'react-native-toast-message';
 
 type Props = {
-  winners: {first: RankItemType; second: RankItemType; third: RankItemType};
+  winners: { first: RankItemType; second: RankItemType; third: RankItemType };
   navigation: any;
   logginUserID: any;
 };
 
-const LeaderBoardTeamUpHeader = ({
-  winners,
-  navigation,
-  logginUserID,
-}: Props) => {
+const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) => {
   const isMe = (id: string) => id === logginUserID;
 
-  const navigateToUserScreen = (userId: string) => {
-    navigation?.navigate(
-      isMe(userId) ? 'ProfileStack' : 'OtherUserProfileMain',
-      {
+  const navigateToUserScreen = (userId: string, isUserDeleted: boolean) => {
+    if (!checkIfUserDeleted(isUserDeleted))
+      navigation?.navigate(isMe(userId) ? 'ProfileStack' : 'OtherUserProfileMain', {
         userId: userId,
-      },
-    );
+      });
   };
+
+  const checkIfUserDeleted = (isDeleted: boolean) => {
+    if (isDeleted) {
+      Toast.show({
+        type: 'error',
+        text1: 'Sorry',
+        text2: 'The account you are trying to access has been deleted',
+      });
+
+      return true;
+    }
+    return false;
+  };
+
   return (
     <View className="bg-black">
       <View>
@@ -39,8 +48,8 @@ const LeaderBoardTeamUpHeader = ({
             type: 'r13',
             class: 'text-white-o-80 text-center px-4 mb-3',
           })}>
-          Ranking is done based on the users who have met each other the most
-          and shared a moment within a month.
+          Ranking is done based on the users who have met each other the most and shared a moment
+          within a month.
         </Text>
       </View>
       <View>
@@ -50,39 +59,41 @@ const LeaderBoardTeamUpHeader = ({
               <View className="flex-row">
                 {winners.first.userId ? (
                   <TouchableOpacity
-                    onPress={() => navigateToUserScreen(winners.first.userId)}
+                    onPress={() =>
+                      navigateToUserScreen(winners.first.userId, winners.first.isUser1Deleted)
+                    }
                     className="border-4 border-saffron rounded-full self-center absolute "
-                    style={{right: winners.first.userId2 ? 24 : -2}}>
+                    style={{ right: winners.first.userId2 ? 24 : -2 }}>
                     <View className="border-2 border-white rounded-full self-center">
                       <Image
-                        source={{uri: getImageLink(winners?.first?.avatar)}}
+                        source={{ uri: getImageLink(winners?.first?.avatar) }}
                         className="h-16 w-16 rounded-full"
                       />
                     </View>
                   </TouchableOpacity>
                 ) : (
-                  <View style={{height: 70, width: 70, right: 0}} />
+                  <View style={{ height: 70, width: 70, right: 0 }} />
                 )}
                 {winners.first.userId2 ? (
                   <TouchableOpacity
-                    onPress={() => navigateToUserScreen(winners.first.userId2)}
-                    style={{left: winners.first.userId ? 24 : -36}}
+                    onPress={() =>
+                      navigateToUserScreen(winners.first.userId2, winners.first.isUser2Deleted)
+                    }
+                    style={{ left: winners.first.userId ? 24 : -36 }}
                     className="border-4 border-green-500 rounded-full self-center">
                     <View className="border-2 border-white rounded-full self-center">
                       <Image
-                        source={{uri: getImageLink(winners?.first?.avatar2)}}
+                        source={{ uri: getImageLink(winners?.first?.avatar2) }}
                         className="h-16 w-16 rounded-full"
                       />
                     </View>
                   </TouchableOpacity>
                 ) : (
-                  <View style={{height: 70, width: 70, left: 0}} />
+                  <View style={{ height: 70, width: 70, left: 0 }} />
                 )}
               </View>
               <View className="absolute -bottom-3 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-saffron">
-                <Text className={text({type: 'b12', class: 'text-white'})}>
-                  1
-                </Text>
+                <Text className={text({ type: 'b12', class: 'text-white' })}>1</Text>
               </View>
             </View>
             <Text
@@ -94,7 +105,7 @@ const LeaderBoardTeamUpHeader = ({
               {winners?.first.username2}
             </Text>
             <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
-              <Text className={text({type: 'm12', class: 'text-black'})}>
+              <Text className={text({ type: 'm12', class: 'text-black' })}>
                 {winners.first.point}x
               </Text>
             </View>
@@ -102,7 +113,7 @@ const LeaderBoardTeamUpHeader = ({
         ) : null}
         <View
           className="flex-row justify-between bottom-6"
-          style={{marginHorizontal: units.vw * 2}}>
+          style={{ marginHorizontal: units.vw * 2 }}>
           {winners?.second?.userId || winners?.second?.userId2 ? (
             <View>
               <View>
@@ -110,42 +121,40 @@ const LeaderBoardTeamUpHeader = ({
                   {winners.second.userId ? (
                     <TouchableOpacity
                       onPress={() =>
-                        navigateToUserScreen(winners.second.userId)
+                        navigateToUserScreen(winners.second.userId, winners.second.isUser1Deleted)
                       }
-                      style={{left: winners.second.userId2 ? 8 : 24}}
+                      style={{ left: winners.second.userId2 ? 8 : 24 }}
                       className="border-[3px] border-saffron rounded-full left-2">
                       <View className="border-[2px] border-white rounded-full self-center">
                         <Image
-                          source={{uri: getImageLink(winners?.second?.avatar)}}
+                          source={{ uri: getImageLink(winners?.second?.avatar) }}
                           className="h-10 w-10 rounded-full"
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{height: 50, width: 50, left: 0}} />
+                    <View style={{ height: 50, width: 50, left: 0 }} />
                   )}
                   {winners.second.userId2 ? (
                     <TouchableOpacity
-                      style={{right: winners.second.userId ? 8 : 24}}
+                      style={{ right: winners.second.userId ? 8 : 24 }}
                       onPress={() =>
-                        navigateToUserScreen(winners.second.userId2)
+                        navigateToUserScreen(winners.second.userId2, winners.second.isUser2Deleted)
                       }
                       className="border-[3px] border-green-500 rounded-full right-2">
                       <View className="border-[2px] border-white rounded-full self-center">
                         <Image
-                          source={{uri: getImageLink(winners?.second?.avatar2)}}
+                          source={{ uri: getImageLink(winners?.second?.avatar2) }}
                           className="h-10 w-10 rounded-full"
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{height: 50, width: 50, right: 0}} />
+                    <View style={{ height: 50, width: 50, right: 0 }} />
                   )}
                 </View>
                 <View className="self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white bottom-2 ">
-                  <Text className={text({type: 'b12', class: 'text-white'})}>
-                    2
-                  </Text>
+                  <Text className={text({ type: 'b12', class: 'text-white' })}>2</Text>
                 </View>
               </View>
               <View className="items-center justify-center">
@@ -154,12 +163,11 @@ const LeaderBoardTeamUpHeader = ({
                     type: 'm12',
                     class: 'text-white text-[10px]',
                   })}>
-                  {winners?.second.username}{' '}
-                  {winners?.second.username2 ? '&' : null}
+                  {winners?.second.username} {winners?.second.username2 ? '&' : null}
                   {winners?.second.username2}
                 </Text>
                 <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
-                  <Text className={text({type: 'm12', class: 'text-black'})}>
+                  <Text className={text({ type: 'm12', class: 'text-black' })}>
                     {winners.second.point}x
                   </Text>
                 </View>
@@ -172,41 +180,41 @@ const LeaderBoardTeamUpHeader = ({
                 <View className="flex-row">
                   {winners.third.userId ? (
                     <TouchableOpacity
-                      onPress={() => navigateToUserScreen(winners.third.userId)}
+                      onPress={() =>
+                        navigateToUserScreen(winners.third.userId, winners.third.isUser1Deleted)
+                      }
                       className="border-[3px] border-saffron rounded-full "
-                      style={{left: winners.third.userId2 ? 8 : 24}}>
+                      style={{ left: winners.third.userId2 ? 8 : 24 }}>
                       <View className="border-[2px] border-white rounded-full self-center">
                         <Image
-                          source={{uri: getImageLink(winners?.third?.avatar)}}
+                          source={{ uri: getImageLink(winners?.third?.avatar) }}
                           className="h-10 w-10 rounded-full"
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{height: 50, width: 50, left: 0}} />
+                    <View style={{ height: 50, width: 50, left: 0 }} />
                   )}
                   {winners.third.userId2 ? (
                     <TouchableOpacity
                       onPress={() =>
-                        navigateToUserScreen(winners.third.userId2)
+                        navigateToUserScreen(winners.third.userId2, winners.third.isUser2Deleted)
                       }
-                      style={{right: winners.third.userId ? 8 : 24}}
+                      style={{ right: winners.third.userId ? 8 : 24 }}
                       className="border-[3px] border-green-500 rounded-full ">
                       <View className="border-[2px] border-white rounded-full self-center">
                         <Image
-                          source={{uri: getImageLink(winners?.third?.avatar2)}}
+                          source={{ uri: getImageLink(winners?.third?.avatar2) }}
                           className="h-10 w-10 rounded-full"
                         />
                       </View>
                     </TouchableOpacity>
                   ) : (
-                    <View style={{height: 50, width: 50, right: 0}} />
+                    <View style={{ height: 50, width: 50, right: 0 }} />
                   )}
                 </View>
                 <View className="self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white bottom-2 ">
-                  <Text className={text({type: 'b12', class: 'text-white'})}>
-                    3
-                  </Text>
+                  <Text className={text({ type: 'b12', class: 'text-white' })}>3</Text>
                 </View>
               </View>
               <View className="items-center justify-center">
@@ -215,12 +223,11 @@ const LeaderBoardTeamUpHeader = ({
                     type: 'm12',
                     class: 'text-white text-[10px]',
                   })}>
-                  {winners?.third.username}{' '}
-                  {winners?.third.username2 ? '&' : null}
+                  {winners?.third.username} {winners?.third.username2 ? '&' : null}
                   {winners?.third.username2}
                 </Text>
                 <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
-                  <Text className={text({type: 'm12', class: 'text-black'})}>
+                  <Text className={text({ type: 'm12', class: 'text-black' })}>
                     {winners?.third.point}x
                   </Text>
                 </View>

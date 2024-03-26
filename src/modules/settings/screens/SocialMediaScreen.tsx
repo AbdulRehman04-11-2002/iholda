@@ -44,6 +44,7 @@ export const SocialMediaScreen = () => {
   const [activeLink, setActiveLink] = useState(null);
   const dispatch = useDispatch();
   const userData = useSelector(userSelector)?.user;
+  console.log("🚀 ~ SocialMediaScreen ~ userData:", userData?.socialLinks)
   const {handleUpdateSetting} = useSettingActions();
   console.log(userData?.socialLinks);
 
@@ -198,7 +199,7 @@ export const SocialMediaScreen = () => {
         }
       />
       <View style={{paddingHorizontal: 2, paddingTop: 8}}>
-        {userData.socialLinks.map((socialLink, index) => {
+        {userData?.socialLinks?.map((socialLink, index) => {
           console.log('socialLink: ', socialLink);
           return (
             <View key={index}>

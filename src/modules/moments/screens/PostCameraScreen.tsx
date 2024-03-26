@@ -35,27 +35,27 @@ import { addMoment, resetState } from '../../../store/moments/momentsSlice';
 import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import mime from 'mime';
 
+const getCheckPermissionPromise = async () => {
+  if (Platform.Version >= '33') {
+    return Promise.all([
+      PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES),
+      PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO),
+    ]).then(
+      ([hasReadMediaImagesPermission, hasReadMediaVideoPermission]) =>
+        hasReadMediaImagesPermission && hasReadMediaVideoPermission
+    );
+  } else {
+    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
+  }
+};
 async function hasAndroidPermission() {
-  const getCheckPermissionPromise = () => {
-    if (Platform.Version >= '33') {
-      return Promise.all([
-        PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES),
-        PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO),
-      ]).then(
-        ([hasReadMediaImagesPermission, hasReadMediaVideoPermission]) =>
-          hasReadMediaImagesPermission && hasReadMediaVideoPermission
-      );
-    } else {
-      return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
-    }
-  };
-
   const hasPermission = await getCheckPermissionPromise();
   if (hasPermission) {
     return true;
   }
-  const getRequestPermissionPromise = () => {
+  const getRequestPermissionPromise = async () => {
     if (Platform.Version >= '33') {
       return PermissionsAndroid.requestMultiple([
         PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
@@ -80,6 +80,8 @@ const PostCameraScreen = () => {
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
+
+  const [isCameraReady, setIsCameraReady] = useState(false);
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
@@ -123,7 +125,7 @@ const PostCameraScreen = () => {
       });
 
       if (result.edges?.length > 0) {
-        const lastPhotoUri = result.edges[0].node.image.uri;
+        const lastPhotoUri = result?.edges[0]?.node?.image?.uri;
         console.log('Last photo URI:', lastPhotoUri);
         setLastMedia(lastPhotoUri);
       } else {
@@ -155,13 +157,15 @@ const PostCameraScreen = () => {
   }, [moments]);
 
   useEffect(() => {
-    // console.log('🚀 ~ pickedImage:', pickedImage);
+    console.log('🚀 ~ pickedImage:', pickedImage);
     if (!pickedImage) return;
+
+    const isVideo = mime.getType(pickedImage.uri)?.toLowerCase()?.includes('video');
 
     dispatch(
       addMoment({
         type:
-          pickedImage.type === 'image' ? 'PHOTO' : pickedImage.type === 'video' ? 'VIDEO' : 'PHOTO',
+          !isVideo ? 'PHOTO' : 'VIDEO' ,
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
       })
@@ -172,21 +176,28 @@ const PostCameraScreen = () => {
 
   const getPermissions = async () => {
     if (!cameraPermission.hasPermission) {
-      cameraPermission.requestPermission();
+      await cameraPermission.requestPermission();
     }
     if (!microphonePermission.hasPermission) {
-      microphonePermission.requestPermission();
+      await microphonePermission.requestPermission();
     }
+
+
+    getLastMediaFromGallery();
   };
 
   useEffect(() => {
     setMediaType('VIDEO');
-    
+
     dispatch(resetState());
 
     getPermissions();
 
-    getLastMediaFromGallery();
+    setTimeout(() => {
+      setIsCameraReady(true)
+    }, 400);
+
+    // getLastMediaFromGallery();
 
     return () => {
       // if (isRecordingRef.current) onPressRecordButton();
@@ -196,8 +207,8 @@ const PostCameraScreen = () => {
 
   return (
     <>
-      <View className="flex-1  justify-between">
-        {isFocused && device ? (
+      <View className="flex-1  justify-between bg-black">
+        {!isCameraReady ? null: isFocused && device ? (
           <Camera
             device={device}
             isActive={isFocused}
@@ -321,7 +332,7 @@ const PostCameraScreen = () => {
                   {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
-              <TouchableOpacity onPress={() => pickImage()} className="items-center">
+              <TouchableOpacity onPress={() => pickImage("mixed")} className="items-center">
                 {lastMedia && (
                   <View
                     style={{

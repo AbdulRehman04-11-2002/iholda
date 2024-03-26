@@ -40,6 +40,7 @@ const AddedMomentList = ({moments, selectedMoment, listHeight}: Props) => {
           className="w-12 h-12"
           resizeMode={'cover'}
           source={{uri: `file://${item.localUri}`}}
+          paused
         />
       )}
       <View className="absolute h-full w-full justify-center items-center bg-black-o-10">

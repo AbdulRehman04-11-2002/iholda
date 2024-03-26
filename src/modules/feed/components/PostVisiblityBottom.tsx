@@ -88,7 +88,8 @@ export default function PostVisiblityBottom({
                 style={{
                   height: '100%',
                   width: '100%',
-                  backgroundColor: visibility !== e ? 'transparent' : '#000000',
+                  backgroundColor:
+                    selectedUsers?.length === 0 && e === 'Everyone' ? '000000' : 'transparent',
                   borderRadius: 100,
                 }}
               />

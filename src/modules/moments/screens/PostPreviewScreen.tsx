@@ -10,18 +10,11 @@ import {
   Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  NavigationProp,
-  StackActions,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import mime from 'mime';
-import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
-import Upload from 'react-native-background-upload';
+import RNFetchBlob from 'react-native-blob-util';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -45,6 +38,13 @@ import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import BottomSheet from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/BottomSheet';
 import SelectUserBotttom from '../../feed/components/SelectUserBotttom';
+import { handleUpload, uploadFile } from '../../../services/Upload';
+import {
+  addPost,
+  completeProgress,
+  updateProgress,
+} from '../../../store/postProgress/progressSlice';
+import { generateUniqueId } from '../../../utils/helpers';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -62,7 +62,7 @@ const KeyboardAvoid = ({ children }: any) =>
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  console.log('~ isLoading:', isLoading);
+  // const [paused, setPaused] = useState(true);
   const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
   const [isRecording, setIsRecording] = useState(false);
   const [visibility, setVisiblity] = useState('Everyone');
@@ -75,8 +75,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const { mutateAsync } = useMutation(Api.createPost);
 
   const {
-    dispatch: dispatchNavigation,
-    goBack,
+    // dispatch: dispatchNavigation,
+    // goBack,
     reset,
   } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { bottom } = useSafeAreaInsets();
@@ -88,9 +88,16 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
+  console.log("🚀 ~ PostPreviewScreen ~ moments:", moments)
 
-  console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
-  console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
+  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
+  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
+
+  // useEffect(() => {
+  //  setTimeout(() => {
+  //    setPaused(false)
+  //  }, 1500);
+  // },[])
 
   const openSelectUserSheet = () => {
     selectUserSheetRef.current?.snapToIndex(0);
@@ -134,11 +141,59 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
   }
 
+  const createPost = (filesData: any) => {
+    console.log('🚀 ~ createPost ~ filesData:', filesData);
+    if (filesData?.status === 400) {
+      Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
+      dispatch(completeProgress({ id: filesData?.id }));
+      return;
+    }
+    if (filesData?.status !== 200) {
+      Alert.alert('Error', 'Something went wrong.');
+      dispatch(completeProgress({ id: filesData?.id }));
+      throw new Error('Post create error:' + filesData?.resData?.message);
+      return;
+    }
+    console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
+
+    const reqObj: any = {
+      visibility: 'Public',
+      hexCode: TEXT_POST_COLOR,
+    };
+    if (caption) reqObj['subText'] = caption;
+    if (postCaption) reqObj['text'] = postCaption;
+    reqObj['media'] = filesData?.resData.data?.data?.media;
+
+    if (filesData?.resData.data?.data?.audio)
+      reqObj['audio'] = filesData?.resData.data?.data?.audio;
+
+    console.log('🚀 ~ postData ~ reqObj:', reqObj);
+
+    mutateAsync(reqObj, {
+      onSuccess: data => {
+        console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
+        dispatch(completeProgress({ id: filesData?.id }));
+
+        // if (data.status !== 200) {
+        //   setIsLoading(false);
+        //   alert(data?.resData?.message ?? 'Something went wrong');
+        //   return;
+        // }
+      },
+      onError: (err: any) => {
+        const errorMessageObject = JSON.parse(err?.message);
+        const errorMessage = errorMessageObject?.message;
+        Alert.alert('Error', errorMessage);
+        console.log(err, 'lklklk');
+      },
+    });
+  };
+
   const makePost = async () => {
     if (isLoading) return;
     setIsLoading(true);
 
-    let formdata = new FormData();
+    // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
     const mediaType = moments[0]?.type;
 
@@ -154,7 +209,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         //   },
         // );
 
-        const newVideoUri = 'file://' + mediaUri;
+        let newVideoUri = mediaUri;
+        // if (!newVideoUri.includes('file://')) newVideoUri = 'file://' + mediaUri;
 
         videoObject = {
           name: mediaUri.split('/').pop(),
@@ -192,28 +248,24 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         };
         formdata.append('audio', audioObject);
       }
+    console.log('🚀 ~ makePost ~ audioUri:', audioUri);
+    if (audioUri) {
+      const audioObject = {
+        name: audioUri.split('/').pop(),
+        type: 'audio/mp4',
+        uri: audioUri,
+      };
+      // formdata.append('audio', audioObject);
     }
 
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
 
-    if (media) formdata.append('media', media);
+    // if (media) formdata.append('media', media);
 
-    // const filesData = {
-    //   status: 200,
-    //   resData: {
-    //     data: {
-    //       data: {
-    //         media: [
-    //           {
-    //             mediaId: '336b8423ea674b34fa87a03555222b08',
-    //             mediaType: 'video/quicktime',
-    //           },
-    //         ],
-    //       },
-    //     },
-    //   },
-    // };
+    const id = generateUniqueId();
+
+    dispatch(addPost({ thumbnail: media.uri, id, isCompleted: false, progress: 0 }));
 
     const options: any = {
       url: Api.baseUrl + 'post/upload',
@@ -225,6 +277,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       // Below are options only supported on Android
       notification: {
         enabled: true,
+    const uploadData = [
+      {
+        name: 'media',
+        filename: media?.name,
+        type: media?.type,
+        data: RNFetchBlob.wrap(media?.uri),
       },
     };
 
@@ -255,6 +313,33 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     //       setIsLoading(false);
     //       console.log('Upload error!', err);
     //     });
+    ];
+
+    if (audioUri) {
+      uploadData.push({
+        name: 'audio',
+        filename: audioUri.split('/').pop(),
+        type: 'audio/mp4',
+        data: RNFetchBlob.wrap(audioUri),
+      });
+    }
+
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        console.log('🚀 ~ makePost ~ d:', d, d?.data?.data);
+        createPost({
+          status: d?.statusCode,
+          resData: d,
+          id: rId,
+        });
+      },
+      id,
+      (postId, progress) => {
+        dispatch(updateProgress({ id: postId, progress }));
+      }
+    );
+
     // return;
     postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
       if (filesData?.status === 400) {
@@ -267,44 +352,56 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
       console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
 
-      const reqObj: any = {
-        visibility: 'Public',
-        hexCode: TEXT_POST_COLOR,
-      };
-      if (caption) reqObj['subText'] = caption;
-      if (postCaption) reqObj['text'] = postCaption;
-      reqObj['media'] = filesData?.resData.data?.data?.media;
+    // postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
+    //   if (filesData?.status === 400) {
+    //     Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
+    //     return;
+    //   }
+    //   if (filesData?.status !== 200) {
+    //     Alert.alert('Error', 'Something went wrong.');
+    //     return;
+    //   }
+    //   console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
 
-      if (filesData?.resData.data?.data?.audio)
-        reqObj['audio'] = filesData?.resData.data?.data?.audio;
+    //   const reqObj: any = {
+    //     visibility: 'Public',
+    //     hexCode: TEXT_POST_COLOR,
+    //   };
+    //   if (caption) reqObj['subText'] = caption;
+    //   if (postCaption) reqObj['text'] = postCaption;
+    //   reqObj['media'] = filesData?.resData.data?.data?.media;
+
+    //   if (filesData?.resData.data?.data?.audio)
+    //     reqObj['audio'] = filesData?.resData.data?.data?.audio;
 
       if (selectedUsers && selectedUsers.length > 0) {
         reqObj['visibility'] = 'Private';
         reqObj['receiver'] = selectedUsers[0]._id; // Assuming selectedUsers is the array you want to pass
       }
       console.log('🚀 ~ postData ~ reqObj:', reqObj);
+    //   console.log('🚀 ~ postData ~ reqObj:', reqObj);
 
-      mutateAsync(reqObj, {
-        onSuccess: data => {
-          console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
-          // if (data.status !== 200) {
-          //   setIsLoading(false);
-          //   alert(data?.resData?.message ?? 'Something went wrong');
-          //   return;
-          // }
-        },
-        onError: (err: any) => {
-          const errorMessageObject = JSON.parse(err?.message);
-          const errorMessage = errorMessageObject?.message;
-          Alert.alert('Error', errorMessage);
-          console.log(err, 'lklklk');
-        },
-      });
+    //   mutateAsync(reqObj, {
+    //     onSuccess: data => {
+    //       console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
+    //       // if (data.status !== 200) {
+    //       //   setIsLoading(false);
+    //       //   alert(data?.resData?.message ?? 'Something went wrong');
+    //       //   return;
+    //       // }
+    //     },
+    //     onError: (err: any) => {
+    //       const errorMessageObject = JSON.parse(err?.message);
+    //       const errorMessage = errorMessageObject?.message;
+    //       Alert.alert('Error', errorMessage);
+    //       console.log(err, 'lklklk');
+    //     },
+    //   });
 
-      // postData(Api.baseUrl + 'post', reqObj, { 'Content-Type': 'application/json' }).then(data => {
+    //   // postData(Api.baseUrl + 'post', reqObj, { 'Content-Type': 'application/json' }).then(data => {
 
-      // });
-    });
+    //   // });
+    // });
 
     Toast.show({
       type: 'success',
@@ -379,6 +476,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                   <Video
                     repeat
                     paused={false}
+                    // au
                     className="w-full h-full"
                     resizeMode={'cover'}
                     // useNativeControls

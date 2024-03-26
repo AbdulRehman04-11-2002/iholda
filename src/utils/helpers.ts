@@ -200,6 +200,13 @@ export const formatDays = days => {
     .join('');
 };
 
+export function generateUniqueId() {
+  const timestamp = new Date().getTime();
+  const randomId = Math.random().toString(36).substr(2, 9); // Generate a random string
+  const uniqueId = `${timestamp}-${randomId}`;
+  return uniqueId;
+}
+
 const areDaysConsecutive = (days, daysInOrder) => {
   for (let i = 0; i < days.length - 1; i++) {
     if (daysInOrder.indexOf(days[i + 1]) - daysInOrder.indexOf(days[i]) !== 1) {

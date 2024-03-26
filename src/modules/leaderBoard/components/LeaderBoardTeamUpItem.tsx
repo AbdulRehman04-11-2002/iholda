@@ -1,8 +1,9 @@
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {Image, Text, View} from 'react-native';
-import {TouchableOpacity} from 'react-native-gesture-handler';
-import {text} from '../../../theme/text';
-import {units} from '../../../utils/helpers';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { Image, Text, View } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { text } from '../../../theme/text';
+import { units } from '../../../utils/helpers';
+import Toast from 'react-native-toast-message';
 
 type Props = {
   index: number;
@@ -16,6 +17,8 @@ type Props = {
   logginUserID: any;
   userId: any;
   userId2: any;
+  isUser1Deleted: boolean;
+  isUser2Deleted: boolean;
 };
 
 const LeaderBoardTeamUpItem = ({
@@ -30,52 +33,60 @@ const LeaderBoardTeamUpItem = ({
   logginUserID,
   userId,
   userId2,
+  isUser1Deleted,
+  isUser2Deleted,
 }: Props) => {
   const isMe = (id: string) => id === logginUserID;
 
-  const navigateToUserScreen = (userId: string) => {
-    navigation?.navigate(
-      isMe(userId) ? 'ProfileStack' : 'OtherUserProfileMain',
-      {
+  const navigateToUserScreen = (userId: string, isUserDeleted: boolean) => {
+    if (!checkIfUserDeleted(isUserDeleted))
+      navigation?.navigate(isMe(userId) ? 'ProfileStack' : 'OtherUserProfileMain', {
         userId: userId,
-      },
-    );
+      });
   };
+
+  const checkIfUserDeleted = (isDeleted: boolean) => {
+    if (isDeleted) {
+      Toast.show({
+        type: 'error',
+        text1: 'Sorry',
+        text2: 'The account you are trying to access has been deleted',
+      });
+
+      return true;
+    }
+    return false;
+  };
+
   return (
     <View
-      style={{height: units.vh * 10}}
+      style={{ height: units.vh * 10 }}
       className={`flex-row items-center justify-between mb-1.5 mt-1.5 px-6 mx-2 rounded-xl bg-cultured ${customContainerClass}`}>
       <View className="flex-row items-center">
-        <Text className={text({type: 'm16', class: 'w-8'})}>{index + 4}</Text>
+        <Text className={text({ type: 'm16', class: 'w-8' })}>{index + 4}</Text>
         <View className="flex-row">
           <TouchableOpacity
-            onPress={() => navigateToUserScreen(userId)}
+            onPress={() => navigateToUserScreen(userId, isUser1Deleted)}
             className="border-[3px] border-saffron rounded-full left-2">
             <View className="border-[2px] border-white rounded-full self-center">
-              <Image
-                source={{uri: getImageLink(avatar)}}
-                className="h-10 w-10 rounded-full"
-              />
+              <Image source={{ uri: getImageLink(avatar) }} className="h-10 w-10 rounded-full" />
             </View>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => navigateToUserScreen(userId2)}
+            onPress={() => navigateToUserScreen(userId2, isUser2Deleted)}
             className="border-[3px] border-green-500 rounded-full right-2">
             <View className="border-[2px] border-white rounded-full self-center">
-              <Image
-                source={{uri: getImageLink(avatar2)}}
-                className="h-10 w-10 rounded-full"
-              />
+              <Image source={{ uri: getImageLink(avatar2) }} className="h-10 w-10 rounded-full" />
             </View>
           </TouchableOpacity>
         </View>
-        <Text className={text({type: 'm13', class: 'text-[12px]'})}>
-          <Text onPress={() => navigateToUserScreen(userId)}>{username}</Text>
+        <Text className={text({ type: 'm13', class: 'text-[12px]' })}>
+          <Text onPress={() => navigateToUserScreen(userId, isUser1Deleted)}>{username}</Text>
           {' & '}
-          <Text onPress={() => navigateToUserScreen(userId2)}>{username2}</Text>
+          <Text onPress={() => navigateToUserScreen(userId2, isUser2Deleted)}>{username2}</Text>
         </Text>
       </View>
-      <Text className={text({type: 'b13', class: 'mb-2'})}>{point}x</Text>
+      <Text className={text({ type: 'b13', class: 'mb-2' })}>{point}x</Text>
     </View>
   );
 };

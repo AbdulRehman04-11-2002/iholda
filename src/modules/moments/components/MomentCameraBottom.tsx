@@ -10,6 +10,7 @@ type Props = {
   sectionHeight: number;
   onPressQuiz: () => void;
   onPressNext: () => void;
+  onPressNextText: () => void;
   selectedMoment?: MomentType;
   onSelectedMoment: () => void;
   mediaType: 'VIDEO' | 'PHOTO' | 'QUIZ';
@@ -22,6 +23,7 @@ const MomentCameraBottom = ({
   caption,
   mediaType,
   onPressNext,
+  onPressNextText,
   onPressQuiz,
   sectionHeight,
   selectedMoment,
@@ -99,7 +101,7 @@ const MomentCameraBottom = ({
           {showNextBtn ? (
             <Pressable
               className="bg-white items-center justify-center px-10 py-2 rounded-full"
-              onPress={onPressNext}>
+              onPress={onPressNextText}>
               <Text className={text({ type: 'm16', class: '  text-black' })}>Next</Text>
             </Pressable>
           ) : null}

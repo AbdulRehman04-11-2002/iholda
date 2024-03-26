@@ -8,22 +8,33 @@ import { units } from '../../utils/helpers';
 
 import BottomNavigationItem from './BottomNavigationItem';
 import socketService from '../../services/Socket';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../store/auth/userSelectors';
+import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
+import { User } from '../../types/AuthTypes';
+
+interface ExtendedBottomTabBarProps extends BottomTabBarProps {
+  user?: User;
+  isRecordButtonVisible: boolean;
+}
 
 const BottomNavigation = ({
-  navigation: { navigate },
+  navigation: { navigate, reset },
   state,
+  user,
   isRecordButtonVisible,
-}: BottomTabBarProps) => {
+}: ExtendedBottomTabBarProps) => {
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ state:", )
   // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ navigate:", navigate)
   const [notifCount, setNotifCount] = useState(0);
-  const { user } = useSelector(userSelector);
+  // const { user } = useSelector(userSelector);
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
+  const dispatch = useDispatch();
   const { bottom } = useSafeAreaInsets();
+  const { selectedPost } = useSelector(restaurantReviewSelector);
+  console.log('🚀 ~ selectedPost:', selectedPost);
 
   useEffect(() => {
     socketService.on(`getNotificationsCount/${user?._id}`, ({ data }) => {
@@ -61,8 +72,17 @@ const BottomNavigation = ({
               key={route}
               notifCount={route !== 'ActivityStack' ? undefined : notifCount}
               onPress={() => {
+                console.log('🚀 ~ {state?.routeNames.map ~ route:', route);
                 if (route === 'MomentsStack') {
                   return onPressNavigate('MomentsStackNav')();
+                }
+                if (route === 'FeedStack' && selectedPost && Object.keys(selectedPost).length > 0) {
+                  dispatch(setSelectedPost({ video: null, rating: null }));
+                  reset({
+                    index: 0,
+                    routes: [{ name: 'BottomTabs' }],
+                  });
+                  return;
                 }
 
                 onPressNavigate(route)();
@@ -72,7 +92,7 @@ const BottomNavigation = ({
                   navigate(subState?.routeNames?.[0]);
                 }
               }}
-              icon={<Icon color={isActive ? colors.altoGray : colors.black} />}
+              icon={<Icon user={user} color={isActive ? colors.altoGray : colors.black} />}
             />
           );
         })}

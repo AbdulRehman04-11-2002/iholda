@@ -81,7 +81,6 @@ const PostCameraScreen = () => {
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
 
-  const [isCameraReady, setIsCameraReady] = useState(false);
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
@@ -193,10 +192,6 @@ const PostCameraScreen = () => {
 
     getPermissions();
 
-    setTimeout(() => {
-      setIsCameraReady(true)
-    }, 400);
-
     // getLastMediaFromGallery();
 
     return () => {
@@ -208,7 +203,7 @@ const PostCameraScreen = () => {
   return (
     <>
       <View className="flex-1  justify-between bg-black">
-        {!isCameraReady ? null: isFocused && device ? (
+        {isFocused && device ? (
           <Camera
             device={device}
             isActive={isFocused}

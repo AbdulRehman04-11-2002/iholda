@@ -53,11 +53,28 @@ const uploadFileInChunks = async (filePath: string, currentFileSize: number) => 
   }
 };
 
+const updateNotifProgress = async (progress: number) => {
+  await BackgroundService.updateNotification({
+    progressBar: {
+      max: 100,
+      value: progress,
+    },
+    taskDesc: `Uploading file: ${progress}% completed`,
+  });
+};
+
+const completeNotifProgress = async () => {
+  await BackgroundService.updateNotification({
+    taskDesc: 'File upload Failed',
+  });
+};
+
 export const uploadFile = async (
   data: Data,
   onSuccess: OnSuccess,
   id: any,
-  onProgress: (id: any, progress: number) => void
+  onProgress: (id: any, progress: number) => void,
+  isNotif?: boolean
 ) => {
   const uploadUrl = `${Api.baseUrl}post/upload`;
 
@@ -78,15 +95,7 @@ export const uploadFile = async (
 
       if (progressPercentage >= 99) progressPercentage = 99;
       onProgress(id, progressPercentage);
-      //       updateProgress
-
-      //       await BackgroundService.updateNotification({
-      //         progressBar: {
-      //           max: 100,
-      //           value: progressPercentage,
-      //         },
-      //         taskDesc: `Uploading file: ${progressPercentage}% completed`,
-      //       });
+      if (isNotif) await updateNotifProgress(progressPercentage);
     })
     // listen to download progress event
     .progress(async (r, t) => {
@@ -96,33 +105,23 @@ export const uploadFile = async (
       let progressPercentage = parseInt(progress);
 
       onProgress(id, progressPercentage);
-      //       await BackgroundService.updateNotification({
-      //         progressBar: {
-      //           max: 100,
-      //           value: progressPercentage,
-      //         },
-      //         taskDesc: `Uploading file: ${progressPercentage}% completed`,
-      //       });
+      if (isNotif) await updateNotifProgress(progressPercentage);
     })
     .then(async resp => {
       // ...
       const responseData = JSON.parse(resp.data);
       onSuccess(responseData, id);
 
-      //       await BackgroundService.updateNotification({
-      //         taskDesc: 'File Uploaded',
-      //       });
+      await completeNotifProgress();
     })
     .catch(async err => {
       // ...
       onSuccess(err, id);
-      //       await BackgroundService.updateNotification({
-      //         taskDesc: 'File upload Failed',
-      //       });
+      //       completeNotifProgress
     });
 };
 
-export const handleUpload = async (
+export const uploadWithNotif = async (
   data: Data,
   onSuccess: OnSuccess,
   id: any,
@@ -140,5 +139,9 @@ export const handleUpload = async (
     //change this for opening the app from notification
     linkingURI: 'uploadFile',
   };
-  await BackgroundService.start(() => uploadFile(data, onSuccess, id, onProgress), options);
+  await BackgroundService.start(async () => {
+    setTimeout(() => {
+      completeNotifProgress();
+    }, 2000);
+  }, options);
 };

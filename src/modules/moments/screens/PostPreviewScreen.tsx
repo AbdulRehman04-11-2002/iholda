@@ -30,7 +30,7 @@ import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../constants';
 import Toast from 'react-native-toast-message';
-import Video from 'react-native-video';
+import Video from 'react-native-fast-video';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -38,7 +38,7 @@ import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import BottomSheet from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/BottomSheet';
 import SelectUserBotttom from '../../feed/components/SelectUserBotttom';
-import { handleUpload, uploadFile } from '../../../services/Upload';
+import { uploadFile } from '../../../services/Upload';
 import {
   addPost,
   completeProgress,
@@ -195,12 +195,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
-    const mediaType = moments[0]?.type;
+    // const mediaType = moments[0]?.type;
 
     let imageObject, videoObject;
 
     if (mediaUri) {
-      if (mediaType === 'VIDEO') {
+      if (mime.getType(mediaUri)?.toLowerCase()?.includes('video')) {
         // const result = await VideCompressor.compress(
         //   mediaUri,
         //   { compressionMethod: 'auto' },
@@ -213,7 +213,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         // if (!newVideoUri.includes('file://')) newVideoUri = 'file://' + mediaUri;
 
         videoObject = {
-          name: mediaUri.split('/').pop(),
+          name: mediaUri?.split('/')?.pop(),
           // height: 1920,
           // width: 1080,
           type: mime.getType(newVideoUri),
@@ -249,7 +249,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       // formdata.append('audio', audioObject);
     }
 
-    const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
+    const media: any = imageObject?.uri ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
 
     // if (media) formdata.append('media', media);

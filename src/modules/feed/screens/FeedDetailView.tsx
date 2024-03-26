@@ -69,10 +69,16 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
-  const onPenPostSheet = (postID: string, id1: any, id2: any, metID?: string) => {
+  const openPostSheet = (
+    postID: string,
+    id1: any,
+    id2: any,
+    createdBy: boolean,
+    metID?: string
+  ) => {
     setMetId(metID);
     setPostID(postID);
-    setShowDelete(id1 == user?._id || id2 == user?._id);
+    setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
     postOptSheetRef.current?.snapToIndex(0);
 
     // bottomSheetRef.current?.expand();
@@ -233,6 +239,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
     if (!item) return;
     // console.log('🚀 ~ {data?.map ~ item:', item?.post?.likes);
     const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
+    const createdBy = item?.met?.createdBy ? item?.met?.createdBy: item?.createdBy;
     const postID = isMet === item?._id ? item?.post?._id : item?._id;
     const isQuizUserdata =
       item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
@@ -277,8 +284,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
             !showOnlyPost ? 'border-white rounded-3xl mt-10 border-2 overflow-hidden' : ''
           }`}>
           <FeedItem
+            createdByMe={createdBy === user?._id}
             showCrossIcon={!showOnlyPost}
-            onPressPostOpts={onPenPostSheet}
+            onPressPostOpts={openPostSheet}
             isMet={isMet}
             setPostId={setPostId}
             metCount={metCount}
@@ -289,7 +297,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             isFocused={isFocused}
             currentIndex={activeIndex}
             index={index}
-            data={item?.post}
+            data={item?.post ? item?.post : item}
             onPressLike={() => getTwoUserMet()}
             shares={item.post?.shareCount}
             bookmarks={item.post?.bookmarkCount}

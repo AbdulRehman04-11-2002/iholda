@@ -13,7 +13,6 @@ type Props = {
 };
 
 const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
-  console.log('🚀 ~ LeaderBoardUsersHeader ~ winners:', winners);
   const navigation: any = useNavigation();
 
   const isMe = (id: string) => id === logginUserID;

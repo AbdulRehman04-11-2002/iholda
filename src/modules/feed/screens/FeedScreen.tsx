@@ -52,7 +52,7 @@ import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { progressState } from '../../../store/postProgress/progressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import mime from 'mime';
-import Video from 'react-native-video';
+import Video from 'react-native-fast-video';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
@@ -82,10 +82,16 @@ const FeedScreen = () => {
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
-  const openPostSheet = (postID: string, id1: any, id2: any, metID?: string) => {
+  const openPostSheet = (
+    postID: string,
+    id1: any,
+    id2: any,
+    createdBy: boolean,
+    metID?: string
+  ) => {
     setMetId(metID);
     setPostID(postID);
-    setShowDelete(id1 == user?._id || id2 == user?._id);
+    setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
     postOptSheetRef.current?.snapToIndex(0);
 
     // bottomSheetRef.current?.expand();
@@ -226,6 +232,7 @@ const FeedScreen = () => {
         }}>
         <FeedItem
           onPressPostOpts={openPostSheet}
+          createdByMe={item?.met?.createdBy === user?._id}
           isMet={isMet}
           metCount={item?.met?.metCount}
           setPostId={setPostId}
@@ -321,7 +328,7 @@ const FeedScreen = () => {
         {postsProgresses.map(
           (e: progressState) =>
             !e.isCompleted && (
-              <View className="rounded-full z-[999999] overflow-hidden">
+              <View key={e.id} className="rounded-full z-[999999] overflow-hidden">
                 {mime.getType(e.thumbnail)?.toLowerCase()?.includes('video') ? (
                   <Video
                     resizeMode="cover"

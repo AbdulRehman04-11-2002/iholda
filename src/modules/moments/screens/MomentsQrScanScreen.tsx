@@ -178,7 +178,7 @@ const MomentsQrScanScreen = () => {
               <Camera
                 style={isInitialized ? sizes : StyleSheet.absoluteFill}
                 device={device}
-                isActive={true}
+                isActive={isFocused}
                 codeScanner={isError ? undefined : codeScanner}
                 onInitialized={() => setIsInitialized(true)}
               />

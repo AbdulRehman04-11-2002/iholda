@@ -104,12 +104,15 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
-    const mediaType = moments[0]?.type;
+    // const mediaType = moments[0]?.type;
 
     let imageObject, videoObject;
 
+    const stats = await RNFetchBlob.fs.stat(mediaUri)
+    console.log("🚀 ~ handlePostRestaurantReview ~ stats:", stats?.size / 1000)
+
     if (mediaUri) {
-      if (mediaType === 'VIDEO') {
+      if (mime.getType(mediaUri)?.toLowerCase()?.includes('video')) {
         // const result = await VideCompressor.compress(
         //   mediaUri,
         //   { compressionMethod: 'auto' },
@@ -122,7 +125,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         const newVideoUri = mediaUri;
 
         videoObject = {
-          name: mediaUri.split('/').pop(),
+          name: mediaUri?.split('/')?.pop(),
           // height: 1920,
           // width: 1080,
           type: mime.getType(newVideoUri),
@@ -146,7 +149,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
       }
     }
 
-    const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
+    const media: any = imageObject?.uri ? imageObject : videoObject;
 
     // if (media) formdata.append('media', media);
 
@@ -202,6 +205,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           },
           onError: (err: any) => {
             setIsLoading(false);
+            setPostProgress(0);
             const errorMessageObject = JSON.parse(err?.message);
             const errorMessage = errorMessageObject?.message;
             Alert.alert('Error', errorMessage);

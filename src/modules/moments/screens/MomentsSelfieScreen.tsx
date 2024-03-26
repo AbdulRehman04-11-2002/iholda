@@ -67,10 +67,10 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const [isLoading, setIsLoading] = useState(false);
   const caption = useSelector(captionSelector);
   const [cameraType, setCameraType] = useState<any>('back');
-  const device = useCameraDevice(cameraType);
+  const device = useCameraDevice("front");
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
-  const [isCameraReady, setIsCameraReady] = useState(true);
+  const [isCameraReady, setIsCameraReady] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
   const user = useSelector(userSelector);
@@ -116,15 +116,15 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       videoRef.current?.playAsync();
   }, [isFocused]);
   useEffect(() => {
-    setTimeout(() => {
-            setCameraType('front');
-          }, 200);
     // setTimeout(() => {
-    //   setIsCameraReady(true)
-    //   setTimeout(() => {
-    //     setCameraType('front');
-    //   }, 200);
-    // }, 500);
+    //         setCameraType('front');
+    //       }, 200);
+    setTimeout(() => {
+      setIsCameraReady(true)
+      // setTimeout(() => {
+      //   setCameraType('front');
+      // }, 200);
+    }, 500);
   }, []);
 
 
@@ -349,7 +349,14 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           style={{ marginTop: sizes.top }}
           className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
           <MomentCameraHeader
-            goBack={goBack}
+            // goBack={goBack}
+            goBack={() => {
+              if(selectedMoment) {
+                dispatch(setSelectedMoment(undefined));
+                return;
+              }
+              goBack();
+            }}
             matchedUserUsername={matchedUser?.user.userName || ''}
             selectedMomentId={selectedMoment?.id}
             onDeleteMoment={() => {
@@ -376,7 +383,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                   <Camera
                     format={format}
                     style={
-                      isInitialized ? { width: '99.5%', height: '99.5%' } : StyleSheet.absoluteFill
+                      // isInitialized ? { width: '99.5%', height: '99.5%' } :
+                       StyleSheet.absoluteFill
                     }
                     ref={cameraRef}
                     device={device}

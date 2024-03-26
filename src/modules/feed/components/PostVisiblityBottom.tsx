@@ -72,7 +72,9 @@ export default function PostVisiblityBottom({
         </Text>
 
         {['Everyone', '/To'].map(e => (
-          <View className="bg-[#F1F1F1] flex-row py-3 rounded-full px-4 justify-between mt-4">
+          <TouchableOpacity
+            className="bg-[#F1F1F1] flex-row py-3 rounded-full px-4 justify-between mt-4"
+            onPress={() => (e === '/To' ? onPressTo() : setVisiblity(e))}>
             <Text className="text-[#494949] font-medium">{e}</Text>
             <TouchableOpacity
               onPress={() => (e === '/To' ? onPressTo() : setVisiblity(e))}
@@ -88,13 +90,12 @@ export default function PostVisiblityBottom({
                 style={{
                   height: '100%',
                   width: '100%',
-                  backgroundColor:
-                    selectedUsers?.length === 0 && e === 'Everyone' ? '000000' : 'transparent',
+                  backgroundColor: visibility !== e ? 'transparent' : '#000000',
                   borderRadius: 100,
                 }}
               />
             </TouchableOpacity>
-          </View>
+          </TouchableOpacity>
         ))}
       </View>
     </BottomSheet>

@@ -88,7 +88,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
-  console.log("🚀 ~ PostPreviewScreen ~ moments:", moments)
+  console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
@@ -162,6 +162,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     };
     if (caption) reqObj['subText'] = caption;
     if (postCaption) reqObj['text'] = postCaption;
+    if (selectedUsers && selectedUsers.length > 0) {
+      reqObj['receiver'] = selectedUsers[0]._id;
+      reqObj['visibility'] = 'Private';
+    }
     reqObj['media'] = filesData?.resData.data?.data?.media;
 
     if (filesData?.resData.data?.data?.audio)
@@ -188,7 +192,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       },
     });
   };
-
   const makePost = async () => {
     if (isLoading) return;
     setIsLoading(true);
@@ -196,7 +199,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
     const mediaType = moments[0]?.type;
-
     let imageObject, videoObject;
 
     if (mediaUri) {
@@ -237,27 +239,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
     }
 
+    const audioUri = recordedUri?.replace('file:////', 'file:///');
     // const audioUri = recordedUri;
-    if (recordedUri) {
-      const audioUri = recordedUri?.replace('file:////', 'file:///');
-      if (audioUri) {
-        const audioObject = {
-          name: audioUri.split('/').pop(),
-          type: 'audio/mp4',
-          uri: audioUri,
-        };
-        formdata.append('audio', audioObject);
-      }
     console.log('🚀 ~ makePost ~ audioUri:', audioUri);
-    if (audioUri) {
-      const audioObject = {
-        name: audioUri.split('/').pop(),
-        type: 'audio/mp4',
-        uri: audioUri,
-      };
-      // formdata.append('audio', audioObject);
-    }
-
     const media: any = mediaType === 'PHOTO' ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
 
@@ -267,16 +251,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     dispatch(addPost({ thumbnail: media.uri, id, isCompleted: false, progress: 0 }));
 
-    const options: any = {
-      url: Api.baseUrl + 'post/upload',
-      field: 'media',
-      type: 'multipart',
-      path: mediaUri.replace('file://', ''),
-      method: 'POST',
-      // maxRetries: 2, // set retry count (Android only). Default 2
-      // Below are options only supported on Android
-      notification: {
-        enabled: true,
     const uploadData = [
       {
         name: 'media',
@@ -284,35 +258,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         type: media?.type,
         data: RNFetchBlob.wrap(media?.uri),
       },
-    };
-
-    //   console.log("🚀 ~ Upload.getFileInfo ~ options:", options)
-
-    //   Upload.startUpload(options)
-    //     .then(uploadId => {
-    //       console.log('Upload started');
-    //       Upload.addListener('progress', uploadId, data => {
-    //         console.log(`Progress: ${data.progress}%`);
-    //       });
-    //       Upload.addListener('error', uploadId, data => {
-    //         setIsLoading(false);
-    //         console.log(`Error: `);
-    //         console.log(data);
-    //       });
-    //       Upload.addListener('cancelled', uploadId, data => {
-    //         setIsLoading(false);
-    //         console.log(`Cancelled!`);
-    //       });
-    //       Upload.addListener('completed', uploadId, data => {
-    //         // data includes responseCode: number and responseBody: Object
-    //         setIsLoading(false);
-    //         console.log('Completed!');
-    //       });
-    //     })
-    //     .catch(err => {
-    //       setIsLoading(false);
-    //       console.log('Upload error!', err);
-    //     });
     ];
 
     if (audioUri) {
@@ -341,16 +286,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     );
 
     // return;
-    postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
-      if (filesData?.status === 400) {
-        Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
-        return;
-      }
-      if (filesData?.status !== 200) {
-        Alert.alert('Error', 'Something went wrong.');
-        return;
-      }
-      console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
 
     // postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
     //   if (filesData?.status === 400) {
@@ -374,11 +309,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     //   if (filesData?.resData.data?.data?.audio)
     //     reqObj['audio'] = filesData?.resData.data?.data?.audio;
 
-      if (selectedUsers && selectedUsers.length > 0) {
-        reqObj['visibility'] = 'Private';
-        reqObj['receiver'] = selectedUsers[0]._id; // Assuming selectedUsers is the array you want to pass
-      }
-      console.log('🚀 ~ postData ~ reqObj:', reqObj);
     //   console.log('🚀 ~ postData ~ reqObj:', reqObj);
 
     //   mutateAsync(reqObj, {
@@ -550,7 +480,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         </View>
       </KeyboardAvoid>
       <PostVisiblityBottom
-        onPressTo={openSelectUserSheet}
+        onPressTo={() => {
+          openSelectUserSheet();
+          setVisiblity('/To');
+        }}
         visibility={visibility}
         setVisiblity={setVisiblity}
         sheetRef={postOptSheetRef}

@@ -58,7 +58,6 @@ export default function SelectUserBotttom({
   );
 
   const onPressItem = (e: any) => {
-    console.log(e);
     const itemId = e?._id;
     const userName = e.userName;
     if (!itemId) return;

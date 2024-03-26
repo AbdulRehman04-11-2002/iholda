@@ -318,6 +318,7 @@ class ApiClass {
   };
 
   updateCartpoSettings = async data => {
+    console.log(data, 'data');
     try {
       return await this.externalApi
         .url(`cartpo`)

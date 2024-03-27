@@ -124,6 +124,7 @@ const FeedScreen = () => {
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
     mutate(
+      //@ts-ignore
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
         onSuccess(data) {
@@ -229,6 +230,8 @@ const FeedScreen = () => {
           // marginTop: top,
         }}>
         <FeedItem
+          dispatch={dispatch}
+          ratingData={item?.rating}
           onPressPostOpts={openPostSheet}
           createdByMe={item?.met?.createdBy === user?._id}
           isMet={isMet}
@@ -331,7 +334,7 @@ const FeedScreen = () => {
                     source={{
                       uri: e.thumbnail,
                     }}
-                    style={{ position:"absolute", width:"100%",height:"100%"}}
+                    style={{ position: 'absolute', width: '100%', height: '100%' }}
                   />
                 ) : (
                   <Image

@@ -9,9 +9,12 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { useState } from 'react';
 import Api from '../../../services/Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 
 type FeedItemDetailsBarProps = {
+  dispatch:any;
   paddingBottom?: number;
+  restaurantData?: any;
   userFirst: {
     avatar: {
       mediaId: string;
@@ -37,7 +40,7 @@ type FeedItemDetailsBarProps = {
   users: any;
 };
 
-const StarRating = ({ rating }) => {
+const StarRating = ({ rating }:any) => {
   let stars = [];
   for (let i = 1; i <= 5; i++) {
     stars.push(
@@ -62,7 +65,9 @@ const FeedItemDetailsBar = ({
   userId1,
   userId2,
   users,
+  dispatch,
   rating,
+  restaurantData,
 }: FeedItemDetailsBarProps) => {
   const { user } = useSelector(userSelector);
   const [isFollowed, setIsFollowed] = useState(false);
@@ -164,7 +169,23 @@ const FeedItemDetailsBar = ({
                 )}
               </TouchableOpacity>
             ) : null}
-            {rating && <StarRating rating={rating} />}
+            <View>
+              {rating && <StarRating rating={rating} />}
+
+              <Text
+                onPress={() => {
+                  if(!dispatch || !restaurantData) return;
+                  dispatch(setSelectedRestaurant(restaurantData));
+                  navigate('RestaurentDetail', { item: restaurantData });
+                }}
+                style={{ fontWeight: '700' }}
+                className={text({
+                  type: 'r20',
+                  class: 'text-white text-[16px] underline ml-2',
+                })}>
+                {restaurantData?.name}
+              </Text>
+            </View>
           </View>
           <View className="flex-row">
             <TouchableOpacity

@@ -112,7 +112,7 @@ export const uploadFile = async (
       const responseData = JSON.parse(resp.data);
       onSuccess(responseData, id);
 
-      await completeNotifProgress();
+      if (isNotif) await completeNotifProgress();
     })
     .catch(async err => {
       // ...

@@ -395,7 +395,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
                         <Video
                           paused={true}
                           resizeMode="cover"
-                          className="w-full h-full"
+                          style={{ width:"100%",height:"100%"}}
                           source={{
                             uri: getVideoLink(item?.post?.media[0]?.mediaId),
                           }}

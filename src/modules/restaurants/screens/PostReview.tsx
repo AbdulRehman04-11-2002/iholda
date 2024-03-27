@@ -263,7 +263,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                   repeat
                   // isLooping
                   // shouldPlay={true}
-                  className="w-full h-full"
+                  style={{ width:"100%",height:"100%"}}
+
                   resizeMode={'cover'}
                   // useNativeControls
                   source={{

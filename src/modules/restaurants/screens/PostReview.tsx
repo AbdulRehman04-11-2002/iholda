@@ -45,7 +45,7 @@ import Toast from 'react-native-toast-message';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import { generateUniqueId } from '../../../utils/helpers';
 import RNFetchBlob from 'react-native-blob-util';
-import { uploadFile } from '../../../services/Upload';
+import { uploadFile, uploadWithNotif } from '../../../services/Upload';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -108,8 +108,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     let imageObject, videoObject;
 
-    const stats = await RNFetchBlob.fs.stat(mediaUri)
-    console.log("🚀 ~ handlePostRestaurantReview ~ stats:", stats?.size / 1000)
+    // const stats = await RNFetchBlob.fs.stat(mediaUri)
+    // console.log("🚀 ~ handlePostRestaurantReview ~ stats:", stats?.size / 1000)
 
     if (mediaUri) {
       if (mime.getType(mediaUri)?.toLowerCase()?.includes('video')) {
@@ -160,10 +160,10 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         name: 'media',
         filename: media?.name,
         type: media?.type,
-        data: RNFetchBlob.wrap(media?.uri),
+        data: media?.uri,
       },
     ];
-    uploadFile(
+    uploadWithNotif(
       uploadData,
       (d, rId) => {
         console.log('🚀 ~ makePost ~ d:', d);

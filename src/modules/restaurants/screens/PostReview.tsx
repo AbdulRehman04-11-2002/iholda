@@ -160,10 +160,10 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         name: 'media',
         filename: media?.name,
         type: media?.type,
-        data: media?.uri,
+        data: RNFetchBlob.wrap(media?.uri),
       },
     ];
-    uploadWithNotif(
+    uploadFile(
       uploadData,
       (d, rId) => {
         console.log('🚀 ~ makePost ~ d:', d);

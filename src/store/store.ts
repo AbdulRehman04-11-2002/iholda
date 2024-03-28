@@ -12,6 +12,7 @@ import restaurantReviewSlice from './restaurant/restaurantSlice';
 import modalSlice from './modal/modalSlice';
 import uiSlice from './uiSlice';
 import progressSlice from './postProgress/progressSlice';
+import chatSlice from './chat/chatSlice';
 
 export const store = configureStore({
   reducer: {
@@ -28,6 +29,7 @@ export const store = configureStore({
     modal: modalSlice,
     ui: uiSlice,
     progress: progressSlice,
+    chat: chatSlice,
   },
 });
 

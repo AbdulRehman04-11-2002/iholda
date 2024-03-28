@@ -309,8 +309,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         if (!position.coords) {
           setIsLoading(false);
           Toast.show({
-            type: 'error',
-            text1: 'Allow location to post quiz.',
+            type: 'info',
+            text1: 'Allow location to post met.',
           });
           requestLocationPermission();
           return;
@@ -328,8 +328,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       error => {
         setIsLoading(false);
         Toast.show({
-          type: 'error',
-          text1: 'Allow location to post quiz.',
+          type: 'info',
+          text1: 'Allow location to post met.',
         });
         requestLocationPermission();
         return error;
@@ -410,7 +410,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                   ref={videoRef}
                   repeat
                   paused={false}
-                  className="w-full h-full"
+                  style={{  width:"100%",height:"100%"}}
+
                   resizeMode={'cover'}
                   source={{ uri: `file://${selectedMoment.localUri}` }}
                 />

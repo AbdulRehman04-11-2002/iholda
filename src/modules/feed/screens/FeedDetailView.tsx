@@ -25,7 +25,7 @@ import { FeedStackParamList } from '../FeedStackNavigator';
 import { Post } from '../../../types/PostsTypes';
 import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
 import { text } from '../../../theme/text';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Video from 'react-native-video';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -57,6 +57,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   console.log('🚀 ~ FeedDetailView ~ item0:', item0);
   const fetchUsersData = item0?.users ? item0?.users : item0;
   const [showDelete, setShowDelete] = useState(true);
+  const dispatch = useDispatch();
 
   const thumbRef: any = useRef();
   const topRef: any = useRef();
@@ -239,7 +240,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
     if (!item) return;
     // console.log('🚀 ~ {data?.map ~ item:', item?.post?.likes);
     const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
-    const createdBy = item?.met?.createdBy ? item?.met?.createdBy: item?.createdBy;
+    const createdBy = item?.met?.createdBy ? item?.met?.createdBy : item?.createdBy;
     const postID = isMet === item?._id ? item?.post?._id : item?._id;
     const isQuizUserdata =
       item?.userQuiz !== undefined && typeof item?.userQuiz?.users[0] !== 'string';
@@ -284,6 +285,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
             !showOnlyPost ? 'border-white rounded-3xl mt-10 border-2 overflow-hidden' : ''
           }`}>
           <FeedItem
+            dispatch={dispatch}
+            ratingData={item?.rating}
             createdByMe={createdBy === user?._id}
             showCrossIcon={!showOnlyPost}
             onPressPostOpts={openPostSheet}
@@ -395,7 +398,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
                         <Video
                           paused={true}
                           resizeMode="cover"
-                          className="w-full h-full"
+                          style={{ width: '100%', height: '100%' }}
                           source={{
                             uri: getVideoLink(item?.post?.media[0]?.mediaId),
                           }}

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import BackgroundService from 'react-native-background-actions';
+// import BackgroundService from 'react-native-background-actions';
 import RNFS from 'react-native-fs';
 import Api from './Api';
 import RNFetchBlob from 'react-native-blob-util';
@@ -7,66 +7,74 @@ import RNFetchBlob from 'react-native-blob-util';
 type Data = { name: string; filename: string; type: string; data: string }[];
 type OnSuccess = (data: any, id: any) => void;
 
-const uploadFileInChunks = async (filePath: string, currentFileSize: number) => {
-  const uploadUrl = Api.baseUrl + 'post/upload';
-  const chunkSize = 1023; //READ THE POINTS BELOW THE CODE
+// const uploadFileInChunks = async (filePath: string) => {
+//   const uploadUrl = Api.baseUrl + 'post/upload';
+//   const chunkSize = 10023; //READ THE POINTS BELOW THE CODE
 
-  try {
-    const fileSize = currentFileSize;
-    let offset = 0;
-    while (offset < fileSize) {
-      //here we are reading only a small chunk of the file.
-      const chunk = await RNFS.read(filePath, chunkSize, offset, 'base64');
-      const requestBody = {
-        media: { fileContent: chunk, offset: offset.toString(), totalSize: fileSize.toString() },
-      };
+//   try {
+//     const stats = await RNFetchBlob.fs.stat(filePath);
+//     const fileSize = stats.size;
+//     let offset = 0;
+//     while (offset < fileSize) {
+//       //here we are reading only a small chunk of the file.
+//       const chunk = await RNFS.read(filePath, chunkSize, offset, 'base64');
 
-      const res = await axios({
-        method: 'POST',
-        url: uploadUrl,
-        headers: {
-          ...Api._getAuthorization(Api.token),
-          'Content-Type': 'application/json', // since we are sending base64 in JSON format
-        },
-        data: JSON.stringify(requestBody),
-      });
-      let percentage = Math.round((offset / fileSize) * 100);
-      console.log('filesize, offset ', fileSize, offset);
-      await BackgroundService.updateNotification({
-        progressBar: {
-          max: 100,
-          value: percentage,
-        },
-        taskDesc: `Uploading file: ${percentage}% completed`,
-      });
-      offset += chunkSize;
-    }
-    console.log('Upload complete');
-    await BackgroundService.updateNotification({
-      taskDesc: 'File Uploaded',
-    });
-  } catch (error) {
-    console.error('Error during chunk upload:', error);
-    await BackgroundService.updateNotification({
-      taskDesc: 'File upload Failed',
-    });
-  }
-};
+//       const formData = new FormData();
+//       formData.append('media', chunk);
+
+//       const res = await axios({
+//         method: 'POST',
+//         url: uploadUrl,
+//         headers: {
+//           ...Api._getAuthorization(Api.token),
+//           'Content-Type': 'multipart/form-data', // since we are sending base64 in JSON format
+//         },
+//         data: formData,
+//       });
+//       console.log("🚀 ~ uploadFileInChunks ~ res:", res.data)
+//       let percentage = Math.round((offset / fileSize) * 100);
+//       console.log('filesize, offset ', fileSize, offset);
+//       await BackgroundService.updateNotification({
+//         progressBar: {
+//           max: 100,
+//           value: percentage,
+//         },
+//         taskDesc: `Uploading file: ${percentage}% completed`,
+//       });
+//       offset += chunkSize;
+//     }
+//     console.log('Upload complete');
+//     await BackgroundService.updateNotification({
+//       taskDesc: 'File Uploaded',
+//     });
+//   } catch (error) {
+//     console.error('Error during chunk upload:', error);
+//     await BackgroundService.updateNotification({
+//       taskDesc: 'File upload Failed',
+//     });
+//   }
+// };
 
 const updateNotifProgress = async (progress: number) => {
-  await BackgroundService.updateNotification({
-    progressBar: {
-      max: 100,
-      value: progress,
-    },
-    taskDesc: `Uploading file: ${progress}% completed`,
-  });
+  // await BackgroundService.updateNotification({
+  //   progressBar: {
+  //     max: 100,
+  //     value: progress,
+  //   },
+  //   taskDesc: `Uploading file: ${progress}% completed`,
+  // });
 };
 
 const completeNotifProgress = async () => {
-  await BackgroundService.updateNotification({
-    taskDesc: 'File upload Failed',
-  });
+  // await BackgroundService.updateNotification({
+  //   taskDesc: 'File upload Failed',
+  // });
+};
+
+const failNotifProgress = async () => {
+  // await BackgroundService.updateNotification({
+  //   taskDesc: 'File upload Failed',
+  // });
 };
 
 export const uploadFile = async (
@@ -112,11 +120,12 @@ export const uploadFile = async (
       const responseData = JSON.parse(resp.data);
       onSuccess(responseData, id);
 
-      await completeNotifProgress();
+      if (isNotif) await completeNotifProgress();
     })
     .catch(async err => {
       // ...
       onSuccess(err, id);
+      failNotifProgress();
       //       completeNotifProgress
     });
 };
@@ -139,9 +148,6 @@ export const uploadWithNotif = async (
     //change this for opening the app from notification
     linkingURI: 'uploadFile',
   };
-  await BackgroundService.start(async () => {
-    setTimeout(() => {
-      completeNotifProgress();
-    }, 2000);
-  }, options);
+  // await BackgroundService.start(() => uploadFile(data, onSuccess, id, onProgress), options);
+  // await BackgroundService.start(() => uploadFileInChunks(data[0].data ), options);
 };

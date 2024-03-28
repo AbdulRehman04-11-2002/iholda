@@ -95,17 +95,19 @@ const FeedMomentsSearchScreen = () => {
       setSearchResult(res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)));
     if (searchType.slug === 'restaurant') setSearchResult(res.data?.restaurants);
     // item?.followers?.includes(user?._id)
-    if (searchType.slug === 'all')
+    if (searchType.slug === 'all'){
+      const posts = res.data?.posts ?? [];
       setSearchResult([
         ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
         ...res.data?.metUsers,
+        ...posts,
         ...res.data?.restaurants,
-      ]);
-      // setSearchResult([
-      //   ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
-      //   ...res.data?.metUsers,
-      //   ...res.data?.metUsers,
-      // ]);
+      ]);}
+    // setSearchResult([
+    //   ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
+    //   ...res.data?.metUsers,
+    //   ...res.data?.metUsers,
+    // ]);
     setIsLoading(false);
 
     // if (specificPage || query) setSearchResult(res.data);
@@ -358,7 +360,7 @@ const FeedMomentsSearchScreen = () => {
                           source={{
                             uri: getVideoLink(item.post?.media[0]?.mediaId),
                           }}
-                          className="rounded-md w-[100%] h-[100%]"
+                          style={{ borderRadius: 6, width: '100%', height: '100%' }}
                         />
                       </View>
                     ) : (

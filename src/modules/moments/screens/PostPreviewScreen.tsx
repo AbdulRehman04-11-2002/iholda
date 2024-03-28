@@ -417,7 +417,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                     repeat
                     paused={false}
                     // au
-                    className="w-full h-full"
+                    style={{ width: '100%', height: '100%' }}
                     resizeMode={'cover'}
                     // useNativeControls
                     source={source}

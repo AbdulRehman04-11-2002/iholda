@@ -134,10 +134,10 @@ export default function Reviews({ id = '' }) {
               navigation.navigate('Feed');
             }}
             className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
-            {c.post.media[0].mediaType.includes('video') ? (
+            {c.post.media[0]?.mediaType?.includes('video') ? (
               <View className='absolute h-full w-full'>
                 <Video
-                  source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
+                  source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
                   style={{ width: '100%', height: '100%' }}
                   resizeMode="cover"
                   // controlTimeout={1500} // hide controls after ms of inactivity
@@ -151,7 +151,7 @@ export default function Reviews({ id = '' }) {
             ) : (
               <Image
                 source={{
-                  uri: getImageLink(c.post.media[0].mediaId),
+                  uri: getImageLink(c.post.media[0]?.mediaId),
                 }}
                 resizeMode="cover"
                 className="h-full w-full absolute "
@@ -199,10 +199,10 @@ export default function Reviews({ id = '' }) {
                 dispatch(setSelectedPost({ video: c.post, rating: c.star }));
                 navigation.navigate('Feed');
               }}> */}
-            {c.post.media[0].mediaType.includes('video') ? (
+            {c.post?.media[0]?.mediaType?.includes('video') ? (
               <View className='absolute h-full w-full'>
                 <Video
-                  source={{ uri: getVideoLink(c.post.media[0].mediaId) }}
+                  source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
                   style={{ width: 220, height: 400 }}
                   resizeMode="cover"
                   paused={true}
@@ -220,7 +220,7 @@ export default function Reviews({ id = '' }) {
               // </TouchableOpacity>
               <Image
                 source={{
-                  uri: getImageLink(c.post.media[0].mediaId),
+                  uri: getImageLink(c.post.media[0]?.mediaId),
                 }}
                 resizeMode="cover"
                 className="h-full w-full absolute "

@@ -105,7 +105,10 @@ interface Props {
   setPostId: any;
   metCount: any;
   isMet: any;
-  createdByMe: boolean
+  createdByMe: boolean;
+  ratingData: any;
+  dispatch: any;
+
 }
 
 let timer: any = null;
@@ -159,6 +162,8 @@ const FeedItem = ({
   isMet,
   onPressPostOpts,
   showCrossIcon,
+  ratingData,
+  dispatch
 }: Props) => {
   // console.log(users, 'users oihefoihohfogof');
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
@@ -582,10 +587,12 @@ const FeedItem = ({
         />
         <FeedItemDetailsBar
           users={users}
+          dispatch={dispatch}
           userId1={userId1}
           userId2={userId2}
           navigate={navigate}
-          rating={rating}
+          rating={ratingData?.star ?ratingData?.star: rating}
+          restaurantData={ratingData?.to}
           paddingBottom={canGoBack() ? 30 : 12}
           userFirst={{
             emotion: '😄',
@@ -606,7 +613,7 @@ const FeedItem = ({
           bookmarks={bookmarksCount}
           shares={shares}
           likes={likesCount}
-          rating={rating}
+          rating={ratingData?.star ?ratingData?.star: rating}
           comments={commentData?.length}
           onPressPostOpts={() => onPressPostOpts(id, userId1, userId2, !isMet ? true: createdByMe,isMet)}
           onPressLike={() => {

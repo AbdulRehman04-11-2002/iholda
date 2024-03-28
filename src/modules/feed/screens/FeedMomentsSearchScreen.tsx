@@ -90,19 +90,23 @@ const FeedMomentsSearchScreen = () => {
     console.log('🚀 ~ search ~ res:', res);
 
     // if (!query || page === 1) setPage(prevState => prevState + 1);
-    if (searchType.slug === 'video') setSearchResult(res.data?.metUsers);
+    if (searchType.slug === 'video') {
+      const posts = res.data?.posts ?? [];
+      setSearchResult([...res.data?.metUsers, ...posts]);
+    }
     if (searchType.slug === 'user')
       setSearchResult(res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)));
     if (searchType.slug === 'restaurant') setSearchResult(res.data?.restaurants);
     // item?.followers?.includes(user?._id)
-    if (searchType.slug === 'all'){
+    if (searchType.slug === 'all') {
       const posts = res.data?.posts ?? [];
       setSearchResult([
         ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
         ...res.data?.metUsers,
         ...posts,
         ...res.data?.restaurants,
-      ]);}
+      ]);
+    }
     // setSearchResult([
     //   ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
     //   ...res.data?.metUsers,

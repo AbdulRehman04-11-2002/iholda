@@ -109,8 +109,8 @@ const FeedScreen = () => {
   };
 
   const setPostId = (id: string) => {
-    setIsShareOptionsVisible(true);
     setIsShareUserListVisible(true);
+    setIsShareOptionsVisible(true);
     setPostID(id);
   };
 
@@ -121,6 +121,7 @@ const FeedScreen = () => {
 
   const sharePost = () => {
     if (isloading) return;
+    setIsShareOptionsVisible(false);
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
     mutate(
@@ -137,18 +138,18 @@ const FeedScreen = () => {
             text1: 'Post shared',
           });
 
-          queryClient.setQueryData('feeds', (prevData: any) => {
-            // Find the index of the feed item to update
-            const index = prevData?.result?.posts.findIndex(
-              (feedItem: any) => feedItem._id === postId
-            );
-            if (index !== -1) {
-              const newData = [...prevData];
-              newData[index].shareCount += 1;
-              return newData;
-            }
-            return prevData;
-          });
+          // queryClient.setQueryData('feeds', (prevData: any) => {
+          //   // Find the index of the feed item to update
+          //   const index = prevData?.result?.posts.findIndex(
+          //     (feedItem: any) => feedItem._id === postId
+          //   );
+          //   if (index !== -1) {
+          //     const newData = [...prevData];
+          //     newData[index].shareCount += 1;
+          //     return newData;
+          //   }
+          //   return prevData;
+          // });
         },
       }
     );
@@ -464,7 +465,7 @@ const FeedScreen = () => {
         </Modal>
         <SelectUserBottomModal
           selectedUsers={selectedUsers}
-          setSelectedUsers={setSelectedUsers} // Ensure this is correctly passed
+          setSelectedUsers={setSelectedUsers}
           isVisible={isShareUserListVisible}
           setIsVisible={setIsShareUserListVisible}
           setSharePostModal={setSharePostModalVisible}

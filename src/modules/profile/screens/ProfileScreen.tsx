@@ -19,21 +19,52 @@ import Work from '../containers/Work';
 import { useIsFocused } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
+import { fetchChats, fetchMessages } from '../../../store/chat/chatSlice';
+
+const selectChatPagination = state => ({
+  currentPage: state.chat.chats.currentPage,
+  totalPages: state.chat.chats.totalPages,
+});
+
+const selectMessagePagination = state => ({
+  currentPage: state.chat.messages.currentPage,
+  totalPages: state.chat.messages.totalPages,
+});
 
 const ProfileScreen = ({ route, navigation }: any) => {
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const { user } = useSelector(userSelector);
-  const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
   // console.log("🚀 ~ file: ProfileScreen.tsx:26 ~ ProfileScreen ~ user:", user?.basicVerification)
   const invitedBy = user?.invitedBy?.userName;
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   const dispatch = useAppDispatch();
-
   const isFocused = useIsFocused();
+  const chatPagination = useSelector(selectChatPagination);
+  const messagePagination = useSelector(selectMessagePagination);
+  const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
+  const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
+
+  useEffect(() => {
+    const fetchFunction = isRecordButtonVisible ? fetchMessages : fetchChats;
+    const payload = isRecordButtonVisible
+      ? { userId: selectedUserData._id, page: currentPage }
+      : currentPage;
+    dispatch(fetchFunction(payload));
+  }, [dispatch, isRecordButtonVisible, selectedUserData?._id]);
+
+  const handleEndReached = () => {
+    if (currentPage < totalPages) {
+      const fetchFunction = isRecordButtonVisible ? fetchMessages : fetchChats;
+      const payload = isRecordButtonVisible
+        ? { userId: selectedUserData._id, page: currentPage + 1 }
+        : currentPage + 1;
+      dispatch(fetchFunction(payload));
+    }
+  };
 
   const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
 
@@ -101,13 +132,15 @@ const ProfileScreen = ({ route, navigation }: any) => {
   return (
     <View className="flex-1 bg-white">
       <Animated.FlatList
-        numColumns={3}
+        numColumns={4}
         data={[user?.isPlasticAgent ? AgentRenderedComponent : RenderedComponent]}
         onScroll={scrollHandler}
         stickyHeaderIndices={[0]}
         ListFooterComponent={<View className="h-10" />}
         nestedScrollEnabled={false}
         // horizontal
+        // onEndReached={index === 3 ? handleEndReached : null}
+        onEndReachedThreshold={index === 3 ? 0.8 : null}
         className={'flex-1'}
         renderItem={({ item }) => item}
         ListHeaderComponent={

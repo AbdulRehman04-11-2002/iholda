@@ -281,7 +281,6 @@ class ApiClass {
   };
 
   getReelMessages = async ({ userId, page = 1, limit = 10 }) => {
-    console.log(userId, page, limit, 'getReels');
     try {
       const url = `reel-chat/messages/${userId}?page=${page}&limit=${limit}`;
       const response = await this.externalApi.url(url).get().json();
@@ -1165,9 +1164,9 @@ class ApiClass {
       // .res();
       .json(result => result);
 
-  sharePost = async (reqBody: { postId: string }): Promise<any> =>
+  sharePost = async (reqBody: { postId: string; receiver: string }): Promise<any> =>
     await this.externalApi
-      .url('post/share/' + reqBody.postId)
+      .url('post/share/' + reqBody.postId + '/' + reqBody.receiver)
       .headers({
         ...this._getAuthorization(this.token),
       })

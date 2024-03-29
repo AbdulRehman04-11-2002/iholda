@@ -21,7 +21,7 @@ import {
   selectedMomentSelector,
 } from '../../../store/moments/momentsSelectors';
 import Geolocation from 'react-native-geolocation-service';
-import { Video as VideoCompressor, Image as ImageCompresor } from 'react-native-compressor';
+import { Video as VideCompressor } from 'react-native-compressor';
 
 import AddedMomentList from '../components/AddedMomentList';
 import MomentCameraBottom from '../components/MomentCameraBottom';
@@ -67,7 +67,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const [isLoading, setIsLoading] = useState(false);
   const caption = useSelector(captionSelector);
   const [cameraType, setCameraType] = useState<any>('back');
-  const device = useCameraDevice("front");
+  const device = useCameraDevice('front');
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
   const [isCameraReady, setIsCameraReady] = useState(false);
@@ -103,7 +103,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   useEffect(() => {
-    
     if (!isFocused) {
       videoRef.current?.pauseAsync();
     }
@@ -120,13 +119,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     //         setCameraType('front');
     //       }, 200);
     setTimeout(() => {
-      setIsCameraReady(true)
+      setIsCameraReady(true);
       // setTimeout(() => {
       //   setCameraType('front');
       // }, 200);
     }, 500);
   }, []);
-
 
   const requestLocationPermission = async () => {
     if (Platform.OS === 'ios') {
@@ -215,21 +213,61 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     });
   };
 
+  function mapProgress(progress: number, max: number) {
+    // Ensure progress is within the range 1-max
+    progress = Math.max(1, Math.min(progress, max * 100));
+
+    // Map progress from range 1-max to range 1-100
+    var scaledProgress = (progress - 1) / max;
+
+    return scaledProgress;
+  }
+
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
 
-    const assets = postMomentsParams.moments;
+    const assets = Object.freeze(postMomentsParams.moments);
+
+    setIsLoading(false);
+    Toast.show({
+      type: 'success',
+      text1: 'Your moment will be uploaded.',
+      autoHide: true,
+      visibilityTime: 1000,
+    });
+    reset({
+      index: 0,
+      routes: [{ name: 'MomentsUpload', params: matchedUser }],
+    });
+    dispatch(resetState());
 
     const compressedAssets = []; // Array to store compressed assets
 
+    const id = generateUniqueId();
+    dispatch(addPost({ thumbnail: assets[0].file, id, isCompleted: false, progress: 0 }));
+
     // try {
+    let index = 0;
     for (const element of assets) {
       if (element.type === 'VIDEO') {
-        console.log("🚀 ~ MomentsSelfieScreen ~ 'VIDEO' Size:", element?.size);
-        const newVideoUri = element.file;
+        const result = await VideCompressor.compress(
+          element.file,
+          { compressionMethod: 'auto' },
+          cProgress => {
+            // console.log('Compression Progress: ', progress);
+            const progress = (cProgress * 100).toString();
+            let progressPercentage = parseInt(progress);
+            const h = index * 100;
+            progressPercentage = mapProgress(progressPercentage + h, assets.length + 1);
+            dispatch(updateProgress({ id, progress: progressPercentage }));
+          }
+        );
+
+        // const newVideoUri = element.file;
+        const newVideoUri = result;
         // const newVideoUri = 'file://' + element.file;
         const videoObject = {
-          name: element.file.split('/').pop(),
+          name: newVideoUri.split('/').pop(),
           height: 1920,
           width: 1080,
           type: mime.getType(newVideoUri),
@@ -245,13 +283,15 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           type: mime.getType(imageUri),
           uri: imageUri,
         };
+        const h = index * 100;
         compressedAssets.push(imageObject);
+        const progressPercentage = mapProgress(100 + h, assets.length + 1);
+        dispatch(updateProgress({ id, progress: progressPercentage }));
       }
+      index++;
     }
 
-
     const uploadData: any[] = [];
-   
 
     compressedAssets.forEach((e: any) => {
       uploadData.push({
@@ -261,9 +301,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         type: e.type,
       });
     });
-
-    const id = generateUniqueId();
-    dispatch(addPost({ thumbnail: compressedAssets[0].uri, id, isCompleted: false, progress: 0 }));
 
     uploadFile(
       uploadData,
@@ -282,20 +319,23 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       id,
       (postId, progress) => {
         console.log('postId, progress', postId, progress);
-        dispatch(updateProgress({ id: postId, progress }));
+        // dispatch(updateProgress({ id: postId, progress }));
+        const h = index * 100;
+        const progressPercentage = mapProgress(progress + h, assets.length + 1);
+        dispatch(updateProgress({ id, progress: progressPercentage }));
       }
     );
-    
-    setIsLoading(false);
-    Toast.show({
-      type: 'success',
-      text1: 'Your moment will be uploaded.',
-    });
-    reset({
-      index: 0,
-      routes: [{ name: 'MomentsUpload', params: matchedUser }],
-    });
-    dispatch(resetState());
+
+    // setIsLoading(false);
+    // Toast.show({
+    //   type: 'success',
+    //   text1: 'Your moment will be uploaded.',
+    // });
+    // reset({
+    //   index: 0,
+    //   routes: [{ name: 'MomentsUpload', params: matchedUser }],
+    // });
+    // dispatch(resetState());
   };
 
   const goToMomentsUpload = async () => {
@@ -351,7 +391,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           <MomentCameraHeader
             // goBack={goBack}
             goBack={() => {
-              if(selectedMoment) {
+              if (selectedMoment) {
                 dispatch(setSelectedMoment(undefined));
                 return;
               }
@@ -384,7 +424,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                     format={format}
                     style={
                       // isInitialized ? { width: '99.5%', height: '99.5%' } :
-                       StyleSheet.absoluteFill
+                      StyleSheet.absoluteFill
                     }
                     ref={cameraRef}
                     device={device}
@@ -393,7 +433,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                     audio={true}
                     isActive={isFocused && showCamera && !selectedMoment}
                     onInitialized={() => setIsInitialized(true)}
-                    orientation='portrait'
+                    orientation="portrait"
                   />
                 )}
               </View>
@@ -410,8 +450,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                   ref={videoRef}
                   repeat
                   paused={false}
-                  style={{  width:"100%",height:"100%"}}
-
+                  style={{ width: '100%', height: '100%' }}
                   resizeMode={'cover'}
                   source={{ uri: `file://${selectedMoment.localUri}` }}
                 />
@@ -454,8 +493,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           onSelectedMoment={onSelectedMoment}
           onPressNext={() => goToMomentsUpload()}
           onPressNextText={() => {
-            if(!moments[0]) return;
-            dispatch(setSelectedMoment(moments[0]))
+            if (!moments[0]) return;
+            dispatch(setSelectedMoment(moments[0]));
           }}
           sectionHeight={sizes.cameraBottomComponentHeight}
           showNextBtn={moments?.length > 0}

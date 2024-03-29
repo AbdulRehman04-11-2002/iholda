@@ -78,27 +78,28 @@ const FeedMomentsSearchScreen = () => {
     return { ...(await response.json()), status: response.status };
   }
 
-  const search = async (query: boolean = false, specificPage?: number) => {
+  const search = async (t: Categories , specificPage?: number) => {
+    console.log("🚀 ~ search ~ t:", t)
     if (specificPage) setPage(specificPage);
 
     const url =
       Api.baseUrl +
-      `met/all?type=${searchType.slug}&page=1&limit=100` +
+      `met/all?type=${t.slug}&page=1&limit=100` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     console.log('🚀 ~ search ~ url:', url);
     const res = await getData(url);
     console.log('🚀 ~ search ~ res:', res);
 
     // if (!query || page === 1) setPage(prevState => prevState + 1);
-    if (searchType.slug === 'video') {
+    if (t.slug === 'video') {
       const posts = res.data?.posts ?? [];
       setSearchResult([...res.data?.metUsers, ...posts]);
     }
-    if (searchType.slug === 'user')
+    if (t.slug === 'user')
       setSearchResult(res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)));
-    if (searchType.slug === 'restaurant') setSearchResult(res.data?.restaurants);
+    if (t.slug === 'restaurant') setSearchResult(res.data?.restaurants);
     // item?.followers?.includes(user?._id)
-    if (searchType.slug === 'all') {
+    if (t.slug === 'all') {
       const posts = res.data?.posts ?? [];
       setSearchResult([
         ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
@@ -159,10 +160,10 @@ const FeedMomentsSearchScreen = () => {
   //   );
   // };
 
-  const searchList = (page?: number) => {
+  const searchList = (c: Categories) => {
     setIsLoading(true);
 
-    search(true);
+    search(c);
   };
 
   // useEffect(() => {
@@ -174,7 +175,10 @@ const FeedMomentsSearchScreen = () => {
   // }, [searchTxt]);
 
   useEffect(() => {
-    if (isFocused) searchList(1);
+    if (isFocused) {
+      console.log('🚀 ~ FeedMomentsSearchScreen ~ searchType:', searchType);
+      searchList(searchType);
+    }
   }, [searchType.slug, isFocused, searchTxt]);
 
   return (

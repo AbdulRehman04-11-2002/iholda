@@ -340,7 +340,7 @@ const FeedScreen = () => {
                 ) : (
                   <Image
                     source={{
-                      uri: e.thumbnail,
+                      uri: e.thumbnail.includes('file://') ? e.thumbnail : 'file://' + e.thumbnail,
                     }}
                     className="absolute w-full h-full"
                   />

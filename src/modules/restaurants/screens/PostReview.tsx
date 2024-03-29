@@ -108,24 +108,25 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     let imageObject, videoObject;
 
-    // const stats = await RNFetchBlob.fs.stat(mediaUri)
-    // console.log("🚀 ~ handlePostRestaurantReview ~ stats:", stats?.size / 1000)
+    const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
 
     if (mediaUri) {
-      if (mime.getType(mediaUri)?.toLowerCase()?.includes('video')) {
-        // const result = await VideCompressor.compress(
-        //   mediaUri,
-        //   { compressionMethod: 'auto' },
-        //   progress => {
-        //     console.log('Compression Progress: ', progress);
-        //   },
-        // );
+      if (isVideo) {
+        const result = await VideCompressor.compress(
+          mediaUri,
+          { compressionMethod: 'auto' },
+          cProgress => {
+            const progress = (cProgress * 100).toString();
+            let progressPercentage = parseInt(progress);
+            setPostProgress(progressPercentage - progressPercentage / 2);
+          }
+        );
 
         // const newVideoUri = 'file://' + mediaUri;
-        const newVideoUri = mediaUri;
+        const newVideoUri = result;
 
         videoObject = {
-          name: mediaUri?.split('/')?.pop(),
+          name: newVideoUri?.split('/')?.pop(),
           // height: 1920,
           // width: 1080,
           type: mime.getType(newVideoUri),
@@ -215,7 +216,11 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
       id,
       (postId, progress) => {
         // dispatch(updateProgress({ id: postId, progress }));
-        setPostProgress(progress);
+        if (isVideo) {
+          // const videoProgress = progress <= 50 ? 50:
+          setPostProgress(progress <= 50 ? 50 : progress);
+        } else setPostProgress(progress);
+        // if (progress >= 50) setPostProgress(parseInt((progress - 50).toString()));
       }
     );
 
@@ -263,8 +268,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                   repeat
                   // isLooping
                   // shouldPlay={true}
-                  style={{ width:"100%",height:"100%"}}
-
+                  style={{ width: '100%', height: '100%' }}
                   resizeMode={'cover'}
                   // useNativeControls
                   source={{

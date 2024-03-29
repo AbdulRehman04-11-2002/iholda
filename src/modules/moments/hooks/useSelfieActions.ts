@@ -59,7 +59,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
     try {
       cameraRef.current?.startRecording({
         videoCodec: 'h264',
-        videoBitRate: 'low',
+        videoBitRate: 'normal',
         onRecordingFinished: video => {
           const isCb2 = cb2 && typeof cb2 === 'function';
           if (isCb2) {

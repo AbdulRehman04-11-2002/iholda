@@ -15,6 +15,7 @@ import Header from '../../../components/Header/Header';
 import Input from '../../../components/Input';
 import mime from 'mime';
 import RNFetchBlob from 'react-native-blob-util';
+import { Video as VideCompressor } from 'react-native-compressor';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -200,23 +201,55 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     const mediaUri = moments[0]?.localUri;
     // const mediaType = moments[0]?.type;
 
+    Toast.show({
+      type: 'success',
+      text1: 'Your post will be uploaded.',
+    });
+    // setTimeout(
+    //   () => {
+    setIsLoading(false);
+    const tabName: any = 'BottomTabs';
+    reset({
+      index: 0,
+      routes: [{ name: tabName }],
+    });
+
     let imageObject, videoObject;
 
-    if (mediaUri) {
-      if (mime.getType(mediaUri)?.toLowerCase()?.includes('video')) {
-        // const result = await VideCompressor.compress(
-        //   mediaUri,
-        //   { compressionMethod: 'auto' },
-        //   progress => {
-        //     console.log('Compression Progress: ', progress);
-        //   },
-        // );
+    const id = generateUniqueId();
 
-        let newVideoUri = mediaUri;
+    let isVideo: any = false;
+
+    if (mediaUri) {
+      isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
+
+      dispatch(
+        addPost({
+          thumbnail: isVideo ? mediaUri : 'file://' + mediaUri,
+          id,
+          isCompleted: false,
+          progress: 0,
+        })
+      );
+
+      if (isVideo) {
+        const result = await VideCompressor.compress(
+          mediaUri,
+          { compressionMethod: 'auto' },
+          cProgress => {
+            // console.log('Compression Progress: ', progress);
+            const progress = (cProgress * 100).toString();
+            let progressPercentage = parseInt(progress);
+            progressPercentage = progressPercentage - progressPercentage / 2;
+            dispatch(updateProgress({ id, progress: progressPercentage }));
+          }
+        );
+
+        let newVideoUri = result;
         // if (!newVideoUri.includes('file://')) newVideoUri = 'file://' + mediaUri;
 
         videoObject = {
-          name: mediaUri?.split('/')?.pop(),
+          name: newVideoUri?.split('/')?.pop(),
           // height: 1920,
           // width: 1080,
           type: mime.getType(newVideoUri),
@@ -243,23 +276,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     const audioUri = recordedUri?.replace('file:////', 'file:///');
     // const audioUri = recordedUri;
     console.log('🚀 ~ makePost ~ audioUri:', audioUri);
-    if (audioUri) {
-      const audioObject = {
-        name: audioUri.split('/').pop(),
-        type: 'audio/mp4',
-        uri: audioUri,
-      };
-      // formdata.append('audio', audioObject);
-    }
+   
 
     const media: any = imageObject?.uri ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
 
     // if (media) formdata.append('media', media);
-
-    const id = generateUniqueId();
-
-    dispatch(addPost({ thumbnail: media.uri, id, isCompleted: false, progress: 0 }));
 
     const uploadData = [
       {
@@ -291,78 +313,27 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       },
       id,
       (postId, progress) => {
-        dispatch(updateProgress({ id: postId, progress }));
+        dispatch(
+          updateProgress({
+            id: postId,
+            progress: isVideo ? (progress <= 50 ? 50 : progress) : progress,
+          })
+        );
       }
     );
 
-    // return;
-
-    // postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
-    //   if (filesData?.status === 400) {
-    //     Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
-    //     return;
-    //   }
-    //   if (filesData?.status !== 200) {
-    //     Alert.alert('Error', 'Something went wrong.');
-    //     return;
-    //   }
-    //   console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
-
-    //   const reqObj: any = {
-    //     visibility: 'Public',
-    //     hexCode: TEXT_POST_COLOR,
-    //   };
-    //   if (caption) reqObj['subText'] = caption;
-    //   if (postCaption) reqObj['text'] = postCaption;
-    //   reqObj['media'] = filesData?.resData.data?.data?.media;
-
-    //   if (filesData?.resData.data?.data?.audio)
-    //     reqObj['audio'] = filesData?.resData.data?.data?.audio;
-
-    //   console.log('🚀 ~ postData ~ reqObj:', reqObj);
-
-    //   mutateAsync(reqObj, {
-    //     onSuccess: data => {
-    //       console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
-    //       // if (data.status !== 200) {
-    //       //   setIsLoading(false);
-    //       //   alert(data?.resData?.message ?? 'Something went wrong');
-    //       //   return;
-    //       // }
-    //     },
-    //     onError: (err: any) => {
-    //       const errorMessageObject = JSON.parse(err?.message);
-    //       const errorMessage = errorMessageObject?.message;
-    //       Alert.alert('Error', errorMessage);
-    //       console.log(err, 'lklklk');
-    //     },
-    //   });
-
-    //   // postData(Api.baseUrl + 'post', reqObj, { 'Content-Type': 'application/json' }).then(data => {
-
-    //   // });
+    // Toast.show({
+    //   type: 'success',
+    //   text1: 'Your post will be uploaded.',
     // });
-
-    Toast.show({
-      type: 'success',
-      text1: 'Your post will be uploaded.',
-    });
-    // setTimeout(
-    //   () => {
-    setIsLoading(false);
-    const tabName: any = 'BottomTabs';
-    reset({
-      index: 0,
-      routes: [{ name: tabName }],
-    });
-
-    // dispatchNavigation(StackActions.popToTop());
-    // goBack();
-    //   },
-    //   mediaType === 'PHOTO' ? 100 : 10000,
-    // );
-    // })
-    // .catch(() => setIsLoading(false));
+    // // setTimeout(
+    // //   () => {
+    // setIsLoading(false);
+    // const tabName: any = 'BottomTabs';
+    // reset({
+    //   index: 0,
+    //   routes: [{ name: tabName }],
+    // });
   };
 
   const startRecording = async () => {
@@ -399,6 +370,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       dispatch(resetState());
     };
   }, []);
+
+  useEffect(() => {
+    if (selectedUsers.length) {
+      closePostSheet();
+      setVisiblity('/To');
+      closeSelectUserSheet();
+    }
+  }, [selectedUsers]);
   const source = useMemo(() => ({ uri: `file://${moments[0]?.localUri}` }), [moments[0]?.localUri]);
   return (
     <>
@@ -492,7 +471,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       <PostVisiblityBottom
         onPressTo={() => {
           openSelectUserSheet();
-          setVisiblity('/To');
+          // setVisiblity('/To');
         }}
         visibility={visibility}
         setVisiblity={setVisiblity}

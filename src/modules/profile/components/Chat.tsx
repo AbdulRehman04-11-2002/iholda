@@ -19,8 +19,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
 import { addMessage } from '../../../store/chat/chatSlice';
+import { format, parseISO } from 'date-fns';
 
-const Chat = React.memo(({ reelId }: any) => {
+const Chat = React.memo(({ reelId, userName }: any) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const { messages, isLoading } = useSelector(state => state.chat);
@@ -36,11 +37,8 @@ const Chat = React.memo(({ reelId }: any) => {
       loggedInUserId: loggedInUserData._id,
       userId: selectedUserData._id,
     });
-
     socketService.on(`new-reel/${reelId}`, handleNewMessage);
-
     return () => {
-      // Correctly remove the listener by specifying both the event name and the function
       socketService.removeListener(`new-reel/${reelId}`, handleNewMessage);
     };
   }, [reelId, dispatch, loggedInUserData._id, selectedUserData._id]);
@@ -59,47 +57,72 @@ const Chat = React.memo(({ reelId }: any) => {
   const renderMessageItem = useCallback(({ item }) => {
     console.log(item?._id, 'item');
     const isReceiver = item.sender._id === selectedUserData._id;
-    const isVideo = item.post.media[0].mediaType === 'video/quicktime';
-    const videoThumbnailUrl: any = isVideo ? getImageLink(item?.post?.thumbnail?.mediaId) : null;
+    const isVideo = item.post.media[0].mediaType.startsWith('video');
     return (
       <TouchableOpacity
-        onPress={() =>
-          item.post.media[0].mediaType === 'video/quicktime' &&
-          navigation.navigate('SlideVideoView', { videoDetails: item })
-        }
-        className={`p-2 ${isReceiver ? 'items-start' : 'items-end'}`}>
-        {isVideo ? (
-          <>
-            <View className="relative rounded-t-md w-[49%] h-48 ">
+        onPress={() => isVideo && navigation.navigate('SlideVideoView', { videoDetails: item })}
+        className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+        <View className="h-full w-full">
+          {isVideo ? (
+            <View className="h-full w-full">
               <Image
-                source={{ uri: getImageLink(videoThumbnailUrl) }}
-                className="w-full h-full rounded-t-md"
+                source={{
+                  uri: getImageLink(item?.post?.thumbnail?.mediaId),
+                }}
+                className="w-full rounded-t-md h-full"
               />
-              <AntDesign name="play" size={24} color="#FFF" className="absolute inset-0 m-auto" />
+              <AntDesign
+                name="play"
+                size={24}
+                color="#FFF"
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '50%',
+                  marginLeft: -12,
+                  marginTop: -12,
+                }}
+              />
             </View>
-          </>
-        ) : (
-          <Image
-            source={{ uri: getImageLink(item.post.media[0].mediaId) }}
-            className="w-[49%] h-48 rounded-t-md"
-          />
-        )}
-        <View className="bg-[#e2e3e2] w-[49%] rounded-b-md">
-          <Text className=" text-black p-2 rounded-md">{item.post.subText}</Text>
+          ) : (
+            <Image
+              source={{ uri: getImageLink(item.post.media[0].mediaId) }}
+              className="w-full rounded-t-md h-full"
+            />
+          )}
         </View>
+        {item.post.subText && (
+          <View className="bg-[#e2e3e2] rounded-b-md">
+            <Text className="text-black p-2">{item.post.subText}</Text>
+          </View>
+        )}
+        <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+          {format(parseISO(item?.post?.updatedAt), 'HH:mm')}
+        </Text>
       </TouchableOpacity>
     );
   }, []);
 
   return (
     <View className="flex-1">
-      <FlatList
+      {messages.data.length > 0 ? (
+        messages.data.map((el: any, i: any) => (
+          <View className="w-full h-48 my-8">{renderMessageItem({ item: el, index: i })}</View>
+        ))
+      ) : (
+        <View className="flex-1 items-center justify-center">
+          <Text className="mt-[40%] text-xs text-[#656464]">
+            You and {userName ? userName : 'User2'} haven't shared anything yet.
+          </Text>
+        </View>
+      )}
+      {/* <FlatList
         scrollEnabled={false}
         data={messages.data}
         renderItem={renderMessageItem}
         keyExtractor={item => item._id}
         ListFooterComponent={() => (isLoading ? <ActivityIndicator /> : null)}
-      />
+      /> */}
     </View>
   );
 });

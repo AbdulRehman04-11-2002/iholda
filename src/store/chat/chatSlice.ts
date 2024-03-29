@@ -18,12 +18,12 @@ const initialState = {
   chats: {
     data: [],
     currentPage: 1,
-    totalPages: 1,
+    totalPages: 0,
   },
   messages: {
     data: [],
     currentPage: 1,
-    totalPages: 1,
+    totalPages: 0,
   },
   isLoading: false,
 };
@@ -42,6 +42,7 @@ const chatSlice = createSlice({
       } else if (action.payload === 'messages') {
         state.messages.currentPage = 1;
         state.messages.totalPages = 1;
+        state.messages.data = [];
       }
     },
   },

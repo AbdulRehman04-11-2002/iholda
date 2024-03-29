@@ -3,6 +3,8 @@ import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { height, units } from '../../../utils/helpers';
 import { useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 type Props = {
   count: number;
@@ -30,8 +32,9 @@ const CommunityItem = ({ count, title, subTitle, onPress }: Props) => (
   </Pressable>
 );
 
-const Community = ({ cp = 0, lastcp = 0 }: any) => {
+const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const navigation = useNavigation();
+  const { user } = useSelector(userSelector);
   return (
     <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
       <View className="flex-row justify-between">
@@ -39,11 +42,13 @@ const Community = ({ cp = 0, lastcp = 0 }: any) => {
           Total{'\n'}
           Community points
         </Text>
-        <Pressable
-          className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-          onPress={() => navigation.navigate('AgentPlasticStack')}>
-          <Text className="text-white text-sm">Agent</Text>
-        </Pressable>
+        {user?.isPlasticAgent && !otherUser && (
+          <Pressable
+            className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
+            onPress={() => navigation.navigate('AgentPlasticStack')}>
+            <Text className="text-white text-sm">Agent</Text>
+          </Pressable>
+        )}
       </View>
       <View className="justify-center items-center">
         <View

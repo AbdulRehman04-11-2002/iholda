@@ -1,11 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+  useMicrophonePermission,
+} from 'react-native-vision-camera';
 import { useIsFocused } from '@react-navigation/native';
 import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import { SendIcon } from '../../../../assets/referralGift';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
@@ -19,6 +24,8 @@ const formatTime = (totalSeconds: number) => {
 
 export const SlideRecordScreen = ({ navigation, route }: any) => {
   const selectedUserId = useSelector((state: any) => state.ui.selectedUserData)._id;
+  const cameraPermission = useCameraPermission();
+  const microphonePermission = useMicrophonePermission();
   const MAX_RECORDING_TIME = 60;
   const isFocused = useIsFocused();
   const device = useCameraDevice('back');
@@ -27,6 +34,29 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
   const [remainingTime, setRemainingTime] = useState(MAX_RECORDING_TIME);
   const [recordedVideo, setRecordedVideo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const renderPermissionMessage = () => {
+    if (!cameraPermission.hasPermission && microphonePermission.hasPermission) {
+      return 'Camera permission is not granted. Please enable it in your device settings to use this feature.';
+    } else if (!cameraPermission.hasPermission && !microphonePermission.hasPermission) {
+      return 'Camera and microphone permissions denied. Please enable them in your device settings to use this feature.';
+    } else if (cameraPermission.hasPermission && !microphonePermission.hasPermission) {
+      return 'Microphone permission is not granted. Please enable it in your device settings to use this feature.';
+    }
+    return 'Loading...';
+  };
+
+  const getPermissions = async () => {
+    if (!cameraPermission.hasPermission) {
+      await cameraPermission.requestPermission();
+    }
+    if (!microphonePermission.hasPermission) {
+      await microphonePermission.requestPermission();
+    }
+  };
+
+  useEffect(() => {
+    getPermissions();
+  }, []);
 
   useEffect(() => {
     let interval: any;
@@ -96,7 +126,7 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
     formData.append('receiver', selectedUserId);
 
     try {
-      const response = await fetch(`${Api.baseUrl}/post/upload`, {
+      const response = await fetch(`${Api.baseUrl}post/upload`, {
         method: 'POST',
         body: formData,
         headers: {
@@ -105,7 +135,6 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
       });
 
       const jsonResponse = await response.json();
-
       if (response.ok) {
         Toast.show({
           type: 'success',
@@ -128,6 +157,7 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
       Alert.alert('Error', 'An error occurred during upload.');
     } finally {
       setIsLoading(false);
+      navigation.goBack();
     }
   };
 
@@ -136,7 +166,11 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
       <View
         style={{ marginTop: 20, flex: 1 }}
         className="overflow-hidden rounded-[30px]  mt-4 border-white border">
-        {isFocused && device && !recordedVideo && (
+        {isFocused &&
+        device &&
+        !recordedVideo &&
+        cameraPermission.hasPermission &&
+        microphonePermission.hasPermission ? (
           <Camera
             style={StyleSheet.absoluteFill}
             ref={cameraRef}
@@ -145,19 +179,27 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
             audio={true}
             isActive={true}
           />
+        ) : (
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: 'white', textAlign: 'center' }}>{renderPermissionMessage()}</Text>
+          </View>
         )}
         {recordedVideo && (
           <Video
             source={{ uri: recordedVideo }}
             style={StyleSheet.absoluteFill}
-            resizeMode={"cover"}
+            resizeMode={ResizeMode.COVER}
             repeat={true}
             paused={false}
           />
         )}
-        <TouchableOpacity className="mx-4 my-5" onPress={() => navigation.goBack()}>
-          <Icons.CrossIcon color="white" />
-        </TouchableOpacity>
+        {(cameraPermission.hasPermission || microphonePermission.hasPermission) && (
+          <TouchableOpacity
+            className={`mx-4 my-5 ${recordedVideo && 'absolute'}`}
+            onPress={() => navigation.goBack()}>
+            <Icons.CrossIcon color="white" />
+          </TouchableOpacity>
+        )}
         {!recordedVideo && (
           <View className="self-center absolute bottom-10">
             <Text className="text-white text-xl">{formatTime(remainingTime)}</Text>
@@ -173,18 +215,24 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
         }}>
         {!recordedVideo && (
           <TouchableOpacity
+            disabled={!cameraPermission.hasPermission || !microphonePermission.hasPermission}
             className="w-20 h-20 bg-transparent border border-white rounded-full flex items-center justify-center"
             onPress={handleRecordPress}>
             <View className={`w-8 h-8 bg-red-500 ${!isRecording ? 'rounded-full' : 'w-6 h-6'}`} />
           </TouchableOpacity>
         )}
-        {recordedVideo && (
+        {recordedVideo && !isLoading && (
           <TouchableOpacity
             className="bg-[#01e1f7] w-[70%] flex-row justify-center items-center py-2.5 rounded-3xl mb-2.5 mt-5"
             onPress={uploadVideo}>
             <Text className="text-xl font-bold mx-2">Send</Text>
             <SendIcon />
           </TouchableOpacity>
+        )}
+        {isLoading && (
+          <View className="items-center justify-center h-20">
+            <ActivityIndicator animating={true} size={32} color={'white'} />
+          </View>
         )}
       </View>
     </View>

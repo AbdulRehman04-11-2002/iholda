@@ -110,7 +110,12 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
         key={0}
         metsUserId={data?.data?.user._id}
       />,
-      <Community cp={data?.data?.user?.cp} lastcp={data?.data?.user?.lastCp} key={1} />,
+      <Community
+        otherUser={true}
+        cp={data?.data?.user?.cp}
+        lastcp={data?.data?.user?.lastCp}
+        key={1}
+      />,
       // <Wallet key={2} />,
       <Shared
         userId={data?.data?.user._id ?? ''}
@@ -118,7 +123,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
         loginUserId={user?._id ?? ''}
         key={2}
       />,
-      <Slide key={3} otherProfile={true} />,
+      <Slide key={3} otherProfile={true} username={username} />,
     ]?.[index] || [];
 
   return (

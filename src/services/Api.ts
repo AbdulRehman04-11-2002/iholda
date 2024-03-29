@@ -901,7 +901,10 @@ class ApiClass {
         ...this._getAuthorization(this.token),
       })
       .get()
-      .json(result => result);
+      .json(result => {
+        console.log(result, 'met and friend rank');
+        return result;
+      });
 
   addMoment = async () =>
     await this.externalApi

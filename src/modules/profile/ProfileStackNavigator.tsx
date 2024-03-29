@@ -12,7 +12,6 @@ import ProfileScreen from './screens/ProfileScreen';
 import SideProfessionProfileScreen from './screens/SideProfessionProfile';
 import FollowersScreen from './screens/FollowersScreen';
 import { SlideRecordScreen } from './screens/SlideRecordScreen';
-import { SlideViewScreen } from './screens/SlideVideoViewScreen';
 
 export type ProfileStackParamList = {
   Profile: undefined;
@@ -70,11 +69,6 @@ export default function ProfileStackNavigator() {
         options={commonOptions}
         name="SlideRecord"
         component={SlideRecordScreen}
-      />
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="SlideVideoView"
-        component={SlideViewScreen}
       />
     </ProfileStack.Navigator>
   );

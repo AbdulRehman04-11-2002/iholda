@@ -12,6 +12,7 @@ type Props = {
     user2: string;
   };
   time?: string;
+  onPress?: () => void;
 };
 
 const SharedMomentActivity = ({
@@ -22,8 +23,9 @@ const SharedMomentActivity = ({
   time = '30s',
   onPressAvatar1,
   onPressAvatar2,
+  onPress,
 }: Props) => (
-  <View className="flex-row items-center mb-7">
+  <TouchableOpacity className="flex-row items-center mb-7" onPress={onPress}>
     <View className="flex-row">
       <TouchableOpacity
         onPress={onPressAvatar1}
@@ -51,7 +53,7 @@ const SharedMomentActivity = ({
     <View>
       <Image source={{ uri: momentThumbnail }} className="w-10 h-10 rounded-md" />
     </View>
-  </View>
+  </TouchableOpacity>
 );
 
 export default SharedMomentActivity;

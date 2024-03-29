@@ -44,6 +44,7 @@ import PlasticScreen from '../modules/plastic/screens/PlasticScreen';
 import ReportPost from '../modules/feed/screens/ReportPost';
 import DeletePostModal from '../modules/feed/components/DeletePostModal';
 import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
+import { SlideViewScreen } from '../modules/profile/screens/SlideVideoViewScreen';
 
 const MainStack = createNativeStackNavigator();
 
@@ -59,7 +60,7 @@ export default function MainNavigator() {
   const tokens = useSelector(tokensSelector);
   const queryId = useSelector(queryIdSelector);
   const userData = useSelector(userSelector);
-  console.log("🚀 ~ MainNavigator ~ userData:", userData)
+  console.log('🚀 ~ MainNavigator ~ userData:', userData);
   const { status } = userAppInit();
 
   React.useEffect(() => {
@@ -208,7 +209,11 @@ export default function MainNavigator() {
             name="OtherUserProfileMain"
             component={OtherUserProfileScreen}
           />
-
+          <MainStack.Screen
+            options={commonOptions}
+            name="SlideVideoView"
+            component={SlideViewScreen}
+          />
           <MainStack.Screen
             options={commonOptions}
             name="PlasticActivityScreen"

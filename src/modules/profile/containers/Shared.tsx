@@ -9,6 +9,7 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
+import { useNavigation } from '@react-navigation/native';
 
 const Shared = ({
   userId,
@@ -20,6 +21,7 @@ const Shared = ({
   loginUserId: string;
 }) => {
   const [data, setData] = useState<any[]>([]);
+  const navigation = useNavigation();
   const { user } = useSelector(userSelector);
   const { data: friendAndMetData, refetch } = useQuery(
     'freindRandAndMetCount',
@@ -74,7 +76,7 @@ const Shared = ({
           </Text>
           <CustomReferenceButton
             title="scan"
-            onPress={() => console.log('something')}
+            onPress={() => navigation.navigate('MomentsStack')}
             extraStyles={{ borderColor: 'white' }}
             customContainerClass={'bg-black w-32 px-6 mt-8 py-1.5'}
             customTextClass={'text-white text-base'}

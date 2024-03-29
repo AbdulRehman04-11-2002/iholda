@@ -40,6 +40,7 @@ export const Slide = ({ otherProfile, username }: any) => {
           return (
             <ChatContact
               key={index}
+              time={chat?.chat?.updatedAt}
               receiver={contact}
               itemId={chat._id}
               onPress={() => handlePress(chat._id, contact)}

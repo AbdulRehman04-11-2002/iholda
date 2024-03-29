@@ -164,8 +164,8 @@ const ProfileScreen = ({ route, navigation }: any) => {
             ListFooterComponent={<View className="h-10" />}
             nestedScrollEnabled={false}
             // horizontal
-            onEndReached={index === 3 ? handleEndReached : null}
-            onEndReachedThreshold={index === 3 ? 0.8 : null}
+            // onEndReached={index === 3 ? handleEndReached : null}
+            // onEndReachedThreshold={index === 3 ? 0.8 : null}
             className={'flex-1'}
             renderItem={({ item }) => item}
             ListHeaderComponent={

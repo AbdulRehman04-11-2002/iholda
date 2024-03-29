@@ -3,8 +3,8 @@ import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { format, parseISO } from 'date-fns';
 
-export const ChatContact = ({ receiver, onPress, itemId }) => {
-  const formattedTime = receiver.updatedAt ? format(parseISO(receiver.updatedAt), 'p') : 'N/A';
+export const ChatContact = ({ receiver, onPress, itemId, time }) => {
+  const formattedTime = time ? format(parseISO(time), 'p') : 'N/A';
   return (
     <TouchableOpacity
       className="bg-[#f7f6f7] rounded-lg pl-4 py-3 justify-between flex-row items-center pr-3 my-1"

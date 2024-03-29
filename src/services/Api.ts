@@ -280,7 +280,7 @@ class ApiClass {
     }
   };
 
-  getReelMessages = async ({ userId, page = 1, limit = 10 }) => {
+  getReelMessages = async ({ userId, page = 1, limit = 25 }) => {
     try {
       const url = `reel-chat/messages/${userId}?page=${page}&limit=${limit}`;
       const response = await this.externalApi.url(url).get().json();

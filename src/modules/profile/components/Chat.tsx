@@ -27,7 +27,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   const { messages, isLoading } = useSelector(state => state.chat);
   const selectedUserData = useSelector(state => state.ui.selectedUserData);
   const loggedInUserData = useSelector(selectUser);
-  console.log(messages, 'messages');
+  const reversedMessages = messages.data.slice().reverse();
   const handleNewMessage = newMessage => {
     dispatch(addMessage(newMessage));
   };
@@ -55,12 +55,11 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   };
 
   const renderMessageItem = useCallback(({ item }) => {
-    console.log(item?._id, 'item');
     const isReceiver = item.sender._id === selectedUserData._id;
     const isVideo = item.post.media[0].mediaType.startsWith('video');
     return (
       <TouchableOpacity
-        onPress={() => isVideo && navigation.navigate('SlideVideoView', { videoDetails: item })}
+        onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
         className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
         <View className="h-full w-full">
           {isVideo ? (
@@ -105,8 +104,8 @@ const Chat = React.memo(({ reelId, userName }: any) => {
 
   return (
     <View className="flex-1">
-      {messages.data.length > 0 ? (
-        messages.data.map((el: any, i: any) => (
+      {reversedMessages.length > 0 ? (
+        reversedMessages.map((el: any, i: any) => (
           <View className="w-full h-48 my-8">{renderMessageItem({ item: el, index: i })}</View>
         ))
       ) : (

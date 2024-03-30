@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
+  const flatListRef = useRef(null);
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
   // const { data, refetch } = useQuery(
@@ -66,6 +67,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
 
   const invitedBy = data?.data.user?.invitedBy;
   const username = data?.data?.user.userName;
+  console.log(data?.data?.user.photo, 'photo');
   const avatar = data?.data?.user.photo?.mediaId;
 
   const dateString: any = data?.data?.user?.dateJoined;
@@ -130,6 +132,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
     <View className="flex-1 bg-white">
       {data ? (
         <Animated.FlatList
+          ref={flatListRef}
           numColumns={3}
           data={[RenderedComponent]}
           onScroll={scrollHandler}
@@ -140,6 +143,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
           renderItem={({ item }) => item}
           ListHeaderComponent={
             <ProfileHeader
+              flatListRef={flatListRef}
               navigation={navigation}
               navigate={navigation.push}
               verified={data?.data?.user?.basicVerification?.isVerified ?? false}

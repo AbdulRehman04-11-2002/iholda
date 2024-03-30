@@ -1,4 +1,4 @@
-import {useRef, useState, version} from 'react';
+import { useRef, useState, version } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -10,28 +10,28 @@ import {
   TouchableOpacity,
   Pressable,
 } from 'react-native';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
-import {useKeyboardVisible} from '../../../hooks/useKeyboardVisible';
-import {useMutation} from 'react-query';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
-import {text} from '../../../theme/text';
-import BottomSheet, {BottomSheetScrollView} from '@gorhom/bottom-sheet';
-import {useMemo} from 'react';
+import { text } from '../../../theme/text';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useMemo } from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-import {AuthStackParamList} from '../AuthStackNavigator';
-import {RootState} from '../../../store/store';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {useAppDispatch} from '../../../hooks/useAppDispatch';
-import {setTokensAndQueryId} from '../../../store/auth/userSlice';
-import {setQrCode} from '../../../store/plastic/userPlasticSlice';
+import { AuthStackParamList } from '../AuthStackNavigator';
+import { RootState } from '../../../store/store';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useAppDispatch } from '../../../hooks/useAppDispatch';
+import { setTokensAndQueryId } from '../../../store/auth/userSlice';
+import { setQrCode } from '../../../store/plastic/userPlasticSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
-import {BottomSheetMethods} from '@gorhom/bottom-sheet/lib/typescript/types';
+import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 const privacyPolicyInfo = [
   {
@@ -101,17 +101,15 @@ const privacyPolicyInfo = [
   },
   {
     section: 'Agreement',
-    content:
-      'By using iHolda, you agree to the terms outlined in this Privacy Policy.',
+    content: 'By using iHolda, you agree to the terms outlined in this Privacy Policy.',
   },
   {
     section: 'Contact Information',
-    content:
-      'support@iholda.com | 182 - 184 High Street, E6 2JALondon, United Kingdom',
+    content: 'support@iholda.com | 182 - 184 High Street, E6 2JALondon, United Kingdom',
   },
 ];
 
-const KeyboardAvoid = ({children}: any) =>
+const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
     <KeyboardAvoidingView behavior="position">{children}</KeyboardAvoidingView>
   ) : (
@@ -123,70 +121,62 @@ const EULA = () => (
     <View className="flex-row px-3">
       <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
       <Text className="pl-2 leading-6 text-black text-17">
-        <Text className="font-Bold">End User License Agreement (EULA):</Text> By
-        registering for iHolda, users are required to agree to the terms
-        outlined in our End User License Agreement (EULA). This agreement serves
-        as a binding contract between users and iHolda, establishing the terms
-        of use, rights, and responsibilities associated with accessing and using
-        our services.
+        <Text className="font-Bold">End User License Agreement (EULA):</Text> By registering for
+        iHolda, users are required to agree to the terms outlined in our End User License Agreement
+        (EULA). This agreement serves as a binding contract between users and iHolda, establishing
+        the terms of use, rights, and responsibilities associated with accessing and using our
+        services.
       </Text>
     </View>
 
     <View className="flex-row px-3">
       <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
       <Text className="pl-2 leading-6 text-black text-17">
-        <Text className="font-Bold">Zero Tolerance Policy:</Text> Our EULA
-        unequivocally states that iHolda maintains a strict zero tolerance
-        policy towards objectionable content, abusive behavior, or any form of
-        misconduct within our community. This includes, but is not limited to,
-        harassment, hate speech, discrimination, threats, or any harmful conduct
-        directed towards other users or entities within our community.
+        <Text className="font-Bold">Zero Tolerance Policy:</Text> Our EULA unequivocally states that
+        iHolda maintains a strict zero tolerance policy towards objectionable content, abusive
+        behavior, or any form of misconduct within our community. This includes, but is not limited
+        to, harassment, hate speech, discrimination, threats, or any harmful conduct directed
+        towards other users or entities within our community.
       </Text>
     </View>
 
     <View className="flex-row px-3">
       <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
       <Text className="pl-2 leading-6 text-black text-17">
-        <Text className="font-Bold">Community Guidelines Enforcement:</Text>{' '}
-        Users are expected to adhere to the community guidelines outlined in our
-        EULA. Violations of these guidelines may result in account suspension or
-        termination, at the discretion of iHolda.
+        <Text className="font-Bold">Community Guidelines Enforcement:</Text> Users are expected to
+        adhere to the community guidelines outlined in our EULA. Violations of these guidelines may
+        result in account suspension or termination, at the discretion of iHolda.
       </Text>
     </View>
 
     <View className="flex-row px-3">
       <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
       <Text className="pl-2 leading-6 text-black text-17">
-        <Text className="font-Bold">Reporting Mechanisms:</Text> Our EULA
-        provides clear instructions on how users can report objectionable
-        content or abusive behavior encountered within our app. Reporting
-        mechanisms are easily accessible and user-friendly within the app,
-        empowering users to contribute to the maintenance of a safe and
-        respectful community environment. To report or block a disturbing
-        content, users can click on the share button on the content which will
-        bring up bottom menu on which users can click on
+        <Text className="font-Bold">Reporting Mechanisms:</Text> Our EULA provides clear
+        instructions on how users can report objectionable content or abusive behavior encountered
+        within our app. Reporting mechanisms are easily accessible and user-friendly within the app,
+        empowering users to contribute to the maintenance of a safe and respectful community
+        environment. To report or block a disturbing content, users can click on the share button on
+        the content which will bring up bottom menu on which users can click on
       </Text>
     </View>
 
     <View className="flex-row px-3">
       <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
       <Text className="pl-2 leading-6 text-black text-17">
-        <Text className="font-Bold">Consequences of Violations:</Text> Users who
-        violate the terms of our EULA may face disciplinary actions, including
-        but not limited to account suspension, content removal, or permanent
-        account termination. iHolda reserves the right to take appropriate
-        action against individuals or entities found to be in breach of the
-        EULA.
+        <Text className="font-Bold">Consequences of Violations:</Text> Users who violate the terms
+        of our EULA may face disciplinary actions, including but not limited to account suspension,
+        content removal, or permanent account termination. iHolda reserves the right to take
+        appropriate action against individuals or entities found to be in breach of the EULA.
       </Text>
     </View>
 
     <View className="flex-row px-3">
       <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
       <Text className="pl-2 leading-6 text-black text-17">
-        <Text className="font-Bold">User Responsibility:</Text> By agreeing to
-        our EULA, users acknowledge their responsibility to contribute
-        positively to our community, uphold the values of respect and
-        inclusivity, and refrain from engaging in any behavior that may
+        <Text className="font-Bold">User Responsibility:</Text> By agreeing to our EULA, users
+        acknowledge their responsibility to contribute positively to our community, uphold the
+        values of respect and inclusivity, and refrain from engaging in any behavior that may
         compromise the safety or well-being of others.
       </Text>
     </View>
@@ -194,11 +184,10 @@ const EULA = () => (
     <View className="flex-row px-3">
       <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
       <Text className="pl-2 leading-6 text-black text-17">
-        <Text className="font-Bold">Continuous Review and Updates:</Text> Our
-        EULA is subject to periodic review and updates to ensure its
-        effectiveness in maintaining a safe and welcoming community environment.
-        Users will be notified of any changes to the EULA, and continued use of
-        iHolda constitutes acceptance of the updated terms.
+        <Text className="font-Bold">Continuous Review and Updates:</Text> Our EULA is subject to
+        periodic review and updates to ensure its effectiveness in maintaining a safe and welcoming
+        community environment. Users will be notified of any changes to the EULA, and continued use
+        of iHolda constitutes acceptance of the updated terms.
       </Text>
     </View>
   </>
@@ -208,10 +197,9 @@ const TAndC = () => (
   <>
     <View className="flex-row px-3 pb-2">
       <Text className="pl-2 leading-6 text-black text-17">
-        Welcome to iHolda, where community, creativity, and commerce converge.
-        The following Terms and Conditions govern your use of our application
-        iHolda. By using our app, you agree to comply with these terms, which
-        form a legally binding agreement between you and iHolda.
+        Welcome to iHolda, where community, creativity, and commerce converge. The following Terms
+        and Conditions govern your use of our application iHolda. By using our app, you agree to
+        comply with these terms, which form a legally binding agreement between you and iHolda.
       </Text>
     </View>
 
@@ -298,9 +286,7 @@ const TAndC = () => (
       <View className="flex-row px-3">
         <View className="bg-black w-[4px] h-[4px] rounded-full mt-[10px]" />
         <View>
-          <Text className="pl-2 leading-6 text-black text-17 font-Bold">
-            {e.head}:
-          </Text>
+          <Text className="pl-2 leading-6 text-black text-17 font-Bold">{e.head}:</Text>
           {e.texts.map(el => (
             <View className="flex-row px-3">
               <View className="bg-black w-[4px] h-[4px] rounded-full mt-[11px]" />
@@ -319,16 +305,12 @@ const PrivacyPolicy = () => (
   <>
     <View className="flex-row px-3 pb-2">
       <Text className="pl-2 leading-6 text-black text-17">
-        Welcome to iHolda, where your privacy and security are our top
-        priorities. This Privacy Policy outlines how we collect, use, disclose,
-        and safeguard your personal information when you use our application
-        iHolda.
+        Welcome to iHolda, where your privacy and security are our top priorities. This Privacy
+        Policy outlines how we collect, use, disclose, and safeguard your personal information when
+        you use our application iHolda.
       </Text>
     </View>
-    <Text className="pl-2 leading-6 text-black text-17 font-Bold">
-      {' '}
-      Information We Collect:
-    </Text>
+    <Text className="pl-2 leading-6 text-black text-17 font-Bold"> Information We Collect:</Text>
 
     {privacyPolicyInfo.map((e, i) => (
       <View className="flex-row px-3">
@@ -370,24 +352,20 @@ const titles: any = {
 const CreateUnlockPinScreen = () => {
   if (Platform.OS === 'android') LayoutAnimation.linear();
   const isVisibleKeyboard = useKeyboardVisible();
-  console.log(
-    '🚀 ~ CreateUnlockPinScreen ~ isVisibleKeyboard:',
-    isVisibleKeyboard,
-  );
-  const {navigate} = useNavigation<NavigationProp<AuthStackParamList>>();
+  console.log('🚀 ~ CreateUnlockPinScreen ~ isVisibleKeyboard:', isVisibleKeyboard);
+  const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
   const [pin, setPin] = useState('');
   const [rePin, setRePin] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const {mutate, isLoading, error} = useMutation(Api.authRegister);
+  const { mutate, isLoading, error } = useMutation(Api.authRegister);
   const disabledButton = !pin || !rePin || pin !== rePin;
   const userInfo = useSelector(userSelector);
   const [content, setContent] = useState('');
   const dispatch = useAppDispatch();
 
   const snapPoints = useMemo(() => ['90%'], []);
-  const bottomSheetRef: React.Ref<BottomSheetMethods> =
-    useRef<BottomSheet>(null);
+  const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
   const ContentToRender = contents[content];
   const TitleToRender = titles[content];
@@ -408,7 +386,7 @@ const CreateUnlockPinScreen = () => {
         userName: userInfo.username,
         phone: userInfo.phone,
         countryCode: userInfo.countryCode,
-        fcmToken: '1234567',
+        fcmToken: userInfo.fcmToken,
       },
       {
         onSuccess: result => {
@@ -431,14 +409,13 @@ const CreateUnlockPinScreen = () => {
           setErrorText(
             errorMessage.includes('usereName') ||
               errorMessage.includes('userName_1') ||
-              errorMessage ===
-                '"userName" length must be at least 5 characters long'
+              errorMessage === '"userName" length must be at least 5 characters long'
               ? 'Try a different Username.'
-              : 'Please choose a stronger password',
+              : 'Please choose a stronger password'
           );
           setModalVisible(true);
         },
-      },
+      }
     );
   };
 
@@ -477,14 +454,10 @@ const CreateUnlockPinScreen = () => {
         {!isVisibleKeyboard ? (
           <Text className="text-white font-Regular mb-8 mt-10 px-2">
             By Confirming and creating your account, you agree to iHolda’s{' '}
-            <Text
-              onPress={() => onPenSheet('EULA')}
-              className="font-Bold text-black underline ">
+            <Text onPress={() => onPenSheet('EULA')} className="font-Bold text-black underline ">
               EULA Terms and conditions,
             </Text>{' '}
-            <Text
-              onPress={() => onPenSheet('TAndC')}
-              className="font-Bold text-black underline ">
+            <Text onPress={() => onPenSheet('TAndC')} className="font-Bold text-black underline ">
               Terms and conditions of use
             </Text>
             and{' '}
@@ -493,9 +466,9 @@ const CreateUnlockPinScreen = () => {
               className="font-Bold text-black underline ">
               Privacy policies
             </Text>
-            . iHolda will not tolerate any objectionable content or users with
-            abusive behaviours on this platform and any user who is found to go
-            against these terms will have their account suspended or terminated.
+            . iHolda will not tolerate any objectionable content or users with abusive behaviours on
+            this platform and any user who is found to go against these terms will have their
+            account suspended or terminated.
           </Text>
         ) : (
           <View className="h-[50]" />
@@ -522,8 +495,8 @@ const CreateUnlockPinScreen = () => {
         index={-1}
         snapPoints={snapPoints}
         // onChange={handleSheetChanges}
-        handleIndicatorStyle={{display: 'none'}}
-        handleStyle={{display: 'none'}}
+        handleIndicatorStyle={{ display: 'none' }}
+        handleStyle={{ display: 'none' }}
         style={{
           borderRadius: 25,
           overflow: 'hidden',

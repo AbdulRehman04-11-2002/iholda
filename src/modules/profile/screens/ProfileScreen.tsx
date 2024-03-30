@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,6 +49,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
+  const flatListRef = useRef(null);
   const chatPagination = useSelector(selectChatPagination);
   const messagePagination = useSelector(selectMessagePagination);
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
@@ -141,13 +142,14 @@ const ProfileScreen = ({ route, navigation }: any) => {
 
   const onRightFling = ({ nativeEvent }) => {
     if (nativeEvent.state === State.ACTIVE) {
+      dispatch(setRecordButtonFalse());
       setIndex(prevIndex => Math.max(prevIndex - 1, 0));
     }
   };
 
   const onLeftFling = ({ nativeEvent }) => {
     if (nativeEvent.state === State.ACTIVE) {
-      console.log(nativeEvent);
+      dispatch(setRecordButtonFalse());
       setIndex(prevIndex => Math.min(prevIndex + 1, 3));
     }
   };
@@ -158,6 +160,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
         <FlingGestureHandler direction={Directions.LEFT} onHandlerStateChange={onLeftFling}>
           <Animated.FlatList
             numColumns={4}
+            ref={flatListRef}
             data={[user?.isPlasticAgent ? AgentRenderedComponent : RenderedComponent]}
             onScroll={scrollHandler}
             stickyHeaderIndices={[0]}
@@ -172,6 +175,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
               <ProfileHeader
                 navigation={navigation}
                 navigate={navigation.push}
+                flatListRef={flatListRef}
                 user={user}
                 verified={user?.basicVerification?.isVerified ?? false}
                 top={top}

@@ -60,6 +60,7 @@ const toastConfig: ToastConfig = {
 };
 
 const App = () => {
+  const [fcmToken, setFcmToken] = useState('');
   useEffect(() => {
     if (Platform.OS === 'ios') {
       requestUserPermission();
@@ -92,6 +93,7 @@ const App = () => {
     const fetchAndLogToken = async () => {
       const fcmToken = await messaging().getToken();
       if (fcmToken) {
+        setFcmToken(fcmToken);
         console.log('Your Firebase Token is:', fcmToken);
       } else {
         console.log('Failed to get FCM token');
@@ -117,7 +119,7 @@ const App = () => {
             onClose={() => checkNetworkStatus()}
             buttonTitle="Try Again"
           />
-          <MainNavigator />
+          <MainNavigator fcmToken={fcmToken} />
         </QueryClientProvider>
         <Toast config={toastConfig} />
       </Provider>

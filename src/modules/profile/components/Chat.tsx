@@ -104,7 +104,9 @@ const Chat = React.memo(({ reelId, userName }: any) => {
 
   return (
     <View className="flex-1">
-      {reversedMessages.length > 0 ? (
+      {isLoading ? (
+        <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
+      ) : reversedMessages.length > 0 ? (
         reversedMessages.map((el: any, i: any) => (
           <View className="w-full h-48 my-8">{renderMessageItem({ item: el, index: i })}</View>
         ))
@@ -115,6 +117,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
           </Text>
         </View>
       )}
+
       {/* <FlatList
         scrollEnabled={false}
         data={messages.data}

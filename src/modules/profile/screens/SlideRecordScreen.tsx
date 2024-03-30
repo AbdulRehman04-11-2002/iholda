@@ -8,13 +8,18 @@ import {
 } from 'react-native-vision-camera';
 import { useIsFocused } from '@react-navigation/native';
 import Icons from '../../../components/Icons';
-import Input from '../../../components/Input';
 import { SendIcon } from '../../../../assets/referralGift';
-import Video, { ResizeMode } from 'react-native-video';
+import Video from 'react-native-video';
 import mime from 'mime';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { Video as VideoCompressor } from 'react-native-compressor';
+import { useMutation } from 'react-query';
+import RNFetchBlob from 'react-native-blob-util';
+import { uploadFile } from '../../../services/Upload';
+import { generateUniqueId } from '../../../utils/helpers';
+import { updateProgress } from '../../../store/postProgress/progressSlice';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -28,6 +33,7 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
   const microphonePermission = useMicrophonePermission();
   const MAX_RECORDING_TIME = 60;
   const isFocused = useIsFocused();
+  const dispatch = useDispatch();
   const device = useCameraDevice('back');
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -105,60 +111,83 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
       startRecording();
     }
   };
+  const { mutateAsync } = useMutation(Api.createPost);
+  const createPost = (filesData: any) => {
+    const reqObj: any = {
+      visibility: 'Private',
+      receiver: selectedUserId,
+    };
+    reqObj['media'] = filesData?.resData.data?.data?.media;
 
+    mutateAsync(reqObj, {
+      onSuccess: data => {
+        console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
+        Toast.show({
+          type: 'success',
+          text1: 'Your post will be shared',
+          visibilityTime: 5000,
+        });
+        navigation.goBack();
+      },
+      onError: (err: any) => {
+        const errorMessageObject = JSON.parse(err?.message);
+        const errorMessage = errorMessageObject?.message;
+        Alert.alert('Error', errorMessage);
+        navigation.goBack();
+      },
+    });
+  };
   const uploadVideo = async () => {
-    if (!recordedVideo) {
-      Alert.alert('Error', 'No video to upload.');
-      return;
-    }
-
+    if (isLoading) return;
     setIsLoading(true);
-    let formData = new FormData();
-    const newVideoUri = 'file://' + recordedVideo;
+    let videoObject;
 
-    const videoObject = {
-      name: newVideoUri.split('/').pop(),
+    const id = generateUniqueId();
+    const result = await VideoCompressor.compress(
+      recordedVideo,
+      { compressionMethod: 'auto' },
+      cProgress => {
+        console.log('Compression Progress: ', cProgress);
+      }
+    );
+
+    let newVideoUri = result;
+    videoObject = {
+      name: newVideoUri?.split('/')?.pop(),
       type: mime.getType(newVideoUri),
       uri: newVideoUri,
     };
-    formData.append('media', videoObject);
-    formData.append('visibility', 'Private');
-    formData.append('receiver', selectedUserId);
+    const media: any = videoObject;
 
-    try {
-      const response = await fetch(`${Api.baseUrl}post/upload`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+    const uploadData = [
+      {
+        name: 'media',
+        filename: media?.name,
+        type: media?.type,
+        data: RNFetchBlob.wrap(media?.uri),
+      },
+    ];
 
-      const jsonResponse = await response.json();
-      if (response.ok) {
-        Toast.show({
-          type: 'success',
-          text1: 'Your post will be shared.',
-          visibilityTime: 5000,
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        console.log('🚀 ~ makePost ~ d:', d, d?.data?.data);
+        createPost({
+          status: d?.statusCode,
+          resData: d,
+          id: rId,
         });
-      } else {
-        Alert.alert('Upload Error', jsonResponse.message || 'An error occurred during upload.');
+      },
+      id,
+      (postId, progress) => {
+        dispatch(
+          updateProgress({
+            id: postId,
+            progress: 100,
+          })
+        );
       }
-      if (response?.status === 400) {
-        Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
-        return;
-      }
-      if (response?.status !== 200) {
-        Alert.alert('Error', 'Something went wrong.');
-        return;
-      }
-    } catch (error) {
-      console.error(error);
-      Alert.alert('Error', 'An error occurred during upload.');
-    } finally {
-      setIsLoading(false);
-      navigation.goBack();
-    }
+    );
   };
 
   return (
@@ -188,12 +217,12 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
           <Video
             source={{ uri: recordedVideo }}
             style={StyleSheet.absoluteFill}
-            resizeMode={ResizeMode.COVER}
+            resizeMode={'cover'}
             repeat={true}
             paused={false}
           />
         )}
-        {(cameraPermission.hasPermission || microphonePermission.hasPermission) && (
+        {cameraPermission.hasPermission && microphonePermission.hasPermission && (
           <TouchableOpacity
             className={`mx-4 my-5 ${recordedVideo && 'absolute'}`}
             onPress={() => navigation.goBack()}>

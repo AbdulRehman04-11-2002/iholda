@@ -37,6 +37,7 @@ export const CustomReferenceInput = ({
         className={`bg-neutral-200 rounded-3xl h-12 px-4 ${props.customTextInputClass} ${
           hasError ? 'border-red-600 border-2' : ''
         }`}
+        style={{ color: 'black' }}
         placeholderTextColor={'gray'}
         textAlignVertical={props.textAlignVertical}
         multiline={props.multiline}

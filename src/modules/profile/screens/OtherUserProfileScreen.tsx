@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { BackHandler, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -60,6 +60,23 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   useEffect(() => {
     if (isFocused) getUser();
   }, [isFocused]);
+
+  useEffect(() => {
+    const backAction = () => {
+      if (index !== 0) {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        setIndex(0);
+        return true;
+      } else {
+        navigation.goBack();
+        return true;
+      }
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    return () => backHandler.remove();
+  }, [index, navigation]);
 
   const { user } = useSelector(userSelector);
 
@@ -122,6 +139,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
       <Shared
         userId={data?.data?.user._id ?? ''}
         userName={data?.data?.user.userName ?? ''}
+        otherUserAvatar={data?.data?.user?.photo?.mediaId}
         loginUserId={user?._id ?? ''}
         key={2}
       />,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Image, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Text, View } from 'react-native';
 import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
@@ -15,14 +15,17 @@ const Shared = ({
   userId,
   userName,
   loginUserId,
+  otherUserAvatar,
 }: {
   userId: string;
   userName: string;
   loginUserId: string;
+  otherUserAvatar: string;
 }) => {
   const [data, setData] = useState<any[]>([]);
   const navigation = useNavigation();
   const { user } = useSelector(userSelector);
+  const [isLoading, setIsLoading] = useState(false);
   const { data: friendAndMetData, refetch } = useQuery(
     'freindRandAndMetCount',
     () => Api.getMetAndFriendRank(userId),
@@ -32,19 +35,27 @@ const Shared = ({
   );
 
   async function getTwoUserMet() {
+    setIsLoading(true);
     try {
       const response = await fetch(Api.baseUrl + `met?userId=${loginUserId}&userId2=${userId}`, {
         method: 'GET',
       });
 
-      if (response?.status !== 200) return;
+      if (response?.status !== 200) {
+        setIsLoading(false);
+        return;
+      }
 
       const res = await response.json();
-      if (!res?.data?.data) return;
-
+      if (!res?.data?.data) {
+        setIsLoading(false);
+        return;
+      }
       setData(res.data.data);
+      setIsLoading(false);
       //       console.log('🚀 ~ file: FeedDetailView.tsx:67 ~ getTwoUserMet ~ res:', res.data.data);
     } catch (error) {
+      setIsLoading(false);
       console.log('~ getTwoUserMet ~ error:', error);
     }
   }
@@ -54,7 +65,9 @@ const Shared = ({
   }, []);
   return (
     <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
-      {friendAndMetData?.data?.metUserCount === 0 ? (
+      {isLoading ? (
+        <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
+      ) : friendAndMetData?.data?.metUserCount === 0 ? (
         <View className="items-center py-8">
           <View className="flex-row self-center first-letter:justify-center w-full">
             <Image
@@ -64,12 +77,15 @@ const Shared = ({
               className={'w-20 h-20 rounded-2xl -rotate-30 left-3'}
               style={{ borderColor: '#01c310', borderWidth: 4 }}
             />
-            <View
-              className={
-                'w-20 h-20 rounded-2xl border-4 border-[#01c310] rotate-30 -left-3 top-1 bg-white justify-center items-center'
-              }>
-              <Text className="text-black text-36">?</Text>
-            </View>
+            <Image
+              source={{
+                uri: otherUserAvatar
+                  ? getImageLink(otherUserAvatar)
+                  : 'https://i.ibb.co/TRtHRG3/Untitled.png',
+              }}
+              className={'w-20 h-20 rounded-2xl rotate-30 -left-3 top-1'}
+              style={{ borderColor: '#01c310', borderWidth: 4 }}
+            />
           </View>
           <Text className="text-center text-base my-10 mx-4 text-[#737372]">
             You haven't met @{userName} physically yet

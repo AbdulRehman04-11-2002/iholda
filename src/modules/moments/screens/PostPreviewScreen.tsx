@@ -89,7 +89,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
-  console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
+  // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
@@ -176,7 +176,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     mutateAsync(reqObj, {
       onSuccess: data => {
-        console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
+        console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
         dispatch(completeProgress({ id: filesData?.id }));
 
         // if (data.status !== 200) {

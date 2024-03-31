@@ -30,7 +30,7 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
       Toast.show({
         type: 'error',
         text1: 'Sorry',
-        text2: 'The account you are trying to access has been deleted',
+        text2: 'This user has been deleted',
       });
 
       return true;

@@ -32,6 +32,8 @@ export default function SelectUserBotttom({
 }: Props) {
   const { data } = useQuery('userFollowing', Api.getUserFollowing);
   const [users, setUsers] = useState<any>();
+  const [selectedIndex, setSelectedIndex] = useState<number>();
+  console.log("🚀 ~ selectedIndex:", selectedIndex)
 
   useEffect(() => {
     if (data) setUsers(data);
@@ -56,10 +58,13 @@ export default function SelectUserBotttom({
     []
   );
 
-  const onPressItem = (e: any) => {
+  const onPressItem = (e: any, i: number) => {
     const itemId = e?._id;
     const userName = e.userName;
     if (!itemId) return;
+    setSelectedIndex(i);
+    setSelectedUsers([{ _id: itemId, userName }]);
+    return;
     const isUserAlreadySelected = selectedUsers.some((user: any) => user._id === itemId);
 
     if (isUserAlreadySelected) {
@@ -72,9 +77,9 @@ export default function SelectUserBotttom({
   };
 
   const renderItem = useCallback(
-    ({ item: e }: any) => (
+    ({ item: e, index }: any) => !e?.userName?null:(
       <TouchableOpacity
-        onPress={() => onPressItem(e)}
+        onPress={() => onPressItem(e, index)}
         className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center">
         <View
           //           onPress={() => onPressItem(e)}
@@ -90,7 +95,7 @@ export default function SelectUserBotttom({
             style={{
               height: '100%',
               width: '100%',
-              backgroundColor: selectedUsers.some((user: any) => user._id === e._id)
+              backgroundColor: selectedIndex === index
                 ? '#000000'
                 : 'transparent',
               borderRadius: 100,

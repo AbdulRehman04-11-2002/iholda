@@ -32,8 +32,7 @@ import Video from 'react-native-video';
 import AudioRecorderPlayer, { PlayBackType } from 'react-native-audio-recorder-player';
 import React from 'react';
 import ImageWithLoader from '../../../components/Image';
-
-const audioRecorderPlayer = new AudioRecorderPlayer();
+import VideoWithLoader from '../../../components/VideoWithLoader';
 
 const LETTERS = [
   'a',
@@ -108,7 +107,7 @@ interface Props {
   createdByMe: boolean;
   ratingData: any;
   dispatch: any;
-
+  loggedInUser: any;
 }
 
 let timer: any = null;
@@ -126,6 +125,7 @@ const debounce = (onSingle: any, onDouble: any) => {
     }, TIMEOUT);
   }
 };
+const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const FeedItem = ({
   username,
@@ -163,15 +163,18 @@ const FeedItem = ({
   onPressPostOpts,
   showCrossIcon,
   ratingData,
-  dispatch
+  dispatch,
+  loggedInUser: user,
 }: Props) => {
   // console.log(users, 'users oihefoihohfogof');
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
   // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
-  const sound = useRef(audioRecorderPlayer);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const sound = useRef(isAudioPlaying);
+  sound.current = isAudioPlaying;
   // const { top } = useSafeAreaInsets();
   // const { mutate } = useMutation(Api.sharePost);
-  const { user } = useSelector(userSelector);
+  // const { user } = useSelector(userSelector);
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
   // console.log('🚀 ~ user:', user?._id);
@@ -183,6 +186,9 @@ const FeedItem = ({
   const [activeIndex0, setActiveIndex0] = useState(0);
   const [likesCount, setLikesCount] = useState(0);
   const [bookmarksCount, setBookmarksCount] = useState(bookmarks);
+  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const isVideoLoadedRef = useRef(isVideoLoaded);
+  isVideoLoadedRef.current = isVideoLoaded;
 
   const [videoPaused, setVideoPaused] = useState(false);
   const videoPausedRef = useRef(videoPaused);
@@ -194,9 +200,9 @@ const FeedItem = ({
 
   // const [showQuizAnswer, setShowQuizAnswer] = useState(false);
 
-  const [isVideoPlaying, seIsVideoPlaying] = useState(false);
-  const isVideoPlayingRef = useRef(isVideoPlaying);
-  isVideoPlayingRef.current = isVideoPlaying;
+  // const [isVideoPlaying, seIsVideoPlaying] = useState(false);
+  // const isVideoPlayingRef = useRef(isVideoPlaying);
+  // isVideoPlayingRef.current = isVideoPlaying;
 
   const { mutate: bookmark } = useMutation(Api.bookMarkPost);
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
@@ -232,6 +238,11 @@ const FeedItem = ({
 
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
 
+  // useEffect(() => {
+  //   const audioRecorderPlayer = new AudioRecorderPlayer();
+  //   sound.current = audioRecorderPlayer;
+  // }, []);
+
   useEffect(() => {
     if (user) {
       setLiked(data?.likes?.includes(user?._id));
@@ -241,39 +252,71 @@ const FeedItem = ({
 
   // const processedTimestamps = useRef(new Set());
   const startPlayback = async () => {
-    await audioRecorderPlayer.startPlayer(getAudioLink(audio));
+    await audioRecorderPlayer?.startPlayer(getAudioLink(audio));
+    setIsAudioPlaying(true);
+    // audioRecorderPlayer.pl
     // console.log('Audio playback started');
   };
 
-  const stopAudio = async () => {
+  const pauseAudio = async () => {
     try {
-      await sound.current.stopPlayer();
-      sound.current.removePlayBackListener();
+      if (!sound.current) return;
+      console.log('Pausing audio playback...');
+      await audioRecorderPlayer?.pausePlayer();
+      setIsAudioPlaying(false);
+      // audioRecorderPlayer.removePlayBackListener();
+    } catch (error) {
+      console.error('Error stopping audio:', error);
+    }
+  };
+
+  const stopAudio = async (removeListener = false) => {
+    try {
+      console.log('Stoping audio playback...');
+      await audioRecorderPlayer?.stopPlayer();
+      setIsAudioPlaying(false);
+      if (removeListener) audioRecorderPlayer.removePlayBackListener();
     } catch (error) {
       console.error('Error stopping audio:', error);
     }
   };
 
   const onPlayBack = async (e: PlayBackType) => {
-    // if (indexRef.current === 0) console.log('🚀 ~ onPlayBack ~ e:', e);
-    if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) {
+    if (
+      !isFocusedRef.current ||
+      currentIndexRef.current !== indexRef.current
+      // &&
+      // !isVideoLoadedRef.current
+    ) {
       stopAudio();
-    } else if (!videoPausedRef.current) playAudio();
+    } else if (!videoPausedRef.current && !sound.current) playAudio();
 
     if (e.currentPosition !== e.duration) return;
 
     // console.log('Reached the end of the audio, restarting...');
-    await sound.current.stopPlayer();
+    await audioRecorderPlayer?.stopPlayer();
     await startPlayback();
+  };
+
+  const resumeAudio = async () => {
+    if (!audio || !isFocused) return;
+
+    try {
+      console.log('Resuming audio playback...');
+      await audioRecorderPlayer?.resumePlayer();
+      setIsAudioPlaying(true);
+    } catch (error) {
+      console.error('Error resuming audio:', error);
+    }
   };
 
   const playAudio = async () => {
     if (!audio || !isFocused) return;
 
     try {
-      // console.log('Starting audio playback...');
+      console.log('Starting audio playback...');
       await startPlayback();
-      audioRecorderPlayer.addPlayBackListener(onPlayBack);
+      audioRecorderPlayer?.addPlayBackListener(onPlayBack);
     } catch (error) {
       console.error('Error playing audio:', error);
     }
@@ -291,17 +334,17 @@ const FeedItem = ({
     };
   }, []);
 
-  // useEffect(() => {
-  //   if (isFocused && currentIndex === index) {
-  //     playAudio();
-  //   }
-  //   // else {
-  //   //   stopAudio();
-  //   // }
-  //   // return () => {
-  //   //   stopAudio();
-  //   // };
-  // }, [isFocused, currentIndex]);
+  useEffect(() => {
+    if (currentIndexRef.current === indexRef.current && isVideoLoadedRef.current) {
+      playAudio();
+    }
+    // else {
+    //   stopAudio();
+    // }
+    // return () => {
+    //   stopAudio();
+    // };
+  }, [currentIndex, isVideoLoadedRef.current]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -330,8 +373,8 @@ const FeedItem = ({
 
   const onVideoSingleTap = () => {
     setVideoPaused(prev => !prev);
-    if (videoPausedRef.current) stopAudio();
-    else playAudio();
+    if (videoPausedRef.current) pauseAudio();
+    else resumeAudio();
   };
   const onPress = (video: boolean) => {
     const singlePress = video ? onVideoSingleTap : onSingleTap;
@@ -407,50 +450,16 @@ const FeedItem = ({
                     }}
                     onPress={() => onPress(item.mediaType.includes('video'))}>
                     {item.mediaType.includes('video') ? (
-                      <Video
-                        source={{ uri: getVideoLink(item.mediaId) }}
-                        // @ts-ignore
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                        }}
-                        resizeMode="cover"
-                        repeat={true}
-                        playWhenInactive
-                        // paused={!isFocused || currentIndex !== index}
+                      <VideoWithLoader
+                        isLoaded={isVideoLoaded}
+                        setIsLoaded={setIsVideoLoaded}
+                        mediaId={item.mediaId}
                         paused={
                           !isFocused ||
                           indexRef.current !== currentIndex ||
                           activeIndex0 !== index ||
                           videoPaused
                         }
-                        onLoad={playAudio}
-                        // onPlaybackStateChanged={s => {
-                        //   if (s?.isPlaying) {
-                        //     if (!isVideoPlayingRef.current) seIsVideoPlaying(true);
-
-                        //     // const timestampInSec = Math.round(s?.positionMillis / 1000).toString();
-                        //     // if (timestampInSec == '0') {
-                        //     //   processedTimestamps.current.clear();
-                        //     // }
-                        //     // if (
-                        //     //   inervals.includes(timestampInSec) &&
-                        //     //   !processedTimestamps.current.has(timestampInSec)
-                        //     // ) {
-                        //     //   setShowQuizAnswer(true);
-
-                        //     //   setTimeout(() => {
-                        //     //     setShowQuizAnswer(false);
-                        //     //     incrementNumber();
-                        //     //   }, 1000);
-
-                        //     //   processedTimestamps.current.add(timestampInSec);
-                        //     // }
-                        //   } else {
-                        //     if (isVideoPlayingRef.current) seIsVideoPlaying(false);
-                        //     stopAudio();
-                        //   }
-                        // }}
                       />
                     ) : (
                       <ImageWithLoader
@@ -477,103 +486,6 @@ const FeedItem = ({
           </View>
         )}
 
-        {/* {quizzData ? (
-          <>
-            <View
-              style={{
-                position: 'absolute',
-                width: '100%',
-                top: 100,
-                paddingHorizontal: 20,
-              }}>
-              <View
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.3)',
-                  width: '100%',
-                  padding: 25,
-                }}>
-                <Text
-                  className={text({
-                    type: 'b28',
-                    class: 'text-white text-center',
-                  })}>
-                  Question {activeQuizQestion + 1 + '/' + quizzData?.length}
-                </Text>
-                <Text className={text({ type: 'r16', class: 'text-white pt-5' })}>
-                  {quizzData[activeQuizQestion]?.questionText}
-                </Text>
-              </View>
-            </View>
-            <View
-              style={{
-                backgroundColor: 'rgba(0,0,0,0.3)',
-                position: 'absolute',
-                width: '100%',
-                bottom: 185,
-                // padding: 25,
-              }}>
-              <View className="flex-row flex-wrap pr-[30px]">
-                {quizzData[activeQuizQestion]?.options.map((q: any, i: number) => {
-                  const selectedOption = quizzData[activeQuizQestion]?.selectedOption;
-                  return (
-                    <View
-                      key={i}
-                      style={{
-                        width: '50%',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: 10,
-                        marginTop: 5,
-                      }}>
-                      <Text
-                        className={text({
-                          type: 'r14',
-                          class: 'text-white uppercase',
-                        })}>
-                        {LETTERS[i]}
-                      </Text>
-                      <View
-                        className="rounded-[10px] justify-center items-center border-white border py-3 px-5 min-w-[100px]"
-                        style={{
-                          backgroundColor: !showQuizAnswer
-                            ? '#5A5858'
-                            : !selectedOption?.isCorrect && selectedOption?._id === q?._id
-                            ? '#FF0200'
-                            : q?.isCorrect
-                            ? '#00CC2C'
-                            : '#5A5858',
-                        }}>
-                        <Text
-                          className={text({
-                            type: 'r12',
-                            class: 'text-white',
-                          })}>
-                          {q?.optionText}
-                        </Text>
-                      </View>
-                    </View>
-                  );
-                })}
-
-                {showQuizAnswer && (
-                  <AntDesign
-                    name={
-                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect ? 'check' : 'close'
-                    }
-                    size={35}
-                    color={
-                      quizzData[activeQuizQestion]?.selectedOption?.isCorrect
-                        ? '#00CC2C'
-                        : '#EE0E0D'
-                    }
-                    style={{ position: 'absolute', right: 30, top: 12 }}
-                  />
-                )}
-              </View>
-            </View>
-          </>
-        ) : null} */}
-
         <Commentsui
           incrementCommentsCount={incrementCommentsCount}
           postId={postId}
@@ -586,12 +498,13 @@ const FeedItem = ({
           setData={setCommentData}
         />
         <FeedItemDetailsBar
+          loggedInUser={user}
           users={users}
           dispatch={dispatch}
           userId1={userId1}
           userId2={userId2}
           navigate={navigate}
-          rating={ratingData?.star ?ratingData?.star: rating}
+          rating={ratingData?.star ? ratingData?.star : rating}
           restaurantData={ratingData?.to}
           paddingBottom={canGoBack() ? 30 : 12}
           userFirst={{
@@ -613,9 +526,11 @@ const FeedItem = ({
           bookmarks={bookmarksCount}
           shares={shares}
           likes={likesCount}
-          rating={ratingData?.star ?ratingData?.star: rating}
+          rating={ratingData?.star ? ratingData?.star : rating}
           comments={commentData?.length}
-          onPressPostOpts={() => onPressPostOpts(id, userId1, userId2, !isMet ? true: createdByMe,isMet)}
+          onPressPostOpts={() =>
+            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet)
+          }
           onPressLike={() => {
             console.log('like');
 

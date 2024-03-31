@@ -78,13 +78,13 @@ const FeedMomentsSearchScreen = () => {
     return { ...(await response.json()), status: response.status };
   }
 
-  const search = async (t: Categories , specificPage?: number) => {
-    console.log("🚀 ~ search ~ t:", t)
+  const search = async (t: Categories, specificPage?: number) => {
+    console.log('🚀 ~ search ~ t:', t);
     if (specificPage) setPage(specificPage);
 
     const url =
       Api.baseUrl +
-      `met/all?type=${t.slug}&page=1&limit=100` +
+      `met/all?type=${t.slug}&page=1&limit=10` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     console.log('🚀 ~ search ~ url:', url);
     const res = await getData(url);
@@ -192,6 +192,7 @@ const FeedMomentsSearchScreen = () => {
                 value={searchTxt}
                 onChangeText={setSearchTxt}
                 placeholder="bayuga"
+                style={{ color: 'black' }}
                 className="flex-1"
                 placeholderTextColor={'#949494'}
               />

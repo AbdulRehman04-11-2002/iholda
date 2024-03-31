@@ -190,9 +190,11 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
         if (caption.trim().length) reqData.post['text'] = caption;
 
+        setPostProgress(100);
+
         mutateAsync(reqData, {
           onSuccess: data => {
-            console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
+            console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
             setIsLoading(false);
 
             reset({

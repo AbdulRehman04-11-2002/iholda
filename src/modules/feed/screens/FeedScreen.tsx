@@ -79,7 +79,10 @@ const FeedScreen = () => {
   const { top } = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
 
-  const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
+  const { refetch: refetchUserData, data: userData } = useQuery(
+    'getCurrentUserProfile',
+    Api.getUserProfile0
+  );
   const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
   const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
   const snapPoints = useMemo(() => ['20%'], []);
@@ -231,6 +234,7 @@ const FeedScreen = () => {
           // marginTop: top,
         }}>
         <FeedItem
+          loggedInUser={userData?.data.user}
           dispatch={dispatch}
           ratingData={item?.rating}
           onPressPostOpts={openPostSheet}

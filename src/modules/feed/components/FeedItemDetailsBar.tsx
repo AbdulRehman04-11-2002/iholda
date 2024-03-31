@@ -38,6 +38,7 @@ type FeedItemDetailsBarProps = {
   rating: number | null;
   userId2: string;
   users: any;
+  loggedInUser: any;
 };
 
 const StarRating = ({ rating }:any) => {
@@ -68,8 +69,8 @@ const FeedItemDetailsBar = ({
   dispatch,
   rating,
   restaurantData,
+  loggedInUser: user
 }: FeedItemDetailsBarProps) => {
-  const { user } = useSelector(userSelector);
   const [isFollowed, setIsFollowed] = useState(false);
   const [isFollowed2, setIsFollowed2] = useState(false);
   const [numOfSubTextLines, setNumOfSubTextLines] = useState<number | undefined>(2);

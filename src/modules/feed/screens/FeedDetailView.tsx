@@ -288,6 +288,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             dispatch={dispatch}
             ratingData={item?.rating}
             createdByMe={createdBy === user?._id}
+            loggedInUser={user}
             showCrossIcon={!showOnlyPost}
             onPressPostOpts={openPostSheet}
             isMet={isMet}

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -19,7 +19,13 @@ import Work from '../containers/Work';
 import { useIsFocused } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
-import { fetchChats, fetchMessages } from '../../../store/chat/chatSlice';
+import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
+import {
+  Directions,
+  FlingGestureHandler,
+  FlingGestureHandlerProps,
+  State,
+} from 'react-native-gesture-handler';
 
 const selectChatPagination = state => ({
   currentPage: state.chat.chats.currentPage,
@@ -43,6 +49,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
+  const flatListRef = useRef(null);
   const chatPagination = useSelector(selectChatPagination);
   const messagePagination = useSelector(selectMessagePagination);
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
@@ -58,6 +65,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
 
   const handleEndReached = () => {
     if (currentPage < totalPages) {
+      console.log('handleEndReached');
       const fetchFunction = isRecordButtonVisible ? fetchMessages : fetchChats;
       const payload = isRecordButtonVisible
         ? { userId: selectedUserData._id, page: currentPage + 1 }
@@ -66,6 +74,23 @@ const ProfileScreen = ({ route, navigation }: any) => {
     }
   };
 
+  useEffect(() => {
+    const backAction = () => {
+      if (index !== 0) {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        setIndex(0);
+        return true;
+      } else {
+        navigation.goBack();
+        return true;
+      }
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    return () => backHandler.remove();
+  }, [index, navigation]);
+
   const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
 
   const handleRecordButtonShow = () => {
@@ -73,6 +98,9 @@ const ProfileScreen = ({ route, navigation }: any) => {
   };
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
+    if (value === 3) {
+      dispatch(resetPagination('messages'));
+    }
     dispatch(setRecordButtonFalse());
   };
 
@@ -129,41 +157,61 @@ const ProfileScreen = ({ route, navigation }: any) => {
     }
   }, [isFocused]);
 
+  const onRightFling = ({ nativeEvent }) => {
+    if (nativeEvent.state === State.ACTIVE) {
+      dispatch(setRecordButtonFalse());
+      setIndex(prevIndex => Math.max(prevIndex - 1, 0));
+    }
+  };
+
+  const onLeftFling = ({ nativeEvent }) => {
+    if (nativeEvent.state === State.ACTIVE) {
+      dispatch(setRecordButtonFalse());
+      setIndex(prevIndex => Math.min(prevIndex + 1, 3));
+    }
+  };
+
   return (
     <View className="flex-1 bg-white">
-      <Animated.FlatList
-        numColumns={4}
-        data={[user?.isPlasticAgent ? AgentRenderedComponent : RenderedComponent]}
-        onScroll={scrollHandler}
-        stickyHeaderIndices={[0]}
-        ListFooterComponent={<View className="h-10" />}
-        nestedScrollEnabled={false}
-        // horizontal
-        // onEndReached={index === 3 ? handleEndReached : null}
-        onEndReachedThreshold={index === 3 ? 0.8 : null}
-        className={'flex-1'}
-        renderItem={({ item }) => item}
-        ListHeaderComponent={
-          <ProfileHeader
-            navigation={navigation}
-            navigate={navigation.push}
-            user={user}
-            verified={user?.basicVerification?.isVerified ?? false}
-            top={top}
-            isCurrentUser={isCurrentUser}
-            avatar={avatar?.mediaId ?? ''}
-            activeY={activeY}
-            username={username}
-            activeIndex={index}
-            key={'profileHeader'}
-            isAgent={user?.isPlasticAgent}
-            invitedBy={user?.invitedBy}
-            hederThumbnail={avatar?.mediaId ?? ''}
-            monthAndYear={joinedMonthAndYear}
-            onPressTabItem={onPressTabItem}
+      <FlingGestureHandler direction={Directions.RIGHT} onHandlerStateChange={onRightFling}>
+        <FlingGestureHandler direction={Directions.LEFT} onHandlerStateChange={onLeftFling}>
+          <Animated.FlatList
+            numColumns={4}
+            ref={flatListRef}
+            data={[user?.isPlasticAgent ? AgentRenderedComponent : RenderedComponent]}
+            onScroll={scrollHandler}
+            stickyHeaderIndices={[0]}
+            ListFooterComponent={<View className="h-10" />}
+            nestedScrollEnabled={false}
+            // horizontal
+            // onEndReached={index === 3 ? handleEndReached : null}
+            // onEndReachedThreshold={index === 3 ? 0.8 : null}
+            className={'flex-1'}
+            renderItem={({ item }) => item}
+            ListHeaderComponent={
+              <ProfileHeader
+                navigation={navigation}
+                navigate={navigation.push}
+                flatListRef={flatListRef}
+                user={user}
+                verified={user?.basicVerification?.isVerified ?? false}
+                top={top}
+                isCurrentUser={isCurrentUser}
+                avatar={avatar?.mediaId ?? ''}
+                activeY={activeY}
+                username={username}
+                activeIndex={index}
+                key={'profileHeader'}
+                isAgent={user?.isPlasticAgent}
+                invitedBy={user?.invitedBy}
+                hederThumbnail={avatar?.mediaId ?? ''}
+                monthAndYear={joinedMonthAndYear}
+                onPressTabItem={onPressTabItem}
+              />
+            }
           />
-        }
-      />
+        </FlingGestureHandler>
+      </FlingGestureHandler>
       {isRecordButtonVisible && (
         <View style={{ alignItems: 'center', justifyContent: 'center' }}>
           <TouchableOpacity

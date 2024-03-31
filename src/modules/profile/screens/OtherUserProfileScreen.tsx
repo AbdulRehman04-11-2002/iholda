@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -27,6 +27,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
+  const flatListRef = useRef(null);
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
   // const { data, refetch } = useQuery(
@@ -60,12 +61,30 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
     if (isFocused) getUser();
   }, [isFocused]);
 
+  useEffect(() => {
+    const backAction = () => {
+      if (index !== 0) {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        setIndex(0);
+        return true;
+      } else {
+        navigation.goBack();
+        return true;
+      }
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    return () => backHandler.remove();
+  }, [index, navigation]);
+
   const { user } = useSelector(userSelector);
 
   const { navigate }: any = useNavigation();
 
   const invitedBy = data?.data.user?.invitedBy;
   const username = data?.data?.user.userName;
+  console.log(data?.data?.user.photo, 'photo');
   const avatar = data?.data?.user.photo?.mediaId;
 
   const dateString: any = data?.data?.user?.dateJoined;
@@ -110,21 +129,28 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
         key={0}
         metsUserId={data?.data?.user._id}
       />,
-      <Community cp={data?.data?.user?.cp} lastcp={data?.data?.user?.lastCp} key={1} />,
+      <Community
+        otherUser={true}
+        cp={data?.data?.user?.cp}
+        lastcp={data?.data?.user?.lastCp}
+        key={1}
+      />,
       // <Wallet key={2} />,
       <Shared
         userId={data?.data?.user._id ?? ''}
         userName={data?.data?.user.userName ?? ''}
+        otherUserAvatar={data?.data?.user?.photo?.mediaId}
         loginUserId={user?._id ?? ''}
         key={2}
       />,
-      <Slide key={3} otherProfile={true} />,
+      <Slide key={3} otherProfile={true} username={username} />,
     ]?.[index] || [];
 
   return (
     <View className="flex-1 bg-white">
       {data ? (
         <Animated.FlatList
+          ref={flatListRef}
           numColumns={3}
           data={[RenderedComponent]}
           onScroll={scrollHandler}
@@ -135,6 +161,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
           renderItem={({ item }) => item}
           ListHeaderComponent={
             <ProfileHeader
+              flatListRef={flatListRef}
               navigation={navigation}
               navigate={navigation.push}
               verified={data?.data?.user?.basicVerification?.isVerified ?? false}

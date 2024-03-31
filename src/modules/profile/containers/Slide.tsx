@@ -4,35 +4,49 @@ import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import Chat from '../components/Chat';
 import Api from '../../../services/Api'; // Make sure to import your API service correctly
 import { ChatContact } from '../components/ChatContact';
-import { setReelSelectedUserId } from '../../../store/uiSlice';
+import { setReelSelectedUserId, toggleRecordButtonVisibility } from '../../../store/uiSlice';
 import { useDispatch, useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
-export const Slide = ({ handleRecordButtonShow, otherProfile }: any) => {
+export const Slide = ({ otherProfile, username }: any) => {
   const dispatch = useDispatch();
   const [showChat, setShowChat] = useState(false);
   const [reelsId, setReelsId] = useState();
   const { chats } = useSelector((state: any) => state.chat);
+  const { user } = useSelector(userSelector);
 
   const handlePress = (itemId, selectedUserData) => {
     dispatch(setReelSelectedUserId(selectedUserData));
     setReelsId(itemId);
     setShowChat(true);
-    handleRecordButtonShow();
+    dispatch(toggleRecordButtonVisibility());
+  };
+
+  const getContact = (chat: any) => {
+    if (chat.sender._id === user._id) {
+      return chat.receiver;
+    } else {
+      return chat.sender;
+    }
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: 'white', padding: 8 }}>
       {showChat || otherProfile ? (
-        <Chat reelId={reelsId} />
+        <Chat reelId={reelsId} userName={otherProfile && username} />
       ) : (
-        chats?.data?.map((chat, index) => (
-          <ChatContact
-            key={index}
-            receiver={chat.receiver}
-            itemId={chat._id}
-            onPress={() => handlePress(chat._id, chat.receiver)}
-          />
-        ))
+        chats?.data?.map((chat, index) => {
+          const contact = getContact(chat);
+          return (
+            <ChatContact
+              key={index}
+              time={chat?.chat?.updatedAt}
+              receiver={contact}
+              itemId={chat._id}
+              onPress={() => handlePress(chat._id, contact)}
+            />
+          );
+        })
       )}
     </View>
   );

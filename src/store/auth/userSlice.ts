@@ -1,6 +1,6 @@
-import type {PayloadAction} from '@reduxjs/toolkit';
-import {createSlice} from '@reduxjs/toolkit';
-import {User} from '../../types/AuthTypes';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
+import { User } from '../../types/AuthTypes';
 
 export type UserState = {
   user?: User;
@@ -11,6 +11,7 @@ export type UserState = {
   access_token: string;
   refresh_token: string;
   countryCode: string;
+  fcmToken: string;
 };
 
 const initialState: UserState = {
@@ -21,6 +22,7 @@ const initialState: UserState = {
   userImage: '',
   username: '',
   countryCode: '',
+  fcmToken: '',
 };
 
 export const userSlice = createSlice({
@@ -37,7 +39,7 @@ export const userSlice = createSlice({
 
     setUserImageAndUsername: (
       state,
-      action: PayloadAction<{username: string; image: string}>,
+      action: PayloadAction<{ username: string; image: string }>
     ) => {
       state = {
         ...state,
@@ -48,10 +50,7 @@ export const userSlice = createSlice({
       return state;
     },
 
-    setCountryCode: (
-      state,
-      action: PayloadAction<{countryCode: string; phone: string}>,
-    ) => {
+    setCountryCode: (state, action: PayloadAction<{ countryCode: string; phone: string }>) => {
       state = {
         ...state,
         countryCode: action.payload.countryCode,
@@ -67,7 +66,7 @@ export const userSlice = createSlice({
         accessToken: string;
         refreshToken: string;
         queryId: string;
-      }>,
+      }>
     ) => {
       state = {
         ...state,
@@ -78,6 +77,10 @@ export const userSlice = createSlice({
 
       return state;
     },
+    setFcmToken: (state, action) => {
+      console.log(action.payload, 'fcmToken redux');
+      state.fcmToken = action.payload;
+    },
   },
 });
 
@@ -86,6 +89,7 @@ export const {
   setUserImageAndUsername,
   setTokensAndQueryId,
   setCountryCode,
+  setFcmToken,
 } = userSlice.actions;
 
 export default userSlice.reducer;

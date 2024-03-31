@@ -15,7 +15,7 @@ import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackN
 import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import PlasticStackNavigator from '../modules/plastic/PlasticStackNavigator';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Api from '../services/Api';
 import { queryIdSelector, tokensSelector, userSelector } from '../store/auth/userSelectors';
 import socketService from '../services/Socket';
@@ -44,6 +44,8 @@ import PlasticScreen from '../modules/plastic/screens/PlasticScreen';
 import ReportPost from '../modules/feed/screens/ReportPost';
 import DeletePostModal from '../modules/feed/components/DeletePostModal';
 import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
+import { SlideViewScreen } from '../modules/profile/screens/SlideVideoViewScreen';
+import { setFcmToken } from '../store/auth/userSlice';
 
 const MainStack = createNativeStackNavigator();
 
@@ -55,11 +57,12 @@ const commonScreenOptions: NativeStackNavigationOptions = {
   animation: 'slide_from_right',
 };
 
-export default function MainNavigator() {
+export default function MainNavigator({ fcmToken }: any) {
   const tokens = useSelector(tokensSelector);
   const queryId = useSelector(queryIdSelector);
   const userData = useSelector(userSelector);
-  console.log("🚀 ~ MainNavigator ~ userData:", userData)
+  const dispatch = useDispatch();
+  console.log('🚀 ~ MainNavigator ~ userData:', userData);
   const { status } = userAppInit();
 
   React.useEffect(() => {
@@ -67,6 +70,12 @@ export default function MainNavigator() {
     Api.setQueryIdValue(queryId);
     Api.setTokenValue(tokens.token);
   }, []);
+
+  React.useEffect(() => {
+    if (fcmToken !== '') {
+      dispatch(setFcmToken(fcmToken));
+    }
+  }, [fcmToken]);
 
   if (status === 'IDLE' || status === 'LOADING') {
     return (
@@ -208,7 +217,11 @@ export default function MainNavigator() {
             name="OtherUserProfileMain"
             component={OtherUserProfileScreen}
           />
-
+          <MainStack.Screen
+            options={commonOptions}
+            name="SlideVideoView"
+            component={SlideViewScreen}
+          />
           <MainStack.Screen
             options={commonOptions}
             name="PlasticActivityScreen"

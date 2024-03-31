@@ -147,6 +147,9 @@ const ActivityScreen = () => {
                   user1: getImageLink(item?.met?.users[0]?.user?.photo?.mediaId),
                   user2: getImageLink(item?.met?.users[1]?.user?.photo?.mediaId),
                 }}
+                onPress={() =>
+                  navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
+                }
                 momentThumbnail={
                   item.post?.mediaType === 'image' ? getImageLink(item.post?.media[0]?.mediaId) : ''
                 }
@@ -203,6 +206,7 @@ const ActivityScreen = () => {
               />
             ) : item.type === 'Like-Met' ? (
               <MultipleUsersActivity
+                onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
                 time={getTimeDifference(item.createdAt)}
                 user1Photo={getImageLink(item?.met?.users[0]?.user?.photo?.mediaId)}
                 user2Photo={getImageLink(item?.met?.users[1]?.user?.photo?.mediaId)}

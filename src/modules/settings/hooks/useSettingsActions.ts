@@ -1,22 +1,23 @@
-import {useSelector, useDispatch} from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import Api from '../../../services/Api';
-import {clearUser, selectUser, setUser} from '../../../store/userDataSlice';
-import {useEffect, useState} from 'react';
-import {CommonActions, useNavigation, useRoute} from '@react-navigation/native';
+import { clearUser, selectUser, setUser } from '../../../store/userDataSlice';
+import { useEffect, useState } from 'react';
+import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
 import wretch from 'wretch';
-import {setInvitees} from '../../../store/settings/inviteeSlice';
+import { setInvitees } from '../../../store/settings/inviteeSlice';
 import Toast from 'react-native-toast-message';
-import {setUserInfo} from '../../../store/auth/userSlice';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { setUserInfo } from '../../../store/auth/userSlice';
+import { userSelector } from '../../../store/auth/userSelectors';
 import Geolocation from 'react-native-geolocation-service';
-import {launchImageLibrary} from 'react-native-image-picker';
+import { launchImageLibrary } from 'react-native-image-picker';
 import Clipboard from '@react-native-clipboard/clipboard';
-import {storage} from '../../../../App';
-import {GOOGLE_API_KEY} from '../../../utils/constants';
-import {PermissionsAndroid, Platform} from 'react-native';
+import { storage } from '../../../../App';
+import { GOOGLE_API_KEY } from '../../../utils/constants';
+import { PermissionsAndroid, Platform } from 'react-native';
 
 export const useSettingActions = () => {
-  const userData: any = useSelector(userSelector)?.user;
+  const userInfo: any = useSelector(userSelector);
+  const userData = userInfo?.user;
   const route = useRoute();
   const [cityCountry, setCityCountry] = useState<any>(userData.address);
   const navigation = useNavigation();
@@ -32,7 +33,7 @@ export const useSettingActions = () => {
 
     if (!result.didCancel && result.assets) {
       const imageUri = result.assets[0].uri;
-      handleUpdateSetting({image: imageUri});
+      handleUpdateSetting({ image: imageUri });
     }
   };
 
@@ -45,7 +46,7 @@ export const useSettingActions = () => {
   };
 
   const handleSubmit = async (values: any) => {
-    const {oldPassword, newPassword, confirmPassword} = values;
+    const { oldPassword, newPassword, confirmPassword } = values;
     try {
       const result = await Api.changePassword({
         oldPassword: parseInt(oldPassword),
@@ -94,7 +95,7 @@ export const useSettingActions = () => {
             buttonNeutral: 'Ask Me Later',
             buttonNegative: 'Cancel',
             buttonPositive: 'OK',
-          },
+          }
         );
         return granted === PermissionsAndroid.RESULTS.GRANTED;
       } catch (err) {
@@ -115,7 +116,7 @@ export const useSettingActions = () => {
       error => {
         console.error(error);
       },
-      {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000},
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
     );
   };
 
@@ -139,16 +140,16 @@ export const useSettingActions = () => {
         });
 
         console.log(`${city}, ${country}`, 'popopopo');
-      setCityCountry(`${city}, ${country}`);
+        setCityCountry(`${city}, ${country}`);
 
         const updatedUserData = {
           ...userData,
           address: `${city}, ${country}`,
         };
         dispatch(setUserInfo(updatedUserData));
-        
+
         handleUpdateSetting({
-          location: {latitude, longitude},
+          location: { latitude, longitude },
           address: `${city}, ${country}`,
         });
       } else {
@@ -173,8 +174,8 @@ export const useSettingActions = () => {
     navigation.dispatch(
       CommonActions.reset({
         index: 0,
-        routes: [{name: 'Auth'}],
-      }),
+        routes: [{ name: 'Auth' }],
+      })
     );
   };
 
@@ -192,13 +193,7 @@ export const useSettingActions = () => {
     navigation.goBack();
   };
 
-  const handleUpdateSetting = async ({
-    userLinks,
-    image,
-    username,
-    location,
-    address,
-  }: any) => {
+  const handleUpdateSetting = async ({ userLinks, image, username, location, address }: any) => {
     // const userLinks = socialLinks;
     console.log('user linkks: ', userLinks);
     console.log(userData.location, 'oioioio', address);
@@ -215,7 +210,7 @@ export const useSettingActions = () => {
         ? location.longitude
           ? location.longitude
           : location.coordinates[0]
-        : userData.location.coordinates[0],
+        : userData.location.coordinates[0]
     );
 
     formData.append(
@@ -224,85 +219,85 @@ export const useSettingActions = () => {
         ? location.latitude
           ? location.latitude
           : location.coordinates[1]
-        : userData.location.coordinates[1],
+        : userData.location.coordinates[1]
     );
     formData.append(
       'socialLinks[0][platform]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[0]
         ? userLinks.socialLinks[0].platform
-        : userData.socialLinks[0].platform,
+        : userData.socialLinks[0].platform
     );
     formData.append(
       'socialLinks[0][link]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[0]
         ? userLinks.socialLinks[0].link
-        : userData.socialLinks[0].link,
+        : userData.socialLinks[0].link
     );
     formData.append(
       'socialLinks[1][platform]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[1]
         ? userLinks.socialLinks[1].platform
-        : userData.socialLinks[1].platform,
+        : userData.socialLinks[1].platform
     );
     formData.append(
       'socialLinks[1][link]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[1]
         ? userLinks.socialLinks[1].link
-        : userData.socialLinks[1].link,
+        : userData.socialLinks[1].link
     );
     formData.append(
       'socialLinks[2][platform]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[2]
         ? userLinks.socialLinks[2].platform
-        : userData.socialLinks[2].platform,
+        : userData.socialLinks[2].platform
     );
     formData.append(
       'socialLinks[2][link]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[2]
         ? userLinks.socialLinks[2].link
-        : userData.socialLinks[2].link,
+        : userData.socialLinks[2].link
     );
     formData.append(
       'socialLinks[3][platform]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[3]
         ? userLinks.socialLinks[3].platform
-        : userData.socialLinks[3].platform,
+        : userData.socialLinks[3].platform
     );
     formData.append(
       'socialLinks[3][link]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[3]
         ? userLinks.socialLinks[3].link
-        : userData.socialLinks[3].link,
+        : userData.socialLinks[3].link
     );
     formData.append(
       'socialLinks[4][platform]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[4]
         ? userLinks.socialLinks[4].platform
-        : userData.socialLinks[4].platform,
+        : userData.socialLinks[4].platform
     );
     formData.append(
       'socialLinks[4][link]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[4]
         ? userLinks.socialLinks[4].link
-        : userData.socialLinks[4].link,
+        : userData.socialLinks[4].link
     );
     formData.append(
       'socialLinks[5][platform]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[5]
         ? userLinks.socialLinks[5].platform
-        : userData.socialLinks[5].platform,
+        : userData.socialLinks[5].platform
     );
     formData.append(
       'socialLinks[5][link]',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[5]
         ? userLinks.socialLinks[5].link
-        : userData.socialLinks[5].link,
+        : userData.socialLinks[5].link
     );
     console.log(
       'Instagram: ',
       userLinks && userLinks.socialLinks && userLinks.socialLinks[5]
         ? userLinks.socialLinks[5].link
-        : userData.socialLinks[5].link,
+        : userData.socialLinks[5].link
     );
     {
       image &&
@@ -314,7 +309,7 @@ export const useSettingActions = () => {
     }
     try {
       const response = await wretch(`${Api.baseUrl}user`)
-        .headers({'Content-Type': 'multipart/form-data'})
+        .headers({ 'Content-Type': 'multipart/form-data' })
         .put(formData)
         .json();
 
@@ -323,7 +318,7 @@ export const useSettingActions = () => {
         setUserInfo({
           ...response?.data.user,
           plasticAgent: response?.data?.plasticAgent,
-        }),
+        })
       );
       Toast.show({
         type: 'success',
@@ -339,8 +334,7 @@ export const useSettingActions = () => {
           text2: 'This username already exists. Please try again',
         });
       } else if (
-        errorText.message ===
-        '"bio" length must be less than or equal to 30 characters long'
+        errorText.message === '"bio" length must be less than or equal to 30 characters long'
       ) {
         Toast.show({
           type: 'error',
@@ -363,7 +357,7 @@ export const useSettingActions = () => {
       userName: trimmedUsername,
     };
     await dispatch(setUserInfo(updatedUserData));
-    handleUpdateSetting({username: trimmedUsername});
+    handleUpdateSetting({ username: trimmedUsername });
   };
 
   const handleAddPaymentAccount = async values => {
@@ -373,10 +367,7 @@ export const useSettingActions = () => {
       confirmNumber: values.confirmNumber,
     };
 
-    const allPaymentAccounts = [
-      ...userData.linkedPaymentAccounts,
-      paymentAccountData,
-    ];
+    const allPaymentAccounts = [...userData.linkedPaymentAccounts, paymentAccountData];
 
     try {
       const result = await Api.setPaymentAccount({
@@ -387,9 +378,7 @@ export const useSettingActions = () => {
       });
 
       if (result.message === 'payment account added') {
-        dispatch(
-          setUserInfo({...userData, linkedPaymentAccounts: allPaymentAccounts}),
-        );
+        dispatch(setUserInfo({ ...userData, linkedPaymentAccounts: allPaymentAccounts }));
         Toast.show({
           type: 'success',
           text1: 'Payment Account Added',
@@ -415,12 +404,12 @@ export const useSettingActions = () => {
           return result;
         });
       const invitedInvitees = response.data.invitationData.filter(
-        invitee => invitee.status === 'invited',
+        invitee => invitee.status === 'invited'
       );
       const pendingInvitees = response.data.invitationData.filter(
-        invitee => invitee.status === 'pending',
+        invitee => invitee.status === 'pending'
       );
-      dispatch(setInvitees({invitedInvitees, pendingInvitees}));
+      dispatch(setInvitees({ invitedInvitees, pendingInvitees }));
       console.log('Invitees:', response);
     } catch (error) {
       console.error('API Error:', error);
@@ -430,19 +419,18 @@ export const useSettingActions = () => {
   const logout = async () => {
     setLoading(true);
     const requestBody = {
-      fcmToken: '12345678',
+      fcmToken: userInfo.fcmToken,
     };
     try {
-      const response = await wretch(`${Api.baseUrl}auth/logout`)
-        .post(requestBody)
-        .json();
+      const response = await wretch(`${Api.baseUrl}auth/logout`).post(requestBody).json();
       dispatch(clearUser());
       dispatch(setInvitees({}));
+      console.log(requestBody, 'logout');
       storage.delete('tokensAndQueryId');
       setLoading(false);
       navigation.reset({
         index: 0,
-        routes: [{name: 'Auth'}],
+        routes: [{ name: 'Auth' }],
       });
       return true;
     } catch (error) {

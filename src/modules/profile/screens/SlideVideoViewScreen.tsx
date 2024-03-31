@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Image } from 'react-native';
 import Video from 'react-native-video';
 import Icons from '../../../components/Icons';
 import Header from '../../../components/Header/Header';
@@ -9,8 +9,7 @@ import { NavigationProp } from '@react-navigation/native';
 
 export const SlideViewScreen = ({ route }) => {
   const { navigate } = useAppNavigation<NavigationProp<any>>();
-  const { videoDetails } = route.params;
-  console.log(videoDetails.post.media[0].mediaId, 'video');
+  const { videoDetails, notification = false } = route.params;
   const userFirst = {
     avatar: {
       mediaId: videoDetails.sender.photo.mediaId,
@@ -26,15 +25,25 @@ export const SlideViewScreen = ({ route }) => {
       <View className="mx-4 my-5">
         <Header showBackIcon backIconColor="#FFFFFF" />
       </View>
-      <Video
-        source={{
-          uri: getVideoLink(videoDetails.post.media[0].mediaId),
-        }}
-        style={StyleSheet.absoluteFill}
-        resizeMode={"cover"}
-        repeat={true}
-        paused={false}
-      />
+      {videoDetails.post.media[0].mediaType.startsWith('video') ? (
+        <Video
+          source={{
+            uri: getVideoLink(videoDetails.post.media[0].mediaId),
+          }}
+          style={StyleSheet.absoluteFill}
+          resizeMode={'cover'}
+          repeat={true}
+          paused={false}
+        />
+      ) : (
+        <Image
+          source={{
+            uri: getImageLink(videoDetails.post.media[0].mediaId),
+          }}
+          style={StyleSheet.absoluteFill}
+          resizeMode={'cover'}
+        />
+      )}
       <FeedItemDetailsBar
         userFirst={userFirst}
         caption={caption}

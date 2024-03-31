@@ -1,6 +1,6 @@
-import {useNavigation} from '@react-navigation/native';
-import {Text, View, TouchableOpacity} from 'react-native';
-import {text} from '../../../theme/text';
+import { useNavigation } from '@react-navigation/native';
+import { Text, View, TouchableOpacity } from 'react-native';
+import { text } from '../../../theme/text';
 
 const StatsItem = ({
   title,
@@ -12,10 +12,8 @@ const StatsItem = ({
   onPress: any;
 }) => (
   <TouchableOpacity onPress={onPress}>
-    <Text className={text({type: 'b16', class: 'text-center'})}>{title}</Text>
-    <Text className={text({type: 'r13', class: 'text-center font-bold'})}>
-      {subTitle}
-    </Text>
+    <Text className={text({ type: 'b18', class: 'text-center font-bold' })}>{title}</Text>
+    <Text className={text({ type: 'r12', class: 'text-center font-bold' })}>{subTitle}</Text>
   </TouchableOpacity>
 );
 
@@ -40,33 +38,21 @@ const ProfileDescriptionAndStats = ({
   return (
     <>
       {description ? (
-        <Text className={text({type: 'r12', class: 'leading-4 px-4 py-4'})}>
-          {description}
-        </Text>
+        <Text className={text({ type: 'r12', class: 'leading-4 px-4 py-4' })}>{description}</Text>
       ) : null}
       <View className="border-[0.5px] border-black-o-10" />
       <View className="flex-row py-4 justify-between px-4">
         <StatsItem
-          onPress={() =>
-            navigation.navigate('Followers', {userId, index: 0, userName})
-          }
+          onPress={() => navigation.navigate('Followers', { userId, index: 0, userName })}
           title={followers}
           subTitle={'Follower' + (Number(followers) > 1 ? 's' : '')}
         />
         <StatsItem
-          onPress={() =>
-            navigation.navigate('Followers', {userId, index: 1, userName})
-          }
+          onPress={() => navigation.navigate('Followers', { userId, index: 1, userName })}
           title={'Met'}
-          subTitle={
-            metPeople.includes('people') ? metPeople : metPeople + ' people'
-          }
+          subTitle={metPeople.includes('people') ? metPeople : metPeople + ' people'}
         />
-        <StatsItem
-          onPress={() => null}
-          title={impression}
-          subTitle="impressions"
-        />
+        <StatsItem onPress={() => null} title={impression} subTitle="impressions" />
       </View>
     </>
   );

@@ -213,60 +213,6 @@ class ApiClass {
     }
   };
 
-  registerMerchant = async ({ phone, password }: any) => {
-    try {
-      return await this.externalApi
-        .url('auth/register')
-        .post({
-          role: 'merchant',
-          phone,
-          password,
-          countryCode: 'PK',
-          fcmToken: '1234567',
-        })
-        .json(result => {
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  loginMerchant = async ({ phone, password }: any) => {
-    try {
-      return await this.externalApi
-        .url('auth/login')
-        .post({
-          role: 'merchant',
-          phone,
-          password,
-          countryCode: 'PK',
-          fcmToken: '1234567',
-        })
-        .json(result => {
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  scanQRCode = async ({ qrCode, userId }: any) => {
-    try {
-      return await this.externalApi
-        .url('cartpo/qr')
-        .post({
-          qrCode,
-          userId,
-        })
-        .json(result => {
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
   getReelChats = async (page: any) => {
     try {
       return await this.externalApi
@@ -280,7 +226,7 @@ class ApiClass {
     }
   };
 
-  getReelMessages = async ({ userId, page = 1, limit = 10 }) => {
+  getReelMessages = async ({ userId, page = 1, limit = 25 }) => {
     try {
       const url = `reel-chat/messages/${userId}?page=${page}&limit=${limit}`;
       const response = await this.externalApi.url(url).get().json();
@@ -296,76 +242,6 @@ class ApiClass {
         .url(`plastic/transactions?page=${page}`)
         .get()
         .json(result => {
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  getCartpoSettings = async () => {
-    try {
-      return await this.externalApi
-        .url(`cartpo`)
-        .get()
-        .json(result => {
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  updateCartpoSettings = async data => {
-    console.log(data, 'data');
-    try {
-      return await this.externalApi
-        .url(`cartpo`)
-        .post(data)
-        .json(result => {
-          console.log(result);
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  getWalletBalance = async () => {
-    try {
-      return await this.externalApi
-        .url(`cartpo/balance`)
-        .get()
-        .json(result => {
-          console.log(result);
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  withdrawBalance = async ({ amount }: any) => {
-    try {
-      return await this.externalApi
-        .url(`cartpo/withdraw`)
-        .post({ amount: amount })
-        .json(result => {
-          console.log(result);
-          return result;
-        });
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  updateCartpoMenu = async (formData: any) => {
-    try {
-      return await this.externalApi
-        .url(`cartpo/shop/menu`)
-        .post(formData)
-        .json(result => {
-          console.log(result, 'lklklklk');
           return result;
         });
     } catch (error) {
@@ -901,7 +777,10 @@ class ApiClass {
         ...this._getAuthorization(this.token),
       })
       .get()
-      .json(result => result);
+      .json(result => {
+        console.log(result, 'met and friend rank');
+        return result;
+      });
 
   addMoment = async () =>
     await this.externalApi

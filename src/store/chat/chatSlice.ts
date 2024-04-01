@@ -45,6 +45,17 @@ const chatSlice = createSlice({
         state.messages.data = [];
       }
     },
+    updateChatAndMoveToTop: (state, action) => {
+      // Assuming action.payload is an array and you need the first element.
+      const updatedChat = action.payload[0]; // This extracts the chat object from the array.
+      const chatIndex = state.chats.data.findIndex(chat => chat._id === updatedChat._id);
+      if (chatIndex !== -1) {
+        state.chats.data.splice(chatIndex, 1);
+        state.chats.data.unshift(updatedChat);
+      } else {
+        state.chats.data.unshift(updatedChat);
+      }
+    },
   },
   extraReducers: builder => {
     builder
@@ -54,9 +65,10 @@ const chatSlice = createSlice({
       .addCase(fetchChats.pending, state => {
         state.isLoading = true;
       })
-      .addCase(fetchChats.fulfilled, (state: any, action) => {
+      .addCase(fetchChats.fulfilled, (state, action) => {
         state.isLoading = false;
         state.chats.data = [...state.chats.data, ...action.payload.data];
+        state.chats.data.sort((a, b) => b.unreadMessages - a.unreadMessages);
         state.chats.totalPages = action.payload.pagination.totalPages;
         state.chats.currentPage += 1;
       })
@@ -69,6 +81,6 @@ const chatSlice = createSlice({
   },
 });
 
-export const { addMessage, resetPagination } = chatSlice.actions;
+export const { addMessage, resetPagination, updateChatAndMoveToTop } = chatSlice.actions;
 
 export default chatSlice.reducer;

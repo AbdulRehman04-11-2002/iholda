@@ -20,6 +20,7 @@ import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
 import { addMessage } from '../../../store/chat/chatSlice';
 import { format, parseISO } from 'date-fns';
+import VideoWithLoader from '../../../components/VideoWithLoader';
 
 const Chat = React.memo(({ reelId, userName }: any) => {
   const navigation = useNavigation();
@@ -64,11 +65,13 @@ const Chat = React.memo(({ reelId, userName }: any) => {
         <View className="h-full w-full">
           {isVideo ? (
             <View className="h-full w-full">
-              <Image
-                source={{
-                  uri: getImageLink(item?.post?.thumbnail?.mediaId),
-                }}
-                className="w-full rounded-t-md h-full"
+              <VideoWithLoader
+                style={{ borderRadius: 6 }}
+                mediaId={item.post?.media[0]?.mediaId}
+                thumbnail
+                paused={true}
+                muted
+                repeat={false}
               />
               <AntDesign
                 name="play"

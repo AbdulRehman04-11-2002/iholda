@@ -69,7 +69,7 @@ const VideoWithLoader = ({
           if (thumbnail) {
             setTimeout(() => {
               setIsVideoPaused(true);
-            }, 1000);
+            }, 500);
           }
         }}
       />

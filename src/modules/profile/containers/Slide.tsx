@@ -8,24 +8,36 @@ import { setReelSelectedUserId, toggleRecordButtonVisibility } from '../../../st
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import socketService from '../../../services/Socket';
+import { updateChatAndMoveToTop } from '../../../store/chat/chatSlice';
 
 export const Slide = ({ otherProfile, username }: any) => {
   const dispatch = useDispatch();
   const [showChat, setShowChat] = useState(false);
   const [reelsId, setReelsId] = useState();
   const { chats } = useSelector((state: any) => state.chat);
+  console.log(chats, 'chats');
   const { user } = useSelector(userSelector);
 
   const handleNewMessage = newMessage => {
-    console.log(newMessage);
+    console.log(newMessage, 'newMessage');
+    dispatch(updateChatAndMoveToTop(newMessage.data));
   };
 
   useEffect(() => {
-    socketService.emit(`new-reel/${user._id}`, handleNewMessage);
+    socketService.emit('reel-chats');
+    socketService.on(`reel-chats/${user._id}`, handleNewMessage);
     return () => {
-      socketService.removeListener(`new-reel/${user._id}`, handleNewMessage);
+      socketService.removeListener(`reel-chats/${user._id}`, handleNewMessage);
     };
-  }, [user._id]);
+  }, [user._id, dispatch]);
+
+  useEffect(() => {
+    emitMessageStatusUpdate();
+  }, []);
+
+  const emitMessageStatusUpdate = () => {
+    socketService.emit(`reel-chats`);
+  };
 
   const handlePress = (itemId, selectedUserData) => {
     dispatch(setReelSelectedUserId(selectedUserData));

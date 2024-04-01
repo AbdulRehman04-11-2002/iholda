@@ -53,6 +53,7 @@ export const useSettingActions = () => {
         newPassword: parseInt(newPassword),
         confirmPassword: parseInt(confirmPassword),
       });
+      console.log('🚀 ~ handleSubmit ~ result:', result);
       if (result.message === 'Password updated successfully') {
         Toast.show({
           type: 'success',
@@ -66,6 +67,7 @@ export const useSettingActions = () => {
         });
       }
     } catch (err) {
+      console.log('🚀 ~ handleSubmit ~ err:', err);
       const error = JSON.parse(err.message);
       if (error.message === 'Old password is incorrect') {
         Toast.show({
@@ -75,7 +77,9 @@ export const useSettingActions = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Unexpected error occurred',
+          text1: error.message?.includes('contains an invalid value')
+            ? 'Password is too basic'
+            : 'Unexpected error occurred',
         });
       }
     }

@@ -2,6 +2,8 @@ import {
   ActivityIndicator,
   FlatList,
   ListRenderItem,
+  PermissionsAndroid,
+  Platform,
   Text,
   View,
 } from 'react-native';
@@ -10,12 +12,14 @@ import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import {text} from '../../../theme/text';
 import {DropOffLocationItemType} from '../../../types/PlasticTypes';
+import Geolocation from 'react-native-geolocation-service';
 
 import DropOffLocationItem from '../components/DropOffLocationItem';
 import LocationClosedPopup from '../components/LocationClosedPopup';
 import useDropOffLocationListActions from '../hooks/useDropOffLocationListActions';
 import {height} from '../../../utils/helpers';
 import {useEffect, useState} from 'react';
+import Toast from 'react-native-toast-message';
 
 const DropOffLocationListScreen = () => {
   const [data, setData] = useState<DropOffLocationItemType[] | null>([]);
@@ -58,15 +62,31 @@ const DropOffLocationListScreen = () => {
       </View>
     ) : null;
 
+    const requestLocation = async () => {
+      if (Platform.OS === 'ios') {
+        Geolocation.requestAuthorization('whenInUse');
+      } else {
+        const status = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+        if(status === "granted") {
+          getLocation().then(coords => {
+            if (!coords) return setNoLocation(true);
+            mutate(coords, {
+              onSuccess: data => {
+                setData(data);
+              },
+            });
+          });
+        } else {
+          Toast.show({
+            type:"info",
+            text1:"Allow location permission to see nearby agents"
+          })
+        }
+      }
+    };
+
   useEffect(() => {
-    getLocation().then(coords => {
-      if (!coords) return setNoLocation(true);
-      mutate(coords, {
-        onSuccess: data => {
-          setData(data);
-        },
-      });
-    });
+    requestLocation()
   }, []);
 
   return (

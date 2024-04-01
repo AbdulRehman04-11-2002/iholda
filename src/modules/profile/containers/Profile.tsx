@@ -35,6 +35,7 @@ const Profile = ({
   otherUser,
 }: // isBookmark = false
 Props) => {
+  console.log('🚀 ~ otherUser:', otherUser);
   const [data, setData] = useState<{ data: { data: UserMoment[] } }>();
   const [activeIndex, setActiveIndex] = useState(0);
   // const [itemIndex, setItemIndex] = useState(false);
@@ -42,7 +43,7 @@ Props) => {
   const isFocused = useIsFocused();
 
   const getMets = async (selectedIndex: number) => {
-    if(otherUser) selectedIndex = 1;
+    if (otherUser) selectedIndex = 1;
 
     const shouldGetPost = selectedIndex === 0;
     const shouldGetMet = selectedIndex === 1;
@@ -91,7 +92,7 @@ Props) => {
   };
 
   useEffect(() => {
-    if (isFocused) getMets(activeIndex?activeIndex:0);
+    if (isFocused) getMets(activeIndex ? activeIndex : 0);
   }, [isFocused]);
 
   return (
@@ -123,8 +124,10 @@ Props) => {
       }
       renderItem={({ item, index }) => (
         <ProfilePostItem
+          activeIndex={activeIndex}
           sendData={activeIndex === 0 || activeIndex === 2}
-          user={user ?? null}
+          //@ts-ignore
+          user={!otherUser ? user : { _id: metsUserId }}
           onPress={onPressMet}
           item={item}
           index={index}

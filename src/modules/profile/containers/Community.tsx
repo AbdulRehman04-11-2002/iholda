@@ -74,9 +74,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       </View>
 
       <View className="mt-5 mb-8">
-        <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>
+        {/* <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>
           Level <Text className={text({ type: 'b26', class: 'text-black' })}>Bronze 👍</Text>
-        </Text>
+        </Text> */}
         <Text
           className={text({
             type: 'r13',

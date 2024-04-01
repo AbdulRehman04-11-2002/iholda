@@ -39,7 +39,7 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
   const [followed, setFollowed] = useState<boolean>(
     otherUser?.followers?.includes(loggedInUser.user?._id)
   );
-  console.log('otherUser', otherUser);
+  // console.log('otherUser', otherUser);
 
   const [blocked, setBlocked] = useState<boolean | undefined>(
     logginUserCData?.data?.user?.blockedUsers?.includes(otherUser?._id)

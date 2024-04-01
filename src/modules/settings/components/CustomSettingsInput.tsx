@@ -31,6 +31,7 @@ export const CustomSettingsInput = ({ keyboardType = 'default', ...props }: Cust
         keyboardType={keyboardType}
         onChangeText={handleChangeText}
         value={props.value}
+        style={{ color:'black'}}
         className={`bg-trasparent border border-black rounded-xl h-12 px-4 w-full ${
           props.customTextInputClass
         } ${hasError ? 'border-red-600 border-2' : ''}`}

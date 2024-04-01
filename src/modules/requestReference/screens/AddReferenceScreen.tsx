@@ -56,7 +56,7 @@ export const AddReferenceScreen = React.memo(() => {
         <FlatList
           data={filteredSearchData}
           keyExtractor={item => item._id}
-          renderItem={({item}) => <CustomReferenceContact data={item} />}
+          renderItem={({item}) => !item?.userName? null: <CustomReferenceContact data={item} />}
           showsVerticalScrollIndicator={false}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.3}

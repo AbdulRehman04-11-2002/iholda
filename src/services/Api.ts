@@ -249,9 +249,12 @@ class ApiClass {
     }
   };
 
-  setReferralCode = async ({ referralCode }: { referralCode: string }) =>
+  setReferralCode = async ({ referralCode, headers = {} }: { referralCode: string; headers?: any }) =>
     await this.externalApi
       .url('user/referral-code')
+      .headers({
+        ...headers,
+      })
       .put({ referralCode: referralCode.toString() })
       .json(result => result);
 

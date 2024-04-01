@@ -32,10 +32,10 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
           option="Manage account"
           onPress={() => navigation.navigate('ManageAccount')}
         />
-        <CustomSettingOption option="Get help" />
+        {/* <CustomSettingOption option="Get help" />
         <CustomSettingOption option="Tutorials" 
         // onPress={() => navigation.navigate('Tutorial')} 
-        />
+        /> */}
         <CustomSettingOption
           option="Language (En)"
           // onPress={() => navigation.navigate('Language')}

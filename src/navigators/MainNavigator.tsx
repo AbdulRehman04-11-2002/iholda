@@ -62,8 +62,8 @@ export default function MainNavigator({ fcmToken }: any) {
   const queryId = useSelector(queryIdSelector);
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
-  console.log('🚀 ~ MainNavigator ~ userData:', userData);
   const { status } = userAppInit();
+  console.log("🚀 ~ MainNavigator ~ status:", status)
 
   React.useEffect(() => {
     socketService.initializeSocket();

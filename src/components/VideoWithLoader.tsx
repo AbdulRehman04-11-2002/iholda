@@ -1,16 +1,35 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Image, ActivityIndicator, StyleSheet } from 'react-native';
 import Video, { VideoProperties } from 'react-native-video';
 import { getVideoLink } from '../modules/moments/helpers/imageHelpers';
 
 interface VideoProps {
   mediaId: string;
-  paused: boolean;
-  isLoaded: boolean;
-  setIsLoaded: (e: boolean) => void;
+  paused?: boolean;
+  isLoaded?: boolean;
+  thumbnail?: boolean;
+  muted?: boolean;
+  repeat?: boolean;
+  setIsLoaded?: (e: boolean) => void;
 }
 
-const VideoWithLoader = ({ mediaId, isLoaded, setIsLoaded, ...videoProps }: VideoProps) => {
+const VideoWithLoader = ({
+  mediaId,
+  isLoaded,
+  paused = false,
+  setIsLoaded,
+  thumbnail = false,
+  muted = false,
+  repeat = true,
+  ...videoProps
+}: VideoProps) => {
+  // ignore names
+  const [notloading, setNotLoading] = useState(false);
+  const [isVideoPaused, setIsVideoPaused] = useState(false);
+
+  const isVideoLoaded = typeof isLoaded === 'undefined' ? notloading : isLoaded;
+
+  // useEffect(())
 
   return (
     <View
@@ -18,22 +37,34 @@ const VideoWithLoader = ({ mediaId, isLoaded, setIsLoaded, ...videoProps }: Vide
         width: '100%',
         height: '100%',
       }}>
-      {!isLoaded && (
+      {!isVideoLoaded && (
         <View style={styles?.loaderBox}>
           <ActivityIndicator size="large" color="white" style={styles.loader} />
         </View>
       )}
       <Video
+        muted={muted}
         source={{ uri: getVideoLink(mediaId) }}
         style={{
           width: '100%',
           height: '100%',
         }}
         resizeMode="cover"
-        repeat={true}
+        repeat={repeat}
         playWhenInactive
-        paused={videoProps.paused}
-        onLoad={() => setIsLoaded(true)}
+        paused={thumbnail ? isVideoPaused : paused}
+        onLoad={() => {
+          if (typeof setIsLoaded === 'undefined') {
+            setNotLoading(true);
+          } else {
+            setIsLoaded(true);
+          }
+          if (thumbnail) {
+            setTimeout(() => {
+              setIsVideoPaused(true);
+            }, 1000);
+          }
+        }}
       />
     </View>
   );

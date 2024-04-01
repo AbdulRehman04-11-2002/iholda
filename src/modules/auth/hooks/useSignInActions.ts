@@ -80,6 +80,7 @@ export const useSignInActions = () => {
       },
       {
         onSuccess: result => {
+         
           storage.set(
             'tokensAndQueryId',
             JSON.stringify({
@@ -89,7 +90,7 @@ export const useSignInActions = () => {
             })
           );
           Api.setQueryIdValue(result.query_id);
-          console.log(result.data, 'result');
+         
           dispatch(
             setUserInfo({
               ...result.data.user,

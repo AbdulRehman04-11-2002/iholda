@@ -27,11 +27,12 @@ import { RootState } from '../../../store/store';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { setTokensAndQueryId } from '../../../store/auth/userSlice';
+import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { setQrCode } from '../../../store/plastic/userPlasticSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { storage } from '../../../../App';
 
 const privacyPolicyInfo = [
   {
@@ -353,7 +354,7 @@ const CreateUnlockPinScreen = () => {
   if (Platform.OS === 'android') LayoutAnimation.linear();
   const isVisibleKeyboard = useKeyboardVisible();
   console.log('🚀 ~ CreateUnlockPinScreen ~ isVisibleKeyboard:', isVisibleKeyboard);
-  const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
+  const { navigate }:any = useNavigation<NavigationProp<AuthStackParamList>>();
   const [pin, setPin] = useState('');
   const [rePin, setRePin] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
@@ -390,14 +391,22 @@ const CreateUnlockPinScreen = () => {
       },
       {
         onSuccess: result => {
-          if (result.message === 'Register successful') {
+          console.log('🚀 ~ onConfirm ~ result:', result);
+          if (result?.statusCode === 200) {
             dispatch(setQrCode(result.data.user.userQrCode));
             // dispatch(setTokensAndQueryId({ accessToken: result.data.accessToken }));
 
-            navigate('EnterReferralCode');
+        
+            navigate('EnterReferralCode', { 
+              token: result?.data?.accessToken,
+              refresh_token: result?.data?.refreshToken,
+              user: result?.data?.user,
+              plasticAgent: result?.data?.plasticAgent,
+            });
           }
         },
         onError: (data: any) => {
+          console.log('🚀 ~ onConfirm ~ data:', data);
           const errorMessageObject = JSON.parse(data.message);
           const errorMessage = errorMessageObject.message;
           // console.log("🚀 ~ file: CreateUnlockPinScreen.tsx:59 ~ onConfirm ~ errorMessage:", errorMessage)

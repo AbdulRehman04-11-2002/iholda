@@ -33,7 +33,7 @@ const Shared = ({
       refetchOnMount: false,
     }
   );
-
+  console.log(friendAndMetData, ';;l;l;l;l');
   async function getTwoUserMet() {
     setIsLoading(true);
     try {
@@ -67,7 +67,7 @@ const Shared = ({
     <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
       {isLoading ? (
         <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
-      ) : friendAndMetData?.data?.metUserCount === 0 ? (
+      ) : data?.length === 0 ? (
         <View className="items-center py-8">
           <View className="flex-row self-center first-letter:justify-center w-full">
             <Image

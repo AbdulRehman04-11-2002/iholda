@@ -8,6 +8,8 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { useSelector } from 'react-redux';
+import { useEffect, useState } from 'react';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 type Props = {
   top: number;
@@ -17,6 +19,7 @@ type Props = {
   activeY: SharedValue<number>;
   showSettings?: boolean;
   scrollToTop: any;
+  otherUser: any;
 };
 
 const ScrolledHeader = ({
@@ -27,10 +30,13 @@ const ScrolledHeader = ({
   isCurrentUser,
   showSettings = true,
   scrollToTop,
+  otherUser,
 }: Props) => {
-  console.log(avatar, 'avatar');
   const navigation: any = useNavigation();
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
+  const { user } = useSelector(userSelector);
+  const [followed, setFollowed] = useState<boolean>(otherUser?.followers?.includes(user?._id));
+  const [otherUserData, setOtherUserData] = useState<any>(otherUser);
   const headerHeight = units.vh * 8;
   const animatedStyle = useAnimatedStyle(() => ({
     top: interpolate(
@@ -39,6 +45,17 @@ const ScrolledHeader = ({
       [-units.vh * 8 - top - 16, 0]
     ),
   }));
+
+  useEffect(() => {
+    if (selectedUserData?._id) {
+      setFollowed(selectedUserData?.followers?.includes(user?._id));
+      setOtherUserData(selectedUserData);
+    }
+  }, [selectedUserData]);
+
+  function followUnfollowUser(_id: any) {
+    throw new Error('Function not implemented.');
+  }
 
   return (
     <Animated.View
@@ -71,12 +88,20 @@ const ScrolledHeader = ({
         {showSettings ? (
           <Button
             type="solid"
-            title={isCurrentUser && !isRecordButtonVisible ? 'Settings' : 'Follow'}
+            title={
+              isCurrentUser && !isRecordButtonVisible
+                ? 'Settings'
+                : followed
+                ? 'Followed'
+                : 'Follow'
+            }
             customContainer="rounded-md self-center py-1 px-3 bg-white border-b1 border-black-o-20"
             customTextClass={text({ type: 'r12', class: 'text-black h-4' })}
             onPress={() => {
               if (isCurrentUser === true && isRecordButtonVisible === false) {
                 navigation.navigate('SettingsStack');
+              } else {
+                followUnfollowUser(otherUserData._id);
               }
             }}
           />

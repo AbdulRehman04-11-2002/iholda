@@ -21,6 +21,7 @@ import {
   setReelSelectedUserId,
   toggleRecordButtonVisibility,
 } from '../../../store/uiSlice';
+import { resetPagination } from '../../../store/chat/chatSlice';
 
 const OtherUserProfileScreen = ({ route, navigation }: any) => {
   const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
@@ -62,6 +63,14 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   }, [isFocused]);
 
   useEffect(() => {
+    if (index === 3) {
+      dispatch(resetPagination('messages'));
+    } else {
+      dispatch(setRecordButtonFalse());
+    }
+  }, [index]);
+
+  useEffect(() => {
     const backAction = () => {
       if (index !== 0) {
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
@@ -99,12 +108,6 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   // const { joinedMonthAndYear } = useSelector(userCommonInformationSelector);
 
   const onPressTabItem = (value: number) => () => {
-    console.log(value);
-    if (value === 3) {
-      dispatch(toggleRecordButtonVisibility());
-    } else {
-      dispatch(setRecordButtonFalse());
-    }
     setIndex(value);
   };
 
@@ -182,7 +185,13 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
         />
       ) : null}
       {isRecordButtonVisible && (
-        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 0.8,
+            borderColor: '#DDDDDD',
+          }}>
           <TouchableOpacity
             className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
             onPress={() => navigation.navigate('SlideRecord')}>

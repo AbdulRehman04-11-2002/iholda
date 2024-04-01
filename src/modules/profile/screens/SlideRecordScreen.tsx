@@ -20,6 +20,7 @@ import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile } from '../../../services/Upload';
 import { generateUniqueId } from '../../../utils/helpers';
 import { updateProgress } from '../../../store/postProgress/progressSlice';
+import { createThumbnail } from 'react-native-create-thumbnail';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -159,6 +160,17 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
     };
     const media: any = videoObject;
 
+    // const thumbnail = await createThumbnail({
+    //   url: newVideoUri,
+    //   timeStamp: 1000,
+    // }).then(response => response);
+
+    // const thumbnailObject = {
+    //   name: thumbnail.path.split('/').pop(),
+    //   type: mime.getType(thumbnail.path),
+    //   uri: thumbnail.path,
+    // };
+
     const uploadData = [
       {
         name: 'media',
@@ -166,8 +178,15 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
         type: media?.type,
         data: RNFetchBlob.wrap(media?.uri),
       },
+      // {
+      //   name: 'thumbnail',
+      //   filename: thumbnailObject.name,
+      //   type: thumbnailObject.type,
+      //   data: RNFetchBlob.wrap(thumbnailObject.uri),
+      // },
     ];
-
+    // console.log(uploadData, 'uploadData');
+    // return;
     uploadFile(
       uploadData,
       (d, rId) => {

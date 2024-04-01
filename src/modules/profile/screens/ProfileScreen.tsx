@@ -12,7 +12,6 @@ import Wallet from '../containers/Wallet';
 import Shared from '../containers/Shared';
 import { selectUser, setUser } from '../../../store/userDataSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { setUserInfo } from '../../../store/auth/userSlice';
 import Api from '../../../services/Api';
 import { useQuery } from 'react-query';
 import Work from '../containers/Work';
@@ -91,6 +90,14 @@ const ProfileScreen = ({ route, navigation }: any) => {
     return () => backHandler.remove();
   }, [index, navigation]);
 
+  useEffect(() => {
+    if (index === 3) {
+      dispatch(resetPagination('messages'));
+    } else {
+      dispatch(setRecordButtonFalse());
+    }
+  }, [index]);
+
   const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
 
   const handleRecordButtonShow = () => {
@@ -98,10 +105,6 @@ const ProfileScreen = ({ route, navigation }: any) => {
   };
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
-    if (value === 3) {
-      dispatch(resetPagination('messages'));
-    }
-    dispatch(setRecordButtonFalse());
   };
 
   const scrollHandler = useAnimatedScrollHandler(event => {
@@ -213,11 +216,19 @@ const ProfileScreen = ({ route, navigation }: any) => {
         </FlingGestureHandler>
       </FlingGestureHandler>
       {isRecordButtonVisible && (
-        <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingTop: 9,
+            paddingBottom: 5,
+            borderTopWidth: 0.7,
+            borderColor: '#DDDDDD',
+          }}>
           <TouchableOpacity
             className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
             onPress={() => navigation.navigate('SlideRecord')}>
-            <View className="w-9 h-9 bg-red-500 rounded-full" />
+            <View className="w-8 h-8 bg-red-500 rounded-full" />
           </TouchableOpacity>
         </View>
       )}

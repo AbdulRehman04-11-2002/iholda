@@ -7,6 +7,7 @@ import { ChatContact } from '../components/ChatContact';
 import { setReelSelectedUserId, toggleRecordButtonVisibility } from '../../../store/uiSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import socketService from '../../../services/Socket';
 
 export const Slide = ({ otherProfile, username }: any) => {
   const dispatch = useDispatch();
@@ -14,6 +15,17 @@ export const Slide = ({ otherProfile, username }: any) => {
   const [reelsId, setReelsId] = useState();
   const { chats } = useSelector((state: any) => state.chat);
   const { user } = useSelector(userSelector);
+
+  const handleNewMessage = newMessage => {
+    console.log(newMessage);
+  };
+
+  useEffect(() => {
+    socketService.emit(`new-reel/${user._id}`, handleNewMessage);
+    return () => {
+      socketService.removeListener(`new-reel/${user._id}`, handleNewMessage);
+    };
+  }, [user._id]);
 
   const handlePress = (itemId, selectedUserData) => {
     dispatch(setReelSelectedUserId(selectedUserData));
@@ -40,6 +52,7 @@ export const Slide = ({ otherProfile, username }: any) => {
           return (
             <ChatContact
               key={index}
+              unreadMessages={chat.unreadMessages}
               time={chat?.chat?.updatedAt}
               receiver={contact}
               itemId={chat._id}

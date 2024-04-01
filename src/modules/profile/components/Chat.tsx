@@ -55,8 +55,8 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   };
 
   const renderMessageItem = useCallback(({ item }) => {
-    const isReceiver = item.sender._id === selectedUserData._id;
-    const isVideo = item.post.media[0].mediaType.startsWith('video');
+    const isReceiver = item?.sender?._id === selectedUserData?._id;
+    const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
     return (
       <TouchableOpacity
         onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
@@ -85,14 +85,14 @@ const Chat = React.memo(({ reelId, userName }: any) => {
             </View>
           ) : (
             <Image
-              source={{ uri: getImageLink(item.post.media[0].mediaId) }}
+              source={{ uri: getImageLink(item?.post?.media[0]?.mediaId) }}
               className="w-full rounded-t-md h-full"
             />
           )}
         </View>
-        {item.post.subText && (
+        {item?.post?.subText && (
           <View className="bg-[#e2e3e2] rounded-b-md">
-            <Text className="text-black p-2">{item.post.subText}</Text>
+            <Text className="text-black p-2">{item?.post?.subText}</Text>
           </View>
         )}
         <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>

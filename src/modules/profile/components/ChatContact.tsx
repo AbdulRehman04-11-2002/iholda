@@ -3,7 +3,7 @@ import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { format, parseISO } from 'date-fns';
 
-export const ChatContact = ({ receiver, onPress, itemId, time }) => {
+export const ChatContact = ({ receiver, onPress, itemId, time, unreadMessages }) => {
   const formattedTime = time ? format(parseISO(time), 'p') : 'N/A';
   return (
     <TouchableOpacity
@@ -14,7 +14,29 @@ export const ChatContact = ({ receiver, onPress, itemId, time }) => {
         <Text className="mx-2 font-bold text-black">{receiver.userName}</Text>
       </View>
       <View>
-        <Text className="text-[#8d9598] text-xs">{formattedTime}</Text>
+        <Text className="text-[#8d9598] text-[10px]">{formattedTime}</Text>
+        {unreadMessages !== 0 && (
+          <View
+            style={{
+              minWidth: 20,
+              height: 20,
+              borderRadius: 10,
+              backgroundColor: '#ff0134',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: 4,
+              alignSelf: 'center',
+            }}>
+            <Text
+              style={{
+                color: 'white',
+                fontSize: 10,
+                textAlign: 'center',
+              }}>
+              {unreadMessages}
+            </Text>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );

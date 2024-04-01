@@ -156,6 +156,7 @@ const ProfileHeader = ({
             flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
           }}
           username={username}
+          otherUser={user}
           isCurrentUser={isCurrentUser}
         />
         <Animated.View style={animatedTabsStyle}>

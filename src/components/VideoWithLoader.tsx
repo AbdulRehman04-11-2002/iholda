@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Image, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Image, ActivityIndicator, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import Video, { VideoProperties } from 'react-native-video';
 import { getVideoLink } from '../modules/moments/helpers/imageHelpers';
 
@@ -10,6 +10,7 @@ interface VideoProps {
   thumbnail?: boolean;
   muted?: boolean;
   repeat?: boolean;
+  style?: StyleProp<ViewStyle>;
   setIsLoaded?: (e: boolean) => void;
 }
 
@@ -21,7 +22,7 @@ const VideoWithLoader = ({
   thumbnail = false,
   muted = false,
   repeat = true,
-  ...videoProps
+  style,
 }: VideoProps) => {
   // ignore names
   const [notloading, setNotLoading] = useState(false);
@@ -33,10 +34,13 @@ const VideoWithLoader = ({
 
   return (
     <View
-      style={{
-        width: '100%',
-        height: '100%',
-      }}>
+      style={[
+        {
+          width: '100%',
+          height: '100%',
+        },
+        style,
+      ]}>
       {!isVideoLoaded && (
         <View style={styles?.loaderBox}>
           <ActivityIndicator size="large" color="white" style={styles.loader} />
@@ -45,10 +49,13 @@ const VideoWithLoader = ({
       <Video
         muted={muted}
         source={{ uri: getVideoLink(mediaId) }}
-        style={{
-          width: '100%',
-          height: '100%',
-        }}
+        style={[
+          {
+            width: '100%',
+            height: '100%',
+          },
+          style,
+        ]}
         resizeMode="cover"
         repeat={repeat}
         playWhenInactive

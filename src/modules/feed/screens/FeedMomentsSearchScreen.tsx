@@ -30,6 +30,7 @@ import Video from 'react-native-video';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
+import VideoWithLoader from '../../../components/VideoWithLoader';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -363,13 +364,20 @@ const FeedMomentsSearchScreen = () => {
                     className="w-[48%] mb-1">
                     {item.post?.media[0]?.mediaType?.includes('video') ? (
                       <View className="rounded-md overflow-hidden w-[100%] h-[240px]">
-                        <Video
+                        {/* <Video
                           paused={true}
                           resizeMode="cover"
                           source={{
                             uri: getVideoLink(item.post?.media[0]?.mediaId),
                           }}
                           style={{ borderRadius: 6, width: '100%', height: '100%' }}
+                        /> */}
+                        <VideoWithLoader
+                          style={{ borderRadius: 6 }}
+                          mediaId={item.post?.media[0]?.mediaId}
+                          thumbnail
+                          muted
+                          repeat={false}
                         />
                       </View>
                     ) : (
@@ -413,7 +421,7 @@ const FeedMomentsSearchScreen = () => {
                   <Ionicons name="close-a" size={20} color="black" />
                 </TouchableOpacity>
               </View>
-              <Video
+              {/* <Video
                 source={{ uri: getVideoLink(videoUri) }}
                 rate={1.0}
                 volume={1.0}
@@ -421,6 +429,13 @@ const FeedMomentsSearchScreen = () => {
                 repeat
                 resizeMode={'contain'}
                 style={{ flex: 1 }}
+              /> */}
+              <VideoWithLoader
+                style={{ borderRadius: 6 }}
+                mediaId={videoUri}
+                thumbnail
+                muted
+                repeat={false}
               />
             </View>
           </SafeAreaView>

@@ -201,10 +201,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     const mediaUri = moments[0]?.localUri;
     // const mediaType = moments[0]?.type;
 
-    Toast.show({
-      type: 'success',
-      text1: 'Your post will be uploaded.',
-    });
+    // Toast.show({
+    //   type: 'success',
+    //   text1: 'Your post will be uploaded.',
+    // });
     // setTimeout(
     //   () => {
     setIsLoading(false);

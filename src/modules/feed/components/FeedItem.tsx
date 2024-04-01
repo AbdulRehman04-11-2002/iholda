@@ -454,6 +454,7 @@ const FeedItem = ({
                         isLoaded={isVideoLoaded}
                         setIsLoaded={setIsVideoLoaded}
                         mediaId={item.mediaId}
+                        muted={audio? true:false}
                         paused={
                           !isFocused ||
                           indexRef.current !== currentIndex ||

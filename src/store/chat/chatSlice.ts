@@ -67,7 +67,7 @@ const chatSlice = createSlice({
       })
       .addCase(fetchChats.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.chats.data = [...state.chats.data, ...action.payload.data];
+        state.chats.data = [...action.payload.data];
         state.chats.data.sort((a, b) => b.unreadMessages - a.unreadMessages);
         state.chats.totalPages = action.payload.pagination.totalPages;
       })

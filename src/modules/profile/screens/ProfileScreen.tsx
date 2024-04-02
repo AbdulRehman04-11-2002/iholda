@@ -88,6 +88,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
   useEffect(() => {
     if (index === 3) {
       dispatch(resetPagination('messages'));
+      dispatch(resetPagination('chats'));
     } else {
       dispatch(setRecordButtonFalse());
     }

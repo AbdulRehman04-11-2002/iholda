@@ -29,8 +29,8 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  baseUrl = 'http://ihold.yameenyousuf.com/api/';
-  // baseUrl = 'http://167.71.137.2/api/';
+  // baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  baseUrl = 'http://167.71.137.2/api/';
 
   _otp = 0;
   _headers = {
@@ -249,7 +249,13 @@ class ApiClass {
     }
   };
 
-  setReferralCode = async ({ referralCode, headers = {} }: { referralCode: string; headers?: any }) =>
+  setReferralCode = async ({
+    referralCode,
+    headers = {},
+  }: {
+    referralCode: string;
+    headers?: any;
+  }) =>
     await this.externalApi
       .url('user/referral-code')
       .headers({

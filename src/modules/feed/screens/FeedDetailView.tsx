@@ -238,7 +238,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
     // const index = activeIndex;
     // const item = data[activeIndex];
     if (!item) return;
-    // console.log('🚀 ~ {data?.map ~ item:', item?.post?.likes);
+    // console.log('🚀 ~ {data?.map ~ item:', item);
     const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
     const createdBy = item?.met?.createdBy ? item?.met?.createdBy : item?.createdBy;
     const postID = isMet === item?._id ? item?.post?._id : item?._id;

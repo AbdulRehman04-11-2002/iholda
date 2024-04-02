@@ -70,13 +70,11 @@ const chatSlice = createSlice({
         state.chats.data = [...state.chats.data, ...action.payload.data];
         state.chats.data.sort((a, b) => b.unreadMessages - a.unreadMessages);
         state.chats.totalPages = action.payload.pagination.totalPages;
-        state.chats.currentPage += 1;
       })
       .addCase(fetchMessages.fulfilled, (state: any, action) => {
         state.isLoading = false;
         state.messages.data = [...state.messages.data, ...action.payload.data];
         state.messages.totalPages = action.payload.pagination.totalPages;
-        state.messages.currentPage += 1;
       });
   },
 });

@@ -9,9 +9,6 @@ import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
 import Profile from '../containers/Profile';
 import Shared from '../containers/Shared';
-import Work from '../containers/Work';
-import Wallet from '../containers/Wallet';
-import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { SignInResponseType } from '../../../types/AuthTypes';
@@ -21,7 +18,8 @@ import {
   setReelSelectedUserId,
   toggleRecordButtonVisibility,
 } from '../../../store/uiSlice';
-import { resetPagination } from '../../../store/chat/chatSlice';
+import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
+import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 
 const OtherUserProfileScreen = ({ route, navigation }: any) => {
   const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
@@ -65,6 +63,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   useEffect(() => {
     if (index === 3) {
       dispatch(resetPagination('messages'));
+      dispatch(toggleRecordButtonVisibility());
     } else {
       dispatch(setRecordButtonFalse());
     }
@@ -103,6 +102,12 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
     month: 'long',
     year: 'numeric',
   });
+
+  useEffect(() => {
+    const payload = { userId: route.params.userId, page: 1 };
+    console.log('Something');
+    dispatch(fetchMessages(payload));
+  }, [dispatch, isRecordButtonVisible, route.params.userId]);
 
   const joinedMonthAndYear = formattedDate;
   // const { joinedMonthAndYear } = useSelector(userCommonInformationSelector);
@@ -149,57 +154,76 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
       <Slide key={3} otherProfile={true} username={username} />,
     ]?.[index] || [];
 
+  const onRightFling = ({ nativeEvent }) => {
+    if (nativeEvent.state === State.ACTIVE) {
+      dispatch(setRecordButtonFalse());
+      setIndex(prevIndex => Math.max(prevIndex - 1, 0));
+    }
+  };
+
+  const onLeftFling = ({ nativeEvent }) => {
+    if (nativeEvent.state === State.ACTIVE) {
+      dispatch(setRecordButtonFalse());
+      setIndex(prevIndex => Math.min(prevIndex + 1, 3));
+    }
+  };
+
   return (
-    <View className="flex-1 bg-white">
-      {data ? (
-        <Animated.FlatList
-          ref={flatListRef}
-          numColumns={3}
-          data={[RenderedComponent]}
-          onScroll={scrollHandler}
-          stickyHeaderIndices={[0]}
-          ListFooterComponent={<View className="h-10" />}
-          nestedScrollEnabled={false}
-          className={'flex-1'}
-          renderItem={({ item }) => item}
-          ListHeaderComponent={
-            <ProfileHeader
-              flatListRef={flatListRef}
-              navigation={navigation}
-              navigate={navigation.push}
-              verified={data?.data?.user?.basicVerification?.isVerified ?? false}
-              user={data?.data?.user}
-              top={top}
-              avatar={avatar ?? ''}
-              activeY={activeY}
-              username={username ?? ''}
-              activeIndex={index}
-              key={'profileHeader'}
-              invitedBy={invitedBy}
-              isCurrentUser={false}
-              hederThumbnail={avatar ?? ''}
-              monthAndYear={joinedMonthAndYear}
-              onPressTabItem={onPressTabItem}
+    <FlingGestureHandler direction={Directions.RIGHT} onHandlerStateChange={onRightFling}>
+      <FlingGestureHandler direction={Directions.LEFT} onHandlerStateChange={onLeftFling}>
+        <View className="flex-1 bg-white">
+          {data ? (
+            <Animated.FlatList
+              ref={flatListRef}
+              numColumns={3}
+              data={[RenderedComponent]}
+              onScroll={scrollHandler}
+              stickyHeaderIndices={[0]}
+              ListFooterComponent={<View className="h-10" />}
+              nestedScrollEnabled={false}
+              className={'flex-1'}
+              renderItem={({ item }) => item}
+              ListHeaderComponent={
+                <ProfileHeader
+                  flatListRef={flatListRef}
+                  navigation={navigation}
+                  navigate={navigation.push}
+                  verified={data?.data?.user?.basicVerification?.isVerified ?? false}
+                  user={data?.data?.user}
+                  top={top}
+                  avatar={avatar ?? ''}
+                  activeY={activeY}
+                  username={username ?? ''}
+                  activeIndex={index}
+                  key={'profileHeader'}
+                  invitedBy={invitedBy}
+                  isCurrentUser={false}
+                  hederThumbnail={avatar ?? ''}
+                  monthAndYear={joinedMonthAndYear}
+                  onPressTabItem={onPressTabItem}
+                />
+              }
             />
-          }
-        />
-      ) : null}
-      {isRecordButtonVisible && (
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 0.8,
-            borderColor: '#DDDDDD',
-          }}>
-          <TouchableOpacity
-            className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
-            onPress={() => navigation.navigate('SlideRecord')}>
-            <View className="w-9 h-9 bg-red-500 rounded-full" />
-          </TouchableOpacity>
+          ) : null}
+
+          {isRecordButtonVisible && (
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 0.8,
+                borderColor: '#DDDDDD',
+              }}>
+              <TouchableOpacity
+                className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
+                onPress={() => navigation.navigate('SlideRecord')}>
+                <View className="w-9 h-9 bg-red-500 rounded-full" />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
-      )}
-    </View>
+      </FlingGestureHandler>
+    </FlingGestureHandler>
   );
 };
 

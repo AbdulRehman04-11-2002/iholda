@@ -1,20 +1,16 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
   Image,
   StyleSheet,
   ActivityIndicator,
-  FlatList,
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
-import Api from '../../../services/Api';
-import Video from 'react-native-video';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
@@ -111,7 +107,9 @@ const Chat = React.memo(({ reelId, userName }: any) => {
         <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
       ) : reversedMessages.length > 0 ? (
         reversedMessages.map((el: any, i: any) => (
-          <View className="w-full h-48 my-8">{renderMessageItem({ item: el, index: i })}</View>
+          <View className="w-full h-48 my-8" key={i}>
+            {renderMessageItem({ item: el, index: i })}
+          </View>
         ))
       ) : (
         <View className="flex-1 items-center justify-center">
@@ -120,14 +118,6 @@ const Chat = React.memo(({ reelId, userName }: any) => {
           </Text>
         </View>
       )}
-
-      {/* <FlatList
-        scrollEnabled={false}
-        data={messages.data}
-        renderItem={renderMessageItem}
-        keyExtractor={item => item._id}
-        ListFooterComponent={() => (isLoading ? <ActivityIndicator /> : null)}
-      /> */}
     </View>
   );
 });

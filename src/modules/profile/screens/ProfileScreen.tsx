@@ -19,12 +19,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
 import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
-import {
-  Directions,
-  FlingGestureHandler,
-  FlingGestureHandlerProps,
-  State,
-} from 'react-native-gesture-handler';
+import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 
 const selectChatPagination = state => ({
   currentPage: state.chat.chats.currentPage,

@@ -85,7 +85,7 @@ const FeedMomentsSearchScreen = () => {
 
     const url =
       Api.baseUrl +
-      `met/all?type=${t.slug}&page=1&limit=10` +
+      `met/all?type=${t.slug}&page=1&limit=100` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     console.log('🚀 ~ search ~ url:', url);
     const res = await getData(url);
@@ -96,14 +96,15 @@ const FeedMomentsSearchScreen = () => {
       const posts = res.data?.posts ?? [];
       setSearchResult([...res.data?.metUsers, ...posts]);
     }
-    if (t.slug === 'user')
+    if (t.slug === 'user') {
       setSearchResult(res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)));
+    }
     if (t.slug === 'restaurant') setSearchResult(res.data?.restaurants);
     // item?.followers?.includes(user?._id)
     if (t.slug === 'all') {
       const posts = res.data?.posts ?? [];
       setSearchResult([
-        ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id))?.slice(0, 3),
+        ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)),
         ...res.data?.metUsers,
         ...posts,
         ...res.data?.restaurants,
@@ -252,9 +253,18 @@ const FeedMomentsSearchScreen = () => {
           <View className={`flex-row justify-between`} style={{ flexWrap: 'wrap' }}>
             {searchResult?.map((item: any, index: number) => {
               // const isUser = item?.users && item?.users[0]?.metCount !== undefined;
-              const isUser = !item?.post;
+              const isUser = !item?.post && !item?.user;
               const isRestaurant = item?.merchant;
               const isFollowed = isUser ? item?.followers?.includes(user?._id) : false;
+
+              const post = item?.post ? item?.post : item;
+              if (item?.user) {
+                post['users'] = [item?.user];
+              }
+              post['metTitle'] = item?.metTitle ? item?.metTitle : item?.text;
+
+              const postMedia = post?.media;
+              const postUsers = item?.post ? item?.users : [item?.user];
 
               // if (index === 0) console.log(item);
 
@@ -345,24 +355,31 @@ const FeedMomentsSearchScreen = () => {
                 ) : index === 0 && searchType.slug === categories[0].slug ? null : (
                   <TouchableOpacity
                     onPress={() => {
-                      if (!item?.post?.media[0]?.mediaType?.includes('video')) return;
-                      const users = item?.users?.map((e: any) => ({
+                      if (!postMedia[0]?.mediaType?.includes('video')) return;
+                      const users = postUsers?.map((e: any) => ({
                         user: e,
                       }));
-                      const met = {
-                        _id: item?.post?.met,
-                        users: item?.users,
-                      };
+                      const met = !post?.met
+                        ? undefined
+                        : {
+                            _id: post?.met ? post?.met : null,
+                            users: postUsers,
+                          };
                       const data = {
                         users: users,
-                        bookmark: { post: { ...item?.post, users: users, met }, met, users },
+                        bookmark: {
+                          post: { ...post, users: users, met },
+                          met,
+                          users,
+                          createdBy: post?.createdBy,
+                        },
                       };
                       navigation.navigate('FeedDetailView', { item: data });
                       // setVideoUri(item.post?.media[0]?.mediaId);
                       // toggleModal();
                     }}
                     className="w-[48%] mb-1">
-                    {item.post?.media[0]?.mediaType?.includes('video') ? (
+                    {postMedia[0]?.mediaType?.includes('video') ? (
                       <View className="rounded-md overflow-hidden w-[100%] h-[240px]">
                         {/* <Video
                           paused={true}
@@ -374,7 +391,7 @@ const FeedMomentsSearchScreen = () => {
                         /> */}
                         <VideoWithLoader
                           style={{ borderRadius: 6 }}
-                          mediaId={item.post?.media[0]?.mediaId}
+                          mediaId={postMedia[0]?.mediaId}
                           thumbnail
                           muted
                           repeat={false}
@@ -383,20 +400,18 @@ const FeedMomentsSearchScreen = () => {
                     ) : (
                       <Image
                         source={{
-                          uri: getImageLink(item.post?.media[0]?.mediaId),
+                          uri: getImageLink(postMedia[0]?.mediaId),
                         }}
                         resizeMode="cover"
                         className="rounded-md w-[100%] h-[240px]"
                       />
                     )}
-                    <Text className={text({ type: 'r12' })}>{item.metTitle}</Text>
+                    <Text className={text({ type: 'r12' })}>{post.metTitle}</Text>
                     <View className="flex-row justify-between mt-1">
                       <Text className={text({ type: 'r12' })} style={{ fontWeight: 'bold' }}>
-                        @{item?.users ? item.users[0]?.userName : ''}
+                        @{postUsers ? postUsers[0]?.userName : ''}
                       </Text>
-                      <Text className={text({ type: 'r12' })}>
-                        {item.post?.likes?.length} likes
-                      </Text>
+                      <Text className={text({ type: 'r12' })}>{post?.likes?.length} likes</Text>
                     </View>
                   </TouchableOpacity>
                 );

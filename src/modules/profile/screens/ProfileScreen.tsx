@@ -50,12 +50,14 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
 
   useEffect(() => {
-    const fetchFunction = isRecordButtonVisible ? fetchMessages : fetchChats;
-    const payload = isRecordButtonVisible
-      ? { userId: selectedUserData._id, page: currentPage }
-      : currentPage;
-    dispatch(fetchFunction(payload));
-  }, [dispatch, isRecordButtonVisible, selectedUserData?._id]);
+    if (index === 3) {
+      const fetchFunction = isRecordButtonVisible ? fetchMessages : fetchChats;
+      const payload = isRecordButtonVisible
+        ? { userId: selectedUserData._id, page: currentPage }
+        : currentPage;
+      dispatch(fetchFunction(payload));
+    }
+  }, [dispatch, isRecordButtonVisible, selectedUserData?._id, index]);
 
   const handleEndReached = () => {
     if (currentPage < totalPages) {

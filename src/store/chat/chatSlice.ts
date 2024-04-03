@@ -33,6 +33,7 @@ const chatSlice = createSlice({
   initialState,
   reducers: {
     addMessage: (state: any, action) => {
+      console.log('addmessage called');
       state.messages.data = [action.payload, ...state.messages.data];
     },
     resetPagination: (state, action) => {
@@ -67,8 +68,10 @@ const chatSlice = createSlice({
       })
       .addCase(fetchChats.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.chats.data = [...action.payload.data];
-        state.chats.data.sort((a, b) => b.unreadMessages - a.unreadMessages);
+        const sortedChats = action.payload.data.sort((a, b) => {
+          return new Date(b.chat.updatedAt) - new Date(a.chat.updatedAt);
+        });
+        state.chats.data = [...sortedChats];
         state.chats.totalPages = action.payload.pagination.totalPages;
       })
       .addCase(fetchMessages.fulfilled, (state: any, action) => {

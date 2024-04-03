@@ -61,13 +61,11 @@ const Chat = React.memo(({ reelId, userName }: any) => {
         <View className="h-full w-full">
           {isVideo ? (
             <View className="h-full w-full">
-              <VideoWithLoader
-                style={{ borderRadius: 6 }}
-                mediaId={item.post?.media[0]?.mediaId}
-                thumbnail
-                paused={true}
-                muted
-                repeat={false}
+              <Image
+                source={{
+                  uri: getImageLink(item?.post?.thumbnail?.mediaId),
+                }}
+                className="w-full rounded-t-md h-full"
               />
               <AntDesign
                 name="play"

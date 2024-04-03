@@ -1,5 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  ActivityIndicator,
+  Platform,
+} from 'react-native';
 import {
   Camera,
   useCameraDevice,
@@ -119,7 +127,8 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
       receiver: selectedUserId,
     };
     reqObj['media'] = filesData?.resData.data?.data?.media;
-
+    reqObj['thumbnail'] = filesData?.resData.data?.data?.thumbnail;
+    console.log(filesData, 'fileData');
     mutateAsync(reqObj, {
       onSuccess: data => {
         console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
@@ -141,72 +150,64 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
   const uploadVideo = async () => {
     if (isLoading) return;
     setIsLoading(true);
-    let videoObject;
 
-    const id = generateUniqueId();
-    const result = await VideoCompressor.compress(
-      recordedVideo,
-      { compressionMethod: 'auto' },
-      cProgress => {
-        console.log('Compression Progress: ', cProgress);
-      }
-    );
+    try {
+      const compressedVideo = await VideoCompressor.compress(
+        recordedVideo,
+        {
+          compressionMethod: 'auto',
+        },
+        progress => {
+          console.log('Compression Progress: ', progress);
+        }
+      );
 
-    let newVideoUri = result;
-    videoObject = {
-      name: newVideoUri?.split('/')?.pop(),
-      type: mime.getType(newVideoUri),
-      uri: newVideoUri,
-    };
-    const media: any = videoObject;
+      const thumbnailResult = await createThumbnail({
+        url: compressedVideo,
+        timeStamp: 1000,
+      });
 
-    // const thumbnail = await createThumbnail({
-    //   url: newVideoUri,
-    //   timeStamp: 1000,
-    // }).then(response => response);
+      const formData = [];
 
-    // const thumbnailObject = {
-    //   name: thumbnail.path.split('/').pop(),
-    //   type: mime.getType(thumbnail.path),
-    //   uri: thumbnail.path,
-    // };
-
-    const uploadData = [
-      {
+      // Add compressed video
+      formData.push({
         name: 'media',
-        filename: media?.name,
-        type: media?.type,
-        data: RNFetchBlob.wrap(media?.uri),
-      },
-      // {
-      //   name: 'thumbnail',
-      //   filename: thumbnailObject.name,
-      //   type: thumbnailObject.type,
-      //   data: RNFetchBlob.wrap(thumbnailObject.uri),
-      // },
-    ];
-    // console.log(uploadData, 'uploadData');
-    // return;
-    uploadFile(
-      uploadData,
-      (d, rId) => {
-        console.log('🚀 ~ makePost ~ d:', d, d?.data?.data);
-        createPost({
-          status: d?.statusCode,
-          resData: d,
-          id: rId,
-        });
-      },
-      id,
-      (postId, progress) => {
-        dispatch(
-          updateProgress({
-            id: postId,
-            progress: 100,
-          })
-        );
-      }
-    );
+        filename: 'video.mp4', // Consider generating a unique filename
+        type: mime.getType(compressedVideo) || 'video/mp4',
+        data: RNFetchBlob.wrap(
+          Platform.OS === 'ios' ? compressedVideo : compressedVideo.replace('file://', '')
+        ),
+      });
+
+      // Add thumbnail
+      formData.push({
+        name: 'thumbnail',
+        filename: 'thumbnail.jpg', // Consider generating a unique filename
+        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+        data: RNFetchBlob.wrap(
+          Platform.OS === 'ios' ? thumbnailResult.path : thumbnailResult.path.replace('file://', '')
+        ),
+      });
+
+      const uploadUrl = `${Api.baseUrl}post/upload`;
+      const headers = {
+        ...Api._getAuthorization(Api.token),
+        'Content-Type': 'multipart/form-data',
+      };
+
+      const response = await RNFetchBlob.fetch('POST', uploadUrl, headers, formData);
+      const result = await response.json();
+      createPost({
+        status: result.statusCode,
+        resData: result,
+      });
+    } catch (error) {
+      console.error('Upload error', error);
+      Alert.alert('Upload Error', error.message || 'Failed to upload video.');
+      // Handle the error, maybe set some error state
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

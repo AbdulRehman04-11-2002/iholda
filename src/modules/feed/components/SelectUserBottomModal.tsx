@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet, Image, FlatList } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
@@ -24,7 +24,16 @@ export const SelectUserBottomModal = ({
   setSharePostModal,
   setIsVisible,
 }: Props) => {
-  const { data } = useQuery('getUserFollowing', Api.getUserFollowing);
+  const { data, refetch } = useQuery('getUserFollowing', Api.getUserFollowing, {
+    enabled: false,
+  });
+
+  useEffect(() => {
+    if (isVisible) {
+      refetch();
+    }
+  }, [isVisible, refetch]);
+
   const [searchText, setSearchText] = useState('');
   const onPressItem = (e: any) => {
     const itemId = e?._id;
@@ -85,7 +94,7 @@ export const SelectUserBottomModal = ({
     <Modal
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
-      onRequestClose={() => setIsVisible(false)}
+      onBackButtonPress={() => setIsVisible(false)}
       style={styles.modal}>
       <View style={styles.modalContainer}>
         <View style={styles.contentContainer}>

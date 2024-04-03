@@ -44,7 +44,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
   const senderId = videoDetails.sender._id;
   console.log(senderId, 'popopopo');
   return (
-    <View className="flex-1">
+    <View className="flex-1 bg-black">
       <View className="mx-4 my-5">
         <Header showBackIcon backIconColor="#FFFFFF" />
       </View>

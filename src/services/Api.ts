@@ -29,8 +29,8 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  baseUrl = 'http://ihold.yameenyousuf.com/api/';
-  // baseUrl = 'http://167.71.137.2/api/';
+  // baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  baseUrl = 'http://167.71.137.2/api/';
 
   _otp = 0;
   _headers = {
@@ -297,7 +297,7 @@ class ApiClass {
   sendCodeForForgotPin = async ({ phoneNumber }: { phoneNumber: string }) =>
     await this.externalApi
       .url('otp/generate')
-      .post({ phone: phoneNumber })
+      .post({ phone: phoneNumber, role: "user" })
       .json(result => {
         console.log(result, 'eeeeeee');
         return result;

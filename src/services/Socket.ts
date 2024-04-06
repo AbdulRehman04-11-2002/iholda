@@ -1,8 +1,8 @@
 import { DefaultEventsMap } from '@socket.io/component-emitter';
 import io, { Socket } from 'socket.io-client';
+import Api from './Api';
 
-const SOCKET_URL = 'http://ihold.yameenyousuf.com'; // <- dev
-// const SOCKET_URL = 'http://167.71.137.2'; // <- prod
+const SOCKET_URL = `${Api.BASE_PART_URL}`;
 
 class WSService {
   socket: Socket<DefaultEventsMap, DefaultEventsMap> | null = null;

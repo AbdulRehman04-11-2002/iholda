@@ -108,7 +108,7 @@ const FeedMomentsSearchScreen = () => {
     if (t.slug === 'all') {
       const posts = res.data?.posts ?? [];
       setSearchResult([
-        ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)),
+        ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)).slice(0, 5),
         ...res.data?.metUsers,
         ...posts,
         ...res.data?.restaurants,

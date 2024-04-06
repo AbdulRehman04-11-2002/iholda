@@ -46,6 +46,7 @@ import {
   updateProgress,
 } from '../../../store/postProgress/progressSlice';
 import { generateUniqueId } from '../../../utils/helpers';
+import { createThumbnail } from 'react-native-create-thumbnail';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -168,6 +169,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       reqObj['visibility'] = 'Private';
     }
     reqObj['media'] = filesData?.resData.data?.data?.media;
+    const videothumbnail = filesData?.resData.data?.data?.thumbnail;
+    if (videothumbnail) reqObj['thumbnail'] = videothumbnail;
 
     if (filesData?.resData.data?.data?.audio)
       reqObj['audio'] = filesData?.resData.data?.data?.audio;
@@ -214,7 +217,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       routes: [{ name: tabName }],
     });
 
-    let imageObject, videoObject;
+    let imageObject, videoObject, thumbnailObject;
 
     const id = generateUniqueId();
 
@@ -255,6 +258,19 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           type: mime.getType(newVideoUri),
           uri: newVideoUri,
         };
+
+        const thumbnailResult = await createThumbnail({
+          url: result,
+          timeStamp: 1000,
+        });
+
+        thumbnailObject = {
+          name: thumbnailResult.path?.split('/')?.pop(),
+          // height: 1920,
+          // width: 1080,
+          type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+          uri: thumbnailResult.path,
+        };
       } else {
         // const imgRes = await ImageCompresor.compress(mediaUri, {
         //   progressDivider: 10,
@@ -275,11 +291,15 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     const audioUri = recordedUri?.replace('file:////', 'file:///');
     // const audioUri = recordedUri;
+    console.log('🚀 ~ makePost ~ thumbnailObject:', thumbnailObject);
     console.log('🚀 ~ makePost ~ audioUri:', audioUri);
-   
 
     const media: any = imageObject?.uri ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
+
+    // if(isVideo){
+
+    // }
 
     // if (media) formdata.append('media', media);
 
@@ -298,6 +318,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         filename: audioUri.split('/').pop(),
         type: 'audio/mp4',
         data: RNFetchBlob.wrap(audioUri),
+      });
+    }
+    if (thumbnailObject?.uri) {
+      uploadData.push({
+        name: 'thumbnail',
+        filename: thumbnailObject.name,
+        type: thumbnailObject.type,
+        data: RNFetchBlob.wrap(thumbnailObject.uri),
       });
     }
 

@@ -8,6 +8,7 @@ interface VideoProps {
   paused?: boolean;
   isLoaded?: boolean;
   thumbnail?: boolean;
+  imageThumbnail?: string | null;
   muted?: boolean;
   repeat?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -20,6 +21,7 @@ const VideoWithLoader = ({
   paused = false,
   setIsLoaded,
   thumbnail = false,
+  imageThumbnail = null,
   muted = false,
   repeat = true,
   style,
@@ -46,33 +48,48 @@ const VideoWithLoader = ({
           <ActivityIndicator size="large" color="white" style={styles.loader} />
         </View>
       )}
-      <Video
-        muted={muted}
-        source={{ uri: getVideoLink(mediaId) }}
-        style={[
-          {
-            width: '100%',
-            height: '100%',
-          },
-          style,
-        ]}
-        resizeMode="cover"
-        repeat={repeat}
-        playWhenInactive
-        paused={thumbnail ? isVideoPaused : paused}
-        onLoad={() => {
-          if (typeof setIsLoaded === 'undefined') {
-            setNotLoading(true);
-          } else {
-            setIsLoaded(true);
-          }
-          if (thumbnail) {
-            setTimeout(() => {
-              setIsVideoPaused(true);
-            }, 500);
-          }
-        }}
-      />
+      {imageThumbnail ? (
+        <Image
+          onLoad={() => setNotLoading(true)}
+          source={{ uri: imageThumbnail }}
+          style={[
+            {
+              width: '100%',
+              height: '100%',
+            },
+            //@ts-ignore
+            style,
+          ]}
+        />
+      ) : (
+        <Video
+          muted={muted}
+          source={{ uri: getVideoLink(mediaId) }}
+          style={[
+            {
+              width: '100%',
+              height: '100%',
+            },
+            style,
+          ]}
+          resizeMode="cover"
+          repeat={repeat}
+          playWhenInactive
+          paused={thumbnail ? isVideoPaused : paused}
+          onLoad={() => {
+            if (typeof setIsLoaded === 'undefined') {
+              setNotLoading(true);
+            } else {
+              setIsLoaded(true);
+            }
+            if (thumbnail) {
+              setTimeout(() => {
+                setIsVideoPaused(true);
+              }, 500);
+            }
+          }}
+        />
+      )}
     </View>
   );
 };

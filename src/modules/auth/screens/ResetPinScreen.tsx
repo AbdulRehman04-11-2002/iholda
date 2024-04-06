@@ -43,34 +43,37 @@ const ResetPinScreen = () => {
 
   return (
     <View className="flex-1 bg-blue justify-center px-7">
-      <KeyboardAvoidingView behavior="position">
-        <View className="mb-20">
-          <Text className={text({type: 'b44', class: 'text-white mb-10'})}>
-            Reset your pin
-          </Text>
-          <Input
-            maxLength={4}
-            placeholder="Pin"
-            onChangeText={setPin}
-            keyboardType="number-pad"
-            customInputClass="text-white mb-7 py-5 text-18"
-          />
-          <Input
-            maxLength={4}
-            placeholder="Re-enter"
-            onChangeText={setRePin}
-            keyboardType="number-pad"
-            customInputClass="text-white mb-7 py-5 text-18"
+      {/* <KeyboardAvoidingView behavior="position"> */}
+        <View style={{ gap: 50 }}>
+          <View className="">
+            <Text className={text({type: 'b44', class: 'text-white mb-10'})}>
+              Reset your pin
+            </Text>
+            <Input
+              maxLength={4}
+              placeholder="Pin"
+              onChangeText={setPin}
+              keyboardType="number-pad"
+              customInputClass="text-white mb-7 py-5 text-18"
+            />
+            <Input
+              maxLength={4}
+              placeholder="Re-enter"
+              onChangeText={setRePin}
+              keyboardType="number-pad"
+              customInputClass="text-white mb-7 py-5 text-18"
+            />
+          </View>
+          <Button
+            title="Confirm"
+            onPress={onConfirm}
+            isLoading={isLoading}
+            disabled={disabledButton}
+            customContainer={disabledButton ? 'opacity-50 mb-4' : 'mb-4'}
           />
         </View>
-        <Button
-          title="Confirm"
-          onPress={onConfirm}
-          isLoading={isLoading}
-          disabled={disabledButton}
-          customContainer={disabledButton ? 'opacity-50 mb-4' : 'mb-4'}
-        />
-      </KeyboardAvoidingView>
+
+      {/* </KeyboardAvoidingView> */}
       <ErrorModal errorText={parseApiError(error)} />
     </View>
   );

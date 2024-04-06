@@ -31,14 +31,14 @@ const Chat = React.memo(({ reelId, userName }: any) => {
 
   useEffect(() => {
     socketService.emit('new-reel', {
-      loggedInUserId: loggedInUserData._id,
-      userId: selectedUserData._id,
+      loggedInUserId: loggedInUserData?._id,
+      userId: selectedUserData?._id,
     });
     socketService.on(`new-reel/${reelId}`, handleNewMessage);
     return () => {
       socketService.removeListener(`new-reel/${reelId}`, handleNewMessage);
     };
-  }, [reelId, dispatch, loggedInUserData._id, selectedUserData._id]);
+  }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id]);
 
   useEffect(() => {
     emitMessageStatusUpdate();
@@ -46,8 +46,8 @@ const Chat = React.memo(({ reelId, userName }: any) => {
 
   const emitMessageStatusUpdate = () => {
     socketService.emit(`new-reel`, {
-      loggedInUserId: loggedInUserData._id,
-      userId: selectedUserData._id,
+      loggedInUserId: loggedInUserData?._id,
+      userId: selectedUserData?._id,
     });
   };
 

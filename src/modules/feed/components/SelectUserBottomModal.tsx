@@ -59,7 +59,6 @@ export const SelectUserBottomModal = ({
         onPress={() => onPressItem(e)}
         className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center">
         <View
-          //           onPress={() => onPressItem(e)}
           style={{
             borderColor: '#000000',
             width: 24,
@@ -121,8 +120,17 @@ export const SelectUserBottomModal = ({
               customInputClass="text-black py-2"
             />
           </View>
-
-          <FlatList data={filteredData} keyExtractor={(i: any) => i?._id} renderItem={renderItem} />
+          {filteredData?.length > 0 ? (
+            <FlatList
+              data={filteredData}
+              keyExtractor={(i: any) => i?._id}
+              renderItem={renderItem}
+            />
+          ) : (
+            <View style={styles.centeredTextContainer}>
+              <Text style={styles.noUsersText}>No Users Found</Text>
+            </View>
+          )}
         </View>
       </View>
     </Modal>
@@ -146,7 +154,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: '90%',
+    height: '90%',
   },
   header: {
     flexDirection: 'row',
@@ -157,5 +165,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
     color: 'black',
+  },
+  centeredTextContainer: {
+    flex: 1, // Take up all available space
+    justifyContent: 'center', // Center vertically in the container
+    alignItems: 'center', // Center horizontally in the container
+  },
+  noUsersText: {
+    fontSize: 16, // Adjust size as needed
+    color: '#494949', // Adjust color as needed
+    textAlign: 'center', // Ensure text is centered if it wraps to a new line
   },
 });

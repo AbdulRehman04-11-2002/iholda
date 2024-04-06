@@ -25,9 +25,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import { useMutation } from 'react-query';
 import RNFetchBlob from 'react-native-blob-util';
-import { uploadFile } from '../../../services/Upload';
-import { generateUniqueId } from '../../../utils/helpers';
-import { updateProgress } from '../../../store/postProgress/progressSlice';
 import { createThumbnail } from 'react-native-create-thumbnail';
 
 const formatTime = (totalSeconds: number) => {
@@ -42,8 +39,7 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
   const microphonePermission = useMicrophonePermission();
   const MAX_RECORDING_TIME = 60;
   const isFocused = useIsFocused();
-  const dispatch = useDispatch();
-  const device = useCameraDevice('back');
+  const device = useCameraDevice('front');
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [remainingTime, setRemainingTime] = useState(MAX_RECORDING_TIME);
@@ -169,20 +165,17 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
 
       const formData = [];
 
-      // Add compressed video
       formData.push({
         name: 'media',
-        filename: 'video.mp4', // Consider generating a unique filename
+        filename: 'video.mp4',
         type: mime.getType(compressedVideo) || 'video/mp4',
         data: RNFetchBlob.wrap(
           Platform.OS === 'ios' ? compressedVideo : compressedVideo.replace('file://', '')
         ),
       });
-
-      // Add thumbnail
       formData.push({
         name: 'thumbnail',
-        filename: 'thumbnail.jpg', // Consider generating a unique filename
+        filename: 'thumbnail.jpg',
         type: mime.getType(thumbnailResult.path) || 'image/jpeg',
         data: RNFetchBlob.wrap(
           Platform.OS === 'ios' ? thumbnailResult.path : thumbnailResult.path.replace('file://', '')

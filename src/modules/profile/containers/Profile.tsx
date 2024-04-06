@@ -43,8 +43,6 @@ Props) => {
   const isFocused = useIsFocused();
 
   const getMets = async (selectedIndex: number) => {
-    if (otherUser) selectedIndex = 1;
-
     const shouldGetPost = selectedIndex === 0;
     const shouldGetMet = selectedIndex === 1;
     const shouldGetBookmark = selectedIndex === 2;
@@ -56,6 +54,7 @@ Props) => {
       const userId = metsUserId ? `?userId=${metsUserId}` : '';
 
       const metEndpoint = `met${userId}`;
+      console.log(userId, 'userId');
       const bookmarkEndpoint = `user/bookmarks${userId}`;
       const postEndpoint = `post/user/${metsUserId}`;
 
@@ -112,14 +111,11 @@ Props) => {
             followers={followers}
             impression={impression}
             metPeople={metPeople}
+            activeIndex={activeIndex}
             description={description}
           />
           <View className="border-[0.5px] border-black-o-10" />
-          {!otherUser ? (
-            <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={i => getMets(i)} />
-          ) : (
-            <View className="h-5" />
-          )}
+          <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={i => getMets(i)} />
         </>
       }
       renderItem={({ item, index }) => (

@@ -31,6 +31,7 @@ import Antdesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import VideoWithLoader from '../../../components/VideoWithLoader';
+import useDebouncedValue from '../../../hooks/useDebounce';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -57,6 +58,7 @@ const FeedMomentsSearchScreen = () => {
   const [page, setPage] = useState(1);
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
+  const debouncedSearchTerm = useDebouncedValue(searchTxt, 250);
 
   const [isModalVisible, setModalVisible] = useState(false);
 
@@ -83,13 +85,15 @@ const FeedMomentsSearchScreen = () => {
     console.log('🚀 ~ search ~ t:', t);
     if (specificPage) setPage(specificPage);
 
+    const limit = searchTxt ? 5 : t.slug === 'user' ? 100 : 5;
+
     const url =
       Api.baseUrl +
-      `met/all?type=${t.slug}&page=1&limit=100` +
+      `met/all?type=${t.slug}&page=1&limit=${limit}` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     console.log('🚀 ~ search ~ url:', url);
     const res = await getData(url);
-    console.log('🚀 ~ search ~ res:', res);
+    // console.log('🚀 ~ search ~ res:', res);
 
     // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (t.slug === 'video') {
@@ -168,20 +172,21 @@ const FeedMomentsSearchScreen = () => {
     search(c);
   };
 
-  // useEffect(() => {
-  //   if (isFocused) searchList();
-  // }, [isFocused]);
-
-  // useEffect(() => {
-  //   searchList();
-  // }, [searchTxt]);
+  useEffect(() => {
+    searchList(searchType);
+  }, [searchType.slug]);
 
   useEffect(() => {
-    if (isFocused) {
-      console.log('🚀 ~ FeedMomentsSearchScreen ~ searchType:', searchType);
-      searchList(searchType);
+    // searchList();
+    searchList(searchType);
+  }, [debouncedSearchTerm]);
+
+  useEffect(() => {
+    if (isFocused && searchType.slug === 'restaurant') {
+      // console.log('🚀 ~ FeedMomentsSearchScreen ~ searchType:', searchType);
+      searchList({ slug: 'restaurant', name: 'Restaurant' });
     }
-  }, [searchType.slug, isFocused, searchTxt]);
+  }, [isFocused]);
 
   return (
     <View className="bg-white flex-1">
@@ -193,7 +198,7 @@ const FeedMomentsSearchScreen = () => {
               <TextInput
                 value={searchTxt}
                 onChangeText={setSearchTxt}
-                placeholder="search"
+                placeholder="Search"
                 style={{ color: 'black' }}
                 className="flex-1"
                 placeholderTextColor={'#949494'}
@@ -392,7 +397,7 @@ const FeedMomentsSearchScreen = () => {
                         <VideoWithLoader
                           style={{ borderRadius: 6 }}
                           mediaId={postMedia[0]?.mediaId}
-                          thumbnail
+                          imageThumbnail={getImageLink(post?.thumbnail?.mediaId)}
                           muted
                           repeat={false}
                         />

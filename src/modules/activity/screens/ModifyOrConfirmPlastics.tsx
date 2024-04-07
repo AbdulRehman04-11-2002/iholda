@@ -109,15 +109,15 @@ const ModifyConfirmPlastic = ({route}: any) => {
 
     if (oneLQuantity !== temp?.quantity) {
       const sizeIndex = plastics.findIndex(e => e.size == '1L');
-      if (sizeIndex > 0) plastics[sizeIndex].quantity = oneLQuantity;
+      if (sizeIndex > -1) plastics[sizeIndex].quantity = oneLQuantity;
     }
     if (twoLQuantity !== temp1?.quantity) {
       const sizeIndex = plastics.findIndex(e => e.size == '1.5L');
-      if (sizeIndex > 0) plastics[sizeIndex].quantity = twoLQuantity;
+      if (sizeIndex > -1) plastics[sizeIndex].quantity = twoLQuantity;
     }
     if (FiveLQuantity !== temp2?.quantity) {
       const sizeIndex = plastics.findIndex(e => e.size == '5L');
-      if (sizeIndex > 0) plastics[sizeIndex].quantity = FiveLQuantity;
+      if (sizeIndex > -1) plastics[sizeIndex].quantity = FiveLQuantity;
     }
 
     mutateAsync(
@@ -126,6 +126,7 @@ const ModifyConfirmPlastic = ({route}: any) => {
         plastics: plastics,
         plasticId: scannedData?.plasticAgent,
       },
+      
       {
         onSuccess: () => {
           const totalPlastic = getPlasticCount();

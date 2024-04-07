@@ -193,7 +193,7 @@ const FeedMomentsSearchScreen = () => {
               <TextInput
                 value={searchTxt}
                 onChangeText={setSearchTxt}
-                placeholder="bayuga"
+                placeholder="search"
                 style={{ color: 'black' }}
                 className="flex-1"
                 placeholderTextColor={'#949494'}

@@ -54,6 +54,9 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   const renderMessageItem = useCallback(({ item }) => {
     const isReceiver = item?.sender?._id === selectedUserData?._id;
     const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
+    const formattedDate = item?.post?.updatedAt
+      ? format(parseISO(item.post.updatedAt), 'HH:mm')
+      : '00:00'; // Use a fallback message or handle accordingly
     return (
       <TouchableOpacity
         onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
@@ -93,7 +96,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
           </View>
         )}
         <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
-          {format(parseISO(item?.post?.updatedAt), 'HH:mm')}
+          {formattedDate}
         </Text>
       </TouchableOpacity>
     );

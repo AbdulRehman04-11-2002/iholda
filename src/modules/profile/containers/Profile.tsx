@@ -46,16 +46,16 @@ Props) => {
     const shouldGetPost = selectedIndex === 0;
     const shouldGetMet = selectedIndex === 1;
     const shouldGetBookmark = selectedIndex === 2;
-
+    const isMe = (id: string) => id === user?._id;
+    const userId = metsUserId ? `?userId=${metsUserId}` : '';
+    if (!isMe(metsUserId) && selectedIndex === 2) {
+      return; // Exit the function or you might choose a default tab here, e.g., setActiveIndex(0);
+    }
     try {
       setActiveIndex(selectedIndex);
       setData({ data: { data: [] } });
-
-      const userId = metsUserId ? `?userId=${metsUserId}` : '';
-
       const metEndpoint = `met${userId}`;
-      console.log(userId, 'userId');
-      const bookmarkEndpoint = `user/bookmarks${userId}`;
+      const bookmarkEndpoint = `user/bookmarks`;
       const postEndpoint = `post/user/${metsUserId}`;
 
       let endpoint = shouldGetPost ? postEndpoint : shouldGetMet ? metEndpoint : bookmarkEndpoint;
@@ -115,7 +115,12 @@ Props) => {
             description={description}
           />
           <View className="border-[0.5px] border-black-o-10" />
-          <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={i => getMets(i)} />
+          <ProfilePostTabs
+            activeIndex={activeIndex}
+            onPressTabItem={i => {
+              if (i !== activeIndex) getMets(i);
+            }}
+          />
         </>
       }
       renderItem={({ item, index }) => (

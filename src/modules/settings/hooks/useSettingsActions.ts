@@ -408,7 +408,7 @@ export const useSettingActions = () => {
           return result;
         });
       const invitedInvitees = response.data.invitationData.filter(
-        invitee => invitee.status === 'invited'
+        invitee => invitee.status === 'accepted'
       );
       const pendingInvitees = response.data.invitationData.filter(
         invitee => invitee.status === 'pending'

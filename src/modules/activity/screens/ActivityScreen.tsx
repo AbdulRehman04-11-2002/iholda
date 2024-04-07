@@ -170,8 +170,8 @@ const ActivityScreen = () => {
                 onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                 onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                 momentThumbnail={
-                  item?.post && item.post?.mediaType && item.post?.mediaType?.includes('image')
-                    ? getImageLink(item.post.media[0]?.mediaId)
+                  item?.post?.mediaType?.includes('image')
+                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
                 onPress={() => handlePress(item)}
@@ -194,8 +194,8 @@ const ActivityScreen = () => {
                 title={item.title}
                 subTitle={item.body}
                 postThumbnail={
-                  item.post.mediaType.includes('image')
-                    ? getImageLink(item.post.media[0]?.mediaId)
+                  item?.post?.mediaType?.includes('image')
+                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
                 avatars={{
@@ -216,8 +216,8 @@ const ActivityScreen = () => {
                 lastUserUsername=""
                 subTitle={item.body}
                 momentThumbnail={
-                  item.post.mediaType.includes('image')
-                    ? getImageLink(item.post?.media[0]?.mediaId)
+                  item?.post?.mediaType?.includes('image')
+                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
               />

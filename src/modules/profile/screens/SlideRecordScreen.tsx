@@ -28,9 +28,12 @@ import { useMutation } from 'react-query';
 import RNFetchBlob from 'react-native-blob-util';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
+<<<<<<< HEAD
 import { addPost, completeProgress, updateProgress } from '../../../store/chat/chatProgressSlice';
 import { generateUniqueId } from '../../../utils/helpers';
 import { uploadFile } from '../../../services/Upload';
+=======
+>>>>>>> f0fc6f0 (fix: All bugs resolved)
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);

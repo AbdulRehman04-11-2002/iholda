@@ -13,6 +13,7 @@ import modalSlice from './modal/modalSlice';
 import uiSlice from './uiSlice';
 import progressSlice from './postProgress/progressSlice';
 import chatSlice from './chat/chatSlice';
+import chatProgressSlice from './chat/chatProgressSlice';
 
 export const store = configureStore({
   reducer: {
@@ -30,6 +31,7 @@ export const store = configureStore({
     ui: uiSlice,
     progress: progressSlice,
     chat: chatSlice,
+    chatProgress: chatProgressSlice,
   },
 });
 

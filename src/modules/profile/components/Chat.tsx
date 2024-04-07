@@ -16,7 +16,8 @@ import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
 import { addMessage } from '../../../store/chat/chatSlice';
 import { format, parseISO } from 'date-fns';
-import VideoWithLoader from '../../../components/VideoWithLoader';
+import { progressState } from '../../../store/chat/chatProgressSlice';
+import CircularProgress from 'react-native-circular-progress-indicator';
 
 const Chat = React.memo(({ reelId, userName }: any) => {
   const navigation = useNavigation();
@@ -25,6 +26,11 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   const selectedUserData = useSelector(state => state.ui.selectedUserData);
   const loggedInUserData = useSelector(selectUser);
   const reversedMessages = messages.data.slice().reverse();
+  const chatProgress = useSelector((state: any) => state.chatProgress);
+  const isUploading = chatProgress.some(
+    progress => !progress.isCompleted && progress.userId === selectedUserData?._id
+  );
+
   const handleNewMessage = newMessage => {
     dispatch(addMessage(newMessage));
   };
@@ -56,7 +62,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
     const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
     const formattedDate = item?.post?.updatedAt
       ? format(parseISO(item.post.updatedAt), 'HH:mm')
-      : '00:00'; // Use a fallback message or handle accordingly
+      : '00:00';
     return (
       <TouchableOpacity
         onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
@@ -118,6 +124,29 @@ const Chat = React.memo(({ reelId, userName }: any) => {
             You and {userName ? userName : 'User2'} haven't shared anything yet.
           </Text>
         </View>
+      )}
+      {chatProgress.map(
+        (e: progressState) =>
+          isUploading && (
+            <View
+              key={e.id}
+              className="bg-gray-300 justify-center items-center rounded-lg self-end w-[45%] h-48 p-2 mr-2">
+              <CircularProgress
+                value={e.progress}
+                inActiveStrokeColor={'#ffff'}
+                inActiveStrokeOpacity={1}
+                progressValueColor={'#fff'}
+                valueSuffix={'%'}
+                activeStrokeWidth={2}
+                inActiveStrokeWidth={2}
+                radius={20}
+                progressValueFontSize={11}
+                valueSuffixStyle={{ fontSize: 11 }}
+                progressValueStyle={{ fontWeight: '500' }}
+                onAnimationComplete={() => {}}
+              />
+            </View>
+          )
       )}
     </View>
   );

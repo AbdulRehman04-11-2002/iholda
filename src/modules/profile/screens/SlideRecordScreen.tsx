@@ -28,12 +28,9 @@ import { useMutation } from 'react-query';
 import RNFetchBlob from 'react-native-blob-util';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
-<<<<<<< HEAD
 import { addPost, completeProgress, updateProgress } from '../../../store/chat/chatProgressSlice';
 import { generateUniqueId } from '../../../utils/helpers';
 import { uploadFile } from '../../../services/Upload';
-=======
->>>>>>> f0fc6f0 (fix: All bugs resolved)
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -187,44 +184,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         text2: 'Please wait until it completes before trying again.',
         visibilityTime: 2000,
       });
-
-      const formData = [];
-
-      formData.push({
-        name: 'media',
-        filename: 'video.mp4',
-        type: mime.getType(compressedVideo) || 'video/mp4',
-        data: RNFetchBlob.wrap(
-          Platform.OS === 'ios' ? compressedVideo : compressedVideo.replace('file://', '')
-        ),
-      });
-      formData.push({
-        name: 'thumbnail',
-        filename: 'thumbnail.jpg',
-        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-        data: RNFetchBlob.wrap(
-          Platform.OS === 'ios' ? thumbnailResult.path : thumbnailResult.path.replace('file://', '')
-        ),
-      });
-
-      const uploadUrl = `${Api.baseUrl}post/upload`;
-      const headers = {
-        ...Api._getAuthorization(Api.token),
-        'Content-Type': 'multipart/form-data',
-      };
-
-      const response = await RNFetchBlob.fetch('POST', uploadUrl, headers, formData);
-      const result = await response.json();
-      createPost({
-        status: result.statusCode,
-        resData: result,
-      });
-    } catch (error) {
-      console.error('Upload error', error);
-      Alert.alert('Upload Error', error.message || 'Failed to upload video.');
-      // Handle the error, maybe set some error state
-    } finally {
-      setIsLoading(false);
+      return;
     }
     let videoObject, thumbnailObject;
 

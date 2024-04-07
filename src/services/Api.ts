@@ -29,8 +29,8 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  BASE_PART_URL = 'http://ihold.yameenyousuf.com';
-  // const BASE_PART_URL = 'http://167.71.137.2';
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
+  // BASE_PART_URL = 'http://167.71.137.2'; // <--prod
 
   baseUrl = `${this.BASE_PART_URL}/api/`;
 

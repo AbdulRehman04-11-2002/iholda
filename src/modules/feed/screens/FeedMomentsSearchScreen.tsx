@@ -85,7 +85,7 @@ const FeedMomentsSearchScreen = () => {
     console.log('🚀 ~ search ~ t:', t);
     if (specificPage) setPage(specificPage);
 
-    const limit =searchTxt? 5: t.slug === "user" ? 100: 5;
+    const limit = searchTxt ? 5 : t.slug === 'user' ? 100 : 5;
 
     const url =
       Api.baseUrl +
@@ -188,7 +188,6 @@ const FeedMomentsSearchScreen = () => {
     }
   }, [isFocused]);
 
-
   return (
     <View className="bg-white flex-1">
       <View className="px-4">
@@ -199,7 +198,7 @@ const FeedMomentsSearchScreen = () => {
               <TextInput
                 value={searchTxt}
                 onChangeText={setSearchTxt}
-                placeholder="Search"
+                placeholder="search"
                 style={{ color: 'black' }}
                 className="flex-1"
                 placeholderTextColor={'#949494'}

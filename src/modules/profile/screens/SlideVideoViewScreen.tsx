@@ -29,7 +29,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
   const { user } = useSelector(userSelector);
   const [videoLoading, setVideoLoading] = useState(true);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-  const audio = videoDetails.post.audio;
+  const audio = videoDetails?.post?.audio;
   const isAudioPlayingRef = useRef(isAudioPlaying);
 
   useEffect(() => {
@@ -101,8 +101,8 @@ export const SlideViewScreen = ({ route, navigation }) => {
     return () => backHandler.remove();
   }, [navigation]);
 
-  const caption = videoDetails.post.subText;
-  const senderId = videoDetails.sender._id;
+  const caption = videoDetails?.post?.subText;
+  const senderId = videoDetails?.sender?._id;
 
   return (
     <View className="flex-1 bg-black">

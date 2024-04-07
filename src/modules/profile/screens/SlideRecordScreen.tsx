@@ -26,6 +26,7 @@ import { Video as VideoCompressor } from 'react-native-compressor';
 import { useMutation } from 'react-query';
 import RNFetchBlob from 'react-native-blob-util';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -39,9 +40,10 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
   const microphonePermission = useMicrophonePermission();
   const MAX_RECORDING_TIME = 60;
   const isFocused = useIsFocused();
-  const device = useCameraDevice('front');
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
+  const [cameraType, setCameraType] = useState<'front' | 'back'>('front');
+  const device = useCameraDevice(cameraType);
   const [remainingTime, setRemainingTime] = useState(MAX_RECORDING_TIME);
   const [recordedVideo, setRecordedVideo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -54,6 +56,10 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
       return 'Microphone permission is not granted. Please enable it in your device settings to use this feature.';
     }
     return 'Loading...';
+  };
+
+  const toggleCameraType = () => {
+    setCameraType(currentType => (currentType === 'back' ? 'front' : 'back'));
   };
 
   const getPermissions = async () => {
@@ -236,11 +242,16 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
           />
         )}
         {cameraPermission.hasPermission && microphonePermission.hasPermission && (
-          <TouchableOpacity
-            className={`mx-4 my-5 ${recordedVideo && 'absolute'}`}
-            onPress={() => navigation.goBack()}>
-            <Icons.CrossIcon color="white" />
-          </TouchableOpacity>
+          <View className={`flex-row justify-between items-center ${recordedVideo && 'absolute'}`}>
+            <TouchableOpacity className={`mx-4 my-5 `} onPress={() => navigation.goBack()}>
+              <Icons.CrossIcon color="white" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginVertical: 16, marginHorizontal: 20 }}
+              onPress={toggleCameraType}>
+              <FontAwesome6 name="sync" size={22} color="#fff" />
+            </TouchableOpacity>
+          </View>
         )}
         {!recordedVideo && (
           <View className="self-center absolute bottom-10">

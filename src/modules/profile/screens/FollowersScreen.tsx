@@ -1,23 +1,23 @@
-import {useState, useEffect} from 'react';
-import {Text, View, Image, TouchableOpacity, FlatList} from 'react-native';
+import { useState, useEffect } from 'react';
+import { Text, View, Image, TouchableOpacity, FlatList } from 'react-native';
 import Header from '../../../components/Header/Header';
-import {text} from '../../../theme/text';
+import { text } from '../../../theme/text';
 
 import FolloweTabItem from '../components/FollowerTabItem';
 import Api from '../../../services/Api';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {useNavigation} from '@react-navigation/native';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useNavigation } from '@react-navigation/native';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Icons from '../../../components/Icons';
 
-const FollowersScreen = ({route, navigation}: any) => {
+const FollowersScreen = ({ route, navigation }: any) => {
   const [tabIndex, setTabIndex] = useState<0 | 1 | 2>(route.params.index);
   const [data, setData] = useState<any[]>([]);
   const [dumyData, setDummyData] = useState<any[]>([]);
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
   const otherUserId = route.params?.userId; // if undeffined then it is logged in user
   const otherUsername = route.params?.userName; // if undeffined then it is logged in user
 
@@ -38,9 +38,7 @@ const FollowersScreen = ({route, navigation}: any) => {
 
     if (q.length < 1) return setData(dumyData);
 
-    const filteredData = data.filter((d: any) =>
-      d.userName?.includes(q.toLowerCase()),
-    );
+    const filteredData = data.filter((d: any) => d.userName?.includes(q.toLowerCase()));
 
     setData(filteredData);
   };
@@ -56,7 +54,7 @@ const FollowersScreen = ({route, navigation}: any) => {
         ? data[userIndex].followers.filter((f: string) => f !== user?._id)
         : [...data[userIndex].followers, user?._id];
 
-      data[userIndex] = {...data[userIndex], followers};
+      data[userIndex] = { ...data[userIndex], followers };
 
       setData([...data]);
     } catch (error) {
@@ -74,7 +72,7 @@ const FollowersScreen = ({route, navigation}: any) => {
         <Header
           showBackIcon
           centerComponent={
-            <Text className={text({type: 'm18', class: 'text-black'})}>
+            <Text className={text({ type: 'm18', class: 'text-black' })}>
               {otherUsername ?? user?.userName}
             </Text>
           }
@@ -92,13 +90,13 @@ const FollowersScreen = ({route, navigation}: any) => {
           onPressTabItem={() => setTabIndex(1)}
         />
         <FolloweTabItem
-          title="Suggesstions"
+          title="Suggestions"
           isSelected={tabIndex === 2}
           onPressTabItem={() => setTabIndex(2)}
         />
       </View>
 
-      <View style={{height: 20}} />
+      <View style={{ height: 20 }} />
 
       <View className="my-4 mx-3">
         <Input
@@ -119,7 +117,7 @@ const FollowersScreen = ({route, navigation}: any) => {
       <FlatList
         data={data}
         keyExtractor={key => key._id}
-        renderItem={({item}) => {
+        renderItem={({ item }) => {
           const isFollowed = item?.followers.includes(user?._id);
 
           if (!item.userName) return null;
@@ -127,12 +125,10 @@ const FollowersScreen = ({route, navigation}: any) => {
             <TouchableOpacity
               onPress={() => {
                 navigation?.navigate(
-                  isMe(item?._id ?? '')
-                    ? 'ProfileStack'
-                    : 'OtherUserProfileMain',
+                  isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain',
                   {
                     userId: item?._id,
-                  },
+                  }
                 );
               }}
               className="p-2 flex-row items-center px-4">
@@ -150,7 +146,7 @@ const FollowersScreen = ({route, navigation}: any) => {
                   marginHorizontal: 10,
                 }}
               />
-              <View style={{flex: 1}}>
+              <View style={{ flex: 1 }}>
                 <Text className="font-semibold">{item.userName}</Text>
                 <Text className="text-gray-500">{item?.firstName}</Text>
               </View>
@@ -165,7 +161,7 @@ const FollowersScreen = ({route, navigation}: any) => {
                       paddingHorizontal: 15,
                       borderRadius: 5,
                     }}>
-                    <Text style={{fontSize: 13}}>
+                    <Text style={{ fontSize: 13 }}>
                       {isFollowed
                         ? 'Following'
                         : item?.following?.includes(user?._id)

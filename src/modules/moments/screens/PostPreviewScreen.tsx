@@ -90,7 +90,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
-  // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
+  console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
@@ -197,6 +197,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     });
   };
   const makePost = async () => {
+
     if (isLoading) return;
     setIsLoading(true);
 
@@ -248,8 +249,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           }
         );
 
-        let newVideoUri = result;
-        // if (!newVideoUri.includes('file://')) newVideoUri = 'file://' + mediaUri;
+        let newVideoUri = mediaUri;
+        // console.log("🚀 ~ newVideoUri:", newVideoUri)
 
         videoObject = {
           name: newVideoUri?.split('/')?.pop(),
@@ -296,6 +297,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     const media: any = imageObject?.uri ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
+
 
     // if(isVideo){
 

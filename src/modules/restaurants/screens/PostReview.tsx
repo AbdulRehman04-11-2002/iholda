@@ -113,7 +113,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
     if (mediaUri) {
       if (isVideo) {
         const result = await VideCompressor.compress(
-          mediaUri,
+          mediaUri.replace('file://', ''),
           { compressionMethod: 'auto' },
           cProgress => {
             const progress = (cProgress * 100).toString();
@@ -123,7 +123,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         );
 
         // const newVideoUri = 'file://' + mediaUri;
-        const newVideoUri = result;
+        let newVideoUri = result;
+        // if (newVideoUri.includes('file://')) newVideoUri = newVideoUri.replace('file://', '');
 
         videoObject = {
           name: newVideoUri?.split('/')?.pop(),

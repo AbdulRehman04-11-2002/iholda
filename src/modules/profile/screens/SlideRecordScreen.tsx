@@ -7,6 +7,7 @@ import {
   Alert,
   ActivityIndicator,
   Platform,
+  BackHandler,
 } from 'react-native';
 import {
   Camera,
@@ -25,10 +26,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import { useMutation } from 'react-query';
 import RNFetchBlob from 'react-native-blob-util';
-import { uploadFile } from '../../../services/Upload';
-import { generateUniqueId } from '../../../utils/helpers';
-import { updateProgress } from '../../../store/postProgress/progressSlice';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import FontAwesome6 from 'react-native-vector-icons/AntDesign';
+import { addPost, completeProgress, updateProgress } from '../../../store/chat/chatProgressSlice';
+import { generateUniqueId } from '../../../utils/helpers';
+import { uploadFile } from '../../../services/Upload';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -36,19 +38,23 @@ const formatTime = (totalSeconds: number) => {
   return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 };
 
-export const SlideRecordScreen = ({ navigation, route }: any) => {
+export const SlideRecordScreen = ({ navigation }: any) => {
   const selectedUserId = useSelector((state: any) => state.ui.selectedUserData)._id;
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
   const MAX_RECORDING_TIME = 60;
-  const isFocused = useIsFocused();
   const dispatch = useDispatch();
-  const device = useCameraDevice('back');
+  const isFocused = useIsFocused();
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
+  const [cameraType, setCameraType] = useState<'front' | 'back'>('front');
+  const device = useCameraDevice(cameraType);
   const [remainingTime, setRemainingTime] = useState(MAX_RECORDING_TIME);
   const [recordedVideo, setRecordedVideo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const ongoingUpload = useSelector((state: any) =>
+    state.chatProgress.some(progress => !progress.isCompleted)
+  );
   const renderPermissionMessage = () => {
     if (!cameraPermission.hasPermission && microphonePermission.hasPermission) {
       return 'Camera permission is not granted. Please enable it in your device settings to use this feature.';
@@ -58,6 +64,19 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
       return 'Microphone permission is not granted. Please enable it in your device settings to use this feature.';
     }
     return 'Loading...';
+  };
+
+  useEffect(() => {
+    const backAction = () => {
+      navigation.goBack();
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [navigation]);
+
+  const toggleCameraType = () => {
+    setCameraType(currentType => (currentType === 'back' ? 'front' : 'back'));
   };
 
   const getPermissions = async () => {
@@ -122,99 +141,138 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
   };
   const { mutateAsync } = useMutation(Api.createPost);
   const createPost = (filesData: any) => {
+    console.log(filesData.id, ';o;o;o;o');
+    if (filesData?.status === 400) {
+      Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
+      dispatch(completeProgress({ id: filesData?.id }));
+      return;
+    }
+    if (filesData?.status !== 200) {
+      Alert.alert('Error', 'Something went wrong.');
+      dispatch(completeProgress({ id: filesData?.id }));
+      throw new Error('Post create error:' + filesData?.resData?.message);
+      return;
+    }
     const reqObj: any = {
       visibility: 'Private',
       receiver: selectedUserId,
     };
     reqObj['media'] = filesData?.resData.data?.data?.media;
     reqObj['thumbnail'] = filesData?.resData.data?.data?.thumbnail;
-    console.log(filesData, 'fileData');
+
+    console.log('🚀 ~ postData ~ reqObj:', reqObj);
+
     mutateAsync(reqObj, {
       onSuccess: data => {
-        console.log('🚀 ~ postData69 ~ data:', data?.data?.post);
-        Toast.show({
-          type: 'success',
-          text1: 'Your post will be shared',
-          visibilityTime: 5000,
-        });
-        navigation.goBack();
+        console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
+        dispatch(completeProgress({ id: filesData?.id }));
       },
       onError: (err: any) => {
         const errorMessageObject = JSON.parse(err?.message);
         const errorMessage = errorMessageObject?.message;
         Alert.alert('Error', errorMessage);
-        navigation.goBack();
+        console.log(err, 'lklklk');
       },
     });
   };
   const uploadVideo = async () => {
     if (isLoading) return;
-    setIsLoading(true);
-
-    try {
-      const compressedVideo = await VideoCompressor.compress(
-        recordedVideo,
-        {
-          compressionMethod: 'auto',
-        },
-        progress => {
-          console.log('Compression Progress: ', progress);
-        }
-      );
-
-      const thumbnailResult = await createThumbnail({
-        url: compressedVideo,
-        timeStamp: 1000,
+    if (ongoingUpload) {
+      Toast.show({
+        type: 'error',
+        text1: 'An upload is already in progress.',
+        text2: 'Please wait until it completes before trying again.',
+        visibilityTime: 2000,
       });
-
-      const formData = [];
-
-      // Add compressed video
-      formData.push({
-        name: 'media',
-        filename: 'video.mp4', // Consider generating a unique filename
-        type: mime.getType(compressedVideo) || 'video/mp4',
-        data: RNFetchBlob.wrap(
-          Platform.OS === 'ios' ? compressedVideo : compressedVideo.replace('file://', '')
-        ),
-      });
-
-      // Add thumbnail
-      formData.push({
-        name: 'thumbnail',
-        filename: 'thumbnail.jpg', // Consider generating a unique filename
-        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-        data: RNFetchBlob.wrap(
-          Platform.OS === 'ios' ? thumbnailResult.path : thumbnailResult.path.replace('file://', '')
-        ),
-      });
-
-      const uploadUrl = `${Api.baseUrl}post/upload`;
-      const headers = {
-        ...Api._getAuthorization(Api.token),
-        'Content-Type': 'multipart/form-data',
-      };
-
-      const response = await RNFetchBlob.fetch('POST', uploadUrl, headers, formData);
-      const result = await response.json();
-      createPost({
-        status: result.statusCode,
-        resData: result,
-      });
-    } catch (error) {
-      console.error('Upload error', error);
-      Alert.alert('Upload Error', error.message || 'Failed to upload video.');
-      // Handle the error, maybe set some error state
-    } finally {
-      setIsLoading(false);
+      return;
     }
+    let videoObject, thumbnailObject;
+
+    const id = generateUniqueId();
+
+    dispatch(
+      addPost({
+        thumbnail: recordedVideo,
+        id: id,
+        isCompleted: false,
+        progress: 0,
+        userId: selectedUserId,
+      })
+    );
+
+    navigation.goBack();
+    const result = await VideoCompressor.compress(
+      recordedVideo,
+      { compressionMethod: 'auto' },
+      cProgress => {
+        const progress = (cProgress * 100).toString();
+        let progressPercentage = parseInt(progress);
+        progressPercentage = progressPercentage - progressPercentage / 2;
+        dispatch(updateProgress({ id, progress: progressPercentage }));
+      }
+    );
+
+    let newVideoUri = result;
+    videoObject = {
+      name: newVideoUri?.split('/')?.pop(),
+      type: mime.getType(newVideoUri),
+      uri: newVideoUri,
+    };
+
+    const thumbnailResult = await createThumbnail({
+      url: result,
+      timeStamp: 1000,
+    });
+
+    thumbnailObject = {
+      name: thumbnailResult.path?.split('/')?.pop(),
+      type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+      uri: thumbnailResult.path,
+    };
+    const media: any = videoObject;
+    const uploadData = [
+      {
+        name: 'media',
+        filename: media?.name,
+        type: media?.type,
+        data: RNFetchBlob.wrap(media?.uri),
+      },
+    ];
+    if (thumbnailObject?.uri) {
+      uploadData.push({
+        name: 'thumbnail',
+        filename: thumbnailObject.name,
+        type: thumbnailObject.type,
+        data: RNFetchBlob.wrap(thumbnailObject.uri),
+      });
+    }
+
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        createPost({
+          status: d?.statusCode,
+          resData: d,
+          id: rId,
+        });
+      },
+      id,
+      (postId, progress) => {
+        dispatch(
+          updateProgress({
+            id: postId,
+            progress: progress <= 50 ? 50 : progress,
+          })
+        );
+      }
+    );
   };
 
   return (
     <View className="flex-1 bg-black">
       <View
         style={{ marginTop: 20, flex: 1 }}
-        className="overflow-hidden rounded-[30px]  mt-4 border-white border">
+        className="overflow-hidden rounded-[30px] mt-4 border-white border relative">
         {isFocused &&
         device &&
         !recordedVideo &&
@@ -243,11 +301,16 @@ export const SlideRecordScreen = ({ navigation, route }: any) => {
           />
         )}
         {cameraPermission.hasPermission && microphonePermission.hasPermission && (
-          <TouchableOpacity
-            className={`mx-4 my-5 ${recordedVideo && 'absolute'}`}
-            onPress={() => navigation.goBack()}>
-            <Icons.CrossIcon color="white" />
-          </TouchableOpacity>
+          <View className={`flex-row justify-between items-center left-0 right-0 absolute`}>
+            <TouchableOpacity className={`mx-4 my-5 `} onPress={() => navigation.goBack()}>
+              <Icons.CrossIcon color="white" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginVertical: 16, marginHorizontal: 20 }}
+              onPress={toggleCameraType}>
+              <FontAwesome6 name="sync" size={22} color="#fff" />
+            </TouchableOpacity>
+          </View>
         )}
         {!recordedVideo && (
           <View className="self-center absolute bottom-10">

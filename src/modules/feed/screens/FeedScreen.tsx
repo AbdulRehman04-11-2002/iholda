@@ -88,7 +88,6 @@ const FeedScreen = () => {
   const snapPoints = useMemo(() => ['20%'], []);
   const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
-  const [isShareOptionsVisible, setIsShareOptionsVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
@@ -113,7 +112,6 @@ const FeedScreen = () => {
 
   const setPostId = (id: string) => {
     setIsShareUserListVisible(true);
-    setIsShareOptionsVisible(true);
     setPostID(id);
   };
 
@@ -124,7 +122,6 @@ const FeedScreen = () => {
 
   const sharePost = () => {
     if (isloading) return;
-    setIsShareOptionsVisible(false);
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
     mutate(
@@ -449,7 +446,7 @@ const FeedScreen = () => {
           snapPoints={snapPoints}
         />
 
-        <Modal
+        {/* <Modal
           isVisible={isShareOptionsVisible}
           onSwipeComplete={() => setIsShareOptionsVisible(false)}
           swipeDirection={['down']}
@@ -469,7 +466,7 @@ const FeedScreen = () => {
               ))}
             </View>
           </View>
-        </Modal>
+        </Modal> */}
         <SelectUserBottomModal
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}

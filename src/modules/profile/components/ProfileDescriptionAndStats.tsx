@@ -24,6 +24,7 @@ type Props = {
   description: string;
   userId?: string;
   userName?: string;
+  activeIndex: number;
 };
 
 const ProfileDescriptionAndStats = ({
@@ -31,6 +32,7 @@ const ProfileDescriptionAndStats = ({
   metPeople,
   impression,
   description,
+  activeIndex,
   userId,
   userName,
 }: Props) => {
@@ -52,7 +54,11 @@ const ProfileDescriptionAndStats = ({
           title={'Met'}
           subTitle={metPeople.includes('people') ? metPeople : metPeople + ' people'}
         />
-        <StatsItem onPress={() => null} title={impression} subTitle="impressions" />
+        <StatsItem
+          onPress={() => null}
+          title={impression}
+          subTitle={activeIndex === 1 ? 'impressions' : 'influence'}
+        />
       </View>
     </>
   );

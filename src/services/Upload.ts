@@ -111,7 +111,6 @@ export const uploadFile = async (
       const total = Number(t);
       const progress = ((received / total) * 100).toString();
       let progressPercentage = parseInt(progress);
-
       onProgress(id, progressPercentage);
       if (isNotif) await updateNotifProgress(progressPercentage);
     })

@@ -44,7 +44,7 @@ const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) 
   const itemMedia = isMet ? itemMediaLinks ?? [] : itemMediaLinks;
 
   const media = userQuiz ? [userQuiz?.recording ?? userQuiz.recording] : itemMedia;
-
+  console.log(item.thumbnail, 'lklklk');
   const getOtheruser = () => {
     return users?.find((e: any) => e._id !== user?._id);
   };
@@ -77,22 +77,12 @@ const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) 
           }}
         />
       ) : (
-        <VideoWithLoader
-          // source={{ uri: getVideoLink(media[0]?.mediaId) }}
-          mediaId={media[0]?.mediaId}
-          // style={{ height: '100%', width: '100%' }}
-          // resizeMode="cover"
-          // paused
-          thumbnail
-          muted
-          repeat={false}
+        <Image
+          className="h-full w-full"
+          source={{
+            uri: getImageLink(item?.thumbnail?.mediaId),
+          }}
         />
-        // <Video
-        //   source={{ uri: getVideoLink(media[0]?.mediaId) }}
-        //   style={{ height: '100%', width: '100%' }}
-        //   resizeMode="cover"
-        //   paused
-        // />
       )}
       {/* {} */}
       {metCount ? (

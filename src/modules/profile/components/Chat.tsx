@@ -16,7 +16,8 @@ import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
 import { addMessage } from '../../../store/chat/chatSlice';
 import { format, parseISO } from 'date-fns';
-import VideoWithLoader from '../../../components/VideoWithLoader';
+import { progressState } from '../../../store/chat/chatProgressSlice';
+import CircularProgress from 'react-native-circular-progress-indicator';
 
 const Chat = React.memo(({ reelId, userName }: any) => {
   const navigation = useNavigation();
@@ -25,20 +26,25 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   const selectedUserData = useSelector(state => state.ui.selectedUserData);
   const loggedInUserData = useSelector(selectUser);
   const reversedMessages = messages.data.slice().reverse();
+  const chatProgress = useSelector((state: any) => state.chatProgress);
+  const isUploading = chatProgress.some(
+    progress => !progress.isCompleted && progress.userId === selectedUserData?._id
+  );
+
   const handleNewMessage = newMessage => {
     dispatch(addMessage(newMessage));
   };
 
   useEffect(() => {
     socketService.emit('new-reel', {
-      loggedInUserId: loggedInUserData._id,
-      userId: selectedUserData._id,
+      loggedInUserId: loggedInUserData?._id,
+      userId: selectedUserData?._id,
     });
     socketService.on(`new-reel/${reelId}`, handleNewMessage);
     return () => {
       socketService.removeListener(`new-reel/${reelId}`, handleNewMessage);
     };
-  }, [reelId, dispatch, loggedInUserData._id, selectedUserData._id]);
+  }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id]);
 
   useEffect(() => {
     emitMessageStatusUpdate();
@@ -46,14 +52,17 @@ const Chat = React.memo(({ reelId, userName }: any) => {
 
   const emitMessageStatusUpdate = () => {
     socketService.emit(`new-reel`, {
-      loggedInUserId: loggedInUserData._id,
-      userId: selectedUserData._id,
+      loggedInUserId: loggedInUserData?._id,
+      userId: selectedUserData?._id,
     });
   };
 
   const renderMessageItem = useCallback(({ item }) => {
     const isReceiver = item?.sender?._id === selectedUserData?._id;
     const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
+    const formattedDate = item?.post?.updatedAt
+      ? format(parseISO(item.post.updatedAt), 'HH:mm')
+      : '00:00';
     return (
       <TouchableOpacity
         onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
@@ -93,7 +102,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
           </View>
         )}
         <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
-          {format(parseISO(item?.post?.updatedAt), 'HH:mm')}
+          {formattedDate}
         </Text>
       </TouchableOpacity>
     );
@@ -115,6 +124,29 @@ const Chat = React.memo(({ reelId, userName }: any) => {
             You and {userName ? userName : 'User2'} haven't shared anything yet.
           </Text>
         </View>
+      )}
+      {chatProgress.map(
+        (e: progressState) =>
+          isUploading && (
+            <View
+              key={e.id}
+              className="bg-gray-300 justify-center items-center rounded-lg self-end w-[45%] h-48 p-2 mr-2">
+              <CircularProgress
+                value={e.progress}
+                inActiveStrokeColor={'#ffff'}
+                inActiveStrokeOpacity={1}
+                progressValueColor={'#fff'}
+                valueSuffix={'%'}
+                activeStrokeWidth={2}
+                inActiveStrokeWidth={2}
+                radius={20}
+                progressValueFontSize={11}
+                valueSuffixStyle={{ fontSize: 11 }}
+                progressValueStyle={{ fontWeight: '500' }}
+                onAnimationComplete={() => {}}
+              />
+            </View>
+          )
       )}
     </View>
   );

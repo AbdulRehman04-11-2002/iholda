@@ -67,7 +67,7 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Our app needs access to your camera to take photos or videos.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>iHolda utilizes your location when the app is in use to provide you with tailored recommendations and nearby services, enhancing your experience and convenience.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Our app needs access to your microphone to record audio.</string>

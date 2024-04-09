@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  BackHandler,
   FlatList,
   Image,
   StyleSheet,
@@ -84,6 +85,20 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
     // bottomSheetRef.current?.expand();
   };
+
+  useEffect(() => {
+    const backAction = () => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+        return true;
+      }
+      return false;
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    return () => backHandler.remove();
+  }, [navigation]);
 
   const closePostSheet = () => {
     postOptSheetRef.current?.close();

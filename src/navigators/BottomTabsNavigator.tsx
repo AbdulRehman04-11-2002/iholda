@@ -25,6 +25,7 @@ function BottomTabsNavigator() {
   return (
     <Tab.Navigator
       screenOptions={commonOptions}
+      backBehavior="history"
       tabBar={props => (
         <BottomNavigation user={user} isRecordButtonVisible={isRecordButtonVisible} {...props} />
       )}>

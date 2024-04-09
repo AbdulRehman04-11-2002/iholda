@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Text, View, Image, TouchableOpacity, FlatList } from 'react-native';
+import { Text, View, Image, TouchableOpacity, FlatList, BackHandler } from 'react-native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 
@@ -61,6 +61,20 @@ const FollowersScreen = ({ route, navigation }: any) => {
       // console.log('🚀 ~ followUnfollowUser ~ error:', error);
     }
   };
+
+  useEffect(() => {
+    const backAction = () => {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+        return true;
+      }
+      return false;
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    return () => backHandler.remove();
+  }, [navigation]);
 
   useEffect(() => {
     getData();

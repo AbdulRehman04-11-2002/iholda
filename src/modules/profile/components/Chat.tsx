@@ -125,29 +125,27 @@ const Chat = React.memo(({ reelId, userName }: any) => {
           </Text>
         </View>
       )}
-      {chatProgress.map(
-        (e: progressState) =>
-          isUploading && (
-            <View
-              key={e.id}
-              className="bg-gray-300 justify-center items-center rounded-lg self-end w-[45%] h-48 p-2 mr-2">
-              <CircularProgress
-                value={e.progress}
-                inActiveStrokeColor={'#ffff'}
-                inActiveStrokeOpacity={1}
-                progressValueColor={'#fff'}
-                valueSuffix={'%'}
-                activeStrokeWidth={2}
-                inActiveStrokeWidth={2}
-                radius={20}
-                progressValueFontSize={11}
-                valueSuffixStyle={{ fontSize: 11 }}
-                progressValueStyle={{ fontWeight: '500' }}
-                onAnimationComplete={() => {}}
-              />
-            </View>
-          )
-      )}
+      {isUploading &&
+        chatProgress.map((e: progressState) => (
+          <View
+            key={e.id}
+            className="bg-gray-300 justify-center items-center rounded-lg self-end w-[45%] h-48 p-2 mr-2">
+            <CircularProgress
+              value={e.progress}
+              inActiveStrokeColor={'#ffff'}
+              inActiveStrokeOpacity={1}
+              progressValueColor={'#fff'}
+              valueSuffix={'%'}
+              activeStrokeWidth={2}
+              inActiveStrokeWidth={2}
+              radius={20}
+              progressValueFontSize={11}
+              valueSuffixStyle={{ fontSize: 11 }}
+              progressValueStyle={{ fontWeight: '500' }}
+              onAnimationComplete={() => {}}
+            />
+          </View>
+        ))}
     </View>
   );
 });

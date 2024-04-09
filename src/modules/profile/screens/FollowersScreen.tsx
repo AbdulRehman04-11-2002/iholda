@@ -108,7 +108,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
           // value={searchTxt}
           onChangeText={search}
           placeholderTextColor={colors['black-o-30']}
-          placeholder="Search"
+          placeholder="search"
           customInputClass="text-black py-2"
           rightIcon={<Icons.MagnitudeIcon color={colors['black-o-80']} />}
         />

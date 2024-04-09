@@ -4,9 +4,7 @@ import { text } from '../../../theme/text';
 import { width } from '../../../utils/helpers';
 import { UserMoment } from '../types';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
-import Video from 'react-native-video';
 import { User } from '../../../types/AuthTypes';
-import VideoWithLoader from '../../../components/VideoWithLoader';
 
 type Props = {
   sendData?: boolean;

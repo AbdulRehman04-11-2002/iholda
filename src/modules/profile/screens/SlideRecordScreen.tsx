@@ -305,11 +305,11 @@ export const SlideRecordScreen = ({ navigation }: any) => {
             <TouchableOpacity className={`mx-4 my-5 `} onPress={() => navigation.goBack()}>
               <Icons.CrossIcon color="white" />
             </TouchableOpacity>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={{ marginVertical: 16, marginHorizontal: 20 }}
               onPress={toggleCameraType}>
               <FontAwesome6 name="sync" size={22} color="#fff" />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
         )}
         {!recordedVideo && (

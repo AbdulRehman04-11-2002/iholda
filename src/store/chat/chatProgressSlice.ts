@@ -16,7 +16,7 @@ export const modalSlice = createSlice({
   initialState: progressInitialState,
   reducers: {
     addPost: (state, action: PayloadAction<progressState>) => {
-      state.push(action.payload);
+      return [action.payload];
     },
     updateProgress: (state, action: PayloadAction<{ progress: number; id: any }>) => {
       const index = state.findIndex(e => e.id === action.payload.id);

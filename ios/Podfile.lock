@@ -384,23 +384,26 @@ PODS:
     - glog
   - react-native-blob-util (0.19.8):
     - React-Core
-  - react-native-cameraroll (7.5.0):
+  - react-native-cameraroll (7.5.2):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - react-native-compressor (1.8.24):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
+  - react-native-create-thumbnail (2.0.0):
+    - React-Core
   - react-native-geolocation-service (5.3.1):
     - React
-  - react-native-image-picker (7.1.0):
+  - react-native-image-picker (7.1.2):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - react-native-mmkv (2.12.1):
+  - react-native-mmkv (2.12.2):
     - MMKV (>= 1.3.3)
+    - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - react-native-netinfo (9.5.0):
     - React-Core
-  - react-native-pager-view (6.2.3):
+  - react-native-pager-view (6.3.0):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - react-native-safe-area-context (4.9.0):
@@ -410,7 +413,7 @@ PODS:
     - react-native-video/Video (= 5.2.1)
   - react-native-video/Video (5.2.1):
     - React-Core
-  - react-native-webview (13.8.1):
+  - react-native-webview (13.8.4):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - React-NativeModulesApple (0.72.12):
@@ -523,13 +526,13 @@ PODS:
     - React-jsi (= 0.72.12)
     - React-logger (= 0.72.12)
     - React-perflogger (= 0.72.12)
-  - RNAudioRecorderPlayer (3.6.6):
+  - RNAudioRecorderPlayer (3.6.7):
     - React-Core
-  - RNCClipboard (1.13.2):
+  - RNCClipboard (1.14.0):
     - React-Core
-  - RNCPicker (2.6.1):
+  - RNCPicker (2.7.2):
     - React-Core
-  - RNDateTimePicker (7.6.2):
+  - RNDateTimePicker (7.6.4):
     - React-Core
   - RNFBApp (19.0.1):
     - Firebase/CoreOnly (= 10.22.0)
@@ -544,9 +547,9 @@ PODS:
   - RNGestureHandler (2.15.0):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - RNPermissions (4.1.4):
+  - RNPermissions (4.1.5):
     - React-Core
-  - RNReanimated (3.8.0):
+  - RNReanimated (3.8.1):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
     - ReactCommon/turbomodule/core
@@ -558,18 +561,15 @@ PODS:
     - React-Core
     - React-hermes
     - Sentry/HybridSDK (= 8.21.0)
-  - RNShare (10.0.2):
+  - RNShare (10.1.0):
     - React-Core
   - RNSVG (13.14.0):
-    - React-Core
-  - RNVectorIcons (10.0.3):
-    - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - Sentry/HybridSDK (8.21.0):
     - SentryPrivate (= 8.21.0)
   - SentryPrivate (8.21.0)
   - SocketRocket (0.6.1)
-  - VisionCamera (4.0.0-beta.10):
+  - VisionCamera (4.0.0-beta.13):
     - React
     - React-callinvoker
     - React-Core
@@ -603,6 +603,7 @@ DEPENDENCIES:
   - react-native-blob-util (from `../node_modules/react-native-blob-util`)
   - "react-native-cameraroll (from `../node_modules/@react-native-camera-roll/camera-roll`)"
   - react-native-compressor (from `../node_modules/react-native-compressor`)
+  - react-native-create-thumbnail (from `../node_modules/react-native-create-thumbnail`)
   - react-native-geolocation-service (from `../node_modules/react-native-geolocation-service`)
   - react-native-image-picker (from `../node_modules/react-native-image-picker`)
   - react-native-mmkv (from `../node_modules/react-native-mmkv`)
@@ -642,7 +643,6 @@ DEPENDENCIES:
   - "RNSentry (from `../node_modules/@sentry/react-native`)"
   - RNShare (from `../node_modules/react-native-share`)
   - RNSVG (from `../node_modules/react-native-svg`)
-  - RNVectorIcons (from `../node_modules/react-native-vector-icons`)
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
@@ -717,6 +717,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-camera-roll/camera-roll"
   react-native-compressor:
     :path: "../node_modules/react-native-compressor"
+  react-native-create-thumbnail:
+    :path: "../node_modules/react-native-create-thumbnail"
   react-native-geolocation-service:
     :path: "../node_modules/react-native-geolocation-service"
   react-native-image-picker:
@@ -795,8 +797,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-share"
   RNSVG:
     :path: "../node_modules/react-native-svg"
-  RNVectorIcons:
-    :path: "../node_modules/react-native-vector-icons"
   VisionCamera:
     :path: "../node_modules/react-native-vision-camera"
   Yoga:
@@ -840,16 +840,17 @@ SPEC CHECKSUMS:
   React-jsinspector: 8e291ed0ab371314de269001d6b9b25db6aabf42
   React-logger: d4010de0b0564e63637ad08373bc73b5d919974b
   react-native-blob-util: 26f1fb0c91f2b437380d4f3875769a7c3e06080e
-  react-native-cameraroll: 163eef810f0ac19094bab92c5fb84e49cf95fe57
+  react-native-cameraroll: 28971e3f6adc599a85ba883ced52b7256ffd63ef
   react-native-compressor: cbc725b91d8f4eaef35ffdda1ecbca52f07779aa
+  react-native-create-thumbnail: ab55d24aea01723cf386f18b0b542aabb1982f27
   react-native-geolocation-service: 608e1da71a1ac31b4de64d9ef2815f697978c55b
-  react-native-image-picker: e9cda49f0f2bb925453cb6d0ed38bea5f1e9231a
-  react-native-mmkv: 124b22209aacdcd172b6ac39071b9647080f0411
+  react-native-image-picker: b561409791bdb2b97fe2c4bfdbc50981f8067a68
+  react-native-mmkv: b32f1737fe11d8df1a76a45eaa6e779d97fe3cbc
   react-native-netinfo: 48c5f79a84fbc3ba1d28a8b0d04adeda72885fa8
-  react-native-pager-view: 77ec4a3c4f7660eb78b6188db05a8009a81226bf
+  react-native-pager-view: e8a23dbcc9e6e22cc7b83fe02e10d7c86bd03ee0
   react-native-safe-area-context: b97eb6f9e3b7f437806c2ce5983f479f8eb5de4b
   react-native-video: c26780b224543c62d5e1b2a7244a5cd1b50e8253
-  react-native-webview: e3e628fa35b16dec62a9fd5f83711c4c83feafd3
+  react-native-webview: 820f92fa053eb1c9929db400c63af33be43cc75d
   React-NativeModulesApple: 30a72273f7fcf81d47742c1edc998ea88d34739a
   React-perflogger: 63606aeab27683112e1bd4ef25bd099ec1cb03f8
   React-RCTActionSheet: 5b39fc2b479d47325e5ac95193c482044bfebbc6
@@ -867,27 +868,26 @@ SPEC CHECKSUMS:
   React-runtimescheduler: 9b8a8057b343493bcb2a553e157a299c18051a5c
   React-utils: 147af032f68db757b4f885b2b5131dc23a7fd7e7
   ReactCommon: ef68590fe8751d802740801dfb893b80caa3a046
-  RNAudioRecorderPlayer: f790fc1afb118552ae6285d60adde52ee6b5d9ef
-  RNCClipboard: 60fed4b71560d7bfe40e9d35dea9762b024da86d
-  RNCPicker: b18aaf30df596e9b1738e7c1f9ee55402a229dca
-  RNDateTimePicker: fc2e4f2795877d45e84d85659bebe627eba5c931
+  RNAudioRecorderPlayer: 9b34adc281800e5b19258f1b91d889b1ef3abdd6
+  RNCClipboard: 090462274cc05b02628bd158baf6d73c3abe8441
+  RNCPicker: 82ccad5b08259dc09310082118cbb6c136d7da67
+  RNDateTimePicker: 08f00a2c341bf96e4b30da15799fbdd4c5fa48a3
   RNFBApp: 94f7fca150585cb1ad3802a6c6d356e9a8b95b34
   RNFBMessaging: cad9f5dcd04671a01621135b55b892b8b2547da2
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
   RNGestureHandler: e8136f17f433457f317408580c27491a49f77a4c
-  RNPermissions: 17e072ed8feea264e036bae90b87d144d82fccf2
-  RNReanimated: ed89354870e2581e88d074f2305a9443f5c9e1a1
+  RNPermissions: eb58bb309edeac0b92cf60533d1aeff0acad3d71
+  RNReanimated: 068e508188021cbe24ae25c6cb2827d0abf6054e
   RNScreens: a79430706d7d993b1e5c0dde8b51fd1af41ad432
   RNSentry: 5381e9284aec59a546e4a7d40e33ad0839b99c1e
-  RNShare: 859ff710211285676b0bcedd156c12437ea1d564
+  RNShare: b674d9f1cb0dc11116983bebd8712908a226a3ee
   RNSVG: d00c8f91c3cbf6d476451313a18f04d220d4f396
-  RNVectorIcons: 29e429e12e75562ec41eb211b45a557240227f84
   Sentry: ebc12276bd17613a114ab359074096b6b3725203
   SentryPrivate: d651efb234cf385ec9a1cdd3eff94b5e78a0e0fe
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
-  VisionCamera: 91df70fd3e7611c06970539005610e40d4f79177
+  VisionCamera: 9f26224fce1233ffdad9fa4e56863e3de2190dc0
   Yoga: 87e59f6d458e5061d2421086c5de994b3f7cd151
 
-PODFILE CHECKSUM: 92bfdf22442985a7f0a8d4a7631fc9e6ff65869e
+PODFILE CHECKSUM: 8f7bb0461f979822db5bcc19390ea8141b3ca79a
 
 COCOAPODS: 1.13.0

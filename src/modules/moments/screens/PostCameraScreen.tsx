@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
-  PermissionsAndroid,
   Platform,
   Pressable,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import * as Permissions from 'react-native-permissions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
@@ -38,43 +38,45 @@ import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import mime from 'mime';
 
 const getCheckPermissionPromise = async () => {
-  if (Platform.Version >= '33') {
+  if (Platform.OS === 'android') {
     return Promise.all([
-      PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES),
-      PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO),
+      Permissions.check(Permissions.PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE),
+      Permissions.check(Permissions.PERMISSIONS.ANDROID.READ_MEDIA_VIDEO),
     ]).then(
-      ([hasReadMediaImagesPermission, hasReadMediaVideoPermission]) =>
-        hasReadMediaImagesPermission && hasReadMediaVideoPermission
+      ([readExternalStorage, readMediaVideo]) =>
+        readExternalStorage === 'granted' && readMediaVideo === 'granted'
     );
   } else {
-    return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE);
+    // For iOS, handle permissions accordingly
+    const readExternalStorage = await Permissions.check(Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY);
+    const readMediaVideo = await Permissions.check(Permissions.PERMISSIONS.IOS.CAMERA);
+    return readExternalStorage === 'granted' && readMediaVideo === 'granted';
   }
 };
-async function hasAndroidPermission() {
+
+async function hasPermission() {
   const hasPermission = await getCheckPermissionPromise();
   if (hasPermission) {
     return true;
   }
-  const getRequestPermissionPromise = async () => {
-    if (Platform.Version >= '33') {
-      return PermissionsAndroid.requestMultiple([
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO,
-      ]).then(
-        statuses =>
-          statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES] ===
-            PermissionsAndroid.RESULTS.GRANTED &&
-          statuses[PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO] ===
-            PermissionsAndroid.RESULTS.GRANTED
-      );
-    } else {
-      return PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE).then(
-        status => status === PermissionsAndroid.RESULTS.GRANTED
-      );
-    }
-  };
 
-  return await getRequestPermissionPromise();
+  if (Platform.OS === 'android') {
+    const statuses = await Permissions.requestMultiple([
+      Permissions.PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE,
+      Permissions.PERMISSIONS.ANDROID.READ_MEDIA_VIDEO,
+    ]);
+    return (
+      statuses[Permissions.PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE] === 'granted' &&
+      statuses[Permissions.PERMISSIONS.ANDROID.READ_MEDIA_VIDEO] === 'granted'
+    );
+  } else {
+    // For iOS, handle permissions accordingly
+    const [readExternalStorage, readMediaVideo] = await Promise.all([
+      Permissions.request(Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY),
+      Permissions.request(Permissions.PERMISSIONS.IOS.CAMERA),
+    ]);
+    return readExternalStorage === 'granted' && readMediaVideo === 'granted';
+  }
 }
 const PostCameraScreen = () => {
   const cameraPermission = useCameraPermission();
@@ -114,7 +116,7 @@ const PostCameraScreen = () => {
   };
 
   const getLastMediaFromGallery = async () => {
-    if (Platform.OS === 'android' && !(await hasAndroidPermission())) {
+    if (!(await hasPermission())) {
       return;
     }
     try {
@@ -163,8 +165,7 @@ const PostCameraScreen = () => {
 
     dispatch(
       addMoment({
-        type:
-          !isVideo ? 'PHOTO' : 'VIDEO' ,
+        type: !isVideo ? 'PHOTO' : 'VIDEO',
         localUri: pickedImage.uri,
         base64: pickedImage?.base64 || '',
       })
@@ -180,7 +181,6 @@ const PostCameraScreen = () => {
     if (!microphonePermission.hasPermission) {
       await microphonePermission.requestPermission();
     }
-
 
     getLastMediaFromGallery();
   };
@@ -327,7 +327,7 @@ const PostCameraScreen = () => {
                   {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
-              <TouchableOpacity onPress={() => pickImage("mixed")} className="items-center">
+              <TouchableOpacity onPress={() => pickImage('mixed')} className="items-center">
                 {lastMedia && (
                   <View
                     style={{

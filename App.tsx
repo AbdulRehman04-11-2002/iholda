@@ -6,7 +6,7 @@ import { Provider } from 'react-redux';
 import { store } from './src/store/store';
 import NetInfo from '@react-native-community/netinfo';
 import Toast, { ToastConfig } from 'react-native-toast-message';
-import { Modal, PermissionsAndroid, Platform, Text, View } from 'react-native';
+import { Modal, Platform, Text, View } from 'react-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -15,22 +15,12 @@ export const storage = new MMKV();
 // LogBox.ignoreAllLogs(); //Ignore all log notifications
 import messaging from '@react-native-firebase/messaging';
 import * as Sentry from '@sentry/react-native';
+import { notificationPermission } from './src/utils/permissions';
 
 Sentry.init({
   dsn: 'https://cdef76f6ade83e9e37b6595f71c287d4@o4506960797171712.ingest.us.sentry.io/4506960801562624',
   tracesSampleRate: 1.0,
 });
-
-async function requestUserPermission() {
-  const authStatus = await messaging().requestPermission();
-  const enabled =
-    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-
-  if (enabled) {
-    console.log('Authorization status:', authStatus);
-  }
-}
 
 const queryClient = new QueryClient();
 
@@ -62,11 +52,7 @@ const toastConfig: ToastConfig = {
 const App = () => {
   const [fcmToken, setFcmToken] = useState('');
   useEffect(() => {
-    if (Platform.OS === 'ios') {
-      requestUserPermission();
-    } else if (Platform.OS === 'android') {
-      PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-    }
+    notificationPermission();
     messaging().setBackgroundMessageHandler(async remoteMessage => {
       console.log('Message handled in the background!', remoteMessage);
     });
@@ -83,9 +69,7 @@ const App = () => {
   };
 
   useEffect(() => {
-    if (Platform.OS === 'ios') {
-      requestUserPermission();
-    }
+    notificationPermission();
     messaging().setBackgroundMessageHandler(async remoteMessage => {
       console.log('Message handled in the background!', remoteMessage);
     });

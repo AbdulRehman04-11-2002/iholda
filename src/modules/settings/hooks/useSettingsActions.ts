@@ -13,7 +13,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { storage } from '../../../../App';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
-import { PermissionsAndroid, Platform } from 'react-native';
+import { locationPermission } from '../../../utils/permissions';
 
 export const useSettingActions = () => {
   const userInfo: any = useSelector(userSelector);
@@ -85,29 +85,13 @@ export const useSettingActions = () => {
     }
   };
   const requestLocationPermission = async () => {
-    if (Platform.OS === 'ios') {
-      Geolocation.requestAuthorization('whenInUse');
-      return true;
+    try {
+      const granted = await locationPermission();
+      return granted;
+    } catch (err) {
+      console.warn(err);
+      return false;
     }
-    if (Platform.OS === 'android') {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          {
-            title: 'Location Permission',
-            message: 'This app needs access to your location.',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          }
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
-    }
-
     return false;
   };
 

@@ -11,8 +11,27 @@
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		181D9F182BB494C600CEE562 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 181D9F172BB494C500CEE562 /* GoogleService-Info.plist */; };
 		181D9F1B2BB4969A00CEE562 /* RNGS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181D9F1A2BB4969A00CEE562 /* RNGS.swift */; };
+		1861F6562BC4E1E6003E9AD6 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6552BC4E1E6003E9AD6 /* GoogleService-Info.plist */; };
+		1861F6972BC50511003E9AD6 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6832BC50511003E9AD6 /* AntDesign.ttf */; };
+		1861F6982BC50511003E9AD6 /* Entypo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6842BC50511003E9AD6 /* Entypo.ttf */; };
+		1861F6992BC50511003E9AD6 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6852BC50511003E9AD6 /* EvilIcons.ttf */; };
+		1861F69A2BC50511003E9AD6 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6862BC50511003E9AD6 /* Feather.ttf */; };
+		1861F69B2BC50511003E9AD6 /* FontAwesome.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6872BC50511003E9AD6 /* FontAwesome.ttf */; };
+		1861F69C2BC50511003E9AD6 /* FontAwesome5_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6882BC50511003E9AD6 /* FontAwesome5_Brands.ttf */; };
+		1861F69D2BC50511003E9AD6 /* FontAwesome5_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6892BC50511003E9AD6 /* FontAwesome5_Regular.ttf */; };
+		1861F69E2BC50511003E9AD6 /* FontAwesome5_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F68A2BC50511003E9AD6 /* FontAwesome5_Solid.ttf */; };
+		1861F69F2BC50511003E9AD6 /* FontAwesome6_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F68B2BC50511003E9AD6 /* FontAwesome6_Brands.ttf */; };
+		1861F6A02BC50511003E9AD6 /* FontAwesome6_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F68C2BC50511003E9AD6 /* FontAwesome6_Regular.ttf */; };
+		1861F6A12BC50511003E9AD6 /* FontAwesome6_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F68D2BC50511003E9AD6 /* FontAwesome6_Solid.ttf */; };
+		1861F6A22BC50511003E9AD6 /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F68E2BC50511003E9AD6 /* Fontisto.ttf */; };
+		1861F6A32BC50511003E9AD6 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F68F2BC50511003E9AD6 /* Foundation.ttf */; };
+		1861F6A42BC50511003E9AD6 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6902BC50511003E9AD6 /* Ionicons.ttf */; };
+		1861F6A52BC50511003E9AD6 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6912BC50511003E9AD6 /* MaterialCommunityIcons.ttf */; };
+		1861F6A62BC50511003E9AD6 /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6922BC50511003E9AD6 /* MaterialIcons.ttf */; };
+		1861F6A72BC50511003E9AD6 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6932BC50511003E9AD6 /* Octicons.ttf */; };
+		1861F6A82BC50511003E9AD6 /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6942BC50511003E9AD6 /* SimpleLineIcons.ttf */; };
+		1861F6A92BC50511003E9AD6 /* Zocial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1861F6952BC50511003E9AD6 /* Zocial.ttf */; };
 		70756FB478D2D459699813E1 /* Pods_iHolda.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1C7FF7E448D4C0467968A695 /* Pods_iHolda.framework */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		EE0D2F677365BB3C5AD697DF /* Pods_iHolda_iHoldaTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C70BF798E24E6D78BFDB794 /* Pods_iHolda_iHoldaTests.framework */; };
@@ -38,9 +57,29 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = iHolda/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = iHolda/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = iHolda/main.m; sourceTree = "<group>"; };
-		181D9F172BB494C500CEE562 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		181D9F192BB4969800CEE562 /* iHolda-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "iHolda-Bridging-Header.h"; sourceTree = "<group>"; };
 		181D9F1A2BB4969A00CEE562 /* RNGS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RNGS.swift; sourceTree = "<group>"; };
+		1861F6552BC4E1E6003E9AD6 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		1861F6572BC4EA61003E9AD6 /* iHolda.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = iHolda.entitlements; path = iHolda/iHolda.entitlements; sourceTree = "<group>"; };
+		1861F6832BC50511003E9AD6 /* AntDesign.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = AntDesign.ttf; sourceTree = "<group>"; };
+		1861F6842BC50511003E9AD6 /* Entypo.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Entypo.ttf; sourceTree = "<group>"; };
+		1861F6852BC50511003E9AD6 /* EvilIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = EvilIcons.ttf; sourceTree = "<group>"; };
+		1861F6862BC50511003E9AD6 /* Feather.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Feather.ttf; sourceTree = "<group>"; };
+		1861F6872BC50511003E9AD6 /* FontAwesome.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome.ttf; sourceTree = "<group>"; };
+		1861F6882BC50511003E9AD6 /* FontAwesome5_Brands.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome5_Brands.ttf; sourceTree = "<group>"; };
+		1861F6892BC50511003E9AD6 /* FontAwesome5_Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome5_Regular.ttf; sourceTree = "<group>"; };
+		1861F68A2BC50511003E9AD6 /* FontAwesome5_Solid.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome5_Solid.ttf; sourceTree = "<group>"; };
+		1861F68B2BC50511003E9AD6 /* FontAwesome6_Brands.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome6_Brands.ttf; sourceTree = "<group>"; };
+		1861F68C2BC50511003E9AD6 /* FontAwesome6_Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome6_Regular.ttf; sourceTree = "<group>"; };
+		1861F68D2BC50511003E9AD6 /* FontAwesome6_Solid.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FontAwesome6_Solid.ttf; sourceTree = "<group>"; };
+		1861F68E2BC50511003E9AD6 /* Fontisto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Fontisto.ttf; sourceTree = "<group>"; };
+		1861F68F2BC50511003E9AD6 /* Foundation.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Foundation.ttf; sourceTree = "<group>"; };
+		1861F6902BC50511003E9AD6 /* Ionicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Ionicons.ttf; sourceTree = "<group>"; };
+		1861F6912BC50511003E9AD6 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = MaterialCommunityIcons.ttf; sourceTree = "<group>"; };
+		1861F6922BC50511003E9AD6 /* MaterialIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = MaterialIcons.ttf; sourceTree = "<group>"; };
+		1861F6932BC50511003E9AD6 /* Octicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Octicons.ttf; sourceTree = "<group>"; };
+		1861F6942BC50511003E9AD6 /* SimpleLineIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = SimpleLineIcons.ttf; sourceTree = "<group>"; };
+		1861F6952BC50511003E9AD6 /* Zocial.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Zocial.ttf; sourceTree = "<group>"; };
 		1C7FF7E448D4C0467968A695 /* Pods_iHolda.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_iHolda.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B4392A12AC88292D35C810B /* Pods-iHolda.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iHolda.debug.xcconfig"; path = "Target Support Files/Pods-iHolda/Pods-iHolda.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-iHolda.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iHolda.release.xcconfig"; path = "Target Support Files/Pods-iHolda/Pods-iHolda.release.xcconfig"; sourceTree = "<group>"; };
@@ -91,6 +130,8 @@
 		13B07FAE1A68108700A75B9A /* iHolda */ = {
 			isa = PBXGroup;
 			children = (
+				1861F6962BC50511003E9AD6 /* Fonts */,
+				1861F6572BC4EA61003E9AD6 /* iHolda.entitlements */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -99,6 +140,33 @@
 				13B07FB71A68108700A75B9A /* main.m */,
 			);
 			name = iHolda;
+			sourceTree = "<group>";
+		};
+		1861F6962BC50511003E9AD6 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				1861F6832BC50511003E9AD6 /* AntDesign.ttf */,
+				1861F6842BC50511003E9AD6 /* Entypo.ttf */,
+				1861F6852BC50511003E9AD6 /* EvilIcons.ttf */,
+				1861F6862BC50511003E9AD6 /* Feather.ttf */,
+				1861F6872BC50511003E9AD6 /* FontAwesome.ttf */,
+				1861F6882BC50511003E9AD6 /* FontAwesome5_Brands.ttf */,
+				1861F6892BC50511003E9AD6 /* FontAwesome5_Regular.ttf */,
+				1861F68A2BC50511003E9AD6 /* FontAwesome5_Solid.ttf */,
+				1861F68B2BC50511003E9AD6 /* FontAwesome6_Brands.ttf */,
+				1861F68C2BC50511003E9AD6 /* FontAwesome6_Regular.ttf */,
+				1861F68D2BC50511003E9AD6 /* FontAwesome6_Solid.ttf */,
+				1861F68E2BC50511003E9AD6 /* Fontisto.ttf */,
+				1861F68F2BC50511003E9AD6 /* Foundation.ttf */,
+				1861F6902BC50511003E9AD6 /* Ionicons.ttf */,
+				1861F6912BC50511003E9AD6 /* MaterialCommunityIcons.ttf */,
+				1861F6922BC50511003E9AD6 /* MaterialIcons.ttf */,
+				1861F6932BC50511003E9AD6 /* Octicons.ttf */,
+				1861F6942BC50511003E9AD6 /* SimpleLineIcons.ttf */,
+				1861F6952BC50511003E9AD6 /* Zocial.ttf */,
+			);
+			name = Fonts;
+			path = "../node_modules/react-native-vector-icons/Fonts";
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
@@ -121,8 +189,8 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				1861F6552BC4E1E6003E9AD6 /* GoogleService-Info.plist */,
 				181D9F1A2BB4969A00CEE562 /* RNGS.swift */,
-				181D9F172BB494C500CEE562 /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* iHolda */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				00E356EF1AD99517003FC87E /* iHoldaTests */,
@@ -253,8 +321,27 @@
 			buildActionMask = 2147483647;
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
+				1861F6A32BC50511003E9AD6 /* Foundation.ttf in Resources */,
+				1861F69A2BC50511003E9AD6 /* Feather.ttf in Resources */,
+				1861F6A02BC50511003E9AD6 /* FontAwesome6_Regular.ttf in Resources */,
+				1861F6A62BC50511003E9AD6 /* MaterialIcons.ttf in Resources */,
+				1861F6A82BC50511003E9AD6 /* SimpleLineIcons.ttf in Resources */,
+				1861F6A92BC50511003E9AD6 /* Zocial.ttf in Resources */,
+				1861F6A42BC50511003E9AD6 /* Ionicons.ttf in Resources */,
+				1861F69D2BC50511003E9AD6 /* FontAwesome5_Regular.ttf in Resources */,
+				1861F6992BC50511003E9AD6 /* EvilIcons.ttf in Resources */,
+				1861F69C2BC50511003E9AD6 /* FontAwesome5_Brands.ttf in Resources */,
+				1861F6A12BC50511003E9AD6 /* FontAwesome6_Solid.ttf in Resources */,
+				1861F6A72BC50511003E9AD6 /* Octicons.ttf in Resources */,
+				1861F69B2BC50511003E9AD6 /* FontAwesome.ttf in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				181D9F182BB494C600CEE562 /* GoogleService-Info.plist in Resources */,
+				1861F6972BC50511003E9AD6 /* AntDesign.ttf in Resources */,
+				1861F6982BC50511003E9AD6 /* Entypo.ttf in Resources */,
+				1861F69E2BC50511003E9AD6 /* FontAwesome5_Solid.ttf in Resources */,
+				1861F6A22BC50511003E9AD6 /* Fontisto.ttf in Resources */,
+				1861F69F2BC50511003E9AD6 /* FontAwesome6_Brands.ttf in Resources */,
+				1861F6A52BC50511003E9AD6 /* MaterialCommunityIcons.ttf in Resources */,
+				1861F6562BC4E1E6003E9AD6 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -526,24 +613,32 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = iHolda/iHolda.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B47RL2T7P9;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = iHolda/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.2;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.iHoda.user;
 				PRODUCT_NAME = iHolda;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "iHolda-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
@@ -554,22 +649,30 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = iHolda/iHolda.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B47RL2T7P9;
 				INFOPLIST_FILE = iHolda/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.2;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.iHoda.user;
 				PRODUCT_NAME = iHolda;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "iHolda-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
@@ -651,10 +754,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 			};
@@ -732,10 +832,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				VALIDATE_PRODUCT = YES;

@@ -3,7 +3,6 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
-  PermissionsAndroid,
   Platform,
   StyleSheet,
   Text,
@@ -47,6 +46,7 @@ import {
   updateProgress,
 } from '../../../store/postProgress/progressSlice';
 import RNFetchBlob from 'react-native-blob-util';
+import { locationPermission } from '../../../utils/permissions';
 
 type LocationAddress = {
   country: any;
@@ -127,11 +127,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   }, []);
 
   const requestLocationPermission = async () => {
-    if (Platform.OS === 'ios') {
-      Geolocation.requestAuthorization('whenInUse');
-    } else {
-      await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
-    }
+    await locationPermission();
   };
 
   const handleLocation = async (location: any) => {

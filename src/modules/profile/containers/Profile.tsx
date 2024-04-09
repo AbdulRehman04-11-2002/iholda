@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
@@ -37,20 +37,22 @@ const Profile = ({
 Props) => {
   console.log('🚀 ~ otherUser:', otherUser);
   const [data, setData] = useState<{ data: { data: UserMoment[] } }>();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState(0);
   // const [itemIndex, setItemIndex] = useState(false);
   const { user } = useSelector(userSelector);
   const isFocused = useIsFocused();
 
   const getMets = async (selectedIndex: number) => {
-    const shouldGetPost = selectedIndex === 0;
-    const shouldGetMet = selectedIndex === 1;
-    const shouldGetBookmark = selectedIndex === 2;
     const isMe = (id: string) => id === user?._id;
-    const userId = metsUserId ? `?userId=${metsUserId}` : '';
     if (!isMe(metsUserId) && selectedIndex === 2) {
       return; // Exit the function or you might choose a default tab here, e.g., setActiveIndex(0);
     }
+    setIsLoading(true);
+    const shouldGetPost = selectedIndex === 0;
+    const shouldGetMet = selectedIndex === 1;
+    const shouldGetBookmark = selectedIndex === 2;
+    const userId = metsUserId ? `?userId=${metsUserId}` : '';
     try {
       setActiveIndex(selectedIndex);
       setData({ data: { data: [] } });
@@ -87,7 +89,42 @@ Props) => {
       );
     } catch (error) {
       console.log('🚀 ~ getRatings ~ error:', error);
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  const renderEmptyComponent = () => {
+    let message = '';
+    switch (activeIndex) {
+      case 0:
+        message = 'This user has not created any posts.';
+        break;
+      case 1:
+        message = 'This user has not shared any moments.';
+        break;
+      case 2:
+        message = 'This user has no bookmarks.';
+        break;
+      default:
+        message = 'No content available.';
+        break;
+    }
+
+    if (isLoading) {
+      return (
+        <View
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
+          <ActivityIndicator size="large" color="black" />
+        </View>
+      );
+    }
+    return (
+      <View
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}>
+        <Text>{message}</Text>
+      </View>
+    );
   };
 
   useEffect(() => {
@@ -123,6 +160,7 @@ Props) => {
           />
         </>
       }
+      ListEmptyComponent={renderEmptyComponent}
       renderItem={({ item, index }) => (
         <ProfilePostItem
           activeIndex={activeIndex}

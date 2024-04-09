@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -204,7 +204,17 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
                 />
               }
             />
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingVertical: 20,
+              }}>
+              <ActivityIndicator size="large" color="black" />
+            </View>
+          )}
 
           {isRecordButtonVisible && (
             <View

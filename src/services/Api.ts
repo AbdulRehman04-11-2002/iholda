@@ -48,7 +48,7 @@ class ApiClass {
   }
 
   _getAuthorization = (value: string) => ({
-    Authorization: 'Bearer ' + value,
+    accessToken: value,
   });
 
   _removeToken = () => {
@@ -65,10 +65,10 @@ class ApiClass {
   };
 
   _setToken = (value: string) => {
-    this.token = `Bearer ${value}`;
+    this.token = `${value}`;
     this.externalApi = this.externalApi.headers({
       ...this._headers,
-      Authorization: this.token,
+      accessToken: this.token,
     });
   };
 
@@ -161,8 +161,8 @@ class ApiClass {
         phone,
       })
       .json((result: SignUpResponse) => {
-        this.queryId = result.query_id;
-        this.token = result.access_token;
+        this.queryId = result.data.query_id;
+        this.token = result.data.accessToken;
         this._otp = result.otp;
 
         return result;

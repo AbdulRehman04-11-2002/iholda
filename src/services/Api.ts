@@ -101,7 +101,8 @@ class ApiClass {
         };
       })
       .catch(err => {
-        const error = JSON.parse(err.message);
+      console.log("🚀 ~ ApiClass ~ err:", err)
+      const error = JSON.parse(err.message);
         if (error?.message === VerifyPhoneBeforeRegisterMessage.PHONE_NUMBER_IS_EXIST) {
           return {
             navigateTo: 'SignIn',

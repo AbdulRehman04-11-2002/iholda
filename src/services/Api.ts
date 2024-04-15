@@ -177,9 +177,9 @@ class ApiClass {
   uploadImage = async ({ image }: { image: string }): Promise<unknown> =>
     await this.externalApi
       .url(`userprofiles/${this.queryId}/images/`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post({ image })
       .json(result => result);
 
@@ -393,9 +393,9 @@ class ApiClass {
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url(`plastics/${plasticId}/`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .patch({ sizes })
       .json(result => result);
 
@@ -410,9 +410,9 @@ class ApiClass {
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url(`plastics/${plasticId}/`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .patch({ sizes, queryId })
       .json(result => result);
 
@@ -429,9 +429,9 @@ class ApiClass {
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url(`plastics/${plasticId}/`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .patch({
         sizes: sizes,
         user_type: userType,
@@ -450,9 +450,9 @@ class ApiClass {
   }): Promise<AddPlasticResponseType> =>
     await this.externalApi
       .url(`plastics/${plasticId}/`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .patch({
         virtual_money_ratio: cash,
         community_point_ratio: point,
@@ -503,9 +503,9 @@ class ApiClass {
   getTotalPlasticsToday = async (): Promise<boolean> =>
     await this.externalApi
       .url('plastics/?delivery-date=now')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
@@ -520,18 +520,18 @@ class ApiClass {
   getPlasticsAll = async (): Promise<boolean> =>
     await this.externalApi
       .url('plastics/?is-community-point=0')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
   getDropOffLocationByAgentId = async ({ id }: { id: number }): Promise<boolean> =>
     await this.externalApi
       .url(`plastics/drop-off-locations/?agent-id=${id}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
@@ -650,9 +650,9 @@ class ApiClass {
   checkRestaurantVisitStatus = async (id: string): Promise<any> =>
     await this.externalApi
       .url(`cartpo/already-visit?restaurantId=${id}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   setPaymentAccount = async ({
@@ -742,51 +742,51 @@ class ApiClass {
   getUserProfile = async (userId?: string): Promise<SignInResponseType> =>
     await this.externalApi
       .url('user' + (userId ? '?userId=' + userId : ''))
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getUserProfile0 = async (): Promise<SignInResponseType> =>
     await this.externalApi
       .url('user')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getUserFollowing = async (): Promise<any> =>
     await this.externalApi
       .url('user/following')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getPostComments = async (postId: string): Promise<CommentsResponseData> =>
     await this.externalApi
       .url(`post/comments/${postId}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result)
       .catch(err => console.log('get comments error'));
   getWaitingNumber = async (): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
   getMetAndFriendRank = async (userId?: string): Promise<any> =>
     await this.externalApi
       .url('met/user-rank?' + `userId=${userId}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => {
         console.log(result, 'met and friend rank');
@@ -796,18 +796,18 @@ class ApiClass {
   addMoment = async () =>
     await this.externalApi
       .url('plastics/delivery/')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post({})
       .json(result => result);
 
   postMeetup = async ({ queryId }: { queryId: string }): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url(`user/qr?q=${queryId}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   // .catch(err => err);
@@ -815,27 +815,27 @@ class ApiClass {
   agentScan = async ({ queryId, agentId }: { queryId: string; agentId: string }): Promise<any> =>
     await this.externalApi
       .url(`plastic/scan/${queryId}/${agentId}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
   withdrawFromWallet = async ({ amount, phone }: any): Promise<any> =>
     await this.externalApi
       .url(`plastic/withdraw`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post({ amount: amount, phone: phone })
       .json(result => result);
 
   postMoments = async (reqBody: any): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url('met/')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post(reqBody)
       .json(result => result);
   getUserMoments = async (
@@ -850,43 +850,43 @@ class ApiClass {
           (userId2 ? `userId2=${userId2}` : '') +
           (page ? `page=${page}` : '')
       )
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
   getMoments = async (): Promise<GetMomentsResponseType[]> =>
     await this.externalApi
       .url('moments/')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
   getWalletBalance = async (): Promise<any> =>
     await this.externalApi
       .url('plastic/balance/')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getTransactions = async (): Promise<any> =>
     await this.externalApi
       .url('plastic/transactions')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getRestaurents = async (coord: any | undefined): Promise<any> =>
     await this.externalApi
       .url('cartpo/restaurant/nearby')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post({
         location: {
           type: 'Point',
@@ -897,27 +897,27 @@ class ApiClass {
   getNotifications = async (): Promise<any> =>
     await this.externalApi
       .url('user/notifications/')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result.data.data);
 
   getFeed = async (): Promise<any> =>
     await this.externalApi
       .url('post/')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result.data);
 
   getCommunityPointsRank = async (): Promise<CommunityRankItemType[]> =>
     await this.externalApi
       .url('wallets/get-by/?community-points=highest&period=month')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
@@ -936,9 +936,9 @@ class ApiClass {
   > =>
     await this.externalApi
       .url('met/user/leaderboard?page=1')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result.data.data);
   getMetPairLeaderboard = async (): Promise<
@@ -956,18 +956,18 @@ class ApiClass {
   > =>
     await this.externalApi
       .url('met/pair/leaderboard?page=1')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result.data.data);
 
   getQuizs = async (): Promise<{ data: { quiz: Quiz } }> =>
     await this.externalApi
       .url('quiz/' + QUIZ_ID)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => {
         console.log(result);
@@ -976,80 +976,80 @@ class ApiClass {
   getFollowers = async (userId?: string): Promise<{ data: any }> =>
     await this.externalApi
       .url(`user/followers${userId ? `?userId=${userId}` : ''}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getMets = async (userId?: string): Promise<{ data: any }> =>
     await this.externalApi
       .url(`met/users${userId ? `?userId=${userId}` : ''}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
   getRecentMets = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url(`met/recent-users`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getRestaurantMenu = async (id: string): Promise<{ data: any }> =>
     await this.externalApi
       .url(`cartpo/shop/menu/${id}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getMets0 = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('met/users')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
   getSuggestions = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('user/suggestions')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .get()
       .json(result => result);
 
   createPost = async (reqBody: any): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url('post/')
-      .headers({
-        ...this._getAuthorization(this.token),
-        // 'Content-Type': 'multipart/form-data',
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      //   // 'Content-Type': 'multipart/form-data',
+      // })
       .post(reqBody)
       // .res();
       .json(result => result);
   createRating = async (reqBody: any): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url('rating/')
-      .headers({
-        ...this._getAuthorization(this.token),
-        // 'Content-Type': 'multipart/form-data',
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      //   // 'Content-Type': 'multipart/form-data',
+      // })
       .post(reqBody)
       // .res();
       .json(result => result);
   attemptQuiz = async (reqBody: any): Promise<any> =>
     await this.externalApi
       .url('quiz/attempt/')
-      .headers({
-        ...this._getAuthorization(this.token),
-        // 'Content-Type': 'multipart/form-data',
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      //   // 'Content-Type': 'multipart/form-data',
+      // })
       .post(reqBody)
       // .res();
       .json(result => result);
@@ -1057,9 +1057,9 @@ class ApiClass {
   sharePost = async (reqBody: { postId: string; receiver: string }): Promise<any> =>
     await this.externalApi
       .url('post/share/' + reqBody.postId + '/' + reqBody.receiver)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post(reqBody)
       .json(result => result);
   reportPost = async (reqBody: {
@@ -1069,41 +1069,41 @@ class ApiClass {
   }): Promise<any> =>
     await this.externalApi
       .url('report')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post(reqBody)
       .json(result => result);
   bookMarkPost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
       .url('user/bookmark/' + reqBody.postId)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post(reqBody)
       .json(result => result);
   addComment = async (reqBody: CommentReqBody): Promise<any> =>
     await this.externalApi
       .url('post/add-comment')
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .post(reqBody)
       .json(result => result);
   likeComment = async (commentId: string): Promise<any> =>
     await this.externalApi
       .url(`post/comment/toggle-like/${commentId}`)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .put({})
       .json(result => result);
   likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
       .url('post/like/' + reqBody.postId)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .put(reqBody)
       .json(result => result);
 }

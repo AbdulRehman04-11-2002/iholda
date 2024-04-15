@@ -82,16 +82,16 @@ export const uploadFile = async (
   onSuccess: OnSuccess,
   id: any,
   onProgress: (id: any, progress: number) => void,
+  token: any,
   isNotif?: boolean
 ) => {
   const uploadUrl = `${Api.baseUrl}post/upload`;
-
   RNFetchBlob.fetch(
     'POST',
     uploadUrl,
     {
       //... some headers,
-      ...Api._getAuthorization(Api.token),
+      ...Api._getAuthorization(token),
       'Content-Type': 'multipart/form-data',
       Connection: 'close',
     },

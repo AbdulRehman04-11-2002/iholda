@@ -16,13 +16,14 @@ import { selectNotification } from '../../../store/notification/notificationSlic
 import { selectUser } from '../../../store/userDataSlice';
 import colors from '../../../theme/colors';
 import socketService from '../../../services/Socket';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 
 const ActivityScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [page, setPage] = useState(1);
   const { user } = useSelector(userSelector);
+  const tokenSelector = useSelector(tokensSelector);
 
   // const notifications = useQuery('getNotifications', Api.getNotifications);
   const navigation: any = useNavigation();
@@ -75,7 +76,7 @@ const ActivityScreen = () => {
           method: 'GET', // *GET, POST, PUT, DELETE, etc.
           headers: {
             'Content-Type': 'application/json',
-            ...Api._getAuthorization(Api.token),
+            ...Api._getAuthorization(tokenSelector.token),
           },
         }
       );

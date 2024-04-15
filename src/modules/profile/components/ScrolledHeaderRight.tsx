@@ -7,7 +7,7 @@ import { units } from '../../../utils/helpers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { TouchableOpacity } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import Api from '../../../services/Api';
 import { useEffect, useState } from 'react';
 import Toast from 'react-native-toast-message';
@@ -27,6 +27,7 @@ type Props = {
 const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: Props) => {
   const navigation: any = useNavigation();
   const loggedInUser = useSelector(userSelector);
+  const tokenSelector = useSelector(tokensSelector);
   // const { user } = otherUser ? { user: otherUser } : useSelector(userSelector);
   const { user: user1 } = useSelector(userSelector);
   const user = otherUser ? otherUser : user1;
@@ -110,7 +111,7 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
     axios
       .get(`${Api.baseUrl}user`, {
         headers: {
-          ...Api._getAuthorization(Api.token),
+          ...Api._getAuthorization(tokenSelector.token),
         },
       })
       .then(function (response) {

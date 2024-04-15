@@ -30,7 +30,7 @@ import { useSelfieActions } from '../hooks/useSelfieActions';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
 import { useEffect, useRef, useState } from 'react';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
 import Api from '../../../services/Api';
 import { resetState, setSelectedMoment } from '../../../store/moments/momentsSlice';
@@ -67,6 +67,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const [isLoading, setIsLoading] = useState(false);
   const caption = useSelector(captionSelector);
   const [cameraType, setCameraType] = useState<any>('back');
+  const { token } = useSelector(tokensSelector);
   const device = useCameraDevice('front');
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
@@ -319,7 +320,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         const h = index * 100;
         const progressPercentage = mapProgress(progress + h, assets.length + 1);
         dispatch(updateProgress({ id, progress: progressPercentage }));
-      }
+      },
+      token
     );
 
     // setIsLoading(false);

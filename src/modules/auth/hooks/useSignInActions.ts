@@ -110,8 +110,8 @@ export const useSignInActions = () => {
           if (err?.message?.includes('waiting list')) {
             const parsedUserInformation = JSON.parse(err.message)?.[1];
             const userData = parsedUserInformation?.[0] as {
-              access_token: string;
-              refresh_token: string;
+              accessToken: string;
+              refreshToken: string;
               user: {
                 query_id: string;
                 username: string;
@@ -130,8 +130,8 @@ export const useSignInActions = () => {
                 userImage: userImage.image.image,
                 query_id: userData.user.query_id,
                 username: userData.user.username,
-                access_token: userData.accessToken,
-                refresh_token: userData.refreshToken,
+                accessToken: userData.accessToken,
+                refreshToken: userData.refreshToken,
               })
             );
             if (userData.accessToken) {

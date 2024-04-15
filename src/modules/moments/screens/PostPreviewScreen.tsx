@@ -47,6 +47,7 @@ import {
 } from '../../../store/postProgress/progressSlice';
 import { generateUniqueId } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import { tokensSelector } from '../../../store/auth/userSelectors';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -69,7 +70,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [isRecording, setIsRecording] = useState(false);
   const [visibility, setVisiblity] = useState('Everyone');
   const [selectedUsers, setSelectedUsers] = useState([]);
-
+  const { token } = useSelector(tokensSelector);
   const snapPoints = useMemo(() => ['25%'], []);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
@@ -197,7 +198,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     });
   };
   const makePost = async () => {
-
     if (isLoading) return;
     setIsLoading(true);
 
@@ -298,7 +298,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     const media: any = imageObject?.uri ? imageObject : videoObject;
     console.log('🚀 ~ makePost ~ media:', media);
 
-
     // if(isVideo){
 
     // }
@@ -349,7 +348,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             progress: isVideo ? (progress <= 50 ? 50 : progress) : progress,
           })
         );
-      }
+      },
+      token
     );
 
     // Toast.show({

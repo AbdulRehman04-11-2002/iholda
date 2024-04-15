@@ -46,11 +46,13 @@ import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import { generateUniqueId } from '../../../utils/helpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile, uploadWithNotif } from '../../../services/Upload';
+import { tokensSelector } from '../../../store/auth/userSelectors';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [postProgress, setPostProgress] = useState(0);
+  const { token } = useSelector(tokensSelector);
   //   console.log('~ isLoading:', isLoading);
   // const [recording, setRecording] = useState<Audio.Recording | undefined>();
   // const [isRecording, setIsRecording] = useState(false);
@@ -224,7 +226,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           setPostProgress(progress <= 50 ? 50 : progress);
         } else setPostProgress(progress);
         // if (progress >= 50) setPostProgress(parseInt((progress - 50).toString()));
-      }
+      },
+      token
     );
 
     return;

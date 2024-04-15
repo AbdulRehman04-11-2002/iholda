@@ -61,6 +61,7 @@ const SignUpScreen = ({ route }: any) => {
 
   const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
     onSuccess: data => {
+      console.log("🚀 ~ SignUpScreen ~ data:", data)
       if (data.navigateTo === 'ConfirmOtp') {
         navigate(data.navigateTo, {
           method: 'Whatsapp',
@@ -82,6 +83,7 @@ const SignUpScreen = ({ route }: any) => {
       }
     },
     onError: (error: any) => {
+      console.log("🚀 ~ SignUpScreen ~ error:", error)
       // console.log("🚀 ~ file: SignUpScreen.tsx:51 ~ SignUpScreen ~ error:", error?.message)
       if (error.message === 'Try again!') {
         setErrorText('Invalid phone number');

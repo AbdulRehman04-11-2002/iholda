@@ -111,8 +111,8 @@ const FeedHeader = () => {
                 onPress={() => navigate('LeaderBoardStack')}
                 // onPress={playSound}
                 // onPress={() => navigate('RestaurentDetail')}
-                className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center mt-1">
-                <Icons.LeaderBoardIcon color={'white'} />
+                className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center">
+                <Icons.SearchIcon color={'white'} />
               </Pressable>
             </View>
           </>

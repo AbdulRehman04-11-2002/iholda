@@ -101,23 +101,11 @@ const CopyIcon = (props: SvgProps) => (
 );
 
 const PlasticIcon = (props: SvgProps) => (
-  <Svg width={28} height={28} fill="none" {...props}>
-    <Rect width={12} height={12} y={13} fill={props.color} rx={1} />
-    <Rect width={12} height={12} y={13} fill={props.color} rx={1} />
-    <Rect width={12} height={12} x={15} y={13} fill={props.color} rx={1} />
-    <Rect width={12} height={12} x={15} y={13} fill={props.color} rx={1} />
-    <Rect width={6} height={6} x={3} y={16} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={3} y={16} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={3} y={16} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={18} y={16} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={18} y={16} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={18} y={16} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={3} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={3} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={3} fill={props.color} rx={1} />
-    <Rect width={6} height={6} x={18} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={18} fill="#fff" rx={1} />
-    <Rect width={6} height={6} x={18} fill={props.color} rx={1} />
+  <Svg viewBox="0 0 576 512" width={30} height={24} fill="none" {...props}>
+    <Path
+      fill={props.color}
+      d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1H416 392c-22.1 0-40-17.9-40-40V448 384c0-17.7-14.3-32-32-32H256c-17.7 0-32 14.3-32 32v64 24c0 22.1-17.9 40-40 40H160 128.1c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9 .1-2.8V287.6H32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"
+    />
   </Svg>
 );
 
@@ -285,27 +273,28 @@ const PlasticLineIcon = (props: SvgProps) => (
 );
 
 const BookmarkIcon = (props: SvgProps) => (
-  <Svg width={20} height={30} fill="none" {...props}>
+  // <Svg width={20} height={30} fill="none" {...props}>
+  //   <Path
+  //     stroke={props.color || '#fff'}
+  //     strokeWidth={2}
+  //     d="M0 48V487.7C0 501.1 10.9 512 24.3 512c5 0 9.9-1.5 14-4.4L192 400 345.7 507.6c4.1 2.9 9 4.4 14 4.4c13.4 0 24.3-10.9 24.3-24.3V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48z"
+  //   />
+  // </Svg>
+  <Svg viewBox="0 0 384 512" width={20} height={30} fill="none" {...props}>
     <Path
       stroke={props.color || '#fff'}
       strokeWidth={2}
-      d="M17.418 1.188h-15a1 1 0 0 0-1 1v17.085c0 .891 1.077 1.337 1.707.707l6.086-6.085a1 1 0 0 1 1.414 0l6.086 6.085c.63.63 1.707.184 1.707-.707V2.188a1 1 0 0 0-1-1Z"
+      d="M0 48V487.7C0 501.1 10.9 512 24.3 512c5 0 9.9-1.5 14-4.4L192 400 345.7 507.6c4.1 2.9 9 4.4 14 4.4c13.4 0 24.3-10.9 24.3-24.3V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48z"
     />
   </Svg>
 );
 
 const CommentIcon = (props: SvgProps) => (
-  <Svg width={26} height={30} fill="none" {...props}>
-    <G filter="url(#a)">
-      <Path
-        stroke="#fff"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2.37}
-        d="M22.792 12.606a9.192 9.192 0 0 1-.988 4.169 9.324 9.324 0 0 1-8.337 5.156 9.194 9.194 0 0 1-4.17-.987l-6.253 2.084 2.085-6.253a9.193 9.193 0 0 1-.987-4.17 9.325 9.325 0 0 1 5.156-8.337 9.193 9.193 0 0 1 4.169-.987h.548a9.303 9.303 0 0 1 8.777 8.776v.549Z"
-      />
-    </G>
-    <Defs></Defs>
+  <Svg viewBox="0 0 512 512" width={26} height={30} fill="none" {...props}>
+    <Path
+      fill={props.color || '#fff'}
+      d="M256 448c141.4 0 256-93.1 256-208S397.4 32 256 32S0 125.1 0 240c0 45.1 17.7 86.8 47.7 120.9c-1.9 24.5-11.4 46.3-21.4 62.9c-5.5 9.2-11.1 16.6-15.2 21.6c-2.1 2.5-3.7 4.4-4.9 5.7c-.6 .6-1 1.1-1.3 1.4l-.3 .3 0 0 0 0 0 0 0 0c-4.6 4.6-5.9 11.4-3.4 17.4c2.5 6 8.3 9.9 14.8 9.9c28.7 0 57.6-8.9 81.6-19.3c22.9-10 42.4-21.9 54.3-30.6c31.8 11.5 67 17.9 104.1 17.9zM128 208a32 32 0 1 1 0 64 32 32 0 1 1 0-64zm128 0a32 32 0 1 1 0 64 32 32 0 1 1 0-64zm96 32a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"
+    />
   </Svg>
 );
 
@@ -997,7 +986,7 @@ export const BottomNavigationIcons: {
   FeedMomentsSearch: () => <SearchIcon color={colors.smokeGray} />,
   ActivityStack: () => <ActivityStackIcon color={colors.smokeGray} />,
   ProfileStack: props => (
-    <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-transparent">
+    <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-saffron">
       <ProfileAvatar user={props?.user} />
     </View>
   ),

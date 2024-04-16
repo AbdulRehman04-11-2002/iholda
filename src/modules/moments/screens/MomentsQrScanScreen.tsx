@@ -204,7 +204,8 @@ const MomentsQrScanScreen = () => {
               className={text({
                 type: 'b34',
                 class: 'text-center mb-3',
-              })}>
+              })}
+              style={{ fontWeight: '700' }}>
               Meetup
             </Text>
             <Text

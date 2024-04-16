@@ -31,6 +31,7 @@ import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import { addPost, completeProgress, updateProgress } from '../../../store/chat/chatProgressSlice';
 import { generateUniqueId } from '../../../utils/helpers';
 import { uploadFile } from '../../../services/Upload';
+import { tokensSelector } from '../../../store/auth/userSelectors';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -45,6 +46,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   const MAX_RECORDING_TIME = 60;
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
+  const { token } = useSelector(tokensSelector);
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [cameraType, setCameraType] = useState<'front' | 'back'>('front');
@@ -264,7 +266,8 @@ export const SlideRecordScreen = ({ navigation }: any) => {
             progress: progress <= 50 ? 50 : progress,
           })
         );
-      }
+      },
+      token
     );
   };
 

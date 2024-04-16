@@ -1,19 +1,17 @@
-import {useEffect, useState} from 'react';
-import {useQuery} from 'react-query';
+import { useEffect, useState } from 'react';
+import { useQuery } from 'react-query';
 import Api from '../services/Api';
-import {useAppDispatch} from './useAppDispatch';
+import { useAppDispatch } from './useAppDispatch';
 import { clearUser, setUser } from '../store/userDataSlice';
 import { setInvitees } from '../store/settings/inviteeSlice';
-import {setTokensAndQueryId} from '../store/auth/userSlice';
-import {setUserInfo} from '../store/auth/userSlice';
-import {storage} from '../../App';
+import { setTokensAndQueryId } from '../store/auth/userSlice';
+import { setUserInfo } from '../store/auth/userSlice';
+import { storage } from '../../App';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
-  const [status, setStatus] = useState<
-    'IDLE' | 'LOADING' | 'FAILED' | 'SUCCESS'
-  >('IDLE');
-  const {data, refetch} = useQuery('currentUserProfile', Api.getUserProfile0, {
+  const [status, setStatus] = useState<'IDLE' | 'LOADING' | 'FAILED' | 'SUCCESS'>('IDLE');
+  const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0, {
     refetchOnMount: false,
   });
 
@@ -25,16 +23,13 @@ export const userAppInit = () => {
     const result = storage.getString(key);
 
     if (result) {
-      const {queryId, accessToken, refreshToken} = JSON.parse(result);
-
-      dispatch(setTokensAndQueryId({queryId, accessToken, refreshToken}));
-
+      const { queryId, accessToken, refreshToken } = JSON.parse(result);
+      await Api._setToken(accessToken);
+      console.log(accessToken, 'popopo');
+      dispatch(setTokensAndQueryId({ queryId, accessToken, refreshToken }));
       Api.setQueryIdValue(queryId);
-      Api.setTokenValue(accessToken);
-
-      return {queryId, accessToken, refreshToken};
+      return { queryId, accessToken, refreshToken };
     }
-
     return;
   };
 
@@ -46,6 +41,8 @@ export const userAppInit = () => {
       await refetch()
         .then(response => {
           setStatus(response.data ? 'SUCCESS' : 'FAILED');
+          console.log(response, 'response');
+          console.log(Api.token, 'token');
         })
         .catch(() => setStatus('FAILED'));
     } else {
@@ -66,5 +63,5 @@ export const userAppInit = () => {
     getProfile();
   }, []);
 
-  return {data, status};
+  return { data, status };
 };

@@ -1,4 +1,4 @@
-import {AuthStackParamList} from '../modules/auth/AuthStackNavigator';
+import { AuthStackParamList } from '../modules/auth/AuthStackNavigator';
 
 export type _User = {
   created_at: string;
@@ -65,10 +65,10 @@ export type UserProfileImage = {
 };
 
 export type LoginResponse = {
-  access_token: string;
+  accessToken: string;
   phone: string;
   query_id: string;
-  refresh_token: string;
+  refreshToken: string;
   status: number;
   user: User;
 };
@@ -87,7 +87,7 @@ export type CountryCodeType = {
 };
 
 export type SignUpResponse = {
-  access_token: string;
+  accessToken: string;
   date_joined: string;
   date_of_birth?: string;
   date_updated: string;
@@ -106,7 +106,7 @@ export type SignUpResponse = {
   otp: number;
   phone: string;
   query_id: string;
-  refresh_token: string;
+  refreshToken: string;
   username: string;
 };
 
@@ -191,10 +191,10 @@ export type User = {
   fcmTokens: string[];
   blockedUsers: string[];
   online: boolean;
-  basicVerification: {isVerified: boolean} | null;
+  basicVerification: { isVerified: boolean } | null;
   isPlasticAgent: boolean;
   followers: string[];
-  invited_by: {user: {username: string}};
+  invited_by: { user: { username: string } };
   following: string[];
   bookmarks: string[];
   userQrCode: string;
@@ -211,7 +211,7 @@ export type User = {
   invitedBy: User;
   cp?: number;
   lastCp?: number;
-  socialLinks?: {platform: string; link: null | string}[];
+  socialLinks?: { platform: string; link: null | string }[];
   linkedPaymentAccounts?: {
     number: string;
     default: string;

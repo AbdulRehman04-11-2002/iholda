@@ -9,7 +9,7 @@ import Api from '../../../services/Api';
 import { useEffect, useState } from 'react';
 import { UserMoment } from '../types';
 import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { useIsFocused } from '@react-navigation/native';
 
 interface Props {
@@ -37,6 +37,7 @@ const Profile = ({
 Props) => {
   console.log('🚀 ~ otherUser:', otherUser);
   const [data, setData] = useState<{ data: { data: UserMoment[] } }>();
+  const tokenSelector = useSelector(tokensSelector);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState(0);
   // const [itemIndex, setItemIndex] = useState(false);
@@ -65,7 +66,7 @@ Props) => {
 
       const response = await fetch(`${Api.baseUrl}${endpoint}`, {
         method: 'GET',
-        headers: Api._getAuthorization(Api.token),
+        headers: Api._getAuthorization(tokenSelector.token),
       });
       if (response.status !== 200) return;
 

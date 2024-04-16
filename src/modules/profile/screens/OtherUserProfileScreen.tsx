@@ -3,7 +3,11 @@ import { ActivityIndicator, BackHandler, TouchableOpacity, View } from 'react-na
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
+import {
+  tokensSelector,
+  userCommonInformationSelector,
+  userSelector,
+} from '../../../store/auth/userSelectors';
 
 import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
@@ -23,6 +27,7 @@ import { Directions, FlingGestureHandler, State } from 'react-native-gesture-han
 
 const OtherUserProfileScreen = ({ route, navigation }: any) => {
   const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
+  const tokenSelector = useSelector(tokensSelector);
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
@@ -43,7 +48,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
     try {
       const response = await fetch(Api.baseUrl + `user?userId=${route.params.userId}`, {
         method: 'GET',
-        headers: Api._getAuthorization(Api.token),
+        headers: Api._getAuthorization(tokenSelector.token),
       });
       if (response.status !== 200) return;
 

@@ -8,16 +8,16 @@ export type UserState = {
   query_id: string;
   username?: string;
   userImage?: string;
-  access_token: string;
-  refresh_token: string;
+  accessToken: string;
+  refreshToken: string;
   countryCode: string;
   fcmToken: string;
 };
 
 const initialState: UserState = {
   phone: '',
-  access_token: '',
-  refresh_token: '',
+  accessToken: '',
+  refreshToken: '',
   query_id: '',
   userImage: '',
   username: '',
@@ -71,8 +71,8 @@ export const userSlice = createSlice({
       state = {
         ...state,
         query_id: action.payload.queryId,
-        access_token: action.payload.accessToken,
-        refresh_token: action.payload.refreshToken,
+        accessToken: action.payload.accessToken,
+        refreshToken: action.payload.refreshToken,
       };
 
       return state;

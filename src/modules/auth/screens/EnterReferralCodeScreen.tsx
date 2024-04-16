@@ -74,15 +74,15 @@ const EnterReferralCodeScreen = ({ route }: any) => {
               'tokensAndQueryId',
               JSON.stringify({
                 queryId: undefined,
-                accessToken: undefined,
-                refreshToken: undefined,
+                accessToken: route?.params?.token,
+                refreshToken: route?.params?.refreshToken,
               })
             );
             dispatch(
               setUserInfo({
                 ...route.params?.user,
                 plasticAgent: route.params?.plasticAgent,
-                isReferred:true
+                isReferred: true,
               })
             );
           }

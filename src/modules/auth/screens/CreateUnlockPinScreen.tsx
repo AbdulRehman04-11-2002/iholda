@@ -354,7 +354,7 @@ const CreateUnlockPinScreen = () => {
   if (Platform.OS === 'android') LayoutAnimation.linear();
   const isVisibleKeyboard = useKeyboardVisible();
   console.log('🚀 ~ CreateUnlockPinScreen ~ isVisibleKeyboard:', isVisibleKeyboard);
-  const { navigate }:any = useNavigation<NavigationProp<AuthStackParamList>>();
+  const { navigate }: any = useNavigation<NavigationProp<AuthStackParamList>>();
   const [pin, setPin] = useState('');
   const [rePin, setRePin] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
@@ -396,10 +396,9 @@ const CreateUnlockPinScreen = () => {
             dispatch(setQrCode(result.data.user.userQrCode));
             // dispatch(setTokensAndQueryId({ accessToken: result.data.accessToken }));
 
-        
-            navigate('EnterReferralCode', { 
+            navigate('EnterReferralCode', {
               token: result?.data?.accessToken,
-              refresh_token: result?.data?.refreshToken,
+              refreshToken: result?.data?.refreshToken,
               user: result?.data?.user,
               plasticAgent: result?.data?.plasticAgent,
             });

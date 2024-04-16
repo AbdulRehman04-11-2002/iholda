@@ -84,12 +84,12 @@ export const useSignInActions = () => {
             'tokensAndQueryId',
             JSON.stringify({
               queryId: result.query_id,
-              accessToken: result.access_token,
-              refreshToken: result.refresh_token,
+              accessToken: result.data.accessToken,
+              refreshToken: result.data.refreshToken,
             })
           );
           Api.setQueryIdValue(result.query_id);
-
+          Api._setToken(result.data.accessToken);
           dispatch(
             setUserInfo({
               ...result.data.user,
@@ -110,8 +110,8 @@ export const useSignInActions = () => {
           if (err?.message?.includes('waiting list')) {
             const parsedUserInformation = JSON.parse(err.message)?.[1];
             const userData = parsedUserInformation?.[0] as {
-              access_token: string;
-              refresh_token: string;
+              accessToken: string;
+              refreshToken: string;
               user: {
                 query_id: string;
                 username: string;
@@ -121,7 +121,7 @@ export const useSignInActions = () => {
               image: { id: string; image: string; uploaded_at: string };
             };
 
-            Api.setTokenValue(userData.access_token);
+            Api.setTokenValue(userData.accessToken);
             Api.setQueryIdValue(userData.user.query_id);
 
             dispatch(
@@ -130,11 +130,11 @@ export const useSignInActions = () => {
                 userImage: userImage.image.image,
                 query_id: userData.user.query_id,
                 username: userData.user.username,
-                access_token: userData.access_token,
-                refresh_token: userData.refresh_token,
+                accessToken: userData.accessToken,
+                refreshToken: userData.refreshToken,
               })
             );
-            if (userData.access_token) {
+            if (userData.accessToken) {
               navigate('EnterReferralCode');
             } else {
               Alert.alert('Informing', 'Please try again.');

@@ -29,8 +29,8 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
-  // BASE_PART_URL = 'http://167.71.137.2'; // <--prod
+  // BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
+  BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
 
   baseUrl = `${this.BASE_PART_URL}/api/`;
 
@@ -497,6 +497,17 @@ class ApiClass {
     await this.externalApi
       .url('plastic/agent/count/' + id)
       .get()
+      .json(result => {
+        return result.data;
+      });
+
+  logout = async (req: any,auhttoken:any) =>
+    await this.externalApi
+      .url('auth/logout')
+      .headers({
+        ...this._getAuthorization(auhttoken),
+      })
+      .post(req)
       .json(result => {
         return result.data;
       });

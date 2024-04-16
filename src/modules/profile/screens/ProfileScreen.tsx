@@ -145,7 +145,10 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const getUpdatedUserData = async () => {
     await refetchUserData()
       .then(response => {
-        dispatch(setUser(response?.data?.data.user));
+        dispatch(setUser({
+          ...response.data?.data.user,
+          plasticAgent: response.data?.data?.plasticAgent,
+        }));
       })
       .catch(err => console.log(err));
   };

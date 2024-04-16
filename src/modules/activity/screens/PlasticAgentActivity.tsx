@@ -5,6 +5,7 @@ import {
   Image,
   FlatList,
   TouchableOpacity,
+  BackHandler,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
@@ -46,7 +47,10 @@ const PlasticActivityScreen = () => {
         ? Api.checkUserIsAgent(user?.plasticAgent?._id)
         : null,
     {
-      onSuccess: data => setPlasticCount(data),
+      onSuccess: data => {
+        console.log("🚀 ~ PlasticActivityScreen ~ data:", data)
+        
+        setPlasticCount(data)},
       refetchOnMount: true,
     },
   );
@@ -73,6 +77,20 @@ const PlasticActivityScreen = () => {
     }));
     setPlasticCount(data?.plasticCount);
   };
+
+  useEffect(() => {
+    const backAction = () => {
+     
+        navigation.goBack();
+        return true;
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    return () => backHandler.remove();
+  }, []);
+
+
   useEffect(() => {
     socketService.emit('getUpcomingPlastics', {
       userId: user?._id,

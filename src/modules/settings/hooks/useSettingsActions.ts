@@ -405,12 +405,15 @@ export const useSettingActions = () => {
   };
 
   const logout = async () => {
+    const result = storage.getString('tokensAndQueryId');
+    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+
     setLoading(true);
     const requestBody = {
       fcmToken: userInfo.fcmToken,
     };
     try {
-      const response = await wretch(`${Api.baseUrl}auth/logout`).post(requestBody).json();
+      const response = await Api.logout(requestBody,accessToken);
       dispatch(clearUser());
       dispatch(setInvitees({}));
       console.log(requestBody, 'logout');

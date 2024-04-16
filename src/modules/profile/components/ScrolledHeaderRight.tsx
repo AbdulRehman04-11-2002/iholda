@@ -116,7 +116,13 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
       })
       .then(function (response) {
         setLogginUserCData(response.data);
-        if (shouldDispatch) dispatch(setUser(response?.data?.data.user));
+        if (shouldDispatch)
+          dispatch(
+            setUser({
+              ...response.data?.data.user,
+              plasticAgent: response.data?.data?.plasticAgent,
+            })
+          );
       });
   };
 

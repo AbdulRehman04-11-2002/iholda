@@ -198,7 +198,7 @@ const FeedMomentsSearchScreen = () => {
   useEffect(() => {
     if (isFocused && searchType.slug === 'restaurant') {
       // console.log('🚀 ~ FeedMomentsSearchScreen ~ searchType:', searchType);
-      searchList({ slug: 'restaurant', name: 'Restaurant' });
+      searchList({ slug: 'restaurant', name: 'Restaurant' },1);
     }
   }, [isFocused]);
 

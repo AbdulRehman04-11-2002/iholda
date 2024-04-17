@@ -88,7 +88,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
               </Text>
               <View className="ml-2">
                 <Icons.GreenTriangleIcon />
-                <Text className={text({ type: 'm12', class: 'text-white' })}>+{lastcp}</Text>
+                <Text className={text({ type: 'm12', class: 'text-white' })}>
+                  +{formatNumberInUnits(lastcp)}
+                </Text>
               </View>
             </View>
           </View>

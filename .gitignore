@@ -10,12 +10,10 @@ web-build/
 
 # Native
 *.orig.*
-*.jks
 *.p8
 *.apk
 *.aab
 *.p12
-*.key
 *.mobileprovision
 *.der
 
@@ -51,10 +49,8 @@ web-build/
 
 # Native
 *.orig.*
-*.jks
 *.p8
 *.p12
-*.key
 *.mobileprovision
 
 # Metro

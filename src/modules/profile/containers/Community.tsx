@@ -13,6 +13,26 @@ type Props = {
   onPress?: () => void;
 };
 
+export const formatNumberInUnits = (number: number) => {
+  const removeTrailingZero = (formattedStr: string) =>
+    formattedStr.endsWith('.0') ? formattedStr.slice(0, -2) : formattedStr;
+  let formattedNumber = '';
+  if (number < 1000) {
+    formattedNumber = number.toFixed(1);
+  } else if (number < 1000000) {
+    formattedNumber = (number / 1000).toFixed(1) + 'k';
+  } else {
+    formattedNumber = (number / 1000000).toFixed(1) + 'M';
+  }
+
+  if (formattedNumber.includes('k') || formattedNumber.includes('M')) {
+    const [value, unit] = formattedNumber.split(/(k|M)/);
+    return removeTrailingZero(value) + unit;
+  } else {
+    return removeTrailingZero(formattedNumber);
+  }
+};
+
 const CommunityItem = ({ count, title, subTitle, onPress }: Props) => (
   <Pressable
     onPress={onPress}
@@ -63,7 +83,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
             }}
             className="rounded-full justify-center items-center">
             <View className="flex-row items-center">
-              <Text className={text({ type: 'b30', class: 'text-white' })}>{cp}</Text>
+              <Text className={text({ type: 'b30', class: 'text-white' })}>
+                {formatNumberInUnits(cp)}
+              </Text>
               <View className="ml-2">
                 <Icons.GreenTriangleIcon />
                 <Text className={text({ type: 'm12', class: 'text-white' })}>+{lastcp}</Text>

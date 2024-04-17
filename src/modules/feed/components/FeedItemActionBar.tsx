@@ -52,7 +52,7 @@ const FeedItemActionBar = ({
         {likes}
       </Text>
     </TouchableOpacity>
-    {!hideComment && (
+    {/* {!hideComment && (
       <TouchableOpacity
         className="mb-7"
         onPress={onPressComment}
@@ -62,7 +62,7 @@ const FeedItemActionBar = ({
           {comments}
         </Text>
       </TouchableOpacity>
-    )}
+    )} */}
     <TouchableOpacity
       className="mb-7"
       onPress={onPressShare}

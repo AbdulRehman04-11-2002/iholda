@@ -57,7 +57,7 @@ const ProfileDescriptionAndStats = ({
         <StatsItem
           onPress={() => null}
           title={impression}
-          subTitle={activeIndex === 1 ? 'impressions' : 'influence'}
+          subTitle={'influence'}
         />
       </View>
     </>

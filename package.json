@@ -66,7 +66,7 @@
     "react-native-userpic": "^2.0.3",
     "react-native-vector-icons": "^10.0.3",
     "react-native-video": "^5.2.1",
-    "react-native-vision-camera": "^4.0.0-beta.13",
+    "react-native-vision-camera": "4.0.0-beta.10",
     "react-native-webview": "^13.8.1",
     "react-query": "^3.39.3",
     "react-redux": "^8.1.3",

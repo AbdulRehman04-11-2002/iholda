@@ -62,19 +62,19 @@ const FollowersScreen = ({ route, navigation }: any) => {
     }
   };
 
-  useEffect(() => {
-    const backAction = () => {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-        return true;
-      }
-      return false;
-    };
+  // useEffect(() => {
+  //   const backAction = () => {
+  //     if (navigation.canGoBack()) {
+  //       navigation.goBack();
+  //       return true;
+  //     }
+  //     return false;
+  //   };
 
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+  //   const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
 
-    return () => backHandler.remove();
-  }, [navigation]);
+  //   return () => backHandler.remove();
+  // }, [navigation]);
 
   useEffect(() => {
     getData();

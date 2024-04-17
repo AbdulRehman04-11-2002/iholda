@@ -92,14 +92,14 @@ export const SlideViewScreen = ({ route, navigation }) => {
     };
   }, []);
 
-  useEffect(() => {
-    const backAction = () => {
-      goBack();
-      return true;
-    };
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-    return () => backHandler.remove();
-  }, [navigation]);
+  // useEffect(() => {
+  //   const backAction = () => {
+  //     goBack();
+  //     return true;
+  //   };
+  //   const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+  //   return () => backHandler.remove();
+  // }, [navigation]);
 
   const caption = videoDetails?.post?.subText;
   const senderId = videoDetails?.sender?._id;

@@ -263,23 +263,64 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         // const newVideoUri = element.file;
         const newVideoUri = result;
         // const newVideoUri = 'file://' + element.file;
-        const videoObject = {
-          name: newVideoUri.split('/').pop(),
-          height: 1920,
-          width: 1080,
-          type: mime.getType(newVideoUri),
-          uri: newVideoUri,
-        };
+        let videoObject :any;
+       
+
+        if (Platform.OS === 'android') {
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            // height: 1920,
+            // width: 1080,
+            type: mime.getType(newVideoUri),
+            uri: newVideoUri,
+          };
+        } else {
+          let localPath = newVideoUri;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+          localPath = localPath.replace('file://', '')
+
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            // height: 1920,
+            // width: 1080,
+            type: mime.getType(newVideoUri),
+            uri: localPath,
+          };
+        }
 
         compressedAssets.push(videoObject);
       } else if (element.type === 'PHOTO') {
-        const imageUri = 'file://' + element.file;
+        // const imageUri = 'file://' + element.file;
 
-        const imageObject = {
-          name: element.file.split('/').pop(),
-          type: mime.getType(imageUri),
-          uri: imageUri,
-        };
+        // const imageObject = {
+        //   name: element.file.split('/').pop(),
+        //   type: mime.getType(imageUri),
+        //   uri: imageUri,
+        // };
+        let imageObject;
+
+        if (Platform.OS === 'android') {
+          const imageUri = 'file://' + element.file;
+
+          imageObject = {
+            name: element.file.split('/').pop(),
+            type: mime.getType(imageUri),
+            uri: imageUri,
+          };
+        } else {
+          let localPath = element.file;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+
+          imageObject = {
+            name: element.file.split('/').pop(),
+            type: mime.getType(element.file),
+            uri: localPath.replace('file://', ''),
+          };
+        }
         const h = index * 100;
         compressedAssets.push(imageObject);
         const progressPercentage = mapProgress(100 + h, assets.length + 1);
@@ -419,7 +460,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                 }}>
                 {device && (
                   <Camera
-                    format={format}
+                    format={Platform.OS === "ios"?undefined:format}
                     style={
                       // isInitialized ? { width: '99.5%', height: '99.5%' } :
                       StyleSheet.absoluteFill

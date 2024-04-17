@@ -47,6 +47,7 @@ import { generateUniqueId } from '../../../utils/helpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile, uploadWithNotif } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
+import { Platform } from 'react-native';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -128,13 +129,31 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         let newVideoUri = result;
         // if (newVideoUri.includes('file://')) newVideoUri = newVideoUri.replace('file://', '');
 
-        videoObject = {
-          name: newVideoUri?.split('/')?.pop(),
-          // height: 1920,
-          // width: 1080,
-          type: mime.getType(newVideoUri),
-          uri: newVideoUri,
-        };
+       
+
+        if (Platform.OS === 'android') {
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            // height: 1920,
+            // width: 1080,
+            type: mime.getType(newVideoUri),
+            uri: newVideoUri,
+          };
+        } else {
+          let localPath = newVideoUri;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+          localPath = localPath.replace('file://', '')
+
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            // height: 1920,
+            // width: 1080,
+            type: mime.getType(newVideoUri),
+            uri: localPath,
+          };
+        }
       } else {
         // const imgRes = await ImageCompresor.compress(mediaUri, {
         //   progressDivider: 10,
@@ -143,13 +162,27 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         //   },
         // });
 
-        const imageUri = 'file://' + mediaUri;
 
-        imageObject = {
-          name: mediaUri.split('/').pop(),
-          type: mime.getType(imageUri),
-          uri: imageUri,
-        };
+        if (Platform.OS === 'android') {
+          const imageUri = 'file://' + mediaUri;
+
+          imageObject = {
+            name: mediaUri.split('/').pop(),
+            type: mime.getType(imageUri),
+            uri: imageUri,
+          };
+        } else {
+          let localPath = mediaUri;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+
+          imageObject = {
+            name: mediaUri.split('/').pop(),
+            type: mime.getType(mediaUri),
+            uri: localPath.replace('file://', ''),
+          };
+        }
       }
     }
 
@@ -173,7 +206,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         console.log('🚀 ~ makePost ~ d:', d);
         if (d?.statusCode === 400) {
           setIsLoading(false);
-          Alert.alert('Error', 'Unable to upload, your quiz contains inappropriate content.');
+          Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
           return;
         }
         if (d?.statusCode !== 200) {

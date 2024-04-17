@@ -5,6 +5,7 @@ import {
   Image,
   ImageBackground,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   Text,
@@ -269,7 +270,7 @@ const FeedMomentsSearchScreen = () => {
         <Header
           showBackIcon
           centerComponent={
-            <View className="my-4 flex-1 border border-[#cecece] ml-4 mt-5 rounded-3xl px-5 flex-row items-center">
+            <View className="my-4 flex-1 border border-[#cecece] ml-4 mt-5 rounded-3xl px-5 flex-row items-center" style={Platform.OS==="ios"?{paddingVertical:8}:{}}>
               <TextInput
                 value={searchTxt}
                 onChangeText={setSearchTxt}

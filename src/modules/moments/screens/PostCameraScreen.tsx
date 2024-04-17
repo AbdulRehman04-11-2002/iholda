@@ -82,6 +82,7 @@ const PostCameraScreen = () => {
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
+  const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
@@ -209,11 +210,18 @@ const PostCameraScreen = () => {
             isActive={isFocused}
             video={true}
             photo={true}
-            format={format}
-            onInitialized={() => console.log('Camera is ready!')}
+            format={Platform.OS === "ios"?undefined:format}
+            onInitialized={() => setIsInitialized(true)}
             ref={cameraRef}
             audio={hasMicrophonePermission}
-            style={StyleSheet.absoluteFill}
+            // style={StyleSheet.absoluteFill}
+            style={
+              isInitialized
+                ? StyleSheet.absoluteFill
+                : {
+                    flex: 0,
+                  }
+            }
           />
         ) : (
           <View className="items-center justify-center flex-1 mx-6">

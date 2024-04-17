@@ -1,4 +1,4 @@
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp } from '@react-navigation/native';
 import Icons from '../../../components/Icons';
@@ -14,11 +14,16 @@ import {
 } from '../../../store/restaurant/restaurantSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import CircularProgress from 'react-native-circular-progress-indicator';
+import Video from 'react-native-video';
+import mime from 'mime';
+import { progressSelector } from '../../../store/postProgress/progressSelector';
 
 const FeedHeader = () => {
   const { top } = useSafeAreaInsets();
   const { navigate }: any = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const dispatch = useDispatch();
+  const postsProgresses = useSelector(progressSelector);
   const { selectedRestaurant, rating } = useSelector(restaurantReviewSelector);
   // const [sound, setSound] = useState<Audio.Sound>();
 
@@ -27,7 +32,7 @@ const FeedHeader = () => {
       <View
         // locations={[0, 0.2, 0.6, 1]}
         style={{ paddingTop: top + units.vh * 3 }}
-        className="flex-row items-center justify-between px-4 pb-3"
+        className="flex-row px-4 pb-3"
         // colors={[
         //   colors['black-o-80'],
         //   colors['black-o-70'],
@@ -45,20 +50,68 @@ const FeedHeader = () => {
           </TouchableOpacity>
         ) : (
           <>
-            <TouchableOpacity
-              onPress={() => navigate('Plastic')}
-              className="flex-1 justify-start items-start self-start ">
-              <Icons.PlasticLineIcon />
-            </TouchableOpacity>
-            <View className="flex-1 justify-center items-center">
+            <View>
+              <TouchableOpacity
+                onPress={() => navigate('Plastic')}
+                className="justify-start items-start self-start ">
+                <Icons.PlasticLineIcon />
+              </TouchableOpacity>
+              <View className="gap-1 pt-2">
+                {postsProgresses.map(
+                  (e: any) =>
+                    !e.isCompleted && (
+                      <View
+                        key={e.id}
+                        className="rounded-full z-[999999] w-[40] h-[40] overflow-hidden">
+                        {mime.getType(e.thumbnail)?.toLowerCase()?.includes('video') ? (
+                          <Video
+                            resizeMode="cover"
+                            paused
+                            source={{
+                              uri: e.thumbnail,
+                            }}
+                            style={{ position: 'absolute', width: '100%', height: '100%' }}
+                          />
+                        ) : (
+                          <Image
+                            source={{
+                              uri: e.thumbnail.includes('file://')
+                                ? e.thumbnail
+                                : 'file://' + e.thumbnail,
+                            }}
+                            className="absolute w-full h-full"
+                          />
+                        )}
+                        <CircularProgress
+                          value={e.progress}
+                          inActiveStrokeColor={'#ffff'}
+                          inActiveStrokeOpacity={1}
+                          progressValueColor={'#fff'}
+                          valueSuffix={'%'}
+                          activeStrokeWidth={2}
+                          inActiveStrokeWidth={2}
+                          radius={20}
+                          progressValueFontSize={11}
+                          valueSuffixStyle={{ fontSize: 11 }}
+                          progressValueStyle={{ fontWeight: '500' }}
+                          onAnimationComplete={() => {
+                            // alert('callback');
+                          }}
+                        />
+                      </View>
+                    )
+                )}
+              </View>
+            </View>
+            <View className="justify-start pt-4 flex-1 items-center ">
               <Text className={text({ type: 'r15', class: 'text-white' })}>Feed</Text>
             </View>
-            <View className="flex-1 items-end justify-center">
+            <View className="">
               <Pressable
                 onPress={() => navigate('LeaderBoardStack')}
                 // onPress={playSound}
                 // onPress={() => navigate('RestaurentDetail')}
-                className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center">
+                className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center mt-1">
                 <Icons.LeaderBoardIcon color={'white'} />
               </Pressable>
             </View>

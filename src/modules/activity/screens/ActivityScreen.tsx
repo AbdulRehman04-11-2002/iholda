@@ -235,6 +235,23 @@ const ActivityScreen = () => {
                 }}
                 onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
               />
+            ) : item.type === 'Boost-Like' ? (
+              <MultipleUsersActivity
+                title={item.title}
+                lastUserUsername=""
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
+                user2Photo={getImageLink(userData?.photo?.mediaId)}
+                onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                momentThumbnail={
+                  item?.post?.mediaType?.includes('image')
+                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
+                    : ''
+                }
+                onPress={() => handlePress(item)}
+              />
             ) : (
               <></>
             );

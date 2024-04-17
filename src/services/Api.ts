@@ -1110,12 +1110,20 @@ class ApiClass {
       // })
       .put({})
       .json(result => result);
+  // likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
+  //   await this.externalApi
+  //     .url('post/like/' + reqBody.postId)
+  //     .headers({
+  //       ...this._getAuthorization(this.token),
+  //     })
+  //     .put(reqBody)
+  //     .json(result => result);
   likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
-      .url('post/like/' + reqBody.postId)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+      .url('post/boost-like/' + reqBody.postId)
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
       .put(reqBody)
       .json(result => result);
 }

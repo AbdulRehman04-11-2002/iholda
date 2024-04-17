@@ -10,6 +10,7 @@ import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { parseApiError } from '../../../utils/helpers';
+import messaging from '@react-native-firebase/messaging';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
@@ -69,14 +70,17 @@ export const useSignInActions = () => {
     [error]
   );
 
-  const onSignIn = () => {
+  const onSignIn =async  () => {
     console.log(userInfo, 'userInfo');
+    const fcmToken = await messaging().getToken();
+    console.log("🚀 ~ onSignIn ~ fcmToken:", fcmToken)
+
     mutate(
       {
         pin,
         phone: userInfo.phone,
         countryCode: userInfo.countryCode,
-        fcmToken: userInfo.fcmToken,
+        fcmToken: fcmToken,
       },
       {
         onSuccess: result => {

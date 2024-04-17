@@ -329,48 +329,7 @@ const FeedScreen = () => {
           false
         ))}
 
-      <View className="absolute top-[102px] left-5 gap-1">
-        {postsProgresses.map(
-          (e: progressState) =>
-            !e.isCompleted && (
-              <View key={e.id} className="rounded-full z-[999999] overflow-hidden">
-                {mime.getType(e.thumbnail)?.toLowerCase()?.includes('video') ? (
-                  <Video
-                    resizeMode="cover"
-                    paused
-                    source={{
-                      uri: e.thumbnail,
-                    }}
-                    style={{ position: 'absolute', width: '100%', height: '100%' }}
-                  />
-                ) : (
-                  <Image
-                    source={{
-                      uri: e.thumbnail.includes('file://') ? e.thumbnail : 'file://' + e.thumbnail,
-                    }}
-                    className="absolute w-full h-full"
-                  />
-                )}
-                <CircularProgress
-                  value={e.progress}
-                  inActiveStrokeColor={'#ffff'}
-                  inActiveStrokeOpacity={1}
-                  progressValueColor={'#fff'}
-                  valueSuffix={'%'}
-                  activeStrokeWidth={2}
-                  inActiveStrokeWidth={2}
-                  radius={20}
-                  progressValueFontSize={11}
-                  valueSuffixStyle={{ fontSize: 11 }}
-                  progressValueStyle={{ fontWeight: '500' }}
-                  onAnimationComplete={() => {
-                    // alert('callback');
-                  }}
-                />
-              </View>
-            )
-        )}
-      </View>
+     
 
       <View
         style={{

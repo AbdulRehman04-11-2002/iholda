@@ -91,7 +91,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
-  console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
+  // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
@@ -211,7 +211,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     // });
     // setTimeout(
     //   () => {
-    setIsLoading(false);
+    // setIsLoading(false);
     const tabName: any = 'BottomTabs';
     reset({
       index: 0,
@@ -225,11 +225,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     let isVideo: any = false;
 
     if (mediaUri) {
+      console.log('🚀 ~ mediaUri:', mediaUri);
       isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
 
       dispatch(
         addPost({
-          thumbnail: isVideo ? mediaUri : 'file://' + mediaUri,
+          thumbnail: isVideo ? mediaUri : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
           id,
           isCompleted: false,
           progress: 0,
@@ -250,20 +251,38 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         );
 
         let newVideoUri = mediaUri;
-        // console.log("🚀 ~ newVideoUri:", newVideoUri)
+        console.log('🚀 ~ newVideoUri:', newVideoUri);
 
-        videoObject = {
-          name: newVideoUri?.split('/')?.pop(),
-          // height: 1920,
-          // width: 1080,
-          type: mime.getType(newVideoUri),
-          uri: newVideoUri,
-        };
+
+        if (Platform.OS === 'android') {
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            // height: 1920,
+            // width: 1080,
+            type: mime.getType(newVideoUri),
+            uri: newVideoUri,
+          };
+        } else {
+          let localPath = newVideoUri;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+          localPath = localPath.replace('file://', '')
+
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            // height: 1920,
+            // width: 1080,
+            type: mime.getType(newVideoUri),
+            uri: localPath,
+          };
+        }
 
         const thumbnailResult = await createThumbnail({
           url: result,
           timeStamp: 1000,
         });
+        console.log('🚀 ~ thumbnailResult.path:', thumbnailResult?.path);
 
         thumbnailObject = {
           name: thumbnailResult.path?.split('/')?.pop(),
@@ -280,13 +299,26 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         //   },
         // });
 
-        const imageUri = 'file://' + mediaUri;
+        if (Platform.OS === 'android') {
+          const imageUri = 'file://' + mediaUri;
 
-        imageObject = {
-          name: mediaUri.split('/').pop(),
-          type: mime.getType(imageUri),
-          uri: imageUri,
-        };
+          imageObject = {
+            name: mediaUri.split('/').pop(),
+            type: mime.getType(imageUri),
+            uri: imageUri,
+          };
+        } else {
+          let localPath = mediaUri;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+
+          imageObject = {
+            name: mediaUri.split('/').pop(),
+            type: mime.getType(mediaUri),
+            uri: localPath.replace('file://', ''),
+          };
+        }
       }
     }
 

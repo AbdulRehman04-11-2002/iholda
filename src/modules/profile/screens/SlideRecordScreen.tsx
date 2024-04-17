@@ -215,11 +215,31 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     );
 
     let newVideoUri = result;
-    videoObject = {
-      name: newVideoUri?.split('/')?.pop(),
-      type: mime.getType(newVideoUri),
-      uri: newVideoUri,
-    };
+    
+
+    if (Platform.OS === 'android') {
+      videoObject = {
+        name: newVideoUri?.split('/')?.pop(),
+        // height: 1920,
+        // width: 1080,
+        type: mime.getType(newVideoUri),
+        uri: newVideoUri,
+      };
+    } else {
+      let localPath = newVideoUri;
+      if (!localPath.includes('private')) {
+        localPath = localPath.replace('/var', '/private/var');
+      }
+      localPath = localPath.replace('file://', '')
+
+      videoObject = {
+        name: newVideoUri?.split('/')?.pop(),
+        // height: 1920,
+        // width: 1080,
+        type: mime.getType(newVideoUri),
+        uri: localPath,
+      };
+    }
 
     const thumbnailResult = await createThumbnail({
       url: result,

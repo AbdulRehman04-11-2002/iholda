@@ -15,6 +15,7 @@ interface Props {
   selectedUsers: string[];
   setSelectedUsers: React.Dispatch<React.SetStateAction<string[]>>;
   setSharePostModal: React.Dispatch<React.SetStateAction<boolean>>;
+  SharePostModal: any
 }
 
 export const SelectUserBottomModal = ({
@@ -23,6 +24,7 @@ export const SelectUserBottomModal = ({
   isVisible,
   setSharePostModal,
   setIsVisible,
+  SharePostModal
 }: Props) => {
   const { data, refetch } = useQuery('getUserFollowing', Api.getUserFollowing, {
     enabled: false,
@@ -95,6 +97,7 @@ export const SelectUserBottomModal = ({
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
       style={styles.modal}>
+         {SharePostModal ?<SharePostModal />:null}
       <View style={styles.modalContainer}>
         <View style={styles.contentContainer}>
           <View style={styles.header}>

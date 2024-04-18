@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Alert, ScrollView, Text, View } from 'react-native';
+import { StyleSheet, Alert, ScrollView, Text, View, ActivityIndicator } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
@@ -58,7 +58,7 @@ const MomentsQrScanScreen = () => {
 
   const closeModal = () => {
     dispatch(showModal(modalInitialState));
-    setIsErrror(false)
+    setIsErrror(false);
   };
 
   const { mutate, isLoading } = useMutation(Api.postMeetup, {
@@ -81,15 +81,16 @@ const MomentsQrScanScreen = () => {
         ? "Your location must be close to the other user's location. Please make sure you're nearby and try again."
         : errorMessage;
 
-        dispatch(
-          showModal({
-            visible: true,
-            text1: 'Error',
-            text2: errorMessage,
-            buttonText: 'Close',
-            buttonCallback: closeModal,
-            closeModal: closeModal,
-          }))
+      dispatch(
+        showModal({
+          visible: true,
+          text1: 'Error',
+          text2: errorMessage,
+          buttonText: 'Close',
+          buttonCallback: closeModal,
+          closeModal: closeModal,
+        })
+      );
       // Display the error message in an alert
       // Alert.alert('Error', errorMessage, [{ text: 'Ok', onPress: () => setIsErrror(false) }]);
     },
@@ -143,9 +144,10 @@ const MomentsQrScanScreen = () => {
 
   const onBarCodeScanned = useCallback((codes: Code[]) => {
     if (isLoading) return;
-    console.log('gettinig data------------');
     const value = codes[0]?.value;
     if (value == null) return;
+    console.log('gettinig value------------', value);
+    setIsErrror(true);
     mutate({ queryId: value });
   }, []);
 
@@ -157,7 +159,10 @@ const MomentsQrScanScreen = () => {
   });
 
   useEffect(() => {
-    if (isFocused) dispatch(resetState());
+    if (isFocused) {
+      setIsErrror(false);
+      dispatch(resetState());
+    }
   }, [isFocused]);
 
   return (
@@ -189,6 +194,7 @@ const MomentsQrScanScreen = () => {
                 </Text>
               </View>
             )}
+
           </View>
         </View>
 

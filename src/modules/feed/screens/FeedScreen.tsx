@@ -329,8 +329,6 @@ const FeedScreen = () => {
           false
         ))}
 
-     
-
       <View
         style={{
           flex: 1,
@@ -437,20 +435,22 @@ const FeedScreen = () => {
           isVisible={isShareUserListVisible}
           setIsVisible={setIsShareUserListVisible}
           setSharePostModal={setSharePostModalVisible}
+          SharePostModal={() => (
+            <Modal
+              isVisible={sharePostModalVisible}
+              backdropOpacity={0.1}
+              onSwipeComplete={() => setSharePostModalVisible(false)}
+              swipeDirection={['down']}
+              onBackdropPress={() => setSharePostModalVisible(false)}
+              style={styles.modal}>
+              <View style={styles.modalContent}>
+                <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
+                  <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
+                </TouchableOpacity>
+              </View>
+            </Modal>
+          )}
         />
-        <Modal
-          isVisible={sharePostModalVisible}
-          backdropOpacity={0.1}
-          onSwipeComplete={() => setSharePostModalVisible(false)}
-          swipeDirection={['down']}
-          onBackdropPress={() => setSharePostModalVisible(false)}
-          style={styles.modal}>
-          <View style={styles.modalContent}>
-            <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
-              <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
-            </TouchableOpacity>
-          </View>
-        </Modal>
       </View>
     </>
   );

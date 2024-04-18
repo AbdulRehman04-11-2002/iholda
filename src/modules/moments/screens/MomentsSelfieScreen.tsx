@@ -71,8 +71,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const device = useCameraDevice('front');
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
-  const [isCameraReady, setIsCameraReady] = useState(false);
-  const [isInitialized, setIsInitialized] = useState(false);
+  // const [isCameraReady, setIsCameraReady] = useState(false);
+  // const [isInitialized, setIsInitialized] = useState(false);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
   const user = useSelector(userSelector);
   const matchedUser = route?.params;
@@ -115,17 +115,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     if (isFocused && selectedMoment && selectedMoment.type === 'VIDEO')
       videoRef.current?.playAsync();
   }, [isFocused]);
-  useEffect(() => {
-    // setTimeout(() => {
-    //         setCameraType('front');
-    //       }, 200);
-    setTimeout(() => {
-      setIsCameraReady(true);
-      // setTimeout(() => {
-      //   setCameraType('front');
-      // }, 200);
-    }, 500);
-  }, []);
+  
 
   const requestLocationPermission = async () => {
     await locationPermission();
@@ -428,7 +418,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           style={{ marginTop: sizes.top }}
           className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
           <MomentCameraHeader
-            // goBack={goBack}
             goBack={() => {
               if (selectedMoment) {
                 dispatch(setSelectedMoment(undefined));
@@ -450,7 +439,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             </View>
           ) : null}
           <View style={{ height: sizes.cameraHeight - 25, zIndex: -1 }}>
-            {isFocused && !selectedMoment && showCamera && isCameraReady && (
+            {isFocused && !selectedMoment && showCamera  && (
               <View
                 style={{
                   top: 0,
@@ -471,7 +460,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                     video={true}
                     audio={true}
                     isActive={isFocused && showCamera && !selectedMoment}
-                    onInitialized={() => setIsInitialized(true)}
+                    // onInitialized={() => setIsCameraReady(true)}
                     orientation="portrait"
                   />
                 )}

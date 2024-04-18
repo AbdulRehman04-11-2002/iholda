@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Platform,
   BackHandler,
+  SafeAreaView,
 } from 'react-native';
 import {
   Camera,
@@ -292,6 +293,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   };
 
   return (
+    <SafeAreaView style={{ flex: 1, backgroundColor:"black"}}>
     <View className="flex-1 bg-black">
       <View
         style={{ marginTop: 20, flex: 1 }}
@@ -371,5 +373,6 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         )}
       </View>
     </View>
+    </SafeAreaView>
   );
 };

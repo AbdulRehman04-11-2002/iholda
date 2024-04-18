@@ -203,10 +203,10 @@ class ApiClass {
         .post({
           userName,
           phone,
-          dob,
           password,
           countryCode,
           fcmToken,
+          role: "user"
         })
         .json(result => {
           return result;

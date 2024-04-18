@@ -47,6 +47,7 @@ import {
 } from '../../../store/postProgress/progressSlice';
 import RNFetchBlob from 'react-native-blob-util';
 import { locationPermission } from '../../../utils/permissions';
+import { createThumbnail } from 'react-native-create-thumbnail';
 
 type LocationAddress = {
   country: any;
@@ -185,6 +186,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     };
 
     if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
+    const videothumbnail = filesData?.resData.data?.data?.thumbnail;
+    if (videothumbnail) reqobj.post['thumbnail'] = videothumbnail;
 
     mutateAsync(reqobj, {
       onSuccess: data => {
@@ -209,6 +212,24 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
     return scaledProgress;
   }
+
+  async function getVideoThumbnail(arrayOfObjects: any[]) {
+    // Iterate through the array of objects
+    for (const obj of arrayOfObjects) {
+        // Check if the object's type is "video"
+        if (obj.type?.includes("video")) {
+            // Generate thumbnail for the video
+            const thumbnailResult = await createThumbnail({
+                url: obj.uri,
+                timeStamp: 1000, // You may need to adjust this according to your requirements
+            });
+            // Return the generated thumbnail
+            return thumbnailResult;
+        }
+    }
+    // If no video found, return null
+    return null;
+}
 
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
@@ -329,6 +350,16 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         type: e.type,
       });
     });
+
+    const thumbnail = await getVideoThumbnail(compressedAssets);
+    if (thumbnail) {
+      uploadData.push({
+        name: 'thumbnail',
+        filename: thumbnail.path?.split('/')?.pop(),
+        type: 'image/jpeg',
+        data: RNFetchBlob.wrap(thumbnail.path),
+      });
+    }
 
     uploadFile(
       uploadData,

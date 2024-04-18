@@ -54,7 +54,7 @@
 		<true/>
 		<key>NSExceptionDomains</key>
 		<dict>
-			<key>209.38.136.187</key>
+			<key>yameenyousuf.com</key>
 			<dict>
 				<key>NSIncludesSubdomains</key>
 				<true/>

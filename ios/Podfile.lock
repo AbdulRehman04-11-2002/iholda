@@ -382,7 +382,7 @@ PODS:
   - React-jsinspector (0.72.12)
   - React-logger (0.72.12):
     - glog
-  - react-native-blob-util (0.19.8):
+  - react-native-blob-util (0.19.9):
     - React-Core
   - react-native-cameraroll (7.5.2):
     - RCT-Folly (= 2021.07.22.00)
@@ -413,7 +413,7 @@ PODS:
     - react-native-video/Video (= 5.2.1)
   - react-native-video/Video (5.2.1):
     - React-Core
-  - react-native-webview (13.8.4):
+  - react-native-webview (13.8.6):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - React-NativeModulesApple (0.72.12):
@@ -530,9 +530,9 @@ PODS:
     - React-Core
   - RNCClipboard (1.14.0):
     - React-Core
-  - RNCPicker (2.7.2):
+  - RNCPicker (2.7.5):
     - React-Core
-  - RNDateTimePicker (7.6.4):
+  - RNDateTimePicker (7.7.0):
     - React-Core
   - RNFBApp (19.0.1):
     - Firebase/CoreOnly (= 10.22.0)
@@ -556,20 +556,18 @@ PODS:
   - RNScreens (3.29.0):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - RNSentry (5.20.0):
+  - RNSentry (5.22.0):
     - hermes-engine
     - React-Core
     - React-hermes
-    - Sentry/HybridSDK (= 8.21.0)
+    - Sentry/HybridSDK (= 8.24.0)
   - RNShare (10.1.0):
     - React-Core
   - RNSVG (13.14.0):
     - React-Core
-  - Sentry/HybridSDK (8.21.0):
-    - SentryPrivate (= 8.21.0)
-  - SentryPrivate (8.21.0)
+  - Sentry/HybridSDK (8.24.0)
   - SocketRocket (0.6.1)
-  - VisionCamera (4.0.0-beta.13):
+  - VisionCamera (4.0.0-beta.10):
     - React
     - React-callinvoker
     - React-Core
@@ -663,7 +661,6 @@ SPEC REPOS:
     - nanopb
     - PromisesObjC
     - Sentry
-    - SentryPrivate
     - SocketRocket
 
 EXTERNAL SOURCES:
@@ -839,7 +836,7 @@ SPEC CHECKSUMS:
   React-jsiexecutor: 95bdf0ab46024ca9849e08739b6abd8fe489cd33
   React-jsinspector: 8e291ed0ab371314de269001d6b9b25db6aabf42
   React-logger: d4010de0b0564e63637ad08373bc73b5d919974b
-  react-native-blob-util: 26f1fb0c91f2b437380d4f3875769a7c3e06080e
+  react-native-blob-util: 18b510205c080a453574a7d2344d64673d0ad9af
   react-native-cameraroll: 28971e3f6adc599a85ba883ced52b7256ffd63ef
   react-native-compressor: cbc725b91d8f4eaef35ffdda1ecbca52f07779aa
   react-native-create-thumbnail: ab55d24aea01723cf386f18b0b542aabb1982f27
@@ -850,7 +847,7 @@ SPEC CHECKSUMS:
   react-native-pager-view: e8a23dbcc9e6e22cc7b83fe02e10d7c86bd03ee0
   react-native-safe-area-context: b97eb6f9e3b7f437806c2ce5983f479f8eb5de4b
   react-native-video: c26780b224543c62d5e1b2a7244a5cd1b50e8253
-  react-native-webview: 820f92fa053eb1c9929db400c63af33be43cc75d
+  react-native-webview: e521df378b9d03a17ea66b6724bfc771fd788502
   React-NativeModulesApple: 30a72273f7fcf81d47742c1edc998ea88d34739a
   React-perflogger: 63606aeab27683112e1bd4ef25bd099ec1cb03f8
   React-RCTActionSheet: 5b39fc2b479d47325e5ac95193c482044bfebbc6
@@ -870,8 +867,8 @@ SPEC CHECKSUMS:
   ReactCommon: ef68590fe8751d802740801dfb893b80caa3a046
   RNAudioRecorderPlayer: 9b34adc281800e5b19258f1b91d889b1ef3abdd6
   RNCClipboard: 090462274cc05b02628bd158baf6d73c3abe8441
-  RNCPicker: 82ccad5b08259dc09310082118cbb6c136d7da67
-  RNDateTimePicker: 08f00a2c341bf96e4b30da15799fbdd4c5fa48a3
+  RNCPicker: 3e2c37a8328f368ce14da050cdc8231deb5fc9f9
+  RNDateTimePicker: 4f3c4dbd4f908be32ec8c93f086e8924bd4a2e07
   RNFBApp: 94f7fca150585cb1ad3802a6c6d356e9a8b95b34
   RNFBMessaging: cad9f5dcd04671a01621135b55b892b8b2547da2
   RNFS: 4ac0f0ea233904cb798630b3c077808c06931688
@@ -879,13 +876,12 @@ SPEC CHECKSUMS:
   RNPermissions: eb58bb309edeac0b92cf60533d1aeff0acad3d71
   RNReanimated: 068e508188021cbe24ae25c6cb2827d0abf6054e
   RNScreens: a79430706d7d993b1e5c0dde8b51fd1af41ad432
-  RNSentry: 5381e9284aec59a546e4a7d40e33ad0839b99c1e
+  RNSentry: 7ae2a06a5563de39ec09dcb1e751ac0c67f1883c
   RNShare: b674d9f1cb0dc11116983bebd8712908a226a3ee
   RNSVG: d00c8f91c3cbf6d476451313a18f04d220d4f396
-  Sentry: ebc12276bd17613a114ab359074096b6b3725203
-  SentryPrivate: d651efb234cf385ec9a1cdd3eff94b5e78a0e0fe
+  Sentry: 2f6baed15a3f8056b875fc903dc3dcb2903117f4
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
-  VisionCamera: 9f26224fce1233ffdad9fa4e56863e3de2190dc0
+  VisionCamera: 91df70fd3e7611c06970539005610e40d4f79177
   Yoga: 87e59f6d458e5061d2421086c5de994b3f7cd151
 
 PODFILE CHECKSUM: 8f7bb0461f979822db5bcc19390ea8141b3ca79a

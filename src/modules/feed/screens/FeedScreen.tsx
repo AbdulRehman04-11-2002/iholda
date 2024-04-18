@@ -289,6 +289,7 @@ const FeedScreen = () => {
     refetch().finally(() => {
       setIndex(0);
       toTop();
+      setRefreshing(false);
     });
     getUpdatedUserData();
   };

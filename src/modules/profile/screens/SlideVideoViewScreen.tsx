@@ -122,7 +122,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
           )}
           <Video
             source={{ uri: getVideoLink(videoDetails?.post?.media[0]?.mediaId) }}
-            style={StyleSheet.absoluteFill}
+            style={[StyleSheet.absoluteFill, {zIndex: -1}]}
             resizeMode={'cover'}
             repeat={true}
             paused={false}
@@ -136,7 +136,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
           source={{
             uri: getImageLink(videoDetails?.post?.media[0]?.mediaId),
           }}
-          style={StyleSheet.absoluteFill}
+          style={[StyleSheet.absoluteFill, {zIndex: -1}]}
           resizeMode={'cover'}
         />
       )}

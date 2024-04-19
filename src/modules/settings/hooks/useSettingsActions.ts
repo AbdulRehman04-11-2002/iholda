@@ -7,7 +7,7 @@ import wretch from 'wretch';
 import { setInvitees } from '../../../store/settings/inviteeSlice';
 import Toast from 'react-native-toast-message';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import Geolocation from 'react-native-geolocation-service';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -18,6 +18,7 @@ import { locationPermission } from '../../../utils/permissions';
 export const useSettingActions = () => {
   const userInfo: any = useSelector(userSelector);
   const userData = userInfo?.user;
+  const tokens = useSelector(tokensSelector);
   const route = useRoute();
   const [cityCountry, setCityCountry] = useState<any>(userData.address);
   const navigation = useNavigation();
@@ -297,7 +298,7 @@ export const useSettingActions = () => {
     }
     try {
       const response = await wretch(`${Api.baseUrl}user`)
-        .headers({ 'Content-Type': 'multipart/form-data' })
+        .headers({ 'Content-Type': 'multipart/form-data', ...Api._getAuthorization(tokens.token) })
         .put(formData)
         .json();
 
@@ -386,6 +387,7 @@ export const useSettingActions = () => {
   const handleGetInvitees = async () => {
     try {
       const response = await wretch(`${Api.baseUrl}user/invitees`)
+        .headers({ ...Api._getAuthorization(tokens.token) })
         .get()
         .json(result => {
           console.log(result.data.invitationData, 'klililhdsl');
@@ -413,7 +415,7 @@ export const useSettingActions = () => {
       fcmToken: userInfo.fcmToken,
     };
     try {
-      const response = await Api.logout(requestBody,accessToken);
+      const response = await Api.logout(requestBody, accessToken);
       dispatch(clearUser());
       dispatch(setInvitees({}));
       console.log(requestBody, 'logout');

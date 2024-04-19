@@ -70,10 +70,10 @@ export const useSignInActions = () => {
     [error]
   );
 
-  const onSignIn =async  () => {
+  const onSignIn = async () => {
     console.log(userInfo, 'userInfo');
     const fcmToken = await messaging().getToken();
-    console.log("🚀 ~ onSignIn ~ fcmToken:", fcmToken)
+    console.log('🚀 ~ onSignIn ~ fcmToken:', fcmToken);
 
     mutate(
       {
@@ -101,7 +101,12 @@ export const useSignInActions = () => {
             })
           );
           if (!result.data.isReferred) {
-            navigate('EnterReferralCode');
+            navigate('EnterReferralCode', {
+              token: result?.data?.accessToken,
+              refreshToken: result?.data?.refreshToken,
+              user: result?.data?.user,
+              plasticAgent: result?.data?.plasticAgent,
+            });
             return;
           }
           reset({
@@ -139,7 +144,12 @@ export const useSignInActions = () => {
               })
             );
             if (userData.accessToken) {
-              navigate('EnterReferralCode');
+              navigate('EnterReferralCode', {
+                token: userData?.accessToken,
+                refreshToken: userData?.refreshToken,
+                user: userData?.user,
+                plasticAgent: userData?.plasticAgent,
+              });
             } else {
               Alert.alert('Informing', 'Please try again.');
             }

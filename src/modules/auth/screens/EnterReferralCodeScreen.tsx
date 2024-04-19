@@ -39,8 +39,9 @@ const EnterReferralCodeScreen = ({ route }: any) => {
   const [referralCode, setReferralCode] = useState('');
   const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
   const { mutate, error, isLoading } = useMutation(Api.setReferralCode);
+  const [errorModalText, setErrorModalText] = useState('');
   const userImage = useSelector(userSelector);
-
+  console.log(route.params?.token, ';l;l;l');
   const dispatch = useDispatch();
   // const { mutate: updateUser } = useMutation(Api.updateuser);
   // const isVisibleKeyboard = useKeyboardVisible();
@@ -89,6 +90,12 @@ const EnterReferralCodeScreen = ({ route }: any) => {
           navigate('ReferralCodeSuccessful', { result });
         },
         onError: error => {
+          const errorText = JSON.parse(error.message);
+          if (errorText.message === 'user has already referred 5 users') {
+            setErrorModalText('This referral code have reached the referral limit');
+          } else {
+            setErrorModalText('Incorrect Referral code!');
+          }
           setModalVisible(true);
         },
       }
@@ -197,7 +204,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
         <CustomErrorModal
           visible={modalVisible}
           onClose={() => setModalVisible(false)}
-          errorText={'Incorrect Referral code!'}
+          errorText={errorModalText}
           buttonTitle="CLOSE"
         />
       </View>

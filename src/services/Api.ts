@@ -65,7 +65,7 @@ class ApiClass {
   };
 
   _setToken = (value: string) => {
-    this.token = `${value}`;
+    this.token = value;
     this.externalApi = this.externalApi.headers({
       ...this._headers,
       accessToken: this.token,
@@ -101,8 +101,8 @@ class ApiClass {
         };
       })
       .catch(err => {
-      console.log("🚀 ~ ApiClass ~ err:", err)
-      const error = JSON.parse(err.message);
+        console.log('🚀 ~ ApiClass ~ err:', err);
+        const error = JSON.parse(err.message);
         if (error?.message === VerifyPhoneBeforeRegisterMessage.PHONE_NUMBER_IS_EXIST) {
           return {
             navigateTo: 'SignIn',
@@ -206,7 +206,7 @@ class ApiClass {
           password,
           countryCode,
           fcmToken,
-          role: "user"
+          role: 'user',
         })
         .json(result => {
           return result;
@@ -501,7 +501,7 @@ class ApiClass {
         return result.data;
       });
 
-  logout = async (req: any,auhttoken:any) =>
+  logout = async (req: any, auhttoken: any) =>
     await this.externalApi
       .url('auth/logout')
       .headers({

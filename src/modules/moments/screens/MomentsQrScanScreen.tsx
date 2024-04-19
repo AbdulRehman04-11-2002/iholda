@@ -23,6 +23,8 @@ import {
   useCodeScanner,
 } from 'react-native-vision-camera';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
+import LocationErrorMOdal from '../components/LocationErrorModal';
+import { useSettingActions } from '../../settings/hooks/useSettingsActions';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -47,9 +49,12 @@ const MomentsQrScanScreen = () => {
   const [isInitialized, setIsInitialized] = useState(false);
   const [isError, setIsErrror] = useState(false);
   const isFocused = useIsFocused();
+  const [errorModal, setErrorModal] = useState<boolean>(false);
+  const [errorMessages, setErrorMessages] = useState('');
+  console.log('🚀 ~ MomentsQrScanScreen ~ errorMessage:', errorMessages);
   useQuery('currentUserProfile', Api.getUserProfile0);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
-
+  const { handleLocationPress } = useSettingActions();
   useEffect(() => {
     if (!hasPermission) {
       requestPermission();
@@ -77,25 +82,48 @@ const MomentsQrScanScreen = () => {
         console.error('Error parsing JSON:', parseError);
       }
 
-      errorMessage = errorMessage.toLowerCase().includes('location mismatch')
+      errorMessage = errorMessage?.toLowerCase().includes('location mismatch')
         ? "Your location must be close to the other user's location. Please make sure you're nearby and try again."
         : errorMessage;
 
-      dispatch(
-        showModal({
-          visible: true,
-          text1: 'Error',
-          text2: errorMessage,
-          buttonText: 'Close',
-          buttonCallback: closeModal,
-          closeModal: closeModal,
-        })
-      );
+      setErrorModal(true);
+      setErrorMessages(errorMessage);
       // Display the error message in an alert
       // Alert.alert('Error', errorMessage, [{ text: 'Ok', onPress: () => setIsErrror(false) }]);
     },
     onSuccess: data => onSuccessMet(data),
   });
+
+  const handleUpdateLocation = () => {
+    handleLocationPress();
+    closeModal();
+    dispatch(
+      showModal({
+        visible: true,
+        text1: 'Done',
+        text2: 'Your Location has been updated',
+        buttonText: 'Close',
+        buttonCallback: closeModal,
+        closeModal: closeModal,
+      })
+    );
+  };
+
+  const handleErrorModalFunctionality = () => {
+    dispatch(
+      showModal({
+        visible: true,
+        text1: 'Error',
+        text2: errorMessages,
+        buttonText: 'Close',
+        buttonText2: 'Update Location',
+        buttonCallback: closeModal,
+        buttonCallback2: handleUpdateLocation,
+        closeModal: closeModal,
+      })
+    );
+    setErrorModal(false);
+  };
 
   const onSuccessMet = (data: any) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
@@ -224,6 +252,13 @@ const MomentsQrScanScreen = () => {
       <View className="absolute right-0 bottom-0 w-full">
         <MeetupAndJobButtons isAbsolute={false} flow="meetup" />
       </View>
+      <LocationErrorMOdal
+        visible={errorModal}
+        buttonText="OK"
+        text1="Error"
+        text2="Your location must be close to the other user's location. Please make sure you're nearby and try again."
+        buttonCallback={() => handleErrorModalFunctionality()}
+      />
     </>
   );
 };

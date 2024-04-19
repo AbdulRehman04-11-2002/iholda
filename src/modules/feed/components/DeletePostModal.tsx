@@ -17,8 +17,16 @@ import { modalSelector } from '../../../store/modal/modalSelectors';
 type Props = {};
 
 const DeletePostModal = ({}: Props) => {
-  const { buttonText, visible, text1, text2, buttonCallback, closeModal } =
-    useSelector(modalSelector);
+  const {
+    buttonText,
+    buttonText2,
+    visible,
+    text1,
+    text2,
+    buttonCallback,
+    buttonCallback2,
+    closeModal,
+  } = useSelector(modalSelector);
   const onClose = () => closeModal();
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
@@ -41,11 +49,14 @@ const DeletePostModal = ({}: Props) => {
                 {text2}
               </Text>
             ) : null}
-            <View className="justify-center flex-row w-full px-6 pt-4">
+            <View
+              className={`${
+                buttonText2 ? 'justify-between' : 'justify-center'
+              } flex-row w-full px-6 pt-4`}>
               {buttonText ? (
                 <Button
-                  disabled={buttonText.toLowerCase() === "loading"}
-                  isLoading={buttonText.toLowerCase() === "loading"}
+                  disabled={buttonText.toLowerCase() === 'loading'}
+                  isLoading={buttonText.toLowerCase() === 'loading'}
                   type="ghost"
                   title={buttonText?.toUpperCase()}
                   customContainer="px-8 py-3 rounded-full bg-[#000000] mt-2 mb-2"
@@ -53,14 +64,16 @@ const DeletePostModal = ({}: Props) => {
                   onPress={buttonCallback}
                 />
               ) : null}
-              {/* {btn2Txt ? (
-              <Button
-                title={btn2Txt?.toUpperCase()}
-                customContainer="px-2 py-2 rounded-md"
-                customTextClass="text-xs"
-                onPress={onPressBtn2}
-              />
-            ) : null} */}
+              {buttonText2 ? (
+                <Button
+                  disabled={buttonText.toLowerCase() === 'loading'}
+                  title={buttonText2?.toUpperCase()}
+                  type="ghost"
+                  customContainer="px-8 py-3 rounded-full bg-green-500 mt-2 mb-2"
+                  customTextClass="text-xs font-medium text-white"
+                  onPress={buttonCallback2}
+                />
+              ) : null}
             </View>
           </TouchableOpacity>
         </Animated.View>

@@ -77,7 +77,7 @@ const ScrolledHeader = ({
         <Image
           className="h-10 w-10 rounded-full"
           source={{
-            uri: getImageLink(isRecordButtonVisible ? selectedUserData.photo.mediaId : avatar),
+            uri: getImageLink(isRecordButtonVisible ? selectedUserData?.photo?.mediaId : avatar),
           }}
         />
         <Text className={text({ type: 'r13', class: 'text-black' })}>

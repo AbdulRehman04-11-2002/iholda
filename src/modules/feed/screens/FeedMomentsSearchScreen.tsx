@@ -119,7 +119,8 @@ const FeedMomentsSearchScreen = () => {
     // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (t.slug === 'video') {
       const posts = res.data?.posts ?? [];
-      const videos = [...res.data?.metUsers, ...posts];
+      const metUsers = res.data?.metUsers ?? [];
+      const videos = [...metUsers, ...posts];
       if (loadMoreData) setSearchResult((prev: any) => makePairs([...flatArray(prev), ...videos]));
       else setSearchResult(makePairs(videos));
     }
@@ -146,7 +147,9 @@ const FeedMomentsSearchScreen = () => {
     if (t.slug === 'all') {
       // hard to understand code sorry for that
       const posts = res.data?.posts ?? [];
-      const postsAndRestaurants = [...res.data?.metUsers, ...posts, ...res.data?.restaurants];
+      const metUsers = res.data?.metUsers ?? [];
+      const restaurants = res.data?.restaurants ?? [];
+      const postsAndRestaurants = [...metUsers, ...posts, ...restaurants];
       const pairedpostsAndRestaurants = makePairs(postsAndRestaurants);
       let searchUsers = res.data?.users?.filter(
         (e: any) => !e?.followers?.includes(user?._id) && e?.userName

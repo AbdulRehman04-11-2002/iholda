@@ -109,7 +109,6 @@ export const useSettingActions = () => {
   };
 
   const getCityCountry = async (latitude, longitude) => {
-    console.log(latitude, longitude, ';klklklkl');
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_API_KEY}`;
     try {
       const response = await fetch(url);
@@ -126,17 +125,9 @@ export const useSettingActions = () => {
             country = component.long_name;
           }
         });
-
-        console.log(`${city}, ${country}`, 'popopopo');
         setCityCountry(`${city}, ${country}`);
 
-        const updatedUserData = {
-          ...userData,
-          address: `${city}, ${country}`,
-        };
-        dispatch(setUserInfo(updatedUserData));
-
-        handleUpdateSetting({
+        await handleUpdateSetting({
           location: { latitude, longitude },
           address: `${city}, ${country}`,
         });
@@ -181,7 +172,7 @@ export const useSettingActions = () => {
     address,
     name,
   }: any) => {
-    // const userLinks = socialLinks;
+    setLoading(true);
     console.log('user linkks: ', userLinks);
     console.log(userData.location, 'oioioio', address);
     const formData = new FormData();
@@ -256,6 +247,8 @@ export const useSettingActions = () => {
           text1: 'Unexpected error occurred',
         });
       }
+    } finally {
+      setLoading(false);
     }
   };
 

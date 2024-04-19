@@ -19,7 +19,6 @@ export const useSettingActions = () => {
   const userInfo: any = useSelector(userSelector);
   const userData = userInfo?.user;
   const tokens = useSelector(tokensSelector);
-  const route = useRoute();
   const [cityCountry, setCityCountry] = useState<any>(userData.address);
   const navigation = useNavigation();
   const [isLoading, setLoading] = useState(false);
@@ -170,124 +169,45 @@ export const useSettingActions = () => {
 
   const handleNamePress = async values => {
     const trimmedName = values.name.trim();
-    const updatedUserData = {
-      ...userData,
-      firstName: trimmedName,
-    };
-    console.log(updatedUserData);
-    await dispatch(setUserInfo(updatedUserData));
-    if (userData.firstName === trimmedName) {
-      handleUpdateSetting();
-    }
+    await handleUpdateSetting({ name: trimmedName });
     navigation.goBack();
   };
 
-  const handleUpdateSetting = async ({ userLinks, image, username, location, address }: any) => {
+  const handleUpdateSetting = async ({
+    userLinks,
+    image,
+    username,
+    location,
+    address,
+    name,
+  }: any) => {
     // const userLinks = socialLinks;
     console.log('user linkks: ', userLinks);
     console.log(userData.location, 'oioioio', address);
     const formData = new FormData();
-    formData.append('firstName', userData.firstName);
+    formData.append('firstName', name ? name : userData.firstName);
     formData.append('lastName', userData.lastName);
     if (userData.bio) formData.append('bio', userData.bio);
     formData.append('address', address ? address : userData.address);
     formData.append('userName', username ? username : userData.userName);
     formData.append('location[type]', 'Point');
-    formData.append(
-      'location[coordinates][0]',
-      location
-        ? location.longitude
-          ? location.longitude
-          : location.coordinates[0]
-        : userData.location.coordinates[0]
-    );
-
-    formData.append(
-      'location[coordinates][1]',
-      location
-        ? location.latitude
-          ? location.latitude
-          : location.coordinates[1]
-        : userData.location.coordinates[1]
-    );
-    formData.append(
-      'socialLinks[0][platform]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[0]
-        ? userLinks.socialLinks[0].platform
-        : userData.socialLinks[0].platform
-    );
-    formData.append(
-      'socialLinks[0][link]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[0]
-        ? userLinks.socialLinks[0].link
-        : userData.socialLinks[0].link
-    );
-    formData.append(
-      'socialLinks[1][platform]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[1]
-        ? userLinks.socialLinks[1].platform
-        : userData.socialLinks[1].platform
-    );
-    formData.append(
-      'socialLinks[1][link]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[1]
-        ? userLinks.socialLinks[1].link
-        : userData.socialLinks[1].link
-    );
-    formData.append(
-      'socialLinks[2][platform]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[2]
-        ? userLinks.socialLinks[2].platform
-        : userData.socialLinks[2].platform
-    );
-    formData.append(
-      'socialLinks[2][link]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[2]
-        ? userLinks.socialLinks[2].link
-        : userData.socialLinks[2].link
-    );
-    formData.append(
-      'socialLinks[3][platform]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[3]
-        ? userLinks.socialLinks[3].platform
-        : userData.socialLinks[3].platform
-    );
-    formData.append(
-      'socialLinks[3][link]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[3]
-        ? userLinks.socialLinks[3].link
-        : userData.socialLinks[3].link
-    );
-    formData.append(
-      'socialLinks[4][platform]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[4]
-        ? userLinks.socialLinks[4].platform
-        : userData.socialLinks[4].platform
-    );
-    formData.append(
-      'socialLinks[4][link]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[4]
-        ? userLinks.socialLinks[4].link
-        : userData.socialLinks[4].link
-    );
-    formData.append(
-      'socialLinks[5][platform]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[5]
-        ? userLinks.socialLinks[5].platform
-        : userData.socialLinks[5].platform
-    );
-    formData.append(
-      'socialLinks[5][link]',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[5]
-        ? userLinks.socialLinks[5].link
-        : userData.socialLinks[5].link
-    );
-    console.log(
-      'Instagram: ',
-      userLinks && userLinks.socialLinks && userLinks.socialLinks[5]
-        ? userLinks.socialLinks[5].link
-        : userData.socialLinks[5].link
-    );
+    const longitude =
+      location?.longitude || location?.coordinates?.[0] || userData.location.coordinates[0];
+    const latitude =
+      location?.latitude || location?.coordinates?.[1] || userData.location.coordinates[1];
+    formData.append('location[coordinates][0]', longitude);
+    formData.append('location[coordinates][1]', latitude);
+    const maxLinks = Math.max(userData.socialLinks.length, userLinks?.socialLinks?.length || 0);
+    for (let i = 0; i < maxLinks; i++) {
+      formData.append(
+        `socialLinks[${i}][platform]`,
+        userLinks?.socialLinks?.[i]?.platform || userData.socialLinks[i]?.platform || ''
+      );
+      formData.append(
+        `socialLinks[${i}][link]`,
+        userLinks?.socialLinks?.[i]?.link || userData.socialLinks[i]?.link || ''
+      );
+    }
     {
       image &&
         formData.append('photo', {
@@ -341,12 +261,8 @@ export const useSettingActions = () => {
 
   const handleUsernamePress = async values => {
     const trimmedUsername = values.username.trim();
-    const updatedUserData = {
-      ...userData,
-      userName: trimmedUsername,
-    };
-    await dispatch(setUserInfo(updatedUserData));
-    handleUpdateSetting({ username: trimmedUsername });
+    await handleUpdateSetting({ username: trimmedUsername });
+    navigation.goBack();
   };
 
   const handleAddPaymentAccount = async values => {

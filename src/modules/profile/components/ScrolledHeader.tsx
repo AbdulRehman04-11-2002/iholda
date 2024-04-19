@@ -3,7 +3,7 @@ import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-nati
 import Button from '../../../components/Button';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -33,6 +33,7 @@ const ScrolledHeader = ({
   otherUser,
 }: Props) => {
   const navigation: any = useNavigation();
+  const route = useRoute();
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
   const { user } = useSelector(userSelector);
   const [followed, setFollowed] = useState<boolean>(otherUser?.followers?.includes(user?._id));
@@ -74,12 +75,14 @@ const ScrolledHeader = ({
         <TouchableOpacity onPress={scrollToTop}>
           <Entypo name="chevron-thin-left" color={'black'} size={20} />
         </TouchableOpacity>
-        <Image
-          className="h-10 w-10 rounded-full"
-          source={{
-            uri: getImageLink(isRecordButtonVisible ? selectedUserData?.photo?.mediaId : avatar),
-          }}
-        />
+        {(route.name === 'Profile' || route.name === 'OtherUserProfile') && (
+          <Image
+            className="h-10 w-10 rounded-full"
+            source={{
+              uri: getImageLink(isRecordButtonVisible ? selectedUserData?.photo?.mediaId : avatar),
+            }}
+          />
+        )}
         <Text className={text({ type: 'r13', class: 'text-black' })}>
           {isRecordButtonVisible ? selectedUserData.firstName : username}
         </Text>

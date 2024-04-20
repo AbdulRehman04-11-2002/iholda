@@ -36,6 +36,7 @@ import useDebouncedValue from '../../../hooks/useDebounce';
 import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
 import SearchRestaurant from '../components/Search/SearchRestaurant';
+import { storage } from '../../../../App';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -91,8 +92,13 @@ const FeedMomentsSearchScreen = () => {
   }
 
   async function getData(url = '') {
+    const result = storage.getString('tokensAndQueryId');
+    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
     const response = await fetch(url, {
       method: 'GET',
+      headers: {
+        accessToken: accessToken,
+      },
     });
     return { ...(await response.json()), status: response.status };
   }
@@ -114,7 +120,7 @@ const FeedMomentsSearchScreen = () => {
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     console.log('🚀 ~ search ~ url:', url);
     const res = await getData(url);
-    // console.log('🚀 ~ search ~ res:', res);
+    console.log('🚀 ~ search ~ res:', res);
 
     // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (t.slug === 'video') {
@@ -125,12 +131,13 @@ const FeedMomentsSearchScreen = () => {
       else setSearchResult(makePairs(videos));
     }
     if (t.slug === 'user') {
+      const users = res.data?.users ?? [];
       if (loadMoreData)
         setSearchResult((prev: any) => [
           ...prev,
-          ...res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)),
+          ...users?.filter((e: any) => !e?.followers?.includes(user?._id)),
         ]);
-      else setSearchResult(res.data?.users?.filter((e: any) => !e?.followers?.includes(user?._id)));
+      else setSearchResult(users?.filter((e: any) => !e?.followers?.includes(user?._id)));
     }
     if (t.slug === 'restaurant') {
       const firstRestaurant = res.data?.restaurants[0];
@@ -151,7 +158,8 @@ const FeedMomentsSearchScreen = () => {
       const restaurants = res.data?.restaurants ?? [];
       const postsAndRestaurants = [...metUsers, ...posts, ...restaurants];
       const pairedpostsAndRestaurants = makePairs(postsAndRestaurants);
-      let searchUsers = res.data?.users?.filter(
+      const users = res.data?.users ?? [];
+      let searchUsers = users?.filter(
         (e: any) => !e?.followers?.includes(user?._id) && e?.userName
       );
       searchUsers = searchUsers.slice(0, 5);
@@ -202,7 +210,7 @@ const FeedMomentsSearchScreen = () => {
   useEffect(() => {
     if (isFocused && searchType.slug === 'restaurant') {
       // console.log('🚀 ~ FeedMomentsSearchScreen ~ searchType:', searchType);
-      searchList({ slug: 'restaurant', name: 'Restaurant' },1);
+      searchList({ slug: 'restaurant', name: 'Restaurant' }, 1);
     }
   }, [isFocused]);
 
@@ -273,7 +281,9 @@ const FeedMomentsSearchScreen = () => {
         <Header
           showBackIcon
           centerComponent={
-            <View className="my-4 flex-1 border border-[#cecece] ml-4 mt-5 rounded-3xl px-5 flex-row items-center" style={Platform.OS==="ios"?{paddingVertical:8}:{}}>
+            <View
+              className="my-4 flex-1 border border-[#cecece] ml-4 mt-5 rounded-3xl px-5 flex-row items-center"
+              style={Platform.OS === 'ios' ? { paddingVertical: 8 } : {}}>
               <TextInput
                 value={searchTxt}
                 onChangeText={setSearchTxt}

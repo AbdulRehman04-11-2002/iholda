@@ -15,6 +15,8 @@ type Props = {
   title: string;
   subTitle: string;
   onPress?: () => void;
+  k?: boolean;
+  percent?: boolean;
 };
 
 export const formatNumberInUnits = (number: number) => {
@@ -37,13 +39,20 @@ export const formatNumberInUnits = (number: number) => {
   }
 };
 
-const CommunityItem = ({ count, title, subTitle, onPress }: Props) => (
+const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) => (
   <Pressable
     onPress={onPress}
     className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4">
     <View className="flex-row items-center">
-      <View className="min-w-[24px] min-h-[24px] justify-center items-center bg-saffron rounded-full mr-3">
-        <Text className={text({ class: 'text-black' })}>{count}</Text>
+      <View
+        className={`${
+          k || percent ? 'min-w-[24px] min-h-[24px]' : 'w-[24px] h-[24px]'
+        } justify-center items-center px-2 bg-saffron rounded-full mr-3`}>
+        <Text className={text({ class: 'text-black' })}>
+          {count}
+          {k && 'K'}
+          {percent && '%'}{' '}
+        </Text>
       </View>
       <View>
         <Text className={text({ class: 'text-white' })}>{title}</Text>
@@ -435,28 +444,36 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 <CommunityItem
                   title="Plastics"
                   subTitle="Total plastic rescued"
-                  count={10}
+                  count={1.2}
+                  k={true}
                   onPress={() => handleScreen('PlasticRescue')}
                 />
                 <CommunityItem
-                  title="Community work"
-                  subTitle="Total plastic rescued"
-                  count={10}
-                  onPress={() => handleScreen('CommunityWork')}
-                />
-                <CommunityItem
                   title="Meetups"
-                  subTitle="Review your accounts"
-                  count={10}
+                  subTitle="Meet friends to increase your CPs"
+                  count={9}
                   onPress={() => handleScreen('Meetups')}
                 />
                 <CommunityItem
                   title="Verification"
                   subTitle="Verify your account"
-                  count={10}
+                  count={30}
+                  percent={true}
                   onPress={() => handleScreen('Verification')}
                 />
-                <CommunityItem title="Campaigns" subTitle="Total plastic rescued" count={10} />
+                <CommunityItem
+                  title="Restaurant reviews"
+                  subTitle="Review local restaurants to gain CP"
+                  count={0}
+                  onPress={() => handleScreen('CommunityWork')}
+                />
+
+                <CommunityItem
+                  title="Give reference"
+                  subTitle="Help your friends pass basic verification"
+                  count={0}
+                  onPress={() => handleScreen('Campaigns')}
+                />
               </View>
               <TreeSeedModal
                 visible={modalVisible}

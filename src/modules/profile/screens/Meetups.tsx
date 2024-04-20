@@ -15,10 +15,10 @@ const Meetups = () => {
   const { user } = useSelector(userSelector);
 
   const getData = async () => {
-    if(user2?._id){
-      const response: any = await Api.getMetsForUsers(user?._id,user2?._id);
+    if (user2?._id) {
+      const response: any = await Api.getMetsForUsers(user?._id, user2?._id);
       setData(response?.data?.data);
-      return
+      return;
     }
     const response: any = await Api.getMetUserList(user?._id);
     console.log('my response', response?.data?.data);

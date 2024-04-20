@@ -1,39 +1,48 @@
 import Header from '../../../components/Header/Header';
-import {CustomReferenceButton} from '../../../modules/requestReference/components/CustomReferenceButton';
-import {View, Text, TouchableOpacity, TextInput, Platform} from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
-// import Icon from 'react-native-vector-icons/MaterialIcons';
+import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
+import { View, Text, TouchableOpacity, TextInput, Platform } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import {height, horizontalScale, verticalScale} from '../../../utils/helpers';
-import {useState} from 'react';
-import {useMutation} from 'react-query';
+import { height, horizontalScale, verticalScale } from '../../../utils/helpers';
+import { useEffect, useState } from 'react';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
 import SelectDropdown from 'react-native-select-dropdown';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {text} from '../../../theme/text';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
+import { useSettingActions } from '../../settings/hooks/useSettingsActions';
+import { selectPendingInvitees } from '../../../store/settings/inviteeSlice';
+import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 
 const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '.'];
 
-export const CashoutProfileScreen = ({navigation, route}: any) => {
+export const CashoutProfileScreen = ({ navigation, route }: any) => {
   const [withdrawAmmount, setWithdrawAmmount] = useState('');
+  const { handleGetInvitees } = useSettingActions();
+  const pendingInvitees = useSelector(selectPendingInvitees) || [];
   const [account, setAccount] = useState('');
-  const {user} = useSelector(userSelector);
+  const [pendingModal, setPendingModal] = useState(false);
+  const { user } = useSelector(userSelector);
 
-  const {mutate, isLoading} = useMutation(
+  useEffect(() => {
+    handleGetInvitees();
+  }, []);
+
+  const { mutate, isLoading } = useMutation(
     (withdrawAmount: number) =>
-      Api.withdrawFromWallet({amount: withdrawAmount, phone: user?.phone}),
+      Api.withdrawFromWallet({ amount: withdrawAmount, phone: user?.phone }),
     {
       onError: error => {
         alert1('something went wrong');
         console.error(error);
       },
-      onSuccess: ({data}) => {
+      onSuccess: ({ data }) => {
         console.log('🚀 ~ CashoutProfileScreen ~ data:', data);
-        navigation.navigate('WithdrawSuccessful', {withdrawAmmount});
+        navigation.navigate('WithdrawSuccessful', { withdrawAmmount });
       },
-    },
+    }
   );
 
   const alert1 = (text1: string) => {
@@ -53,20 +62,12 @@ export const CashoutProfileScreen = ({navigation, route}: any) => {
   return (
     <View className="flex-1">
       <View className="px-6">
-        <Header
-          showBackIcon
-          centerComponent={<Text className="mt-4">Cash out</Text>}
-        />
+        <Header showBackIcon centerComponent={<Text className="mt-4">Cash out</Text>} />
       </View>
-      <View
-        className={`py-8 flex-1 justify-between ${
-          isSmallScreen ? 'mb-4' : 'mb-24'
-        }`}>
+      <View className={`py-10 flex-1 justify-between ${isSmallScreen ? 'mb-4' : 'mb-24'}`}>
         <View className="flex-row justify-center">
           <View className="border border-black rounded-lg px-2 py-2">
-            <Text className="text-center text-[9px] font-semibold">
-              Available Balance
-            </Text>
+            <Text className="text-center text-[9px] font-semibold">Available Balance</Text>
             <Text className="text-center text-3xl pt-4 text-green-500 font-bold">
               {route.params?.wallet?.availableBalance?.toFixed(2) ?? 0}
               <Text className="text-sm">CFA</Text>
@@ -88,6 +89,20 @@ export const CashoutProfileScreen = ({navigation, route}: any) => {
               {route.params?.wallet?.pendingBalance ?? 0}
               <Text className="text-sm">CFA</Text>
             </Text>
+            <TouchableOpacity
+              className="absolute right-0 top-0"
+              onPress={() => setPendingModal(true)}>
+              <MaterialIcons
+                name="error"
+                color="red"
+                size={26}
+                style={{
+                  position: 'absolute',
+                  top: -verticalScale(26),
+                  right: 0,
+                }}
+              />
+            </TouchableOpacity>
           </View>
         </View>
         <View className={`pt-10 ${isSmallScreen ? 'pb-8' : 'pb-16'}`}>
@@ -191,7 +206,7 @@ export const CashoutProfileScreen = ({navigation, route}: any) => {
             <SelectDropdown
               data={options ?? []}
               placeholder="Select"
-              buttonTextStyle={{color: 'white', textAlign: 'center'}}
+              buttonTextStyle={{ color: 'white', textAlign: 'center' }}
               placeholderColor={'white'}
               buttonStyle={{
                 justifyContent: 'center',
@@ -204,10 +219,7 @@ export const CashoutProfileScreen = ({navigation, route}: any) => {
               onSelect={(selectedItem: string, index: number) => {
                 setAccount(selectedItem);
               }}
-              buttonTextAfterSelection={(
-                selectedItem: string,
-                index: number,
-              ) => {
+              buttonTextAfterSelection={(selectedItem: string, index: number) => {
                 return selectedItem;
               }}
               rowTextForSelection={(item: string, index: number) => {
@@ -221,11 +233,7 @@ export const CashoutProfileScreen = ({navigation, route}: any) => {
                       paddingRight: 30,
                       paddingLeft: 0,
                     }}>
-                    <Icon
-                      name="keyboard-arrow-down"
-                      style={{fontSize: 28}}
-                      color="white"
-                    />
+                    <Icon name="keyboard-arrow-down" style={{ fontSize: 28 }} color="white" />
                   </View>
                 );
               }}
@@ -236,15 +244,13 @@ export const CashoutProfileScreen = ({navigation, route}: any) => {
         <View className="mx-6">
           <CustomReferenceButton
             title={'Cash Out'}
-            extraStyles={{borderWidth: 0}}
+            extraStyles={{ borderWidth: 0 }}
             customContainerClass="bg-black py-4"
             customTextClass={'text-white text-base'}
             // onPress={() => navigation.navigate('WithdrawSuccessful')}
             onPress={() => {
-              if (!options?.length)
-                return alert1('Link an payment account first');
-              if (!Number(withdrawAmmount))
-                return alert1('Amount should be greater than zero.');
+              if (!options?.length) return alert1('Link an payment account first');
+              if (!Number(withdrawAmmount)) return alert1('Amount should be greater than zero.');
               if (route.params?.wallet?.availableBalance < withdrawAmmount)
                 return alert1('Amount should be less than available balance.');
               if (!account) return alert1('Account is required');
@@ -253,6 +259,11 @@ export const CashoutProfileScreen = ({navigation, route}: any) => {
           />
         </View>
       </View>
+      <PendingBalanceModal
+        isVisible={pendingModal}
+        onClose={() => setPendingModal(false)}
+        invitees={pendingInvitees}
+      />
     </View>
   );
 };

@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, StyleSheet, Image, FlatList } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+  Image,
+  FlatList,
+  ActivityIndicator,
+} from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
@@ -15,7 +23,7 @@ interface Props {
   selectedUsers: string[];
   setSelectedUsers: React.Dispatch<React.SetStateAction<string[]>>;
   setSharePostModal: React.Dispatch<React.SetStateAction<boolean>>;
-  SharePostModal: any
+  SharePostModal: any;
 }
 
 export const SelectUserBottomModal = ({
@@ -24,9 +32,9 @@ export const SelectUserBottomModal = ({
   isVisible,
   setSharePostModal,
   setIsVisible,
-  SharePostModal
+  SharePostModal,
 }: Props) => {
-  const { data, refetch } = useQuery('getUserFollowing', Api.getUserFollowing, {
+  const { data, refetch, isLoading } = useQuery('getUserFollowing', Api.getUserFollowing, {
     enabled: false,
   });
 
@@ -97,7 +105,7 @@ export const SelectUserBottomModal = ({
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
       style={styles.modal}>
-         {SharePostModal ?<SharePostModal />:null}
+      {SharePostModal ? <SharePostModal /> : null}
       <View style={styles.modalContainer}>
         <View style={styles.contentContainer}>
           <View style={styles.header}>
@@ -123,7 +131,11 @@ export const SelectUserBottomModal = ({
               customInputClass="text-black py-2"
             />
           </View>
-          {filteredData?.length > 0 ? (
+          {isLoading ? (
+            <View className="flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color={'black'} />
+            </View>
+          ) : filteredData?.length > 0 ? (
             <FlatList
               data={filteredData}
               keyExtractor={(i: any) => i?._id}

@@ -50,7 +50,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   const { token } = useSelector(tokensSelector);
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
-  const [cameraType, setCameraType] = useState<'front' | 'back'>('front');
+  const [cameraType, setCameraType] = useState<'front' | 'back'>('back');
   const device = useCameraDevice(cameraType);
   const [remainingTime, setRemainingTime] = useState(MAX_RECORDING_TIME);
   const [recordedVideo, setRecordedVideo] = useState(null);
@@ -216,7 +216,6 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     );
 
     let newVideoUri = result;
-    
 
     if (Platform.OS === 'android') {
       videoObject = {
@@ -231,7 +230,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       if (!localPath.includes('private')) {
         localPath = localPath.replace('/var', '/private/var');
       }
-      localPath = localPath.replace('file://', '')
+      localPath = localPath.replace('file://', '');
 
       videoObject = {
         name: newVideoUri?.split('/')?.pop(),
@@ -293,86 +292,88 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor:"black"}}>
-    <View className="flex-1 bg-black">
-      <View
-        style={{ marginTop: 20, flex: 1 }}
-        className="overflow-hidden rounded-[30px] mt-4 border-white border relative">
-        {isFocused &&
-        device &&
-        !recordedVideo &&
-        cameraPermission.hasPermission &&
-        microphonePermission.hasPermission ? (
-          <Camera
-            style={StyleSheet.absoluteFill}
-            ref={cameraRef}
-            device={device}
-            video={true}
-            audio={true}
-            isActive={true}
-          />
-        ) : (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: 'white', textAlign: 'center' }}>{renderPermissionMessage()}</Text>
-          </View>
-        )}
-        {recordedVideo && (
-          <Video
-            source={{ uri: recordedVideo }}
-            style={StyleSheet.absoluteFill}
-            resizeMode={'cover'}
-            repeat={true}
-            paused={false}
-          />
-        )}
-        {cameraPermission.hasPermission && microphonePermission.hasPermission && (
-          <View className={`flex-row justify-between items-center left-0 right-0 absolute`}>
-            <TouchableOpacity className={`mx-4 my-5 `} onPress={() => navigation.goBack()}>
-              <Icons.CrossIcon color="white" />
-            </TouchableOpacity>
-            {/* <TouchableOpacity
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'black' }}>
+      <View className="flex-1 bg-black">
+        <View
+          style={{ marginTop: 20, flex: 1 }}
+          className="overflow-hidden rounded-[30px] mt-4 border-white border relative">
+          {isFocused &&
+          device &&
+          !recordedVideo &&
+          cameraPermission.hasPermission &&
+          microphonePermission.hasPermission ? (
+            <Camera
+              style={StyleSheet.absoluteFill}
+              ref={cameraRef}
+              device={device}
+              video={true}
+              audio={true}
+              isActive={true}
+            />
+          ) : (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: 'white', textAlign: 'center' }}>
+                {renderPermissionMessage()}
+              </Text>
+            </View>
+          )}
+          {recordedVideo && (
+            <Video
+              source={{ uri: recordedVideo }}
+              style={StyleSheet.absoluteFill}
+              resizeMode={'cover'}
+              repeat={true}
+              paused={false}
+            />
+          )}
+          {cameraPermission.hasPermission && microphonePermission.hasPermission && (
+            <View className={`flex-row justify-between items-center left-0 right-0 absolute`}>
+              <TouchableOpacity className={`mx-4 my-5 `} onPress={() => navigation.goBack()}>
+                <Icons.CrossIcon color="white" />
+              </TouchableOpacity>
+              {/* <TouchableOpacity
               style={{ marginVertical: 16, marginHorizontal: 20 }}
               onPress={toggleCameraType}>
               <FontAwesome6 name="sync" size={22} color="#fff" />
             </TouchableOpacity> */}
-          </View>
-        )}
-        {!recordedVideo && (
-          <View className="self-center absolute bottom-10">
-            <Text className="text-white text-xl">{formatTime(remainingTime)}</Text>
-          </View>
-        )}
+            </View>
+          )}
+          {!recordedVideo && (
+            <View className="self-center absolute bottom-10">
+              <Text className="text-white text-xl">{formatTime(remainingTime)}</Text>
+            </View>
+          )}
+        </View>
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginVertical: 16,
+            marginHorizontal: 16,
+          }}>
+          {!recordedVideo && (
+            <TouchableOpacity
+              disabled={!cameraPermission.hasPermission || !microphonePermission.hasPermission}
+              className="w-20 h-20 bg-transparent border border-white rounded-full flex items-center justify-center"
+              onPress={handleRecordPress}>
+              <View className={`w-8 h-8 bg-red-500 ${!isRecording ? 'rounded-full' : 'w-6 h-6'}`} />
+            </TouchableOpacity>
+          )}
+          {recordedVideo && !isLoading && (
+            <TouchableOpacity
+              className="bg-[#01e1f7] w-[70%] flex-row justify-center items-center py-2.5 rounded-3xl mb-2.5 mt-5"
+              onPress={uploadVideo}>
+              <Text className="text-xl font-bold mx-2">Send</Text>
+              <SendIcon />
+            </TouchableOpacity>
+          )}
+          {isLoading && (
+            <View className="items-center justify-center h-20">
+              <ActivityIndicator animating={true} size={32} color={'white'} />
+            </View>
+          )}
+        </View>
       </View>
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginVertical: 16,
-          marginHorizontal: 16,
-        }}>
-        {!recordedVideo && (
-          <TouchableOpacity
-            disabled={!cameraPermission.hasPermission || !microphonePermission.hasPermission}
-            className="w-20 h-20 bg-transparent border border-white rounded-full flex items-center justify-center"
-            onPress={handleRecordPress}>
-            <View className={`w-8 h-8 bg-red-500 ${!isRecording ? 'rounded-full' : 'w-6 h-6'}`} />
-          </TouchableOpacity>
-        )}
-        {recordedVideo && !isLoading && (
-          <TouchableOpacity
-            className="bg-[#01e1f7] w-[70%] flex-row justify-center items-center py-2.5 rounded-3xl mb-2.5 mt-5"
-            onPress={uploadVideo}>
-            <Text className="text-xl font-bold mx-2">Send</Text>
-            <SendIcon />
-          </TouchableOpacity>
-        )}
-        {isLoading && (
-          <View className="items-center justify-center h-20">
-            <ActivityIndicator animating={true} size={32} color={'white'} />
-          </View>
-        )}
-      </View>
-    </View>
     </SafeAreaView>
   );
 };

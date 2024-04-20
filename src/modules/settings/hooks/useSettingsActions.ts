@@ -302,10 +302,10 @@ export const useSettingActions = () => {
           console.log(result.data.invitationData, 'klililhdsl');
           return result;
         });
-      const invitedInvitees = response.data.invitationData.filter(
+      const invitedInvitees = response?.data?.invitationData.filter(
         invitee => invitee.status === 'accepted'
       );
-      const pendingInvitees = response.data.invitationData.filter(
+      const pendingInvitees = response?.data?.invitationData.filter(
         invitee => invitee.status === 'pending'
       );
       dispatch(setInvitees({ invitedInvitees, pendingInvitees }));

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Linking, Platform, ScrollView } from 'react-native';
 import Header from '../../../components/Header/Header';
 import { View, Text, TouchableOpacity } from 'react-native';
@@ -18,13 +18,15 @@ import { selectInvitedInvitees, selectPendingInvitees } from '../../../store/set
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import Share from 'react-native-share';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 
 export const ReferralScreen = ({ navigation }) => {
   const { handleGetInvitees } = useSettingActions();
-  const invitedInvitees = useSelector(selectInvitedInvitees);
-  const pendingInvitees = useSelector(selectPendingInvitees);
+  const invitedInvitees = useSelector(selectInvitedInvitees) || [];
+  const pendingInvitees = useSelector(selectPendingInvitees) || [];
   const invitedInviteesWithEmptyObjects = [...invitedInvitees];
   const pendingInviteesWithEmptyObjects = [...pendingInvitees];
+  const [pendingModal, setPendingModal] = useState(false);
 
   const InvitedUser = ({ avatar, name, userId }: any) => {
     return (
@@ -102,12 +104,12 @@ export const ReferralScreen = ({ navigation }) => {
             </Text>
             <View className="flex-row items-center justify-around mx-3 mt-4 px-2">
               <View className="border-black rounded-xl py-3 w-1/2" style={{ borderWidth: 1 }}>
-                <Text className="text-center text-base font-bold">{userData.rewardPaid} F</Text>
+                <Text className="text-center text-base font-bold">{userData?.rewardPaid} F</Text>
                 <Text className="text-xs font-normal text-center">Total reward paid</Text>
               </View>
               <View className="w-10"></View>
               <View className="border-black rounded-xl py-3 w-1/2" style={{ borderWidth: 1 }}>
-                <Text className="text-center text-base font-bold">{userData.pendingReward} F</Text>
+                <Text className="text-center text-base font-bold">{userData?.pendingReward} F</Text>
                 <Text className="text-xs font-normal text-center">Total reward pending</Text>
               </View>
             </View>
@@ -123,7 +125,7 @@ export const ReferralScreen = ({ navigation }) => {
             onPress={handleReferralCopy}>
             <Text style={{ textAlign: 'center' }}>Your Referral code</Text>
             <View className="flex-row items-center gap-2">
-              <Text>{userData.referralCode}</Text>
+              <Text>{userData?.referralCode}</Text>
               <Ionicons name="copy" size={15} color="black" />
             </View>
           </TouchableOpacity>
@@ -145,7 +147,7 @@ export const ReferralScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
         <View className="ml-5">
-          <Text className="mb-2">{`Invited (${invitedInvitees.length}/5)`}</Text>
+          <Text className="mb-2">{`Invited (${invitedInvitees?.length}/5)`}</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -153,19 +155,20 @@ export const ReferralScreen = ({ navigation }) => {
             {invitedInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={invitee?._id}
-                avatar={
-                  invitee?.inviteeData?.[0]?.photo?.mediaId &&
-                  getImageLink(invitee?.inviteeData?.[0]?.photo?.mediaId)
-                }
-                name={invitee?.inviteeData?.[0]?.userName && invitee?.inviteeData?.[0]?.userName}
+                avatar={invitee?.invitee?.photo && getImageLink(invitee?.invitee?.photo.mediaId)}
+                userId={invitee?.invitee?._id}
+                name={invitee?.invitee?.userName}
               />
             ))}
           </ScrollView>
         </View>
         <View className="ml-5 pb-6">
-          <Text className="mb-2">
-            Pending invites <MaterialIcons name="error" color="red" />
-          </Text>
+          <View className="flex-row items-center mb-2">
+            <Text>Pending invites</Text>
+            <TouchableOpacity className="mx-0.5" onPress={() => setPendingModal(true)}>
+              <MaterialIcons name="error" color="red" size={16} />
+            </TouchableOpacity>
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -173,17 +176,19 @@ export const ReferralScreen = ({ navigation }) => {
             {pendingInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={invitee?._id}
-                avatar={
-                  invitee?.inviteeData?.[0]?.photo?.mediaId &&
-                  getImageLink(invitee?.inviteeData?.[0]?.photo?.mediaId)
-                }
-                userId={invitee?.inviteeData?.[0]?._id}
-                name={invitee?.inviteeData?.[0]?.userName && invitee?.inviteeData?.[0]?.userName}
+                avatar={invitee?.invitee?.photo && getImageLink(invitee?.invitee?.photo.mediaId)}
+                userId={invitee?.invitee?._id}
+                name={invitee?.invitee?.userName}
               />
             ))}
           </ScrollView>
         </View>
       </View>
+      <PendingBalanceModal
+        isVisible={pendingModal}
+        onClose={() => setPendingModal(false)}
+        invitees={pendingInvitees}
+      />
     </ScrollView>
   );
 };

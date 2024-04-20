@@ -70,22 +70,22 @@ const ProfileScreen = ({ route, navigation }: any) => {
     }
   };
 
-  // useEffect(() => {
-  //   const backAction = () => {
-  //     if (index !== 0) {
-  //       flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-  //       setIndex(0);
-  //       return true;
-  //     } else {
-  //       navigation.goBack();
-  //       return true;
-  //     }
-  //   };
+  useEffect(() => {
+    const backAction = () => {
+      if (index !== 0) {
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        setIndex(0);
+        return true;
+      } else {
+        navigation.goBack();
+        return true;
+      }
+    };
 
-  //   const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
 
-  //   return () => backHandler.remove();
-  // }, [index, navigation]);
+    return () => backHandler.remove();
+  }, [index, navigation]);
 
   useEffect(() => {
     if (index === 3) {
@@ -145,10 +145,12 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const getUpdatedUserData = async () => {
     await refetchUserData()
       .then(response => {
-        dispatch(setUser({
-          ...response.data?.data.user,
-          plasticAgent: response.data?.data?.plasticAgent,
-        }));
+        dispatch(
+          setUser({
+            ...response.data?.data.user,
+            plasticAgent: response.data?.data?.plasticAgent,
+          })
+        );
       })
       .catch(err => console.log(err));
   };

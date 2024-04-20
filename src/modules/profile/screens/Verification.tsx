@@ -10,26 +10,24 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import Api from '../../../services/Api';
 
 const Verification = () => {
-  const [verificationData, setVerificationData] = useState<any>()
-  console.log("🚀 ~ Verification ~ verificationData:", verificationData)
+  const [verificationData, setVerificationData] = useState<any>();
+  console.log('🚀 ~ Verification ~ verificationData:', verificationData);
   const { user } = useSelector(userSelector);
 
-
   useEffect(() => {
-    getData()
-  }, [])
+    getData();
+  }, []);
 
   const getData = async () => {
     try {
-      const res: any = await Api.getVerificationStatus(user?._id)
-      console.log("🚀 ~ getData ~ res:", res)
-      setVerificationData(res?.data)
-      
+      const res: any = await Api.getVerificationStatus(user?._id);
+      console.log('🚀 ~ getData ~ res:', res);
+      setVerificationData(res?.data);
     } catch (error) {
-      console.log("🚀 ~ getData ~ error:", error)
+      console.log('🚀 ~ getData ~ error:', error);
     }
-  }
-  
+  };
+
   return (
     <View className="px-5 pt-7 bg-white flex-1">
       <CommunityPointHeader label="Verification" />
@@ -38,7 +36,9 @@ const Verification = () => {
           <Text className={`${text({ type: 'r14' })}`}>
             Usernames’s verification level is currently at
           </Text>
-          <Text className={`${text({ type: 'b26' })} font-[900]`}>{verificationData?.verificationStatus || '0%'}</Text>
+          <Text className={`${text({ type: 'b26' })} font-[900]`}>
+            {verificationData?.verificationStatus || '0%'}
+          </Text>
         </View>
         <VerificationRegistration label="Registration" labelRating={10} />
         <VerificationRegistration

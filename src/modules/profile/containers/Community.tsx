@@ -439,7 +439,12 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   onPress={() => handleScreen('PlasticRescue')}
                 />
                 <CommunityItem title="Community work" subTitle="Total plastic rescued" count={10} />
-                <CommunityItem title="Meetups" subTitle="Review your accounts" count={10} />
+                <CommunityItem
+                  title="Meetups"
+                  subTitle="Review your accounts"
+                  count={10}
+                  onPress={() => handleScreen('Meetups')}
+                />
                 <CommunityItem title="Verification" subTitle="Verify your account" count={10} />
                 <CommunityItem title="Campaigns" subTitle="Total plastic rescued" count={10} />
               </View>

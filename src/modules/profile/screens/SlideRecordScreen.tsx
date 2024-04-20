@@ -50,7 +50,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   const { token } = useSelector(tokensSelector);
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
-  const [cameraType, setCameraType] = useState<'front' | 'back'>('back');
+  const [cameraType, setCameraType] = useState<'front' | 'back'>('front');
   const device = useCameraDevice(cameraType);
   const [remainingTime, setRemainingTime] = useState(MAX_RECORDING_TIME);
   const [recordedVideo, setRecordedVideo] = useState(null);

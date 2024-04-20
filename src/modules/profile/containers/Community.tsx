@@ -119,7 +119,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       image: 'normal',
     },
   ];
-  const handleScreen = (screen: any) => {
+  const handleScreen = (screen: string) => {
     navigation.navigate(screen);
   };
   return (
@@ -445,7 +445,12 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   count={10}
                   onPress={() => handleScreen('Meetups')}
                 />
-                <CommunityItem title="Verification" subTitle="Verify your account" count={10} />
+                <CommunityItem
+                  title="Verification"
+                  subTitle="Verify your account"
+                  count={10}
+                  onPress={() => handleScreen('Verification')}
+                />
                 <CommunityItem title="Campaigns" subTitle="Total plastic rescued" count={10} />
               </View>
               <TreeSeedModal

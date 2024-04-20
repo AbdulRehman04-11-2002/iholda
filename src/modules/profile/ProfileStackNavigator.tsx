@@ -14,6 +14,7 @@ import FollowersScreen from './screens/FollowersScreen';
 import { SlideRecordScreen } from './screens/SlideRecordScreen';
 import PlasticRescue from './screens/PlasticRescue';
 import Meetups from './screens/Meetups';
+import Verification from './screens/Verification';
 
 export type ProfileStackParamList = {
   Profile: undefined;
@@ -28,6 +29,7 @@ export type ProfileStackParamList = {
   Followers: undefined;
   PlasticRescue: undefined;
   Meetups: undefined;
+  Verification: undefined;
 };
 
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
@@ -76,6 +78,7 @@ export default function ProfileStackNavigator() {
       />
       <ProfileStack.Screen options={commonOptions} name="PlasticRescue" component={PlasticRescue} />
       <ProfileStack.Screen options={commonOptions} name="Meetups" component={Meetups} />
+      <ProfileStack.Screen options={commonOptions} name="Verification" component={Verification} />
     </ProfileStack.Navigator>
   );
 }

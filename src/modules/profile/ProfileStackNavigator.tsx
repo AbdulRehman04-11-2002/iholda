@@ -12,6 +12,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import SideProfessionProfileScreen from './screens/SideProfessionProfile';
 import FollowersScreen from './screens/FollowersScreen';
 import { SlideRecordScreen } from './screens/SlideRecordScreen';
+import PlasticRescue from './screens/PlasticRescue';
 
 export type ProfileStackParamList = {
   Profile: undefined;
@@ -24,6 +25,7 @@ export type ProfileStackParamList = {
   MainProfessionProfile: undefined;
   SideProfessionProfile: undefined;
   Followers: undefined;
+  PlasticRescue: undefined;
 };
 
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
@@ -70,6 +72,7 @@ export default function ProfileStackNavigator() {
         name="SlideRecord"
         component={SlideRecordScreen}
       />
+      <ProfileStack.Screen options={commonOptions} name="PlasticRescue" component={PlasticRescue} />
     </ProfileStack.Navigator>
   );
 }

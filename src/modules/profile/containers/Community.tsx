@@ -119,6 +119,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       image: 'normal',
     },
   ];
+  const handleScreen = (screen: any) => {
+    navigation.navigate(screen);
+  };
   return (
     <>
       {user3Profile ? (
@@ -375,11 +378,11 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   Community points
                 </Text>
                 {/* {user?.isPlasticAgent && !otherUser && ( */}
-                  <Pressable
-                    className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-                    onPress={() => navigation.navigate('PlasticRescue')}>
-                    <Text className="text-white text-sm">Agent</Text>
-                  </Pressable>
+                <Pressable
+                  className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
+                  onPress={() => navigation.navigate('PlasticRescue')}>
+                  <Text className="text-white text-sm">Agent</Text>
+                </Pressable>
                 {/* )} */}
               </View>
               <View className="justify-center items-center">
@@ -429,7 +432,12 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 </Text>
               </View>
               <View>
-                <CommunityItem title="Plastics" subTitle="Total plastic rescued" count={10} />
+                <CommunityItem
+                  title="Plastics"
+                  subTitle="Total plastic rescued"
+                  count={10}
+                  onPress={() => handleScreen('PlasticRescue')}
+                />
                 <CommunityItem title="Community work" subTitle="Total plastic rescued" count={10} />
                 <CommunityItem title="Meetups" subTitle="Review your accounts" count={10} />
                 <CommunityItem title="Verification" subTitle="Verify your account" count={10} />

@@ -7,32 +7,32 @@ import {
   TouchableOpacity,
   BackHandler,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import {text} from '../../../theme/text';
+import { text } from '../../../theme/text';
 
 import Icons from '../../../components/Icons';
-import {useQuery} from 'react-query';
+import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {PROFILE_PLACEHOLDER_IMG} from '../../../utils/constants';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {useEffect, useState} from 'react';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { PROFILE_PLACEHOLDER_IMG } from '../../../utils/constants';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { useEffect, useState } from 'react';
 
 const PlasticRescue = () => {
   const navigation: any = useNavigation();
-  const {user} = useSelector(userSelector);
-  const [data, setData] = useState([])
+  const { user } = useSelector(userSelector);
+  const [data, setData] = useState([]);
 
   useEffect(() => {
-     getData()
-  }, [])
-  
- const getData = async () => {
-  const response : any = await Api.getPlasticRescued(1,10)
-  setData(response?.data?.plastics)
- }
+    getData();
+  }, []);
+
+  const getData = async () => {
+    const response: any = await Api.getPlasticRescued(1, 10);
+    setData(response?.data?.plastics);
+  };
 
   const getPlasticCounts = (plastics: any) => {
     let count = 0;
@@ -45,23 +45,23 @@ const PlasticRescue = () => {
   };
 
   const handleBottlePress = (data: any) => {
-      navigation.navigate('PlasticConfirmation',{
-        plasticId: data?._id,
-        plastics: data?.plastics
-      })
-  }
+    navigation.navigate('PlasticConfirmation', {
+      plasticId: data?._id,
+      plastics: data?.plastics,
+    });
+  };
 
   const getDate = (date: string) => {
     const originalDate = new Date(date);
 
-// Extract day, month, and year from the original date
-const day = originalDate.getUTCDate();
-const month = originalDate.getUTCMonth() + 1; // Months are zero-based, so add 1
-const year = originalDate.getUTCFullYear();
+    // Extract day, month, and year from the original date
+    const day = originalDate.getUTCDate();
+    const month = originalDate.getUTCMonth() + 1; // Months are zero-based, so add 1
+    const year = originalDate.getUTCFullYear();
 
-// Format the date as "DD/MM/YYYY"
-return `${day}/${month}/${year}`;
-  }
+    // Format the date as "DD/MM/YYYY"
+    return `${day}/${month}/${year}`;
+  };
 
   // useEffect(() => {
   //   const backAction = () => {
@@ -73,7 +73,6 @@ return `${day}/${month}/${year}`;
 
   //   return () => backHandler.remove();
   // }, []);
-
 
   // useEffect(() => {
   //   socketService.emit('getUpcomingPlastics', {
@@ -100,7 +99,7 @@ return `${day}/${month}/${year}`;
         title="Plastic Rescue"
       />
 
-      <View style={{height: 70}} />
+      <View style={{ height: 70 }} />
 
       <View
         style={{
@@ -120,10 +119,9 @@ return `${day}/${month}/${year}`;
             paddingVertical: 10,
             paddingHorizontal: 5,
           }}>
-          <Text style={{fontSize: 18, color: 'black'}}>This Week</Text>
-          <Text style={{fontSize: 21, color: '#595959', fontWeight: '800'}}>
-            {/* {plasticCount?.totalCount} */}
-            0
+          <Text style={{ fontSize: 18, color: 'black' }}>This Week</Text>
+          <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
+            {/* {plasticCount?.totalCount} */}0
           </Text>
         </View>
         <View
@@ -137,24 +135,22 @@ return `${day}/${month}/${year}`;
             paddingVertical: 10,
             paddingHorizontal: 5,
           }}>
-          <Text style={{fontSize: 18, color: 'black'}}>All time</Text>
-          <Text style={{fontSize: 21, color: '#595959', fontWeight: '800'}}>
+          <Text style={{ fontSize: 18, color: 'black' }}>All time</Text>
+          <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
             {/* {plasticCount?.todaysCount} */}
             1.2k
           </Text>
         </View>
       </View>
 
-      <Text className={text({type: 'r15', class: 'mb-5'})}>
-          Past rescues
-      </Text>
+      <Text className={text({ type: 'r15', class: 'mb-5' })}>Past rescues</Text>
 
       <FlatList
         data={data}
         //@ts-ignore
         keyExtractor={el => el._id}
         showsVerticalScrollIndicator={false}
-        renderItem={({item}: any) => (
+        renderItem={({ item }: any) => (
           <View
             style={{
               backgroundColor: '#f8f8f8',
@@ -166,7 +162,7 @@ return `${day}/${month}/${year}`;
               alignItems: 'center',
             }}>
             <Image
-              style={{height: 45, width: 45, borderRadius: 50}}
+              style={{ height: 45, width: 45, borderRadius: 50 }}
               source={{
                 uri: item?.user?.photo?.mediaId
                   ? getImageLink(item.user?.photo?.mediaId)
@@ -185,19 +181,19 @@ return `${day}/${month}/${year}`;
                   type: 'r15',
                   class: 'ml-4 flex-1 font-Medium',
                 })}
-                style={{color: '#595959'}}>
-                  {!!item?.isDelivered ? getDate(item?.deliveryDate): 'pending' }
+                style={{ color: '#595959' }}>
+                {!!item?.isDelivered ? getDate(item?.deliveryDate) : 'pending'}
               </Text>
-              <Text className={text({type: 'r15', class: 'ml-4'})}>
+              <Text className={text({ type: 'r15', class: 'ml-4' })}>
                 {getPlasticCounts(item.plastics)}x
               </Text>
-              <TouchableOpacity onPress={()=>handleBottlePress(item)}>
-              <Image
-                style={{height: 35, width: 30}}
-                resizeMode="contain"
-                source={require('../../../../assets/images/bottle.png')}
+              <TouchableOpacity onPress={() => handleBottlePress(item)}>
+                <Image
+                  style={{ height: 35, width: 30 }}
+                  resizeMode="contain"
+                  source={require('../../../../assets/images/bottle.png')}
                 />
-                </TouchableOpacity>
+              </TouchableOpacity>
             </View>
           </View>
         )}

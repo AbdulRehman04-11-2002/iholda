@@ -20,7 +20,7 @@ export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
           </Text>
           <Text className="text-xs text-gray-500 text-center">
             Referral bonus is only available for withdrawal when the invited user passes basic
-            verification and reuses plastic
+            verification and rescue plastic
           </Text>
         </View>
         <View className="border-t-2 border-gray-100 my-1" />

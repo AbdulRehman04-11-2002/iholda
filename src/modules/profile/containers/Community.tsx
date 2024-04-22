@@ -5,6 +5,8 @@ import { height, units } from '../../../utils/helpers';
 import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import TreeSeedModal from '../components/friendTree/TreeSeedModal';
+import { useState } from 'react';
 
 type Props = {
   count: number;
@@ -53,8 +55,14 @@ const CommunityItem = ({ count, title, subTitle, onPress }: Props) => (
 );
 
 const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
+  const [modalVisible, setModalVissible] = useState(false);
+
   const navigation = useNavigation();
   const { user } = useSelector(userSelector);
+
+  const handleModal = () => {
+    setModalVissible(!modalVisible);
+  };
   return (
     <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
       <View className="flex-row justify-between">
@@ -96,7 +104,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
           </View>
         </View>
       </View>
-
+      <Pressable className="mt-5 items-center" onPress={handleModal}>
+        <View className="bg-[#707070] py-4 px-8 rounded-full">
+          <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
+            Start a tree with <Text className="font-black">username</Text>
+          </Text>
+        </View>
+      </Pressable>
       <View className="mt-5 mb-8">
         {/* <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>
           Level <Text className={text({ type: 'b26', class: 'text-black' })}>Bronze 👍</Text>
@@ -117,6 +131,16 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
         <CommunityItem title="Verification" subTitle="Verify your account" count={10} />
         <CommunityItem title="Campaigns" subTitle="Total plastic rescued" count={10} />
       </View>
+      <TreeSeedModal
+        visible={modalVisible}
+        onClose={() => setModalVissible(false)}
+        modalHeading="No seed!"
+        modalText="You only get a seed when you meet this user physically. You can borrow a seed together till you meet each other."
+        buttonText="Meet user"
+        buttonText1="Borrow seed"
+        onPressButton={() => {}}
+        onPressButton1={() => {}}
+      />
     </View>
   );
 };

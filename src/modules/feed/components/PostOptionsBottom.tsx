@@ -12,6 +12,10 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import RNFS from 'react-native-fs';
+import { FFmpegKit } from 'ffmpeg-kit-react-native';
+import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
+import DocumentPicker from 'react-native-document-picker';
 
 interface Props {
   backdropDisappearsIndex?: number;
@@ -24,7 +28,27 @@ interface Props {
   metId?: string;
   callback?: () => void;
   showDelete: boolean;
+  username: string;
+  media: [];
 }
+
+export const convertExternalStorageUriToAbsolutePath = (uri: any) => {
+  console.log('external');
+  let dirToRead = uri.split('tree')[1];
+  dirToRead = '/storage/emulated/0/Download';
+  console.log(dirToRead);
+  return decodeURIComponent(dirToRead);
+};
+
+export const convertInternalStoragePathToAbsolutePath = (uri: any) => {
+  console.log('internal');
+  let dirToRead = uri?.split('primary')[1];
+  const InternalStoragePath = RNFS.ExternalStorageDirectoryPath;
+  console.log(InternalStoragePath);
+  dirToRead = InternalStoragePath + dirToRead.replace(/%3A/g, '%2F');
+  console.log(dirToRead);
+  return decodeURIComponent(dirToRead);
+};
 
 export default function PostOptionsBottom({
   backdropDisappearsIndex = -1,
@@ -37,11 +61,14 @@ export default function PostOptionsBottom({
   metId,
   callback,
   showDelete,
+  username,
+  media,
 }: Props) {
   const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
   const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
   const dispatch = useDispatch();
   const navigation = useNavigation();
+  console.log(media, 'media');
   const { name: screen } = useRoute();
 
   const Backdrop = useCallback(
@@ -58,6 +85,131 @@ export default function PostOptionsBottom({
 
   const closeModal = () => {
     dispatch(showModal(modalInitialState));
+  };
+
+  const downloadAndSaveWatermark = async url => {
+    const filename = url.split('/').pop();
+    const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
+
+    const exists = await RNFS.exists(localPath);
+    if (exists) {
+      console.log('Watermark image already exists:', localPath);
+      return localPath;
+    }
+    try {
+      await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath,
+      }).promise;
+      console.log('Watermark image downloaded:', localPath);
+      return localPath;
+    } catch (error) {
+      console.error('Failed to download watermark image:', error);
+      throw error;
+    }
+  };
+
+  async function downloadAndSaveFontFile(url) {
+    const filename = url.split('/').pop();
+    const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
+
+    const exists = await RNFS.exists(localPath);
+    if (exists) {
+      console.log('Font file already exists:', localPath);
+      return localPath;
+    }
+    try {
+      await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath,
+      }).promise;
+      console.log('Font file downloaded:', localPath);
+      return localPath;
+    } catch (error) {
+      console.error('Failed to download font file:', error);
+      throw error;
+    }
+  }
+
+  const applyWatermarkAndConvert = async (watermarkPath, mediaItem, fontPath, directoryUri) => {
+    let outputMediaPath;
+    let command;
+    const text = `iHolda\\: ${username}`;
+    const fontSize = 16;
+    const textColor = 'white';
+    const textPosition = 'x=(w-text_w-70):y=(h-text_h-25)';
+
+    if (mediaItem.mediaType.includes('video')) {
+      const m3u8Url = getVideoLink(mediaItem.mediaId);
+      outputMediaPath = `${directoryUri}/iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
+      const scaleWatermark = 'scale=70:-1:flags=lanczos';
+      const positionWatermark = 'overlay=W-w-105:H-h-50';
+      command = `-y -i "${m3u8Url}" -i "${watermarkPath}" -filter_complex "[1:v]${scaleWatermark}[scaledWatermark];[0:v][scaledWatermark]${positionWatermark}[videoWithWatermark];[videoWithWatermark]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:${textPosition}" -c:v libx264 -c:a aac "${outputMediaPath}"`;
+    } else if (mediaItem.mediaType.includes('image')) {
+      const imageUrl = getImageLink(mediaItem.mediaId);
+      outputMediaPath = `${directoryUri}/iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
+      const scaleWatermark = 'scale=70:-1:flags=lanczos';
+      const positionWatermark = 'overlay=W-w-90:H-h-50';
+      command = `-y -i "${imageUrl}" -i "${watermarkPath}" -filter_complex "[1:v]${scaleWatermark}[scaledWatermark];[0:v][scaledWatermark]${positionWatermark}[videoWithWatermark];[videoWithWatermark]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:${textPosition}" "${outputMediaPath}"`;
+    }
+    try {
+      await FFmpegKit.execute(command);
+      console.log('Media processing successful:', outputMediaPath);
+      return outputMediaPath;
+    } catch (error) {
+      console.error('Failed to process media:', error);
+      throw error;
+    }
+  };
+
+  const processMedia = async () => {
+    try {
+      let absolutePath;
+      if (media && media.length > 0) {
+        const directory = await DocumentPicker.pickDirectory();
+        if (directory) {
+          if (
+            directory.uri.startsWith('content://com.android.externalstorage.documents/tree/primary')
+          ) {
+            absolutePath = convertInternalStoragePathToAbsolutePath(directory.uri);
+          } else {
+            absolutePath = convertExternalStorageUriToAbsolutePath(directory.uri);
+          }
+          const firstMediaItem = media[0];
+          Toast.show({
+            type: 'info',
+            text1: 'Downloading Media',
+            text2: 'Please wait until the download is complete.',
+          });
+          const fontPath = await downloadAndSaveFontFile(
+            'https://fastupload.io/en/0KmeE3KAZaDm/VjulvranXD5gGw7/BnkmW9Y9azR0y/Roboto-Bold.ttf'
+          );
+          const watermarkPath = await downloadAndSaveWatermark(
+            'https://i.ibb.co/fvTC1sb/icon3.png'
+          );
+          // https://i.ibb.co/4Yny1nv/icon3.png Alternative Url
+          const outputMediaPath: any = await applyWatermarkAndConvert(
+            watermarkPath,
+            firstMediaItem,
+            fontPath,
+            absolutePath
+          );
+          Toast.show({
+            type: 'success',
+            text1: 'Download Complete',
+            text2: 'The media has been successfully downloaded.',
+          });
+        }
+      } else {
+        console.log('No media to process');
+      }
+    } catch (error) {
+      if (DocumentPicker.isCancel(error)) {
+        console.log('User canceled document picker');
+      } else {
+        console.error('Failed to process media:', error);
+      }
+    }
   };
 
   const handleDelete = () => {
@@ -168,7 +320,7 @@ export default function PostOptionsBottom({
         </View>
         <View className="items-center">
           <TouchableOpacity
-            onPress={() => {}}
+            onPress={processMedia}
             className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
             <Feather name="download" color={'white'} size={20} />
           </TouchableOpacity>

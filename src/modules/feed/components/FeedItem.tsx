@@ -454,7 +454,7 @@ const FeedItem = ({
                         isLoaded={isVideoLoaded}
                         setIsLoaded={setIsVideoLoaded}
                         mediaId={item.mediaId}
-                        muted={audio? true:false}
+                        muted={audio ? true : false}
                         paused={
                           !isFocused ||
                           indexRef.current !== currentIndex ||
@@ -530,7 +530,15 @@ const FeedItem = ({
           rating={ratingData?.star ? ratingData?.star : rating}
           comments={commentData?.length}
           onPressPostOpts={() =>
-            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet)
+            onPressPostOpts(
+              id,
+              userId1,
+              userId2,
+              !isMet ? true : createdByMe,
+              isMet,
+              username1,
+              media
+            )
           }
           onPressLike={() => {
             console.log('like');

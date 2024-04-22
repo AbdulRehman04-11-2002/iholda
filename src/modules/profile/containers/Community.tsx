@@ -139,7 +139,10 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
         buttonText="Meet user"
         buttonText1="Borrow seed"
         onPressButton={() => {}}
-        onPressButton1={() => {}}
+        onPressButton1={() => {
+          navigation.navigate('BorrowSeed');
+          setModalVissible(false);
+        }}
       />
     </View>
   );

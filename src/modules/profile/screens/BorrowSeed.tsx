@@ -1,0 +1,40 @@
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { text } from '../../../theme/text';
+import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
+
+const BorrowSeed = () => {
+  return (
+    <View className="flex-1 bg-white">
+      <FreindTreeHeader />
+      <View className="flex-1">
+        <View className="mt-5 px-8 items-center">
+          <View className="bg-[#f2f2f2] w-full h-[250px] rounded-lg">
+            <Image source={{}} />
+          </View>
+          <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-black`}>Apple seed</Text>
+          <Pressable className="border px-10 py-2 rounded-lg">
+            <Text className={`${text({ type: 'l20' })} text-black`}>
+              Price:100<Text className="font-black">CP</Text>
+            </Text>
+          </Pressable>
+        </View>
+
+        <View className="flex-1 justify-end mb-20 px-8 items-center gap-3">
+          <Text className={`${text({ type: 'r10' })} text-center`}>
+            To borrow this seed, both you and user2 will need to deposit 50cp each and this will be
+            refunded into your accounts when you meet each other.
+          </Text>
+          <Pressable className="bg-[#117025] px-10 py-3 rounded-full">
+            <Text className={`${text({ type: 'r12' })} font-black text-white`}>
+              {' '}
+              Accept and proceed
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default BorrowSeed;

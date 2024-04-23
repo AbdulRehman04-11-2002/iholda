@@ -3,10 +3,10 @@ import React from 'react';
 import { text } from '../../../theme/text';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 
-const BorrowSeed = () => {
+const BorrowSeed = ({ navigation }: any) => {
   return (
     <View className="flex-1 bg-white">
-      <FreindTreeHeader />
+      <FreindTreeHeader label="Seeds" anotherLabel={true} />
       <View className="flex-1">
         <View className="mt-5 px-8 items-center">
           <View className="bg-[#f2f2f2] w-full h-[250px] rounded-lg">
@@ -25,7 +25,9 @@ const BorrowSeed = () => {
             To borrow this seed, both you and user2 will need to deposit 50cp each and this will be
             refunded into your accounts when you meet each other.
           </Text>
-          <Pressable className="bg-[#117025] px-10 py-3 rounded-full">
+          <Pressable
+            className="bg-[#117025] px-10 py-3 rounded-full"
+            onPress={() => navigation.navigate('FreindTree')}>
             <Text className={`${text({ type: 'r12' })} font-black text-white`}>
               {' '}
               Accept and proceed

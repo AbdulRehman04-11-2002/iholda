@@ -48,6 +48,7 @@ import { SlideViewScreen } from '../modules/profile/screens/SlideVideoViewScreen
 import { setFcmToken } from '../store/auth/userSlice';
 import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
 import BorrowSeed from '../modules/profile/screens/BorrowSeed';
+import FreindTree from '../modules/profile/screens/FreindTree';
 
 const MainStack = createNativeStackNavigator();
 
@@ -236,6 +237,7 @@ export default function MainNavigator({ fcmToken }: any) {
           />
           <MainStack.Screen options={commonOptions} name="ReportScreen" component={ReportPost} />
           <MainStack.Screen options={commonOptions} name="BorrowSeed" component={BorrowSeed} />
+          <MainStack.Screen options={commonOptions} name="FreindTree" component={FreindTree} />
         </MainStack.Navigator>
       </NavigationContainer>
       <DeletePostModal />

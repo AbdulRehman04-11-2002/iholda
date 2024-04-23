@@ -1,0 +1,91 @@
+import { View, Text, Image, Pressable, ScrollView } from 'react-native';
+import React from 'react';
+import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
+import { text } from '../../../theme/text';
+import Entypo from 'react-native-vector-icons/Entypo';
+
+const HealthFriendTree = () => {
+  return (
+    <View className="flex-1 bg-white">
+      <FreindTreeHeader label="Friend Tree" />
+      <ScrollView className="flex-1">
+        <View className="flex-1">
+          <View className="mt-16 px-8 items-center">
+            <Text className={`${text({ type: 'b26' })} font-black text-[#868686]`}>
+              6d : 23h : 59m : 31s{' '}
+            </Text>
+            <Text className={`${text({ type: 'r14' })} text-[#c2c2c2] mt-2`}>
+              Left for tree to start producing
+            </Text>
+          </View>
+          <View className="flex-row items-center justify-between px-2 mt-28">
+            <View className="flex-row justify-center">
+              <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
+                <Image
+                  source={require('../../../../assets/images/girl-image.png')}
+                  className="h-full w-full"
+                />
+              </View>
+              <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
+                <Image
+                  source={require('../../../../assets/images/girl-imag-1.png')}
+                  className="h-full w-full"
+                />
+              </View>
+            </View>
+            <View className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
+              <Text className={`${text({ type: 'r12' })}`}>Lv.0</Text>
+              <View className="flex-row items-center gap-1">
+                <View className="bg-white rounded-sm px-1 border border-gray-400">
+                  <Image source={require('../../../../assets/images/plus.png')} />
+                </View>
+                <Text className={`${text({ type: 'r12' })}`}>400</Text>
+              </View>
+            </View>
+          </View>
+          <View className="">
+            <View className="absolute z-10 left-[43%] -top-5">
+              <View className="bg-[#292d32] w-[68] h-[48] absolute top-9 rounded-b-full" />
+              <Image
+                source={require('../../../../assets/images/seed-icon.png')}
+                className="w-[78px] h-[78px]"
+              />
+            </View>
+            <View className="mt-2 relative">
+              <View className="w-full h-2 bg-[#537c2b]" />
+              <View className="w-full h-52 bg-[#3c1f1b] " />
+            </View>
+          </View>
+          <View className="mt-5 flex-row justify-center items-center">
+            <View className="items-center">
+              <View className="px-20 py-4 border border-black rounded-md justify-center">
+                <Image
+                  source={require('../../../../assets/images/apple.png')}
+                  className="absolute left-6"
+                />
+                <Text className={`${text({ type: 'b20' })} font-black tracking-wide`}>0/0</Text>
+              </View>
+              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>Production</Text>
+            </View>
+            <Pressable className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
+              <Entypo name="plus" color={'white'} />
+            </Pressable>
+          </View>
+          <View className="mt-5 items-center px-8">
+            <Pressable
+              //   onPress={handleModal}
+              className="bg-[#c4c4c4] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
+              <Text className={`${text({ type: 'b16' })} text-white font-black`}>Harvest</Text>
+            </Pressable>
+            <Text className={`${text({ type: 'r10' })} pt-4 text-center text-[#9d9d9d]`}>
+              You can harvest every 1 hour. Production will stop when cap is reached and will only
+              continue when you harvest.
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default HealthFriendTree;

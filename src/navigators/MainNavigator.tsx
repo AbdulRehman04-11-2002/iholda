@@ -50,6 +50,7 @@ import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
 import BorrowSeed from '../modules/profile/screens/BorrowSeed';
 import FreindTree from '../modules/profile/screens/FreindTree';
 import PlantFriendTree from '../modules/profile/screens/PlantFriendTree';
+import HealthFriendTree from '../modules/profile/screens/HealthFriendTree';
 
 const MainStack = createNativeStackNavigator();
 
@@ -243,6 +244,11 @@ export default function MainNavigator({ fcmToken }: any) {
             options={commonOptions}
             name="PlantFriendTree"
             component={PlantFriendTree}
+          />
+          <MainStack.Screen
+            options={commonOptions}
+            name="HealthFriendTree"
+            component={HealthFriendTree}
           />
         </MainStack.Navigator>
       </NavigationContainer>

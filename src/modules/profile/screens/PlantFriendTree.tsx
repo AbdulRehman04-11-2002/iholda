@@ -4,7 +4,7 @@ import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 
-const PlantFriendTree = () => {
+const PlantFriendTree = ({ navigation }: any) => {
   const [isModal, setIsModal] = React.useState(false);
 
   const handleModal = () => {
@@ -70,7 +70,7 @@ const PlantFriendTree = () => {
         buttonText1="Learn More"
         onPressButton={() => setIsModal(false)}
         onPressButton1={() => {
-          //   navigation.navigate('BorrowSeed');
+          navigation.navigate('HealthFriendTree');
           setIsModal(false);
         }}
       />

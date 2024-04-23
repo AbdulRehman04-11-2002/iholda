@@ -25,7 +25,7 @@ const FreindTree = ({ navigation }: any) => {
           </Text>
           <Pressable
             className="bg-black px-12 py-3 rounded-full"
-            onPress={() => navigation.navigate('FreindTree')}>
+            onPress={() => navigation.navigate('PlantFriendTree')}>
             <Text className={`${text({ type: 'r12' })} font-black text-white`}> Close</Text>
           </Pressable>
         </View>

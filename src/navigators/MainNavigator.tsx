@@ -49,6 +49,7 @@ import { setFcmToken } from '../store/auth/userSlice';
 import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
 import BorrowSeed from '../modules/profile/screens/BorrowSeed';
 import FreindTree from '../modules/profile/screens/FreindTree';
+import PlantFriendTree from '../modules/profile/screens/PlantFriendTree';
 
 const MainStack = createNativeStackNavigator();
 
@@ -238,6 +239,11 @@ export default function MainNavigator({ fcmToken }: any) {
           <MainStack.Screen options={commonOptions} name="ReportScreen" component={ReportPost} />
           <MainStack.Screen options={commonOptions} name="BorrowSeed" component={BorrowSeed} />
           <MainStack.Screen options={commonOptions} name="FreindTree" component={FreindTree} />
+          <MainStack.Screen
+            options={commonOptions}
+            name="PlantFriendTree"
+            component={PlantFriendTree}
+          />
         </MainStack.Navigator>
       </NavigationContainer>
       <DeletePostModal />

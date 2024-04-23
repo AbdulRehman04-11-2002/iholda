@@ -51,6 +51,7 @@ import BorrowSeed from '../modules/profile/screens/BorrowSeed';
 import FreindTree from '../modules/profile/screens/FreindTree';
 import PlantFriendTree from '../modules/profile/screens/PlantFriendTree';
 import HealthFriendTree from '../modules/profile/screens/HealthFriendTree';
+import TreeProductionLevelHealth from '../modules/profile/screens/TreeProductionLevelHealth';
 
 const MainStack = createNativeStackNavigator();
 
@@ -249,6 +250,11 @@ export default function MainNavigator({ fcmToken }: any) {
             options={commonOptions}
             name="HealthFriendTree"
             component={HealthFriendTree}
+          />
+          <MainStack.Screen
+            options={commonOptions}
+            name="TreeProductionLevelHealth"
+            component={TreeProductionLevelHealth}
           />
         </MainStack.Navigator>
       </NavigationContainer>

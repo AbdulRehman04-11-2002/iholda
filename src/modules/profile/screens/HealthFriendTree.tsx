@@ -4,7 +4,7 @@ import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 
-const HealthFriendTree = () => {
+const HealthFriendTree = ({ navigation }: any) => {
   return (
     <View className="flex-1 bg-white">
       <FreindTreeHeader label="Friend Tree" />
@@ -73,7 +73,7 @@ const HealthFriendTree = () => {
           </View>
           <View className="mt-5 items-center px-8">
             <Pressable
-              //   onPress={handleModal}
+              onPress={() => navigation.navigate('TreeProductionLevelHealth')}
               className="bg-[#c4c4c4] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
               <Text className={`${text({ type: 'b16' })} text-white font-black`}>Harvest</Text>
             </Pressable>

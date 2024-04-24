@@ -3,21 +3,32 @@ import React from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 
 const HealthFriendTree = ({ navigation }: any) => {
+  const [sunImage, setSunImage] = React.useState(false);
+  const [seedUpgrade, setSeedUpgrade] = React.useState(false);
+  const [bigtree, setBigTree] = React.useState(false);
   return (
     <View className="flex-1 bg-white">
       <FreindTreeHeader label="Friend Tree" />
       <ScrollView className="flex-1">
         <View className="flex-1">
-          <View className="mt-16 px-8 items-center">
-            <Text className={`${text({ type: 'b26' })} font-black text-[#868686]`}>
-              6d : 23h : 59m : 31s{' '}
-            </Text>
-            <Text className={`${text({ type: 'r14' })} text-[#c2c2c2] mt-2`}>
-              Left for tree to start producing
-            </Text>
-          </View>
+          {sunImage && (
+            <View className="px-10">
+              <Image source={require('../../../../assets/images/Sun.png')} className="h-16 w-16" />
+            </View>
+          )}
+          {!bigtree && (
+            <View className="mt-20 px-8 items-center">
+              <Text className={`${text({ type: 'b26' })} font-black text-[#868686]`}>
+                6d : 23h : 59m : 31s{' '}
+              </Text>
+              <Text className={`${text({ type: 'r14' })} text-[#c2c2c2] mt-2`}>
+                Left for tree to start producing
+              </Text>
+            </View>
+          )}
           <View className="flex-row items-center justify-between px-2 mt-28">
             <View className="flex-row justify-center">
               <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
@@ -37,19 +48,39 @@ const HealthFriendTree = ({ navigation }: any) => {
               <Text className={`${text({ type: 'r12' })}`}>Lv.0</Text>
               <View className="flex-row items-center gap-1">
                 <View className="bg-white rounded-sm px-1 border border-gray-400">
-                  <Image source={require('../../../../assets/images/plus.png')} />
+                  <FontAwesome name="plus" color={'red'} size={15} />
                 </View>
                 <Text className={`${text({ type: 'r12' })}`}>400</Text>
               </View>
             </View>
           </View>
           <View className="">
-            <View className="absolute z-10 left-[43%] -top-5">
-              <View className="bg-[#292d32] w-[68] h-[48] absolute top-9 rounded-b-full" />
-              <Image
-                source={require('../../../../assets/images/seed-icon.png')}
-                className="w-[78px] h-[78px]"
+            <View className={`absolute z-10 ${bigtree ? 'left-[35%]' : 'left-[43%]'} -top-4`}>
+              <View
+                className={`bg-[#292d32] ${
+                  bigtree ? 'w-[150] h-[38]' : seedUpgrade ? 'w-[58] h-[38]' : 'w-[68] h-[48]'
+                }  absolute top-8 rounded-b-3xl`}
               />
+              {bigtree ? (
+                <Image
+                  source={require('../../../../assets/images/Big_tree.png')}
+                  className="absolute -top-[100px]"
+                />
+              ) : (
+                <>
+                  {seedUpgrade ? (
+                    <Image
+                      source={require('../../../../assets/images/SeddUpgrade.png')}
+                      className="absolute -top-20 -left-4"
+                    />
+                  ) : (
+                    <Image
+                      source={require('../../../../assets/images/Seed.png')}
+                      className="w-[78px] h-[78px]"
+                    />
+                  )}
+                </>
+              )}
             </View>
             <View className="mt-2 relative">
               <View className="w-full h-2 bg-[#537c2b]" />
@@ -60,8 +91,8 @@ const HealthFriendTree = ({ navigation }: any) => {
             <View className="items-center">
               <View className="px-20 py-4 border border-black rounded-md justify-center">
                 <Image
-                  source={require('../../../../assets/images/apple.png')}
-                  className="absolute left-6"
+                  source={require('../../../../assets/images/Apple.png')}
+                  className="absolute left-6 w-6 h-8"
                 />
                 <Text className={`${text({ type: 'b20' })} font-black tracking-wide`}>0/0</Text>
               </View>
@@ -71,7 +102,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               <Entypo name="plus" color={'white'} />
             </Pressable>
           </View>
-          <View className="mt-5 items-center px-8">
+          <View className="mt-5 items-center px-8 mb-5">
             <Pressable
               onPress={() => navigation.navigate('TreeProductionLevelHealth')}
               className="bg-[#c4c4c4] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">

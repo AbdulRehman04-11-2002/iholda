@@ -34,7 +34,7 @@ const PlantFriendTree = ({ navigation }: any) => {
           </View>
           <View className="flex-row justify-center mt-5">
             <Image
-              source={require('../../../../assets/images/seed-icon.png')}
+              source={require('../../../../assets/images/Seed.png')}
               className="w-[68px] h-[68px]"
             />
           </View>

@@ -2,7 +2,7 @@ import { View, Text, ScrollView, FlatList, Pressable } from 'react-native';
 import React from 'react';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { text } from '../../../theme/text';
-const TreeProductionLevelHealth = () => {
+const TreeProductionLevelHealth = ({ navigation }: any) => {
   const [list, setList] = React.useState<number>();
 
   const handleList = (index: number) => {
@@ -11,7 +11,7 @@ const TreeProductionLevelHealth = () => {
   return (
     <View className="flex-1 bg-[#3b3b3b]">
       <View className="pt-8 pb-3 px-5">
-        <Entypo name="cross" size={30} color={'#fff'} />
+        <Entypo name="cross" size={30} color={'#fff'} onPress={() => navigation.goBack()} />
       </View>
       <ScrollView className="flex-1">
         <View className="flex-1">
@@ -53,7 +53,7 @@ const TreeProductionLevelHealth = () => {
               to improve your tree health.
             </Text>
             <Pressable
-              onPress={() => {}}
+              onPress={() => navigation.navigate('IncreaseTreeHealth')}
               className="bg-[#ff0000] items-center w-1/2 py-3 px-8 rounded-full my-3">
               <Text className={`${text({ type: 'b16' })} text-white font-black`}>Learn More</Text>
             </Pressable>

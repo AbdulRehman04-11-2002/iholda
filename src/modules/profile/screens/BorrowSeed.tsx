@@ -9,8 +9,8 @@ const BorrowSeed = ({ navigation }: any) => {
       <FreindTreeHeader label="Seeds" anotherLabel={true} />
       <View className="flex-1">
         <View className="mt-5 px-8 items-center">
-          <View className="bg-[#f2f2f2] w-full h-[250px] rounded-lg">
-            <Image source={{}} />
+          <View className="bg-[#f2f2f2] w-full h-[250px] rounded-lg justify-center items-center">
+            <Image source={require('../../../../assets/images/Seed.png')} />
           </View>
           <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-black`}>Apple seed</Text>
           <Pressable className="border px-10 py-2 rounded-lg">

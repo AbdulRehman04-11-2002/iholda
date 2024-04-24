@@ -1,4 +1,4 @@
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector, useDispatch, batch } from 'react-redux';
 import Api from '../../../services/Api';
 import { clearUser, selectUser, setUser } from '../../../store/userDataSlice';
 import { useEffect, useState } from 'react';
@@ -6,7 +6,7 @@ import { CommonActions, useNavigation, useRoute } from '@react-navigation/native
 import wretch from 'wretch';
 import { setInvitees } from '../../../store/settings/inviteeSlice';
 import Toast from 'react-native-toast-message';
-import { setUserInfo } from '../../../store/auth/userSlice';
+import { resetToken, setUserInfo } from '../../../store/auth/userSlice';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import Geolocation from 'react-native-geolocation-service';
 import { launchImageLibrary } from 'react-native-image-picker';
@@ -327,6 +327,7 @@ export const useSettingActions = () => {
       const response = await Api.logout(requestBody, accessToken);
       dispatch(clearUser());
       dispatch(setInvitees({}));
+      dispatch(resetToken());
       console.log(requestBody, 'logout');
       storage.delete('tokensAndQueryId');
       setLoading(false);

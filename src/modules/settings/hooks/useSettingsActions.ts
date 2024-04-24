@@ -149,7 +149,9 @@ export const useSettingActions = () => {
 
   const handleDeleteAccount = async () => {
     const result = await Api.deleteAccount();
-    console.log(result);
+    dispatch(clearUser());
+    dispatch(setInvitees({}));
+    dispatch(resetToken());
     navigation.dispatch(
       CommonActions.reset({
         index: 0,

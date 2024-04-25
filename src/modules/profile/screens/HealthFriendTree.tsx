@@ -6,9 +6,10 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 
 const HealthFriendTree = ({ navigation }: any) => {
-  const [sunImage, setSunImage] = React.useState(false);
-  const [seedUpgrade, setSeedUpgrade] = React.useState(false);
-  const [bigtree, setBigTree] = React.useState(false);
+  const [sunImage, setSunImage] = React.useState(true);
+  const [toolImage, setToolImage] = React.useState(true);
+  const [seedUpgrade, setSeedUpgrade] = React.useState(true);
+  const [bigtree, setBigTree] = React.useState(true);
   return (
     <View className="flex-1 bg-white">
       <FreindTreeHeader label="Friend Tree" />
@@ -16,7 +17,12 @@ const HealthFriendTree = ({ navigation }: any) => {
         <View className="flex-1">
           {sunImage && (
             <View className="px-10">
-              <Image source={require('../../../../assets/images/Sun.png')} className="h-16 w-16" />
+              <Image source={require('../../../../assets/images/Sun.png')} className="h-20 w-20" />
+            </View>
+          )}
+          {toolImage && (
+            <View className="absolute top-28 left-2">
+              <Image source={require('../../../../assets/images/Tool.png')} className="h-12 w-12" />
             </View>
           )}
           {!bigtree && (
@@ -104,7 +110,7 @@ const HealthFriendTree = ({ navigation }: any) => {
           </View>
           <View className="mt-5 items-center px-8 mb-5">
             <Pressable
-              onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+              onPress={() => navigation.navigate('Harvesting')}
               className="bg-[#c4c4c4] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
               <Text className={`${text({ type: 'b16' })} text-white font-black`}>Harvest</Text>
             </Pressable>

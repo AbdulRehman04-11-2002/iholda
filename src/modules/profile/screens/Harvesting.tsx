@@ -1,0 +1,70 @@
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { text } from '../../../theme/text';
+import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
+import Entypo from 'react-native-vector-icons/Entypo';
+
+const Harvesting = ({ navigation }: any) => {
+  return (
+    <View className="flex-1 bg-white">
+      <View className="pt-8 pb-3 px-5">
+        <Entypo name="cross" size={30} color={'#000'} onPress={() => navigation.goBack()} />
+      </View>
+      <View className="flex-row-reverse px-4 pb-4">
+        <View className="flex-row items-center gap-1">
+          <Image source={require('../../../../assets/images/Apple.png')} className="w-4 h-5" />
+          <Text className="text-lg">20</Text>
+        </View>
+      </View>
+      <View className="flex-1">
+        <View className="mt-5 px-12">
+          <View className="border border-black w-full h-[180px] rounded-2xl justify-center items-center">
+            <Image source={require('../../../../assets/images/Tools.png')} />
+            <Text className={`text-[#969696] absolute bottom-5`}>Harvesting...</Text>
+          </View>
+          <View className="flex-row mt-3 items-center">
+            <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
+              Harvest capacity: 20/700
+            </Text>
+            <Pressable className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
+              <Entypo name="plus" color={'white'} />
+            </Pressable>
+          </View>
+          <View className="border h-5 rounded-md">
+            <View className="bg-green-600 absolute bottom-[-1px] left-[-1] w-10 h-5 rounded-md" />
+          </View>
+          <View className="flex-row mt-2 items-center">
+            <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
+              Harvesting speed: 120/h
+            </Text>
+            <Pressable className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
+              <Entypo name="plus" color={'white'} />
+            </Pressable>
+          </View>
+          <View className="flex-row items-center">
+            <Text className={`${text({ type: 'r14' })} text-[#969696]`}>
+              Time remaining to complete : 00:10:39
+            </Text>
+            <Pressable className="bg-[#b2b948] ml-2 h-4 border border-gray-400 items-center justify-center rounded-sm">
+              <Entypo name="plus" color={'white'} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View className="flex-1 pt-20 px-8 items-center gap-12">
+          <View className="flex-row item-center gap-2">
+            <Text className={`${text({ type: 'b34' })} text-center text-green-500`}>+20</Text>
+            <Image source={require('../../../../assets/images/Apple.png')} className="w-8 h-10" />
+          </View>
+          <Pressable
+            onPress={() => navigation.navigate('Harvesting')}
+            className="bg-[#b2b948] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
+            <Text className={`${text({ type: 'b16' })} text-white font-black`}>COLLECT ALL</Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default Harvesting;

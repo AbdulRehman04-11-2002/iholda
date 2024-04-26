@@ -74,7 +74,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
                 source={{
                   uri: getImageLink(item?.post?.thumbnail?.mediaId),
                 }}
-                className="w-full rounded-t-md h-full"
+                className="w-full rounded-t-md h-full bg-black"
               />
               <AntDesign
                 name="play"
@@ -92,7 +92,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
           ) : (
             <Image
               source={{ uri: getImageLink(item?.post?.media[0]?.mediaId) }}
-              className="w-full rounded-t-md h-full"
+              className="w-full rounded-t-md h-full bg-black"
             />
           )}
         </View>

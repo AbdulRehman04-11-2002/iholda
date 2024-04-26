@@ -1,21 +1,21 @@
-import {KeyboardAvoidingView, Platform, View} from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import {RouteProp, useRoute} from '@react-navigation/native';
+import { RouteProp, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
-import {useMutation} from 'react-query';
+import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
-import {text} from '../../../theme/text';
+import { text } from '../../../theme/text';
 
-import {AuthStackParamList} from '../AuthStackNavigator';
+import { AuthStackParamList } from '../AuthStackNavigator';
 import OtpPhoneConfirmationModal from '../components/OtpPhoneConfirmationModal';
-import {useSignInActions} from '../hooks/useSignInActions';
+import { useSignInActions } from '../hooks/useSignInActions';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 
 const SignInScreen = () => {
-  const {params} = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
+  const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
   const sendCodeMutation = useMutation(Api.sendCodeForForgotPin);
   const {
     pin,
@@ -38,10 +38,10 @@ const SignInScreen = () => {
     <AppKeyboardAvoidView>
       <Animated.View
         className={'flex-1 bg-blue justify-center px-7 pt-10'}
-        style={{paddingTop: 40}}>
+        style={{ paddingTop: 40 }}>
         <View>
           <Animated.Text
-            className={text({type: 'b44', class: 'text-white'})}
+            className={text({ type: 'b44', class: 'text-white' })}
             style={animatedTextStyle}>
             Enter your pin
           </Animated.Text>
@@ -53,7 +53,7 @@ const SignInScreen = () => {
             maxLength={4}
             returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
             onChangeText={setPin}
-            placeholder="Enter Pin"
+            placeholder="1234"
             keyboardType="number-pad"
             customInputClass="text-white py-5 text-18 text-center"
           />
@@ -71,7 +71,7 @@ const SignInScreen = () => {
           type="ghost"
           title="forgot pin?"
           onPress={() => setShowConfirmationModal(true)}
-          customTextClass={text({type: 'r20', class: 'text-white mb-4'})}
+          customTextClass={text({ type: 'r20', class: 'text-white mb-4' })}
         />
         <ErrorModal errorText={errorMessage} />
         <OtpPhoneConfirmationModal

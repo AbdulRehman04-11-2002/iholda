@@ -24,6 +24,7 @@ interface Props {
   metId?: string;
   callback?: () => void;
   showDelete: boolean;
+  openShareModal?: () => void;
 }
 
 export default function PostOptionsBottom({
@@ -37,6 +38,7 @@ export default function PostOptionsBottom({
   metId,
   callback,
   showDelete,
+  openShareModal,
 }: Props) {
   const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
   const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
@@ -176,7 +178,7 @@ export default function PostOptionsBottom({
         </View>
         <View className="items-center">
           <TouchableOpacity
-            onPress={() => {}}
+            onPress={openShareModal}
             className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
             <Feather name="share" color={'white'} size={20} />
           </TouchableOpacity>

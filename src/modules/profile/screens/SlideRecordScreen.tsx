@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -16,7 +16,6 @@ import {
   useCameraPermission,
   useMicrophonePermission,
 } from 'react-native-vision-camera';
-import { useIsFocused } from '@react-navigation/native';
 import Icons from '../../../components/Icons';
 import { SendIcon } from '../../../../assets/referralGift';
 import Video from 'react-native-video';
@@ -46,7 +45,6 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   const microphonePermission = useMicrophonePermission();
   const MAX_RECORDING_TIME = 60;
   const dispatch = useDispatch();
-  const isFocused = useIsFocused();
   const { token } = useSelector(tokensSelector);
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -54,6 +52,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   const device = useCameraDevice(cameraType);
   const [remainingTime, setRemainingTime] = useState(MAX_RECORDING_TIME);
   const [recordedVideo, setRecordedVideo] = useState(null);
+  const [isActive, setIsActive] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const ongoingUpload = useSelector((state: any) =>
     state.chatProgress.some(progress => !progress.isCompleted)
@@ -69,18 +68,14 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     return 'Loading...';
   };
 
-  // useEffect(() => {
-  //   const backAction = () => {
-  //     navigation.goBack();
-  //     return true;
-  //   };
-  //   const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-  //   return () => backHandler.remove();
-  // }, [navigation]);
-
-  const toggleCameraType = () => {
-    setCameraType(currentType => (currentType === 'back' ? 'front' : 'back'));
-  };
+  useEffect(() => {
+    const backAction = () => {
+      navigation.goBack();
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [navigation]);
 
   const getPermissions = async () => {
     if (!cameraPermission.hasPermission) {
@@ -134,6 +129,17 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       setIsRecording(false);
     }
   };
+
+  const onFlipCameraPressed = useCallback(() => {
+    setIsActive(false);
+  }, [isActive]);
+  useEffect(() => {
+    if (!isActive) {
+      cameraType === 'front' ? setCameraType('back') : setCameraType('front');
+      setIsActive(true);
+    }
+    return () => {};
+  }, [isActive]);
 
   const handleRecordPress = () => {
     if (isRecording) {
@@ -297,7 +303,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         <View
           style={{ marginTop: 20, flex: 1 }}
           className="overflow-hidden rounded-[30px] mt-4 border-white border relative">
-          {isFocused &&
+          {isActive &&
           device &&
           !recordedVideo &&
           cameraPermission.hasPermission &&
@@ -331,11 +337,11 @@ export const SlideRecordScreen = ({ navigation }: any) => {
               <TouchableOpacity className={`mx-4 my-5 `} onPress={() => navigation.goBack()}>
                 <Icons.CrossIcon color="white" />
               </TouchableOpacity>
-              {/* <TouchableOpacity
-              style={{ marginVertical: 16, marginHorizontal: 20 }}
-              onPress={toggleCameraType}>
-              <FontAwesome6 name="sync" size={22} color="#fff" />
-            </TouchableOpacity> */}
+              <TouchableOpacity
+                style={{ marginVertical: 16, marginHorizontal: 20 }}
+                onPress={onFlipCameraPressed}>
+                <FontAwesome6 name="sync" size={22} color="#fff" />
+              </TouchableOpacity>
             </View>
           )}
           {!recordedVideo && (

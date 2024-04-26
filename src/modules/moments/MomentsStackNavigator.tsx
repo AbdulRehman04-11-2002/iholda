@@ -14,11 +14,7 @@ import MomentsSelfieScreen from './screens/MomentsSelfieScreen';
 import MomentsUploadScreen from './screens/MomentsUploadScreen';
 import PostCameraScreen from './screens/PostCameraScreen';
 import PostPreviewScreen from './screens/PostPreviewScreen';
-import {
-  MatchedUserType,
-  MomentsMoodParams,
-  PostScreenParams,
-} from '../../types/MomentsTypes';
+import { MatchedUserType, MomentsMoodParams, PostScreenParams } from '../../types/MomentsTypes';
 
 export type MomentsStackParamList = {
   PostCamera: undefined;
@@ -52,11 +48,11 @@ export default function MomentsStackNavigator() {
         options={commonOptions}
         component={MomentsQrScanScreen}
       />
-      <MomentsStack.Screen
+      {/* <MomentsStack.Screen
         name="MomentsQrCode"
         options={commonOptions}
         component={MomentsQRCodeScreen}
-      />
+      /> */}
       <MomentsStack.Screen
         name="MomentsMatch"
         options={commonOptions}
@@ -82,11 +78,7 @@ export default function MomentsStackNavigator() {
         options={commonOptions}
         component={MomentDetailsScreen}
       />
-      <MomentsStack.Screen
-        name="PostCamera"
-        options={commonOptions}
-        component={PostCameraScreen}
-      />
+      <MomentsStack.Screen name="PostCamera" options={commonOptions} component={PostCameraScreen} />
       <MomentsStack.Screen
         name="PostPreview"
         options={commonOptions}

@@ -12,6 +12,7 @@ interface CustomInputProps {
   error: string | undefined;
   field: string;
   containerClass?: any;
+  maxLength?: number;
 }
 
 export const CustomSettingsInput = ({ keyboardType = 'default', ...props }: CustomInputProps) => {
@@ -31,11 +32,12 @@ export const CustomSettingsInput = ({ keyboardType = 'default', ...props }: Cust
         keyboardType={keyboardType}
         onChangeText={handleChangeText}
         value={props.value}
-        style={{ color:'black'}}
+        style={{ color: 'black' }}
         className={`bg-trasparent border border-black rounded-xl h-12 px-4 w-full ${
           props.customTextInputClass
         } ${hasError ? 'border-red-600 border-2' : ''}`}
         placeholderTextColor={props.error ? 'red' : 'gray'}
+        maxLength={props.maxLength}
       />
       <View className="h-5">
         {props.error && <Text style={{ color: 'red' }}>{props.error}</Text>}

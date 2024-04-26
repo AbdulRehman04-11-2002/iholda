@@ -4,7 +4,7 @@ import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/n
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import { useMutation, useQuery } from 'react-query';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import { resetState, setMatchedUser } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
@@ -25,6 +25,7 @@ import {
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import LocationErrorMOdal from '../components/LocationErrorModal';
 import { useSettingActions } from '../../settings/hooks/useSettingsActions';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -46,6 +47,7 @@ const MomentsQrScanScreen = () => {
   const dispatch = useDispatch();
   const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
+  const { user } = useSelector(userSelector);
   const [isInitialized, setIsInitialized] = useState(false);
   const [isError, setIsErrror] = useState(false);
   const isFocused = useIsFocused();
@@ -53,6 +55,7 @@ const MomentsQrScanScreen = () => {
   const [errorMessages, setErrorMessages] = useState('');
   console.log('🚀 ~ MomentsQrScanScreen ~ errorMessage:', errorMessages);
   useQuery('currentUserProfile', Api.getUserProfile0);
+  console.log();
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { handleLocationPress } = useSettingActions();
   useEffect(() => {
@@ -128,6 +131,10 @@ const MomentsQrScanScreen = () => {
   const onSuccessMet = (data: any) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
     if (!data) return Alert.alert('Error', 'Invalid QR Code');
+    if (data.data.user._id === user._id) {
+      setIsErrror(false);
+      return Alert.alert('Error', 'Please scan a different QR Code');
+    }
     if (!data.data.metBefore) {
       navigate('MomentsMatch', {
         id: 12343,
@@ -171,6 +178,7 @@ const MomentsQrScanScreen = () => {
   };
 
   const onBarCodeScanned = useCallback((codes: Code[]) => {
+    console.log(isLoading, 'pipipo');
     if (isLoading) return;
     const value = codes[0]?.value;
     if (value == null) return;
@@ -222,7 +230,6 @@ const MomentsQrScanScreen = () => {
                 </Text>
               </View>
             )}
-
           </View>
         </View>
 

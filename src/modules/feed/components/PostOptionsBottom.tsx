@@ -112,7 +112,7 @@ export default function PostOptionsBottom({
 
   async function downloadAndSaveFontFile(url) {
     const filename = url.split('/').pop();
-    const localPath = `/storage/emulated/0/Download/${filename}`;
+    const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
 
     const exists = await RNFS.exists(localPath);
     if (exists) {
@@ -143,13 +143,13 @@ export default function PostOptionsBottom({
 
     if (mediaItem.mediaType.includes('video')) {
       const m3u8Url = getVideoLink(mediaItem.mediaId);
-      outputMediaPath = `${directoryUri}/iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
+      outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
       const scaleWatermark = 'scale=70:-1:flags=lanczos';
       const positionWatermark = 'overlay=W-w-105:H-h-50';
       command = `-y -i "${m3u8Url}" -i "${watermarkPath}" -filter_complex "[1:v]${scaleWatermark}[scaledWatermark];[0:v][scaledWatermark]${positionWatermark}[videoWithWatermark];[videoWithWatermark]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:${textPosition}" -c:v libx264 -c:a aac "${outputMediaPath}"`;
     } else if (mediaItem.mediaType.includes('image')) {
       const imageUrl = getImageLink(mediaItem.mediaId);
-      outputMediaPath = `${directoryUri}/iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
+      outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
       const scaleWatermark = 'scale=70:-1:flags=lanczos';
       const positionWatermark = 'overlay=W-w-90:H-h-50';
       command = `-y -i "${imageUrl}" -i "${watermarkPath}" -filter_complex "[1:v]${scaleWatermark}[scaledWatermark];[0:v][scaledWatermark]${positionWatermark}[videoWithWatermark];[videoWithWatermark]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:${textPosition}" "${outputMediaPath}"`;

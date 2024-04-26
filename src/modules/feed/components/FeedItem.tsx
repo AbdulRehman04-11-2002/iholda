@@ -542,13 +542,14 @@ const FeedItem = ({
           }
           onPressLike={() => {
             console.log('like');
-
+            // Incrementing and changing before becoz of slow like response
+            setLikesCount(prev => (liked ? prev - 1 : prev + 1));
+            setLiked(prev => !prev);
             likePost(
               { postId: id },
               {
                 onSuccess(data) {
-                  setLikesCount(prev => (liked ? prev - 1 : prev + 1));
-                  setLiked(prev => !prev);
+                  console.log('Success');
                 },
               }
             );

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Image,
   ImageBackground,
@@ -30,6 +31,7 @@ export default function Reviews({ id = '' }) {
   const navigation = useNavigation();
   const [recentReviews, setRecentReviews] = useState<Review[]>([]);
   const [videoUri, setVideoUri] = useState('');
+  const [isLoading, setLoading] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
   const toggleModal = () => {
     setModalVisible(prev => !prev);
@@ -54,6 +56,7 @@ export default function Reviews({ id = '' }) {
   };
 
   const getRatings = async () => {
+    setLoading(true);
     try {
       const response = await fetch(
         Api.baseUrl + `rating/cartpo-shop/${id}?category=${reviewType}`,
@@ -68,6 +71,8 @@ export default function Reviews({ id = '' }) {
       setRecentReviews(getRecentReviews(res.data));
     } catch (error) {
       console.log('🚀 ~ getRatings ~ error:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -121,160 +126,171 @@ export default function Reviews({ id = '' }) {
       {recentReviews.length ? (
         <Text className={text({ type: 'r15', class: 'pl-1 pt-5' })}>Recent</Text>
       ) : null}
-
-      <FlatList
-        data={recentReviews}
-        horizontal
-        keyExtractor={e => e._id}
-        showsHorizontalScrollIndicator={false}
-        renderItem={({ item: c, index }) => (
-          <TouchableOpacity
-            onPress={() => {
-              dispatch(setSelectedPost({ video: c.post, rating: c.star }));
-              navigation.navigate('Feed');
-            }}
-            className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
-            {c.post.media[0]?.mediaType?.includes('video') ? (
-              <View className='absolute h-full w-full'>
-                <Video
-                  source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
-                  style={{ width: '100%', height: '100%' }}
-                  resizeMode="cover"
-                  // controlTimeout={1500} // hide controls after ms of inactivity
-                  // useNativeControls
-                  paused={true}
-                />
-                <View className="items-center justify-center absolute w-full h-full">
-                  <Icon name="controller-play" size={50} color="white" />
-                </View>
-              </View>
-            ) : (
-              <Image
-                source={{
-                  uri: getImageLink(c.post.media[0]?.mediaId),
+      {isLoading ? (
+        <ActivityIndicator size="large" color="black" style={{ marginTop: '26%' }} />
+      ) : (
+        <View>
+          <FlatList
+            data={recentReviews}
+            horizontal
+            keyExtractor={e => e._id}
+            showsHorizontalScrollIndicator={false}
+            renderItem={({ item: c, index }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
+                  navigation.navigate('Feed');
                 }}
-                resizeMode="cover"
-                className="h-full w-full absolute "
-              />
-            )}
+                className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
+                {c.post.media[0]?.mediaType?.includes('video') ? (
+                  <View className="absolute h-full w-full">
+                    <Video
+                      source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
+                      style={{ width: '100%', height: '100%' }}
+                      resizeMode="cover"
+                      // controlTimeout={1500} // hide controls after ms of inactivity
+                      // useNativeControls
+                      paused={true}
+                    />
+                    <View className="items-center justify-center absolute w-full h-full">
+                      <Icon name="controller-play" size={50} color="white" />
+                    </View>
+                  </View>
+                ) : (
+                  <Image
+                    source={{
+                      uri: getImageLink(c.post.media[0]?.mediaId),
+                    }}
+                    resizeMode="cover"
+                    className="h-full w-full absolute "
+                  />
+                )}
 
-            <View className="flex-row absolute bottom-2 justify-center gap-1">
-              {[1, 2, 3, 4, 5].map(item => (
-                <Antdesign
-                  key={item}
-                  name={'star'}
-                  color={c.star < item ? '#c4c4c4' : '#ffc859'}
-                  size={15}
-                />
-              ))}
-              {/*  */}
-              {/* <Antdesign name="star" color={'#ffc859'} size={15} />
+                <View className="flex-row absolute bottom-2 justify-center gap-1">
+                  {[1, 2, 3, 4, 5].map(item => (
+                    <Antdesign
+                      key={item}
+                      name={'star'}
+                      color={c.star < item ? '#c4c4c4' : '#ffc859'}
+                      size={15}
+                    />
+                  ))}
+                  {/*  */}
+                  {/* <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} /> */}
-            </View>
-          </TouchableOpacity>
-        )}
-      />
+                </View>
+              </TouchableOpacity>
+            )}
+          />
 
-      {reviews.length ? (
-        <Text className={text({ type: 'r15', class: 'pl-1 pt-5' })}>More</Text>
-      ) : null}
+          {reviews.length ? (
+            <Text className={text({ type: 'r15', class: 'pl-1 pt-5' })}>More</Text>
+          ) : null}
 
-      <FlatList
-        data={reviews}
-        keyExtractor={e => e._id}
-        showsHorizontalScrollIndicator={false}
-        numColumns={2}
-        renderItem={({ item: c, index }) => (
-          <TouchableOpacity
-            onPress={() => {
-              dispatch(setSelectedPost({ video: c.post, rating: c.star }));
-              navigation.navigate('Feed');
-            }}
-            className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3">
-            {/* <TouchableOpacity
+          <FlatList
+            data={reviews}
+            keyExtractor={e => e._id}
+            showsHorizontalScrollIndicator={false}
+            numColumns={2}
+            renderItem={({ item: c, index }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  dispatch(setSelectedPost({ video: c.post, rating: c.star }));
+                  navigation.navigate('Feed');
+                }}
+                className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3">
+                {/* <TouchableOpacity
               onPress={() => {
                 dispatch(setSelectedPost({ video: c.post, rating: c.star }));
                 navigation.navigate('Feed');
               }}> */}
-            {c.post?.media[0]?.mediaType?.includes('video') ? (
-              <View className='absolute h-full w-full'>
-                <Video
-                  source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
-                  style={{ width: 220, height: 400 }}
-                  resizeMode="cover"
-                  paused={true}
+                {c.post?.media[0]?.mediaType?.includes('video') ? (
+                  <View className="absolute h-full w-full">
+                    <Video
+                      source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
+                      style={{ width: 220, height: 400 }}
+                      resizeMode="cover"
+                      paused={true}
 
-                  // shouldPlay={false}
-                  // resizeMode={ResizeMode.COVER}
-                  // isLooping={false}
-                  // useNativeControls={false} // Explicitly set to false to hide controls
-                />
-                <View className="items-center justify-center absolute w-full h-full">
-                  <Icon name="controller-play" size={50} color="white" />
-                </View>
-              </View>
-            ) : (
-              // </TouchableOpacity>
-              <Image
-                source={{
-                  uri: getImageLink(c.post.media[0]?.mediaId),
-                }}
-                resizeMode="cover"
-                className="h-full w-full absolute "
-              />
-            )}
-            {/* </TouchableOpacity> */}
-            <View className="flex-row absolute bottom-2 justify-center gap-1">
-              {[1, 2, 3, 4, 5].map(item => (
-                <Antdesign
-                  key={item}
-                  name={'star'}
-                  color={c.star < item ? '#c4c4c4' : '#ffc859'}
-                  size={20}
-                />
-              ))}
-              {/* <Antdesign name="star" color={'#ffc859'} size={15} />
+                      // shouldPlay={false}
+                      // resizeMode={ResizeMode.COVER}
+                      // isLooping={false}
+                      // useNativeControls={false} // Explicitly set to false to hide controls
+                    />
+                    <View className="items-center justify-center absolute w-full h-full">
+                      <Icon name="controller-play" size={50} color="white" />
+                    </View>
+                  </View>
+                ) : (
+                  // </TouchableOpacity>
+                  <Image
+                    source={{
+                      uri: getImageLink(c.post.media[0]?.mediaId),
+                    }}
+                    resizeMode="cover"
+                    className="h-full w-full absolute "
+                  />
+                )}
+                {/* </TouchableOpacity> */}
+                <View className="flex-row absolute bottom-2 justify-center gap-1">
+                  {[1, 2, 3, 4, 5].map(item => (
+                    <Antdesign
+                      key={item}
+                      name={'star'}
+                      color={c.star < item ? '#c4c4c4' : '#ffc859'}
+                      size={20}
+                    />
+                  ))}
+                  {/* <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} />
               <Antdesign name="star" color={'#ffc859'} size={15} /> */}
-            </View>
-          </TouchableOpacity>
-        )}
-      />
-
-      <Modal
-        visible={isModalVisible}
-        animationType="slide"
-        onRequestClose={toggleModal}
-        style={{ backgroundColor: 'black' }}>
-        <SafeAreaView style={{ flex: 1 }}>
-          <View style={{ flex: 1 }}>
-            <View style={{ alignSelf: 'flex-end' }}>
-              <TouchableOpacity
-                style={{
-                  marginHorizontal: 16,
-                  marginVertical: 16,
-                }}
-                onPress={toggleModal}>
-                <Ionicons name="close-a" size={20} color="black" />
+                </View>
               </TouchableOpacity>
+            )}
+          />
+
+          {reviews.length === 0 && (
+            <View style={{ marginTop: '20%', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No reviews found</Text>
             </View>
-            <Video
-              source={{ uri: getVideoLink(videoUri) }}
-              rate={1.0}
-              volume={1.0}
-              muted={true}
-              repeat
-              resizeMode={'contain'}
-              style={{ flex: 1 }}
-            />
-          </View>
-        </SafeAreaView>
-      </Modal>
+          )}
+
+          <Modal
+            visible={isModalVisible}
+            animationType="slide"
+            onRequestClose={toggleModal}
+            style={{ backgroundColor: 'black' }}>
+            <SafeAreaView style={{ flex: 1 }}>
+              <View style={{ flex: 1 }}>
+                <View style={{ alignSelf: 'flex-end' }}>
+                  <TouchableOpacity
+                    style={{
+                      marginHorizontal: 16,
+                      marginVertical: 16,
+                    }}
+                    onPress={toggleModal}>
+                    <Ionicons name="close-a" size={20} color="black" />
+                  </TouchableOpacity>
+                </View>
+                <Video
+                  source={{ uri: getVideoLink(videoUri) }}
+                  rate={1.0}
+                  volume={1.0}
+                  muted={true}
+                  repeat
+                  resizeMode={'contain'}
+                  style={{ flex: 1 }}
+                />
+              </View>
+            </SafeAreaView>
+          </Modal>
+        </View>
+      )}
     </View>
   );
 }

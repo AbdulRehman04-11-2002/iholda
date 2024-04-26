@@ -111,6 +111,10 @@ const FeedScreen = () => {
     setPostOptions({ username: username, media: media });
   };
 
+  const closePostSheet = () => {
+    postOptSheetRef.current?.close();
+  };
+
   const closeSheet = () => {
     bottomSheetRef.current?.close();
   };
@@ -414,6 +418,7 @@ const FeedScreen = () => {
           snapPoints={snapPoints}
           media={postOptions.media}
           username={postOptions.username}
+          openShareModal={() => setPostId(postId)}
         />
 
         {/* <Modal

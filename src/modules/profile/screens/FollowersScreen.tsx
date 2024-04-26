@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Icons from '../../../components/Icons';
+import CustomHeader from '../../../components/Header/CustomHeader';
 
 const FollowersScreen = ({ route, navigation }: any) => {
   const [tabIndex, setTabIndex] = useState<0 | 1 | 2>(route.params.index);
@@ -33,16 +34,17 @@ const FollowersScreen = ({ route, navigation }: any) => {
     setDummyData(res?.data?.data);
   }
 
-  const search = (q: string) => {
-    if (!q && typeof q !== 'string') return;
+  const search = q => {
+    if (!q) {
+      setData(dumyData); // Reset to original data when query is empty
+      return;
+    }
 
-    if (q.length < 1) return setData(dumyData);
-
-    const filteredData = data.filter((d: any) => d.userName?.includes(q.toLowerCase()));
+    const query = q.toLowerCase();
+    const filteredData = dumyData.filter(d => d.userName?.toLowerCase().includes(query));
 
     setData(filteredData);
   };
-
   const followUnfollowUser = async (userId: string, followed: boolean) => {
     try {
       const res = await Api.followUnFollowUseer(userId, followed);
@@ -83,7 +85,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
   return (
     <View className="bg-white flex-1">
       <View className="px-5">
-        <Header
+        <CustomHeader
           showBackIcon
           centerComponent={
             <Text className={text({ type: 'm18', class: 'text-black' })}>
@@ -127,7 +129,6 @@ const FollowersScreen = ({ route, navigation }: any) => {
           rightIcon={<Icons.MagnitudeIcon color={colors['black-o-80']} />}
         />
       </View>
-
       <FlatList
         data={data}
         keyExtractor={key => key._id}
@@ -158,6 +159,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
                   height: 40,
                   borderRadius: 50,
                   marginHorizontal: 10,
+                  backgroundColor: '#FFE5B4',
                 }}
               />
               <View style={{ flex: 1 }}>
@@ -188,6 +190,11 @@ const FollowersScreen = ({ route, navigation }: any) => {
             </TouchableOpacity>
           );
         }}
+        ListEmptyComponent={() => (
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No users found</Text>
+          </View>
+        )}
       />
 
       {/* <View className="p-2 flex-row items-center px-4">

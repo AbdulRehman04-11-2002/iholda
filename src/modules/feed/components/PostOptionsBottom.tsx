@@ -30,6 +30,7 @@ interface Props {
   showDelete: boolean;
   username: string;
   media: [];
+  openShareModal?: () => void;
 }
 
 // export const convertExternalStorageUriToAbsolutePath = (uri: any) => {
@@ -63,6 +64,7 @@ export default function PostOptionsBottom({
   showDelete,
   username,
   media,
+  openShareModal,
 }: Props) {
   const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
   const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
@@ -322,7 +324,7 @@ export default function PostOptionsBottom({
         </View>
         <View className="items-center">
           <TouchableOpacity
-            onPress={() => {}}
+            onPress={openShareModal}
             className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
             <Feather name="share" color={'white'} size={20} />
           </TouchableOpacity>

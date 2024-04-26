@@ -81,6 +81,16 @@ export const userSlice = createSlice({
       console.log(action.payload, 'fcmToken redux');
       state.fcmToken = action.payload;
     },
+    resetToken: state => {
+      state = {
+        ...state,
+        query_id: '',
+        accessToken: '',
+        refreshToken: '',
+      };
+
+      return state;
+    },
   },
 });
 
@@ -90,6 +100,7 @@ export const {
   setTokensAndQueryId,
   setCountryCode,
   setFcmToken,
+  resetToken,
 } = userSlice.actions;
 
 export default userSlice.reducer;

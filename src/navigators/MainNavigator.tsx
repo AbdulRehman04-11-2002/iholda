@@ -46,6 +46,7 @@ import DeletePostModal from '../modules/feed/components/DeletePostModal';
 import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
 import { SlideViewScreen } from '../modules/profile/screens/SlideVideoViewScreen';
 import { setFcmToken } from '../store/auth/userSlice';
+import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
 
 const MainStack = createNativeStackNavigator();
 
@@ -63,7 +64,7 @@ export default function MainNavigator({ fcmToken }: any) {
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
   const { status } = userAppInit();
-  console.log("🚀 ~ MainNavigator ~ status:", status)
+  console.log('🚀 ~ MainNavigator ~ status:', status);
 
   React.useEffect(() => {
     socketService.initializeSocket();
@@ -191,6 +192,11 @@ export default function MainNavigator({ fcmToken }: any) {
           />
           <MainStack.Screen name="AddReview" options={commonOptions} component={AddReview} />
           <MainStack.Screen name="PostReview" options={commonOptions} component={PostReview} />
+          <MainStack.Screen
+            name="MomentsQrCode"
+            options={commonOptions}
+            component={MomentsQRCodeScreen}
+          />
           <MainStack.Screen
             name="ReviewSuccess"
             options={commonOptions}

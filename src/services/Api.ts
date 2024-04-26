@@ -306,6 +306,15 @@ class ApiClass {
         return result;
       });
 
+  downloadPost = async ({ postId }: { postId: string }) =>
+    await this.externalApi
+      .url('post/download')
+      .post({ postId: postId })
+      .json(result => {
+        console.log(result, 'eeeeeee');
+        return result;
+      });
+
   resetPinCodeConfirm = async ({ phoneNumber, code }: { phoneNumber: string; code: string }) =>
     await this.externalApi
       .url('otp/verify')

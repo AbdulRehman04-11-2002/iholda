@@ -1684,21 +1684,12 @@
   resolved "https://registry.npmjs.org/@opentelemetry/api/-/api-1.8.0.tgz"
   integrity sha512-I/s6F7yKUDdtMsoBWXJe8Qz40Tui5vsuKCWJEWVL+5q9sSWRzzx6v2KeNsOBEwd94j0eWkpWCH4yB6rZg9Mf0w==
 
-<<<<<<< HEAD
-"@opentelemetry/core@^1.15.2", "@opentelemetry/core@1.23.0":
-  version "1.23.0"
-  resolved "https://registry.npmjs.org/@opentelemetry/core/-/core-1.23.0.tgz"
-  integrity sha512-hdQ/a9TMzMQF/BO8Cz1juA43/L5YGtCSiKoOHmrTEf7VMDAZgy8ucpWx3eQTnQ3gBloRcWtzvcrMZABC3PTSKQ==
-  dependencies:
-    "@opentelemetry/semantic-conventions" "1.23.0"
-=======
 "@opentelemetry/core@^1.15.2", "@opentelemetry/core@1.24.0":
   version "1.24.0"
   resolved "https://registry.npmjs.org/@opentelemetry/core/-/core-1.24.0.tgz"
   integrity sha512-FP2oN7mVPqcdxJDTTnKExj4mi91EH+DNuArKfHTjPuJWe2K1JfMIVXNfahw1h3onJxQnxS8K0stKkogX05s+Aw==
   dependencies:
     "@opentelemetry/semantic-conventions" "1.24.0"
->>>>>>> dev-rncli
 
 "@opentelemetry/instrumentation@^0.41.2":
   version "0.41.2"
@@ -1711,29 +1702,6 @@
     semver "^7.5.1"
     shimmer "^1.2.1"
 
-<<<<<<< HEAD
-"@opentelemetry/resources@1.23.0":
-  version "1.23.0"
-  resolved "https://registry.npmjs.org/@opentelemetry/resources/-/resources-1.23.0.tgz"
-  integrity sha512-iPRLfVfcEQynYGo7e4Di+ti+YQTAY0h5mQEUJcHlU9JOqpb4x965O6PZ+wMcwYVY63G96KtdS86YCM1BF1vQZg==
-  dependencies:
-    "@opentelemetry/core" "1.23.0"
-    "@opentelemetry/semantic-conventions" "1.23.0"
-
-"@opentelemetry/sdk-trace-base@^1.15.2":
-  version "1.23.0"
-  resolved "https://registry.npmjs.org/@opentelemetry/sdk-trace-base/-/sdk-trace-base-1.23.0.tgz"
-  integrity sha512-PzBmZM8hBomUqvCddF/5Olyyviayka44O5nDWq673np3ctnvwMOvNrsUORZjKja1zJbwEuD9niAGbnVrz3jwRQ==
-  dependencies:
-    "@opentelemetry/core" "1.23.0"
-    "@opentelemetry/resources" "1.23.0"
-    "@opentelemetry/semantic-conventions" "1.23.0"
-
-"@opentelemetry/semantic-conventions@^1.15.2", "@opentelemetry/semantic-conventions@1.23.0":
-  version "1.23.0"
-  resolved "https://registry.npmjs.org/@opentelemetry/semantic-conventions/-/semantic-conventions-1.23.0.tgz"
-  integrity sha512-MiqFvfOzfR31t8cc74CTP1OZfz7MbqpAnLCra8NqQoaHJX6ncIRTdYOQYBDQ2uFISDq0WY8Y9dDTWvsgzzBYRg==
-=======
 "@opentelemetry/resources@1.24.0":
   version "1.24.0"
   resolved "https://registry.npmjs.org/@opentelemetry/resources/-/resources-1.24.0.tgz"
@@ -1755,7 +1723,6 @@
   version "1.24.0"
   resolved "https://registry.npmjs.org/@opentelemetry/semantic-conventions/-/semantic-conventions-1.24.0.tgz"
   integrity sha512-yL0jI6Ltuz8R+Opj7jClGrul6pOoYrdfVmzQS4SITXRPH7I5IRZbrwe/6/v8v4WYMa6MYZG480S1+uc/IGfqsA==
->>>>>>> dev-rncli
 
 "@pkgjs/parseargs@^0.11.0":
   version "0.11.0"
@@ -1763,16 +1730,6 @@
   integrity sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==
 
 "@react-native-camera-roll/camera-roll@^7.5.0":
-<<<<<<< HEAD
-  version "7.5.2"
-  resolved "https://registry.npmjs.org/@react-native-camera-roll/camera-roll/-/camera-roll-7.5.2.tgz"
-  integrity sha512-XiVIrW17EFXrFzqB48q6cQOaYeVnw0iC3tH+Jhl+MAHDYGLJp+ulzxCNNwngaMvnVAA5Q2mUMzRocUiJPy8q0g==
-
-"@react-native-clipboard/clipboard@^1.13.2":
-  version "1.14.0"
-  resolved "https://registry.npmjs.org/@react-native-clipboard/clipboard/-/clipboard-1.14.0.tgz"
-  integrity sha512-kDLfA6HzP4T+kfGTEGdbsc2r4q0xQALshRQp8Ph/5YD5qT4CZdgkQM3oloKHIdh+AVks+QjtVHK1cZ1xb0Or7w==
-=======
   version "7.6.0"
   resolved "https://registry.npmjs.org/@react-native-camera-roll/camera-roll/-/camera-roll-7.6.0.tgz"
   integrity sha512-IFGMGKLVCeOOhR1nBxlGkAwwLg8P2EmsfWoslzw/wUQ63lJMIAS3yWSKrVdDTILDeaWSstrs1U3IOTnPewLGdw==
@@ -1781,7 +1738,6 @@
   version "1.14.1"
   resolved "https://registry.npmjs.org/@react-native-clipboard/clipboard/-/clipboard-1.14.1.tgz"
   integrity sha512-SM3el0A28SwoeJljVNhF217o0nI4E7RfalLmuRQcT1/7tGcxUjgFa3jyrEndYUct8/uxxK5EUNGUu1YEDqzxqw==
->>>>>>> dev-rncli
 
 "@react-native-community/cli-clean@11.4.1":
   version "11.4.1"

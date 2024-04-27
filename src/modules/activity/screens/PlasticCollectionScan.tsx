@@ -1,22 +1,18 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
-import {ActivityIndicator, Text, TouchableOpacity, View} from 'react-native';
-import {
-  NavigationProp,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import {useMutation, useQuery} from 'react-query';
-import {useDispatch, useSelector} from 'react-redux';
+import { useMutation, useQuery } from 'react-query';
+import { useDispatch, useSelector } from 'react-redux';
 import Api from '../../../services/Api';
-import {setMatchedUser} from '../../../store/moments/momentsSlice';
+import { setMatchedUser } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
-import {text} from '../../../theme/text';
-import {width} from '../../../utils/helpers';
+import { text } from '../../../theme/text';
+import { width } from '../../../utils/helpers';
 
-import {MomentsStackParamList} from '../../moments/MomentsStackNavigator';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
+import { userSelector } from '../../../store/auth/userSelectors';
 import {
   Camera,
   useCameraDevice,
@@ -40,20 +36,20 @@ const throttle = (func: any, delay: number) => {
 
 const PlasticCollectionScreen = () => {
   const dispatch = useDispatch();
-  const {hasPermission, requestPermission} = useCameraPermission();
+  const { hasPermission, requestPermission } = useCameraPermission();
   const [sccannedQrCode, setScannedQrCode] = useState('');
   const isFocused = useIsFocused();
-  const {data} = useQuery('currentUserProfile', Api.getUserProfile0);
-  const {navigate} = useNavigation<NavigationProp<any>>();
-  const {user} = useSelector(userSelector);
+  const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
+  const { navigate } = useNavigation<NavigationProp<any>>();
+  const { user } = useSelector(userSelector);
   const device = useCameraDevice('back');
 
-  const {mutate, isLoading} = useMutation(Api.agentScan, {
+  const { mutate, isLoading } = useMutation(Api.agentScan, {
     onError: error => {
       console.error(error);
     },
-    onSuccess: ({data}) => {
-      navigate('ModifyConfirmPlastic', {data});
+    onSuccess: ({ data }) => {
+      navigate('ModifyConfirmPlastic', { data });
     },
   });
 
@@ -63,7 +59,7 @@ const PlasticCollectionScreen = () => {
     }
   }, []);
 
-  const sizes = {width: width - 56, height: width - 56};
+  const sizes = { width: width - 56, height: width - 56 };
 
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13'],
@@ -79,7 +75,7 @@ const PlasticCollectionScreen = () => {
     throttle((data: string) => {
       setScannedQrCode(data);
     }, 1000),
-    [],
+    []
   );
 
   useEffect(() => {
@@ -92,19 +88,14 @@ const PlasticCollectionScreen = () => {
         <Header
           showBackIcon
           backIconColor="white"
-          rightComponent={<View style={{height: 50, width: 20}} />}
+          rightComponent={<View style={{ height: 50, width: 20 }} />}
           //           onPressRight={() => navigate('MomentsQrCode')}
         />
         <View
           style={sizes}
           className="overflow-hidden rounded-xl self-center mt-4 border-white border-b1">
           {hasPermission && device ? (
-            <Camera
-              style={sizes}
-              device={device}
-              isActive={true}
-              codeScanner={codeScanner}
-            />
+            <Camera style={sizes} device={device} isActive={true} codeScanner={codeScanner} />
           ) : (
             <View className="items-center justify-center flex-1 mx-6">
               <Text className="text-center text-white text-[16px]">
@@ -137,7 +128,7 @@ const PlasticCollectionScreen = () => {
           onPress={() => {
             mutate({
               queryId: sccannedQrCode,
-              agentId: data?.data?.plasticAgent?._id,
+              agentId: data?.data?.plasticAgent?.agentId,
             });
             // navigate('ModifyConfirmPlastic');
           }}
@@ -150,9 +141,7 @@ const PlasticCollectionScreen = () => {
             alignItems: 'center',
             alignSelf: 'center',
           }}>
-          <Text style={{color: 'white', fontSize: 18, fontWeight: '500'}}>
-            Scan code
-          </Text>
+          <Text style={{ color: 'white', fontSize: 18, fontWeight: '500' }}>Scan code</Text>
         </TouchableOpacity>
       </View>
     </View>

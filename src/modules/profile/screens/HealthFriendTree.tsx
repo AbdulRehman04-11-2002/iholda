@@ -6,13 +6,13 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 
 const HealthFriendTree = ({ navigation }: any) => {
-  const [sunImage, setSunImage] = React.useState(true);
-  const [toolImage, setToolImage] = React.useState(true);
-  const [seedUpgrade, setSeedUpgrade] = React.useState(true);
-  const [bigtree, setBigTree] = React.useState(true);
+  const [sunImage, setSunImage] = React.useState(false);
+  const [toolImage, setToolImage] = React.useState(false);
+  const [seedUpgrade, setSeedUpgrade] = React.useState(false);
+  const [bigtree, setBigTree] = React.useState(false);
   return (
     <View className="flex-1 bg-white">
-      <FreindTreeHeader label="Friend Tree" />
+      <FreindTreeHeader label="Friend Tree" wallet={seedUpgrade || toolImage} />
       <ScrollView className="flex-1">
         <View className="flex-1">
           {sunImage && (

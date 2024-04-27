@@ -1,10 +1,11 @@
-import {memo} from 'react';
+import {memo, useMemo, useState} from 'react';
 import {
   FlatList,
   ListRenderItem,
   Modal,
   Pressable,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import Animated, {SlideInDown} from 'react-native-reanimated';
@@ -24,6 +25,14 @@ const CountriesModal = ({
   countries,
   onPressCountry,
 }: Props) => {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredCountries = useMemo(() => {
+    return countries?.filter((country: CountryCodeType) =>
+    country.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [countries, searchQuery]);
+
   const renderItem: ListRenderItem<CountryCodeType> = ({item}) => (
     <Pressable
       className="flex-row items-center mb-5"
@@ -49,11 +58,25 @@ const CountriesModal = ({
         <Animated.View
           entering={SlideInDown}
           className="bg-white my-20 w-full rounded-2xl px-4 overflow-hidden">
+      <TextInput
+        placeholder="Search countries"
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        style={{
+          borderWidth: 1,
+          borderColor: '#ccc',
+          borderRadius: 8,
+          padding: 10,
+          marginVertical: 10,
+
+          // backgroundColor:'red'
+        }}
+      />
           <FlatList
             windowSize={10}
             removeClippedSubviews
             className="pb-4 pt-5"
-            data={countries || []}
+            data={filteredCountries || []}
             initialNumToRender={20}
             maxToRenderPerBatch={20}
             renderItem={renderItem}

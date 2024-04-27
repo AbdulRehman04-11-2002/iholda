@@ -106,6 +106,7 @@ const PostCameraScreen = () => {
     setloading,
     setIsRecording,
     setMediaType,
+    recordTimeCounter,
   } = useSelfieActions(60, device);
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
@@ -144,6 +145,12 @@ const PostCameraScreen = () => {
       setloading(false);
       navigate('PostPreview', { postType, text: postTxt });
     }, 100);
+  };
+
+  const formatTime = (time: number) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = time % 60;
+    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
   };
 
   // useEffect(() => {
@@ -210,7 +217,7 @@ const PostCameraScreen = () => {
             isActive={isFocused}
             video={true}
             photo={true}
-            format={Platform.OS === "ios"?undefined:format}
+            format={Platform.OS === 'ios' ? undefined : format}
             onInitialized={() => setIsInitialized(true)}
             ref={cameraRef}
             audio={hasMicrophonePermission}
@@ -285,33 +292,44 @@ const PostCameraScreen = () => {
             }
           />
           <View>
-            <View className="flex-row self-center" style={{ paddingLeft: 55 }}>
-              <PostCameraTabItem
-                onPress={() => {
-                  setPostType('Photo');
-                  setMediaType('PHOTO');
-                }}
-                isActive={postType === 'Photo'}>
-                Photo
-              </PostCameraTabItem>
-              <PostCameraTabItem
-                onPress={() => {
-                  setPostType('Video');
-                  setMediaType('VIDEO');
-                }}
-                isActive={postType === 'Video'}>
-                Video
-              </PostCameraTabItem>
-              {/* <PostCameraTabItem isActive={postType === 'Text'} >
+            {isRecording ? (
+              <Text
+                style={{
+                  alignSelf: 'center',
+                  color: 'white',
+                }}>
+                {formatTime(recordTimeCounter)}
+              </Text>
+            ) : (
+              <View className="flex-row self-center" style={{ paddingLeft: 55 }}>
+                <PostCameraTabItem
+                  onPress={() => {
+                    setPostType('Photo');
+                    setMediaType('PHOTO');
+                  }}
+                  isActive={postType === 'Photo'}>
+                  Photo
+                </PostCameraTabItem>
+                <PostCameraTabItem
+                  onPress={() => {
+                    setPostType('Video');
+                    setMediaType('VIDEO');
+                  }}
+                  isActive={postType === 'Video'}>
+                  Video
+                </PostCameraTabItem>
+                {/* <PostCameraTabItem isActive={postType === 'Text'} >
                 
               </PostCameraTabItem> */}
-            </View>
+              </View>
+            )}
             <View className="flex-row justify-between items-center mt-9">
               <TouchableOpacity className="items-center">
                 <Text className={text({ type: 'm12', class: 'text-white mt-1.5' })}>
                   {'             '}
                 </Text>
               </TouchableOpacity>
+
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
                 onPress={() => {

@@ -92,14 +92,14 @@ export const SlideViewScreen = ({ route, navigation }) => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   const backAction = () => {
-  //     goBack();
-  //     return true;
-  //   };
-  //   const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-  //   return () => backHandler.remove();
-  // }, [navigation]);
+  useEffect(() => {
+    const backAction = () => {
+      goBack();
+      return true;
+    };
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [navigation]);
 
   const caption = videoDetails?.post?.subText;
   const senderId = videoDetails?.sender?._id;
@@ -122,7 +122,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
           )}
           <Video
             source={{ uri: getVideoLink(videoDetails?.post?.media[0]?.mediaId) }}
-            style={[StyleSheet.absoluteFill, {zIndex: -1}]}
+            style={[StyleSheet.absoluteFill, { zIndex: -1 }]}
             resizeMode={'cover'}
             repeat={true}
             paused={false}
@@ -136,7 +136,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
           source={{
             uri: getImageLink(videoDetails?.post?.media[0]?.mediaId),
           }}
-          style={[StyleSheet.absoluteFill, {zIndex: -1}]}
+          style={[StyleSheet.absoluteFill, { zIndex: -1 }]}
           resizeMode={'cover'}
         />
       )}

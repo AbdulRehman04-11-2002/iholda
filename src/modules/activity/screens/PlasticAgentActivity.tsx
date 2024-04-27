@@ -7,34 +7,32 @@ import {
   TouchableOpacity,
   BackHandler,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import {text} from '../../../theme/text';
+import { text } from '../../../theme/text';
 
 import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
 import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
 import Icons from '../../../components/Icons';
-import {useQuery} from 'react-query';
+import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import {useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {PROFILE_PLACEHOLDER_IMG} from '../../../utils/constants';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {useEffect, useState} from 'react';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { PROFILE_PLACEHOLDER_IMG } from '../../../utils/constants';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { useEffect, useState } from 'react';
 import socketService from '../../../services/Socket';
 
 const PlasticActivityScreen = () => {
   const navigation: any = useNavigation();
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
   console.log(
     '🚀 ~ file: PlasticAgentActivity.tsx:23 ~ PlasticActivityScreen ~ user:',
-    user?.plasticAgent,
+    user?.plasticAgent
   );
-  const [upcomingDropOff, setUpcomingDropOff] = useState<{data: any[]} | null>(
-    null,
-  );
+  const [upcomingDropOff, setUpcomingDropOff] = useState<{ data: any[] } | null>(null);
   const [plasticCount, setPlasticCount] = useState({
     todaysCount: 0,
     totalCount: 0,
@@ -42,17 +40,15 @@ const PlasticActivityScreen = () => {
 
   const _ = useQuery(
     'agentcount',
-    () =>
-      user?.plasticAgent?._id
-        ? Api.checkUserIsAgent(user?.plasticAgent?._id)
-        : null,
+    () => (user?.plasticAgent?._id ? Api.checkUserIsAgent(user?.plasticAgent?._id) : null),
     {
       onSuccess: data => {
-        console.log("🚀 ~ PlasticActivityScreen ~ data:", data)
-        
-        setPlasticCount(data)},
+        console.log('🚀 ~ PlasticActivityScreen ~ data:', data);
+
+        setPlasticCount(data);
+      },
       refetchOnMount: true,
-    },
+    }
   );
 
   // const isFocused = useIsFocused();
@@ -80,16 +76,14 @@ const PlasticActivityScreen = () => {
 
   useEffect(() => {
     const backAction = () => {
-     
-        navigation.goBack();
-        return true;
+      navigation.goBack();
+      return true;
     };
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
 
     return () => backHandler.remove();
   }, []);
-
 
   useEffect(() => {
     socketService.emit('getUpcomingPlastics', {
@@ -100,10 +94,7 @@ const PlasticActivityScreen = () => {
     socketService.on(`newPlastic/${user?._id}`, onNewPlastic);
 
     return () => {
-      socketService.removeListener(
-        `getUpcomingPlastics/${user?._id}`,
-        onUpcomingPlastics,
-      );
+      socketService.removeListener(`getUpcomingPlastics/${user?._id}`, onUpcomingPlastics);
       socketService.removeListener(`newPlastic/${user?._id}`, onNewPlastic);
     };
   }, []);
@@ -116,7 +107,7 @@ const PlasticActivityScreen = () => {
         title="Your Collections"
       />
 
-      <View style={{height: 70}} />
+      <View style={{ height: 70 }} />
 
       <View
         style={{
@@ -136,8 +127,8 @@ const PlasticActivityScreen = () => {
             paddingVertical: 10,
             paddingHorizontal: 5,
           }}>
-          <Text style={{fontSize: 18, color: 'black'}}>Total</Text>
-          <Text style={{fontSize: 21, color: '#595959', fontWeight: '800'}}>
+          <Text style={{ fontSize: 18, color: 'black' }}>Total</Text>
+          <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
             {plasticCount?.totalCount}
           </Text>
         </View>
@@ -152,22 +143,20 @@ const PlasticActivityScreen = () => {
             paddingVertical: 10,
             paddingHorizontal: 5,
           }}>
-          <Text style={{fontSize: 18, color: 'black'}}>Today</Text>
-          <Text style={{fontSize: 21, color: '#595959', fontWeight: '800'}}>
+          <Text style={{ fontSize: 18, color: 'black' }}>Today</Text>
+          <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
             {plasticCount?.todaysCount}
           </Text>
         </View>
       </View>
 
-      <Text className={text({type: 'r15', class: 'mb-5'})}>
-        Upcoming drop offs
-      </Text>
+      <Text className={text({ type: 'r15', class: 'mb-5' })}>Upcoming drop offs</Text>
 
       <FlatList
         data={upcomingDropOff?.data}
         keyExtractor={el => el._id}
         showsVerticalScrollIndicator={false}
-        renderItem={({item}) => (
+        renderItem={({ item }) => (
           <View
             style={{
               backgroundColor: '#f8f8f8',
@@ -179,7 +168,7 @@ const PlasticActivityScreen = () => {
               alignItems: 'center',
             }}>
             <Image
-              style={{height: 45, width: 45, borderRadius: 50}}
+              style={{ height: 45, width: 45, borderRadius: 50 }}
               source={{
                 uri: item.user?.photo?.mediaId
                   ? getImageLink(item.user?.photo?.mediaId)
@@ -198,18 +187,23 @@ const PlasticActivityScreen = () => {
                   type: 'r15',
                   class: 'ml-4 flex-1 font-Medium',
                 })}
-                style={{color: '#595959'}}>
+                style={{ color: '#595959' }}>
                 {item.user?.userName}
               </Text>
-              <Text className={text({type: 'r15', class: 'ml-4'})}>
+              <Text className={text({ type: 'r15', class: 'ml-4' })}>
                 {getPlasticCounts(item.plastics)}x
               </Text>
               <Image
-                style={{height: 35, width: 30}}
+                style={{ height: 35, width: 30 }}
                 resizeMode="contain"
                 source={require('../../../../assets/images/bottle.png')}
               />
             </View>
+          </View>
+        )}
+        ListEmptyComponent={() => (
+          <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: '40%' }}>
+            <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No plastics found</Text>
           </View>
         )}
       />
@@ -236,9 +230,7 @@ const PlasticActivityScreen = () => {
               justifyContent: 'center',
               alignItems: 'center',
             }}>
-            <Text style={{color: 'white', fontSize: 18, fontWeight: '500'}}>
-              Scan code
-            </Text>
+            <Text style={{ color: 'white', fontSize: 18, fontWeight: '500' }}>Scan code</Text>
           </TouchableOpacity>
         </View>
       )}

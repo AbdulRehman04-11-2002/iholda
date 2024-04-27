@@ -1,14 +1,15 @@
 import Header from '../../../components/Header/Header';
-import {View, Text, ScrollView, Dimensions} from 'react-native';
-import {text} from '../../../theme/text';
+import { View, Text, ScrollView, Dimensions } from 'react-native';
+import { text } from '../../../theme/text';
 import StatusBarItem from '../components/StatusBarItem';
-import {height} from '../../../utils/helpers';
-import {selectUser} from '../../../store/userDataSlice';
-import {useSelector} from 'react-redux';
+import { height } from '../../../utils/helpers';
+import { selectUser } from '../../../store/userDataSlice';
+import { useSelector } from 'react-redux';
 import Toast from 'react-native-toast-message';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
+import CustomHeader from '../../../components/Header/CustomHeader';
 
-export const RequestReferenceSummaryScreen = ({navigation}: any) => {
+export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
   const userData: any = useSelector(userSelector)?.user;
   const referenceUsers = userData?.basicVerification?.referenceUsers;
   const isSmallScreen = height < 700;
@@ -35,25 +36,18 @@ export const RequestReferenceSummaryScreen = ({navigation}: any) => {
   };
 
   return (
-    <ScrollView contentContainerStyle={{flexGrow: 1}}>
+    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-6">
-        <Header
+        <CustomHeader
           showBackIcon
-          centerComponent={
-            <Text className={text({type: 'm16', class: 'mt-2 text-lg'})}>
-              Verification
-            </Text>
-          }
+          centerComponent={<Text className="text-base">Verification</Text>}
         />
       </View>
-      <View className={`h-auto ${isSmallScreen ? 'mb-8 mt-8' : 'mb-16 pt-12'}`}>
-        <Text className={'text-7xl text-center font-bold tracking-tighter'}>
-          {userData?.basicVerification?.isVerified ? '2O%' : '1O%'}
+      <View className={`${isSmallScreen ? 'mb-8 mt-8' : 'mb-10 mt-14'}`}>
+        <Text className={'text-7xl text-center font-bold tracking-tighter leading-[2.5]'}>
+          {userData?.basicVerification?.isVerified ? '20%' : '1O%'}
         </Text>
-        <Text
-          className={text({type: 'b18', class: 'text-center text-black mx-6'})}>
-          Complete
-        </Text>
+        <Text className={'font-bold text-lg text-center'}>Complete</Text>
       </View>
       <View className={`px-4 ${isSmallScreen ? 'pb-8' : ''}`}>
         <StatusBarItem status={'completed'} title={'Registration'} />

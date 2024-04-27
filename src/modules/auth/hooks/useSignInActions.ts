@@ -158,7 +158,7 @@ export const useSignInActions = () => {
             const errorMessage = errorMessageObject?.message;
             setErrorText(
               errorMessage.toLowerCase().includes('invalid')
-                ? 'Invalid password'
+                ? 'Invalid Pin'
                 : errorMessage.toString()
             );
             setModalVisible(true);

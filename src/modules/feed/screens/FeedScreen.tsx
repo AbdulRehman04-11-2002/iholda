@@ -106,6 +106,10 @@ const FeedScreen = () => {
     // bottomSheetRef.current?.expand();
   };
 
+  const closePostSheet = () => {
+    postOptSheetRef.current?.close();
+  };
+
   const closeSheet = () => {
     bottomSheetRef.current?.close();
   };
@@ -407,6 +411,7 @@ const FeedScreen = () => {
           postId={postId}
           sheetRef={postOptSheetRef}
           snapPoints={snapPoints}
+          openShareModal={() => setPostId(postId)}
         />
 
         {/* <Modal

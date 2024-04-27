@@ -6,7 +6,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 const StatusBarItem = ({ status, title, onPress }) => {
   return (
     <Pressable
-      className="bg-gray-200 justify-between flex-row h-20 items-center px-4 my-2 rounded-xl"
+      className="bg-gray-200 justify-between flex-row h-20 items-center px-5 my-2 rounded-xl"
       onPress={onPress}>
       <Text>{title}</Text>
       {status === 'completed' ? (

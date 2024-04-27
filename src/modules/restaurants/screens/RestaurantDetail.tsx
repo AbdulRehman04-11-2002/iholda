@@ -1,54 +1,37 @@
-import {useEffect, useState} from 'react';
-import {Linking, Platform, View} from 'react-native';
-import Animated, {
-  useAnimatedScrollHandler,
-  useSharedValue,
-} from 'react-native-reanimated';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useDispatch, useSelector} from 'react-redux';
-import {
-  userCommonInformationSelector,
-  userSelector,
-} from '../../../store/auth/userSelectors';
+import { useEffect, useState } from 'react';
+import { Linking, Platform, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useDispatch, useSelector } from 'react-redux';
+import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import Spinner from 'react-native-loading-spinner-overlay';
-
-
-import ProfileHeader from '../../profile/components/ProfileHeader';
-import Community from '../../profile/containers/Community';
-import Profile from '../../profile/containers/Profile';
-import Wallet from '../../profile/containers/Wallet';
-import Shared from '../../profile/containers/Shared';
 import RestaurantHeader from '../components/RastaurantsHeader';
 import Overview from './Overview';
 import Menu from './Menu';
 import Reviews from './Reviews';
 import Header from '../../../components/Header/Header';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {Restaurant} from '../types';
-import {useMutation, useQuery} from 'react-query';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { Restaurant } from '../types';
+import { useMutation, useQuery } from 'react-query';
 import Api from '../../../services/Api';
 
-const RestaurentDetail = ({route, navigation}: any) => {
-  const {data: userData} = useQuery('currentUserProfile', Api.getUserProfile0);
+const RestaurentDetail = ({ route, navigation }: any) => {
+  const { data: userData } = useQuery('currentUserProfile', Api.getUserProfile0);
   const restaurantData: Restaurant = route.params?.item;
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [spinner, setSpinner] = useState(false);
-  const [isLiked, setIsLiked] = useState(
-    restaurantData.likes.includes(user?._id ?? ''),
-  );
+  const [isLiked, setIsLiked] = useState(restaurantData.likes.includes(user?._id ?? ''));
   const activeY = useSharedValue(0);
-  const {top} = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(route?.params?.index ?? 0);
   const invitedBy = user?.invitedBy?.userName;
-  const {username, joinedMonthAndYear} = useSelector(
-    userCommonInformationSelector,
-  );
-  const {mutate, isLoading} = useMutation(Api.bookmarkRestaurant);
-  const {mutate: likeRestaurant} = useMutation(Api.likeRestaurant);
+  const { username, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
+  const { mutate, isLoading } = useMutation(Api.bookmarkRestaurant);
+  const { mutate: likeRestaurant } = useMutation(Api.likeRestaurant);
   const { mutate: getVisitStatus, isLoading: getVisitStatusLoading } = useMutation(
-    Api.checkRestaurantVisitStatus,
+    Api.checkRestaurantVisitStatus
   );
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');
@@ -63,7 +46,7 @@ const RestaurentDetail = ({route, navigation}: any) => {
   const lat = restaurantData.location.coordinates[1];
   const lng = restaurantData.location.coordinates[0];
 
-  const scheme = Platform.select({ios: 'maps://0,0?q=', android: 'geo:0,0?q='});
+  const scheme = Platform.select({ ios: 'maps://0,0?q=', android: 'geo:0,0?q=' });
   const latLng = `${lat},${lng}`;
   const label = 'Custom Label';
   const url = Platform.select({
@@ -115,8 +98,8 @@ const RestaurentDetail = ({route, navigation}: any) => {
 
   return (
     <View className="flex-1 bg-[#f9f9f9]">
-       <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
-      <View style={{position: 'absolute', top: 0, left: 30}}>
+      <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
+      <View style={{ position: 'absolute', top: 0, left: 30 }}>
         <Header backIconColor="#FFFF" showBackIcon />
       </View>
 
@@ -128,7 +111,7 @@ const RestaurentDetail = ({route, navigation}: any) => {
         ListFooterComponent={<View className="h-10 bg-[#f9f9f9]" />}
         nestedScrollEnabled={false}
         className={'flex-1'}
-        renderItem={({item}) => item}
+        renderItem={({ item }) => item}
         ListHeaderComponent={
           <RestaurantHeader
             isLiked={isLiked}
@@ -173,15 +156,14 @@ const RestaurentDetail = ({route, navigation}: any) => {
                       buttonText: 'Close',
                       buttonCallback: closeModal,
                       closeModal: closeModal,
-                    }),
+                    })
                   );
                 },
               });
             }}
             onPressDirection={() => url && Linking.openURL(url)}
             onPressContact={() =>
-              restaurantData?.phone &&
-              Linking.openURL(`tel:+${restaurantData.phone}`)
+              restaurantData?.phone && Linking.openURL(`tel:+${restaurantData.phone}`)
             }
           />
         }

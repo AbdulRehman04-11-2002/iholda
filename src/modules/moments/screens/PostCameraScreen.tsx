@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import * as Permissions from 'react-native-permissions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
@@ -83,13 +83,12 @@ const PostCameraScreen = () => {
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
-
+  const [isActive, setIsActive] = useState<boolean>(true);
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { bottom } = useSafeAreaInsets();
-  const isFocused = useIsFocused();
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
@@ -113,9 +112,17 @@ const PostCameraScreen = () => {
   const dispatch = useDispatch();
   const renderCount = useRef(0);
 
-  const cameraToggle = () => {
-    setCameraType((value: any) => (value === 'back' ? 'front' : 'back'));
-  };
+  const onFlipCameraPressed = useCallback(() => {
+    setIsActive(false);
+  }, [isActive]);
+
+  useEffect(() => {
+    if (!isActive) {
+      cameraType === 'front' ? setCameraType('back') : setCameraType('front');
+      setIsActive(true);
+    }
+    return () => {};
+  }, [isActive]);
 
   const getLastMediaFromGallery = async () => {
     if (!(await hasPermission())) {
@@ -211,10 +218,10 @@ const PostCameraScreen = () => {
   return (
     <>
       <View className="flex-1  justify-between bg-black">
-        {isFocused && device ? (
+        {device && isActive ? (
           <Camera
             device={device}
-            isActive={isFocused}
+            isActive={isActive}
             video={true}
             photo={true}
             format={Platform.OS === 'ios' ? undefined : format}
@@ -231,13 +238,16 @@ const PostCameraScreen = () => {
             }
           />
         ) : (
-          <View className="items-center justify-center flex-1 mx-6">
-            <Text className="text-center text-white text-[16px]">
-              Camera not available or permission not granted
-            </Text>
+          <View className="items-center justify-center flex-1 mx-6" style={StyleSheet.absoluteFill}>
+            {isActive ? (
+              <Text className="text-center text-white text-[16px]">
+                Camera not available or permission not granted
+              </Text>
+            ) : (
+              <ActivityIndicator color={'#FF9134'} size={'large'} animating={true} />
+            )}
           </View>
         )}
-
         {loading && postType === 'Photo' ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
@@ -274,7 +284,7 @@ const PostCameraScreen = () => {
           <Header
             showBackIcon
             backIconColor="white"
-            onPressRight={postType !== 'Text' ? cameraToggle : handleProceed}
+            onPressRight={postType !== 'Text' ? onFlipCameraPressed : handleProceed}
             rightComponent={
               postType !== 'Text' ? (
                 <FontAwesome6 style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />

@@ -57,7 +57,7 @@ const Harvesting = ({ navigation }: any) => {
             <Image source={require('../../../../assets/images/Apple.png')} className="w-8 h-10" />
           </View>
           <Pressable
-            onPress={() => navigation.navigate('Harvesting')}
+            onPress={() => navigation.navigate('FreindTreeCalculateScreen')}
             className="bg-[#b2b948] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
             <Text className={`${text({ type: 'b16' })} text-white font-black`}>COLLECT ALL</Text>
           </Pressable>

@@ -54,6 +54,7 @@ import HealthFriendTree from '../modules/profile/screens/HealthFriendTree';
 import TreeProductionLevelHealth from '../modules/profile/screens/TreeProductionLevelHealth';
 import IncreaseTreeHealth from '../modules/profile/screens/IncreaseTreeHealth';
 import Harvesting from '../modules/profile/screens/Harvesting';
+import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
 
 const MainStack = createNativeStackNavigator();
 
@@ -264,6 +265,11 @@ export default function MainNavigator({ fcmToken }: any) {
             component={IncreaseTreeHealth}
           />
           <MainStack.Screen options={commonOptions} name="Harvesting" component={Harvesting} />
+          <MainStack.Screen
+            options={commonOptions}
+            name="FreindTreeCalculateScreen"
+            component={FreindTreeCalculateScreen}
+          />
         </MainStack.Navigator>
       </NavigationContainer>
       <DeletePostModal />

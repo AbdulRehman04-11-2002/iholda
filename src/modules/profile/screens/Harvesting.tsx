@@ -3,8 +3,13 @@ import React from 'react';
 import { text } from '../../../theme/text';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import Entypo from 'react-native-vector-icons/Entypo';
+import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapacityandSpeedModal';
 
 const Harvesting = ({ navigation }: any) => {
+  const [isModalvisible, setIsmodalVisible] = React.useState(false);
+  const handleModal = () => {
+    setIsmodalVisible(true);
+  };
   return (
     <View className="flex-1 bg-white">
       <View className="pt-8 pb-3 px-5">
@@ -26,7 +31,9 @@ const Harvesting = ({ navigation }: any) => {
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
               Harvest capacity: 20/700
             </Text>
-            <Pressable className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
+            <Pressable
+              onPress={handleModal}
+              className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
               <Entypo name="plus" color={'white'} />
             </Pressable>
           </View>
@@ -63,6 +70,18 @@ const Harvesting = ({ navigation }: any) => {
           </Pressable>
         </View>
       </View>
+      <HarvestCapacityandSpeedModal
+        visible={isModalvisible}
+        modalHeading="Harvest Capacity "
+        modalText="Harvest capacity"
+        modalText2="1500"
+        modalText3="Upgrade requirements"
+        modalText4="-100CP"
+        modalPara="This will increase the total amount of apples your farm can harvest from 1500 to 3000."
+        buttonText="Upgrade"
+        onPressButton={() => setIsmodalVisible(false)}
+        onClose={() => setIsmodalVisible(false)}
+      />
     </View>
   );
 };

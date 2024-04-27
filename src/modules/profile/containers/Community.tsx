@@ -7,6 +7,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 import { useState } from 'react';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 
 type Props = {
   count: number;
@@ -57,6 +58,7 @@ const CommunityItem = ({ count, title, subTitle, onPress }: Props) => (
 const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [modalVisible, setModalVissible] = useState(false);
   const [user2Profile, setUser2Profile] = useState(false);
+  const [user3Profile, setUser3Profile] = useState(false);
 
   const navigation = useNavigation();
   const { user } = useSelector(userSelector);
@@ -64,11 +66,49 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const handleModal = () => {
     setModalVissible(!modalVisible);
   };
+  const treeData = [
+    {
+      id: 1,
+      image: 'tree',
+    },
+    {
+      id: 2,
+      image: 'tree-seed',
+    },
+    {
+      id: 3,
+      image: 'updateSeed',
+    },
+    {
+      id: 4,
+      image: 'updateSeed',
+    },
+    {
+      id: 5,
+      image: 'seed',
+    },
+    {
+      id: 6,
+      image: 'tree',
+    },
+    {
+      id: 7,
+      image: 'normal',
+    },
+    {
+      id: 8,
+      image: 'normal',
+    },
+    {
+      id: 9,
+      image: 'normal',
+    },
+  ];
   return (
     <>
-      {user2Profile ? (
-        <View className="px-4 py-4 w-full">
-          <View className="flex-row items-center justify-between w-full">
+      {user3Profile ? (
+        <View className="w-full">
+          <View className="px-4 py-4 flex-row items-center justify-between w-full">
             <View className="justify-center items-center">
               <View
                 style={{ height: units.vw * 20, width: units.vw * 20 }}
@@ -103,143 +143,299 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 style={{ height: units.vw * 20, width: units.vw * 20 }}
                 className="border-4 border-gray-400 rounded-full justify-center items-center">
                 <View className="rounded-full justify-center items-center">
-                  <View className="flex-row items-center gap-1">
+                  <View className="flex-row items-center gap-2">
                     <Image
                       source={require('../../../../assets/images/Apple.png')}
                       className="w-4 h-5"
                     />
-                    <Text className={text({ type: 'b12', class: 'text-gray-400' })}>158</Text>
+                    <Text className={text({ type: 'b12', class: 'text-gray-400' })}>55</Text>
                   </View>
                 </View>
               </View>
-              <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Total Harvest</Text>
+              <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Balance</Text>
             </View>
             <View className="justify-center items-center">
               <View
                 style={{ height: units.vw * 20, width: units.vw * 20 }}
-                className="bg-green-400 rounded-full justify-center items-center">
+                className="border-4 border-gray-400 rounded-full justify-center items-center">
                 <View className="rounded-full justify-center items-center">
-                  <View className="items-center gap-1">
-                    <Text className={text({ type: 'b14', class: 'text-white font-black' })}>
-                      4050
-                    </Text>
-                    <Text className={text({ type: 'b10', class: 'text-white' })}>Lv.4</Text>
+                  <View className="flex-row items-center gap-1">
+                    <Text className={text({ type: 'b12', class: 'text-gray-400' })}>20/77</Text>
                   </View>
                 </View>
               </View>
-              <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Total Harvest</Text>
+              <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Capacity</Text>
             </View>
           </View>
-          <View className="items-center mt-24">
-            <View className="items-center">
-              <Image source={require('../../../../assets/images/Big_tree.png')} />
-              <Text className={text({ type: 'r12', class: 'mt-2 text-gray-500' })}>
-                You both planted this tree : 190 days ago
-              </Text>
-            </View>
-            <View className="items-center mt-8">
-              <View className="flex-row justify-center">
-                <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
-                  <Image
-                    source={require('../../../../assets/images/girl-image.png')}
-                    className="h-full w-full"
-                  />
+          <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
+            {treeData?.map(item => {
+              return (
+                <View
+                  className={`h-44 border border-dashed border-white bg-[#537c2b]`}
+                  style={{ width: '32%' }}>
+                  {item?.image === 'normal' ? (
+                    <View className="items-center justify-center h-full">
+                      <AntDesign name="plus" size={50} color="#92ac79" />
+                    </View>
+                  ) : item.image === 'tree' || item?.image === 'tree-seed' ? (
+                    <View className={`w-full bg-[#537c2b] items-center justify-center h-full`}>
+                      <Text
+                        className={text({
+                          type: 'r14',
+                          class: 'text-white absolute top-1 right-1',
+                        })}>
+                        Lv2
+                      </Text>
+                      <Image
+                        source={
+                          item?.image === 'tree-seed'
+                            ? require('../../../../assets/images/Seed.png')
+                            : require('../../../../assets/images/Big_tree.png')
+                        }
+                        className={item?.image === 'tree-seed' ? 'w-10 h-12' : 'w-24 h-28'}
+                      />
+                      <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
+                        <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                          <Image
+                            source={require('../../../../assets/images/girl-image.png')}
+                            className="h-full w-full"
+                          />
+                        </View>
+                        <Text className={text({ type: 'r12', class: 'text-white' })}>
+                          @username
+                        </Text>
+                      </View>
+                    </View>
+                  ) : (
+                    <>
+                      <View className={`h-1/2 w-full bg-[#537c2b]`}>
+                        <Text
+                          className={text({
+                            type: 'r14',
+                            class: 'text-white absolute top-1 right-1',
+                          })}>
+                          Lv0
+                        </Text>
+                      </View>
+                      <View className={`h-1/2 w-full bg-orange-950 items-center`}>
+                        <View
+                          className={`${
+                            item?.image === 'seed'
+                              ? 'w-10 h-12 rounded-b-full'
+                              : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
+                          } bg-[#292d32] items-center`}>
+                          <Image
+                            source={
+                              item?.image === 'seed'
+                                ? require('../../../../assets/images/Seed.png')
+                                : require('../../../../assets/images/SeddUpgrade.png')
+                            }
+                            className={` ${
+                              item?.image === 'seed' ? 'w-8 h-14 bottom-4' : 'w-8 h-16 bottom-8'
+                            }  relative`}
+                          />
+                        </View>
+                        <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
+                          <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                            <Image
+                              source={require('../../../../assets/images/girl-image.png')}
+                              className="h-full w-full"
+                            />
+                          </View>
+                          <Text className={text({ type: 'r12', class: 'text-white' })}>
+                            @username
+                          </Text>
+                        </View>
+                      </View>
+                    </>
+                  )}
                 </View>
-                <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
-                  <Image
-                    source={require('../../../../assets/images/girl-imag-1.png')}
-                    className="h-full w-full"
-                  />
-                </View>
-              </View>
-              <TouchableOpacity className="mt-3 bg-green-400 px-20 py-3 rounded-full">
-                <Text className={text({ type: 'r16', class: 'text-white' })}>Open tree</Text>
-              </TouchableOpacity>
-            </View>
+              );
+            })}
           </View>
         </View>
       ) : (
-        <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
-          <View className="flex-row justify-between">
-            <Text className={text({ type: 'b20', class: 'text-slate-400 mb-4' })}>
-              Total{'\n'}
-              Community points
-            </Text>
-            {user?.isPlasticAgent && !otherUser && (
-              <Pressable
-                className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-                onPress={() => navigation.navigate('PlasticActivityScreen')}>
-                <Text className="text-white text-sm">Agent</Text>
-              </Pressable>
-            )}
-          </View>
-          <View className="justify-center items-center">
-            <View
-              style={{ height: units.vw * 60, width: units.vw * 60 }}
-              className="bg-slate-800 rounded-full justify-center items-center">
-              <View
-                style={{
-                  height: units.vw * 45,
-                  width: units.vw * 45,
-                  borderWidth: 4,
-                  borderColor: '#01ff30',
-                }}
-                className="rounded-full justify-center items-center">
-                <View className="flex-row items-center">
-                  <Text className={text({ type: 'b30', class: 'text-white' })}>
-                    {formatNumberInUnits(cp)}
-                  </Text>
-                  <View className="ml-2">
-                    <Icons.GreenTriangleIcon />
-                    <Text className={text({ type: 'm12', class: 'text-white' })}>
-                      +{formatNumberInUnits(lastcp)}
-                    </Text>
+        <>
+          {user2Profile ? (
+            <View className="px-4 py-4 w-full">
+              <View className="flex-row items-center justify-between w-full">
+                <View className="justify-center items-center">
+                  <View
+                    style={{ height: units.vw * 20, width: units.vw * 20 }}
+                    className="bg-slate-800 rounded-full justify-center items-center">
+                    <View
+                      style={{
+                        height: units.vw * 15,
+                        width: units.vw * 15,
+                        borderWidth: 2,
+                        borderColor: '#01ff30',
+                      }}
+                      className="rounded-full justify-center items-center">
+                      <View className="flex-row items-center">
+                        <Text className={text({ type: 'b12', class: 'text-white' })}>
+                          {formatNumberInUnits(cp)}
+                        </Text>
+                        <View className="items-center justify-center">
+                          <Icons.GreenTriangleIcon width={15} height={6} />
+                          <Text className={text({ class: 'text-white text-[8px]' })}>
+                            +{formatNumberInUnits(lastcp)}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
                   </View>
+                  <Text className="mt-2 text-gray-400 text-[14px] text-center w-24">
+                    Community Points
+                  </Text>
+                </View>
+                <View className="justify-center items-center">
+                  <View
+                    style={{ height: units.vw * 20, width: units.vw * 20 }}
+                    className="border-4 border-gray-400 rounded-full justify-center items-center">
+                    <View className="rounded-full justify-center items-center">
+                      <View className="flex-row items-center gap-1">
+                        <Image
+                          source={require('../../../../assets/images/Apple.png')}
+                          className="w-4 h-5"
+                        />
+                        <Text className={text({ type: 'b12', class: 'text-gray-400' })}>158</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
+                    Total Harvest
+                  </Text>
+                </View>
+                <View className="justify-center items-center">
+                  <View
+                    style={{ height: units.vw * 20, width: units.vw * 20 }}
+                    className="bg-green-400 rounded-full justify-center items-center">
+                    <View className="rounded-full justify-center items-center">
+                      <View className="items-center gap-1">
+                        <Text className={text({ type: 'b14', class: 'text-white font-black' })}>
+                          4050
+                        </Text>
+                        <Text className={text({ type: 'b10', class: 'text-white' })}>Lv.4</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
+                    Total Harvest
+                  </Text>
+                </View>
+              </View>
+              <View className="items-center mt-24">
+                <View className="items-center">
+                  <Image source={require('../../../../assets/images/Big_tree.png')} />
+                  <Text className={text({ type: 'r12', class: 'mt-2 text-gray-500' })}>
+                    You both planted this tree : 190 days ago
+                  </Text>
+                </View>
+                <View className="items-center mt-8">
+                  <View className="flex-row justify-center">
+                    <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
+                      <Image
+                        source={require('../../../../assets/images/girl-image.png')}
+                        className="h-full w-full"
+                      />
+                    </View>
+                    <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
+                      <Image
+                        source={require('../../../../assets/images/girl-imag-1.png')}
+                        className="h-full w-full"
+                      />
+                    </View>
+                  </View>
+                  <TouchableOpacity className="mt-3 bg-green-400 px-20 py-3 rounded-full">
+                    <Text className={text({ type: 'r16', class: 'text-white' })}>Open tree</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
             </View>
-          </View>
-          <Pressable className="mt-5 items-center" onPress={handleModal}>
-            <View className="bg-[#707070] py-4 px-8 rounded-full">
-              <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
-                Start a tree with <Text className="font-black">username</Text>
-              </Text>
-            </View>
-          </Pressable>
-          <View className="mt-5 mb-8">
-            {/* <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>
+          ) : (
+            <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
+              <View className="flex-row justify-between">
+                <Text className={text({ type: 'b20', class: 'text-slate-400 mb-4' })}>
+                  Total{'\n'}
+                  Community points
+                </Text>
+                {user?.isPlasticAgent && !otherUser && (
+                  <Pressable
+                    className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
+                    onPress={() => navigation.navigate('PlasticActivityScreen')}>
+                    <Text className="text-white text-sm">Agent</Text>
+                  </Pressable>
+                )}
+              </View>
+              <View className="justify-center items-center">
+                <View
+                  style={{ height: units.vw * 60, width: units.vw * 60 }}
+                  className="bg-slate-800 rounded-full justify-center items-center">
+                  <View
+                    style={{
+                      height: units.vw * 45,
+                      width: units.vw * 45,
+                      borderWidth: 4,
+                      borderColor: '#01ff30',
+                    }}
+                    className="rounded-full justify-center items-center">
+                    <View className="flex-row items-center">
+                      <Text className={text({ type: 'b30', class: 'text-white' })}>
+                        {formatNumberInUnits(cp)}
+                      </Text>
+                      <View className="ml-2">
+                        <Icons.GreenTriangleIcon />
+                        <Text className={text({ type: 'm12', class: 'text-white' })}>
+                          +{formatNumberInUnits(lastcp)}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </View>
+              <Pressable className="mt-5 items-center" onPress={handleModal}>
+                <View className="bg-[#707070] py-4 px-8 rounded-full">
+                  <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
+                    Start a tree with <Text className="font-black">username</Text>
+                  </Text>
+                </View>
+              </Pressable>
+              <View className="mt-5 mb-8">
+                {/* <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>
           Level <Text className={text({ type: 'b26', class: 'text-black' })}>Bronze 👍</Text>
         </Text> */}
-            <Text
-              className={text({
-                type: 'r13',
-                class: 'text-black px-7 text-center mt-3',
-              })}
-              style={{ color: '#938f9f' }}>
-              Total community points are based on the below activities.
-            </Text>
-          </View>
-          <View>
-            <CommunityItem title="Plastics" subTitle="Total plastic rescued" count={10} />
-            <CommunityItem title="Community work" subTitle="Total plastic rescued" count={10} />
-            <CommunityItem title="Meetups" subTitle="Review your accounts" count={10} />
-            <CommunityItem title="Verification" subTitle="Verify your account" count={10} />
-            <CommunityItem title="Campaigns" subTitle="Total plastic rescued" count={10} />
-          </View>
-          <TreeSeedModal
-            visible={modalVisible}
-            onClose={() => setModalVissible(false)}
-            modalHeading="No seed!"
-            modalText="You only get a seed when you meet this user physically. You can borrow a seed together till you meet each other."
-            buttonText="Meet user"
-            buttonText1="Borrow seed"
-            onPressButton={() => {}}
-            onPressButton1={() => {
-              navigation.navigate('BorrowSeed');
-              setModalVissible(false);
-            }}
-          />
-        </View>
+                <Text
+                  className={text({
+                    type: 'r13',
+                    class: 'text-black px-7 text-center mt-3',
+                  })}
+                  style={{ color: '#938f9f' }}>
+                  Total community points are based on the below activities.
+                </Text>
+              </View>
+              <View>
+                <CommunityItem title="Plastics" subTitle="Total plastic rescued" count={10} />
+                <CommunityItem title="Community work" subTitle="Total plastic rescued" count={10} />
+                <CommunityItem title="Meetups" subTitle="Review your accounts" count={10} />
+                <CommunityItem title="Verification" subTitle="Verify your account" count={10} />
+                <CommunityItem title="Campaigns" subTitle="Total plastic rescued" count={10} />
+              </View>
+              <TreeSeedModal
+                visible={modalVisible}
+                onClose={() => setModalVissible(false)}
+                modalHeading="No seed!"
+                modalText="You only get a seed when you meet this user physically. You can borrow a seed together till you meet each other."
+                buttonText="Meet user"
+                buttonText1="Borrow seed"
+                onPressButton={() => {}}
+                onPressButton1={() => {
+                  navigation.navigate('BorrowSeed');
+                  setModalVissible(false);
+                }}
+              />
+            </View>
+          )}
+        </>
       )}
     </>
   );

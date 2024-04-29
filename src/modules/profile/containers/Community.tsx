@@ -2,12 +2,13 @@ import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { height, units } from '../../../utils/helpers';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
-import { useState } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
+import { useEffect, useState } from 'react';
 
 type Props = {
   count: number;
@@ -60,8 +61,22 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [user2Profile, setUser2Profile] = useState(false);
   const [user3Profile, setUser3Profile] = useState(false);
 
-  const navigation = useNavigation();
+  const navigation: any = useNavigation();
+  const route = useRoute();
+  console.log('🚀 ~ Community ~ route:', route);
+  const { depositModalVisible }: any = route?.params || {};
   const { user } = useSelector(userSelector);
+  const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
+
+  const handleClose = () => {
+    setDepositDeletedModalVisible(false);
+  };
+
+  useEffect(() => {
+    if (depositModalVisible) {
+      setDepositDeletedModalVisible(true);
+    }
+  }, [depositModalVisible]);
 
   const handleModal = () => {
     setModalVissible(!modalVisible);
@@ -359,13 +374,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   Total{'\n'}
                   Community points
                 </Text>
-                {user?.isPlasticAgent && !otherUser && (
+                {/* {user?.isPlasticAgent && !otherUser && ( */}
                   <Pressable
                     className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-                    onPress={() => navigation.navigate('PlasticActivityScreen')}>
+                    onPress={() => navigation.navigate('PlasticRescue')}>
                     <Text className="text-white text-sm">Agent</Text>
                   </Pressable>
-                )}
+                {/* )} */}
               </View>
               <View className="justify-center items-center">
                 <View
@@ -432,6 +447,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   navigation.navigate('BorrowSeed');
                   setModalVissible(false);
                 }}
+              />
+              <AppModalSingleBtn
+                btnTxt="Close"
+                visible={depositDeletedModalVisible}
+                setVisible={setDepositDeletedModalVisible}
+                onPressBtn={handleClose}
+                text={'Pending deposit deleted'}
               />
             </View>
           )}

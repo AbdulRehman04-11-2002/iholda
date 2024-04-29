@@ -1161,7 +1161,20 @@ class ApiClass {
       })
       .put(reqBody)
       .json(result => result);
+
+
+
+    getPlasticRescued = async (page = 1, limit = 10 ) => {
+      try {
+        const url = `plastic/pending-past-plastic?page=${page}&limit=${limit}`;
+        const response = await this.externalApi.url(url).get().json();
+        return response;
+      } catch (error) {
+        throw error;
+      }
+    }; 
 }
+
 
 const Api = new ApiClass();
 

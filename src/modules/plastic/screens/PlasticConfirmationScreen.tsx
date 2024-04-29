@@ -1,19 +1,25 @@
-import {ScrollView, Text, View} from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Header from '../../../components/Header/Header';
-import {text} from '../../../theme/text';
-import {CashAndPointsFixture} from '../../../utils/fixtures';
+import { text } from '../../../theme/text';
+import { CashAndPointsFixture } from '../../../utils/fixtures';
 
 import AddedPlasticInformationLabel from '../components/AddedPlasticInformationLabel';
 import AddedPlasticInformationStats from '../components/AddedPlasticInformationStats';
 import AddedPlasticTotalInformation from '../components/AddedPlasticTotalInformation';
 import RatioBar from '../components/RatioBar';
 import ResultBarCashAndPoints from '../components/ResultBarCashAndPoint';
-import {usePlasticConfirmationActions} from '../hooks/usePlasticConfirmationActions';
+import { usePlasticConfirmationActions } from '../hooks/usePlasticConfirmationActions';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
+import { DeleteLinkIcon } from '../../../../assets/referralGift';
+import AppModal from '../../../components/AppModal';
+import { useState } from 'react';
+import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
+import { useNavigation } from '@react-navigation/native';
 
 const PlasticConfirmationScreen = () => {
+  const navigation: any = useNavigation()
   const {
     isLoading,
     totalPrice,
@@ -29,26 +35,39 @@ const PlasticConfirmationScreen = () => {
     getTotalCp,
   } = usePlasticConfirmationActions();
 
+  const [deleteModalVisible, setdeleteModalVisible] = useState<boolean>(false);
+
+  const handleDelete = () => {
+    setdeleteModalVisible(true);
+  };
+
+  const handleDeleteClose = () => {
+    setdeleteModalVisible(false);
+    navigation.navigate('ProfileStack',{
+    screenName:'Profile',
+    depositModalVisible:'true'})
+  };
   return (
     <View className="bg-milkWhite px-7 flex-1">
-      <Header showBackIcon title="Confirmation" />
+      <Header
+        showBackIcon
+        title="Confirmation"
+        rightComponent={DeleteLinkIcon()}
+        onPressRight={handleDelete}
+      />
       <ScrollView className="flex-1 my-6" showsVerticalScrollIndicator={false}>
         <AddedPlasticInformationLabel />
         {addedPlastics.map(plastic => (
           <AddedPlasticInformationStats key={plastic._id} plastic={plastic} />
         ))}
-        <AddedPlasticTotalInformation
-          totalPlastic={totalPlastic}
-          totalPrice={totalPrice}
-        />
+        <AddedPlasticTotalInformation totalPlastic={totalPlastic} totalPrice={totalPrice} />
         <View>
           <Text
             className={text({
               type: 'r12',
               class: 'text-center text-black-o-70. mb-8',
             })}>
-            Choose how you want to split your reward between cash and community
-            points
+            Choose how you want to split your reward between cash and community points
           </Text>
         </View>
         <View>
@@ -83,6 +102,14 @@ const PlasticConfirmationScreen = () => {
         errorText={modalText}
         onClose={modalClose}
         buttonTitle="CLOSE"
+      />
+      <AppModalSingleBtn
+        btnTxt="Delete"
+        visible={deleteModalVisible}
+        setVisible={setdeleteModalVisible}
+        onPressBtn={handleDeleteClose}
+        text={'Are you sure you want to delete plastic deposit?'}
+        heading={'Delete pending deposit'}
       />
     </View>
   );

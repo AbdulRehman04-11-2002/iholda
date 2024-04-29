@@ -155,9 +155,17 @@ const PostCameraScreen = () => {
   };
 
   const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60);
-    const seconds = time % 60;
+    const newTime = 61 - time;
+    console.log(time,newTime)
+    const minutes = Math.floor(newTime / 60);
+    const seconds = newTime % 60;
     return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    // const minutes = Math.floor(time / 60);
+    // const seconds = time % 60;
+    // const formattedMinutes = 1 - minutes; // Adjust minutes to show 0 to 1
+    // const formattedSeconds = seconds < 10 ? `0${seconds}` : seconds;
+    // return `${formattedMinutes}:${formattedSeconds}`;
+   
   };
 
   // useEffect(() => {

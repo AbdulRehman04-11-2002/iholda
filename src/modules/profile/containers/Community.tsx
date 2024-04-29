@@ -128,9 +128,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       image: 'normal',
     },
   ];
-  const handleScreen = (screen: string,params: any) => {
-    if(!!params){
-      navigation.navigate(screen,params);
+  const handleScreen = (screen: string, params: any) => {
+    if (!!params) {
+      navigation.navigate(screen, params);
       return;
     }
     navigation.navigate(screen);
@@ -456,7 +456,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   title="Meetups"
                   subTitle="Meet friends to increase your CPs"
                   count={9}
-                  onPress={() => handleScreen('Meetups',{user2: otherUser})}
+                  onPress={() => handleScreen('Meetups', { user2: otherUser })}
                 />
                 <CommunityItem
                   title="Verification"

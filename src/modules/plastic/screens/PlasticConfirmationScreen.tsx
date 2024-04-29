@@ -22,8 +22,8 @@ import { usePlasticInformation } from '../hooks/usePlasticInformation';
 
 const PlasticConfirmationScreen = () => {
   const { params } = useRoute<any>();
-  const {plasticId } = params || {}
-  const navigation: any = useNavigation()
+  const { plasticId } = params || {};
+  const navigation: any = useNavigation();
   const {
     isLoading,
     totalPrice,
@@ -37,28 +37,28 @@ const PlasticConfirmationScreen = () => {
     modalClose,
     modalText,
     getTotalCp,
-  }: any = !!plasticId? usePlasticInformation() : usePlasticConfirmationActions() || {};
+  }: any = !!plasticId ? usePlasticInformation() : usePlasticConfirmationActions() || {};
 
   const [deleteModalVisible, setdeleteModalVisible] = useState<boolean>(false);
 
   const handleDelete = async () => {
     try {
-      if(plasticId){
-        const res: any = await Api.deletePlastic(plasticId)
-        console.log("🚀 ~ handleDelete ~ res:", res)
+      if (plasticId) {
+        const res: any = await Api.deletePlastic(plasticId);
+        console.log('🚀 ~ handleDelete ~ res:', res);
         setdeleteModalVisible(true);
       }
     } catch (error) {
-      console.log("🚀 ~ handleDelete ~ error:", error)
-      
+      console.log('🚀 ~ handleDelete ~ error:', error);
     }
   };
 
   const handleDeleteClose = () => {
     setdeleteModalVisible(false);
-    navigation.navigate('ProfileStack',{
-    screenName:'Profile',
-    depositModalVisible:'true'})
+    navigation.navigate('ProfileStack', {
+      screenName: 'Profile',
+      depositModalVisible: 'true',
+    });
   };
   return (
     <View className="bg-milkWhite px-7 flex-1">

@@ -1202,16 +1202,16 @@ class ApiClass {
     }
   };
 
-  getMetsForUsers = async (id1:any, id2:any) => {
+  getMetsForUsers = async (id1: any, id2: any) => {
     try {
       const url = `met?userId=${id1}&userId2=${id2}`;
       const response = await this.externalApi.url(url).get().json();
-      console.log("🚀 ~ ApiClass ~ getMetsForUsers= ~ response:", response)
+      console.log('🚀 ~ ApiClass ~ getMetsForUsers= ~ response:', response);
       return response;
     } catch (error) {
       throw error;
     }
-  }
+  };
 }
 
 const Api = new ApiClass();

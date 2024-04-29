@@ -2085,24 +2085,20 @@
     invariant "^2.2.4"
     nullthrows "^1.1.1"
 
-<<<<<<< HEAD
 "@react-native-picker/picker@^2.6.1":
-=======
-"@react-native-picker/picker@^2.4.0", "@react-native-picker/picker@^2.6.1":
->>>>>>> dev-rncli
   version "2.6.1"
   resolved "https://registry.npmjs.org/@react-native-picker/picker/-/picker-2.6.1.tgz"
   integrity sha512-oJftvmLOj6Y6/bF4kPcK6L83yNBALGmqNYugf94BzP0FQGpHBwimVN2ygqkQ2Sn2ZU3pGUZMs0jV6+Gku2GyYg==
 
-"@react-native-windows/cli@0.73.2":
-  version "0.73.2"
-  resolved "https://registry.npmjs.org/@react-native-windows/cli/-/cli-0.73.2.tgz"
-  integrity sha512-55U7qhGMU9BPqWE3OMgFfyMgA2PHviWywOoQMnczQ3K5xcLqwYOXIumszA+DTjtXcQ9FZ5OIecX6jo4Nk3VR5Q==
+"@react-native-windows/cli@0.73.3":
+  version "0.73.3"
+  resolved "https://registry.npmjs.org/@react-native-windows/cli/-/cli-0.73.3.tgz"
+  integrity sha512-mPlK5H/KohXUy/c7Gu/z29MtBTiUUVr8/p0bEf/Hs4jObISu4pVyU1xWNVaKXbmQ29Vbq9rWrynHNhKoEGqETw==
   dependencies:
-    "@react-native-windows/codegen" "0.73.0"
-    "@react-native-windows/fs" "0.73.0"
-    "@react-native-windows/package-utils" "0.73.0"
-    "@react-native-windows/telemetry" "0.73.1"
+    "@react-native-windows/codegen" "0.73.1"
+    "@react-native-windows/fs" "0.73.1"
+    "@react-native-windows/package-utils" "0.73.1"
+    "@react-native-windows/telemetry" "0.73.2"
     "@xmldom/xmldom" "^0.7.7"
     chalk "^4.1.0"
     cli-spinners "^2.2.0"
@@ -2121,49 +2117,49 @@
     xml-parser "^1.2.1"
     xpath "^0.0.27"
 
-"@react-native-windows/codegen@0.73.0":
-  version "0.73.0"
-  resolved "https://registry.npmjs.org/@react-native-windows/codegen/-/codegen-0.73.0.tgz"
-  integrity sha512-M+R8JzUEizAE23MkBOuSdyDGv9BeZx47L6gUWlXI4fyM9LjXpdYU0g6la8ZWleiLrDtHW0JIz95w8KkghpB6hg==
+"@react-native-windows/codegen@0.73.1":
+  version "0.73.1"
+  resolved "https://registry.npmjs.org/@react-native-windows/codegen/-/codegen-0.73.1.tgz"
+  integrity sha512-rwOYHwG9CJu9YPvjZH4rlCDWjNoJUokcfh8belumKD8eZh6G855RiJ3SmcGoozV3r4m7fYWGs71mjQmnyPScXw==
   dependencies:
-    "@react-native-windows/fs" "0.73.0"
+    "@react-native-windows/fs" "0.73.1"
     chalk "^4.1.0"
     globby "^11.0.4"
     mustache "^4.0.1"
     source-map-support "^0.5.19"
     yargs "^16.2.0"
 
-"@react-native-windows/find-repo-root@0.73.0":
-  version "0.73.0"
-  resolved "https://registry.npmjs.org/@react-native-windows/find-repo-root/-/find-repo-root-0.73.0.tgz"
-  integrity sha512-ahEgLmFYNvXw5I1ETJDhNMyZ/iR+DK4iOZ9YaT4EQzEPGKgj8a/4kvStSyMa117m6yRPeM8hCrhsfsHoRCphBA==
+"@react-native-windows/find-repo-root@0.73.1":
+  version "0.73.1"
+  resolved "https://registry.npmjs.org/@react-native-windows/find-repo-root/-/find-repo-root-0.73.1.tgz"
+  integrity sha512-CsYidJxvJYIUmbqgrzZEWbVnZjvY4CpfVXlNKhi1BpYj0F26eCAHNHYS38QS+9FIoy+YOyE+jEoTsGVhXkXmOA==
   dependencies:
-    "@react-native-windows/fs" "0.73.0"
+    "@react-native-windows/fs" "0.73.1"
     find-up "^4.1.0"
 
-"@react-native-windows/fs@0.73.0":
-  version "0.73.0"
-  resolved "https://registry.npmjs.org/@react-native-windows/fs/-/fs-0.73.0.tgz"
-  integrity sha512-Vg0gJavc6oO4TkTMK+s8V+1KhLlJgdtuwsUaBNRfhi+Dr/lWy7GKitV6rBn/UkG8DCt9LBmwdCZWpncxSs8CDA==
+"@react-native-windows/fs@0.73.1":
+  version "0.73.1"
+  resolved "https://registry.npmjs.org/@react-native-windows/fs/-/fs-0.73.1.tgz"
+  integrity sha512-FVJeyc1uRJguEdwWsucrOnRWQOB3JlRapPqL3EKUO/i1TX0Fbd8b8MCb9pjCOihoHnN0+aCY9Y8aSar2M33kAw==
   dependencies:
     graceful-fs "^4.2.8"
 
-"@react-native-windows/package-utils@0.73.0":
-  version "0.73.0"
-  resolved "https://registry.npmjs.org/@react-native-windows/package-utils/-/package-utils-0.73.0.tgz"
-  integrity sha512-a3CuH8RPBfIwwPYi7gjyLmvRTzjFfXpePdLAC6afXHNbc5+VR6QJJ/VPhO9kQEvUxrQCXKXRXMGsUWrg0TNTEA==
+"@react-native-windows/package-utils@0.73.1":
+  version "0.73.1"
+  resolved "https://registry.npmjs.org/@react-native-windows/package-utils/-/package-utils-0.73.1.tgz"
+  integrity sha512-psr0ESygZWJoyCXreRzOOJa7cIWuZ5btrpeMYvoFej1p/CaJA65pLHuFiFaFi580KkHFvHJYG8mY3K4PDzqctA==
   dependencies:
-    "@react-native-windows/find-repo-root" "0.73.0"
-    "@react-native-windows/fs" "0.73.0"
+    "@react-native-windows/find-repo-root" "0.73.1"
+    "@react-native-windows/fs" "0.73.1"
     get-monorepo-packages "^1.2.0"
     lodash "^4.17.15"
 
-"@react-native-windows/telemetry@0.73.1":
-  version "0.73.1"
-  resolved "https://registry.npmjs.org/@react-native-windows/telemetry/-/telemetry-0.73.1.tgz"
-  integrity sha512-xaZXwmxmIrmHrj39la8t0sTSDNs8h+oVyfACSGMvRvFLA5iniSOD4toP5Ag5skO7Z9+jROdULVv4wvi6yp4zvg==
+"@react-native-windows/telemetry@0.73.2":
+  version "0.73.2"
+  resolved "https://registry.npmjs.org/@react-native-windows/telemetry/-/telemetry-0.73.2.tgz"
+  integrity sha512-QOo5t6aiO+BlPdJgQGYY/9IWtOkI4h/YoAYbpuFsMsLfBuyzM+5yovoeamIf5Cd9zFYM0YUswZ0VJx4Q7zP4zQ==
   dependencies:
-    "@react-native-windows/fs" "0.73.0"
+    "@react-native-windows/fs" "0.73.1"
     "@xmldom/xmldom" "^0.7.7"
     applicationinsights "2.7.3"
     ci-info "^3.2.0"
@@ -6442,19 +6438,6 @@ lodash.debounce@^4.0.8:
   resolved "https://registry.npmjs.org/lodash.debounce/-/lodash.debounce-4.0.8.tgz"
   integrity sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==
 
-<<<<<<< HEAD
-=======
-lodash.isequal@^4.5.0:
-  version "4.5.0"
-  resolved "https://registry.npmjs.org/lodash.isequal/-/lodash.isequal-4.5.0.tgz"
-  integrity sha512-pDo3lu8Jhfjqls6GkMgpahsF9kCyayhgykjyLMNFTKWrpVdAQtYyB4muAMWozBB4ig/dtWAmsMxLEI8wuz+DYQ==
-
-lodash.isobject@^3.0.2:
-  version "3.0.2"
-  resolved "https://registry.npmjs.org/lodash.isobject/-/lodash.isobject-3.0.2.tgz"
-  integrity sha512-3/Qptq2vr7WeJbB4KHUSKlq8Pl7ASXi3UG6CMbBm8WRtXi8+GHm7mKaU3urfpSEzWe2wCIChs6/sdocUsTKJiA==
-
->>>>>>> dev-rncli
 lodash.merge@^4.6.2:
   version "4.6.2"
   resolved "https://registry.npmjs.org/lodash.merge/-/lodash.merge-4.6.2.tgz"
@@ -8040,11 +8023,10 @@ react-native-create-thumbnail@^2.0.0:
   resolved "https://registry.npmjs.org/react-native-create-thumbnail/-/react-native-create-thumbnail-2.0.0.tgz"
   integrity sha512-1GA0PHGlhSirKUqbtlLLk++3Wkd/fo8H8YUi71Lp5Y2z+AxZMKmY1/IcB9ooDiMzI1Pxr006Kq99JWuXowoykg==
 
-<<<<<<< HEAD
 react-native-document-picker@^9.1.2:
-  version "9.1.2"
-  resolved "https://registry.npmjs.org/react-native-document-picker/-/react-native-document-picker-9.1.2.tgz"
-  integrity sha512-7ll4tIH2qiz6a+NIAvQRbPQCznDd+AstDjhW2BevKjz3WCYQuOIcQRPR8X5vbkJ+pFc2ZAak6y2wSCvTJ4BYLQ==
+  version "9.2.0"
+  resolved "https://registry.npmjs.org/react-native-document-picker/-/react-native-document-picker-9.2.0.tgz"
+  integrity sha512-eJx1aa8e0XBPPIxz7NajH4pdBWoCZ84LHY9AQ9Gqn1P+Pv7ILDal9l8vupt6eTumh0hSz2QEcfwijQa38H1Yew==
   dependencies:
     invariant "^2.2.4"
 
@@ -8053,13 +8035,6 @@ react-native-drawer-layout@^3.2.2:
   resolved "https://registry.npmjs.org/react-native-drawer-layout/-/react-native-drawer-layout-3.2.2.tgz"
   integrity sha512-t28FVAhtrEJluIOpDpVNBWG74ij9ZguBC+FLmv/+lewhWTgZQ6rTw5GgQ9sUxmHx+ertcWG/uH0Jye7gbbm9jg==
   dependencies:
-=======
-react-native-drawer-layout@^3.2.2:
-  version "3.2.2"
-  resolved "https://registry.npmjs.org/react-native-drawer-layout/-/react-native-drawer-layout-3.2.2.tgz"
-  integrity sha512-t28FVAhtrEJluIOpDpVNBWG74ij9ZguBC+FLmv/+lewhWTgZQ6rTw5GgQ9sUxmHx+ertcWG/uH0Jye7gbbm9jg==
-  dependencies:
->>>>>>> dev-rncli
     use-latest-callback "^0.1.5"
 
 react-native-fs@^2.20.0:
@@ -8101,17 +8076,10 @@ react-native-loading-spinner-overlay@^3.0.1:
   resolved "https://registry.npmjs.org/react-native-loading-spinner-overlay/-/react-native-loading-spinner-overlay-3.0.1.tgz"
   integrity sha512-4GdR54HQnKg2HPSSisVizfTLuyhSh4splY9eb8mKiYF1Ihjn/5EmdNo5bN3S7uKPFRC3WLzIZIouX6G6fXfnjw==
 
-<<<<<<< HEAD
-react-native-macos@^0.73.0:
-  version "0.73.24"
-  resolved "https://registry.npmjs.org/react-native-macos/-/react-native-macos-0.73.24.tgz"
-  integrity sha512-XD2KjU8NqwdIUo1whkupv6xqlNF/kjKTQMeF2Mpfb24oUzqhXc4B83WOS0HF3lKArusMvi+RpPz6rvmbBJHPLw==
-=======
 "react-native-macos@^0.61.0 || ^0.62.0 || ^0.63.0 || ^0.64.0 || ^0.65.0 || ^0.66.0 || ^0.67.0 || ^0.68.0 || ^0.69.0 || ^0.70.0 || ^0.71.0 || ^0.72.0 || ^0.73.0":
-  version "0.73.25"
-  resolved "https://registry.npmjs.org/react-native-macos/-/react-native-macos-0.73.25.tgz"
-  integrity sha512-UmeBmbSv03dPnzDZEa4zktYh7EAbZMgdbyzgPa/9q+smFcmAqdaEPcV30Q4t5gQ4kYvFBi1wDI2Mz17olhCyIw==
->>>>>>> dev-rncli
+  version "0.73.26"
+  resolved "https://registry.npmjs.org/react-native-macos/-/react-native-macos-0.73.26.tgz"
+  integrity sha512-BgRr00irEPu2SaCryQqrDatRViTqIdwflCHR6STpB9m7K8mqqStGXcLRESL6//3T3KQjmNvFlDVrSaKiPwhDGQ==
   dependencies:
     "@jest/create-cache-key-function" "^29.6.3"
     "@react-native-community/cli" "12.3.6"
@@ -8166,32 +8134,15 @@ react-native-modal@^13.0.1:
     react-native-animatable "1.3.3"
 
 react-native-pager-view@^6.2.3:
-<<<<<<< HEAD
-  version "6.3.0"
-  resolved "https://registry.npmjs.org/react-native-pager-view/-/react-native-pager-view-6.3.0.tgz"
-  integrity sha512-ufJOoVa9pFL1J/yb4hpsCqp8n1qTlcF5VvwqvCacHX//D7hSeRscsiIXg1u1pXNWwllvACb+mqxec/3Uj2mxrA==
-=======
   version "6.3.1"
   resolved "https://registry.npmjs.org/react-native-pager-view/-/react-native-pager-view-6.3.1.tgz"
   integrity sha512-U7Ep6ukTA5pKMQskSxHpDI9RoESzBHDcBfVFwnK5SRCy9632Dq4a7Jp2m8vA9mK5k6Vi7yaqqKLFVoHnUdC8zA==
->>>>>>> dev-rncli
 
 react-native-permissions@^4.1.4:
   version "4.1.5"
   resolved "https://registry.npmjs.org/react-native-permissions/-/react-native-permissions-4.1.5.tgz"
   integrity sha512-r6VMRacASmtRHS+GZ+5HQCp9p9kiE+UU9magHOZCXZLTJitdTuVHWZRrb4v4oqZGU+zAp3mZhTQftuMMv+WLUg==
 
-<<<<<<< HEAD
-=======
-react-native-picker-select@^9.0.1:
-  version "9.1.3"
-  resolved "https://registry.npmjs.org/react-native-picker-select/-/react-native-picker-select-9.1.3.tgz"
-  integrity sha512-O2EmlY4Mg5fZWxECTQJBDhO61as6RDbPYYiNoryaa0gmIkWxhANLsZI+ElEVru1h0Fp9UlCFtBDI5MwhHR9AxA==
-  dependencies:
-    lodash.isequal "^4.5.0"
-    lodash.isobject "^3.0.2"
-
->>>>>>> dev-rncli
 react-native-qrcode-svg@^6.3.0:
   version "6.3.0"
   resolved "https://registry.npmjs.org/react-native-qrcode-svg/-/react-native-qrcode-svg-6.3.0.tgz"
@@ -8205,11 +8156,7 @@ react-native-radio-buttons-group@^3.0.8:
   resolved "https://registry.npmjs.org/react-native-radio-buttons-group/-/react-native-radio-buttons-group-3.1.0.tgz"
   integrity sha512-DiNM1yI6WfRygUZ+Z/bsjggyLypXsxRNXPNYpPHXSEVbRD6uF5Aei+HMIwyeRbfMKPtHwLq7cGsmUDV01i+rOQ==
 
-<<<<<<< HEAD
-"react-native-reanimated@>= 1.0.0", react-native-reanimated@>=2.0.0, react-native-reanimated@>=2.2.0, react-native-reanimated@~3.8.0:
-=======
 react-native-reanimated@*, "react-native-reanimated@>= 1.0.0", react-native-reanimated@>=2.0.0, react-native-reanimated@>=2.2.0, react-native-reanimated@~3.8.0:
->>>>>>> dev-rncli
   version "3.8.0"
   resolved "https://registry.npmjs.org/react-native-reanimated/-/react-native-reanimated-3.8.0.tgz"
   integrity sha512-xoG4+nf+lSmzv37mjTUIT0gYNEIr2Mb8WXgmqR8deCJk8CC6lXT0HRpshTPVAF00LvdzrD2W/rCpiBdHN5FW2w==
@@ -8251,15 +8198,9 @@ react-native-select-dropdown@^3.3.4:
   integrity sha512-9xK1z4tYpwMxp3hsM0y1+xfqq/JoMh+l7sBsJ81b2eikFwT6ZbndFBqupQXrsQ1akce9hgC/10Nkzj0LjVjeXQ==
 
 react-native-share@^10.0.2:
-<<<<<<< HEAD
-  version "10.1.0"
-  resolved "https://registry.npmjs.org/react-native-share/-/react-native-share-10.1.0.tgz"
-  integrity sha512-fKKvwaZe5s3HW0tcRKyR5AWvAfXvkk0FgTw1nYWYjI4gNqntXbMjRqWZed8Hmd1MvIJS17K/ELPges0tsxbp3g==
-=======
   version "10.2.0"
   resolved "https://registry.npmjs.org/react-native-share/-/react-native-share-10.2.0.tgz"
   integrity sha512-dn6FNoEADHdeAkBihIN4ewyxc5PO0MmvFzaSsTsLCwOs7VrX8rBNbGDE5iMP3Anz+SY7YInW2UuxVttBzii6wg==
->>>>>>> dev-rncli
 
 react-native-svg@^13.9.0, react-native-svg@>=12.1.1, react-native-svg@>=13.2.0:
   version "13.14.0"
@@ -8270,15 +8211,9 @@ react-native-svg@^13.9.0, react-native-svg@>=12.1.1, react-native-svg@>=13.2.0:
     css-tree "^1.1.3"
 
 react-native-swiper-flatlist@^3.2.3:
-<<<<<<< HEAD
-  version "3.2.3"
-  resolved "https://registry.npmjs.org/react-native-swiper-flatlist/-/react-native-swiper-flatlist-3.2.3.tgz"
-  integrity sha512-L4KSy4X1mzUx9a/gZa+lBpY7agS/GHCSzSjHjpIDQB7qh03jKm4PsKyYE5KfFzJRzBMm/srfrixfWzHncZmhkQ==
-=======
   version "3.2.4"
   resolved "https://registry.npmjs.org/react-native-swiper-flatlist/-/react-native-swiper-flatlist-3.2.4.tgz"
   integrity sha512-rhZKjZEDqvMYAGhbf9h2POTtSjYu2YoUb2IZyFUKtsnNLA912ukvlBxXh1Y7zEq6TFX3JeolHhMx6IT97iuchQ==
->>>>>>> dev-rncli
 
 react-native-toast-message@^2.2.0:
   version "2.2.0"
@@ -8310,17 +8245,10 @@ react-native-video@^5.2.1:
     prop-types "^15.7.2"
     shaka-player "^2.5.9"
 
-<<<<<<< HEAD
-react-native-vision-camera@4.0.0-beta.10:
-  version "4.0.0-beta.10"
-  resolved "https://registry.npmjs.org/react-native-vision-camera/-/react-native-vision-camera-4.0.0-beta.10.tgz"
-  integrity sha512-PLXaFuBUmxeNCsFpzLmApj7OkcQ0vzJCVAEDCgNI8HQ7NSCuPnGyiUU8UHdtfPpXmILQjn+u5gnte99+a/qtKw==
-=======
 react-native-vision-camera@^4.0.1:
   version "4.0.1"
   resolved "https://registry.npmjs.org/react-native-vision-camera/-/react-native-vision-camera-4.0.1.tgz"
   integrity sha512-TuXLw/ak+LPaJOCuUaYG1g2EmTAEEeIVAhSbCsqEHlklMjkO0oRBGcPC6HpKw3++jkcKRBVVyY48HbB002UZfg==
->>>>>>> dev-rncli
 
 react-native-webview@^13.8.1:
   version "13.8.1"
@@ -8330,21 +8258,17 @@ react-native-webview@^13.8.1:
     escape-string-regexp "2.0.0"
     invariant "2.2.4"
 
-<<<<<<< HEAD
-react-native-windows@*, react-native-windows@^0.73.0, react-native-windows@>=0.70.0:
-=======
 react-native-windows@*, "react-native-windows@^0.61.0 || ^0.62.0 || ^0.63.0 || ^0.64.0 || ^0.65.0 || ^0.66.0 || ^0.67.0 || ^0.68.0 || ^0.69.0 || ^0.70.0 || ^0.71.0 || ^0.72.0 || ^0.73.0", react-native-windows@>=0.70.0:
->>>>>>> dev-rncli
-  version "0.73.11"
-  resolved "https://registry.npmjs.org/react-native-windows/-/react-native-windows-0.73.11.tgz"
-  integrity sha512-SS9GysV9qAOCk88TujvxzHOuc8JR3xjAgCYOu9wsZ0ZBBZsNQlNb7rV0pfvXD2O11tq+C1zF+L0Z44bJ+lMZ0g==
+  version "0.73.12"
+  resolved "https://registry.npmjs.org/react-native-windows/-/react-native-windows-0.73.12.tgz"
+  integrity sha512-d3rShmeBlJZq/uDfQoP8qtM8WP0h5c/RXTy/PgyKPej+h/JVwPNVe8b8unbRS510VL+K5g/3on5KbfTJT0oR4g==
   dependencies:
     "@babel/runtime" "^7.0.0"
     "@jest/create-cache-key-function" "^29.6.3"
     "@react-native-community/cli" "12.3.6"
     "@react-native-community/cli-platform-android" "12.3.6"
     "@react-native-community/cli-platform-ios" "12.3.6"
-    "@react-native-windows/cli" "0.73.2"
+    "@react-native-windows/cli" "0.73.3"
     "@react-native/assets-registry" "0.73.1"
     "@react-native/codegen" "0.73.3"
     "@react-native/community-cli-plugin" "0.73.17"
@@ -8381,11 +8305,7 @@ react-native-windows@*, "react-native-windows@^0.61.0 || ^0.62.0 || ^0.63.0 || ^
     ws "^6.2.2"
     yargs "^17.6.2"
 
-<<<<<<< HEAD
-react-native@*, react-native@^0.72.6, react-native@^0.73.0, react-native@>=0.57, react-native@>=0.59, react-native@>=0.59.0, react-native@>=0.63.4, react-native@>=0.65.0, react-native@>=0.70.0, react-native@>=0.71.0:
-=======
 react-native@*, "react-native@^0.61.5 || ^0.62.3 || ^0.63.2 || ^0.64.2 || ^0.65.0 || ^0.66.0 || ^0.67.0 || ^0.68.0 || ^0.69.0 || ^0.70.0 || ^0.71.0 || ^0.72.0 || ^0.73.0", react-native@^0.72.6, react-native@^0.73.0, react-native@>=0.57, react-native@>=0.59, react-native@>=0.59.0, react-native@>=0.63.4, react-native@>=0.65.0, react-native@>=0.70.0, react-native@>=0.71.0:
->>>>>>> dev-rncli
   version "0.72.13"
   resolved "https://registry.npmjs.org/react-native/-/react-native-0.72.13.tgz"
   integrity sha512-YH2BZScuLdUtfSA3Ha2kJntOc/kkPPG7e4DFyrdsHahXBCDNfBmbtJ13aPrFVvndpKPU32vJAEessgVUgZGBSg==
@@ -8476,11 +8396,7 @@ react-test-renderer@18.2.0:
     react-shallow-renderer "^16.15.0"
     scheduler "^0.23.0"
 
-<<<<<<< HEAD
-react@*, "react@^16.0.0 || ^17.0.0 || ^18.0.0", "react@^16.8 || ^17.0 || ^18.0", "react@^16.8.0 || ^17.0.0 || ^18.0.0", "react@^16.9.0 || ^17.0.0 || ^18", react@^18.2.0, react@>=16, react@>=16.8, react@>=16.8.0, react@>=17.0.0, react@>=18.1.0, "react@15.x || 16.x || 17.x || 18.x", react@18.2.0:
-=======
 react@*, "react@^16.0.0 || ^17.0.0 || ^18.0.0", "react@^16.8 || ^17.0 || ^18.0", "react@^16.8.0 || ^17.0.0 || ^18.0.0", "react@^16.9.0 || ^17.0.0 || ^18", react@^18.2.0, react@>=16, react@>=16.8, react@>=16.8.0, react@>=17.0.0, react@>=18.1.0, "react@15.x || 16.x || 17.x || 18.x", "react@16.9.0 || 16.11.0 || 16.13.1 || 17.0.1 || 17.0.2 || 18.0.0 || 18.1.0 || 18.2.0", react@18.2.0:
->>>>>>> dev-rncli
   version "18.2.0"
   resolved "https://registry.npmjs.org/react/-/react-18.2.0.tgz"
   integrity sha512-/3IjMdb2L9QbBdWiW5e3P2/npwMBaU9mHCSCUzNln0ZCYbcfTsGbTJrU/kGemdH2IWmB2ioZ+zkxtmq6g09fGQ==

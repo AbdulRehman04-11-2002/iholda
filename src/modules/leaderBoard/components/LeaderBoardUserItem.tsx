@@ -36,13 +36,12 @@ const LeaderBoardUserItem = ({
 
   const checkIfUserDeleted = (isDeleted: boolean) => {
     if (isDeleted) {
-      Toast.show({
+      return Toast.show({
         type: 'error',
-        text1: 'Sorry',
-        text2: 'This user has been deleted',
+        text1: 'Action Unavailable',
+        text2: 'Sorry, this user has been deleted.',
+        visibilityTime: 2000,
       });
-
-      return true;
     }
     return false;
   };

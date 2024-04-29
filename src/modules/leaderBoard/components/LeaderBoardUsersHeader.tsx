@@ -18,7 +18,6 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
   const isMe = (id: string) => id === logginUserID;
 
   const navigateToUserScreen = (user: RankItemType) => {
-
     if (!checkIfUserDeleted(user.isUser1Deleted))
       navigation?.navigate(isMe(user?.userId) ? 'ProfileStack' : 'OtherUserProfileMain', {
         userId: user?.userId,
@@ -27,13 +26,12 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
 
   const checkIfUserDeleted = (isDeleted: boolean) => {
     if (isDeleted) {
-      Toast.show({
+      return Toast.show({
         type: 'error',
-        text1: 'Sorry',
-        text2: 'This user has been deleted',
+        text1: 'Action Unavailable',
+        text2: 'Sorry, this user has been deleted.',
+        visibilityTime: 2000,
       });
-
-      return true;
     }
     return false;
   };

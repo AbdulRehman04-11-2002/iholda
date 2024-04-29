@@ -24,14 +24,12 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
 
   const checkIfUserDeleted = (isDeleted: boolean) => {
     if (isDeleted) {
-      Toast.show({
+      return Toast.show({
         type: 'error',
         text1: 'Action Unavailable',
         text2: 'This user has been deleted',
         visibilityTime: 1000,
       });
-
-      return true;
     }
     return false;
   };

@@ -137,23 +137,21 @@ export default function PostOptionsBottom({
     let outputMediaPath;
     let command;
     const text = `iHolda\\:  ${username}`;
-    const fontSize = 16;
+    const fontSize = 18;
     const textColor = 'white';
-    const textPosition = 'x=(w-text_w-70):y=(h-text_h-25)';
+    // Set the watermark size as a fraction of the media's width.
+    const watermarkScale = 0.032; // Approximately 3.2% of the video width
 
     if (mediaItem.mediaType.includes('video')) {
       const m3u8Url = getVideoLink(mediaItem.mediaId);
       outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
-      const scaleWatermark = 'scale=70:-1:flags=lanczos';
-      const positionWatermark = 'overlay=W-w-105:H-h-50';
-      command = `-y -i "${m3u8Url}" -i "${watermarkPath}" -filter_complex "[1:v]${scaleWatermark}[scaledWatermark];[0:v][scaledWatermark]${positionWatermark}[videoWithWatermark];[videoWithWatermark]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:${textPosition}" -c:v libx264 -c:a aac "${outputMediaPath}"`;
+      command = `-y -i "${m3u8Url}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -c:v libx264 -c:a aac "${outputMediaPath}"`;
     } else if (mediaItem.mediaType.includes('image')) {
       const imageUrl = getImageLink(mediaItem.mediaId);
       outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
-      const scaleWatermark = 'scale=70:-1:flags=lanczos';
-      const positionWatermark = 'overlay=W-w-90:H-h-50';
-      command = `-y -i "${imageUrl}" -i "${watermarkPath}" -filter_complex "[1:v]${scaleWatermark}[scaledWatermark];[0:v][scaledWatermark]${positionWatermark}[videoWithWatermark];[videoWithWatermark]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:${textPosition}" "${outputMediaPath}"`;
+      command = `-y -i "${imageUrl}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -update true "${outputMediaPath}"`;
     }
+
     try {
       await FFmpegKit.execute(command);
       console.log('Media processing successful:', outputMediaPath);

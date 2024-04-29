@@ -2,22 +2,31 @@ import { View, Text, Image } from 'react-native';
 import React from 'react';
 import { FlatList } from 'react-native';
 import { text } from '../../../../theme/text';
+import CustomProfileAvatar from '../../../../components/CustomProfileAvatar';
 
-const MeetupsList = () => {
+interface Props {
+  data: any;
+}
+
+const MeetupsList: React.FC<Props> = ({ data }) => {
   return (
     <FlatList
-      data={[1, 2, 3, 4, 5, 6, 7, 8]}
+      data={data}
       keyExtractor={(_, index) => index.toString()}
       contentContainerStyle={{ paddingBottom: 10 }}
       renderItem={({ item }) => (
         <View className="flex-row justify-between items-center rounded-xl mb-5">
           <View className="flex-row items-center gap-3">
             <Image
-              source={require('../../../../../assets/images/CommentUserAvatar.png')}
+              source={{
+                uri: `https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${item?.photo?.mediaId}/public`,
+              }}
               className="w-12 h-12 rounded-full"
             />
             <View>
-              <Text className={`${text({ type: 'b18' })} font-[800] text-[#7a7a7a]`}>bayuga</Text>
+              <Text className={`${text({ type: 'b18' })} font-[800] text-[#7a7a7a]`}>
+                {item?.userName}
+              </Text>
             </View>
           </View>
           <View className="bg-[#f8f8f8] px-8 py-2 rounded-lg">

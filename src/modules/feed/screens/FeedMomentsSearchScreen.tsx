@@ -1,9 +1,6 @@
 import {
   ActivityIndicator,
-  Animated,
   FlatList,
-  Image,
-  ImageBackground,
   Modal,
   Platform,
   SafeAreaView,
@@ -16,19 +13,14 @@ import {
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import Input from '../../../components/Input';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 
 import { FeedStackParamList } from '../FeedStackNavigator';
 import { useEffect, useState } from 'react';
 import Api from '../../../services/Api';
-import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import Video from 'react-native-video';
-import Antdesign from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import VideoWithLoader from '../../../components/VideoWithLoader';
@@ -105,6 +97,15 @@ const FeedMomentsSearchScreen = () => {
 
   const flatArray = (arr: any) => arr.flatMap((innerArray: any) => innerArray);
 
+  const isEmptyData = data => {
+    if (!data.length) return true;
+    return data.every(
+      subArray =>
+        subArray === undefined ||
+        (Array.isArray(subArray) && subArray.every(item => item === undefined))
+    );
+  };
+
   const search = async (t: Categories, specificPage?: number, loadMoreData?: boolean) => {
     if (specificPage) setPage(specificPage);
     // if(loadMoreData)
@@ -149,6 +150,8 @@ const FeedMomentsSearchScreen = () => {
         ]);
       // setSearchResult((prev: any) => [...prev, [firstRestaurant], ...restaurants]);
       else setSearchResult([[firstRestaurant], ...makePairs(restaurants.slice(1))]);
+      console.log(restaurants, ';l;l;l;l;l');
+      console.log(searchResult, ';l;l;l;l');
     }
 
     if (t.slug === 'all') {
@@ -275,6 +278,25 @@ const FeedMomentsSearchScreen = () => {
       );
   };
 
+  const renderEmptyComponent = () => {
+    let message = '';
+    switch (searchType.slug) {
+      case 'user':
+        message = 'No users found';
+        break;
+      case 'restaurant':
+        message = 'No restaurants found';
+        break;
+      case 'video':
+        message = 'No videos found';
+        break;
+      default:
+        message = 'No results found';
+        break;
+    }
+    return <Text className="text-center text-base text-black">{message}</Text>;
+  };
+
   return (
     <View className="bg-white flex-1">
       <View className="px-4">
@@ -307,7 +329,7 @@ const FeedMomentsSearchScreen = () => {
           renderItem={({ item: c, index }) => (
             <TouchableOpacity
               onPress={() => {
-                if (isLoading) return;
+                if (isLoading || searchType === c) return;
                 setSearchType(c);
                 setSearchResult([]);
                 searchList(c, 1);
@@ -348,7 +370,7 @@ const FeedMomentsSearchScreen = () => {
           <ActivityIndicator />
         ) : (
           <FlatList
-            data={searchResult}
+            data={isEmptyData(searchResult) ? [] : searchResult}
             keyExtractor={(item, i) => i.toString()}
             ListFooterComponent={() => <View style={{ height: 200 }} />}
             renderItem={({ item, index }) => (
@@ -364,6 +386,7 @@ const FeedMomentsSearchScreen = () => {
                 )}
               </View>
             )}
+            ListEmptyComponent={renderEmptyComponent}
             onEndReached={loadMore}
             onEndReachedThreshold={0.3}
           />

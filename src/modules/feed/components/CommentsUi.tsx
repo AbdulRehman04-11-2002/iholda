@@ -184,10 +184,10 @@ const Commentsui = ({
         </View>
         <View className="items-start">
           <View className="flex-row items-center">
-            <Text className={themeText({ type: 'm16', class: 'text-black' })}>
+            <Text className={themeText({ type: 'm16', class: 'text-black font-bold mr-1' })}>
               {item.user.userName}
             </Text>
-            <Text className={themeText({ type: 'r12', class: 'text-black' })}>
+            <Text className={themeText({ type: 'r12', class: 'text-gray-500' })}>
               {' '}
               {getTimeDifference(item.createdAt).replace('-', '')}
             </Text>
@@ -295,7 +295,9 @@ const Commentsui = ({
               <Text className="text-black">{likes}</Text>
             </View>
             <View className="flex-row gap-1">
-              <Text className="text-black">{data.length} comments</Text>
+              <Text className="text-black">
+                {data?.length} {data?.length === 1 ? 'comment' : 'comments'}
+              </Text>
             </View>
           </View>
           <ScrollView

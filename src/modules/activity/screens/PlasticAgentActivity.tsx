@@ -6,6 +6,7 @@ import {
   FlatList,
   TouchableOpacity,
   BackHandler,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
@@ -33,23 +34,31 @@ const PlasticActivityScreen = () => {
     user?.plasticAgent
   );
   const [upcomingDropOff, setUpcomingDropOff] = useState<{ data: any[] } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
   const [plasticCount, setPlasticCount] = useState({
     todaysCount: 0,
     totalCount: 0,
   });
 
-  const _ = useQuery(
+  const { refetch } = useQuery(
     'agentcount',
     () => (user?.plasticAgent?._id ? Api.checkUserIsAgent(user?.plasticAgent?._id) : null),
     {
       onSuccess: data => {
-        console.log('🚀 ~ PlasticActivityScreen ~ data:', data);
-
         setPlasticCount(data);
+        setIsLoading(false);
       },
       refetchOnMount: true,
+      onSettled: () => setIsLoading(false),
+      enabled: !!user?.plasticAgent?._id,
     }
   );
+
+  useEffect(() => {
+    setIsLoading(true);
+    refetch();
+  }, [user?.plasticAgent?._id]);
 
   // const isFocused = useIsFocused();
 
@@ -151,64 +160,67 @@ const PlasticActivityScreen = () => {
       </View>
 
       <Text className={text({ type: 'r15', class: 'mb-5' })}>Upcoming drop offs</Text>
-
-      <FlatList
-        data={upcomingDropOff?.data}
-        keyExtractor={el => el._id}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <View
-            style={{
-              backgroundColor: '#f8f8f8',
-              paddingVertical: 15,
-              paddingHorizontal: 20,
-              borderRadius: 15,
-              flexDirection: 'row',
-              marginBottom: 10,
-              alignItems: 'center',
-            }}>
-            <Image
-              style={{ height: 45, width: 45, borderRadius: 50 }}
-              source={{
-                uri: item.user?.photo?.mediaId
-                  ? getImageLink(item.user?.photo?.mediaId)
-                  : PROFILE_PLACEHOLDER_IMG,
-              }}
-            />
-
+      {isLoading ? (
+        <ActivityIndicator size="large" color="black" style={{ marginTop: '40%' }} />
+      ) : (
+        <FlatList
+          data={upcomingDropOff?.data}
+          keyExtractor={el => el._id}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => (
             <View
               style={{
+                backgroundColor: '#f8f8f8',
+                paddingVertical: 15,
+                paddingHorizontal: 20,
+                borderRadius: 15,
                 flexDirection: 'row',
-                flexShrink: 1,
+                marginBottom: 10,
                 alignItems: 'center',
               }}>
-              <Text
-                className={text({
-                  type: 'r15',
-                  class: 'ml-4 flex-1 font-Medium',
-                })}
-                style={{ color: '#595959' }}>
-                {item.user?.userName}
-              </Text>
-              <Text className={text({ type: 'r15', class: 'ml-4' })}>
-                {getPlasticCounts(item.plastics)}x
-              </Text>
               <Image
-                style={{ height: 35, width: 30 }}
-                resizeMode="contain"
-                source={require('../../../../assets/images/bottle.png')}
+                style={{ height: 45, width: 45, borderRadius: 50 }}
+                source={{
+                  uri: item.user?.photo?.mediaId
+                    ? getImageLink(item.user?.photo?.mediaId)
+                    : PROFILE_PLACEHOLDER_IMG,
+                }}
               />
-            </View>
-          </View>
-        )}
-        ListEmptyComponent={() => (
-          <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: '40%' }}>
-            <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No plastics found</Text>
-          </View>
-        )}
-      />
 
-      {upcomingDropOff?.data?.length !== 0 && (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexShrink: 1,
+                  alignItems: 'center',
+                }}>
+                <Text
+                  className={text({
+                    type: 'r15',
+                    class: 'ml-4 flex-1 font-Medium',
+                  })}
+                  style={{ color: '#595959' }}>
+                  {item.user?.userName}
+                </Text>
+                <Text className={text({ type: 'r15', class: 'ml-4' })}>
+                  {getPlasticCounts(item.plastics)}x
+                </Text>
+                <Image
+                  style={{ height: 35, width: 30 }}
+                  resizeMode="contain"
+                  source={require('../../../../assets/images/bottle.png')}
+                />
+              </View>
+            </View>
+          )}
+          ListEmptyComponent={() => (
+            <View style={{ alignItems: 'center', justifyContent: 'center', marginTop: '40%' }}>
+              <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No plastics found</Text>
+            </View>
+          )}
+        />
+      )}
+
+      {!isLoading && upcomingDropOff?.data?.length !== 0 && (
         <View
           style={{
             backgroundColor: 'white',

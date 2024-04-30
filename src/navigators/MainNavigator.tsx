@@ -247,11 +247,6 @@ export default function MainNavigator({ fcmToken }: any) {
             name="PlasticActivityScreen"
             component={PlasticActivityScreen}
           />
-          <MainStack.Screen
-            options={commonOptions}
-            name="PlasticRescue"
-            component={PlasticRescue}
-          />
           <MainStack.Screen options={commonOptions} name="ReportScreen" component={ReportPost} />
           <MainStack.Screen options={commonOptions} name="BorrowSeed" component={BorrowSeed} />
           <MainStack.Screen options={commonOptions} name="FreindTree" component={FreindTree} />

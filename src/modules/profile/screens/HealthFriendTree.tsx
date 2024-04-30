@@ -97,7 +97,7 @@ const HealthFriendTree = ({ navigation }: any) => {
             <View className="items-center">
               <View className="px-20 py-4 border border-black rounded-md justify-center">
                 <Image
-                  source={require('../../../../assets/images/Apple.png')}
+                  source={require('../../../../assets/images/apple.png')}
                   className="absolute left-6 w-6 h-8"
                 />
                 <Text className={`${text({ type: 'b20' })} font-black tracking-wide`}>0/0</Text>

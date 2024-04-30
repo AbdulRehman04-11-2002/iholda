@@ -16,10 +16,13 @@ import { DeleteLinkIcon } from '../../../../assets/referralGift';
 import AppModal from '../../../components/AppModal';
 import { useState } from 'react';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import Api from '../../../services/Api';
 
 const PlasticConfirmationScreen = () => {
   const navigation: any = useNavigation()
+  const route = useRoute();
+  const { plasticId }: any = route?.params || {};
   const {
     isLoading,
     totalPrice,
@@ -37,8 +40,17 @@ const PlasticConfirmationScreen = () => {
 
   const [deleteModalVisible, setdeleteModalVisible] = useState<boolean>(false);
 
-  const handleDelete = () => {
-    setdeleteModalVisible(true);
+  const handleDelete = async () => {
+    try {
+      if(plasticId){
+        const res: any = await Api.deletePlastic(plasticId)
+        console.log("🚀 ~ handleDelete ~ res:", res)
+        setdeleteModalVisible(true);
+      }
+    } catch (error) {
+      console.log("🚀 ~ handleDelete ~ error:", error)
+      
+    }
   };
 
   const handleDeleteClose = () => {

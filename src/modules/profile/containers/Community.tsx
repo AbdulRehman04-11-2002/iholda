@@ -172,7 +172,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 <View className="rounded-full justify-center items-center">
                   <View className="flex-row items-center gap-2">
                     <Image
-                      source={require('../../../../assets/images/Apple.png')}
+                      source={require('../../../../assets/images/apple.png')}
                       className="w-4 h-5"
                     />
                     <Text className={text({ type: 'b12', class: 'text-gray-400' })}>55</Text>
@@ -322,7 +322,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                     <View className="rounded-full justify-center items-center">
                       <View className="flex-row items-center gap-1">
                         <Image
-                          source={require('../../../../assets/images/Apple.png')}
+                          source={require('../../../../assets/images/apple.png')}
                           className="w-4 h-5"
                         />
                         <Text className={text({ type: 'b12', class: 'text-gray-400' })}>158</Text>

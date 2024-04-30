@@ -56,7 +56,6 @@ import IncreaseTreeHealth from '../modules/profile/screens/IncreaseTreeHealth';
 import Harvesting from '../modules/profile/screens/Harvesting';
 import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
-import PlasticRescue from '../modules/activity/screens/PlasticRescue';
 
 const MainStack = createNativeStackNavigator();
 
@@ -246,11 +245,6 @@ export default function MainNavigator({ fcmToken }: any) {
             options={commonOptions}
             name="PlasticActivityScreen"
             component={PlasticActivityScreen}
-          />
-          <MainStack.Screen
-            options={commonOptions}
-            name="PlasticRescue"
-            component={PlasticRescue}
           />
           <MainStack.Screen options={commonOptions} name="ReportScreen" component={ReportPost} />
           <MainStack.Screen options={commonOptions} name="BorrowSeed" component={BorrowSeed} />

@@ -99,7 +99,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
             <Text className={``}>
               <Text className="font-black">CP</Text> 5500 | 5500{' '}
             </Text>
-            <Image source={require('../../../../assets/images/Apple.png')} className="w-4 h-5" />
+            <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />
           </View>
         </View>
       </View>
@@ -110,7 +110,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-5">
                   <Image
-                    source={require('../../../../assets/images/Apple.png')}
+                    source={require('../../../../assets/images/apple.png')}
                     className="w-8 h-10"
                   />
                   <SimpleLineIcons name="arrow-down" size={30} />

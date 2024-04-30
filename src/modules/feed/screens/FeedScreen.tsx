@@ -90,20 +90,25 @@ const FeedScreen = () => {
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+  const [postOptions, setPostOptions] = useState({
+    media: null,
+    username: '',
+  });
 
   const openPostSheet = (
     postID: string,
     id1: any,
     id2: any,
     createdBy: boolean,
-    metID?: string
+    metID?: string,
+    username?: string,
+    media?: string
   ) => {
     setMetId(metID);
     setPostID(postID);
     setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
     postOptSheetRef.current?.snapToIndex(0);
-
-    // bottomSheetRef.current?.expand();
+    setPostOptions({ username: username, media: media });
   };
 
   const closePostSheet = () => {
@@ -411,7 +416,11 @@ const FeedScreen = () => {
           postId={postId}
           sheetRef={postOptSheetRef}
           snapPoints={snapPoints}
+          media={postOptions.media}
+          username={postOptions.username}
           openShareModal={() => setPostId(postId)}
+          media={postOptions.media}
+          username={postOptions.username}
         />
 
         {/* <Modal

@@ -9,7 +9,7 @@ import Toast from 'react-native-toast-message';
 import { useDispatch } from 'react-redux';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import Feather from 'react-native-vector-icons/Entypo';
+import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import RNFS from 'react-native-fs';

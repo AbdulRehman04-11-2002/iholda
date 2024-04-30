@@ -416,6 +416,8 @@ const FeedScreen = () => {
           postId={postId}
           sheetRef={postOptSheetRef}
           snapPoints={snapPoints}
+          media={postOptions.media}
+          username={postOptions.username}
           openShareModal={() => setPostId(postId)}
           media={postOptions.media}
           username={postOptions.username}

@@ -15,7 +15,6 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import RNFS from 'react-native-fs';
 import { FFmpegKit, FFmpegKitConfig } from 'ffmpeg-kit-react-native';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
-import DocumentPicker from 'react-native-document-picker';
 
 interface Props {
   backdropDisappearsIndex?: number;
@@ -198,11 +197,7 @@ export default function PostOptionsBottom({
         });
       }
     } catch (error) {
-      if (DocumentPicker.isCancel(error)) {
-        console.log('User canceled document picker');
-      } else {
-        console.error('Failed to process media:', error);
-      }
+      console.error('Failed to process media:', error);
     }
   };
 

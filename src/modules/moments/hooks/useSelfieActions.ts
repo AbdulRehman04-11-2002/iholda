@@ -141,6 +141,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
         timerRef.current += 1;
         recordedVideoDurationRef.current += 1;
         if (timerRef.current >= videoDuration) {
+          console.log("🚀 ~ interval=setInterval ~ timerRef.current:", timerRef.current)
           stopRecording();
           clearInterval(interval);
         }

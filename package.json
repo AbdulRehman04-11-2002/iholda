@@ -42,7 +42,6 @@
     "react-native-circular-progress-indicator": "^4.4.2",
     "react-native-compressor": "^1.8.24",
     "react-native-create-thumbnail": "^2.0.0",
-    "react-native-document-picker": "^9.1.2",
     "react-native-drawer-layout": "^3.2.2",
     "react-native-fs": "^2.20.0",
     "react-native-geolocation-service": "^5.3.1",

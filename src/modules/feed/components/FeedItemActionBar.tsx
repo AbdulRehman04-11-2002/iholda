@@ -43,19 +43,13 @@ const FeedItemActionBar = ({
       {liked ? <Feather name="heart" color={'red'} size={30} /> : <Icons.HeartIcon />}
       <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{likes}</Text>
     </TouchableOpacity>
-    {/* {!hideComment && (
-      <TouchableOpacity
-        className="mb-7"
-        onPress={onPressComment}
-        hitSlop={getHitSlop({})}>
+    {!hideComment && (
+      <TouchableOpacity className="mb-7" onPress={onPressComment} hitSlop={getHitSlop({})}>
         <Icons.CommentIcon />
         <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{comments}</Text>
       </TouchableOpacity>
-    )} */}
-    <TouchableOpacity
-      className="mb-7"
-      onPress={onPressShare}
-      hitSlop={getHitSlop({})}>
+    )}
+    <TouchableOpacity className="mb-7" onPress={onPressShare} hitSlop={getHitSlop({})}>
       <Icons.ShareIcon />
       <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{shares}</Text>
     </TouchableOpacity>

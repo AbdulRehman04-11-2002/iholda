@@ -193,7 +193,6 @@ const FeedItem = ({
   const [videoPaused, setVideoPaused] = useState(false);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
-
   // const [activeQuizQestion, setActiveQuizQestion] = useState(0);
   // const activeQuizQestionRef = useRef(activeQuizQestion);
   // activeQuizQestionRef.current = activeQuizQestion;
@@ -494,7 +493,7 @@ const FeedItem = ({
           useTabHeight={useTabHeight}
           visible={commentModal}
           setVisible={() => setCommentModal(prev => !prev)}
-          comments={commentsData?.data.commentsData.result ?? null}
+          comments={commentsData?.data?.commentsData?.result ?? null}
           data={commentData}
           setData={setCommentData}
         />

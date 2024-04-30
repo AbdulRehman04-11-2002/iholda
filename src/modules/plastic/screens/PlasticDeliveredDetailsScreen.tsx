@@ -8,7 +8,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { PlasticStackParamList } from '../PlasticStackNavigator';
 import { useState } from 'react';
 
-const PlasticDeliveredDetailsScreen = ({ route }: any) => {
+const PlasticDeliveredDetailsScreen = ({ route, navigation }: any) => {
   // console.log("dda", route.params);
 
   const temp = route.params?.data?.plastic?.plastics?.find((e: any) => e.size === '1L');
@@ -68,7 +68,7 @@ const PlasticDeliveredDetailsScreen = ({ route }: any) => {
       </Text>
       <Button
         title="Close"
-        onPress={() => navigate('Plastic')}
+        onPress={() => navigation.navigate('Feed')}
         customContainer="self-center px-12 mt-7 mb-4 mt-24"
       />
     </View>

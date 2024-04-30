@@ -39,8 +39,8 @@ const LeaderBoardUserItem = ({
       return Toast.show({
         type: 'error',
         text1: 'Action Unavailable',
-        text2: 'Sorry, this user has been deleted.',
-        visibilityTime: 2000,
+        text2: 'This user has been deleted',
+        visibilityTime: 1000,
       });
     }
     return false;

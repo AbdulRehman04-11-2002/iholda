@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Text, View, Image, TouchableOpacity, FlatList, BackHandler } from 'react-native';
+import {
+  Text,
+  View,
+  Image,
+  TouchableOpacity,
+  FlatList,
+  BackHandler,
+  ActivityIndicator,
+} from 'react-native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 
@@ -19,19 +27,25 @@ const FollowersScreen = ({ route, navigation }: any) => {
   const [data, setData] = useState<any[]>([]);
   const [dumyData, setDummyData] = useState<any[]>([]);
   const { user } = useSelector(userSelector);
-  const otherUserId = route.params?.userId; // if undeffined then it is logged in user
-  const otherUsername = route.params?.userName; // if undeffined then it is logged in user
+  const [isLoading, setIsLoading] = useState(false);
+  const otherUserId = route.params?.userId;
+  const otherUsername = route.params?.userName;
 
   const isMe = (id: string) => id === user?._id;
 
   async function getData() {
-    let res;
-    if (tabIndex === 0) res = await Api.getFollowers(otherUserId);
-    else if (tabIndex === 1) res = await Api.getMets(otherUserId);
-    else res = await Api.getSuggestions();
-    // console.log('🚀 ~ file: FollowersScreen.tsx:15 ~ getData ~ res:', res);
-    setData(res?.data?.data);
-    setDummyData(res?.data?.data);
+    setIsLoading(true);
+    try {
+      let res;
+      if (tabIndex === 0) res = await Api.getFollowers(otherUserId);
+      else if (tabIndex === 1) res = await Api.getMets(otherUserId);
+      else res = await Api.getSuggestions();
+      // console.log('🚀 ~ file: FollowersScreen.tsx:15 ~ getData ~ res:', res);
+      setData(res?.data?.data);
+      setDummyData(res?.data?.data);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   const search = q => {
@@ -129,74 +143,77 @@ const FollowersScreen = ({ route, navigation }: any) => {
           rightIcon={<Icons.MagnitudeIcon color={colors['black-o-80']} />}
         />
       </View>
-      <FlatList
-        data={data}
-        keyExtractor={key => key._id}
-        renderItem={({ item }) => {
-          const isFollowed = item?.followers.includes(user?._id);
+      {isLoading ? (
+        <ActivityIndicator size="large" color="black" style={{ marginTop: '50%' }} />
+      ) : (
+        <FlatList
+          data={data}
+          keyExtractor={key => key._id}
+          renderItem={({ item }) => {
+            const isFollowed = item?.followers.includes(user?._id);
 
-          if (!item.userName) return null;
-          return (
-            <TouchableOpacity
-              onPress={() => {
-                navigation?.navigate(
-                  isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain',
-                  {
-                    userId: item?._id,
-                  }
-                );
-              }}
-              className="p-2 flex-row items-center px-4">
-              <Image
-                source={{
-                  uri: item?.photo?.mediaId
-                    ? getImageLink(item?.photo?.mediaId)
-                    : 'https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.bsn.eu%2Fuser-icon-image-placeholder%2F&psig=AOvVaw3CU3e9gk1WGti5wlvQgzWM&ust=1702178296302000&source=images&cd=vfe&opi=89978449&ved=0CBIQjRxqFwoTCPjImMKygYMDFQAAAAAdAAAAABAD',
+            if (!item.userName) return null;
+            return (
+              <TouchableOpacity
+                onPress={() => {
+                  navigation?.navigate(
+                    isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain',
+                    {
+                      userId: item?._id,
+                    }
+                  );
                 }}
-                resizeMode="cover"
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 50,
-                  marginHorizontal: 10,
-                  backgroundColor: '#FFE5B4',
-                }}
-              />
-              <View style={{ flex: 1 }}>
-                <Text className="font-semibold">{item.userName}</Text>
-                <Text className="text-gray-500">{item?.firstName}</Text>
-              </View>
-              <View>
-                {item?._id === user?._id ? null : (
-                  <TouchableOpacity
-                    onPress={() => followUnfollowUser(item?._id, isFollowed)}
-                    // onPress={() => followUnfollowUser("656571028ac948743d233af7", true)}
-                    className={isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
-                    style={{
-                      paddingVertical: 5,
-                      paddingHorizontal: 15,
-                      borderRadius: 5,
-                    }}>
-                    <Text style={{ fontSize: 13 }}>
-                      {isFollowed
-                        ? 'Following'
-                        : item?.following?.includes(user?._id)
-                        ? 'Follow back'
-                        : 'Follow'}
-                    </Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            </TouchableOpacity>
-          );
-        }}
-        ListEmptyComponent={() => (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No users found</Text>
-          </View>
-        )}
-      />
-
+                className="p-2 flex-row items-center px-4">
+                <Image
+                  source={{
+                    uri: item?.photo?.mediaId
+                      ? getImageLink(item?.photo?.mediaId)
+                      : 'https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.bsn.eu%2Fuser-icon-image-placeholder%2F&psig=AOvVaw3CU3e9gk1WGti5wlvQgzWM&ust=1702178296302000&source=images&cd=vfe&opi=89978449&ved=0CBIQjRxqFwoTCPjImMKygYMDFQAAAAAdAAAAABAD',
+                  }}
+                  resizeMode="cover"
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 50,
+                    marginHorizontal: 10,
+                    backgroundColor: '#FFE5B4',
+                  }}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text className="font-semibold">{item.userName}</Text>
+                  <Text className="text-gray-500">{item?.firstName}</Text>
+                </View>
+                <View>
+                  {item?._id === user?._id ? null : (
+                    <TouchableOpacity
+                      onPress={() => followUnfollowUser(item?._id, isFollowed)}
+                      // onPress={() => followUnfollowUser("656571028ac948743d233af7", true)}
+                      className={isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
+                      style={{
+                        paddingVertical: 5,
+                        paddingHorizontal: 15,
+                        borderRadius: 5,
+                      }}>
+                      <Text style={{ fontSize: 13 }}>
+                        {isFollowed
+                          ? 'Following'
+                          : item?.following?.includes(user?._id)
+                          ? 'Follow back'
+                          : 'Follow'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </TouchableOpacity>
+            );
+          }}
+          ListEmptyComponent={() => (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No users found</Text>
+            </View>
+          )}
+        />
+      )}
       {/* <View className="p-2 flex-row items-center px-4">
         <Image
           source={{

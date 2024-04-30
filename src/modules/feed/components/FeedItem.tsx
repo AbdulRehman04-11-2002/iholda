@@ -494,7 +494,7 @@ const FeedItem = ({
           useTabHeight={useTabHeight}
           visible={commentModal}
           setVisible={() => setCommentModal(prev => !prev)}
-          comments={commentsData?.data.commentsData.result ?? null}
+          comments={commentsData?.data.commentsData?.result ?? null}
           data={commentData}
           setData={setCommentData}
         />

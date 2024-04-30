@@ -17,7 +17,7 @@ const Harvesting = ({ navigation }: any) => {
       </View>
       <View className="flex-row-reverse px-4 pb-4">
         <View className="flex-row items-center gap-1">
-          <Image source={require('../../../../assets/images/Apple.png')} className="w-4 h-5" />
+          <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />
           <Text className="text-lg">20</Text>
         </View>
       </View>
@@ -61,7 +61,7 @@ const Harvesting = ({ navigation }: any) => {
         <View className="flex-1 pt-20 px-8 items-center gap-12">
           <View className="flex-row item-center gap-2">
             <Text className={`${text({ type: 'b34' })} text-center text-green-500`}>+20</Text>
-            <Image source={require('../../../../assets/images/Apple.png')} className="w-8 h-10" />
+            <Image source={require('../../../../assets/images/apple.png')} className="w-8 h-10" />
           </View>
           <Pressable
             onPress={() => navigation.navigate('FreindTreeCalculateScreen')}

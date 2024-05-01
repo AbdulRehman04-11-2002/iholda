@@ -55,7 +55,7 @@ const FeedMomentsSearchScreen = () => {
   const [page, setPage] = useState(1);
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
-  const debouncedSearchTerm = useDebouncedValue(searchTxt, 250);
+  const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
 
   const [isModalVisible, setModalVisible] = useState(false);
 
@@ -133,12 +133,8 @@ const FeedMomentsSearchScreen = () => {
     }
     if (t.slug === 'user') {
       const users = res.data?.users ?? [];
-      if (loadMoreData)
-        setSearchResult((prev: any) => [
-          ...prev,
-          ...users?.filter((e: any) => !e?.followers?.includes(user?._id)),
-        ]);
-      else setSearchResult(users?.filter((e: any) => !e?.followers?.includes(user?._id)));
+      if (loadMoreData) setSearchResult((prev: any) => [...prev, ...users]);
+      else setSearchResult(users);
     }
     if (t.slug === 'restaurant') {
       const firstRestaurant = res.data?.restaurants[0];
@@ -162,9 +158,7 @@ const FeedMomentsSearchScreen = () => {
       const postsAndRestaurants = [...metUsers, ...posts, ...restaurants];
       const pairedpostsAndRestaurants = makePairs(postsAndRestaurants);
       const users = res.data?.users ?? [];
-      let searchUsers = users?.filter(
-        (e: any) => !e?.followers?.includes(user?._id) && e?.userName
-      );
+      let searchUsers = users?.filter((e: any) => e?.userName);
       searchUsers = searchUsers.slice(0, 5);
       if (loadMoreData)
         setSearchResult((prev: any) => [

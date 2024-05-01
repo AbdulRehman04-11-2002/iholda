@@ -253,7 +253,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         let newVideoUri = mediaUri;
         console.log('🚀 ~ newVideoUri:', newVideoUri);
 
-
         if (Platform.OS === 'android') {
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),
@@ -267,7 +266,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           if (!localPath.includes('private')) {
             localPath = localPath.replace('/var', '/private/var');
           }
-          localPath = localPath.replace('file://', '')
+          localPath = localPath.replace('file://', '');
 
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),

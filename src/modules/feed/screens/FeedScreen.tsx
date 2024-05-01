@@ -419,8 +419,6 @@ const FeedScreen = () => {
           media={postOptions.media}
           username={postOptions.username}
           openShareModal={() => setPostId(postId)}
-          media={postOptions.media}
-          username={postOptions.username}
         />
 
         {/* <Modal

@@ -30,8 +30,6 @@ interface Props {
   username: string;
   media: [];
   openShareModal?: () => void;
-  username: string;
-  media: [];
 }
 
 // export const convertExternalStorageUriToAbsolutePath = (uri: any) => {
@@ -66,8 +64,6 @@ export default function PostOptionsBottom({
   username,
   media,
   openShareModal,
-  username,
-  media,
 }: Props) {
   const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
   const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
@@ -165,43 +161,132 @@ export default function PostOptionsBottom({
     }
   };
 
+  // const processMedia = async () => {
+  //   if (media && media.length > 0) {
+  //     Toast.show({
+  //       type: 'info',
+  //       text1: 'Processing Media',
+  //       text2: 'Please wait until all media is processed.',
+  //     });
+  //     const apiResponse = await Api.downloadPost({ postId });
+  //     if (apiResponse.statusCode !== 200) {
+  //       Toast.show({
+  //         type: 'error',
+  //         text1: 'Failed to prepare download',
+  //         text2: 'Server responded with an error.',
+  //       });
+  //       return;
+  //     }
+  //     const fontPath = await downloadAndSaveFontFile(
+  //       'https://fastupload.io/en/0KmeE3KAZaDm/VjulvranXD5gGw7/BnkmW9Y9azR0y/Roboto-Bold.ttf'
+  //     );
+  //     const watermarkPath = await downloadAndSaveWatermark('https://i.ibb.co/fvTC1sb/icon3.png');
+
+  //     for (let i = 0; i < media.length; i++) {
+  //       const mediaItem = media[i];
+  //       try {
+  //         const outputMediaPath = await applyWatermarkAndConvert(
+  //           watermarkPath,
+  //           mediaItem,
+  //           fontPath,
+  //           '/storage/emulated/0/Download/'
+  //         );
+  //         console.log(`Media processed successfully: ${outputMediaPath}`);
+  //         Toast.show({
+  //           type: 'success',
+  //           text1: `Media ${i + 1} of ${media.length} downloaded successfully`,
+  //         });
+  //       } catch (error) {
+  //         console.error(`Failed to process media item ${i + 1}:`, error);
+  //         Toast.show({
+  //           type: 'error',
+  //           text1: `Error processing media ${i + 1}`,
+  //           text2: error.message,
+  //         });
+  //       }
+  //     }
+
+  //     Toast.show({
+  //       type: 'success',
+  //       text1: 'Media downloaded successfully',
+  //       text2: 'Media has been successfully downloaded.',
+  //     });
+  //   } else {
+  //     Toast.show({
+  //       type: 'info',
+  //       text1: 'No media to process',
+  //       text2: 'The media array is empty.',
+  //     });
+  //   }
+  // };
+
   const processMedia = async () => {
-    try {
-      if (media && media.length > 0) {
-        const firstMediaItem = media[0];
+    if (media && media.length > 0) {
+      Toast.show({
+        type: 'info',
+        text1: 'Downloading Media',
+        text2: 'Please wait until all media is downloaded.',
+      });
+
+      try {
         const apiResponse = await Api.downloadPost({ postId });
         if (apiResponse.statusCode !== 200) {
           Toast.show({
             type: 'error',
             text1: 'Failed to prepare download',
-            text2: 'Server responded with an error.',
+            text2: 'Server responded with an error: ' + apiResponse.statusCode,
           });
-          return; // Stop execution if the API call fails
+          return;
         }
-        Toast.show({
-          type: 'info',
-          text1: 'Downloading Media',
-          text2: 'Please wait until the download is complete.',
-        });
+
         const fontPath = await downloadAndSaveFontFile(
           'https://fastupload.io/en/0KmeE3KAZaDm/VjulvranXD5gGw7/BnkmW9Y9azR0y/Roboto-Bold.ttf'
         );
         const watermarkPath = await downloadAndSaveWatermark('https://i.ibb.co/fvTC1sb/icon3.png');
-        // https://i.ibb.co/4Yny1nv/icon3.png Alternative Url
-        const outputMediaPath: any = await applyWatermarkAndConvert(
-          watermarkPath,
-          firstMediaItem,
-          fontPath,
-          '/storage/emulated/0/Download/'
+
+        await Promise.all(
+          media.map(async (mediaItem, index) => {
+            try {
+              const outputMediaPath = await applyWatermarkAndConvert(
+                watermarkPath,
+                mediaItem,
+                fontPath,
+                '/storage/emulated/0/Download/'
+              );
+              console.log(`Media processed successfully: ${outputMediaPath}`);
+              Toast.show({
+                type: 'success',
+                text1: `Media ${index + 1} of ${media.length} downloaded successfully`,
+              });
+            } catch (error) {
+              console.error(`Failed to process media item ${index + 1}:`, error);
+              Toast.show({
+                type: 'error',
+                text1: `Error processing media ${index + 1}`,
+                text2: error.message,
+              });
+            }
+          })
         );
+
         Toast.show({
           type: 'success',
-          text1: 'Download Complete',
-          text2: 'The media has been successfully downloaded.',
+          text1: 'Media downloaded successfully',
+          text2: 'All media has been successfully processed and downloaded.',
+        });
+      } catch (error) {
+        Toast.show({
+          type: 'error',
+          text1: 'API call failed',
+          text2: 'Failed to download post information: ' + error.message,
         });
       }
-    } catch (error) {
-      console.error('Failed to process media:', error);
+    } else {
+      Toast.show({
+        type: 'info',
+        text1: 'No media to process',
+        text2: 'The media array is empty.',
+      });
     }
   };
 

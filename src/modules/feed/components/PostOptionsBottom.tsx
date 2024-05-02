@@ -23,12 +23,9 @@ interface Props {
   renderBackdrop?: boolean;
   sheetRef: React.Ref<BottomSheetMethods>;
   snapPoints: (string | number)[];
-  postId: string;
-  metId?: string;
+  post: any;
   callback?: () => void;
   showDelete: boolean;
-  username: string;
-  media: [];
   openShareModal?: () => void;
 }
 
@@ -57,20 +54,22 @@ export default function PostOptionsBottom({
   renderBackdrop = true,
   sheetRef,
   snapPoints,
-  postId,
-  metId,
+  post = {},
   callback,
   showDelete,
-  username,
-  media,
   openShareModal,
 }: Props) {
   const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
   const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
   const dispatch = useDispatch();
   const navigation = useNavigation();
-  console.log(media, 'media');
   const { name: screen } = useRoute();
+  const {
+    _id: postId = '',
+    met: { _id: metId = '' } = {},
+    media = [],
+    user: { userName: username = 'DefaultUser' } = {},
+  } = post || {};
 
   const Backdrop = useCallback(
     (props: any) => (
@@ -160,65 +159,6 @@ export default function PostOptionsBottom({
       throw error;
     }
   };
-
-  // const processMedia = async () => {
-  //   if (media && media.length > 0) {
-  //     Toast.show({
-  //       type: 'info',
-  //       text1: 'Processing Media',
-  //       text2: 'Please wait until all media is processed.',
-  //     });
-  //     const apiResponse = await Api.downloadPost({ postId });
-  //     if (apiResponse.statusCode !== 200) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Failed to prepare download',
-  //         text2: 'Server responded with an error.',
-  //       });
-  //       return;
-  //     }
-  //     const fontPath = await downloadAndSaveFontFile(
-  //       'https://fastupload.io/en/0KmeE3KAZaDm/VjulvranXD5gGw7/BnkmW9Y9azR0y/Roboto-Bold.ttf'
-  //     );
-  //     const watermarkPath = await downloadAndSaveWatermark('https://i.ibb.co/fvTC1sb/icon3.png');
-
-  //     for (let i = 0; i < media.length; i++) {
-  //       const mediaItem = media[i];
-  //       try {
-  //         const outputMediaPath = await applyWatermarkAndConvert(
-  //           watermarkPath,
-  //           mediaItem,
-  //           fontPath,
-  //           '/storage/emulated/0/Download/'
-  //         );
-  //         console.log(`Media processed successfully: ${outputMediaPath}`);
-  //         Toast.show({
-  //           type: 'success',
-  //           text1: `Media ${i + 1} of ${media.length} downloaded successfully`,
-  //         });
-  //       } catch (error) {
-  //         console.error(`Failed to process media item ${i + 1}:`, error);
-  //         Toast.show({
-  //           type: 'error',
-  //           text1: `Error processing media ${i + 1}`,
-  //           text2: error.message,
-  //         });
-  //       }
-  //     }
-
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Media downloaded successfully',
-  //       text2: 'Media has been successfully downloaded.',
-  //     });
-  //   } else {
-  //     Toast.show({
-  //       type: 'info',
-  //       text1: 'No media to process',
-  //       text2: 'The media array is empty.',
-  //     });
-  //   }
-  // };
 
   const processMedia = async () => {
     if (media && media.length > 0) {
@@ -380,14 +320,20 @@ export default function PostOptionsBottom({
       // snapPoints={snapPoints}
     >
       <View style={styles.contentContainer}>
-        <View className="items-center">
-          <TouchableOpacity
-            onPress={() => {}}
-            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
-            <Feather name="edit" color={'white'} size={20} />
-          </TouchableOpacity>
-          <Text className="text-black text-[14px] mt-2">Edit</Text>
-        </View>
+        {showDelete ? (
+          <View className="items-center">
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('EditPostCaption', {
+                  postData: post,
+                })
+              }
+              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
+              <Feather name="edit" color={'white'} size={20} />
+            </TouchableOpacity>
+            <Text className="text-black text-[14px] mt-2">Edit</Text>
+          </View>
+        ) : null}
         <View className="items-center">
           <TouchableOpacity
             onPress={() => {}}

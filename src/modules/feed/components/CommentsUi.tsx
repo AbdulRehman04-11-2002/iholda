@@ -225,7 +225,7 @@ const Commentsui = ({
   };
 
   useEffect(() => {
-    if (comments) setData(comments.reverse());
+    if (comments) setData(comments?.reverse());
   }, [comments]);
 
   // useEffect(() => {
@@ -411,7 +411,9 @@ const Commentsui = ({
                     setSelectedComment(null);
                     setIsLoading(false);
                     addComment(commentReqBody, {
-                      onSuccess: createdCommentData => {},
+                      onSuccess: createdCommentData => {
+                        console.log(createdCommentData);
+                      },
                     });
                   }}
                   name="send"

@@ -47,6 +47,7 @@ import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNa
 import { SlideViewScreen } from '../modules/profile/screens/SlideVideoViewScreen';
 import { setFcmToken } from '../store/auth/userSlice';
 import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
+import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 
 const MainStack = createNativeStackNavigator();
 
@@ -106,7 +107,11 @@ export default function MainNavigator({ fcmToken }: any) {
             component={MomentsStackNavigator}
           />
           <MainStack.Screen options={commonOptions} name="Followers" component={FollowersScreen} />
-
+          <MainStack.Screen
+            name="EditPostCaption"
+            options={commonOptions}
+            component={EditPostCaptionScreen}
+          />
           <MainStack.Screen
             name="PlasticColllectionScan"
             options={commonOptions}

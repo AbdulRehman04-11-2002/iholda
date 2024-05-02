@@ -102,7 +102,8 @@ const FeedMomentsSearchScreen = () => {
     return data.every(
       subArray =>
         subArray === undefined ||
-        (Array.isArray(subArray) && subArray.every(item => item === undefined))
+        (Array.isArray(subArray) &&
+          subArray.every(item => item === undefined || item.userName === undefined))
     );
   };
 
@@ -113,7 +114,7 @@ const FeedMomentsSearchScreen = () => {
     const pageToLoad = specificPage ? specificPage : page;
     // setPage
 
-    const limit = searchTxt ? 5 : t.slug === 'user' ? 30 : 5;
+    const limit = searchTxt ? 5 : t.slug === 'user' ? 30 : 10;
 
     const url =
       Api.baseUrl +

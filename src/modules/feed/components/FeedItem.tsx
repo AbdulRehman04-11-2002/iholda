@@ -493,7 +493,7 @@ const FeedItem = ({
           useTabHeight={useTabHeight}
           visible={commentModal}
           setVisible={() => setCommentModal(prev => !prev)}
-          comments={commentsData?.data?.commentsData?.result ?? null}
+          comments={commentsData?.data?.data ?? null}
           data={commentData}
           setData={setCommentData}
         />
@@ -529,15 +529,7 @@ const FeedItem = ({
           rating={ratingData?.star ? ratingData?.star : rating}
           comments={commentData?.length}
           onPressPostOpts={() =>
-            onPressPostOpts(
-              id,
-              userId1,
-              userId2,
-              !isMet ? true : createdByMe,
-              isMet,
-              username1,
-              media
-            )
+            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, data)
           }
           onPressLike={() => {
             console.log('like');

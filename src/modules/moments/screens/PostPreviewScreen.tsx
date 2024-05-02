@@ -163,8 +163,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       visibility: 'Public',
       hexCode: TEXT_POST_COLOR,
     };
-    if (caption) reqObj['subText'] = caption;
-    if (postCaption) reqObj['text'] = postCaption;
+    if (postCaption) reqObj['subText'] = postCaption;
+    if (caption) reqObj['text'] = caption;
     if (selectedUsers && selectedUsers.length > 0) {
       reqObj['receiver'] = selectedUsers[0]._id;
       reqObj['visibility'] = 'Private';

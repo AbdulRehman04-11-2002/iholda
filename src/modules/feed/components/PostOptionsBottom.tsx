@@ -160,65 +160,6 @@ export default function PostOptionsBottom({
     }
   };
 
-  // const processMedia = async () => {
-  //   if (media && media.length > 0) {
-  //     Toast.show({
-  //       type: 'info',
-  //       text1: 'Processing Media',
-  //       text2: 'Please wait until all media is processed.',
-  //     });
-  //     const apiResponse = await Api.downloadPost({ postId });
-  //     if (apiResponse.statusCode !== 200) {
-  //       Toast.show({
-  //         type: 'error',
-  //         text1: 'Failed to prepare download',
-  //         text2: 'Server responded with an error.',
-  //       });
-  //       return;
-  //     }
-  //     const fontPath = await downloadAndSaveFontFile(
-  //       'https://fastupload.io/en/0KmeE3KAZaDm/VjulvranXD5gGw7/BnkmW9Y9azR0y/Roboto-Bold.ttf'
-  //     );
-  //     const watermarkPath = await downloadAndSaveWatermark('https://i.ibb.co/fvTC1sb/icon3.png');
-
-  //     for (let i = 0; i < media.length; i++) {
-  //       const mediaItem = media[i];
-  //       try {
-  //         const outputMediaPath = await applyWatermarkAndConvert(
-  //           watermarkPath,
-  //           mediaItem,
-  //           fontPath,
-  //           '/storage/emulated/0/Download/'
-  //         );
-  //         console.log(`Media processed successfully: ${outputMediaPath}`);
-  //         Toast.show({
-  //           type: 'success',
-  //           text1: `Media ${i + 1} of ${media.length} downloaded successfully`,
-  //         });
-  //       } catch (error) {
-  //         console.error(`Failed to process media item ${i + 1}:`, error);
-  //         Toast.show({
-  //           type: 'error',
-  //           text1: `Error processing media ${i + 1}`,
-  //           text2: error.message,
-  //         });
-  //       }
-  //     }
-
-  //     Toast.show({
-  //       type: 'success',
-  //       text1: 'Media downloaded successfully',
-  //       text2: 'Media has been successfully downloaded.',
-  //     });
-  //   } else {
-  //     Toast.show({
-  //       type: 'info',
-  //       text1: 'No media to process',
-  //       text2: 'The media array is empty.',
-  //     });
-  //   }
-  // };
-
   const processMedia = async () => {
     if (media && media.length > 0) {
       Toast.show({

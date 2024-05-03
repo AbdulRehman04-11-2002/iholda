@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { useCameraDevice, Camera, PhotoFile, VideoFile } from 'react-native-vision-camera';
-import RNFS from 'react-native-fs';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import {
   addMoment,

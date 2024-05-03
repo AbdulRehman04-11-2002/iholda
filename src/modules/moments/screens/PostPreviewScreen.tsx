@@ -16,6 +16,7 @@ import Input from '../../../components/Input';
 import mime from 'mime';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideCompressor } from 'react-native-compressor';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -91,6 +92,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
+  console.log("🚀 ~ moments:", moments[0]?.type)
   // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
@@ -198,20 +200,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     });
   };
   const makePost = async () => {
+   
     if (isLoading) return;
     setIsLoading(true);
 
     // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
-    // const mediaType = moments[0]?.type;
 
-    // Toast.show({
-    //   type: 'success',
-    //   text1: 'Your post will be uploaded.',
-    // });
-    // setTimeout(
-    //   () => {
-    // setIsLoading(false);
     const tabName: any = 'BottomTabs';
     reset({
       index: 0,
@@ -263,6 +258,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           };
         } else {
           let localPath = newVideoUri;
+          console.log("🚀 ~ localPath:", localPath)
           if (!localPath.includes('private')) {
             localPath = localPath.replace('/var', '/private/var');
           }
@@ -321,6 +317,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
     }
 
+
     const audioUri = recordedUri?.replace('file:////', 'file:///');
     // const audioUri = recordedUri;
     console.log('🚀 ~ makePost ~ thumbnailObject:', thumbnailObject);
@@ -340,7 +337,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         name: 'media',
         filename: media?.name,
         type: media?.type,
-        data: RNFetchBlob.wrap(media?.uri),
+        data:  RNFetchBlob.wrap(media?.uri),
       },
     ];
 
@@ -352,14 +349,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         data: RNFetchBlob.wrap(audioUri),
       });
     }
-    if (thumbnailObject?.uri) {
-      uploadData.push({
-        name: 'thumbnail',
-        filename: thumbnailObject.name,
-        type: thumbnailObject.type,
-        data: RNFetchBlob.wrap(thumbnailObject.uri),
-      });
-    }
+    // if (thumbnailObject?.uri) {
+    //   uploadData.push({
+    //     name: 'thumbnail',
+    //     filename: thumbnailObject.name,
+    //     type: thumbnailObject.type,
+    //     data: RNFetchBlob.wrap(thumbnailObject.uri),
+    //   });
+    // }
 
     uploadFile(
       uploadData,

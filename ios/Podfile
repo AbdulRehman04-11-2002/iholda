@@ -30,7 +30,7 @@ setup_permissions([
   # 'LocationAccuracy',
   # 'LocationAlways',
   'LocationWhenInUse',
-  # 'MediaLibrary',
+  'MediaLibrary',
   'Microphone',
   # 'Motion',
   'Notifications',
@@ -60,6 +60,9 @@ if linkage != nil
 end
 
 target 'iHolda' do
+  
+  pod 'ffmpeg-kit-react-native', :subspecs => ['full-gpl'], :podspec => '../node_modules/ffmpeg-kit-react-native/ffmpeg-kit-react-native.podspec'
+
   config = use_native_modules!
 
 

@@ -21,8 +21,6 @@ import Api from '../../../services/Api';
 
 const PlasticConfirmationScreen = () => {
   const navigation: any = useNavigation()
-  const route = useRoute();
-  const { plasticId }: any = route?.params || {};
   const {
     isLoading,
     totalPrice,
@@ -36,6 +34,7 @@ const PlasticConfirmationScreen = () => {
     modalClose,
     modalText,
     getTotalCp,
+    plasticId
   } = usePlasticConfirmationActions();
 
   const [deleteModalVisible, setdeleteModalVisible] = useState<boolean>(false);

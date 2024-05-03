@@ -139,19 +139,15 @@ const FeedScreen = () => {
             type: 'success',
             text1: 'Post shared',
           });
-
-          // queryClient.setQueryData('feeds', (prevData: any) => {
-          //   // Find the index of the feed item to update
-          //   const index = prevData?.result?.posts.findIndex(
-          //     (feedItem: any) => feedItem._id === postId
-          //   );
-          //   if (index !== -1) {
-          //     const newData = [...prevData];
-          //     newData[index].shareCount += 1;
-          //     return newData;
-          //   }
-          //   return prevData;
-          // });
+          queryClient.setQueryData('feeds', oldData => {
+            if (!oldData) return; // guard against undefined data
+            const newData = { ...oldData }; // copy the old data
+            const postIndex = newData.result.posts.findIndex(post => post._id === postId);
+            if (postIndex !== -1) {
+              newData.result.posts[postIndex].shareCount += 1; // increment the share count
+            }
+            return newData; // return the modified data
+          });
         },
       }
     );

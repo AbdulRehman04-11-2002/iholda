@@ -100,7 +100,7 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                 type: 'm12',
                 class: 'text-white mt-3 text-[12px]',
               })}>
-              {winners?.first.username} {winners?.first.username2 ? '&' : null}
+              {winners?.first.username} {winners?.first.username2 ? '& ' : null}
               {winners?.first.username2}
             </Text>
             <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
@@ -162,7 +162,7 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                     type: 'm12',
                     class: 'text-white text-[10px]',
                   })}>
-                  {winners?.second.username} {winners?.second.username2 ? '&' : null}
+                  {winners?.second.username} {winners?.second.username2 ? '& ' : null}
                   {winners?.second.username2}
                 </Text>
                 <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
@@ -222,7 +222,7 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                     type: 'm12',
                     class: 'text-white text-[10px]',
                   })}>
-                  {winners?.third.username} {winners?.third.username2 ? '&' : null}
+                  {winners?.third.username} {winners?.third.username2 ? '& ' : null}
                   {winners?.third.username2}
                 </Text>
                 <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">

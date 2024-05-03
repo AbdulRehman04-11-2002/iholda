@@ -117,32 +117,30 @@ const Commentsui = ({
   ): Comment[] => {
     return commentList.map(comment => {
       if (comment._id === commentId) {
-        let itemLikes = [...comment.likes];
-
+        let itemLikes = comment.likes ? [...comment.likes] : [];
         if (typeof isLiked !== 'undefined') {
-          if (isLiked) itemLikes = itemLikes.filter(e => e !== user.user?._id);
-          else itemLikes = [...itemLikes, user.user?._id];
+          if (isLiked) {
+            itemLikes = itemLikes.filter(e => e !== user.user?._id);
+          } else {
+            itemLikes.push(user.user?._id);
+          }
         }
-
         return {
           ...comment,
           likes: itemLikes,
           nestedComments: addedComment
-            ? [...comment.nestedComments, { ...addedComment }]
-            : comment.nestedComments,
+            ? [...(comment.nestedComments || []), addedComment]
+            : comment.nestedComments || [],
         };
-      } else if (comment.nestedComments) {
-        return {
-          ...comment,
-          nestedComments: updateComment(
-            comment?.nestedComments ?? [],
-            commentId,
-            isLiked,
-            addedComment
-          ),
-        };
+      } else {
+        if (comment.nestedComments) {
+          return {
+            ...comment,
+            nestedComments: updateComment(comment.nestedComments, commentId, isLiked, addedComment),
+          };
+        }
+        return comment;
       }
-      return comment;
     });
   };
 
@@ -203,21 +201,21 @@ const Commentsui = ({
                 {item.likes.length}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               onPress={() => {
                 inpRef?.current?.focus();
                 setSelectedComment(item);
               }}>
               <Text className={themeText({ type: 'r14', class: 'text-black' })}>{'  '} Reply</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
 
           <View className={!moreNestedReplys ? 'left-[-45px]' : ''}>
-            {isReply
+            {/* {isReply
               ? item?.nestedComments?.map(item =>
                   comment(item, true, false, !moreNestedReplys ? true : false)
                 )
-              : null}
+              : null} */}
           </View>
         </View>
       </View>
@@ -367,7 +365,6 @@ const Commentsui = ({
                       post: postID,
                       text: inp,
                     };
-
                     if (selectedComment) commentReqBody['parent'] = selectedComment._id;
                     else if (incrementCommentsCount) incrementCommentsCount();
 
@@ -387,7 +384,7 @@ const Commentsui = ({
                         },
                         userName: user.user?.userName ?? '',
                       },
-                      parent: selectedComment?.parent ?? undefined,
+                      parent: commentReqBody?.parent ?? undefined,
                     };
 
                     if (selectedComment) {
@@ -406,7 +403,6 @@ const Commentsui = ({
                         y: _scrollToBottomY,
                         animated: true,
                       });
-
                     setInp('');
                     setSelectedComment(null);
                     setIsLoading(false);

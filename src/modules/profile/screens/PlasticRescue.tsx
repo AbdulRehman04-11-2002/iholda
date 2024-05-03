@@ -24,7 +24,6 @@ const PlasticRescue = () => {
   const navigation: any = useNavigation();
   const {user} = useSelector(userSelector);
   const [data, setData] = useState([])
-  console.log("🚀 ~ PlasticRescue ~ data:", data)
 
   useEffect(() => {
      getData()
@@ -32,29 +31,8 @@ const PlasticRescue = () => {
   
  const getData = async () => {
   const response : any = await Api.getPlasticRescued(1,10)
-  console.log('response',response)
   setData(response?.data?.plastics)
  }
-
-  const demo = [
-      {
-          _id:1,
-          user:{
-              userName: 'nono',
-              photo:{
-                  mediaId:''
-              }
-          },
-          plastics: 12
-      },
-      {
-          _id:1,
-          user:{
-              userName: 'nono'
-          },
-          plastics: 12
-      }
-  ]
 
   const getPlasticCounts = (plastics: any) => {
     let count = 0;
@@ -66,9 +44,10 @@ const PlasticRescue = () => {
     return count;
   };
 
-  const handleBottlePress = (plasticId: any) => {
+  const handleBottlePress = (data: any) => {
       navigation.navigate('PlasticConfirmation',{
-        plasticId: plasticId
+        plasticId: data?._id,
+        plastics: data?.plastics
       })
   }
 
@@ -212,7 +191,7 @@ return `${day}/${month}/${year}`;
               <Text className={text({type: 'r15', class: 'ml-4'})}>
                 {getPlasticCounts(item.plastics)}x
               </Text>
-              <TouchableOpacity onPress={()=>handleBottlePress(item?._id)}>
+              <TouchableOpacity onPress={()=>handleBottlePress(item)}>
               <Image
                 style={{height: 35, width: 30}}
                 resizeMode="contain"

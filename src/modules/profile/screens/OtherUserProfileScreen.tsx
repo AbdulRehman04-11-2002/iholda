@@ -43,6 +43,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   // );
 
   const [data, setData] = useState<SignInResponseType>();
+  console.log("🚀 ~ OtherUserProfileScreen ~ data:", data)
 
   const getUser = async () => {
     try {
@@ -143,7 +144,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
         metsUserId={data?.data?.user._id}
       />,
       <Community
-        otherUser={true}
+        otherUser={data?.data?.user}
         cp={data?.data?.user?.cp}
         lastcp={data?.data?.user?.lastCp}
         key={1}

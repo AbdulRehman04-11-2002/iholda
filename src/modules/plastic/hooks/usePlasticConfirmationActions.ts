@@ -24,15 +24,20 @@ import {
 
 export const usePlasticConfirmationActions = () => {
   const dispatch = useAppDispatch();
-  const { params } = useRoute<RouteProp<PlasticStackParamList>>();
+  const { params } = useRoute<RouteProp<any>>();
   const { navigate } = useNavigation<NavigationProp<PlasticStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false);
   const [modalText, setModalText] = useState('');
 
-  const plasticId = useSelector(plasticIdSelector);
-  const addedPlastics = useSelector(addedPlasticSelector);
-  const totalPrice = useSelector(addedPlasticTotalPriceSelector);
-  const totalPlastic = useSelector(plasticCountTotalSelector);
+  const {plastics : addedPlastics,plasticId } = params || {}
+  const { totalPlastic, totalPrice } = addedPlastics.reduce((acc:any, plastic: any) => {
+    acc.totalPlastic += plastic.quantity;
+    acc.totalPrice += plastic.quantity * plastic.perUnitPrice;
+    return acc;
+  }, { totalPlastic: 0, totalPrice: 0 });
+  
+  // const totalPrice = useSelector(addedPlasticTotalPriceSelector);
+  // const totalPlastic = useSelector(plasticCountTotalSelector);
   const userQrCode = useSelector(selectQrCodeData);
 
   const addPlastics = useMutation(Api.addPlastics);
@@ -130,5 +135,6 @@ export const usePlasticConfirmationActions = () => {
     modalClose,
     modalText,
     getTotalCp,
+    plasticId
   };
 };

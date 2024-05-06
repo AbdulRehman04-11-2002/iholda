@@ -37,6 +37,7 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import mime from 'mime';
+import Spinner from 'react-native-loading-spinner-overlay';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -93,6 +94,7 @@ const PostCameraScreen = () => {
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
+  console.log('🚀 ~ PostCameraScreen ~ pickingLoading:', pickingLoading);
   const format = useCameraFormat(device, [{ fps: 30 }]);
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
@@ -263,6 +265,14 @@ const PostCameraScreen = () => {
             style={{ zIndex: 999999999999 }}>
             <ActivityIndicator color={'white'} />
             <Text className="text-white text-1 ml-2">Capturing</Text>
+          </View>
+        ) : null}
+
+        {pickingLoading ? (
+          <View
+            className="absolute h-full w-full items-center justify-center flex-row"
+            style={{ zIndex: 999999999999 }}>
+            <ActivityIndicator color={'white'} />
           </View>
         ) : null}
         {postType === 'Text' && (

@@ -17,6 +17,7 @@ import { FFmpegKit, FFmpegKitConfig } from 'ffmpeg-kit-react-native';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import Share from 'react-native-share';
 
 interface Props {
   backdropDisappearsIndex?: number;
@@ -71,7 +72,7 @@ export default function PostOptionsBottom({
     met: { _id: metId = '' } = {},
     media = [],
     user: { userName: username = 'DefaultUser' } = {},
-  } = post || {};
+  } = post?.data || {};
 
   const Backdrop = useCallback(
     (props: any) => (
@@ -170,11 +171,11 @@ export default function PostOptionsBottom({
 
     if (type === 'video') {
       const m3u8Url = getVideoLink(mediaItem.mediaId);
-      outputMediaPath = `${directoryUri}/iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
+      outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
       command = `-y -i "${m3u8Url}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -c:v libx264 -c:a aac "${outputMediaPath}"`;
     } else if (type === 'photo') {
       const imageUrl = getImageLink(mediaItem.mediaId);
-      outputMediaPath = `${directoryUri}/iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
+      outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
       command = `-y -i "${imageUrl}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -update true "${outputMediaPath}"`;
     }
     console.log('🚀 ~ command:', command);
@@ -200,8 +201,8 @@ export default function PostOptionsBottom({
       // if(!req) return;
       // return
 
-      const imageUrl = getImageLink(media[0].mediaId);
-      console.log('🚀 ~ processMedia ~ imageUrl:', imageUrl);
+      // const imageUrl = getImageLink(media[0].mediaId);
+      // console.log('🚀 ~ processMedia ~ imageUrl:', imageUrl);
       // if (Platform.OS === 'ios') {
       //   await CameraRoll.saveAsset(imageUrl,{
       //     type: "photo"
@@ -214,6 +215,8 @@ export default function PostOptionsBottom({
         text1: 'Downloading Media',
         text2: 'Please wait until all media is downloaded.',
       });
+
+      const mediaToBeDownload = Platform.OS === 'ios' ? [media[post?.index]] : media;
 
       //       console.log("🚀 ~ processMedia ~ RNFS.DocumentDirectoryPath:", RNFS.DocumentDirectoryPath)
       // return;
@@ -236,27 +239,51 @@ export default function PostOptionsBottom({
         console.log('🚀 ~ processMedia ~ watermarkPath:', watermarkPath);
 
         await Promise.all(
-          media.map(async (mediaItem: any, index: number) => {
+          mediaToBeDownload.map(async (mediaItem: any, index: number) => {
             try {
               const outputMediaPath = await applyWatermarkAndConvert(
                 watermarkPath,
                 mediaItem,
                 fontPath,
-                Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : '/storage/emulated/0/Download/'
+                Platform.OS === 'ios'
+                  ? `${RNFS.LibraryDirectoryPath}/`
+                  : '/storage/emulated/0/Download/'
               );
               console.log(`Media processed successfully: ${outputMediaPath}`);
-              // await CameraRoll.saveAsset(outputMediaPath, {
-              //   type: 'photo',
-              // });
+              if (Platform.OS === 'ios') {
+                let localPath = outputMediaPath;
+                if (localPath && !localPath.includes('private')) {
+                  localPath = localPath.replace('/var', '/private/var');
+                }
+                console.log('🚀 ~ media.map ~ localPath:', localPath);
+
+                const options = {
+                  title: 'Save Video',
+                  message: 'Save this media to your gallery!',
+                  url: `file://${localPath}`,
+                  failOnCancel: false,
+                };
+                await Share.open(options);
+              }
+
+              // if (localPath) {
+              //   const res = await CameraRoll.saveAsset(localPath, {
+              //     type: 'photo',
+              //   });
+              //   console.log('🚀 ~ media.map ~ res:', res);
+              // }
               Toast.show({
                 type: 'success',
-                text1: `Media ${index + 1} of ${media.length} downloaded successfully`,
+                text1:
+                  Platform.OS === 'ios'
+                    ? 'Media downloaded successfully'
+                    : `Media ${index + 1} of ${media.length} downloaded successfully`,
               });
             } catch (error: any) {
               console.error(`Failed to process media item ${index + 1}:`, error);
               Toast.show({
                 type: 'error',
-                text1: `Error processing media ${index + 1}`,
+                text1: `Error processing media ${Platform.OS === 'ios' ? null : index + 1}`,
                 text2: error.message,
               });
             }

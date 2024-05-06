@@ -7053,9 +7053,9 @@ react-native-select-dropdown@^3.3.4:
   resolved "https://registry.npmjs.org/react-native-select-dropdown/-/react-native-select-dropdown-3.4.0.tgz"
   integrity sha512-9xK1z4tYpwMxp3hsM0y1+xfqq/JoMh+l7sBsJ81b2eikFwT6ZbndFBqupQXrsQ1akce9hgC/10Nkzj0LjVjeXQ==
 
-react-native-share@^10.0.2:
+react-native-share@^10.2.0:
   version "10.2.0"
-  resolved "https://registry.npmjs.org/react-native-share/-/react-native-share-10.2.0.tgz"
+  resolved "https://registry.yarnpkg.com/react-native-share/-/react-native-share-10.2.0.tgz#83a52911f9b47d1476f022ecdf0351dc0c863b5b"
   integrity sha512-dn6FNoEADHdeAkBihIN4ewyxc5PO0MmvFzaSsTsLCwOs7VrX8rBNbGDE5iMP3Anz+SY7YInW2UuxVttBzii6wg==
 
 react-native-svg@^13.9.0:
@@ -7075,6 +7075,11 @@ react-native-toast-message@^2.2.0:
   version "2.2.0"
   resolved "https://registry.npmjs.org/react-native-toast-message/-/react-native-toast-message-2.2.0.tgz"
   integrity sha512-AFti8VzUk6JvyGAlLm9/BknTNDXrrhqnUk7ak/pM7uCTxDPveAu2ekszU0on6vnUPFnG04H/QfYE2IlETqeaWw==
+
+react-native-use-file-upload@^0.2.0:
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/react-native-use-file-upload/-/react-native-use-file-upload-0.2.0.tgz#e3035c7b24ee958c35db5de46b9334d8c99ef04c"
+  integrity sha512-DbbLaxa8MAIT2EjgOSGkHMKHmdMILV4R4kMKrkD4AtV+TmZn4E3zMK2SvHTWmQIcsZDmSGyeUORGlqFfvZ98zw==
 
 react-native-userpic@^2.0.3:
   version "2.0.3"

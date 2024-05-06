@@ -44,10 +44,13 @@ import {
   addPost,
   completeProgress,
   updateProgress,
+  updateProgressByScale,
 } from '../../../store/postProgress/progressSlice';
 import RNFetchBlob from 'react-native-blob-util';
 import { locationPermission } from '../../../utils/permissions';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import { UploadItemI } from '../types';
+import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 
 type LocationAddress = {
   country: any;
@@ -98,6 +101,33 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   } = useSelfieActions(60, device);
   const { mutateAsync } = useMutation(Api.postMoments);
 
+  const { startUpload, abortUpload } = useFileUpload<UploadItemI>({
+    url: `${Api.baseUrl}post/upload`,
+    field: 'media',
+    // Below options are optional
+    method: 'POST',
+    onProgress,
+  });
+
+  function onProgress({ item, event }: OnProgressData<UploadItemI>) {
+    const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;
+    console.log('🚀 ~ onProgress ~ item:', item);
+    console.log('🚀 ~ onProgress ~ progress:', progress);
+
+    dispatch(
+      updateProgressByScale({
+        id: item?.progressId,
+        progress: progress,
+        length: item?.totalItems,
+      })
+    );
+    // updateItem({
+    //   item,
+    //   keysAndValues: [{ key: 'progress', value: progress }],
+    // });
+  }
+
+
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);
     const seconds = time % 60;
@@ -116,7 +146,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     if (isFocused && selectedMoment && selectedMoment.type === 'VIDEO')
       videoRef.current?.playAsync();
   }, [isFocused]);
-  
 
   const requestLocationPermission = async () => {
     await locationPermission();
@@ -216,43 +245,43 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   async function getVideoThumbnail(arrayOfObjects: any[]) {
     // Iterate through the array of objects
     for (const obj of arrayOfObjects) {
-        // Check if the object's type is "video"
-        if (obj.type?.includes("video")) {
-            // Generate thumbnail for the video
-            const thumbnailResult = await createThumbnail({
-                url: obj.uri,
-                timeStamp: 1000, // You may need to adjust this according to your requirements
-            });
-            // Return the generated thumbnail
-            return thumbnailResult;
-        }
+      // Check if the object's type is "video"
+      if (obj.type?.includes('video')) {
+        // Generate thumbnail for the video
+        const thumbnailResult = await createThumbnail({
+          url: obj.uri,
+          timeStamp: 1000, // You may need to adjust this according to your requirements
+        });
+        // Return the generated thumbnail
+        return thumbnailResult;
+      }
     }
     // If no video found, return null
     return null;
-}
+  }
 
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
 
     const assets = Object.freeze(postMomentsParams.moments);
 
-    setIsLoading(false);
-    Toast.show({
-      type: 'success',
-      text1: 'Your moment will be uploaded.',
-      autoHide: true,
-      visibilityTime: 1000,
-    });
-    reset({
-      index: 0,
-      routes: [{ name: 'MomentsUpload', params: matchedUser }],
-    });
-    dispatch(resetState());
+    // setIsLoading(false);
+    // Toast.show({
+    //   type: 'success',
+    //   text1: 'Your moment will be uploaded.',
+    //   autoHide: true,
+    //   visibilityTime: 1000,
+    // });
+    // reset({
+    //   index: 0,
+    //   routes: [{ name: 'MomentsUpload', params: matchedUser }],
+    // });
+    // dispatch(resetState());
 
     const compressedAssets = []; // Array to store compressed assets
 
     const id = generateUniqueId();
-    dispatch(addPost({ thumbnail: assets[0].file, id, isCompleted: false, progress: 0 }));
+    // dispatch(addPost({ thumbnail: assets[0].file, id, isCompleted: false, progress: 0 }));
 
     // try {
     let index = 0;
@@ -264,18 +293,18 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           cProgress => {
             // console.log('Compression Progress: ', progress);
             const progress = (cProgress * 100).toString();
-            let progressPercentage = parseInt(progress);
-            const h = index * 100;
-            progressPercentage = mapProgress(progressPercentage + h, assets.length + 1);
-            dispatch(updateProgress({ id, progress: progressPercentage }));
+            console.log('🚀 ~ compressAndUploadAssets ~ progress:', progress);
+            // let progressPercentage = parseInt(progress);
+            // const h = index * 100;
+            // progressPercentage = mapProgress(progressPercentage + h, assets.length + 1);
+            // dispatch(updateProgress({ id, progress: progressPercentage }));
           }
         );
 
         // const newVideoUri = element.file;
         const newVideoUri = result;
         // const newVideoUri = 'file://' + element.file;
-        let videoObject :any;
-       
+        let videoObject: any;
 
         if (Platform.OS === 'android') {
           videoObject = {
@@ -290,7 +319,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           if (!localPath.includes('private')) {
             localPath = localPath.replace('/var', '/private/var');
           }
-          localPath = localPath.replace('file://', '')
+          localPath = localPath.replace('file://', '');
 
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),
@@ -332,10 +361,11 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             uri: localPath.replace('file://', ''),
           };
         }
-        const h = index * 100;
         compressedAssets.push(imageObject);
-        const progressPercentage = mapProgress(100 + h, assets.length + 1);
-        dispatch(updateProgress({ id, progress: progressPercentage }));
+
+        // const h = index * 100;
+        // const progressPercentage = mapProgress(100 + h, assets.length + 1);
+        // dispatch(updateProgress({ id, progress: progressPercentage }));
       }
       index++;
     }
@@ -346,8 +376,9 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       uploadData.push({
         name: 'media',
         filename: e.name,
-        data: RNFetchBlob.wrap(e.uri),
+        data: e.uri,
         type: e.type,
+        id,
       });
     });
 
@@ -357,10 +388,91 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         name: 'thumbnail',
         filename: thumbnail.path?.split('/')?.pop(),
         type: 'image/jpeg',
-        data: RNFetchBlob.wrap(thumbnail.path),
+        data: thumbnail.path,
+        id,
       });
     }
 
+    dispatch(
+      addPost({
+        thumbnail: thumbnail?.path ? thumbnail.path : uploadData[0]?.data,
+        id,
+        isCompleted: false,
+        progress: 0,
+      })
+    );
+    setIsLoading(false);
+    reset({
+      index: 0,
+      routes: [{ name: 'MomentsUpload', params: matchedUser }],
+    });
+    dispatch(resetState());
+
+
+
+
+    const promises = uploadData.map((item, index) =>
+      startUpload({
+        name: item.filename,
+        type: item.type,
+        uri: item.data,
+        field: item.name,
+        progressId: item.id,
+        totalItems: uploadData.length,
+        itemIndex: index,
+      })
+    );
+    // Use Promise.all instead if you want to throw an error from a timeout or error.
+    // As of October 2022 you have to polyfill allSettled in React Native.
+    const result = await Promise.allSettled(promises);
+
+    console.log('🚀 ~ makePost ~ result:', result);
+    const convertedObject = {};
+    let inappropriateContent = false;
+    let mainReqStatus = 'fulfilled';
+
+    let progressId = id;
+
+    result.forEach((item: any) => {
+      if (item?.status !== 'fulfilled') return (mainReqStatus = item?.status);
+      const fieldName = item.value?.item?.field;
+      progressId = item.value?.item?.progressId;
+
+      let responseBody = JSON.parse(item?.value?.responseBody);
+
+      if (responseBody?.statusCode === 400) inappropriateContent = true;
+      if (responseBody?.statusCode !== 200) return;
+
+      let uploadedMediaItem = responseBody?.data?.data?.media;
+      if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
+
+      if(convertedObject.hasOwnProperty(fieldName)){
+        //@ts-ignore
+        convertedObject[fieldName] =[...convertedObject[fieldName],...uploadedMediaItem];
+        return;
+      }
+      //@ts-ignore
+      convertedObject[fieldName] = uploadedMediaItem;
+    });
+    console.log('🚀 ~ makePost ~ convertedObject:', convertedObject);
+
+
+    handleCreateMet(
+      {
+        status: inappropriateContent
+        ? 400
+        : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
+        ? 200
+        : 404,
+        resData: { data: { data: { ...convertedObject } } },
+        id: progressId,
+      },
+      adrs,
+      l
+    );
+
+
+    return;
     uploadFile(
       uploadData,
       (d, rId) => {
@@ -470,7 +582,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             </View>
           ) : null}
           <View style={{ height: sizes.cameraHeight - 25, zIndex: -1 }}>
-            {isFocused && !selectedMoment && showCamera  && (
+            {isFocused && !selectedMoment && showCamera && (
               <View
                 style={{
                   top: 0,
@@ -480,7 +592,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                 }}>
                 {device && (
                   <Camera
-                    format={Platform.OS === "ios"?undefined:format}
+                    format={Platform.OS === 'ios' ? undefined : format}
                     style={
                       // isInitialized ? { width: '99.5%', height: '99.5%' } :
                       StyleSheet.absoluteFill

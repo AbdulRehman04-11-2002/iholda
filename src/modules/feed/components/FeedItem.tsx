@@ -86,7 +86,7 @@ interface Props {
   gotoDetailOnPress?: boolean;
   data?: any;
   canGoBack?: () => boolean | number;
-  onPressPostOpts: (id: string, id1: any, id2: any, createdBy: boolean, metId?: string) => void;
+  onPressPostOpts: (id: string, id1: any, id2: any, createdBy: boolean, metId?: string, data?: any) => void;
   username?: string;
   bookmarks: number;
   shares: number;
@@ -529,7 +529,7 @@ const FeedItem = ({
           rating={ratingData?.star ? ratingData?.star : rating}
           comments={commentData?.length}
           onPressPostOpts={() =>
-            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, data)
+            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, {data,index:activeIndex0})
           }
           onPressLike={() => {
             console.log('like');

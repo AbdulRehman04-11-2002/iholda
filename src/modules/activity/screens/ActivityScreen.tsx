@@ -194,6 +194,9 @@ const ActivityScreen = () => {
                 time={getTimeDifference(item.createdAt)}
                 title={item.title}
                 subTitle={item.body}
+                onPress={() =>
+                  navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
+                }
                 postThumbnail={
                   item?.post?.mediaType?.includes('image')
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)

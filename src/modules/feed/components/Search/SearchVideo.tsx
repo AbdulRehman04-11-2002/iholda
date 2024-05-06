@@ -10,7 +10,6 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
     <TouchableOpacity
       className="w-[48%] mb-1"
       onPress={() => {
-        if (!postMedia[0]?.mediaType?.includes('video')) return;
         const users = postUsers?.map((e: any) => ({
           user: e,
         }));

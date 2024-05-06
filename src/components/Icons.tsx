@@ -151,7 +151,13 @@ const ApprovedCircleIcon = (props: SvgProps) => (
 );
 
 const MomentsIcon = (props: SvgProps) => (
-  <Svg width={32} height={32} fill="none" {...props}>
+  <Svg
+    width={32}
+    height={32}
+    fill="none"
+    viewBox="0 0 32 32"
+    {...props}
+    className="self-center -mt-0.5 items-center justify-center">
     <Path
       stroke={props.color || '#000'}
       strokeLinecap="round"
@@ -318,7 +324,7 @@ const ShareIcon = (props: SvgProps) => (
 );
 
 export const SearchIcon = (props: SvgProps) => (
-  <Svg width={30} height={24} fill="none" {...props}>
+  <Svg width={30} height={24} fill="none" viewBox="0 0 30 24" {...props}>
     <G filter="url(#a)">
       <Path
         stroke={props.color}
@@ -391,7 +397,13 @@ const PaymentReceivedIcon = (props: SvgProps) => (
 );
 
 const ActivityStackIcon = (props: SvgProps) => (
-  <Svg width={27} height={32} fill="none" {...props} className="items-end mt-1">
+  <Svg
+    width={27}
+    height={32}
+    viewBox="0 0 27 32"
+    fill="none"
+    {...props}
+    className="items-start mt-0.5">
     <G clipPath="url(#a)">
       <Path
         stroke={props.color || '#000'}

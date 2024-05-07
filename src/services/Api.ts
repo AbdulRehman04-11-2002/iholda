@@ -793,18 +793,30 @@ class ApiClass {
       // })
       .get()
       .json(result => result);
-  getPostComments = async (postId: string): Promise<CommentsResponseData> =>
-    await this.externalApi
-      .url(`post/comments/${postId}`)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+  getPostComments = async ({
+    postId,
+    parentId,
+  }: {
+    postId: string;
+    parentId?: string;
+  }): Promise<CommentsResponseData> => {
+    let url = `post/comments/${postId}`;
+    if (parentId) {
+      url = `post/comments/${postId}?parent=${parentId}`;
+    }
+
+    return await this.externalApi
+      .url(url)
       .get()
       .json(result => {
         console.log(result);
         return result;
       })
-      .catch(err => console.log('get comments error'));
+      .catch(err => {
+        console.log('get comments error', err);
+      });
+  };
+
   getWaitingNumber = async (): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')

@@ -96,52 +96,105 @@ const Commentsui = ({
   const onClose = () => setVisible(false);
   const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
+  const [visibleReplies, setVisibleReplies] = useState({});
   // const [data, setData] = useState<Comment[]>([]);
   const [inp, setInp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
-
   const { mutate: addComment } = useMutation(Api.addComment);
   const { mutate: likeComment } = useMutation(Api.likeComment);
+  const { mutate: fetchComment } = useMutation(Api.getPostComments, {
+    onSuccess: (fetchedComments, variables) => {
+      console.log(fetchedComments.data.data, 'fetchedComments');
+      const nestedFetchedComments = nestComments(fetchedComments.data.data);
+      const updatedData = data.map(comment => {
+        if (comment._id === variables.parentId) {
+          return {
+            ...comment,
+            nestedComments: [...nestedFetchedComments],
+          };
+        }
+        return comment;
+      });
+      setData(updatedData);
+      setVisibleReplies(prev => ({ ...prev, [variables.parentId]: true }));
+    },
+  });
   const keyboard = useKeyboard();
 
   const user = useSelector(userSelector);
   const inpRef = useRef<TextInput>(null);
   const scrollViewRef = useRef<ScrollView>(null);
 
+  function nestComments(comments) {
+    const commentMap = {};
+    comments.forEach(comment => {
+      comment.nestedComments = []; // Initialize nestedComments array
+      commentMap[comment._id] = comment;
+    });
+    const rootComments = [];
+    comments.forEach(comment => {
+      if (comment.parent) {
+        const parent = commentMap[comment.parent];
+        if (parent) {
+          parent.nestedComments.push(comment);
+        } else {
+          rootComments.push(comment);
+        }
+      } else {
+        rootComments.push(comment);
+      }
+    });
+    return rootComments;
+  }
+
+  useEffect(() => {
+    if (comments) {
+      const nestedComments = nestComments(comments);
+      setData(nestedComments.reverse());
+    }
+  }, [comments]);
+
   const updateComment = (
     commentList: Comment[],
     commentId: string,
     isLiked?: boolean,
-    addedComment?: Comment
+    addedComments?: Comment[]
   ): Comment[] => {
     return commentList.map(comment => {
       if (comment._id === commentId) {
-        let itemLikes = comment.likes ? [...comment.likes] : [];
+        let updatedComment = { ...comment };
         if (typeof isLiked !== 'undefined') {
           if (isLiked) {
-            itemLikes = itemLikes.filter(e => e !== user.user?._id);
+            updatedComment.likes = comment.likes.filter(id => id !== user.user?._id);
           } else {
-            itemLikes.push(user.user?._id);
+            updatedComment.likes = [...comment.likes, user.user?._id];
           }
         }
+
+        if (addedComments) {
+          if (Array.isArray(addedComments)) {
+            updatedComment.nestedComments = [...(comment.nestedComments || []), ...addedComments];
+          } else {
+            updatedComment.nestedComments = [...(comment.nestedComments || []), addedComments];
+          }
+        }
+
+        return updatedComment;
+      }
+      if (comment.nestedComments && comment.nestedComments.length > 0) {
         return {
           ...comment,
-          likes: itemLikes,
-          nestedComments: addedComment
-            ? [...(comment.nestedComments || []), addedComment]
-            : comment.nestedComments || [],
+          nestedComments: updateComment(comment.nestedComments, commentId, isLiked, addedComments),
         };
-      } else {
-        if (comment.nestedComments) {
-          return {
-            ...comment,
-            nestedComments: updateComment(comment.nestedComments, commentId, isLiked, addedComment),
-          };
-        }
-        return comment;
       }
+
+      return comment;
     });
+  };
+
+  const handleViewMore = parentId => {
+    fetchComment({ postId: postID, parentId });
   };
 
   const handleLikecomment = (el: Comment, isLiked: boolean) => {
@@ -157,7 +210,7 @@ const Commentsui = ({
     moreNestedReplys = true,
     notShowVerticalLine = false
   ) => {
-    const isReply = item?.nestedComments?.length;
+    const isReply = !item?.parent;
     const liked = item.likes.includes(user.user?._id);
     return (
       <View key={item._id} className="flex-row mb-4 mr-4">
@@ -196,27 +249,36 @@ const Commentsui = ({
               className="flex-row items-center"
               onPress={() => handleLikecomment(item, liked)}>
               <Ionicons name={!liked ? 'heart-outline' : 'heart'} color={'#dd191d'} size={16} />
-              <Text className={themeText({ type: 'r14', class: 'font-Bold text-black' })}>
+              <Text className={themeText({ type: 'r16', class: 'font-Bold text-black' })}>
                 {' '}
                 {item.likes.length}
               </Text>
             </TouchableOpacity>
-            {/* <TouchableOpacity
-              onPress={() => {
-                inpRef?.current?.focus();
-                setSelectedComment(item);
-              }}>
-              <Text className={themeText({ type: 'r14', class: 'text-black' })}>{'  '} Reply</Text>
-            </TouchableOpacity> */}
+            {isReply && (
+              <TouchableOpacity
+                onPress={() => {
+                  inpRef?.current?.focus();
+                  setSelectedComment(item);
+                }}>
+                <Text className={themeText({ type: 'r14', class: 'text-gray-500' })}>
+                  {'  '} Reply
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
-
           <View className={!moreNestedReplys ? 'left-[-45px]' : ''}>
-            {/* {isReply
-              ? item?.nestedComments?.map(item =>
-                  comment(item, true, false, !moreNestedReplys ? true : false)
-                )
-              : null} */}
+            {item.nestedComments.map(subItem => comment(subItem, true, false, true))}
           </View>
+          {item.repliesCount > 0 && !visibleReplies[item._id] && (
+            <TouchableOpacity
+              onPress={() => handleViewMore(item._id)}
+              activeOpacity={0.7} // Visual feedback for touch
+              className="bg-gray-200 py-1.5 px-4 rounded-lg mt-1 w-full items-center justify-center">
+              <Text className={themeText({ type: 'r14', class: 'text-blue-600' })}>
+                View Replies
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     );
@@ -225,13 +287,6 @@ const Commentsui = ({
   useEffect(() => {
     if (comments) setData(comments?.reverse());
   }, [comments]);
-
-  // useEffect(() => {
-  //   socketService.on(`newComment/${postID}`, data => {
-  //     console.log('🚀 newComment ~ data:', data);
-  //     setData(data?.commentsData?.result?.reverse());
-  //   });
-  // }, []);
 
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
@@ -367,7 +422,7 @@ const Commentsui = ({
                     };
                     if (selectedComment) commentReqBody['parent'] = selectedComment._id;
                     else if (incrementCommentsCount) incrementCommentsCount();
-
+                    console.log(selectedComment, 'selectedComment');
                     const commentData: Comment = {
                       _id: Math.random().toString(),
                       createdAt: new Date().toString(),

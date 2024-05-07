@@ -99,12 +99,27 @@ const FeedMomentsSearchScreen = () => {
 
   const isEmptyData = data => {
     if (!data.length) return true;
-    return data.every(
-      subArray =>
-        subArray === undefined ||
-        (Array.isArray(subArray) &&
-          subArray.every(item => item === undefined || item.userName === undefined))
-    );
+    if (searchType.slug === 'video') {
+      return data.every(subArray => {
+        if (Array.isArray(subArray)) {
+          return subArray.every(item => {
+            return item.post?.media?.every(mediaItem => !mediaItem.mediaId);
+          });
+        } else {
+          return subArray.post?.media?.every(mediaItem => !mediaItem.mediaId);
+        }
+      });
+    } else {
+      return data.every(subArray => {
+        if (Array.isArray(subArray)) {
+          return subArray.every(item => {
+            return !item || (item.userName === undefined && item.name === undefined);
+          });
+        } else {
+          return !subArray || (subArray.userName === undefined && subArray.name === undefined);
+        }
+      });
+    }
   };
 
   const search = async (t: Categories, specificPage?: number, loadMoreData?: boolean) => {
@@ -114,7 +129,7 @@ const FeedMomentsSearchScreen = () => {
     const pageToLoad = specificPage ? specificPage : page;
     // setPage
 
-    const limit = searchTxt ? 5 : t.slug === 'user' ? 30 : 10;
+    const limit = searchTxt ? 7 : t.slug === 'user' ? 30 : 10;
 
     const url =
       Api.baseUrl +
@@ -122,7 +137,7 @@ const FeedMomentsSearchScreen = () => {
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     console.log('🚀 ~ search ~ url:', url);
     const res = await getData(url);
-    console.log('🚀 ~ search ~ res:', res);
+    console.log('🚀 ~ search ~ res:', res.data);
 
     // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (t.slug === 'video') {
@@ -195,7 +210,6 @@ const FeedMomentsSearchScreen = () => {
 
   const searchList = (c: Categories, specificPage?: number, loadMoreData?: boolean) => {
     setIsLoading(true);
-
     search(c, specificPage, loadMoreData);
   };
 

@@ -30,6 +30,7 @@ interface Props {
   callback?: () => void;
   showDelete: boolean;
   openShareModal?: () => void;
+  bookmarkPost: (postId: string) => void;
 }
 
 // export const convertExternalStorageUriToAbsolutePath = (uri: any) => {
@@ -61,6 +62,7 @@ export default function PostOptionsBottom({
   callback,
   showDelete,
   openShareModal,
+  bookmarkPost,
 }: Props) {
   const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
   const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
@@ -417,7 +419,7 @@ export default function PostOptionsBottom({
         ) : null}
         <View className="items-center">
           <TouchableOpacity
-            onPress={() => {}}
+            onPress={() => bookmarkPost(postId)}
             className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
             <FontAwesome name="bookmark" color={'white'} size={20} />
           </TouchableOpacity>

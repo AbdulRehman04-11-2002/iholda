@@ -180,6 +180,7 @@ const FeedItem = ({
   // console.log('🚀 ~ user:', user?._id);
   // console.log('🚀 ~ data?.likes:', data?.likes);
   // console.log('🚀 ~ liked:', liked);
+  console.log(data.bookmarked, '[o[o[p[p');
   const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
@@ -189,7 +190,6 @@ const FeedItem = ({
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const isVideoLoadedRef = useRef(isVideoLoaded);
   isVideoLoadedRef.current = isVideoLoaded;
-
   const [videoPaused, setVideoPaused] = useState(false);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
@@ -219,9 +219,8 @@ const FeedItem = ({
   // };
 
   const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
-    Api.getPostComments(postId)
+    Api.getPostComments({ postId })
   );
-
   // const [commenstCount, setCommentsCount] = useState<number>(0);
 
   const incrementCommentsCount = () => null;

@@ -1,4 +1,4 @@
-import { View, Text, Pressable, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ScrollView, ActivityIndicator, Linking } from 'react-native';
 import { SettingsHeader } from '../components/SettingsHeader';
 import { CustomSettingOption } from '../components/CustomSettingOption';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
@@ -32,8 +32,11 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
           option="Manage account"
           onPress={() => navigation.navigate('ManageAccount')}
         />
-        {/* <CustomSettingOption option="Get help" />
-        <CustomSettingOption option="Tutorials" 
+        <CustomSettingOption
+          option="Get help"
+          onPress={() => Linking.openURL('https://wa.me/447543895357')}
+        />
+        {/* <CustomSettingOption option="Tutorials" 
         // onPress={() => navigation.navigate('Tutorial')} 
         /> */}
         <CustomSettingOption

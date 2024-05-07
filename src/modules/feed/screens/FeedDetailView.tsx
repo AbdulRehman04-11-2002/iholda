@@ -12,17 +12,14 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { height, width, units, wH, wW } from '../../../utils/helpers';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
-
+import Modal from 'react-native-modal';
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
-import JobFeedItem from '../components/JobFeedItem';
-import { FeedStackParamList } from '../FeedStackNavigator';
-// import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { Post } from '../../../types/PostsTypes';
 import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
 import { text } from '../../../theme/text';
@@ -33,7 +30,7 @@ import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
-import { ScrollView } from 'react-native-gesture-handler';
+import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -47,29 +44,54 @@ const FeedDetailView = ({ route, navigation }: any) => {
   // console.log('🚀 ~ file: FeedDetailView.tsx:45 ~ FeedDetailView ~ data:', data);
   // const {} = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
-  const [postId, setPostID] = useState('');
+  const { item: routeData } = route.params;
+  const [postId, setPostID] = useState(routeData.bookmark.post._id);
   const [metId, setMetId] = useState<string>();
   const [postViewWidth, setPostViewWidth] = useState(wW - 10);
-
+  const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
+  const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const { navigate } = navigation;
   const isFocused = useIsFocused();
-  const { item: routeData } = route.params;
-  const item0 = routeData;
-  console.log('🚀 ~ FeedDetailView ~ item0:', item0);
+  const [item0, setItem0] = useState<any>(routeData);
+  console.log(routeData, 'routeData');
   const fetchUsersData = item0?.users ? item0?.users : item0;
   const [showDelete, setShowDelete] = useState(true);
   const dispatch = useDispatch();
-
+  const queryClient = useQueryClient();
   const thumbRef: any = useRef();
   const topRef: any = useRef();
   const showOnlyPost = routeData?.bookmark?.post;
 
   const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
-
+  const [selectedUsers, setSelectedUsers] = useState([]);
   const snapPoints = useMemo(() => ['20%'], []);
   const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation(Api.bookMarkPost, {
+    onSuccess: (response, variables) => {
+      const updatedItem0 = { ...item0 };
+      if (updatedItem0.bookmark?.post) {
+        if (updatedItem0.bookmark.post.bookmarked) {
+          updatedItem0.bookmark.post.bookmarkCount -= 1;
+          updatedItem0.bookmark.post.bookmarked = false;
+        } else {
+          updatedItem0.bookmark.post.bookmarkCount += 1;
+          updatedItem0.bookmark.post.bookmarked = true;
+        }
+        console.log(updatedItem0.bookmark.post, 'post');
+        setItem0(updatedItem0);
+      } else {
+        console.error('Bookmark structure is incorrect or post data is missing');
+      }
+    },
+  });
+
+  const handleBookmarkPost = () => {
+    if (isBookmarking) return;
+    console.log(routeData.bookmark.post._id, ';l;l;l;');
+    bookmarkPost({ postId: postId });
+  };
 
   const openPostSheet = (
     postID: string,
@@ -79,7 +101,6 @@ const FeedDetailView = ({ route, navigation }: any) => {
     metID?: string
   ) => {
     setMetId(metID);
-    setPostID(postID);
     setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
     postOptSheetRef.current?.snapToIndex(0);
 
@@ -100,28 +121,30 @@ const FeedDetailView = ({ route, navigation }: any) => {
   //   return () => backHandler.remove();
   // }, [navigation]);
 
-  const closePostSheet = () => {
-    postOptSheetRef.current?.close();
-  };
+  // const closePostSheet = () => {
+  //   postOptSheetRef.current?.close();
+  // };
 
-  const onPenSheet = () => {
-    bottomSheetRef.current?.snapToIndex(0);
-    // bottomSheetRef.current?.expand();
-  };
+  // const onPenSheet = () => {
+  //   bottomSheetRef.current?.snapToIndex(0);
+  //   // bottomSheetRef.current?.expand();
+  // };
 
-  const closeSheet = () => {
-    bottomSheetRef.current?.close();
-  };
+  // const closeSheet = () => {
+  //   bottomSheetRef.current?.close();
+  // };
 
-  const setPostId = (id: string) => {
-    onPenSheet();
-    setPostID(id);
+  const setPostId = () => {
+    setIsShareUserListVisible(true);
   };
 
   const sharePost = () => {
     if (isloading) return;
+    setSharePostModalVisible(false);
+    setIsShareUserListVisible(false);
     mutate(
-      { postId: postId },
+      //@ts-ignore
+      { postId: item0.bookmark?.post?._id, receiver: selectedUsers[0]?._id },
       {
         onSuccess(data) {
           // ToastAndroid.showWithGravity(
@@ -129,11 +152,19 @@ const FeedDetailView = ({ route, navigation }: any) => {
           //   ToastAndroid.SHORT,
           //   ToastAndroid.CENTER,
           // );
-          closeSheet();
           Toast.show({
             type: 'success',
             text1: 'Post shared',
           });
+          const updatedItem0 = { ...item0 };
+          if (updatedItem0.bookmark?.post) {
+            if (updatedItem0.bookmark?.post?.shareCount) {
+              updatedItem0.bookmark.post.shareCount += 1;
+            }
+            setItem0(updatedItem0);
+          } else {
+            console.error('Bookmark structure is incorrect or post data is missing');
+          }
         },
       }
     );
@@ -311,7 +342,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             metCount={metCount}
             alldata={[]}
             quizzData={quizzData}
-            postId={postID}
+            postId={postID ? postID : item0.bookmark?.post?._id}
             users={users}
             isFocused={isFocused}
             currentIndex={activeIndex}
@@ -329,7 +360,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             useTabHeight={false}
             likes={item.post?.likes?.length}
             comments={item.post?.comments?.length}
-            id={postID}
+            id={postID ? postID : item0.bookmark?.post?._id}
             caption={item.post?.text ?? ''}
             subText={item.post?.subText ?? ''}
             username1={
@@ -460,16 +491,39 @@ const FeedDetailView = ({ route, navigation }: any) => {
           false
         )}
       </View>
-
       <PostOptionsBottom
         showDelete={showDelete}
-        metId={metId}
-        postId={postId}
+        post={item0}
         sheetRef={postOptSheetRef}
         snapPoints={snapPoints}
+        bookmarkPost={handleBookmarkPost}
+        openShareModal={() => setPostId(postId)}
       />
 
-      <BottomSheet
+      <SelectUserBottomModal
+        selectedUsers={selectedUsers}
+        setSelectedUsers={setSelectedUsers}
+        isVisible={isShareUserListVisible}
+        setIsVisible={setIsShareUserListVisible}
+        setSharePostModal={setSharePostModalVisible}
+        SharePostModal={() => (
+          <Modal
+            isVisible={sharePostModalVisible}
+            backdropOpacity={0.1}
+            onSwipeComplete={() => setSharePostModalVisible(false)}
+            swipeDirection={['down']}
+            onBackdropPress={() => setSharePostModalVisible(false)}
+            style={styles.modal}>
+            <View style={styles.modalContent}>
+              <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
+                <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
+              </TouchableOpacity>
+            </View>
+          </Modal>
+        )}
+      />
+
+      {/* <BottomSheet
         backdropComponent={renderBackdrop}
         enableContentPanningGesture={true}
         ref={bottomSheetRef}
@@ -503,7 +557,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             <Text className="text-white text-[16px] ml-1">Report</Text>
           </TouchableOpacity>
         </View>
-      </BottomSheet>
+      </BottomSheet> */}
     </>
   );
 };
@@ -524,5 +578,18 @@ const styles = StyleSheet.create({
     padding: 10,
     textAlign: 'center',
     width: '100%',
+  },
+  modal: {
+    justifyContent: 'flex-end',
+    margin: 0,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 25,
+    borderColor: 'rgba(0, 0, 0, 0.1)',
   },
 });

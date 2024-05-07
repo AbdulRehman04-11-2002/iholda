@@ -163,8 +163,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       visibility: 'Public',
       hexCode: TEXT_POST_COLOR,
     };
-    if (caption) reqObj['subText'] = caption;
-    if (postCaption) reqObj['text'] = postCaption;
+    if (postCaption) reqObj['subText'] = postCaption;
+    if (caption) reqObj['text'] = caption;
     if (selectedUsers && selectedUsers.length > 0) {
       reqObj['receiver'] = selectedUsers[0]._id;
       reqObj['visibility'] = 'Private';
@@ -253,7 +253,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         let newVideoUri = mediaUri;
         console.log('🚀 ~ newVideoUri:', newVideoUri);
 
-
         if (Platform.OS === 'android') {
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),
@@ -267,7 +266,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           if (!localPath.includes('private')) {
             localPath = localPath.replace('/var', '/private/var');
           }
-          localPath = localPath.replace('file://', '')
+          localPath = localPath.replace('file://', '');
 
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),

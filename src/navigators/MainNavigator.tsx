@@ -55,6 +55,7 @@ import TreeProductionLevelHealth from '../modules/profile/screens/TreeProduction
 import IncreaseTreeHealth from '../modules/profile/screens/IncreaseTreeHealth';
 import Harvesting from '../modules/profile/screens/Harvesting';
 import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
+import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 
 const MainStack = createNativeStackNavigator();
 
@@ -114,7 +115,11 @@ export default function MainNavigator({ fcmToken }: any) {
             component={MomentsStackNavigator}
           />
           <MainStack.Screen options={commonOptions} name="Followers" component={FollowersScreen} />
-
+          <MainStack.Screen
+            name="EditPostCaption"
+            options={commonOptions}
+            component={EditPostCaptionScreen}
+          />
           <MainStack.Screen
             name="PlasticColllectionScan"
             options={commonOptions}

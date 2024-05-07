@@ -193,7 +193,6 @@ const FeedItem = ({
   const [videoPaused, setVideoPaused] = useState(false);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
-
   // const [activeQuizQestion, setActiveQuizQestion] = useState(0);
   // const activeQuizQestionRef = useRef(activeQuizQestion);
   // activeQuizQestionRef.current = activeQuizQestion;
@@ -494,7 +493,7 @@ const FeedItem = ({
           useTabHeight={useTabHeight}
           visible={commentModal}
           setVisible={() => setCommentModal(prev => !prev)}
-          comments={commentsData?.data.commentsData.result ?? null}
+          comments={commentsData?.data?.data ?? null}
           data={commentData}
           setData={setCommentData}
         />
@@ -530,7 +529,7 @@ const FeedItem = ({
           rating={ratingData?.star ? ratingData?.star : rating}
           comments={commentData?.length}
           onPressPostOpts={() =>
-            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet)
+            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, data)
           }
           onPressLike={() => {
             console.log('like');

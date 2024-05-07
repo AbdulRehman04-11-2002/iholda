@@ -29,8 +29,8 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
-  // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
+  // BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
+  BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
 
   baseUrl = `${this.BASE_PART_URL}/api/`;
 
@@ -267,6 +267,15 @@ class ApiClass {
       .put({ referralCode: referralCode.toString() })
       .json(result => result);
 
+  editPostCaption = async ({ text, postId }: { text: string; postId: string }) =>
+    await this.externalApi
+      .url(`post/edit-post/${postId}`)
+      .put({ text })
+      .json(result => {
+        console.log(result);
+        return result;
+      });
+
   followUnFollowUseer = async (user: string, followed: boolean) =>
     await this.externalApi
       .url(followed ? 'user/unfollow' : 'user/follow')
@@ -301,6 +310,15 @@ class ApiClass {
     await this.externalApi
       .url('otp/generate')
       .post({ phone: phoneNumber, role: 'user' })
+      .json(result => {
+        console.log(result, 'eeeeeee');
+        return result;
+      });
+
+  downloadPost = async ({ postId }: { postId: string }) =>
+    await this.externalApi
+      .url('post/download')
+      .post({ postId: postId })
       .json(result => {
         console.log(result, 'eeeeeee');
         return result;
@@ -782,7 +800,10 @@ class ApiClass {
       //   ...this._getAuthorization(this.token),
       // })
       .get()
-      .json(result => result)
+      .json(result => {
+        console.log(result);
+        return result;
+      })
       .catch(err => console.log('get comments error'));
   getWaitingNumber = async (): Promise<any> =>
     await this.externalApi
@@ -1101,7 +1122,10 @@ class ApiClass {
       //   ...this._getAuthorization(this.token),
       // })
       .post(reqBody)
-      .json(result => result);
+      .json(result => {
+        console.log(result, 'comment');
+        return result;
+      });
   likeComment = async (commentId: string): Promise<any> =>
     await this.externalApi
       .url(`post/comment/toggle-like/${commentId}`)

@@ -20,12 +20,12 @@ const AddedPlasticInformationStats = ({plastic}: Props) => {
 
       <View className="basis-1/6">
         <View className="justify-center items-center py-3 rounded-md border-b1 mr-2">
-          <Text>{plastic?.quantity}</Text>
+          <Text>{plastic?.count || plastic?.quantity}</Text>
         </View>
       </View>
       <View className="basis-2/6">
         <View className="justify-center items-center py-3 rounded-md border-b1">
-          <Text>{getPrice()}</Text>
+          <Text>{plastic?.price || getPrice()}</Text>
         </View>
       </View>
     </View>

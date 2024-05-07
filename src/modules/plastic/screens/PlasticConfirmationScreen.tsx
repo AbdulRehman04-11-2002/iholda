@@ -18,8 +18,11 @@ import { useState } from 'react';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Api from '../../../services/Api';
+import { usePlasticInformation } from '../hooks/usePlasticInformation';
 
 const PlasticConfirmationScreen = () => {
+  const { params } = useRoute<any>();
+  const {plasticId } = params || {}
   const navigation: any = useNavigation()
   const {
     isLoading,
@@ -34,8 +37,7 @@ const PlasticConfirmationScreen = () => {
     modalClose,
     modalText,
     getTotalCp,
-    plasticId
-  } = usePlasticConfirmationActions();
+  }: any = !!plasticId? usePlasticInformation() : usePlasticConfirmationActions() || {};
 
   const [deleteModalVisible, setdeleteModalVisible] = useState<boolean>(false);
 

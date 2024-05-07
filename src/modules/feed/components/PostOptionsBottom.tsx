@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
-import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { useMutation } from 'react-query';
@@ -12,9 +12,12 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import RNFS from 'react-native-fs';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import { FFmpegKit, FFmpegKitConfig } from 'ffmpeg-kit-react-native';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
+import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import Share from 'react-native-share';
 
 interface Props {
   backdropDisappearsIndex?: number;
@@ -64,14 +67,14 @@ export default function PostOptionsBottom({
   const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
   const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
   const dispatch = useDispatch();
-  const navigation = useNavigation();
+  const navigation: any = useNavigation();
   const { name: screen } = useRoute();
   const {
     _id: postId = '',
     met: { _id: metId = '' } = {},
     media = [],
     user: { userName: username = 'DefaultUser' } = {},
-  } = post || {};
+  } = post?.data || {};
 
   const Backdrop = useCallback(
     (props: any) => (
@@ -89,7 +92,7 @@ export default function PostOptionsBottom({
     dispatch(showModal(modalInitialState));
   };
 
-  const downloadAndSaveWatermark = async url => {
+  const downloadAndSaveWatermark = async (url: string) => {
     const filename = url.split('/').pop();
     const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
     const exists = await RNFS.exists(localPath);
@@ -110,7 +113,7 @@ export default function PostOptionsBottom({
     }
   };
 
-  async function downloadAndSaveFontFile(url) {
+  async function downloadAndSaveFontFile(url: string) {
     const filename = url.split('/').pop();
     const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
 
@@ -132,8 +135,32 @@ export default function PostOptionsBottom({
     }
   }
 
-  const applyWatermarkAndConvert = async (watermarkPath, mediaItem, fontPath, directoryUri) => {
-    FFmpegKitConfig.setFontDirectory('/system/fonts');
+  const requestPermissions = async () => {
+    try {
+      const permission = await request(PERMISSIONS.IOS.MEDIA_LIBRARY);
+      console.log('🚀 ~ requestPermissions ~ permission:', permission);
+      if (permission === RESULTS.GRANTED) {
+        console.log('Permission granted');
+        return true;
+      } else {
+        console.log('Permission denied');
+        return false;
+      }
+    } catch (error) {
+      console.error('Error requesting permissions:', error);
+      return false;
+    }
+  };
+
+  const applyWatermarkAndConvert = async (
+    watermarkPath: string,
+    mediaItem: any,
+    fontPath: string,
+    directoryUri: string
+  ) => {
+    FFmpegKitConfig.setFontDirectory(
+      Platform.OS === 'ios' ? '/System/Library/Fonts' : '/system/fonts'
+    );
     let outputMediaPath;
     let command;
     const text = `iHolda\\:  ${username}`;
@@ -142,18 +169,26 @@ export default function PostOptionsBottom({
     // Set the watermark size as a fraction of the media's width.
     const watermarkScale = 0.032; // Approximately 3.2% of the video width
 
-    if (mediaItem.mediaType.includes('video')) {
+    const type = mediaItem.mediaType.includes('video') ? 'video' : 'photo';
+
+    if (type === 'video') {
       const m3u8Url = getVideoLink(mediaItem.mediaId);
       outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
       command = `-y -i "${m3u8Url}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -c:v libx264 -c:a aac "${outputMediaPath}"`;
-    } else if (mediaItem.mediaType.includes('image')) {
+    } else if (type === 'photo') {
       const imageUrl = getImageLink(mediaItem.mediaId);
       outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
       command = `-y -i "${imageUrl}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -update true "${outputMediaPath}"`;
     }
+    console.log('🚀 ~ command:', command);
 
     try {
-      await FFmpegKit.execute(command);
+      if (!command) return;
+      const res = await FFmpegKit.execute(command);
+      console.log('🚀 ~ res:', res);
+      // if (outputMediaPath && Platform.OS === 'ios') {
+      //   await CameraRoll.saveAsset(outputMediaPath, { type });
+      // }
       console.log('Media processing successful:', outputMediaPath);
       return outputMediaPath;
     } catch (error) {
@@ -164,11 +199,29 @@ export default function PostOptionsBottom({
 
   const processMedia = async () => {
     if (media && media.length > 0) {
+      // const req = await requestPermissions();
+      // if(!req) return;
+      // return
+
+      // const imageUrl = getImageLink(media[0].mediaId);
+      // console.log('🚀 ~ processMedia ~ imageUrl:', imageUrl);
+      // if (Platform.OS === 'ios') {
+      //   await CameraRoll.saveAsset(imageUrl,{
+      //     type: "photo"
+      //   });
+      //   return;
+      // }
+
       Toast.show({
         type: 'info',
         text1: 'Downloading Media',
         text2: 'Please wait until all media is downloaded.',
       });
+
+      const mediaToBeDownload = Platform.OS === 'ios' ? [media[post?.index]] : media;
+
+      //       console.log("🚀 ~ processMedia ~ RNFS.DocumentDirectoryPath:", RNFS.DocumentDirectoryPath)
+      // return;
 
       try {
         const apiResponse = await Api.downloadPost({ postId });
@@ -185,26 +238,54 @@ export default function PostOptionsBottom({
           'https://fastupload.io/en/0KmeE3KAZaDm/VjulvranXD5gGw7/BnkmW9Y9azR0y/Roboto-Bold.ttf'
         );
         const watermarkPath = await downloadAndSaveWatermark('https://i.ibb.co/fvTC1sb/icon3.png');
+        console.log('🚀 ~ processMedia ~ watermarkPath:', watermarkPath);
 
         await Promise.all(
-          media.map(async (mediaItem, index) => {
+          mediaToBeDownload.map(async (mediaItem: any, index: number) => {
             try {
               const outputMediaPath = await applyWatermarkAndConvert(
                 watermarkPath,
                 mediaItem,
                 fontPath,
-                '/storage/emulated/0/Download/'
+                Platform.OS === 'ios'
+                  ? `${RNFS.LibraryDirectoryPath}/`
+                  : '/storage/emulated/0/Download/'
               );
               console.log(`Media processed successfully: ${outputMediaPath}`);
+              if (Platform.OS === 'ios') {
+                let localPath = outputMediaPath;
+                if (localPath && !localPath.includes('private')) {
+                  localPath = localPath.replace('/var', '/private/var');
+                }
+                console.log('🚀 ~ media.map ~ localPath:', localPath);
+
+                const options = {
+                  title: 'Save Video',
+                  message: 'Save this media to your gallery!',
+                  url: `file://${localPath}`,
+                  failOnCancel: false,
+                };
+                await Share.open(options);
+              }
+
+              // if (localPath) {
+              //   const res = await CameraRoll.saveAsset(localPath, {
+              //     type: 'photo',
+              //   });
+              //   console.log('🚀 ~ media.map ~ res:', res);
+              // }
               Toast.show({
                 type: 'success',
-                text1: `Media ${index + 1} of ${media.length} downloaded successfully`,
+                text1:
+                  Platform.OS === 'ios'
+                    ? 'Media downloaded successfully'
+                    : `Media ${index + 1} of ${media.length} downloaded successfully`,
               });
-            } catch (error) {
+            } catch (error: any) {
               console.error(`Failed to process media item ${index + 1}:`, error);
               Toast.show({
                 type: 'error',
-                text1: `Error processing media ${index + 1}`,
+                text1: `Error processing media ${Platform.OS === 'ios' ? null : index + 1}`,
                 text2: error.message,
               });
             }
@@ -216,7 +297,7 @@ export default function PostOptionsBottom({
           text1: 'Media downloaded successfully',
           text2: 'All media has been successfully processed and downloaded.',
         });
-      } catch (error) {
+      } catch (error: any) {
         Toast.show({
           type: 'error',
           text1: 'API call failed',

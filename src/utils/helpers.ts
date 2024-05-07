@@ -229,3 +229,18 @@ export const horizontalScale = (size: any) => (width / guidelineBaseWidth) * siz
 export const verticalScale = (size: any) => (height / guidelineBaseHeight) * size;
 export const moderateScale = (size: any, factor = 0.5) =>
   size + (horizontalScale(size) - size) * factor;
+
+
+export function mapProgress(progress: number, max: number) {
+  // Ensure progress is within the range 1-max
+  progress = Math.max(1, Math.min(progress, max * 100));
+
+  // Map progress from range 1-max to range 1-100
+  var scaledProgress = (progress - 1) / max;
+
+  return Number((scaledProgress * 100)?.toFixed());
+}
+
+export function isMultipleOfTen(number: number) {
+  return number % 100 === 0;
+}

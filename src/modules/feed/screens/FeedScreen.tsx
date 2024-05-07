@@ -109,7 +109,7 @@ const FeedScreen = () => {
     id2: any,
     createdBy: boolean,
     metID?: string,
-    data?: string
+    data?: any
   ) => {
     setMetId(metID);
     setModalSelectedPost(data);

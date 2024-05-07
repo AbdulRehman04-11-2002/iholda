@@ -16,6 +16,7 @@ import Input from '../../../components/Input';
 import mime from 'mime';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideCompressor } from 'react-native-compressor';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -44,10 +45,14 @@ import {
   addPost,
   completeProgress,
   updateProgress,
+  updateProgressByScale,
 } from '../../../store/postProgress/progressSlice';
-import { generateUniqueId } from '../../../utils/helpers';
+import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { tokensSelector } from '../../../store/auth/userSelectors';
+import useFileUpload, {  OnProgressData } from 'react-native-use-file-upload';
+import { progressSelector } from '../../../store/postProgress/progressSelector';
+import { UploadItemI } from '../types';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -62,6 +67,8 @@ const KeyboardAvoid = ({ children }: any) =>
     <View className="flex-1">{children}</View>
   );
 
+
+
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -75,6 +82,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
+  const postsProgresses = useSelector(progressSelector);
   const { mutateAsync } = useMutation(Api.createPost);
 
   const {
@@ -91,6 +99,34 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
+
+  const { startUpload, abortUpload } = useFileUpload<UploadItemI>({
+    url: `${Api.baseUrl}post/upload`,
+    field: 'media',
+    // Below options are optional
+    method: 'POST',
+    onProgress,
+  });
+
+  function onProgress({ item, event }: OnProgressData<UploadItemI>) {
+    const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;
+    console.log('🚀 ~ onProgress ~ item:', item);
+    console.log('🚀 ~ onProgress ~ progress:', progress);
+
+    dispatch(
+      updateProgressByScale({
+        id: item?.progressId,
+        progress: progress,
+        length: item?.totalItems,
+      })
+    );
+    // updateItem({
+    //   item,
+    //   keysAndValues: [{ key: 'progress', value: progress }],
+    // });
+  }
+
+  console.log('🚀 ~ moments:', moments[0]?.type);
   // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
@@ -117,32 +153,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const closePostSheet = () => {
     postOptSheetRef.current?.close();
   };
-
-  async function postData(
-    url = '',
-    data: FormData,
-    headers: any = { 'Content-Type': 'multipart/form-data' }
-  ) {
-    try {
-      setIsLoading(true);
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          ...headers,
-        },
-        body: data,
-      });
-      // console.log('~ 12postData ', await response.text());
-
-      const resData = await response.json();
-
-      return { resData, status: response.status };
-    } catch (error) {
-      setIsLoading(false);
-      console.log('🚀 ~ postData ~ error:', error);
-      return { status: 502 };
-    }
-  }
 
   const createPost = (filesData: any) => {
     console.log('🚀 ~ createPost ~ filesData:', filesData);
@@ -198,203 +208,236 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     });
   };
   const makePost = async () => {
-    if (isLoading) return;
-    setIsLoading(true);
+    try {
+      if (isLoading) return;
+      setIsLoading(true);
 
-    // let formdata = new FormData();
-    const mediaUri = moments[0]?.localUri;
-    // const mediaType = moments[0]?.type;
+      // let formdata = new FormData();
+      const mediaUri = moments[0]?.localUri;
 
-    // Toast.show({
-    //   type: 'success',
-    //   text1: 'Your post will be uploaded.',
-    // });
-    // setTimeout(
-    //   () => {
-    // setIsLoading(false);
-    const tabName: any = 'BottomTabs';
-    reset({
-      index: 0,
-      routes: [{ name: tabName }],
-    });
+      let imageObject, videoObject, thumbnailObject;
 
-    let imageObject, videoObject, thumbnailObject;
+      const id = generateUniqueId();
 
-    const id = generateUniqueId();
+      let isVideo: any = false;
 
-    let isVideo: any = false;
+      if (mediaUri) {
+        console.log('🚀 ~ mediaUri:', mediaUri);
+        isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
 
-    if (mediaUri) {
-      console.log('🚀 ~ mediaUri:', mediaUri);
-      isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
+        if (isVideo) {
+          const result = await VideCompressor.compress(
+            mediaUri,
+            { compressionMethod: 'auto' },
+            cProgress => {
+              // console.log('Compression Progress: ', progress);
+              const progressPercentage = cProgress * 100;
+              console.log('🚀 ~ makePost ~ progressPercentage:', progressPercentage);
+              // const progressPercentage = mapProgress(cProgress * 100);
+
+              // let progressPercentage = parseInt(progress);
+              // progressPercentage = progressPercentage - progressPercentage / 2;
+              // dispatch(updateProgress({ id, progress: progressPercentage }));
+            }
+          );
+
+          let newVideoUri = mediaUri;
+          console.log('🚀 ~ newVideoUri:', newVideoUri);
+
+          if (Platform.OS === 'android') {
+            videoObject = {
+              name: newVideoUri?.split('/')?.pop(),
+              // height: 1920,
+              // width: 1080,
+              type: mime.getType(newVideoUri),
+              uri: newVideoUri,
+            };
+          } else {
+            let localPath = newVideoUri;
+            console.log('🚀 ~ localPath:', localPath);
+            if (!localPath.includes('private')) {
+              localPath = localPath.replace('/var', '/private/var');
+            }
+            localPath = localPath.replace('file://', '');
+
+            videoObject = {
+              name: newVideoUri?.split('/')?.pop(),
+              // height: 1920,
+              // width: 1080,
+              type: mime.getType(newVideoUri),
+              uri: localPath,
+            };
+          }
+
+          const thumbnailResult = await createThumbnail({
+            url: result,
+            timeStamp: 1000,
+          });
+          console.log('🚀 ~ thumbnailResult.path:', thumbnailResult?.path);
+
+          thumbnailObject = {
+            name: thumbnailResult.path?.split('/')?.pop(),
+            // height: 1920,
+            // width: 1080,
+            type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+            uri: thumbnailResult.path,
+          };
+        } else {
+          // const imgRes = await ImageCompresor.compress(mediaUri, {
+          //   progressDivider: 10,
+          //   downloadProgress: progress => {
+          //     console.log('downloadProgress: ', progress);
+          //   },
+          // });
+
+          if (Platform.OS === 'android') {
+            const imageUri = 'file://' + mediaUri;
+
+            imageObject = {
+              name: mediaUri.split('/').pop(),
+              type: mime.getType(imageUri),
+              uri: imageUri,
+            };
+          } else {
+            let localPath = mediaUri;
+            if (!localPath.includes('private')) {
+              localPath = localPath.replace('/var', '/private/var');
+            }
+
+            imageObject = {
+              name: mediaUri.split('/').pop(),
+              type: mime.getType(mediaUri),
+              uri: localPath.replace('file://', ''),
+            };
+          }
+        }
+      }
+
+      const audioUri = recordedUri?.replace('file:////', 'file:///');
+      // const audioUri = recordedUri;
+      console.log('🚀 ~ makePost ~ thumbnailObject:', thumbnailObject);
+      console.log('🚀 ~ makePost ~ audioUri:', audioUri);
+
+      const media: any = imageObject?.uri ? imageObject : videoObject;
+      console.log('🚀 ~ makePost ~ media:', media);
+
+      // if(isVideo){
+
+      // }
+
+      // if (media) formdata.append('media', media);
+
+      // const uploadData = [
+      //   {
+      //     name: 'media',
+      //     filename: media?.name,
+      //     type: media?.type,
+      //     data: RNFetchBlob.wrap(media?.uri),
+      //   },
+      // ];
+
+      const uploadData = [
+        {
+          name: 'media',
+          filename: media?.name,
+          type: media?.type,
+          data: media?.uri,
+          id,
+        },
+      ];
+
+      if (audioUri) {
+        uploadData.push({
+          name: 'audio',
+          filename: audioUri.split('/').pop(),
+          type: 'audio/mp4',
+          data: audioUri,
+          id,
+        });
+      }
+
+      if (thumbnailObject?.uri) {
+        uploadData.push({
+          name: 'thumbnail',
+          filename: thumbnailObject.name,
+          type: thumbnailObject.type,
+          data: thumbnailObject.uri,
+          id,
+        });
+      }
 
       dispatch(
         addPost({
-          thumbnail: isVideo ? mediaUri : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
+          thumbnail: thumbnailObject?.uri
+            ? thumbnailObject?.uri
+            : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
           id,
           isCompleted: false,
           progress: 0,
         })
       );
 
-      if (isVideo) {
-        const result = await VideCompressor.compress(
-          mediaUri,
-          { compressionMethod: 'auto' },
-          cProgress => {
-            // console.log('Compression Progress: ', progress);
-            const progress = (cProgress * 100).toString();
-            let progressPercentage = parseInt(progress);
-            progressPercentage = progressPercentage - progressPercentage / 2;
-            dispatch(updateProgress({ id, progress: progressPercentage }));
-          }
-        );
-
-        let newVideoUri = mediaUri;
-        console.log('🚀 ~ newVideoUri:', newVideoUri);
-
-        if (Platform.OS === 'android') {
-          videoObject = {
-            name: newVideoUri?.split('/')?.pop(),
-            // height: 1920,
-            // width: 1080,
-            type: mime.getType(newVideoUri),
-            uri: newVideoUri,
-          };
-        } else {
-          let localPath = newVideoUri;
-          if (!localPath.includes('private')) {
-            localPath = localPath.replace('/var', '/private/var');
-          }
-          localPath = localPath.replace('file://', '');
-
-          videoObject = {
-            name: newVideoUri?.split('/')?.pop(),
-            // height: 1920,
-            // width: 1080,
-            type: mime.getType(newVideoUri),
-            uri: localPath,
-          };
-        }
-
-        const thumbnailResult = await createThumbnail({
-          url: result,
-          timeStamp: 1000,
-        });
-        console.log('🚀 ~ thumbnailResult.path:', thumbnailResult?.path);
-
-        thumbnailObject = {
-          name: thumbnailResult.path?.split('/')?.pop(),
-          // height: 1920,
-          // width: 1080,
-          type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-          uri: thumbnailResult.path,
-        };
-      } else {
-        // const imgRes = await ImageCompresor.compress(mediaUri, {
-        //   progressDivider: 10,
-        //   downloadProgress: progress => {
-        //     console.log('downloadProgress: ', progress);
-        //   },
-        // });
-
-        if (Platform.OS === 'android') {
-          const imageUri = 'file://' + mediaUri;
-
-          imageObject = {
-            name: mediaUri.split('/').pop(),
-            type: mime.getType(imageUri),
-            uri: imageUri,
-          };
-        } else {
-          let localPath = mediaUri;
-          if (!localPath.includes('private')) {
-            localPath = localPath.replace('/var', '/private/var');
-          }
-
-          imageObject = {
-            name: mediaUri.split('/').pop(),
-            type: mime.getType(mediaUri),
-            uri: localPath.replace('file://', ''),
-          };
-        }
-      }
-    }
-
-    const audioUri = recordedUri?.replace('file:////', 'file:///');
-    // const audioUri = recordedUri;
-    console.log('🚀 ~ makePost ~ thumbnailObject:', thumbnailObject);
-    console.log('🚀 ~ makePost ~ audioUri:', audioUri);
-
-    const media: any = imageObject?.uri ? imageObject : videoObject;
-    console.log('🚀 ~ makePost ~ media:', media);
-
-    // if(isVideo){
-
-    // }
-
-    // if (media) formdata.append('media', media);
-
-    const uploadData = [
-      {
-        name: 'media',
-        filename: media?.name,
-        type: media?.type,
-        data: RNFetchBlob.wrap(media?.uri),
-      },
-    ];
-
-    if (audioUri) {
-      uploadData.push({
-        name: 'audio',
-        filename: audioUri.split('/').pop(),
-        type: 'audio/mp4',
-        data: RNFetchBlob.wrap(audioUri),
+      setIsLoading(false);
+      const tabName: any = 'BottomTabs';
+      reset({
+        index: 0,
+        routes: [{ name: tabName }],
       });
-    }
-    if (thumbnailObject?.uri) {
-      uploadData.push({
-        name: 'thumbnail',
-        filename: thumbnailObject.name,
-        type: thumbnailObject.type,
-        data: RNFetchBlob.wrap(thumbnailObject.uri),
+
+      const promises = uploadData.map((item, index) =>
+        startUpload({
+          name: item.filename,
+          type: item.type,
+          uri: item.data,
+          field: item.name,
+          progressId: item.id,
+          totalItems: uploadData.length,
+          itemIndex: index,
+        })
+      );
+      // Use Promise.all instead if you want to throw an error from a timeout or error.
+      // As of October 2022 you have to polyfill allSettled in React Native.
+      const result = await Promise.allSettled(promises);
+
+      console.log('🚀 ~ makePost ~ result:', result);
+      const convertedObject = {};
+      let inappropriateContent = false;
+      let mainReqStatus = 'fulfilled';
+
+      let progressId = id;
+
+      result.forEach((item: any) => {
+        if (item?.status !== 'fulfilled') return (mainReqStatus = item?.status);
+        const fieldName = item.value?.item?.field;
+        progressId = item.value?.item?.progressId;
+
+        let responseBody = JSON.parse(item?.value?.responseBody);
+
+        if (responseBody?.statusCode === 400) inappropriateContent = true;
+        if (responseBody?.statusCode !== 200) return;
+
+        let uploadedMediaItem = responseBody?.data?.data?.media;
+        if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
+
+        //@ts-ignore
+        convertedObject[fieldName] = uploadedMediaItem;
       });
+      console.log('🚀 ~ makePost ~ convertedObject:', convertedObject);
+
+      createPost({
+        status: inappropriateContent
+          ? 400
+          : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
+          ? 200
+          : 404,
+        resData: { data: { data: { ...convertedObject } } },
+        id: progressId,
+      });
+
+    } catch (error) {
+      console.log('🚀 ~ makePost ~ error:', error);
+      setIsLoading(false);
     }
-
-    uploadFile(
-      uploadData,
-      (d, rId) => {
-        console.log('🚀 ~ makePost ~ d:', d, d?.data?.data);
-        createPost({
-          status: d?.statusCode,
-          resData: d,
-          id: rId,
-        });
-      },
-      id,
-      (postId, progress) => {
-        dispatch(
-          updateProgress({
-            id: postId,
-            progress: isVideo ? (progress <= 50 ? 50 : progress) : progress,
-          })
-        );
-      },
-      token
-    );
-
-    // Toast.show({
-    //   type: 'success',
-    //   text1: 'Your post will be uploaded.',
-    // });
-    // // setTimeout(
-    // //   () => {
-    // setIsLoading(false);
-    // const tabName: any = 'BottomTabs';
-    // reset({
-    //   index: 0,
-    //   routes: [{ name: tabName }],
-    // });
   };
 
   const startRecording = async () => {

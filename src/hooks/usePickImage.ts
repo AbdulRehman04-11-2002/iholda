@@ -17,32 +17,37 @@ const usePickImage = () => {
   const [pickingLoading, setPickingLoading] = useState(false);
 
   const pickImage = async (type: MediaType = 'photo') => {
-    setPickingLoading(true);
+    try {
+      const options: ImageLibraryOptions = {
+        mediaType: type,
+        includeBase64: true,
+        quality: 1,
+      };
+      setTimeout(() => {
+        setPickingLoading(true);
+      }, 100);
+      launchImageLibrary(options, (response: ImagePickerResponse) => {
+        if (response.didCancel) {
+          console.log('User cancelled image picker');
+        } else if (response.errorCode) {
+          console.log('ImagePicker Error: ', response.errorMessage);
+        } else if (response?.assets) {
+          const source = response?.assets[0];
+          const imageFormat = getImageFormatFromUrl(source.uri);
 
-    const options: ImageLibraryOptions = {
-      mediaType: type,
-      includeBase64: true,
-      quality: 1,
-    };
-
-    launchImageLibrary(options, (response: ImagePickerResponse) => {
-      if (response.didCancel) {
-        console.log('User cancelled image picker');
-      } else if (response.errorCode) {
-        console.log('ImagePicker Error: ', response.errorMessage);
-      } else if (response?.assets) {
-        const source = response?.assets[0];
-        const imageFormat = getImageFormatFromUrl(source.uri);
-
-        setPickedImage({
-          base64: `data:image/${imageFormat};base64,${source.base64}`,
-          uri: source.uri ?? '',
-          format: imageFormat,
-          type: source.type,
-        });
-      }
+          setPickedImage({
+            base64: `data:image/${imageFormat};base64,${source.base64}`,
+            uri: source.uri ?? '',
+            format: imageFormat,
+            type: source.type,
+          });
+        }
+        setPickingLoading(false);
+      });
+    } catch (error) {
+      console.log('🚀 ~ pickImage ~ error:', error);
       setPickingLoading(false);
-    });
+    }
   };
 
   return {

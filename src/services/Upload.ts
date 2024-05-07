@@ -1,8 +1,9 @@
 import axios from 'axios';
 // import BackgroundService from 'react-native-background-actions';
-import RNFS from 'react-native-fs';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import Api from './Api';
 import RNFetchBlob from 'react-native-blob-util';
+import { storage } from '../../App';
 
 type Data = { name: string; filename: string; type: string; data: string }[];
 type OnSuccess = (data: any, id: any) => void;
@@ -86,17 +87,22 @@ export const uploadFile = async (
   isNotif?: boolean
 ) => {
   const uploadUrl = `${Api.baseUrl}post/upload`;
-  RNFetchBlob.fetch(
-    'POST',
-    uploadUrl,
-    {
-      //... some headers,
-      ...Api._getAuthorization(token),
-      'Content-Type': 'multipart/form-data',
-      Connection: 'close',
-    },
-    data
-  )
+
+  const result = storage.getString('tokensAndQueryId');
+  const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+
+  RNFetchBlob
+    .fetch(
+      'POST',
+      uploadUrl,
+      {
+        //... some headers,
+        ...Api._getAuthorization(accessToken),
+        'Content-Type': 'multipart/form-data',
+        // Connection: 'close',
+      },
+      data
+    )
     .uploadProgress(async (written, total) => {
       const progress = ((written / total) * 100).toString();
       let progressPercentage = parseInt(progress);
@@ -128,6 +134,53 @@ export const uploadFile = async (
       //       completeNotifProgress
     });
 };
+
+// export const uploadFile = async (
+//   data: Data,
+//   onSuccess: OnSuccess,
+//   id: any,
+//   onProgress: (id: any, progress: number) => void,
+//   token: any,
+//   isNotif?: boolean
+// ) => {
+//   const uploadUrl = `${Api.baseUrl}post/upload`;
+
+//   const result = storage.getString('tokensAndQueryId');
+//   const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+
+//   RNFS.uploadFiles({
+//     toUrl: uploadUrl,
+//     files: data,
+//     method: 'POST',
+//     headers: {
+//       ...Api._getAuthorization(accessToken),
+//       // 'Content-Type': 'multipart/form-data',
+//     },
+//     begin: () => {
+//       console.log('File Uploading Started...');
+//     },
+//     progress: ({ totalBytesSent, totalBytesExpectedToSend }) => {
+//       let percentage = Math.floor((totalBytesSent / totalBytesExpectedToSend) * 100);
+//       console.log('UPLOAD IS ' + percentage + '% DONE!');
+//       onProgress(id, percentage);
+//       // if (isNotif) await updateNotifProgress(percentage);
+//     },
+//   })
+//     .promise.then(async resp => {
+//       // ...
+//       console.log("🚀 ~ resp:", resp)
+//       const responseData = JSON.parse(resp.body);
+//       onSuccess(responseData, id);
+
+//       if (isNotif) await completeNotifProgress();
+//     })
+//     .catch(async err => {
+//       // ...
+//       onSuccess(err, id);
+//       failNotifProgress();
+//       //       completeNotifProgress
+//     });
+// };
 
 export const uploadWithNotif = async (
   data: Data,

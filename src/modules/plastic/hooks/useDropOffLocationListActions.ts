@@ -1,22 +1,21 @@
-import {useEffect, useMemo, useState} from 'react';
-import {Alert, Linking} from 'react-native';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import {useAppDispatch} from '../../../hooks/useAppDispatch';
-import {useMutation, useQuery} from 'react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { Alert, Linking } from 'react-native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { useAppDispatch } from '../../../hooks/useAppDispatch';
+import { useMutation, useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import {setPlasticId} from '../../../store/plastic/plasticSlice';
-import {DropOffLocationItemType} from '../../../types/PlasticTypes';
+import { setPlasticId } from '../../../store/plastic/plasticSlice';
+import { DropOffLocationItemType } from '../../../types/PlasticTypes';
 
-import {PlasticStackParamList} from '../PlasticStackNavigator';
+import { PlasticStackParamList } from '../PlasticStackNavigator';
 import Geolocation from 'react-native-geolocation-service';
 
 const useDropOffLocationListActions = (data: DropOffLocationItemType[]) => {
   const dispatch = useAppDispatch();
   const [searchKeyword, setSearchKeyword] = useState('');
   // const [location, setLocation] = useState<Location.LocationObjectCoords>();
-  const {navigate} = useNavigation<NavigationProp<PlasticStackParamList>>();
-  const [showClosedDropOffLocationPopup, setShowClosedDropOffLocationPopup] =
-    useState(false);
+  const { navigate } = useNavigation<NavigationProp<PlasticStackParamList>>();
+  const [showClosedDropOffLocationPopup, setShowClosedDropOffLocationPopup] = useState(false);
 
   // const {
   //   data,
@@ -26,7 +25,7 @@ const useDropOffLocationListActions = (data: DropOffLocationItemType[]) => {
   //   return Api.getDropOffLocations(location);
   // });
 
-  const {mutate, isLoading} = useMutation(Api.getDropOffLocations);
+  const { mutate, isLoading } = useMutation(Api.getDropOffLocations);
 
   const locationResult = useMemo(() => {
     if (!data || !searchKeyword) {
@@ -35,12 +34,10 @@ const useDropOffLocationListActions = (data: DropOffLocationItemType[]) => {
 
     const filteredLocations = data?.filter(
       location =>
-        location.location_name
-          ?.toLocaleLowerCase()
-          .includes(searchKeyword.toLocaleLowerCase()) ||
+        location.location_name?.toLocaleLowerCase().includes(searchKeyword.toLocaleLowerCase()) ||
         location?.location?.address?.town
           ?.toLocaleLowerCase()
-          .includes(searchKeyword.toLocaleLowerCase()),
+          .includes(searchKeyword.toLocaleLowerCase())
     );
 
     return filteredLocations;
@@ -51,7 +48,7 @@ const useDropOffLocationListActions = (data: DropOffLocationItemType[]) => {
     if (item.isAvailable === false) {
       return setShowClosedDropOffLocationPopup(true);
     }
-    navigate('PlasticConfirmation', {locationId: item._id, location: item});
+    navigate('PlasticConfirmation', { locationId: item._id, location: item });
   };
 
   const getLocation = async () => {
@@ -64,7 +61,7 @@ const useDropOffLocationListActions = (data: DropOffLocationItemType[]) => {
           console.error(error);
           reject(error);
         },
-        {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000},
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
       );
     });
 
@@ -76,7 +73,7 @@ const useDropOffLocationListActions = (data: DropOffLocationItemType[]) => {
     () => () => {
       dispatch(setPlasticId());
     },
-    [],
+    []
   );
 
   return {

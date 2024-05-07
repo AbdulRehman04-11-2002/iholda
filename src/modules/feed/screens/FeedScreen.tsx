@@ -31,8 +31,6 @@ import Modal from 'react-native-modal';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
-import JobFeedItem from '../components/JobFeedItem';
-import { FeedStackParamList } from '../FeedStackNavigator';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { Post } from '../../../types/PostsTypes';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
@@ -54,10 +52,6 @@ import PostOptionsBottom from '../components/PostOptionsBottom';
 import { setRecordButtonFalse } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
-import { progressState } from '../../../store/postProgress/progressSlice';
-import CircularProgress from 'react-native-circular-progress-indicator';
-import mime from 'mime';
-import Video from 'react-native-video';
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
@@ -71,13 +65,9 @@ const FeedScreen = () => {
   const { user } = useSelector(userSelector);
   const queryClient = useQueryClient();
   const { data, refetch, isLoading } = useQuery('feeds', Api.getFeed);
-  const [voices, setSound] = useState<(any | undefined)[]>([]);
-  const postsProgresses = useSelector(progressSelector);
   const [selectedUsers, setSelectedUsers] = useState([]);
 
   const dispatch = useAppDispatch();
-  const { top } = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
 
   const { refetch: refetchUserData, data: userData } = useQuery(
     'getCurrentUserProfile',
@@ -90,24 +80,48 @@ const FeedScreen = () => {
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+  const [modalSelectedPost, setModalSelectedPost] = useState<any>(null);
+  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation(Api.bookMarkPost, {
+    onSuccess: (response, variables) => {
+      queryClient.setQueryData('feeds', oldData => {
+        if (!oldData) return oldData;
+        const newData = { ...oldData };
+        const postIndex = newData.result.posts.findIndex(post => post._id === variables.postId);
+        if (postIndex !== -1) {
+          newData.result.posts[postIndex].bookmarkCount += 1;
+          newData.result.posts[postIndex].bookmarked = true;
+        }
+        return newData;
+      });
+    },
+    onError: error => {
+      Toast.show({
+        type: 'error',
+        text1: 'Bookmark Failed',
+        text2: 'Could not bookmark the post. Please try again.',
+      });
+    },
+  });
 
   const openPostSheet = (
     postID: string,
     id1: any,
     id2: any,
     createdBy: boolean,
-    metID?: string
+    metID?: string,
+    data?: string
   ) => {
     setMetId(metID);
+    setModalSelectedPost(data);
     setPostID(postID);
     setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
     postOptSheetRef.current?.snapToIndex(0);
-
-    // bottomSheetRef.current?.expand();
   };
 
-  const closePostSheet = () => {
-    postOptSheetRef.current?.close();
+  const handleBookmarkPost = postId => {
+    if (isBookmarking) return;
+    console.log(postId, ';l;l;l;');
+    bookmarkPost({ postId });
   };
 
   const closeSheet = () => {
@@ -142,19 +156,15 @@ const FeedScreen = () => {
             type: 'success',
             text1: 'Post shared',
           });
-
-          // queryClient.setQueryData('feeds', (prevData: any) => {
-          //   // Find the index of the feed item to update
-          //   const index = prevData?.result?.posts.findIndex(
-          //     (feedItem: any) => feedItem._id === postId
-          //   );
-          //   if (index !== -1) {
-          //     const newData = [...prevData];
-          //     newData[index].shareCount += 1;
-          //     return newData;
-          //   }
-          //   return prevData;
-          // });
+          queryClient.setQueryData('feeds', oldData => {
+            if (!oldData) return; // guard against undefined data
+            const newData = { ...oldData }; // copy the old data
+            const postIndex = newData.result.posts.findIndex(post => post._id === postId);
+            if (postIndex !== -1) {
+              newData.result.posts[postIndex].shareCount += 1; // increment the share count
+            }
+            return newData;
+          });
         },
       }
     );
@@ -407,10 +417,10 @@ const FeedScreen = () => {
         <PostOptionsBottom
           showDelete={showDelete}
           callback={getNewData}
-          metId={metId}
-          postId={postId}
+          post={modalSelectedPost}
           sheetRef={postOptSheetRef}
           snapPoints={snapPoints}
+          bookmarkPost={handleBookmarkPost}
           openShareModal={() => setPostId(postId)}
         />
 

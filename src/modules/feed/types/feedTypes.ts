@@ -8,9 +8,10 @@ export type Comment = {
   user: {
     _id: string | null;
     userName: string;
-    photo: {mediaType: string; mediaId: string}; // Assuming photo could be a string or null
+    photo: { mediaType: string; mediaId: string }; // Assuming photo could be a string or null
   };
   parent?: any;
+  repliesCount: number;
   nestedComments: Comment[];
 };
 
@@ -40,4 +41,4 @@ export type CommentsResponseData = {
   };
 };
 
-export type CommentReqBody = { post: string; parent?: string; text: string }
+export type CommentReqBody = { post: string; parent?: string; text: string };

@@ -11,11 +11,12 @@ import {
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
-import Icons from '../../../components/Icons';
 import Api from '../../../services/Api';
 import { useQuery } from 'react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 interface Props {
   isVisible: boolean;
@@ -34,17 +35,37 @@ export const SelectUserBottomModal = ({
   setIsVisible,
   SharePostModal,
 }: Props) => {
-  const { data, refetch, isLoading } = useQuery('getUserFollowing', Api.getUserFollowing, {
-    enabled: false,
-  });
+  const [searchText, setSearchText] = useState('');
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  const { user } = useSelector(userSelector);
+  const { data, refetch, isLoading } = useQuery(
+    ['searchUsers', debouncedSearchText],
+    () =>
+      Api.searchUsers({
+        searchText: debouncedSearchText !== '' ? debouncedSearchText : '',
+        page: 1,
+      }),
+    {
+      enabled: isVisible,
+    }
+  );
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 215);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
 
   useEffect(() => {
     if (isVisible) {
       refetch();
     }
-  }, [isVisible, refetch]);
+  }, [isVisible, refetch, searchText]);
 
-  const [searchText, setSearchText] = useState('');
   const onPressItem = (e: any) => {
     const itemId = e?._id;
     const userName = e.userName;
@@ -59,41 +80,42 @@ export const SelectUserBottomModal = ({
     }
   };
 
-  const filteredData = data?.data?.data?.filter((user: any) =>
-    user?.userName?.toLowerCase().includes(searchText?.toLowerCase())
-  );
-
   const renderItem = useCallback(
     ({ item: e }: any) => (
       <TouchableOpacity
         onPress={() => onPressItem(e)}
-        className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center">
-        <View
-          style={{
-            borderColor: '#000000',
-            width: 24,
-            height: 24,
-            borderRadius: 15,
-            borderWidth: 2,
-            padding: 3,
-          }}>
+        className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center justify-between pr-4">
+        <View className="flex-row items-center">
           <View
             style={{
-              height: '100%',
-              width: '100%',
-              backgroundColor: selectedUsers.some((user: any) => user._id === e._id)
-                ? '#000000'
-                : 'transparent',
-              borderRadius: 100,
-            }}
+              borderColor: '#000000',
+              width: 24,
+              height: 24,
+              borderRadius: 15,
+              borderWidth: 2,
+              padding: 3,
+            }}>
+            <View
+              style={{
+                height: '100%',
+                width: '100%',
+                backgroundColor: selectedUsers.some((user: any) => user._id === e._id)
+                  ? '#000000'
+                  : 'transparent',
+                borderRadius: 100,
+              }}
+            />
+          </View>
+          <Image
+            source={{ uri: getImageLink(e?.photo?.mediaId) }}
+            className="h-10 w-10 rounded-full ml-2"
+            resizeMode="cover"
           />
+          <Text className="text-[#494949] font-medium ml-4">{e?.userName}</Text>
         </View>
-        <Image
-          source={{ uri: getImageLink(e?.photo?.mediaId) }}
-          className="h-10 w-10 rounded-full ml-2"
-          resizeMode="cover"
-        />
-        <Text className="text-[#494949] font-medium ml-4">{e?.userName}</Text>
+        {user?.following.includes(e?._id) && (
+          <Text className="bg-[#e8e9e8] py-1 px-2 text-[11px] rounded text-black">Following</Text>
+        )}
       </TouchableOpacity>
     ),
     [selectedUsers]
@@ -135,9 +157,9 @@ export const SelectUserBottomModal = ({
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator size="large" color={'black'} />
             </View>
-          ) : filteredData?.length > 0 ? (
+          ) : data?.data?.length > 0 ? (
             <FlatList
-              data={filteredData}
+              data={data.data.filter(user => user.userName)}
               keyExtractor={(i: any) => i?._id}
               renderItem={renderItem}
             />

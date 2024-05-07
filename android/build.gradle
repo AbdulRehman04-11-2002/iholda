@@ -2,8 +2,9 @@
 
 buildscript {
     ext {
+        ffmpegKitPackage = "full-gpl"
         buildToolsVersion = "33.0.0"
-        minSdkVersion = 21
+        minSdkVersion = 24
         compileSdkVersion = 34
         targetSdkVersion = 33
 

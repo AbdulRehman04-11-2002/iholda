@@ -4,6 +4,7 @@ import {
   Image,
   Platform,
   Pressable,
+  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -156,7 +157,7 @@ const PostCameraScreen = () => {
 
   const formatTime = (time: number) => {
     const newTime = 61 - time;
-    console.log(time,newTime)
+    console.log(time, newTime);
     const minutes = Math.floor(newTime / 60);
     const seconds = newTime % 60;
     return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
@@ -165,9 +166,7 @@ const PostCameraScreen = () => {
     // const formattedMinutes = 1 - minutes; // Adjust minutes to show 0 to 1
     // const formattedSeconds = seconds < 10 ? `0${seconds}` : seconds;
     // return `${formattedMinutes}:${formattedSeconds}`;
-   
   };
-
   // useEffect(() => {
   //   renderCount.current += 1;
   //   console.log('Component has rendered:', renderCount.current, 'times');
@@ -227,24 +226,26 @@ const PostCameraScreen = () => {
     <>
       <View className="flex-1  justify-between bg-black">
         {device && isActive ? (
-          <Camera
-            device={device}
-            isActive={isActive}
-            video={true}
-            photo={true}
-            format={Platform.OS === 'ios' ? undefined : format}
-            onInitialized={() => setIsInitialized(true)}
-            ref={cameraRef}
-            audio={hasMicrophonePermission}
-            // style={StyleSheet.absoluteFill}
-            style={
-              isInitialized
-                ? StyleSheet.absoluteFill
-                : {
-                    flex: 0,
-                  }
-            }
-          />
+          <SafeAreaView style={StyleSheet.absoluteFill}>
+            <Camera
+              device={device}
+              isActive={isActive}
+              video={true}
+              photo={true}
+              format={Platform.OS === 'ios' ? undefined : format}
+              onInitialized={() => setIsInitialized(true)}
+              ref={cameraRef}
+              audio={hasMicrophonePermission}
+              // style={StyleSheet.absoluteFill}
+              style={
+                isInitialized
+                  ? StyleSheet.absoluteFill
+                  : {
+                      flex: 0,
+                    }
+              }
+            />
+          </SafeAreaView>
         ) : (
           <View className="items-center justify-center flex-1 mx-6" style={StyleSheet.absoluteFill}>
             {isActive ? (

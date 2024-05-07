@@ -1,11 +1,4 @@
-import {
-  ActivityIndicator,
-  FlatList,
-  ListRenderItem,
-  Platform,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, ListRenderItem, Platform, Text, View } from 'react-native';
 import Header from '../../../components/Header/Header';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
@@ -24,7 +17,7 @@ import { locationPermission } from '../../../utils/permissions';
 const DropOffLocationListScreen = () => {
   const [data, setData] = useState<DropOffLocationItemType[] | null>([]);
   const [noLocation, setNoLocation] = useState(false);
-  const [locationLoading,setLocationLoading] = useState(true);
+  const [locationLoading, setLocationLoading] = useState(true);
   const isSmallScreen = height < 700;
 
   console.log(height);
@@ -41,7 +34,12 @@ const DropOffLocationListScreen = () => {
   } = useDropOffLocationListActions(data ?? []);
 
   const filteredData = Array.isArray(data)
-    ? data?.filter(item => item.name.includes(searchKeyword))
+    ? data.filter(item =>
+        item.dropoffLocation?.address
+          ?.toLowerCase()
+          .trim()
+          .includes(searchKeyword.toLowerCase().trim())
+      )
     : [];
 
   const renderItem: ListRenderItem<DropOffLocationItemType> = ({ item }) => (
@@ -62,11 +60,11 @@ const DropOffLocationListScreen = () => {
     ) : null;
 
   const requestLocation = async () => {
-    const allowed = await locationPermission()
-    if(allowed){
+    const allowed = await locationPermission();
+    if (allowed) {
       getLocation().then(coords => {
         if (!coords) return setNoLocation(true);
-        setLocationLoading(false)
+        setLocationLoading(false);
         mutate(coords, {
           onSuccess: data => {
             setData(data);
@@ -78,9 +76,8 @@ const DropOffLocationListScreen = () => {
         type: 'info',
         text1: 'Allow location permission to see nearby agents',
       });
-      setLocationLoading(false)
+      setLocationLoading(false);
     }
-   
   };
 
   useEffect(() => {

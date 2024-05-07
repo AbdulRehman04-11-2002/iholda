@@ -51,7 +51,7 @@ const CountriesModal = ({ visible, onCloseModal, countries, onPressCountry }: Pr
               borderRadius: 8,
               padding: 10,
               marginVertical: 10,
-              color:'black'
+              color: 'black',
               // backgroundColor:'red'
             }}
           />

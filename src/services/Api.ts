@@ -1,7 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { QUIZ_ID } from '../modules/moments/constants';
 import { UserMoment } from '../modules/profile/types';
-import { DecodePlasticsQrResponseType } from '../types/AgentPlasticTypes';
 import {
   LoginParameters,
   LoginResponse,
@@ -267,6 +266,15 @@ class ApiClass {
       .put({ referralCode: referralCode.toString() })
       .json(result => result);
 
+  editPostCaption = async ({ text, postId }: { text: string; postId: string }) =>
+    await this.externalApi
+      .url(`post/edit-post/${postId}`)
+      .put({ text })
+      .json(result => {
+        console.log(result);
+        return result;
+      });
+
   followUnFollowUseer = async (user: string, followed: boolean) =>
     await this.externalApi
       .url(followed ? 'user/unfollow' : 'user/follow')
@@ -301,6 +309,15 @@ class ApiClass {
     await this.externalApi
       .url('otp/generate')
       .post({ phone: phoneNumber, role: 'user' })
+      .json(result => {
+        console.log(result, 'eeeeeee');
+        return result;
+      });
+
+  downloadPost = async ({ postId }: { postId: string }) =>
+    await this.externalApi
+      .url('post/download')
+      .post({ postId: postId })
       .json(result => {
         console.log(result, 'eeeeeee');
         return result;
@@ -775,15 +792,30 @@ class ApiClass {
       // })
       .get()
       .json(result => result);
-  getPostComments = async (postId: string): Promise<CommentsResponseData> =>
-    await this.externalApi
-      .url(`post/comments/${postId}`)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+  getPostComments = async ({
+    postId,
+    parentId,
+  }: {
+    postId: string;
+    parentId?: string;
+  }): Promise<CommentsResponseData> => {
+    let url = `post/comments/${postId}`;
+    if (parentId) {
+      url = `post/comments/${postId}?parent=${parentId}`;
+    }
+
+    return await this.externalApi
+      .url(url)
       .get()
-      .json(result => result)
-      .catch(err => console.log('get comments error'));
+      .json(result => {
+        console.log(result);
+        return result;
+      })
+      .catch(err => {
+        console.log('get comments error', err);
+      });
+  };
+
   getWaitingNumber = async (): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
@@ -1101,7 +1133,10 @@ class ApiClass {
       //   ...this._getAuthorization(this.token),
       // })
       .post(reqBody)
-      .json(result => result);
+      .json(result => {
+        console.log(result, 'comment');
+        return result;
+      });
   likeComment = async (commentId: string): Promise<any> =>
     await this.externalApi
       .url(`post/comment/toggle-like/${commentId}`)

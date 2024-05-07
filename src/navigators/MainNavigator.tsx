@@ -56,6 +56,7 @@ import IncreaseTreeHealth from '../modules/profile/screens/IncreaseTreeHealth';
 import Harvesting from '../modules/profile/screens/Harvesting';
 import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
+import PlasticRescue from '../modules/activity/screens/PlasticRescue';
 
 const MainStack = createNativeStackNavigator();
 

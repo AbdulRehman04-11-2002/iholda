@@ -83,7 +83,7 @@ export const CrossIcon = (props: SvgProps) => (
     <Path
       fill={props.color || 'black'}
       stroke={props.color || 'black'}
-      strokeWidth={32}
+      strokeWidth={props.strokeWidth || 32}
       strokeLinecap="round"
       strokeLinejoin="round"
       d="M368 368 144 144m224 0L144 368"

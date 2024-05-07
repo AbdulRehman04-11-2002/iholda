@@ -2,18 +2,21 @@ import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { height, units } from '../../../utils/helpers';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
-import { useState } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
+import { useEffect, useState } from 'react';
 
 type Props = {
   count: number;
   title: string;
   subTitle: string;
   onPress?: () => void;
+  k?: boolean;
+  percent?: boolean;
 };
 
 export const formatNumberInUnits = (number: number) => {
@@ -36,13 +39,20 @@ export const formatNumberInUnits = (number: number) => {
   }
 };
 
-const CommunityItem = ({ count, title, subTitle, onPress }: Props) => (
+const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) => (
   <Pressable
     onPress={onPress}
     className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4">
     <View className="flex-row items-center">
-      <View className="min-w-[24px] min-h-[24px] justify-center items-center bg-saffron rounded-full mr-3">
-        <Text className={text({ class: 'text-black' })}>{count}</Text>
+      <View
+        className={`${
+          k || percent ? 'min-w-[24px] min-h-[24px]' : 'w-[24px] h-[24px]'
+        } justify-center items-center px-2 bg-saffron rounded-full mr-3`}>
+        <Text className={text({ class: 'text-black' })}>
+          {count}
+          {k && 'K'}
+          {percent && '%'}{' '}
+        </Text>
       </View>
       <View>
         <Text className={text({ class: 'text-white' })}>{title}</Text>
@@ -60,8 +70,22 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [user2Profile, setUser2Profile] = useState(false);
   const [user3Profile, setUser3Profile] = useState(false);
 
-  const navigation = useNavigation();
+  const navigation: any = useNavigation();
+  const route = useRoute();
+  console.log('🚀 ~ Community ~ route:', route);
+  const { depositModalVisible }: any = route?.params || {};
   const { user } = useSelector(userSelector);
+  const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
+
+  const handleClose = () => {
+    setDepositDeletedModalVisible(false);
+  };
+
+  useEffect(() => {
+    if (depositModalVisible) {
+      setDepositDeletedModalVisible(true);
+    }
+  }, [depositModalVisible]);
 
   const handleModal = () => {
     setModalVissible(!modalVisible);
@@ -104,6 +128,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       image: 'normal',
     },
   ];
+  const handleScreen = (screen: string, params: any) => {
+    if (!!params) {
+      navigation.navigate(screen, params);
+      return;
+    }
+    navigation.navigate(screen);
+  };
   return (
     <>
       {user3Profile ? (
@@ -145,7 +176,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 <View className="rounded-full justify-center items-center">
                   <View className="flex-row items-center gap-2">
                     <Image
-                      source={require('../../../../assets/images/Apple.png')}
+                      source={require('../../../../assets/images/apple.png')}
                       className="w-4 h-5"
                     />
                     <Text className={text({ type: 'b12', class: 'text-gray-400' })}>55</Text>
@@ -295,7 +326,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                     <View className="rounded-full justify-center items-center">
                       <View className="flex-row items-center gap-1">
                         <Image
-                          source={require('../../../../assets/images/Apple.png')}
+                          source={require('../../../../assets/images/apple.png')}
                           className="w-4 h-5"
                         />
                         <Text className={text({ type: 'b12', class: 'text-gray-400' })}>158</Text>
@@ -359,13 +390,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   Total{'\n'}
                   Community points
                 </Text>
-                {user?.isPlasticAgent && !otherUser && (
-                  <Pressable
-                    className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-                    onPress={() => navigation.navigate('PlasticActivityScreen')}>
-                    <Text className="text-white text-sm">Agent</Text>
-                  </Pressable>
-                )}
+                {/* {user?.isPlasticAgent && !otherUser && ( */}
+                <Pressable
+                  className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
+                  onPress={() => navigation.navigate('PlasticRescue')}>
+                  <Text className="text-white text-sm">Agent</Text>
+                </Pressable>
+                {/* )} */}
               </View>
               <View className="justify-center items-center">
                 <View
@@ -414,11 +445,39 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 </Text>
               </View>
               <View>
-                <CommunityItem title="Plastics" subTitle="Total plastic rescued" count={10} />
-                <CommunityItem title="Community work" subTitle="Total plastic rescued" count={10} />
-                <CommunityItem title="Meetups" subTitle="Review your accounts" count={10} />
-                <CommunityItem title="Verification" subTitle="Verify your account" count={10} />
-                <CommunityItem title="Campaigns" subTitle="Total plastic rescued" count={10} />
+                <CommunityItem
+                  title="Plastics"
+                  subTitle="Total plastic rescued"
+                  count={1.2}
+                  k={true}
+                  onPress={() => handleScreen('PlasticRescue')}
+                />
+                <CommunityItem
+                  title="Meetups"
+                  subTitle="Meet friends to increase your CPs"
+                  count={9}
+                  onPress={() => handleScreen('Meetups', { user2: otherUser })}
+                />
+                <CommunityItem
+                  title="Verification"
+                  subTitle="Verify your account"
+                  count={30}
+                  percent={true}
+                  onPress={() => handleScreen('Verification')}
+                />
+                <CommunityItem
+                  title="Restaurant reviews"
+                  subTitle="Review local restaurants to gain CP"
+                  count={0}
+                  onPress={() => handleScreen('CommunityWork')}
+                />
+
+                <CommunityItem
+                  title="Give reference"
+                  subTitle="Help your friends pass basic verification"
+                  count={0}
+                  onPress={() => handleScreen('Campaigns')}
+                />
               </View>
               <TreeSeedModal
                 visible={modalVisible}
@@ -432,6 +491,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   navigation.navigate('BorrowSeed');
                   setModalVissible(false);
                 }}
+              />
+              <AppModalSingleBtn
+                btnTxt="Close"
+                visible={depositDeletedModalVisible}
+                setVisible={setDepositDeletedModalVisible}
+                onPressBtn={handleClose}
+                text={'Pending deposit deleted'}
               />
             </View>
           )}

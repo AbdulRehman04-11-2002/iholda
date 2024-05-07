@@ -1161,6 +1161,57 @@ class ApiClass {
       })
       .put(reqBody)
       .json(result => result);
+
+  getPlasticRescued = async (page = 1, limit = 10) => {
+    try {
+      const url = `plastic/pending-past-plastic?page=${page}&limit=${limit}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  getMetUserList = async (id: any) => {
+    try {
+      const url = `met/users?userId=${id}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  deletePlastic = async (id: any) => {
+    console.log('🚀 ~ ApiClass ~ deletePlastic ~ id:', id);
+    try {
+      const url = `plastic/delete/${id}`;
+      const response = await this.externalApi.url(url).delete().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getVerificationStatus = async (id: any) => {
+    try {
+      const url = `user/verification-status/${id}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getMetsForUsers = async (id1: any, id2: any) => {
+    try {
+      const url = `met?userId=${id1}&userId2=${id2}`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getMetsForUsers= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
 
 const Api = new ApiClass();

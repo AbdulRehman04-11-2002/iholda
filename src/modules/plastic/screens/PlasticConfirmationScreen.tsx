@@ -65,7 +65,7 @@ const PlasticConfirmationScreen = () => {
       <Header
         showBackIcon
         title="Confirmation"
-        rightComponent={DeleteLinkIcon()}
+        rightComponent={!!plasticId && DeleteLinkIcon()}
         onPressRight={handleDelete}
       />
       <ScrollView className="flex-1 my-6" showsVerticalScrollIndicator={false}>

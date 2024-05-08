@@ -395,7 +395,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           totalItems: uploadData.length,
           itemIndex: index,
           // @ts-ignore
-        }, item?.name !== "thumbnail" ? undefined : item.name)
+        }, item?.name !== "audio" ? undefined : item.name)
       );
       // Use Promise.all instead if you want to throw an error from a timeout or error.
       // As of October 2022 you have to polyfill allSettled in React Native.

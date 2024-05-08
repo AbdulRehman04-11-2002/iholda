@@ -23,7 +23,11 @@ import { useEffect, useState } from 'react';
 const PlasticRescue = () => {
   const navigation: any = useNavigation();
   const { user } = useSelector(userSelector);
-  const [data, setData] = useState([]);
+  const [data, setData] = useState<any>();
+
+  const DATA = data?.plastics || []
+  const allTimeRescued = data?.allTimeRescued
+  const thisWeekRescued = data?.thisWeekRescued
 
   useEffect(() => {
     getData();
@@ -31,7 +35,8 @@ const PlasticRescue = () => {
 
   const getData = async () => {
     const response: any = await Api.getPlasticRescued(1, 10);
-    setData(response?.data?.plastics);
+    console.log("🚀 ~ getData ~ response:", response)
+    setData(response?.data);
   };
 
   const getPlasticCounts = (plastics: any) => {
@@ -121,7 +126,7 @@ const PlasticRescue = () => {
           }}>
           <Text style={{ fontSize: 18, color: 'black' }}>This Week</Text>
           <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
-            {/* {plasticCount?.totalCount} */}0
+           {thisWeekRescued}
           </Text>
         </View>
         <View
@@ -137,8 +142,7 @@ const PlasticRescue = () => {
           }}>
           <Text style={{ fontSize: 18, color: 'black' }}>All time</Text>
           <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
-            {/* {plasticCount?.todaysCount} */}
-            1.2k
+           {allTimeRescued}
           </Text>
         </View>
       </View>
@@ -146,7 +150,7 @@ const PlasticRescue = () => {
       <Text className={text({ type: 'r15', class: 'mb-5' })}>Past rescues</Text>
 
       <FlatList
-        data={data}
+        data={DATA}
         //@ts-ignore
         keyExtractor={el => el._id}
         showsVerticalScrollIndicator={false}

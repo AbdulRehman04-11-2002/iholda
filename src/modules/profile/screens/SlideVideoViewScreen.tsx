@@ -102,6 +102,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
   }, [navigation]);
 
   const caption = videoDetails?.post?.subText;
+  const text = videoDetails?.post?.text;
   const senderId = videoDetails?.sender?._id;
 
   return (
@@ -143,6 +144,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
       <FeedItemDetailsBar
         userFirst={userFirst}
         loggedInUser={user}
+        subText={text}
         caption={caption}
         navigate={navigate}
         userId1={senderId}

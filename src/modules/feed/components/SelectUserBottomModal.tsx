@@ -12,7 +12,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Api from '../../../services/Api';
-import { useQuery } from 'react-query';
+import { useInfiniteQuery, useQuery } from 'react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
@@ -38,18 +38,21 @@ export const SelectUserBottomModal = ({
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const { user } = useSelector(userSelector);
-  const { data, refetch, isLoading } = useQuery(
-    ['searchUsers', debouncedSearchText],
-    () =>
-      Api.searchUsers({
-        searchText: debouncedSearchText !== '' ? debouncedSearchText : '',
-        page: 1,
-      }),
-    {
-      enabled: isVisible,
-    }
-  );
-
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
+    useInfiniteQuery(
+      ['searchUsers', debouncedSearchText],
+      ({ pageParam = 1 }) =>
+        Api.searchUsers({
+          searchText: debouncedSearchText,
+          page: pageParam,
+        }),
+      {
+        getNextPageParam: lastPage =>
+          lastPage.pagination.hasNextPage ? lastPage.pagination.nextPage : undefined,
+        enabled: isVisible,
+      }
+    );
+  const userData = data?.pages.flatMap(page => page.data) ?? [];
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchText(searchText);
@@ -64,7 +67,7 @@ export const SelectUserBottomModal = ({
     if (isVisible) {
       refetch();
     }
-  }, [isVisible, refetch, searchText]);
+  }, [isVisible, refetch, debouncedSearchText]);
 
   const onPressItem = (e: any) => {
     const itemId = e?._id;
@@ -157,11 +160,18 @@ export const SelectUserBottomModal = ({
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator size="large" color={'black'} />
             </View>
-          ) : data?.data?.length > 0 ? (
+          ) : userData.length > 0 ? (
             <FlatList
-              data={data.data.filter(user => user.userName)}
-              keyExtractor={(i: any) => i?._id}
+              data={userData.filter(user => user.userName)}
+              keyExtractor={item => item._id}
               renderItem={renderItem}
+              onEndReached={() => hasNextPage && fetchNextPage()}
+              onEndReachedThreshold={0.7}
+              ListFooterComponent={() =>
+                isFetchingNextPage ? (
+                  <ActivityIndicator size="small" color="black" style={{ marginVertical: 16 }} />
+                ) : null
+              }
             />
           ) : (
             <View style={styles.centeredTextContainer}>

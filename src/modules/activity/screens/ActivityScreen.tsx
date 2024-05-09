@@ -208,6 +208,25 @@ const ActivityScreen = () => {
                 }}
                 onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
               />
+            ) : item.type === 'Post-Downloaded' ? (
+              <CommonActivity
+                time={getTimeDifference(item.createdAt)}
+                title={item.title}
+                subTitle={item.body}
+                onPress={() =>
+                  navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
+                }
+                postThumbnail={
+                  item?.post?.mediaType?.includes('image')
+                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
+                    : ''
+                }
+                avatars={{
+                  user1: getImageLink(item?.sender?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+                onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+              />
             ) : item.type === 'Like-Met' ? (
               <MultipleUsersActivity
                 onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}

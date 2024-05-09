@@ -207,6 +207,7 @@ const FeedScreen = () => {
   // units.vh * 8
   const onRefresh = () => {
     setRefreshing(true);
+    queryClient.setQueryData('feeds', null);
     setIndex(undefined);
     refetch().finally(() => {
       setIndex(0);
@@ -349,7 +350,7 @@ const FeedScreen = () => {
           flex: 1,
           backgroundColor: 'black',
         }}>
-        {!isLoading && !data?.result?.posts?.length ? (
+        {!setRefreshing && !isLoading && !data?.result?.posts?.length ? (
           <View
             style={{
               flex: 1,

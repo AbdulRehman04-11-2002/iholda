@@ -50,7 +50,7 @@ import {
 import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { tokensSelector } from '../../../store/auth/userSelectors';
-import useFileUpload, {  OnProgressData } from 'react-native-use-file-upload';
+import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { UploadItemI } from '../types';
 
@@ -385,15 +385,19 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       });
 
       const promises = uploadData.map((item, index) =>
-        startUpload({
-          name: item.filename,
-          type: item.type,
-          uri: item.data,
-          field: item.name,
-          progressId: item.id,
-          totalItems: uploadData.length,
-          itemIndex: index,
-        })
+        startUpload(
+          {
+            name: item.filename,
+            type: item.type,
+            uri: item.data,
+            field: item.name,
+            progressId: item.id,
+            totalItems: uploadData.length,
+            itemIndex: index,
+          },
+          // @ts-ignore
+          item.name
+        )
       );
       // Use Promise.all instead if you want to throw an error from a timeout or error.
       // As of October 2022 you have to polyfill allSettled in React Native.
@@ -416,8 +420,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         if (responseBody?.statusCode === 400) inappropriateContent = true;
         if (responseBody?.statusCode !== 200) return;
 
-        let uploadedMediaItem = responseBody?.data?.data?.media;
-        if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
+        let uploadedMediaItem = responseBody?.data?.data[fieldName];
+        // if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
 
         //@ts-ignore
         convertedObject[fieldName] = uploadedMediaItem;
@@ -433,7 +437,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         resData: { data: { data: { ...convertedObject } } },
         id: progressId,
       });
-
     } catch (error) {
       console.log('🚀 ~ makePost ~ error:', error);
       setIsLoading(false);

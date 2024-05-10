@@ -434,7 +434,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
           ? 200
           : 404,
-        resData: { data: { data: { ...convertedObject } } },
+        resData: { data: { data: { ...convertedObject } }, message: "Something went wrong" },
         id: progressId,
       });
     } catch (error) {

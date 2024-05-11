@@ -17,6 +17,7 @@ import mime from 'mime';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideCompressor } from 'react-native-compressor';
 import * as RNFS from '@dr.pogodin/react-native-fs';
+// import { FFmpegKit, FFprobeKit } from 'ffmpeg-kit-react-native';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -26,7 +27,7 @@ import {
   postMomentsParamsSelector,
 } from '../../../store/moments/momentsSelectors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { resetState } from '../../../store/moments/momentsSlice';
+import { addMoment, resetState } from '../../../store/moments/momentsSlice';
 import { PostScreenParams } from '../../../types/MomentsTypes';
 import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
@@ -66,8 +67,6 @@ const KeyboardAvoid = ({ children }: any) =>
   ) : (
     <View className="flex-1">{children}</View>
   );
-
-
 
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
@@ -154,6 +153,69 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     postOptSheetRef.current?.close();
   };
 
+  // const addAudioToVideo = async (videoPath: string, audioPath: string) => {
+
+  //   try {
+  //     // setProcessing(true);
+
+  //     if (!videoPath.includes('private')) {
+  //       videoPath = videoPath.replace('/var', '/private/var');
+  //     }
+  //     videoPath = videoPath.replace('file://', '');
+
+  //     if (!audioPath.includes('private')) {
+  //       audioPath = audioPath.replace('/var', '/private/var');
+  //     }
+  //     audioPath = audioPath.replace('file://', '');
+
+  //     console.log("🚀 ~ addAudioToVideo ~ audioPath:", audioPath)
+  //     console.log("🚀 ~ addAudioToVideo ~ videoPath:", videoPath)
+
+  //     // Get duration of video and audio
+  //     const videoSession = await FFprobeKit.getMediaInformation(videoPath);
+  //     const videoDuration = await videoSession.getDuration();
+  //     console.log("🚀 ~ addAudioToVideo ~ videoDuration:", videoDuration)
+
+  //     const audioInfo = await FFprobeKit.getMediaInformation(audioPath);
+  //     const audioDuration = await audioInfo.getDuration();
+  //     console.log("🚀 ~ addAudioToVideo ~ audioDuration:", audioDuration)
+
+  //     // If audio duration is less than video duration, repeat audio
+  //     let command = `-i ${videoPath} -i ${audioPath} `;
+  //     if (audioDuration < videoDuration) {
+  //       const repeatCount = Math.ceil(videoDuration / audioDuration);
+  //       command += `-filter_complex "`;
+  //       for (let i = 0; i < repeatCount; i++) {
+  //         command += `[1:a]adelay=${i * audioDuration}|${i * audioDuration}[a${i}];`;
+  //       }
+  //       command += ` [0:a] [a0]`;
+  //       for (let i = 1; i < repeatCount; i++) {
+  //         command += ` [a${i}]`;
+  //       }
+  //       command += ` concat=n=${repeatCount}:v=0:a=1 [a]" `;
+  //     }
+
+  //     // Output file path
+  //     const outputPath = Platform.OS === 'ios'
+  //     ? `${RNFS.LibraryDirectoryPath}/${videoPath?.split('/')?.pop()}`
+  //     : '/storage/emulated/0/Download/';
+
+  //     // Execute ffmpeg command
+  //     const result = await FFmpegKit.execute(command + `-c:v copy -c:a aac ${outputPath}`);
+
+  //     console.log('🚀 ~ addAudioToVideo ~ result:', result);
+
+  //     if (result?.rc === 0) {
+  //       Alert.alert('Success', 'Audio added to video successfully!');
+  //     } else {
+  //       Alert.alert('Error', 'Failed to add audio to video.');
+  //     }
+  //   } catch (error) {
+  //     console.error('Error adding audio to video:', error);
+  //     Alert.alert('Error', 'Failed to add audio to video.');
+  //   }
+  // };
+
   const createPost = (filesData: any) => {
     console.log('🚀 ~ createPost ~ filesData:', filesData);
     if (filesData?.status === 400) {
@@ -209,6 +271,27 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   };
   const makePost = async () => {
     try {
+      // const audio = recordedUri?.replace('file:////', 'file:///');
+
+      // const audioUri = 
+
+      // if (!localPath.includes('private')) {
+      //   localPath = localPath.replace('/var', '/private/var');
+      // }
+      // localPath = localPath.replace('file://', '');
+
+      // if(audio)addAudioToVideo(moments[0]?.localUri, audio);
+
+      // dispatch(
+      //   addMoment({
+      //     base64: '',
+      //     type: 'VIDEO',
+      //     localUri: video.path || '',
+      //     size: 10,
+      //   })
+      // );
+
+      // return;
       if (isLoading) return;
       setIsLoading(true);
 
@@ -241,7 +324,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             }
           );
 
-          let newVideoUri = mediaUri;
+          let newVideoUri = result;
           console.log('🚀 ~ newVideoUri:', newVideoUri);
 
           if (Platform.OS === 'android') {
@@ -349,7 +432,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       if (audioUri) {
         uploadData.push({
           name: 'audio',
-          filename: audioUri.split('/').pop(),
+          filename: audioUri?.split('/').pop(),
           type: 'audio/mp4',
           data: audioUri,
           id,
@@ -434,7 +517,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
           ? 200
           : 404,
-        resData: { data: { data: { ...convertedObject } }, message: "Something went wrong" },
+        resData: { data: { data: { ...convertedObject } }, message: 'Something went wrong' },
         id: progressId,
       });
     } catch (error) {

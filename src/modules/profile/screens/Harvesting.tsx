@@ -7,6 +7,7 @@ import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapaci
 
 const Harvesting = ({ navigation }: any) => {
   const [isModalvisible, setIsmodalVisible] = React.useState(false);
+  const [isSecondModalvisible, setIsSecondmodalVisible] = React.useState(false);
   const handleModal = () => {
     setIsmodalVisible(true);
   };
@@ -44,7 +45,9 @@ const Harvesting = ({ navigation }: any) => {
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
               Harvesting speed: 120/h
             </Text>
-            <Pressable className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
+            <Pressable
+              onPress={() => setIsSecondmodalVisible(true)}
+              className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
               <Entypo name="plus" color={'white'} />
             </Pressable>
           </View>
@@ -59,9 +62,15 @@ const Harvesting = ({ navigation }: any) => {
         </View>
 
         <View className="flex-1 pt-20 px-8 items-center gap-12">
-          <View className="flex-row item-center gap-2">
-            <Text className={`${text({ type: 'b34' })} text-center text-green-500`}>+20</Text>
-            <Image source={require('../../../../assets/images/apple.png')} className="w-8 h-10" />
+          <View>
+            <View className="flex-row item-center gap-2">
+              <Text className={`text-[50px] text-center text-green-500`}>+20</Text>
+              <Image
+                source={require('../../../../assets/images/apple.png')}
+                className="w-8 h-10 relative top-3"
+              />
+            </View>
+            <Text className={`text-[24px] text-center text-gray-500`}>Harvested</Text>
           </View>
           <Pressable
             onPress={() => navigation.navigate('FreindTreeCalculateScreen')}
@@ -81,6 +90,18 @@ const Harvesting = ({ navigation }: any) => {
         buttonText="Upgrade"
         onPressButton={() => setIsmodalVisible(false)}
         onClose={() => setIsmodalVisible(false)}
+      />
+      <HarvestCapacityandSpeedModal
+        visible={isSecondModalvisible}
+        modalHeading="Harvest Speed "
+        modalText="Harvest speed"
+        modalText2="120/H"
+        modalText3="Upgrade requirements"
+        modalText4="-50CP"
+        modalPara="This will increase the total amount of apples your farm can harvest from 120 to 240."
+        buttonText="Upgrade"
+        onPressButton={() => setIsSecondmodalVisible(false)}
+        onClose={() => setIsSecondmodalVisible(false)}
       />
     </View>
   );

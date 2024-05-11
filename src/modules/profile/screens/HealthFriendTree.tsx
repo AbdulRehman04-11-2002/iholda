@@ -1,4 +1,4 @@
-import { View, Text, Image, Pressable, ScrollView } from 'react-native';
+import { View, Text, Image, Pressable, ScrollView, TouchableOpacity } from 'react-native';
 import React from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
@@ -50,7 +50,9 @@ const HealthFriendTree = ({ navigation }: any) => {
                 />
               </View>
             </View>
-            <View className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
+            <TouchableOpacity
+              onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+              className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.0</Text>
               <View className="flex-row items-center gap-1">
                 <View className="bg-white rounded-sm px-1 border border-gray-400">
@@ -58,7 +60,7 @@ const HealthFriendTree = ({ navigation }: any) => {
                 </View>
                 <Text className={`${text({ type: 'r12' })}`}>400</Text>
               </View>
-            </View>
+            </TouchableOpacity>
           </View>
           <View className="">
             <View className={`absolute z-10 ${bigtree ? 'left-[35%]' : 'left-[43%]'} -top-4`}>

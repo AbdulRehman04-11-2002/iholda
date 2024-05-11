@@ -72,6 +72,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
   const [value, setValue] = React.useState(10);
   const [appleValue, setAppleValue] = React.useState(false);
   const [usdValue, setUsdValue] = React.useState(false);
+  const [usdCP, setUsdCP] = React.useState(false);
 
   const handleValues = (val: any) => {
     console.log('🚀 ~ handleValues ~ val:', val);
@@ -97,9 +98,10 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
           <Fontisto name="arrow-left-l" size={25} onPress={() => navigation.goBack()} />
           <View className="flex-row items-center">
             <Text className={``}>
-              <Text className="font-black">CP</Text> 5500 | 5500{' '}
+              <Text className="font-black">CP</Text> 550 |{' '}
+              <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />{' '}
+              5500{' '}
             </Text>
-            <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />
           </View>
         </View>
       </View>
@@ -124,8 +126,8 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
               <View className="w-full h-[1px] bg-black my-5" />
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
-                  <Text className={`${text({ type: 'b30' })}`}>USD</Text>
-                  <SimpleLineIcons name="arrow-down" size={30} />
+                  <Text className={`${text({ type: 'b30' })}`}>{!usdCP ? 'USD' : 'CP'}</Text>
+                  <SimpleLineIcons name="arrow-down" size={30} onPress={() => setUsdCP(!usdCP)} />
                 </View>
                 <TouchableOpacity
                   onPress={handleUsdValue}

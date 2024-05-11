@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   BackHandler,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 
@@ -24,6 +24,9 @@ const PlasticRescue = () => {
   const navigation: any = useNavigation();
   const { user } = useSelector(userSelector);
   const [data, setData] = useState<any>();
+  const { user2 }: any = useRoute()?.params || {};
+  console.log('🚀 ~ PlasticRescue ~ user2:', user2);
+  const [buttonDisabled, setButtonDisabled] = useState(false);
 
   const DATA = data?.plastics || [];
   const allTimeRescued = data?.allTimeRescued;
@@ -31,7 +34,12 @@ const PlasticRescue = () => {
 
   useEffect(() => {
     getData();
-  }, []);
+    if (user2?._id) {
+      setButtonDisabled(true);
+    } else {
+      setButtonDisabled(false);
+    }
+  }, [user2, user]);
 
   const getData = async () => {
     const response: any = await Api.getPlasticRescued(1, 10);
@@ -159,6 +167,7 @@ const PlasticRescue = () => {
         renderItem={({ item }: any) => (
           <TouchableOpacity
             onPress={() => handleBottlePress(item)}
+            disabled={buttonDisabled}
             style={{
               backgroundColor: '#f8f8f8',
               paddingVertical: 15,

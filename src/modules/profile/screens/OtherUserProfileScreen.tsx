@@ -43,7 +43,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   // );
 
   const [data, setData] = useState<SignInResponseType>();
-  console.log("🚀 ~ OtherUserProfileScreen ~ data:", data)
+  console.log('🚀 ~ OtherUserProfileScreen ~ data:', data);
 
   const getUser = async () => {
     try {
@@ -207,6 +207,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
                   hederThumbnail={avatar ?? ''}
                   monthAndYear={joinedMonthAndYear}
                   onPressTabItem={onPressTabItem}
+                  otherUserProfile={true}
                 />
               }
             />

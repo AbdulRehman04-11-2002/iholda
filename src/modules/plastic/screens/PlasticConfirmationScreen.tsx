@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Header from '../../../components/Header/Header';
@@ -40,16 +40,28 @@ const PlasticConfirmationScreen = () => {
   }: any = !!plasticId ? usePlasticInformation() : usePlasticConfirmationActions() || {};
 
   const [deleteModalVisible, setdeleteModalVisible] = useState<boolean>(false);
+  const [deleteCloseModalVisible, setdeleteCloseModalVisible] = useState<boolean>(false);
 
   const handleDelete = async () => {
+    console.log('🚀 ~ }:any=!!plasticId?usePlasticInformation ~ plasticId:', plasticId);
     try {
-      if (plasticId) {
-        const res: any = await Api.deletePlastic(plasticId);
-        console.log('🚀 ~ handleDelete ~ res:', res);
-        setdeleteModalVisible(true);
+      console.log('🚀 ~ PlasticConfirmationScreen ~ plasticId:', plasticId);
+      const res: any = await Api.deletePlastic(plasticId);
+      console.log('🚀 ~ handleDelete ~ res:', res);
+      if (res?.statusCode === 200) {
+        setdeleteModalVisible(false);
+        setdeleteCloseModalVisible(true);
       }
-    } catch (error) {
-      console.log('🚀 ~ handleDelete ~ error:', error);
+    } catch (error: any) {
+      console.log('🚀 ~ handleDelete ~ error:', JSON.parse(error?.message)?.message);
+      setdeleteModalVisible(false);
+      Alert.alert(JSON.parse(error?.message)?.message);
+    }
+  };
+
+  const handleDeleteModal = () => {
+    if (plasticId) {
+      setdeleteModalVisible(true);
     }
   };
 
@@ -66,7 +78,7 @@ const PlasticConfirmationScreen = () => {
         showBackIcon
         title="Confirmation"
         rightComponent={!!plasticId && DeleteLinkIcon()}
-        onPressRight={handleDelete}
+        onPressRight={handleDeleteModal}
       />
       <ScrollView className="flex-1 my-6" showsVerticalScrollIndicator={false}>
         <AddedPlasticInformationLabel />
@@ -120,9 +132,20 @@ const PlasticConfirmationScreen = () => {
         btnTxt="Delete"
         visible={deleteModalVisible}
         setVisible={setdeleteModalVisible}
-        onPressBtn={handleDeleteClose}
+        onPressBtn={handleDelete}
         text={'Are you sure you want to delete plastic deposit?'}
         heading={'Delete pending deposit'}
+      />
+      <AppModalSingleBtn
+        btnTxt="Close"
+        visible={deleteCloseModalVisible}
+        setVisible={setdeleteCloseModalVisible}
+        onPressBtn={() => {
+          setdeleteCloseModalVisible(false);
+          navigation.navigate('Profile');
+        }}
+        // text={''}
+        heading={'Pending deposit deleted'}
       />
     </View>
   );

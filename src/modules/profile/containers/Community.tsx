@@ -450,7 +450,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   subTitle="Total plastic rescued"
                   count={1.2}
                   k={true}
-                  onPress={() => handleScreen('PlasticRescue')}
+                  onPress={() => handleScreen('PlasticRescue', { user2: otherUser })}
                 />
                 <CommunityItem
                   title="Meetups"
@@ -463,7 +463,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   subTitle="Verify your account"
                   count={30}
                   percent={true}
-                  onPress={() => handleScreen('Verification')}
+                  onPress={() => handleScreen('Verification', { user2: otherUser })}
                 />
                 <CommunityItem
                   title="Restaurant reviews"

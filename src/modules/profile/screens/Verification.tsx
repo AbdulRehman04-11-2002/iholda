@@ -8,20 +8,30 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Api from '../../../services/Api';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 
 const Verification = () => {
   const [verificationData, setVerificationData] = useState<any>();
-  console.log('🚀 ~ Verification ~ verificationData:', verificationData);
+  console.log('🚀 ~ Verification ~  myverificationData:', verificationData?.verificationStatus);
   const { user } = useSelector(userSelector);
+  console.log('🚀 ~ Verification ~ user:', user);
+  const { user2 }: any = useRoute()?.params || {};
+  console.log('🚀 ~ Verification ~ user2:', user2);
 
   useEffect(() => {
     getData();
-  }, []);
+  }, [user, user2]);
 
   const getData = async () => {
     try {
+      if (user2) {
+        const res: any = await Api.getVerificationStatus(user2?._id);
+        console.log('🚀 ~ getData ~ res1:', res);
+        setVerificationData(res?.data);
+        return;
+      }
       const res: any = await Api.getVerificationStatus(user?._id);
-      console.log('🚀 ~ getData ~ res:', res);
+      console.log('🚀 ~ getData ~ res2:', res);
       setVerificationData(res?.data);
     } catch (error) {
       console.log('🚀 ~ getData ~ error:', error);
@@ -48,7 +58,9 @@ const Verification = () => {
             'Basic information verified',
             'User was also referenced by two other users who them.',
           ]}
-          image={true}
+          // image={true}
+          verificationStatus={verificationData?.verificationStatus}
+          referredBy={verificationData?.referredBy}
         />
         <View className="my-8">
           <Text>Stages left: 3</Text>

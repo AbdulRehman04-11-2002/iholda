@@ -8,7 +8,7 @@ type Props = {
   visible: boolean;
   setVisible: (value: boolean) => void;
   btnTxt?: string;
-  text: string;
+  text?: string;
   heading?: string;
   onPressBtn?: () => void;
 };
@@ -30,16 +30,18 @@ const AppModalSingleBtn = ({
           entering={SlideInDown}>
           {heading && (
             <Text
-              className={themeText({ type: 'b20', class: 'mt-4 text-center' })}
+              className={themeText({ type: 'b20', class: `mt-4 text-center ${!text && 'mb-8'}` })}
               style={{ color: 'grey' }}>
               {heading}
             </Text>
           )}
-          <Text
-            className={themeText({ type: 'r14', class: 'mt-4 mb-7 text-center' })}
-            style={{ color: 'grey' }}>
-            {text}
-          </Text>
+          {text && (
+            <Text
+              className={themeText({ type: 'r14', class: 'mt-4 mb-7 text-center' })}
+              style={{ color: 'grey' }}>
+              {text}
+            </Text>
+          )}
           <View className="justify-between px-6">
             <Button
               type="ghost"

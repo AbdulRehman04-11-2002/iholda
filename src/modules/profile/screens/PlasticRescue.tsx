@@ -25,9 +25,9 @@ const PlasticRescue = () => {
   const { user } = useSelector(userSelector);
   const [data, setData] = useState<any>();
 
-  const DATA = data?.plastics || []
-  const allTimeRescued = data?.allTimeRescued
-  const thisWeekRescued = data?.thisWeekRescued
+  const DATA = data?.plastics || [];
+  const allTimeRescued = data?.allTimeRescued;
+  const thisWeekRescued = data?.thisWeekRescued;
 
   useEffect(() => {
     getData();
@@ -35,7 +35,7 @@ const PlasticRescue = () => {
 
   const getData = async () => {
     const response: any = await Api.getPlasticRescued(1, 10);
-    console.log("🚀 ~ getData ~ response:", response)
+    console.log('🚀 ~ getData ~ response:', response);
     setData(response?.data);
   };
 
@@ -50,6 +50,7 @@ const PlasticRescue = () => {
   };
 
   const handleBottlePress = (data: any) => {
+    console.log('🚀 ~ handleBottlePress ~ data:', data);
     navigation.navigate('PlasticConfirmation', {
       plasticId: data?._id,
       plastics: data?.plastics,
@@ -102,6 +103,7 @@ const PlasticRescue = () => {
         onPressLeft={navigation.goBack}
         leftComponent={<Icons.CrossIcon />}
         title="Plastic Rescue"
+        onPressBackIcon={() => navigation.goBack()}
       />
 
       <View style={{ height: 70 }} />
@@ -126,7 +128,7 @@ const PlasticRescue = () => {
           }}>
           <Text style={{ fontSize: 18, color: 'black' }}>This Week</Text>
           <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
-           {thisWeekRescued}
+            {thisWeekRescued}
           </Text>
         </View>
         <View
@@ -142,7 +144,7 @@ const PlasticRescue = () => {
           }}>
           <Text style={{ fontSize: 18, color: 'black' }}>All time</Text>
           <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
-           {allTimeRescued}
+            {allTimeRescued}
           </Text>
         </View>
       </View>
@@ -155,7 +157,8 @@ const PlasticRescue = () => {
         keyExtractor={el => el._id}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }: any) => (
-          <View
+          <TouchableOpacity
+            onPress={() => handleBottlePress(item)}
             style={{
               backgroundColor: '#f8f8f8',
               paddingVertical: 15,
@@ -191,15 +194,14 @@ const PlasticRescue = () => {
               <Text className={text({ type: 'r15', class: 'ml-4' })}>
                 {getPlasticCounts(item.plastics)}x
               </Text>
-              <TouchableOpacity onPress={() => handleBottlePress(item)}>
-                <Image
-                  style={{ height: 35, width: 30 }}
-                  resizeMode="contain"
-                  source={require('../../../../assets/images/bottle.png')}
-                />
-              </TouchableOpacity>
+
+              <Image
+                style={{ height: 35, width: 30 }}
+                resizeMode="contain"
+                source={require('../../../../assets/images/bottle.png')}
+              />
             </View>
-          </View>
+          </TouchableOpacity>
         )}
       />
     </View>

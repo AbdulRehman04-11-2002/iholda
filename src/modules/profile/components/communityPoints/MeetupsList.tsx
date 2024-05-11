@@ -33,7 +33,7 @@ const MeetupsList: React.FC<Props> = ({ data }) => {
               </View>
             </View>
             <View className="bg-[#f8f8f8] px-8 py-2 rounded-lg">
-              <Text className={``}>{`${item?.metCount} CP`}</Text>
+              <Text className={``}>{`+${item?.metCount} CP`}</Text>
             </View>
           </View>
         );

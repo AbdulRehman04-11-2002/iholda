@@ -9,9 +9,19 @@ interface Props {
   labelRating: number;
   list?: string[];
   image?: boolean;
+  referredBy?: any;
+  verificationStatus?: any;
 }
 
-const VerificationRegistration: React.FC<Props> = ({ label, labelRating, list, image }) => {
+const VerificationRegistration: React.FC<Props> = ({
+  label,
+  labelRating,
+  list,
+  image,
+  referredBy,
+  verificationStatus,
+}) => {
+  console.log('🚀 ~ verificationStatus:', verificationStatus);
   return (
     <View className="bg-[#f7f7f7] px-3 py-2 rounded-xl gap-2 mt-7">
       <View className="flex-row items-center">
@@ -31,27 +41,33 @@ const VerificationRegistration: React.FC<Props> = ({ label, labelRating, list, i
             );
           })}
         </View>
-        <View className="bg-green-500 rounded-full w-8 h-8 items-center justify-center">
-          <Icon name="check" size={20} color="#fff" />
-        </View>
+        {(label === 'Registration' || verificationStatus === '10%') && (
+          <View className="bg-green-500 rounded-full w-8 h-8 items-center justify-center relative bottom-2">
+            <Icon name="check" size={20} color="#fff" />
+          </View>
+        )}
+        {verificationStatus === '30%' && (
+          <View className="bg-green-500 rounded-full w-8 h-8 items-center justify-center">
+            <Icon name="check" size={20} color="#fff" />
+          </View>
+        )}
       </View>
       <View>
-        {image ? (
+        {referredBy ? (
           <View className="flex-row items-center gap-5">
-            <View className="items-center">
-              <Image
-                source={require('../../../../../assets/images/CommentUserAvatar.png')}
-                className="w-8 h-8 rounded-full"
-              />
-              <Text className={text({ type: 'r10' })}>refrence 1</Text>
-            </View>
-            <View className="items-center">
-              <Image
-                source={require('../../../../../assets/images/CommentUserAvatar.png')}
-                className="w-8 h-8 rounded-full"
-              />
-              <Text className={text({ type: 'r10' })}>refrence 1</Text>
-            </View>
+            {referredBy?.map((item: any) => {
+              return (
+                <View className="items-center">
+                  <Image
+                    source={{
+                      uri: `https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${item?.photo?.mediaId}/public`,
+                    }}
+                    className="w-8 h-8 rounded-full"
+                  />
+                  <Text className={text({ type: 'r10' })}>{item?.userName}</Text>
+                </View>
+              );
+            })}
           </View>
         ) : (
           <Text className={`${text({ type: 'r12' })}`}>

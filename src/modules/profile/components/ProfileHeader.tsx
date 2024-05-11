@@ -19,6 +19,9 @@ import ScrolledHeaderRight from './ScrolledHeaderRight';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { User } from '../../../types/AuthTypes';
 import { useNavigation } from '@react-navigation/native';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 type Props = {
   top: number;
@@ -37,6 +40,7 @@ type Props = {
   navigate: any;
   navigation: any;
   flatListRef: any;
+  otherUserProfile?: any;
 };
 
 const ProfileHeader = ({
@@ -56,9 +60,13 @@ const ProfileHeader = ({
   navigate,
   navigation,
   flatListRef,
+  otherUserProfile,
 }: Props) => {
+  console.log('🚀 ~ user:', user);
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
+  const myUser: any = useSelector(userSelector);
+  console.log('🚀 ~ myUser:', myUser.user);
 
   // const {navigate}: any = useNavigation();
   const isMe = (id: string) => id === user?._id;
@@ -107,7 +115,26 @@ const ProfileHeader = ({
           ) : null}
           <View className="flex-row">
             <Text className={text({ type: 'b20', class: 'text-white mr-1 mb-3' })}>{username}</Text>
-            {verified ? (
+            {otherUserProfile ? (
+              <View className="flex-row relative bottom-2">
+                <TouchableOpacity className="rounded-full border-[3px] border-white bg-gray-400 justify-center">
+                  <Image
+                    source={{
+                      uri: `https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${myUser?.user?.photo?.mediaId}/public`,
+                    }}
+                    className="w-8 h-8 rounded-full"
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity className="rounded-full right-2 border-[3px] border-white bg-gray-400 ">
+                  <Image
+                    source={{
+                      uri: `https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${avatar}/public`,
+                    }}
+                    className="w-8 h-8 rounded-full"
+                  />
+                </TouchableOpacity>
+              </View>
+            ) : verified ? (
               <Icons.BorderedVerifiedIcon />
             ) : (
               <View

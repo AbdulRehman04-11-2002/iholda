@@ -12,7 +12,7 @@ export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
       backdropOpacity={0.1}
-      style={{ margin: 0, marginBottom: '70%' }}>
+      style={{ margin: 0, justifyContent: 'center' }}>
       <View className="m-6 bg-white p-4 rounded-2xl">
         <View className="mb-4">
           <Text className="text-lg font-semibold text-center my-3 text-[#696868]">

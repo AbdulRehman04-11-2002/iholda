@@ -50,9 +50,10 @@ import {
 import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { tokensSelector } from '../../../store/auth/userSelectors';
-import useFileUpload, {  OnProgressData } from 'react-native-use-file-upload';
+import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { UploadItemI } from '../types';
+import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -67,11 +68,10 @@ const KeyboardAvoid = ({ children }: any) =>
     <View className="flex-1">{children}</View>
   );
 
-
-
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   // const [paused, setPaused] = useState(true);
   const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
   const [isRecording, setIsRecording] = useState(false);
@@ -433,7 +433,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         resData: { data: { data: { ...convertedObject } } },
         id: progressId,
       });
-
     } catch (error) {
       console.log('🚀 ~ makePost ~ error:', error);
       setIsLoading(false);
@@ -574,7 +573,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       </KeyboardAvoid>
       <PostVisiblityBottom
         onPressTo={() => {
-          openSelectUserSheet();
+          // openSelectUserSheet();
+          setIsShareUserListVisible(true);
           // setVisiblity('/To');
         }}
         visibility={visibility}
@@ -582,11 +582,18 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         sheetRef={postOptSheetRef}
         snapPoints={snapPoints}
       />
-      <SelectUserBotttom
+      <SelectUserBottomModal
+        selectedUsers={selectedUsers}
+        setSelectedUsers={setSelectedUsers}
+        isVisible={isShareUserListVisible}
+        setIsVisible={setIsShareUserListVisible}
+        modalOpen={false}
+      />
+      {/* <SelectUserBotttom
         selectedUsers={selectedUsers}
         setSelectedUsers={setSelectedUsers}
         sheetRef={selectUserSheetRef}
-      />
+      /> */}
     </>
   );
 };

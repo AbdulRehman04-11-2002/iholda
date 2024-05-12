@@ -25,6 +25,7 @@ interface Props {
   setSelectedUsers: React.Dispatch<React.SetStateAction<string[]>>;
   setSharePostModal: React.Dispatch<React.SetStateAction<boolean>>;
   SharePostModal: any;
+  modalOpen?: boolean;
 }
 
 export const SelectUserBottomModal = ({
@@ -34,10 +35,19 @@ export const SelectUserBottomModal = ({
   setSharePostModal,
   setIsVisible,
   SharePostModal,
+  modalOpen = true,
 }: Props) => {
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const { user } = useSelector(userSelector);
+  const {
+    data: followingData,
+    isLoading: isLoadingFollowing,
+    refetch: refetchFollowing,
+  } = useQuery('getUserFollowing', Api.getUserFollowing, {
+    enabled: false,
+  });
+
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
     useInfiniteQuery(
       ['searchUsers', debouncedSearchText],
@@ -52,7 +62,10 @@ export const SelectUserBottomModal = ({
         enabled: isVisible,
       }
     );
-  const userData = data?.pages.flatMap(page => page.data) ?? [];
+  const userData =
+    debouncedSearchText === ''
+      ? followingData?.data?.data
+      : data?.pages.flatMap(page => page.data) ?? [];
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchText(searchText);
@@ -62,6 +75,14 @@ export const SelectUserBottomModal = ({
       clearTimeout(handler);
     };
   }, [searchText]);
+
+  useEffect(() => {
+    if (searchText.trim() === '') {
+      refetchFollowing();
+    } else {
+      setDebouncedSearchText(searchText);
+    }
+  }, [searchText, refetchFollowing]);
 
   useEffect(() => {
     if (isVisible) {
@@ -79,7 +100,11 @@ export const SelectUserBottomModal = ({
       setSelectedUsers(selectedUsers.filter((user: any) => user._id !== itemId));
     } else {
       setSelectedUsers([{ _id: itemId, userName }]);
-      setSharePostModal(true);
+      if (modalOpen) {
+        setSharePostModal(true);
+      } else {
+        setIsVisible(false);
+      }
     }
   };
 
@@ -160,9 +185,9 @@ export const SelectUserBottomModal = ({
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator size="large" color={'black'} />
             </View>
-          ) : userData.length > 0 ? (
+          ) : userData?.length > 0 ? (
             <FlatList
-              data={userData.filter(user => user.userName)}
+              data={userData?.filter(user => user.userName)}
               keyExtractor={item => item._id}
               renderItem={renderItem}
               onEndReached={() => hasNextPage && fetchNextPage()}

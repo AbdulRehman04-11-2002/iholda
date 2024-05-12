@@ -333,16 +333,20 @@ const PostCameraScreen = () => {
               <View className="flex-row self-center" style={{ paddingLeft: 55 }}>
                 <PostCameraTabItem
                   onPress={() => {
+                    setIsActive(false);
                     setPostType('Photo');
                     setMediaType('PHOTO');
+                    setIsActive(true);
                   }}
                   isActive={postType === 'Photo'}>
                   Photo
                 </PostCameraTabItem>
                 <PostCameraTabItem
                   onPress={() => {
+                    setIsActive(false);
                     setPostType('Video');
                     setMediaType('VIDEO');
+                    setIsActive(true);
                   }}
                   isActive={postType === 'Video'}>
                   Video

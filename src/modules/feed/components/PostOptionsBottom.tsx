@@ -408,7 +408,7 @@ export default function PostOptionsBottom({
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('EditPostCaption', {
-                  postData: post,
+                  postData: post?.data,
                 })
               }
               className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">

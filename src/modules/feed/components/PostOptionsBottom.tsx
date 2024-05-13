@@ -280,8 +280,7 @@ export default function PostOptionsBottom({
               // }
               Toast.show({
                 type: 'success',
-                text1:
-                  `Media ${index + 1} of ${media.length} downloaded successfully`,
+                text1: `Media ${index + 1} of ${media.length} downloaded successfully`,
               });
             } catch (error: any) {
               console.error(`Failed to process media item ${index + 1}:`, error);
@@ -410,7 +409,7 @@ export default function PostOptionsBottom({
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('EditPostCaption', {
-                  postData: post,
+                  postData: post?.data,
                 })
               }
               className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">

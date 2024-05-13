@@ -320,29 +320,7 @@ const FeedItem = ({
     }
   };
 
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', status => {
-      if (status === 'background' || status === 'inactive') {
-        stopAudio();
-      } else if (isFocusedRef.current) playAudio();
-    });
 
-    return () => {
-      subscription.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (currentIndexRef.current === indexRef.current && isVideoLoadedRef.current) {
-      playAudio();
-    }
-    // else {
-    //   stopAudio();
-    // }
-    // return () => {
-    //   stopAudio();
-    // };
-  }, [currentIndex, isVideoLoadedRef.current]);
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -463,8 +441,6 @@ const FeedItem = ({
                     ) : (
                       <ImageWithLoader
                         onImageLoaded={() => {
-                          // console.log('🚀 ~ current:', videoPausedRef.current);
-                          playAudio();
                         }}
                         resizeMode="cover"
                         poo

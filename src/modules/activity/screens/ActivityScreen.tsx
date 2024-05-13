@@ -256,6 +256,7 @@ const ActivityScreen = () => {
                   user2: 'https://i.pravatar.cc/150?img=36',
                 }}
                 onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                onPress={() => navigateToUserProfile(item?.sender?._id)}
               />
             ) : item.type === 'Boost-Like' ? (
               <MultipleUsersActivity

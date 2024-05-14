@@ -86,7 +86,7 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
               Pending Balance
             </Text>
             <Text className="text-center text-3xl pt-4 text-gray-500 font-bold">
-              {route.params?.wallet?.pendingBalance ?? 0}
+              {user?.pendingReward ?? 0}
               <Text className="text-sm">CFA</Text>
             </Text>
             <TouchableOpacity

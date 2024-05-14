@@ -115,7 +115,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
         description={data?.data.user?.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
         followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
-        impression="0"
+        influence={data?.data.user?.influences ? data?.data.user?.influences : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         key={0}
         metsUserId={user?._id}
@@ -132,7 +132,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
         description={data?.data.user?.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
         followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
-        impression="0"
+        influence={data?.data.user?.influences ? data?.data.user?.influences : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         metsUserId={user?._id}
         key={0}

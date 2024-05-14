@@ -227,6 +227,34 @@ const ActivityScreen = () => {
                 }}
                 onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
               />
+            ) : item.type === 'Comment-Post' ? (
+              <CommonActivity
+                title={item.title}
+                time={getTimeDifference(item.createdAt)}
+                // showFollowBack={item?.sender?.followers?.includes(user?._id)}
+                subTitle={item.body}
+                avatars={{
+                  user1: getImageLink(item?.sender?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+                onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+              />
+            ) : item.type === 'Plastic-Deposit' ||
+              item.type === 'Verification' ||
+              item.type === 'Like-Post' ||
+              item.type === 'Reference-Accepted' ||
+              item.type === 'Amount-Withdrawn' ||
+              item.type === 'Reward_CP' ? (
+              <CommonActivity
+                title={item.title}
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                avatars={{
+                  user1: getImageLink(item?.sender?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+                onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+              />
             ) : item.type === 'Like-Met' ? (
               <MultipleUsersActivity
                 onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
@@ -286,7 +314,7 @@ const ActivityScreen = () => {
               });
             getNotifications(undefined);
           }}
-          onEndReachedThreshold={0.8}
+          onEndReachedThreshold={0.6}
           ListFooterComponent={renderFooter}
         />
       )}

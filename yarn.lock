@@ -2503,9 +2503,6 @@
     "@sentry/types" "7.100.1"
     "@sentry/utils" "7.100.1"
 
-"@sentry/cli-win32-x64@2.30.0":
-  version "2.30.0"
-
 "@sentry/cli@2.30.0":
   version "2.30.0"
   resolved "https://registry.npmjs.org/@sentry/cli/-/cli-2.30.0.tgz"

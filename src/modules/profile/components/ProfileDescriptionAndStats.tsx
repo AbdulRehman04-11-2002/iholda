@@ -20,17 +20,25 @@ const StatsItem = ({
 type Props = {
   followers: string;
   metPeople: string;
-  impression: string;
+  influence: string;
   description: string;
   userId?: string;
   userName?: string;
   activeIndex: number;
 };
 
+const formatFollowersInfluence = value => {
+  if (value > 999) {
+    return `${Math.round(value / 1000)}k`;
+  } else {
+    return value?.toString();
+  }
+};
+
 const ProfileDescriptionAndStats = ({
   followers,
   metPeople,
-  impression,
+  influence,
   description,
   activeIndex,
   userId,
@@ -46,7 +54,7 @@ const ProfileDescriptionAndStats = ({
       <View className="flex-row py-4 justify-between px-4">
         <StatsItem
           onPress={() => navigation.navigate('Followers', { userId, index: 0, userName })}
-          title={followers}
+          title={formatFollowersInfluence(followers)}
           subTitle={'Follower' + (Number(followers) > 1 ? 's' : '')}
         />
         <StatsItem
@@ -56,8 +64,8 @@ const ProfileDescriptionAndStats = ({
         />
         <StatsItem
           onPress={() => null}
-          title={impression}
-          subTitle={'influence'}
+          title={formatFollowersInfluence(influence)}
+          subTitle={'Influence'}
         />
       </View>
     </>

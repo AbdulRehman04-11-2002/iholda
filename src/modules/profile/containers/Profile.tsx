@@ -14,7 +14,7 @@ import { useIsFocused } from '@react-navigation/native';
 
 interface Props {
   followers: string;
-  impression: string;
+  influence: string;
   metPeople: string;
   onPressMet?: any;
   metsUserId?: string;
@@ -26,8 +26,8 @@ interface Props {
 
 const Profile = ({
   followers = '100k',
-  impression = '190k',
   metPeople = '19 people',
+  influence = '0',
   metsUserId,
   onPressMet,
   userName,
@@ -147,7 +147,7 @@ Props) => {
             userName={userName}
             userId={metsUserId}
             followers={followers}
-            impression={impression}
+            influence={influence}
             metPeople={metPeople}
             activeIndex={activeIndex}
             description={description}

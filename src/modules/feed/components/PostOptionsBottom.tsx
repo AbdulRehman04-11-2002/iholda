@@ -74,7 +74,7 @@ export default function PostOptionsBottom({
     met: { _id: metId = '' } = {},
     media = [],
     user: { userName: username = 'DefaultUser' } = {},
-  } = post?.data || {};
+  } = post?.data || post?.bookmark || {};
 
   const Backdrop = useCallback(
     (props: any) => (

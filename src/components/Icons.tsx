@@ -914,6 +914,45 @@ const CircleMicrophoneIcon = (props: SvgProps) => (
     />
   </Svg>
 );
+
+const ProfileMessageIcon = (props: SvgProps) => {
+  return (
+    <Svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <Path
+        d="M6.2 14.5593H5.8C2.6 14.5593 1 13.7617 1 9.77368V5.78564C1 2.59521 2.6 1 5.8 1H12.2C15.4 1 17 2.59521 17 5.78564V9.77368C17 12.9641 15.4 14.5593 12.2 14.5593H11.8C11.552 14.5593 11.312 14.679 11.16 14.8784L9.96 16.4736C9.432 17.1755 8.568 17.1755 8.04 16.4736L6.84 14.8784C6.712 14.7029 6.416 14.5593 6.2 14.5593Z"
+        fill="white"
+        stroke="#FF010F"
+        stroke-miterlimit="10"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <Path d="M12.1953 8.17969H12.2024Z" fill="white" />
+      <Path
+        d="M12.1953 8.17969H12.2024"
+        stroke="#FF010F"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <Path d="M8.99609 8.17969H9.00329Z" fill="white" />
+      <Path
+        d="M8.99609 8.17969H9.00329"
+        stroke="#FF010F"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <Path d="M5.79492 8.17969H5.80211Z" fill="white" />
+      <Path
+        d="M5.79492 8.17969H5.80211"
+        stroke="#FF010F"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </Svg>
+  );
+};
 export default {
   AaIcon,
   PlusIcon,
@@ -976,6 +1015,7 @@ export default {
   CircleMicrophoneIcon,
   SmallVerifiedCircleIcon,
   LeaderBoardIcon,
+  ProfileMessageIcon,
 };
 
 interface ExtendedSvgProps extends SvgProps {

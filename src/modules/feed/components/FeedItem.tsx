@@ -86,7 +86,14 @@ interface Props {
   gotoDetailOnPress?: boolean;
   data?: any;
   canGoBack?: () => boolean | number;
-  onPressPostOpts: (id: string, id1: any, id2: any, createdBy: boolean, metId?: string, data?: any) => void;
+  onPressPostOpts: (
+    id: string,
+    id1: any,
+    id2: any,
+    createdBy: boolean,
+    metId?: string,
+    data?: any
+  ) => void;
   username?: string;
   bookmarks: number;
   shares: number;
@@ -206,17 +213,20 @@ const FeedItem = ({
   const { mutate: bookmark } = useMutation(Api.bookMarkPost);
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
 
-  // const inervals = data?.userQuiz?.selectedQuestions
-  //   ? data?.userQuiz?.selectedQuestions?.map((e: any) => e.interval)
-  //   : [];
+  const countAllComments = (comments: Comment[]): number => {
+    let count = 0;
 
-  // const incrementNumber = () => {
-  //   if (quizzData) {
-  //     setActiveQuizQestion(prevNumber =>
-  //       prevNumber === quizzData?.length - 1 ? 0 : prevNumber + 1
-  //     );
-  //   }
-  // };
+    const countNestedComments = (commentList: Comment[]) => {
+      commentList.forEach(comment => {
+        count++;
+        if (comment.repliesCount > 0) {
+          count += comment.repliesCount;
+        }
+      });
+    };
+    countNestedComments(comments);
+    return count;
+  };
 
   const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
     Api.getPostComments({ postId })
@@ -295,7 +305,7 @@ const FeedItem = ({
     await audioRecorderPlayer?.stopPlayer();
     await startPlayback();
   };
-
+  const totalCommentsCount = countAllComments(commentData);
   const resumeAudio = async () => {
     if (!audio || !isFocused) return;
 
@@ -493,6 +503,7 @@ const FeedItem = ({
           visible={commentModal}
           setVisible={() => setCommentModal(prev => !prev)}
           comments={commentsData?.data?.data ?? null}
+          commentsCount={totalCommentsCount}
           data={commentData}
           setData={setCommentData}
         />
@@ -526,9 +537,12 @@ const FeedItem = ({
           shares={shares}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
-          comments={commentData?.length}
+          comments={totalCommentsCount}
           onPressPostOpts={() =>
-            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, {data,index:activeIndex0})
+            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, {
+              data,
+              index: activeIndex0,
+            })
           }
           onPressLike={() => {
             console.log('like');

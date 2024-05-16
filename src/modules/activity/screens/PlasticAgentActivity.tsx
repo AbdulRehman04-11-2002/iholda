@@ -220,7 +220,7 @@ const PlasticActivityScreen = () => {
         />
       )}
 
-      {!isLoading && upcomingDropOff?.data?.length !== 0 && (
+      {!isLoading && (
         <View
           style={{
             backgroundColor: 'white',

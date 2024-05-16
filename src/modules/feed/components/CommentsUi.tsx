@@ -36,6 +36,7 @@ type Props = {
   incrementCommentsCount: () => void;
   data: Comment[];
   setData: any;
+  commentsCount: number;
 };
 
 const dottedLine = (extraStyles: StyleProp<ViewStyle> = {}) => (
@@ -91,6 +92,7 @@ const Commentsui = ({
   incrementCommentsCount,
   data,
   setData,
+  commentsCount,
 }: Props) => {
   // console.log('🚀 ~ postID:', postID);
   const onClose = () => setVisible(false);
@@ -112,6 +114,7 @@ const Commentsui = ({
           return {
             ...comment,
             nestedComments: [...nestedFetchedComments],
+            repliedCount: 0,
           };
         }
         return comment;
@@ -178,6 +181,7 @@ const Commentsui = ({
           } else {
             updatedComment.nestedComments = [...(comment.nestedComments || []), addedComments];
           }
+          updatedComment.repliesCount = (updatedComment.repliesCount || 0) + 1;
         }
 
         return updatedComment;
@@ -349,7 +353,7 @@ const Commentsui = ({
             </View>
             <View className="flex-row gap-1">
               <Text className="text-black">
-                {data?.length} {data?.length === 1 ? 'comment' : 'comments'}
+                {commentsCount} {commentsCount === 1 ? 'comment' : 'comments'}
               </Text>
             </View>
           </View>

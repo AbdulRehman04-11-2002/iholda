@@ -45,9 +45,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
   // const {} = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
   const { item: routeData } = route.params;
-  const [postId, setPostID] = useState(routeData.bookmark.post._id);
+  const [postId, setPostID] = useState(routeData?.bookmark?._id || routeData?.bookmark?.post?._id);
   const [metId, setMetId] = useState<string>();
-  const [postViewWidth, setPostViewWidth] = useState(wW - 10);
+  // const [postViewWidth, setPostViewWidth] = useState(wW - 10);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const { navigate } = navigation;
@@ -89,7 +89,6 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
   const handleBookmarkPost = () => {
     if (isBookmarking) return;
-    console.log(routeData.bookmark.post._id, ';l;l;l;');
     bookmarkPost({ postId: postId });
   };
 
@@ -496,8 +495,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
         post={item0}
         sheetRef={postOptSheetRef}
         snapPoints={snapPoints}
+        postId={postId}
         bookmarkPost={handleBookmarkPost}
-        openShareModal={() => setPostId(postId)}
+        openShareModal={() => setPostId()}
       />
 
       <SelectUserBottomModal

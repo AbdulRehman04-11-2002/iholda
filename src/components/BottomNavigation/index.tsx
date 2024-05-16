@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../store/auth/userSelectors';
 import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
 import { User } from '../../types/AuthTypes';
+import { fetchChats, updateChatAndMoveToTop } from '../../store/chat/chatSlice';
 
 interface ExtendedBottomTabBarProps extends BottomTabBarProps {
   user?: User;
@@ -34,7 +35,30 @@ const BottomNavigation = ({
   const dispatch = useDispatch();
   const { bottom } = useSafeAreaInsets();
   const { selectedPost } = useSelector(restaurantReviewSelector);
-  console.log('🚀 ~ selectedPost:', selectedPost);
+  const { chats } = useSelector((state: any) => state.chat);
+  const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
+
+  const handleNewMessage = newMessage => {
+    console.log(newMessage, 'newMessage');
+    dispatch(updateChatAndMoveToTop(newMessage.data));
+  };
+
+  useEffect(() => {
+    socketService.emit('reel-chats');
+    socketService.on(`reel-chats/${user._id}`, handleNewMessage);
+    return () => {
+      socketService.removeListener(`reel-chats/${user._id}`, handleNewMessage);
+    };
+  }, [user?._id]);
+
+  useEffect(() => {
+    dispatch(fetchChats());
+    emitMessageStatusUpdate();
+  }, []);
+
+  const emitMessageStatusUpdate = () => {
+    socketService.emit(`reel-chats`);
+  };
 
   useEffect(() => {
     socketService.on(`getNotificationsCount/${user?._id}`, ({ data }) => {
@@ -71,6 +95,7 @@ const BottomNavigation = ({
             <BottomNavigationItem
               key={route}
               notifCount={route !== 'ActivityStack' ? undefined : notifCount}
+              messageIcon={route === 'ProfileStack' && totalUnread > 0 ? true : undefined}
               onPress={() => {
                 console.log('🚀 ~ {state?.routeNames.map ~ route:', route);
                 if (route === 'MomentsStack') {

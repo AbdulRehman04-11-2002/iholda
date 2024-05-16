@@ -18,8 +18,14 @@ import Work from '../containers/Work';
 import { useIsFocused } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
-import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
+import {
+  fetchChats,
+  fetchMessages,
+  resetPagination,
+  updateChatAndMoveToTop,
+} from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
+import socketService from '../../../services/Socket';
 
 const selectChatPagination = state => ({
   currentPage: state.chat.chats.currentPage,

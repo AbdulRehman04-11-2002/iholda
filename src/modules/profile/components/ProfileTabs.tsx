@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { units, width } from '../../../utils/helpers';
+import { useSelector } from 'react-redux';
 
 type Props = {
   activeIndex: number;
@@ -10,22 +11,22 @@ type Props = {
   isAgent?: boolean;
 };
 
-type ProfileTabITemProps = {
+type ProfileTabItemProps = {
   title: string;
   isActive?: boolean;
   onPressTabItem: () => void;
+  unreadCount?: number;
 };
 
-const ProfileTabItem = ({ title, isActive, onPressTabItem }: ProfileTabITemProps) => (
+const ProfileTabItem = ({ title, isActive, onPressTabItem, unreadCount }: ProfileTabItemProps) => (
   <Pressable
     style={{
-      // width: width / 3,
+      flex: 1,
       borderBottomWidth: isActive ? 1 : 0,
       borderBottomColor: colors.saffron,
-      flex: 1,
     }}
     onPress={onPressTabItem}
-    className="justify-center items-center">
+    className="justify-center items-center flex-row">
     <Text
       className={text({
         type: 'r13',
@@ -33,45 +34,59 @@ const ProfileTabItem = ({ title, isActive, onPressTabItem }: ProfileTabITemProps
       })}>
       {title}
     </Text>
+    {unreadCount > 0 && (
+      <View className="absolute w-4 h-4 bg-[#fe0001] justify-center items-center rounded-full right-5 top-4">
+        <Text className="text-white text-[8px]">{unreadCount > 9 ? '9+' : unreadCount}</Text>
+      </View>
+    )}
   </Pressable>
 );
 
-const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Props) => (
-  <View
-    className="flex-row  border-b-b1 bg-white border-black-o-10  w-full"
-    style={{ height: units.vh * 8 }}>
-    <ProfileTabItem
-      title="Profile"
-      onPressTabItem={onPressTabItem(0)}
-      isActive={activeIndex === 0}
-    />
-    <ProfileTabItem
-      title="Community"
-      isActive={activeIndex === 1}
-      onPressTabItem={onPressTabItem(1)}
-    />
-    {/* {isAgent && (
+const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Props) => {
+  const { chats } = useSelector((state: any) => state.chat);
+  const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
+  return (
+    <View
+      className="flex-row  border-b-b1 bg-white border-black-o-10  w-full"
+      style={{ height: units.vh * 8 }}>
+      <ProfileTabItem
+        title="Profile"
+        onPressTabItem={onPressTabItem(0)}
+        isActive={activeIndex === 0}
+      />
+      <ProfileTabItem
+        title="Community"
+        isActive={activeIndex === 1}
+        onPressTabItem={onPressTabItem(1)}
+      />
+      {/* {isAgent && (
       <ProfileTabItem
         title="Work"
         isActive={activeIndex === 2}
         onPressTabItem={onPressTabItem(2)}
       />
     )} */}
-    {isCurrentUser ? (
+      {isCurrentUser ? (
+        <ProfileTabItem
+          title="Wallet"
+          onPressTabItem={onPressTabItem(2)}
+          isActive={activeIndex === 2}
+        />
+      ) : (
+        <ProfileTabItem
+          title="Shared"
+          onPressTabItem={onPressTabItem(2)}
+          isActive={activeIndex === 2}
+        />
+      )}
       <ProfileTabItem
-        title="Wallet"
-        onPressTabItem={onPressTabItem(2)}
-        isActive={activeIndex === 2}
+        title="Slide"
+        isActive={activeIndex === 3}
+        onPressTabItem={onPressTabItem(3)}
+        unreadCount={totalUnread}
       />
-    ) : (
-      <ProfileTabItem
-        title="Shared"
-        onPressTabItem={onPressTabItem(2)}
-        isActive={activeIndex === 2}
-      />
-    )}
-    <ProfileTabItem title="Slide" isActive={activeIndex === 3} onPressTabItem={onPressTabItem(3)} />
-  </View>
-);
+    </View>
+  );
+};
 
 export default ProfileTabs;

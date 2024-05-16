@@ -18,27 +18,6 @@ export const Slide = ({ otherProfile, username }: any) => {
   console.log(chats, 'chats');
   const { user } = useSelector(userSelector);
 
-  const handleNewMessage = newMessage => {
-    console.log(newMessage, 'newMessage');
-    dispatch(updateChatAndMoveToTop(newMessage.data));
-  };
-
-  useEffect(() => {
-    socketService.emit('reel-chats');
-    socketService.on(`reel-chats/${user._id}`, handleNewMessage);
-    return () => {
-      socketService.removeListener(`reel-chats/${user._id}`, handleNewMessage);
-    };
-  }, [user._id, dispatch]);
-
-  useEffect(() => {
-    emitMessageStatusUpdate();
-  }, []);
-
-  const emitMessageStatusUpdate = () => {
-    socketService.emit(`reel-chats`);
-  };
-
   const handlePress = (itemId, selectedUserData) => {
     dispatch(setReelSelectedUserId(selectedUserData));
     setReelsId(itemId);

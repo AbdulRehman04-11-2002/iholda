@@ -35,9 +35,13 @@ const ActivityScreen = () => {
     const currentDate = new Date();
     const providedDate = new Date(dateString);
 
-    const timeDifferenceInSeconds = Math.floor(
-      (currentDate.valueOf() - providedDate.valueOf()) / 1000
+    let timeDifferenceInSeconds = Math.floor(
+      (currentDate.getTime() - providedDate.getTime()) / 1000
     );
+
+    if (timeDifferenceInSeconds < 0) {
+      timeDifferenceInSeconds = Math.abs(timeDifferenceInSeconds);
+    }
 
     if (timeDifferenceInSeconds < 60) {
       return `${timeDifferenceInSeconds}s`;

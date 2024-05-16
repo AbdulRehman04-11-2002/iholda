@@ -390,13 +390,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   Total{'\n'}
                   Community points
                 </Text>
-                {/* {user?.isPlasticAgent && !otherUser && ( */}
-                <Pressable
-                  className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-                  onPress={() => navigation.navigate('PlasticRescue')}>
-                  <Text className="text-white text-sm">Agent</Text>
-                </Pressable>
-                {/* )} */}
+                {user?.isPlasticAgent && !otherUser && (
+                  <Pressable
+                    className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
+                    onPress={() => navigation.navigate('PlasticActivityScreen')}>
+                    <Text className="text-white text-sm">Agent</Text>
+                  </Pressable>
+                )}
               </View>
               <View className="justify-center items-center">
                 <View

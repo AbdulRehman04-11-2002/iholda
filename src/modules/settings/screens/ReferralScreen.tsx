@@ -11,7 +11,7 @@ import { LinkIcon } from '../../../../assets/link';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
 import { useSettingActions } from '../hooks/useSettingsActions';
 import { selectUser } from '../../../store/userDataSlice';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { selectInvitedInvitees, selectPendingInvitees } from '../../../store/settings/inviteeSlice';
@@ -19,6 +19,7 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import Share from 'react-native-share';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 export const ReferralScreen = ({ navigation }) => {
   const { handleGetInvitees } = useSettingActions();
@@ -27,16 +28,16 @@ export const ReferralScreen = ({ navigation }) => {
   const invitedInviteesWithEmptyObjects = [...invitedInvitees];
   const pendingInviteesWithEmptyObjects = [...pendingInvitees];
   const [pendingModal, setPendingModal] = useState(false);
+  const dispatch = useDispatch();
 
   const InvitedUser = ({ avatar, name, userId }: any) => {
     return (
       <TouchableOpacity
         style={{ paddingHorizontal: 3 }}
-        onPress={() =>
-          navigation.navigate('OtherUserProfileMain', {
-            userId: userId,
-          })
-        }>
+        onPress={() => {
+          dispatch(setOtherUserProfileId(userId));
+          navigation.navigate('OtherUserProfileMain');
+        }}>
         {avatar ? (
           <Userpic size={56} source={{ uri: avatar }} />
         ) : name ? (

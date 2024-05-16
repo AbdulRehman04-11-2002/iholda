@@ -25,8 +25,11 @@ import {
 import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 
-const OtherUserProfileScreen = ({ route, navigation }: any) => {
-  const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
+const OtherUserProfileScreen = ({ navigation }: any) => {
+  const { isRecordButtonVisible, otherUserProfileId } = useSelector(state => ({
+    isRecordButtonVisible: state.ui.isRecordButtonVisible,
+    otherUserProfileId: state.ui.otherUserProfileId,
+  }));
   const tokenSelector = useSelector(tokensSelector);
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
@@ -47,7 +50,7 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
 
   const getUser = async () => {
     try {
-      const response = await fetch(Api.baseUrl + `user?userId=${route.params.userId}`, {
+      const response = await fetch(Api.baseUrl + `user?userId=${otherUserProfileId}`, {
         method: 'GET',
         headers: Api._getAuthorization(tokenSelector.token),
       });
@@ -110,10 +113,10 @@ const OtherUserProfileScreen = ({ route, navigation }: any) => {
   });
 
   useEffect(() => {
-    const payload = { userId: route.params.userId, page: 1 };
+    const payload = { userId: otherUserProfileId, page: 1 };
     console.log('Something');
     dispatch(fetchMessages(payload));
-  }, [dispatch, isRecordButtonVisible, route.params.userId]);
+  }, [dispatch, isRecordButtonVisible, otherUserProfileId]);
 
   const joinedMonthAndYear = formattedDate;
   // const { joinedMonthAndYear } = useSelector(userCommonInformationSelector);

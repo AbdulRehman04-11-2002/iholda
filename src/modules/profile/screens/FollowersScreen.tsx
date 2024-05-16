@@ -14,13 +14,14 @@ import { text } from '../../../theme/text';
 import FolloweTabItem from '../components/FollowerTabItem';
 import Api from '../../../services/Api';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useNavigation } from '@react-navigation/native';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Icons from '../../../components/Icons';
 import CustomHeader from '../../../components/Header/CustomHeader';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 const FollowersScreen = ({ route, navigation }: any) => {
   const [tabIndex, setTabIndex] = useState<0 | 1 | 2>(route.params.index);
@@ -30,7 +31,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
   const [isLoading, setIsLoading] = useState(false);
   const otherUserId = route.params?.userId;
   const otherUsername = route.params?.userName;
-
+  const dispatch = useDispatch();
   const isMe = (id: string) => id === user?._id;
 
   async function getData() {
@@ -156,12 +157,11 @@ const FollowersScreen = ({ route, navigation }: any) => {
             return (
               <TouchableOpacity
                 onPress={() => {
-                  navigation?.navigate(
-                    isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain',
-                    {
-                      userId: item?._id,
-                    }
-                  );
+                  const isCurrentUser = isMe(item?._id ?? '');
+                  if (!isCurrentUser) {
+                    dispatch(setOtherUserProfileId(item?._id));
+                  }
+                  navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
                 }}
                 className="p-2 flex-row items-center px-4">
                 <Image

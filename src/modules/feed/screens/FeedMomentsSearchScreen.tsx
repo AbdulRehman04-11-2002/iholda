@@ -29,6 +29,7 @@ import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
 import SearchRestaurant from '../components/Search/SearchRestaurant';
 import { storage } from '../../../../App';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -262,9 +263,11 @@ const FeedMomentsSearchScreen = () => {
         isMe(item?._id ?? '') ? null : (
           <UserItem
             onPress={() => {
-              navigate(isMe(item?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain', {
-                userId: item?._id,
-              });
+              const isCurrentUser = isMe(item?._id ?? '');
+              if (!isCurrentUser) {
+                dispatch(setOtherUserProfileId(item?._id));
+              }
+              navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
             }}
             mediaId={item?.photo?.mediaId}
             metPeopleCount={item?.metPeopleCount}

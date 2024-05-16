@@ -17,6 +17,7 @@ import { selectUser } from '../../../store/userDataSlice';
 import colors from '../../../theme/colors';
 import socketService from '../../../services/Socket';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 const ActivityScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -100,9 +101,11 @@ const ActivityScreen = () => {
 
   const isMe = (id: string) => id === user?._id;
   const navigateToUserProfile = (userId: any) => {
-    navigation?.navigate(isMe(userId) ? 'ProfileStack' : 'OtherUserProfileMain', {
-      userId: userId,
-    });
+    const isCurrentUser = isMe(item?._id ?? '');
+    if (!isCurrentUser) {
+      dispatch(setOtherUserProfileId(item?._id));
+    }
+    navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
   };
 
   useEffect(() => {

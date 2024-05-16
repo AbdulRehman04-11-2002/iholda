@@ -20,8 +20,9 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { User } from '../../../types/AuthTypes';
 import { useNavigation } from '@react-navigation/native';
 import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 type Props = {
   top: number;
@@ -67,7 +68,7 @@ const ProfileHeader = ({
   const tabHeight = units.vh * 8;
   const myUser: any = useSelector(userSelector);
   console.log('🚀 ~ myUser:', myUser.user);
-
+  const dispatch = useDispatch();
   // const {navigate}: any = useNavigation();
   const isMe = (id: string) => id === user?._id;
 
@@ -157,9 +158,11 @@ const ProfileHeader = ({
             Joined {monthAndYear} {invitedBy?.userName ? 'invited by' : null}{' '}
             <TouchableWithoutFeedback
               onPress={() => {
-                navigate(isMe(invitedBy?._id ?? '') ? 'ProfileStack' : 'OtherUserProfileMain', {
-                  userId: invitedBy?._id,
-                });
+                const isCurrentUser = isMe(invitedBy?._id ?? '');
+                if (!isCurrentUser) {
+                  dispatch(setOtherUserProfileId(invitedBy?._id));
+                }
+                navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
               }}>
               <Text className={text({ type: 'b13' })}>
                 {invitedBy?.userName && '@' + invitedBy?.userName}

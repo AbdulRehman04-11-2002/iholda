@@ -4,6 +4,8 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
 import Toast from 'react-native-toast-message';
+import { useDispatch } from 'react-redux';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 type Props = {
   index: number;
@@ -37,12 +39,15 @@ const LeaderBoardTeamUpItem = ({
   isUser2Deleted,
 }: Props) => {
   const isMe = (id: string) => id === logginUserID;
-
+  const dispatch = useDispatch();
   const navigateToUserScreen = (userId: string, isUserDeleted: boolean) => {
-    if (!checkIfUserDeleted(isUserDeleted))
-      navigation?.navigate(isMe(userId) ? 'ProfileStack' : 'OtherUserProfileMain', {
-        userId: userId,
-      });
+    if (!checkIfUserDeleted(isUserDeleted)) {
+      const isCurrentUser = isMe(userId ?? '');
+      if (!isCurrentUser) {
+        dispatch(setOtherUserProfileId(userId));
+      }
+      navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+    }
   };
 
   const checkIfUserDeleted = (isDeleted: boolean) => {

@@ -3,9 +3,12 @@ import Modal from 'react-native-modal';
 import { Userpic } from 'react-native-userpic';
 import { getImageLink } from '../../modules/moments/helpers/imageHelpers';
 import { useNavigation } from '@react-navigation/native';
+import { setOtherUserProfileId } from '../../store/uiSlice';
+import { useDispatch } from 'react-redux';
 
 export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
   const navigation = useNavigation();
+  const dispatch = useDispatch();
   return (
     <Modal
       isVisible={isVisible}
@@ -30,9 +33,8 @@ export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
               <TouchableOpacity
                 onPress={() => {
                   onClose();
-                  navigation.navigate('OtherUserProfileMain', {
-                    userId: user?.invitee?._id,
-                  });
+                  dispatch(setOtherUserProfileId(user?.invitee?._id));
+                  navigation.navigate('OtherUserProfileMain');
                 }}>
                 {user?.invitee?.photo?.mediaId ? (
                   <Image

@@ -10,9 +10,10 @@ import { useState } from 'react';
 import Api from '../../../services/Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 type FeedItemDetailsBarProps = {
-  dispatch:any;
+  dispatch: any;
   paddingBottom?: number;
   restaurantData?: any;
   userFirst: {
@@ -41,7 +42,7 @@ type FeedItemDetailsBarProps = {
   loggedInUser: any;
 };
 
-const StarRating = ({ rating }:any) => {
+const StarRating = ({ rating }: any) => {
   let stars = [];
   for (let i = 1; i <= 5; i++) {
     stars.push(
@@ -69,7 +70,7 @@ const FeedItemDetailsBar = ({
   dispatch,
   rating,
   restaurantData,
-  loggedInUser: user
+  loggedInUser: user,
 }: FeedItemDetailsBarProps) => {
   const [isFollowed, setIsFollowed] = useState(false);
   const [isFollowed2, setIsFollowed2] = useState(false);
@@ -131,11 +132,13 @@ const FeedItemDetailsBar = ({
           </View>
           <View className="flex-row mb-3 items-center">
             <TouchableOpacity
-              onPress={() =>
-                navigate(isMe(userId1) ? 'ProfileStack' : 'OtherUserProfileMain', {
-                  userId: userId1,
-                })
-              }
+              onPress={() => {
+                const isCurrentUser = isMe(userId1 ?? '');
+                if (!isCurrentUser) {
+                  dispatch(setOtherUserProfileId(userId1));
+                }
+                navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+              }}
               className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center">
               <Image
                 source={{ uri: getImageLink(userFirst?.avatar?.mediaId) }}
@@ -151,11 +154,13 @@ const FeedItemDetailsBar = ({
             </TouchableOpacity>
             {userSecond?.username ? (
               <TouchableOpacity
-                onPress={() =>
-                  navigate(isMe(userId2) ? 'ProfileStack' : 'OtherUserProfileMain', {
-                    userId: userId2,
-                  })
-                }
+                onPress={() => {
+                  const isCurrentUser = isMe(userId2 ?? '');
+                  if (!isCurrentUser) {
+                    dispatch(setOtherUserProfileId(userId2));
+                  }
+                  navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+                }}
                 className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400">
                 <Image
                   source={{ uri: getImageLink(userSecond?.avatar?.mediaId) }}
@@ -175,7 +180,7 @@ const FeedItemDetailsBar = ({
 
               <Text
                 onPress={() => {
-                  if(!dispatch || !restaurantData) return;
+                  if (!dispatch || !restaurantData) return;
                   dispatch(setSelectedRestaurant(restaurantData));
                   navigate('RestaurentDetail', { item: restaurantData });
                 }}
@@ -190,11 +195,13 @@ const FeedItemDetailsBar = ({
           </View>
           <View className="flex-row">
             <TouchableOpacity
-              onPress={() =>
-                navigate(isMe(userId1) ? 'ProfileStack' : 'OtherUserProfileMain', {
-                  userId: userId1,
-                })
-              }>
+              onPress={() => {
+                const isCurrentUser = isMe(userId1 ?? '');
+                if (!isCurrentUser) {
+                  dispatch(setOtherUserProfileId(userId1));
+                }
+                navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+              }}>
               <Text
                 className={text({
                   type: 'r20',
@@ -215,11 +222,13 @@ const FeedItemDetailsBar = ({
             ) : null}
             {userSecond?.username ? (
               <TouchableOpacity
-                onPress={() =>
-                  navigate(isMe(userId2) ? 'ProfileStack' : 'OtherUserProfileMain', {
-                    userId: userId2,
-                  })
-                }>
+                onPress={() => {
+                  const isCurrentUser = isMe(userId2 ?? '');
+                  if (!isCurrentUser) {
+                    dispatch(setOtherUserProfileId(userId2));
+                  }
+                  navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+                }}>
                 <Text
                   className={text({
                     type: 'r20',

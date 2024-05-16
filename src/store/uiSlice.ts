@@ -5,6 +5,7 @@ export const uiSlice = createSlice({
   initialState: {
     isRecordButtonVisible: false,
     selectedUserData: null,
+    otherUserProfileId: null,
   },
   reducers: {
     toggleRecordButtonVisibility: state => {
@@ -16,10 +17,17 @@ export const uiSlice = createSlice({
     setReelSelectedUserId: (state, action) => {
       state.selectedUserData = action.payload;
     },
+    setOtherUserProfileId: (state, action) => {
+      state.otherUserProfileId = action.payload;
+    },
   },
 });
 
-export const { toggleRecordButtonVisibility, setRecordButtonFalse, setReelSelectedUserId } =
-  uiSlice.actions;
+export const {
+  toggleRecordButtonVisibility,
+  setRecordButtonFalse,
+  setReelSelectedUserId,
+  setOtherUserProfileId,
+} = uiSlice.actions;
 
 export default uiSlice.reducer;

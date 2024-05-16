@@ -6,6 +6,8 @@ import { units } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
+import { useDispatch } from 'react-redux';
 
 type Props = {
   winners: { first: RankItemType; second: RankItemType; third: RankItemType };
@@ -14,14 +16,17 @@ type Props = {
 
 const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
   const navigation: any = useNavigation();
-
+  const dispatch = useDispatch();
   const isMe = (id: string) => id === logginUserID;
 
   const navigateToUserScreen = (user: RankItemType) => {
-    if (!checkIfUserDeleted(user.isUser1Deleted))
-      navigation?.navigate(isMe(user?.userId) ? 'ProfileStack' : 'OtherUserProfileMain', {
-        userId: user?.userId,
-      });
+    if (!checkIfUserDeleted(user.isUser1Deleted)) {
+      const isCurrentUser = isMe(user?.userId ?? '');
+      if (!isCurrentUser) {
+        dispatch(setOtherUserProfileId(user?.userId));
+      }
+      navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+    }
   };
 
   const checkIfUserDeleted = (isDeleted: boolean) => {

@@ -45,14 +45,11 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
     onPress={onPress}
     className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4">
     <View className="flex-row items-center">
-      <View
-        className=
-       " min-w-[24px] min-h-[24px]' : 'w-[24px] h-[24px] justify-center items-center px-2 bg-saffron rounded-full mr-3">
+      <View className=" min-w-[24px] min-h-[24px]' : 'w-[24px] h-[24px] justify-center items-center px-2 bg-saffron rounded-full mr-3">
         <Text className={text({ class: 'text-black' })}>
           {count}
           {/* {k && 'K'}
-          {percent && '%'} */}
-          {' '}
+          {percent && '%'} */}{' '}
         </Text>
       </View>
       <View>
@@ -112,7 +109,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
         return;
       }
       const res: any = await Api.getUserActivityStatus(user?._id);
-      console.log('🚀 ~ getData ~ res2:invited by', res?.data,otherUser);
+      console.log('🚀 ~ getData ~ res2:invited by', res?.data, otherUser);
       setActivityStatus(res?.data);
     } catch (error) {
       console.log('🚀 ~ getData ~ error:', error);

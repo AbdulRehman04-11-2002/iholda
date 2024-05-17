@@ -425,11 +425,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 </View>
               </View>
               <Pressable className="mt-5 items-center" onPress={handleModal}>
-                <View className="bg-[#707070] py-4 px-8 rounded-full">
-                  <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
-                    Start a tree with <Text className="font-black">username</Text>
-                  </Text>
-                </View>
+                {otherUser && (
+                  <View className="bg-[#707070] py-4 px-8 rounded-full">
+                    <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
+                      Start a tree with <Text className="font-black">username</Text>
+                    </Text>
+                  </View>
+                )}
               </Pressable>
               <View className="mt-5 mb-8">
                 {/* <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>

@@ -23,8 +23,8 @@ import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 export const ReferralScreen = ({ navigation }) => {
   const { handleGetInvitees } = useSettingActions();
-  const invitedInvitees = useSelector(selectInvitedInvitees) || [];
-  const pendingInvitees = useSelector(selectPendingInvitees) || [];
+  const invitedInvitees = (useSelector(selectInvitedInvitees) || []).slice(0, 5);
+  const pendingInvitees = (useSelector(selectPendingInvitees) || []).slice(0, 5);
   const invitedInviteesWithEmptyObjects = [...invitedInvitees];
   const pendingInviteesWithEmptyObjects = [...pendingInvitees];
   const [pendingModal, setPendingModal] = useState(false);
@@ -157,10 +157,10 @@ export const ReferralScreen = ({ navigation }) => {
             contentContainerStyle={{ marginVertical: 10 }}>
             {invitedInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
-                key={invitee?._id}
-                avatar={invitee?.invitee?.photo && getImageLink(invitee?.invitee?.photo.mediaId)}
-                userId={invitee?.invitee?._id}
-                name={invitee?.invitee?.userName}
+                key={index}
+                avatar={invitee?.photo && getImageLink(invitee?.photo.mediaId)}
+                userId={invitee?._id}
+                name={invitee?.userName}
               />
             ))}
           </ScrollView>
@@ -178,10 +178,10 @@ export const ReferralScreen = ({ navigation }) => {
             contentContainerStyle={{ marginVertical: 3 }}>
             {pendingInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
-                key={invitee?._id}
-                avatar={invitee?.invitee?.photo && getImageLink(invitee?.invitee?.photo.mediaId)}
-                userId={invitee?.invitee?._id}
-                name={invitee?.invitee?.userName}
+                key={index}
+                avatar={invitee?.photo && getImageLink(invitee?.photo.mediaId)}
+                userId={invitee?._id}
+                name={invitee?.userName}
               />
             ))}
           </ScrollView>

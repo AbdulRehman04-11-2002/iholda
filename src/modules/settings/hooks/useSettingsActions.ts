@@ -301,14 +301,14 @@ export const useSettingActions = () => {
         .headers({ ...Api._getAuthorization(tokens.token) })
         .get()
         .json(result => {
-          console.log(result.data.invitationData, 'klililhdsl');
+          console.log(result.data.data, 'klililhdsl'); // Ensure this prints the correct data
           return result;
         });
-      const invitedInvitees = response?.data?.invitationData.filter(
-        invitee => invitee.status === 'accepted'
+      const invitedInvitees = response?.data?.data?.filter(
+        invitee => invitee.isInviterRewarded === true
       );
-      const pendingInvitees = response?.data?.invitationData.filter(
-        invitee => invitee.status === 'pending'
+      const pendingInvitees = response?.data?.data?.filter(
+        invitee => invitee.isInviterRewarded === false
       );
       dispatch(setInvitees({ invitedInvitees, pendingInvitees }));
       console.log('Invitees:', response);

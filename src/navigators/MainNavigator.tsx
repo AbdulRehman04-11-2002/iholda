@@ -57,6 +57,9 @@ import Harvesting from '../modules/profile/screens/Harvesting';
 import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 import PlasticRescue from '../modules/activity/screens/PlasticRescue';
+import { useQuery } from 'react-query';
+import { MMKV } from 'react-native-mmkv';
+const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
 
@@ -74,7 +77,25 @@ export default function MainNavigator({ fcmToken }: any) {
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
   const { status } = userAppInit();
-  console.log('🚀 ~ MainNavigator ~ status:', status);
+  const [activeTime, setActiveTime] = React.useState(storage.getNumber('activeTime') || 0);
+  const [lastActiveDate, setLastActiveDate] = React.useState(
+    storage.getString('lastActiveDate') || new Date().toISOString().split('T')[0]
+  );
+  const timerRef = React.useRef(null);
+
+  const { refetch: refetchInfluenceApi } = useQuery(
+    'minsUsageIncrementInfluence',
+    () => Api.minsUsageIncrementInfluence(userData?.user?._id),
+    {
+      enabled: false,
+      onSuccess: data => {
+        console.log('Influence API hit successfully', data);
+      },
+      onError: error => {
+        console.error('Failed to hit influence API:', error);
+      },
+    }
+  );
 
   React.useEffect(() => {
     socketService.initializeSocket();
@@ -87,6 +108,33 @@ export default function MainNavigator({ fcmToken }: any) {
       dispatch(setFcmToken(fcmToken));
     }
   }, [fcmToken]);
+
+  React.useEffect(() => {
+    if (userData?.user?._id) {
+      timerRef.current = setInterval(() => {
+        const currentDate = new Date().toISOString().split('T')[0];
+        if (currentDate !== lastActiveDate) {
+          setActiveTime(0);
+          setLastActiveDate(currentDate);
+          storage.set('activeTime', 0);
+          storage.set('lastActiveDate', currentDate);
+        } else {
+          setActiveTime(prevTime => {
+            const newTime = prevTime + 1;
+            storage.set('activeTime', newTime);
+            if (newTime === 1800) {
+              refetchInfluenceApi();
+            }
+            return newTime;
+          });
+        }
+      }, 1000);
+    }
+
+    return () => {
+      clearInterval(timerRef.current);
+    };
+  }, [userData, lastActiveDate, refetchInfluenceApi]);
 
   if (status === 'IDLE' || status === 'LOADING') {
     return (

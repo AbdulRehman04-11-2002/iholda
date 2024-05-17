@@ -726,6 +726,15 @@ class ApiClass {
     }
   };
 
+  minsUsageIncrementInfluence = async (id: string): Promise<{ data: any }> =>
+    await this.externalApi
+      .url(`user/add-influence/${id}`)
+      .headers({
+        ...this._getAuthorization(this.token),
+      })
+      .put()
+      .json(result => result);
+
   approvedPlasticDelivery = async ({
     plasticId,
     plastics,

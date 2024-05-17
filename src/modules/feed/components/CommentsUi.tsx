@@ -12,6 +12,7 @@ import {
   TouchableWithoutFeedback,
   TouchableOpacity,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { text as themeText } from '../../../theme/text';
@@ -413,68 +414,75 @@ const Commentsui = ({
                   placeholder="Write a comment"
                   className="flex-1 text-black"
                 />
-                <Ionicons
-                  onPress={() => {
-                    console.log('sendnig', isLoading);
-                    if (isLoading) return;
-                    if (!inp) return;
-                    setIsLoading(true);
+                {isLoading ? (
+                  <ActivityIndicator size="small" color="black" />
+                ) : (
+                  <Ionicons
+                    onPress={() => {
+                      if (isLoading || !inp) return;
+                      setIsLoading(true);
 
-                    const commentReqBody: CommentReqBody = {
-                      post: postID,
-                      text: inp,
-                    };
-                    if (selectedComment) commentReqBody['parent'] = selectedComment._id;
-                    else if (incrementCommentsCount) incrementCommentsCount();
-                    console.log(selectedComment, 'selectedComment');
-                    const commentData: Comment = {
-                      _id: Math.random().toString(),
-                      createdAt: new Date().toString(),
-                      likes: [],
-                      nestedComments: [],
-                      post: postID,
-                      text: inp,
-                      updatedAt: new Date().toString(),
-                      user: {
-                        _id: user.user?._id ?? '',
-                        photo: {
-                          mediaId: user.user?.photo?.mediaId ?? '',
-                          mediaType: 'photo',
+                      const commentReqBody: CommentReqBody = {
+                        post: postID,
+                        text: inp,
+                        parent: selectedComment ? selectedComment._id : undefined,
+                      };
+                      addComment(commentReqBody, {
+                        onSuccess: createdCommentData => {
+                          console.log('Comment added with actual ID:', createdCommentData.data._id);
+                          const commentData: Comment = {
+                            _id: createdCommentData.data._id,
+                            createdAt: new Date().toString(),
+                            likes: [],
+                            nestedComments: [],
+                            post: postID,
+                            text: inp,
+                            updatedAt: new Date().toString(),
+                            user: {
+                              _id: user.user?._id ?? '',
+                              photo: {
+                                mediaId: user.user?.photo?.mediaId ?? '',
+                                mediaType: 'photo',
+                              },
+                              userName: user.user?.userName ?? '',
+                            },
+                            parent: commentReqBody.parent,
+                          };
+
+                          if (selectedComment) {
+                            const updatedCommentsData = updateComment(
+                              data,
+                              selectedComment._id,
+                              undefined,
+                              commentData
+                            );
+                            setData(updatedCommentsData);
+                          } else {
+                            setData(prevData => [...prevData, commentData]);
+                          }
+
+                          if (!selectedComment) {
+                            scrollViewRef.current?.scrollTo({
+                              x: 0,
+                              y: _scrollToBottomY,
+                              animated: true,
+                            });
+                          }
+                          setInp('');
+                          setSelectedComment(null);
+                          setIsLoading(false);
                         },
-                        userName: user.user?.userName ?? '',
-                      },
-                      parent: commentReqBody?.parent ?? undefined,
-                    };
-
-                    if (selectedComment) {
-                      const updatedCommentsData = updateComment(
-                        data,
-                        selectedComment._id,
-                        undefined,
-                        commentData
-                      );
-                      setData(updatedCommentsData);
-                    } else setData((prevData: any) => [...prevData, { ...commentData }]);
-
-                    if (!selectedComment)
-                      scrollViewRef?.current?.scrollTo({
-                        x: 0,
-                        y: _scrollToBottomY,
-                        animated: true,
+                        onError: error => {
+                          console.error('Error adding comment:', error);
+                          setIsLoading(false);
+                        },
                       });
-                    setInp('');
-                    setSelectedComment(null);
-                    setIsLoading(false);
-                    addComment(commentReqBody, {
-                      onSuccess: createdCommentData => {
-                        console.log(createdCommentData);
-                      },
-                    });
-                  }}
-                  name="send"
-                  color={'#1236f3'}
-                  size={19}
-                />
+                    }}
+                    name="send"
+                    color={'#1236f3'}
+                    size={19}
+                  />
+                )}
               </View>
             </View>
           </View>

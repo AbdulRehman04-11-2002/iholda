@@ -17,6 +17,7 @@ import mime from 'mime';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideCompressor } from 'react-native-compressor';
 import * as RNFS from '@dr.pogodin/react-native-fs';
+import { FFmpegKit, FFprobeKit, SessionState } from 'ffmpeg-kit-react-native';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -26,7 +27,7 @@ import {
   postMomentsParamsSelector,
 } from '../../../store/moments/momentsSelectors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { resetState } from '../../../store/moments/momentsSlice';
+import { addMoment, replaceMoments, resetState } from '../../../store/moments/momentsSlice';
 import { PostScreenParams } from '../../../types/MomentsTypes';
 import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
@@ -54,6 +55,7 @@ import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { UploadItemI } from '../types';
 import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
+import { useStopwatch } from '../../../hooks/useStopWatch';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -77,7 +79,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [isRecording, setIsRecording] = useState(false);
   const [visibility, setVisiblity] = useState('Everyone');
   const [selectedUsers, setSelectedUsers] = useState([]);
-  const { token } = useSelector(tokensSelector);
+  // const { token } = useSelector(tokensSelector);
+  const { reset: resetStopWatch, seconds, start, stop } = useStopwatch();
+
   const snapPoints = useMemo(() => ['25%'], []);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
@@ -126,7 +130,11 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     // });
   }
 
+  console.log('🚀 ~ moments:', moments[0]?.localUri);
   console.log('🚀 ~ moments:', moments[0]?.type);
+
+  console.log('🚀 ~ moments:1', moments[1]?.localUri);
+  console.log('🚀 ~ moments:1', moments[1]?.type);
   // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
 
   // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
@@ -152,6 +160,179 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const closePostSheet = () => {
     postOptSheetRef.current?.close();
+  };
+
+  function generateRandomId(length: number) {
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    const charactersLength = characters.length;
+    for (let i = 0; i < length; i++) {
+      result += characters.charAt(Math.floor(Math.random() * charactersLength));
+    }
+    return result;
+  }
+
+  const convertImageToVideo = async (mediaPath: string) => {
+    try {
+      const isVideo = mime.getType(mediaPath)?.toLowerCase()?.includes('video');
+      if (isVideo) return mediaPath;
+
+      if (!mediaPath.includes('private')) {
+        mediaPath = mediaPath.replace('/var', '/private/var');
+      }
+      mediaPath = mediaPath.replace('file://', '');
+
+      const randomId = generateRandomId(4);
+      const outputPath =
+        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
+
+      let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
+      if (!isVideo) outputFilePath = outputFilePath.replace(/\.[^.]+$/, '.mp4');
+
+      const command = `-loop 1 -i ${mediaPath} -c:v libx264 -t ${seconds} -pix_fmt yuv420p -vf scale=${1280}:${720} ${outputFilePath}`;
+      console.log('~ command:', command);
+
+      // Execute ffmpeg command
+      const result = await FFmpegKit.execute(command);
+
+      const resultState = await result.getState();
+      console.log('~ resultState:', resultState);
+
+      resetStopWatch();
+
+      if (resultState === SessionState.COMPLETED) {
+        console.log('Audio added successfully');
+        // Handle success
+        console.log('~ outputFilePath:', outputFilePath);
+
+        return outputFilePath;
+      } else {
+        console.log('Error adding audio:', result);
+
+        // Handle error
+      }
+      return null;
+    } catch (error) {
+      console.error('Error adding audio to video:', error);
+      resetStopWatch();
+      return null;
+    }
+  };
+
+  const addAudioToVideo2 = async (mediaPath: string, audioPath: string) => {
+    try {
+      setIsLoading(true);
+
+      const isVideo = mime.getType(mediaPath)?.toLowerCase()?.includes('video');
+      if (!isVideo) {
+        const convertedVideo = await convertImageToVideo(mediaPath);
+        if (!convertedVideo) return null;
+        mediaPath = convertedVideo;
+      }
+
+      if (!mediaPath.includes('private')) {
+        mediaPath = mediaPath.replace('/var', '/private/var');
+      }
+      mediaPath = mediaPath.replace('file://', '');
+
+      if (!audioPath.includes('private')) {
+        audioPath = audioPath.replace('/var', '/private/var');
+      }
+      audioPath = audioPath.replace('file://', '');
+
+      // Get duration of video and audio
+      let videoSession = null;
+      if (isVideo) videoSession = await FFprobeKit.getMediaInformation(mediaPath);
+      const videoDuration = videoSession ? await videoSession.getDuration() : 0;
+      console.log('~ videoDuration:', videoDuration);
+
+      const audioInfo = await FFprobeKit.getMediaInformation(audioPath);
+      const audioDuration = await audioInfo.getDuration();
+      console.log('~ audioDuration:', audioDuration);
+
+      const randomId = generateRandomId(4);
+      const outputPath =
+        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
+
+      const outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
+      const command = `-i ${mediaPath} -stream_loop -1 -i ${audioPath} -c:v copy -c:a aac -max_muxing_queue_size 9999 -shortest -fflags +shortest -max_interleave_delta 200M -map 0:v -map 1:a ${outputFilePath}`;
+
+      console.log('~ command:', command);
+
+      // Execute ffmpeg command
+      const result = await FFmpegKit.execute(command);
+
+      const resultState = await result.getState();
+      console.log('~ resultState:', resultState);
+
+      if (resultState === SessionState.COMPLETED) {
+        console.log('Audio added successfully');
+        // Handle success
+        console.log('~ outputFilePath:', outputFilePath);
+
+        dispatch(
+          replaceMoments({
+            base64: '',
+            type: 'VIDEO',
+            localUri: outputFilePath || '',
+            size: 10,
+          })
+        );
+      } else {
+        console.log('Error adding audio:', result);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Something went wrong while adding audio',
+        });
+        // Handle error
+      }
+      setIsLoading(false);
+    } catch (error) {
+      console.error('Error adding audio to video:', error);
+      Alert.alert('Error', 'Failed to add audio to video.');
+      setIsLoading(false);
+    }
+  };
+
+  const compressVideo = async (mediaPath: string) => {
+    try {
+      const isVideo = mime.getType(mediaPath)?.toLowerCase()?.includes('video');
+      if (!isVideo) return null;
+
+      if (!mediaPath.includes('private')) {
+        mediaPath = mediaPath.replace('/var', '/private/var');
+      }
+      mediaPath = mediaPath.replace('file://', '');
+
+      const outputPath =
+        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `/storage/emulated/0/Download/`;
+
+      const randomId = generateRandomId(4);
+      let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
+
+      let command = `-i ${mediaPath} -c:v libx264 -crf 23 -c:a aac -b:a 128k ${outputFilePath}`;
+
+      // Execute ffmpeg command
+      const result = await FFmpegKit.execute(command);
+
+      const resultState = await result.getState();
+      console.log('~ resultState:', resultState);
+
+      if (resultState === SessionState.COMPLETED) {
+        console.log('Video compressed successfully');
+        // Handle success
+        console.log('~ outputFilePath:', outputFilePath);
+        return outputFilePath;
+      } else {
+        console.log('Error compressing:', result);
+        return null;
+        // Handle error
+      }
+    } catch (error) {
+      console.error('Error compressing video:', error);
+      return null;
+    }
   };
 
   const createPost = (filesData: any) => {
@@ -207,6 +388,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       },
     });
   };
+
   const makePost = async () => {
     try {
       if (isLoading) return;
@@ -226,22 +408,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
 
         if (isVideo) {
-          const result = await VideCompressor.compress(
-            mediaUri,
-            { compressionMethod: 'auto' },
-            cProgress => {
-              // console.log('Compression Progress: ', progress);
-              const progressPercentage = cProgress * 100;
-              console.log('🚀 ~ makePost ~ progressPercentage:', progressPercentage);
-              // const progressPercentage = mapProgress(cProgress * 100);
+          // const result = await VideCompressor.compress(mediaUri, {}, cProgress =>
+          //   console.log('progressPercentage:', cProgress * 100)
+          // );
+          // const result = 'file://'+mediaUri;
+          const result = await compressVideo(mediaUri);
+          // console.log('🚀 ~ makePost ~ result:', result);
 
-              // let progressPercentage = parseInt(progress);
-              // progressPercentage = progressPercentage - progressPercentage / 2;
-              // dispatch(updateProgress({ id, progress: progressPercentage }));
-            }
-          );
-
-          let newVideoUri = mediaUri;
+          let newVideoUri = result ? 'file://' + result : mediaUri;
           console.log('🚀 ~ newVideoUri:', newVideoUri);
 
           if (Platform.OS === 'android') {
@@ -270,7 +444,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           }
 
           const thumbnailResult = await createThumbnail({
-            url: result,
+            url: newVideoUri,
             timeStamp: 1000,
           });
           console.log('🚀 ~ thumbnailResult.path:', thumbnailResult?.path);
@@ -313,10 +487,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         }
       }
 
-      const audioUri = recordedUri?.replace('file:////', 'file:///');
-      // const audioUri = recordedUri;
       console.log('🚀 ~ makePost ~ thumbnailObject:', thumbnailObject);
-      console.log('🚀 ~ makePost ~ audioUri:', audioUri);
 
       const media: any = imageObject?.uri ? imageObject : videoObject;
       console.log('🚀 ~ makePost ~ media:', media);
@@ -345,16 +516,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           id,
         },
       ];
-
-      if (audioUri) {
-        uploadData.push({
-          name: 'audio',
-          filename: audioUri.split('/').pop(),
-          type: 'audio/mp4',
-          data: audioUri,
-          id,
-        });
-      }
 
       if (thumbnailObject?.uri) {
         uploadData.push({
@@ -385,15 +546,19 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       });
 
       const promises = uploadData.map((item, index) =>
-        startUpload({
-          name: item.filename,
-          type: item.type,
-          uri: item.data,
-          field: item.name,
-          progressId: item.id,
-          totalItems: uploadData.length,
-          itemIndex: index,
-        })
+        startUpload(
+          {
+            name: item.filename,
+            type: item.type,
+            uri: item.data,
+            field: item.name,
+            progressId: item.id,
+            totalItems: uploadData.length,
+            itemIndex: index,
+          },
+          // @ts-ignore
+          item.name
+        )
       );
       // Use Promise.all instead if you want to throw an error from a timeout or error.
       // As of October 2022 you have to polyfill allSettled in React Native.
@@ -416,8 +581,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         if (responseBody?.statusCode === 400) inappropriateContent = true;
         if (responseBody?.statusCode !== 200) return;
 
-        let uploadedMediaItem = responseBody?.data?.data?.media;
-        if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
+        let uploadedMediaItem = responseBody?.data?.data[fieldName];
+        // if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
 
         //@ts-ignore
         convertedObject[fieldName] = uploadedMediaItem;
@@ -430,7 +595,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
           ? 200
           : 404,
-        resData: { data: { data: { ...convertedObject } } },
+        resData: { data: { data: { ...convertedObject } }, message: 'Something went wrong' },
         id: progressId,
       });
     } catch (error) {
@@ -440,6 +605,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   };
 
   const startRecording = async () => {
+    // resetStopWatch();
+    start();
     const result = await audioRecorderPlayer.startRecorder();
     audioRecorderPlayer.addRecordBackListener(e => {
       console.log('recording', e);
@@ -452,8 +619,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const stopRecording = async () => {
     const result = await audioRecorderPlayer.stopRecorder();
     audioRecorderPlayer.removeRecordBackListener();
-    setRecordedUri(result);
+    stop();
     setIsRecording(false);
+
+    const audioToAdd = result?.replace('file:////', 'file:///');
+
+    addAudioToVideo2(moments[0]?.localUri, audioToAdd);
+
+    setRecordedUri(result);
     console.log('stop recording', result);
   };
 
@@ -481,7 +654,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       closeSelectUserSheet();
     }
   }, [selectedUsers]);
-  const source = useMemo(() => ({ uri: `file://${moments[0]?.localUri}` }), [moments[0]?.localUri]);
+  const source = useMemo(() => ({ uri: `file://${moments[0]?.localUri}` }), [moments]);
   return (
     <>
       <KeyboardAvoid>
@@ -497,7 +670,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                 {moments[0]?.type === 'VIDEO' ? (
                   <Video
                     repeat
-                    paused={false}
+                    paused={isRecording || isLoading}
                     // au
                     style={{ width: '100%', height: '100%' }}
                     resizeMode={'cover'}

@@ -218,7 +218,7 @@ export default function PostOptionsBottom({
         text2: 'Please wait until all media is downloaded.',
       });
 
-      const mediaToBeDownload = Platform.OS === 'ios' ? [media[post?.index]] : media;
+      const mediaToBeDownload = media;
 
       //       console.log("🚀 ~ processMedia ~ RNFS.DocumentDirectoryPath:", RNFS.DocumentDirectoryPath)
       // return;
@@ -252,20 +252,24 @@ export default function PostOptionsBottom({
                   : '/storage/emulated/0/Download/'
               );
               console.log(`Media processed successfully: ${outputMediaPath}`);
-              if (Platform.OS === 'ios') {
+
+              if (Platform.OS === 'ios' && outputMediaPath) {
                 let localPath = outputMediaPath;
-                if (localPath && !localPath.includes('private')) {
+                if (!localPath.includes('private')) {
                   localPath = localPath.replace('/var', '/private/var');
                 }
                 console.log('🚀 ~ media.map ~ localPath:', localPath);
 
-                const options = {
-                  title: 'Save Video',
-                  message: 'Save this media to your gallery!',
-                  url: `file://${localPath}`,
-                  failOnCancel: false,
-                };
-                await Share.open(options);
+                const res = await CameraRoll.saveAsset(localPath);
+                console.log('🚀 ~ media.map ~ res:', res);
+
+                // const options = {
+                //   title: 'Save Video',
+                //   message: 'Save this media to your gallery!',
+                //   url: `file://${localPath}`,
+                //   failOnCancel: false,
+                // };
+                // await Share.open(options);
               }
 
               // if (localPath) {
@@ -276,16 +280,13 @@ export default function PostOptionsBottom({
               // }
               Toast.show({
                 type: 'success',
-                text1:
-                  Platform.OS === 'ios'
-                    ? 'Media downloaded successfully'
-                    : `Media ${index + 1} of ${media.length} downloaded successfully`,
+                text1: `Media ${index + 1} of ${media.length} downloaded successfully`,
               });
             } catch (error: any) {
               console.error(`Failed to process media item ${index + 1}:`, error);
               Toast.show({
                 type: 'error',
-                text1: `Error processing media ${Platform.OS === 'ios' ? null : index + 1}`,
+                text1: `Error processing media ${index + 1}`,
                 text2: error.message,
               });
             }

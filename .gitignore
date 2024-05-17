@@ -75,6 +75,8 @@ yarn-error.*
 #
 .DS_Store
 
+.yarn
+
 # Xcode
 #
 build/

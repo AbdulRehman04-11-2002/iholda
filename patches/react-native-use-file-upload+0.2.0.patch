@@ -1,0 +1,17 @@
+diff --git a/node_modules/react-native-use-file-upload/src/hooks/useFileUpload.ts b/node_modules/react-native-use-file-upload/src/hooks/useFileUpload.ts
+index db0a9fb..db89f49 100644
+--- a/node_modules/react-native-use-file-upload/src/hooks/useFileUpload.ts
++++ b/node_modules/react-native-use-file-upload/src/hooks/useFileUpload.ts
+@@ -22,10 +22,10 @@ export default function useFileUpload<T extends UploadItem = UploadItem>({
+     [key: string]: XMLHttpRequest;
+   }>({});
+ 
+-  const startUpload = (item: T): Promise<OnDoneData<T>> => {
++  const startUpload = (item: T, fieldName?: string): Promise<OnDoneData<T>> => {
+     return new Promise((resolve, reject) => {
+       const formData = new FormData();
+-      formData.append(field, item);
++      formData.append(fieldName?fieldName:field, item);
+ 
+       if (data) {
+         for (const key in data) {

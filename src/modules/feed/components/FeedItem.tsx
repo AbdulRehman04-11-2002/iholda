@@ -232,9 +232,6 @@ const FeedItem = ({
     Api.getPostComments({ postId })
   );
   // const [commenstCount, setCommentsCount] = useState<number>(0);
-
-  const incrementCommentsCount = () => null;
-
   const indexRef = useRef(index);
   indexRef.current = index;
 
@@ -329,8 +326,6 @@ const FeedItem = ({
       console.error('Error playing audio:', error);
     }
   };
-
-
 
   const checkVisible = (isVisible: boolean) => {
     console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
@@ -450,8 +445,7 @@ const FeedItem = ({
                       />
                     ) : (
                       <ImageWithLoader
-                        onImageLoaded={() => {
-                        }}
+                        onImageLoaded={() => {}}
                         resizeMode="cover"
                         poo
                         style={{
@@ -472,7 +466,6 @@ const FeedItem = ({
         )}
 
         <Commentsui
-          incrementCommentsCount={incrementCommentsCount}
           postId={postId}
           likes={likesCount}
           useTabHeight={useTabHeight}

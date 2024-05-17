@@ -34,7 +34,6 @@ type Props = {
   likes: number;
   comments: Comment[] | null;
   postId: string;
-  incrementCommentsCount: () => void;
   data: Comment[];
   setData: any;
   commentsCount: number;
@@ -90,7 +89,6 @@ const Commentsui = ({
   useTabHeight = true,
   likes,
   postId: postID,
-  incrementCommentsCount,
   data,
   setData,
   commentsCount,
@@ -108,7 +106,6 @@ const Commentsui = ({
   const { mutate: likeComment } = useMutation(Api.likeComment);
   const { mutate: fetchComment } = useMutation(Api.getPostComments, {
     onSuccess: (fetchedComments, variables) => {
-      console.log(fetchedComments.data.data, 'fetchedComments');
       const nestedFetchedComments = nestComments(fetchedComments.data.data);
       const updatedData = data.map(comment => {
         if (comment._id === variables.parentId) {
@@ -175,14 +172,13 @@ const Commentsui = ({
             updatedComment.likes = [...comment.likes, user.user?._id];
           }
         }
-
         if (addedComments) {
           if (Array.isArray(addedComments)) {
             updatedComment.nestedComments = [...(comment.nestedComments || []), ...addedComments];
           } else {
             updatedComment.nestedComments = [...(comment.nestedComments || []), addedComments];
           }
-          updatedComment.repliesCount = (updatedComment.repliesCount || 0) + 1;
+          updatedComment.repliesCount = (updatedComment.repliesCount || 0) + addedComments.length;
         }
 
         return updatedComment;
@@ -195,6 +191,60 @@ const Commentsui = ({
       }
 
       return comment;
+    });
+  };
+
+  const handleAddComment = () => {
+    if (isLoading || !inp) return;
+    setIsLoading(true);
+
+    const commentReqBody: CommentReqBody = {
+      post: postID,
+      text: inp,
+      parent: selectedComment ? selectedComment._id : undefined,
+    };
+    addComment(commentReqBody, {
+      onSuccess: createdCommentData => {
+        const commentData: Comment = {
+          _id: createdCommentData.data._id,
+          createdAt: new Date().toString(),
+          likes: [],
+          nestedComments: [],
+          post: postID,
+          text: inp,
+          updatedAt: new Date().toString(),
+          user: {
+            _id: user.user?._id ?? '',
+            photo: {
+              mediaId: user.user?.photo?.mediaId ?? '',
+              mediaType: 'photo',
+            },
+            userName: user.user?.userName ?? '',
+          },
+          parent: commentReqBody.parent,
+        };
+
+        if (selectedComment) {
+          const updatedCommentsData = updateComment(data, selectedComment._id, undefined, [
+            commentData,
+          ]);
+          setData(updatedCommentsData);
+        } else {
+          setData(prevData => [...prevData, commentData]);
+          scrollViewRef.current?.scrollTo({
+            x: 0,
+            y: _scrollToBottomY,
+            animated: true,
+          });
+        }
+        setInp('');
+        setSelectedComment(null);
+        setIsLoading(false);
+      },
+      onError: error => {
+        console.error('Error adding comment:', error);
+        setIsLoading(false);
+      },
     });
   };
 
@@ -277,7 +327,7 @@ const Commentsui = ({
           {item.repliesCount > 0 && !visibleReplies[item._id] && (
             <TouchableOpacity
               onPress={() => handleViewMore(item._id)}
-              activeOpacity={0.7} // Visual feedback for touch
+              activeOpacity={0.7}
               className="bg-gray-200 py-1.5 px-4 rounded-lg mt-1 w-full items-center justify-center">
               <Text className={themeText({ type: 'r14', class: 'text-blue-600' })}>
                 View Replies
@@ -417,71 +467,7 @@ const Commentsui = ({
                 {isLoading ? (
                   <ActivityIndicator size="small" color="black" />
                 ) : (
-                  <Ionicons
-                    onPress={() => {
-                      if (isLoading || !inp) return;
-                      setIsLoading(true);
-
-                      const commentReqBody: CommentReqBody = {
-                        post: postID,
-                        text: inp,
-                        parent: selectedComment ? selectedComment._id : undefined,
-                      };
-                      addComment(commentReqBody, {
-                        onSuccess: createdCommentData => {
-                          console.log('Comment added with actual ID:', createdCommentData.data._id);
-                          const commentData: Comment = {
-                            _id: createdCommentData.data._id,
-                            createdAt: new Date().toString(),
-                            likes: [],
-                            nestedComments: [],
-                            post: postID,
-                            text: inp,
-                            updatedAt: new Date().toString(),
-                            user: {
-                              _id: user.user?._id ?? '',
-                              photo: {
-                                mediaId: user.user?.photo?.mediaId ?? '',
-                                mediaType: 'photo',
-                              },
-                              userName: user.user?.userName ?? '',
-                            },
-                            parent: commentReqBody.parent,
-                          };
-
-                          if (selectedComment) {
-                            const updatedCommentsData = updateComment(
-                              data,
-                              selectedComment._id,
-                              undefined,
-                              commentData
-                            );
-                            setData(updatedCommentsData);
-                          } else {
-                            setData(prevData => [...prevData, commentData]);
-                          }
-
-                          if (!selectedComment) {
-                            scrollViewRef.current?.scrollTo({
-                              x: 0,
-                              y: _scrollToBottomY,
-                              animated: true,
-                            });
-                          }
-                          setInp('');
-                          setSelectedComment(null);
-                          setIsLoading(false);
-                        },
-                        onError: error => {
-                          console.error('Error adding comment:', error);
-                          setIsLoading(false);
-                        },
-                      });
-                    }}
-                    name="send"
-                    color={'#1236f3'}
-                    size={19}
-                  />
+                  <Ionicons onPress={handleAddComment} name="send" color={'#1236f3'} size={19} />
                 )}
               </View>
             </View>

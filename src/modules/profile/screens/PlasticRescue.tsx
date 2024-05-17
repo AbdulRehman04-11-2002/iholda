@@ -42,13 +42,8 @@ const PlasticRescue = () => {
   }, [user2, user]);
 
   const getData = async () => {
-    if (user2) {
-      const response: any = await Api.getPlasticRescued(user2?._id,1, 10);
-      console.log('🚀 ~ getData ~ response:', response);
-      setData(response?.data);
-      return;
-    }
-    const response: any = await Api.getPlasticRescued(user?._id,1, 10);
+    const response: any = await Api.getPlasticRescued(user2?._id, 1, 10);
+    console.log('🚀 ~ getData ~ response:', response);
     setData(response?.data);
   };
 

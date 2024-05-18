@@ -12,7 +12,6 @@ import { useFocusEffect, useRoute } from '@react-navigation/native';
 
 const Verification = () => {
   const [verificationData, setVerificationData] = useState<any>();
-  console.log('🚀 ~ Verification ~  myverificationData:', verificationData?.verificationStatus);
   const { user } = useSelector(userSelector);
   console.log('🚀 ~ Verification ~ user:', user);
   const { user2 }: any = useRoute()?.params || {};
@@ -31,7 +30,6 @@ const Verification = () => {
         return;
       }
       const res: any = await Api.getVerificationStatus(user?._id);
-      console.log('🚀 ~ getData ~ res2:', res);
       setVerificationData(res?.data);
     } catch (error) {
       console.log('🚀 ~ getData ~ error:', error);
@@ -50,7 +48,7 @@ const Verification = () => {
             {verificationData?.verificationStatus || '0%'}
           </Text>
         </View>
-        <VerificationRegistration label="Registration" labelRating={10} />
+        <VerificationRegistration label="Registration" labelRating={10} verificationData={verificationData}/>
         <VerificationRegistration
           label="Basic verification"
           labelRating={20}

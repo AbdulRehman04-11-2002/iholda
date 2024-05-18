@@ -9,6 +9,7 @@ import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import { useEffect, useState } from 'react';
+import Api from '../../../services/Api';
 
 type Props = {
   count: number;
@@ -45,13 +46,13 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
     className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4">
     <View className="flex-row items-center">
       <View
-        className={`${
-          k || percent ? 'min-w-[24px] min-h-[24px]' : 'w-[24px] h-[24px]'
-        } justify-center items-center px-2 bg-saffron rounded-full mr-3`}>
+        className=
+       " min-w-[24px] min-h-[24px]' : 'w-[24px] h-[24px] justify-center items-center px-2 bg-saffron rounded-full mr-3">
         <Text className={text({ class: 'text-black' })}>
           {count}
-          {k && 'K'}
-          {percent && '%'}{' '}
+          {/* {k && 'K'}
+          {percent && '%'} */}
+          {' '}
         </Text>
       </View>
       <View>
@@ -69,6 +70,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [modalVisible, setModalVissible] = useState(false);
   const [user2Profile, setUser2Profile] = useState(false);
   const [user3Profile, setUser3Profile] = useState(false);
+  const [activityStatus, setActivityStatus] = useState<any>();
 
   const navigation: any = useNavigation();
   const route = useRoute();
@@ -87,8 +89,27 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     }
   }, [depositModalVisible]);
 
+  useEffect(() => {
+    getData();
+  }, [user, otherUser]);
+
   const handleModal = () => {
     setModalVissible(!modalVisible);
+  };
+  const getData = async () => {
+    try {
+      if (otherUser) {
+        const res: any = await Api.getUserActivityStatus(otherUser?._id);
+        console.log('🚀 ~ getData ~ res1:', res);
+        setActivityStatus(res?.data);
+        return;
+      }
+      const res: any = await Api.getUserActivityStatus(user?._id);
+      console.log('🚀 ~ getData ~ res2:invited by', res?.data,otherUser);
+      setActivityStatus(res?.data);
+    } catch (error) {
+      console.log('🚀 ~ getData ~ error:', error);
+    }
   };
   const treeData = [
     {
@@ -128,7 +149,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       image: 'normal',
     },
   ];
-  const handleScreen = (screen: string, params: any) => {
+  const handleScreen = (screen: string, params?: any) => {
     if (!!params) {
       navigation.navigate(screen, params);
       return;
@@ -448,21 +469,20 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 <CommunityItem
                   title="Plastics"
                   subTitle="Total plastic rescued"
-                  count={1.2}
                   k={true}
+                  count={activityStatus?.plasticRescued}
                   onPress={() => handleScreen('PlasticRescue', { user2: otherUser })}
                 />
                 <CommunityItem
                   title="Meetups"
                   subTitle="Meet friends to increase your CPs"
-                  count={9}
+                  count={activityStatus?.metCount}
                   onPress={() => handleScreen('Meetups', { user2: otherUser })}
                 />
                 <CommunityItem
                   title="Verification"
                   subTitle="Verify your account"
-                  count={30}
-                  percent={true}
+                  count={activityStatus?.verificationStatus}
                   onPress={() => handleScreen('Verification', { user2: otherUser })}
                 />
                 <CommunityItem

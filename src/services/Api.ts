@@ -1171,9 +1171,9 @@ class ApiClass {
       .put(reqBody)
       .json(result => result);
 
-  getPlasticRescued = async (page = 1, limit = 10) => {
+  getPlasticRescued = async (userId:any,page = 1, limit = 10) => {
     try {
-      const url = `plastic/pending-past-plastic?page=${page}&limit=${limit}`;
+      const url = `plastic/pending-past-plastic/${userId}?page=${page}&limit=${limit}`;
       const response = await this.externalApi.url(url).get().json();
       return response;
     } catch (error) {
@@ -1221,7 +1221,20 @@ class ApiClass {
       throw error;
     }
   };
+
+  getUserActivityStatus = async (id: any) => {
+    try {
+      const url = `user/activity/${id}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  
 }
+
+
 
 const Api = new ApiClass();
 

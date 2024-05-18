@@ -11,6 +11,7 @@ interface Props {
   image?: boolean;
   referredBy?: any;
   verificationStatus?: any;
+  verificationData?:any
 }
 
 const VerificationRegistration: React.FC<Props> = ({
@@ -20,8 +21,9 @@ const VerificationRegistration: React.FC<Props> = ({
   image,
   referredBy,
   verificationStatus,
+  verificationData
 }) => {
-  console.log('🚀 ~ verificationStatus:', verificationStatus);
+  console.log('🚀 ~ verificationStatus:', verificationStatus,verificationData?.invitedBy);
   return (
     <View className="bg-[#f7f7f7] px-3 py-2 rounded-xl gap-2 mt-7">
       <View className="flex-row items-center">
@@ -71,7 +73,7 @@ const VerificationRegistration: React.FC<Props> = ({
           </View>
         ) : (
           <Text className={`${text({ type: 'r12' })}`}>
-            User was referred by <Text className="font-black">@username</Text> and completed
+            User was referred by <Text className="font-black">{verificationData?.invitedBy}</Text> and completed
             authentication and registration
           </Text>
         )}

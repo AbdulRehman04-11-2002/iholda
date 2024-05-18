@@ -21,15 +21,16 @@ import {
   setPlasticSupplyData,
   setQrCode,
 } from '../../../store/plastic/userPlasticSlice';
+import Toast from 'react-native-toast-message';
 
 export const usePlasticInformation = () => {
   const dispatch = useAppDispatch();
   const { params } = useRoute<RouteProp<any>>();
-  const { navigate } = useNavigation<NavigationProp<PlasticStackParamList>>();
+  const { navigate,goBack } = useNavigation<NavigationProp<PlasticStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false);
   const [modalText, setModalText] = useState('');
-
-  const {plastics : addedPlastics,plasticId } = params || {}
+  const { data } = params || {}
+  const {plastics : addedPlastics,plasticId  } = params || {}
   if(!plasticId){
     return
   }
@@ -66,14 +67,19 @@ export const usePlasticInformation = () => {
   );
 
   const onSuccessPlastics = async (data:any) => {
-    dispatch(setPlasticSupplyData(data.data));
+    // dispatch(setPlasticSupplyData(data.data));
 
-    console.log(data.data, 'llllllllll');
-    dispatch(setQrCode(data.data.plasticQrCode));
+    // console.log(data.data, 'llllllllll');
+    // dispatch(setQrCode(data.data.plasticQrCode));
     try {
-      navigate('PlasticQRCode', {
-        plasticInformation: data.data,
-        location: params?.location,
+      // navigate('PlasticQRCode', {
+      //   plasticInformation: data.data,
+      //   location: params?.location,
+      // });
+      goBack();
+      Toast.show({
+        type: 'success',
+        text1: 'Plastic Deposit Changed Successfully',
       });
     } catch (error) {
       console.error('Error fetching user QR code:', error);
@@ -94,21 +100,20 @@ export const usePlasticInformation = () => {
   };
 
   const getTotalCp = () => {
-    return addedPlastics.reduce((sum: any, item: any) => sum + item.count * item.cp, 0);
+    return data?.totalCp;
   };
 
   const onPressConfirm = () => {
-    console.log(params, 'params plastic');
     const commonParams = {
       communityPointRatio: selectedRatio.point * 100,
       virtualMoneyRatio: selectedRatio.cash * 100,
-      plasticAgent: params?.location?.agentId,
+      plasticAgent: params?.data?.plasticAgent,
       plastics: addedPlastics.map((item: any) => ({
-        size: item.size,
-        quantity: item.count,
+        size: item?.size,
+        quantity: item?.quantity,
       })),
     };
-
+    
     // if (plasticId) {
     //   updatePlastics.mutate(
     //     { plasticId, ...commonParams },

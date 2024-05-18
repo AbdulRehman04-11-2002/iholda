@@ -42,8 +42,13 @@ const PlasticRescue = () => {
   }, [user2, user]);
 
   const getData = async () => {
-    const response: any = await Api.getPlasticRescued(1, 10);
-    console.log('🚀 ~ getData ~ response:', response);
+    if (user2) {
+      const response: any = await Api.getPlasticRescued(user2?._id,1, 10);
+      console.log('🚀 ~ getData ~ response:', response);
+      setData(response?.data);
+      return;
+    }
+    const response: any = await Api.getPlasticRescued(user?._id,1, 10);
     setData(response?.data);
   };
 
@@ -58,10 +63,10 @@ const PlasticRescue = () => {
   };
 
   const handleBottlePress = (data: any) => {
-    console.log('🚀 ~ handleBottlePress ~ data:', data);
     navigation.navigate('PlasticConfirmation', {
       plasticId: data?._id,
       plastics: data?.plastics,
+      data:data
     });
   };
 
@@ -182,7 +187,7 @@ const PlasticRescue = () => {
               source={{
                 uri: item?.user?.photo?.mediaId
                   ? getImageLink(item.user?.photo?.mediaId)
-                  : PROFILE_PLACEHOLDER_IMG,
+                  : PROFILE_PLACEHOLDER_IMG ,
               }}
             />
 

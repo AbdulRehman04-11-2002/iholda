@@ -100,7 +100,7 @@ const ActivityScreen = () => {
   const renderFooter = () => (isLoading ? <ActivityIndicator /> : null);
 
   const isMe = (id: string) => id === user?._id;
-  const navigateToUserProfile = (userId: any) => {
+  const navigateToUserProfile = (item: any) => {
     const isCurrentUser = isMe(item?._id ?? '');
     if (!isCurrentUser) {
       dispatch(setOtherUserProfileId(item?._id));
@@ -308,7 +308,7 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                onPress={() => handlePress(item)}
+                onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
               />
             ) : (
               <></>

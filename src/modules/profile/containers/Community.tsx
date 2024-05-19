@@ -89,6 +89,10 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     }
   }, [depositModalVisible]);
 
+  useEffect(() => {
+    getData();
+  }, [user, otherUser]);
+
   const handleModal = async () => {
     if (userAlreadyMeet) {
       setModalVissible1(!modalVisible1);

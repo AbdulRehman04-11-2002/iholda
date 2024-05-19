@@ -8,13 +8,20 @@ interface PROPS {
   label: string;
   anotherLabel?: boolean;
   wallet?: boolean;
+  navigationBoolean?: boolean;
 }
-const FreindTreeHeader: React.FC<PROPS> = ({ label, anotherLabel, wallet }) => {
-  const navigation = useNavigation();
+const FreindTreeHeader: React.FC<PROPS> = ({ label, anotherLabel, wallet, navigationBoolean }) => {
+  const navigation: any = useNavigation();
   return (
     <View className="py-8 px-5">
       <View className={`flex-row items-center ${anotherLabel && 'justify-between'}`}>
-        <Fontisto name="arrow-left-l" size={25} onPress={() => navigation.goBack()} />
+        <Fontisto
+          name="arrow-left-l"
+          size={25}
+          onPress={() =>
+            navigationBoolean ? navigation.navigate('FeedStack') : navigation.goBack()
+          }
+        />
         <Text className={`${anotherLabel && 'ml-3'} ${!anotherLabel && 'flex-1 text-center'} `}>
           {label}
         </Text>

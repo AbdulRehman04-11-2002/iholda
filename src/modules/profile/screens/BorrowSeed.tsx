@@ -2,8 +2,31 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { text } from '../../../theme/text';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
+import Api from '../../../services/Api';
+import Toast from 'react-native-toast-message';
 
-const BorrowSeed = ({ navigation }: any) => {
+const BorrowSeed = ({ navigation, route }: any) => {
+  const { otherUser } = route?.params;
+  console.log('🚀 ~ BorrowSeed ~ otherUser:', otherUser);
+
+  const handleProceed = async () => {
+    try {
+      console.log('res');
+      const response: any = await Api.borrowSeed(otherUser?._id);
+      if (response?.statusCode === 200) {
+        navigation.navigate('FreindTree', {
+          otherUser,
+        });
+      }
+    } catch (error: any) {
+      if (error) {
+        Toast.show({
+          type: 'error',
+          text1: JSON.parse(error?.message)?.message,
+        });
+      }
+    }
+  };
   return (
     <View className="flex-1 bg-white">
       <FreindTreeHeader label="Seeds" anotherLabel={true} />
@@ -25,9 +48,7 @@ const BorrowSeed = ({ navigation }: any) => {
             To borrow this seed, both you and user2 will need to deposit 50cp each and this will be
             refunded into your accounts when you meet each other.
           </Text>
-          <Pressable
-            className="bg-[#117025] px-10 py-3 rounded-full"
-            onPress={() => navigation.navigate('FreindTree')}>
+          <Pressable className="bg-[#117025] px-10 py-3 rounded-full" onPress={handleProceed}>
             <Text className={`${text({ type: 'r12' })} font-black text-white`}>
               {' '}
               Accept and proceed

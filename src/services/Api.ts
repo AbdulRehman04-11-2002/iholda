@@ -1250,8 +1250,69 @@ class ApiClass {
       throw error;
     }
   };
+  startFriendTree = async (friend: any) => {
+    console.log('🚀 ~ ApiClass ~ borrowSeed= ~ friend:', friend);
+    try {
+      const url = `tree`;
+      const response = await this.externalApi.url(url).post({ friend }).json();
+      console.log('🚀 ~ ApiClass ~ startFriendTree= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  borrowSeed = async (friend: any) => {
+    console.log('🚀 ~ ApiClass ~ borrowSeed= ~ friend:', friend);
+    try {
+      const url = `tree/borrow-seed`;
+      const response = await this.externalApi.url(url).post({ friend }).json();
+      console.log('🚀 ~ ApiClass ~ borrowSeed= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getMetLast7Days = async () => {
+    console.log('getMetLast7Days');
+    try {
+      const url = `met/recent-users`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  PlantSeedForNotMet = async (friend: any, tree: any) => {
+    console.log('🚀 ~ ApiClass ~ PlantSeedForNotMet= ~ friend:', friend);
+    try {
+      const url = `tree/plant-seed`;
+      const response = await this.externalApi.url(url).post({ friend, tree }).json();
+      console.log('🚀 ~ ApiClass ~ PlantSeedForNotMet= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  PlantSeedForMet = async (friend: any, tree: any) => {
+    console.log('🚀 ~ ApiClass ~ PlantSeedForMet= ~ friend:', friend);
+    try {
+      const url = `tree/plant-seed-met`;
+      const response = await this.externalApi.url(url).post({ friend, tree }).json();
+      console.log('🚀 ~ ApiClass ~ PlantSeedForMet= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
 
 const Api = new ApiClass();
 
 export default Api;
+function getAuthorization(token: any): any {
+  throw new Error('Function not implemented.');
+}

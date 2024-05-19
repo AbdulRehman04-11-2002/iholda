@@ -9,6 +9,7 @@ import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import { useEffect, useState } from 'react';
+import Api from '../../../services/Api';
 
 type Props = {
   count: number;
@@ -67,6 +68,7 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
 
 const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [modalVisible, setModalVissible] = useState(false);
+  const [modalVisible1, setModalVissible1] = useState(false);
   const [user2Profile, setUser2Profile] = useState(false);
   const [user3Profile, setUser3Profile] = useState(false);
 
@@ -76,6 +78,8 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const { depositModalVisible }: any = route?.params || {};
   const { user } = useSelector(userSelector);
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
+  const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
+  console.log('🚀 ~ Community ~ userAlreadyMeet:', userAlreadyMeet);
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
@@ -87,8 +91,16 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     }
   }, [depositModalVisible]);
 
-  const handleModal = () => {
-    setModalVissible(!modalVisible);
+  const handleModal = async () => {
+    if (userAlreadyMeet) {
+      setModalVissible1(!modalVisible1);
+    } else {
+      const response: any = await Api.startFriendTree(otherUser?._id);
+      console.log('🚀 ~ startTree ~ response:', response);
+      if (response?.statusCode === 200) {
+        setModalVissible(!modalVisible);
+      }
+    }
   };
   const treeData = [
     {
@@ -135,6 +147,37 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     }
     navigation.navigate(screen);
   };
+
+  const getLast7daysMet = async () => {
+    try {
+      console.log('test');
+      const response: any = await Api.getMetsForUsers(user?._id, otherUser?._id);
+      console.log('🚀 ~ getLast7daysMet ~ reponse:', response?.data.data.length);
+      if (response?.statusCode === 200) {
+        setUserAlreadyMeet(true);
+      }
+    } catch (error) {
+      if (error) {
+        setUserAlreadyMeet(false);
+      }
+      console.log('🚀 ~ getLast7daysMet ~ error:', error);
+    }
+  };
+
+  const startTree = async () => {
+    const response: any = await Api.startFriendTree(otherUser?._id);
+    console.log('🚀 ~ startTree ~ response:', response);
+    if (response?.statusCode === 200) {
+      navigation.navigate('FreindTree', {
+        otherUser,
+      });
+      setModalVissible1(false);
+    }
+  };
+
+  useEffect(() => {
+    getLast7daysMet();
+  }, []);
   return (
     <>
       {user3Profile ? (
@@ -424,15 +467,32 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   </View>
                 </View>
               </View>
-              <Pressable className="mt-5 items-center" onPress={handleModal}>
-                {otherUser && (
-                  <View className="bg-[#707070] py-4 px-8 rounded-full">
-                    <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
-                      Start a tree with <Text className="font-black">username</Text>
-                    </Text>
-                  </View>
-                )}
-              </Pressable>
+              {otherUser && (
+                <View className="items-center justify-center pt-5 gap-5">
+                  <Text className="text-[#787878] text-[16px] font-[700]">Community Points</Text>
+                  {userAlreadyMeet && (
+                    <View className="flex-row items-center justify-center">
+                      <View className="border-[2px] border-[#38c255] py-1 px-3 rounded-full">
+                        <Image
+                          source={require('../../../../assets/images/Seed.png')}
+                          className="w-8 h-8"
+                        />
+                      </View>
+                      <Text className="ml-2 font-black">1x</Text>
+                    </View>
+                  )}
+                  <Pressable className="mt-5 items-center" onPress={handleModal}>
+                    <View
+                      className={`${
+                        userAlreadyMeet ? 'bg-[#117025]' : 'bg-[#707070]'
+                      } py-4 px-8 rounded-full`}>
+                      <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
+                        Start a tree with <Text className="font-black">{otherUser?.userName}</Text>
+                      </Text>
+                    </View>
+                  </Pressable>
+                </View>
+              )}
               <View className="mt-5 mb-8">
                 {/* <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>
           Level <Text className={text({ type: 'b26', class: 'text-black' })}>Bronze 👍</Text>
@@ -488,11 +548,23 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 modalText="You only get a seed when you meet this user physically. You can borrow a seed together till you meet each other."
                 buttonText="Meet user"
                 buttonText1="Borrow seed"
-                onPressButton={() => {}}
+                onPressButton={() => navigation.navigate('MomentsStack')}
                 onPressButton1={() => {
-                  navigation.navigate('BorrowSeed');
+                  navigation.navigate('BorrowSeed', {
+                    otherUser,
+                  });
                   setModalVissible(false);
                 }}
+              />
+              <TreeSeedModal
+                visible={modalVisible1}
+                onClose={() => setModalVissible(false)}
+                modalHeading="Start a Tree"
+                modalText={`Are you sure you want to start a friend tree with ${otherUser?.userName}?`}
+                buttonText="Cancel"
+                buttonText1="Yes"
+                onPressButton={() => setModalVissible1(false)}
+                onPressButton1={startTree}
               />
               <AppModalSingleBtn
                 btnTxt="Close"

@@ -22,6 +22,7 @@ import { setOtherUserProfileId } from '../../../store/uiSlice';
 const ActivityScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
+  console.log('🚀 ~ ActivityScreen ~ data:', data);
   const [page, setPage] = useState(1);
   const { user } = useSelector(userSelector);
   const tokenSelector = useSelector(tokensSelector);

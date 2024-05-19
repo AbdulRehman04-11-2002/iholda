@@ -83,7 +83,7 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
         title="Slide"
         isActive={activeIndex === 3}
         onPressTabItem={onPressTabItem(3)}
-        unreadCount={totalUnread}
+        unreadCount={isCurrentUser && totalUnread}
       />
     </View>
   );

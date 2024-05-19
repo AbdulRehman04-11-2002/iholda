@@ -57,6 +57,13 @@ const chatSlice = createSlice({
         state.chats.data.unshift(updatedChat);
       }
     },
+    resetUnreadMessages: (state, action) => {
+      const reelId = action.payload;
+      const chatIndex = state.chats.data.findIndex(chat => chat._id === reelId);
+      if (chatIndex !== -1) {
+        state.chats.data[chatIndex].unreadMessages = 0;
+      }
+    },
   },
   extraReducers: builder => {
     builder
@@ -82,6 +89,7 @@ const chatSlice = createSlice({
   },
 });
 
-export const { addMessage, resetPagination, updateChatAndMoveToTop } = chatSlice.actions;
+export const { addMessage, resetPagination, updateChatAndMoveToTop, resetUnreadMessages } =
+  chatSlice.actions;
 
 export default chatSlice.reducer;

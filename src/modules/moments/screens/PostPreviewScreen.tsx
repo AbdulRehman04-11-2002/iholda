@@ -311,7 +311,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       const randomId = generateRandomId(4);
       let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
 
-      let command = `-i ${mediaPath} -c:v libx264 -crf 23 -c:a aac -b:a 128k ${outputFilePath}`;
+      let command = `-i ${mediaPath} -c:v libx264 -crf 23 -preset fast -c:a aac -b:a 128k -movflags +faststart ${outputFilePath}`;
 
       // Execute ffmpeg command
       const result = await FFmpegKit.execute(command);

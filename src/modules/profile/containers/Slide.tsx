@@ -1,21 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { View, FlatList, Text } from 'react-native';
-import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import Chat from '../components/Chat';
-import Api from '../../../services/Api'; // Make sure to import your API service correctly
 import { ChatContact } from '../components/ChatContact';
 import { setReelSelectedUserId, toggleRecordButtonVisibility } from '../../../store/uiSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import socketService from '../../../services/Socket';
-import { updateChatAndMoveToTop } from '../../../store/chat/chatSlice';
 
 export const Slide = ({ otherProfile, username }: any) => {
   const dispatch = useDispatch();
   const [showChat, setShowChat] = useState(false);
   const [reelsId, setReelsId] = useState();
   const { chats } = useSelector((state: any) => state.chat);
-  console.log(chats, 'chats');
   const { user } = useSelector(userSelector);
 
   const handlePress = (itemId, selectedUserData) => {

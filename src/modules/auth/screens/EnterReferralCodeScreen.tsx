@@ -12,23 +12,17 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
-import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMutation } from 'react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import Api from '../../../services/Api';
-import {
-  profileImageSelector,
-  userImageSelector,
-  userSelector,
-} from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { Image as ImageCompresor } from 'react-native-compressor';
-import { parseApiError, verticalScale } from '../../../utils/helpers';
+import { verticalScale } from '../../../utils/helpers';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
-import { selectQrCodeData } from '../../../store/plastic/userPlasticSlice';
 import mime from 'mime';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { storage } from '../../../../App';

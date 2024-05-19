@@ -834,6 +834,15 @@ class ApiClass {
       .get()
       .json(result => result);
 
+  getTotalPlasticCount = async (): Promise<any> =>
+    await this.externalApi
+      .url('plastic/total-plastics')
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
+      .get()
+      .json(result => result);
+
   getMetAndFriendRank = async (userId?: string): Promise<any> =>
     await this.externalApi
       .url('met/user-rank?' + `userId=${userId}`)
@@ -1171,7 +1180,7 @@ class ApiClass {
       .put(reqBody)
       .json(result => result);
 
-  getPlasticRescued = async (userId:any,page = 1, limit = 10) => {
+  getPlasticRescued = async (userId: any, page = 1, limit = 10) => {
     try {
       const url = `plastic/pending-past-plastic/${userId}?page=${page}&limit=${limit}`;
       const response = await this.externalApi.url(url).get().json();
@@ -1231,10 +1240,7 @@ class ApiClass {
       throw error;
     }
   };
-  
 }
-
-
 
 const Api = new ApiClass();
 

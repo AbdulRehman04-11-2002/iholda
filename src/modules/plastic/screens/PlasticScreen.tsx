@@ -33,7 +33,10 @@ const BiggestBottle = require('../../../../assets/images/biggestBottle.png');
 const PlasticScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const plasticSizes = useSelector(plasticSizeSelector);
-  const { data, refetch: getUpdatedUser } = useQuery('currentUserProfile', Api.getUserProfile0);
+  const { data, refetch: getTotalPlastic } = useQuery(
+    'getTotalPlasticCount',
+    Api.getTotalPlasticCount
+  );
 
   const totalPlastic = useSelector(plasticCountTotalSelector);
   const { navigate, goBack, reset } = useAppNavigation<NavigationProp<PlasticStackParamList>>();
@@ -70,7 +73,7 @@ const PlasticScreen = ({ route }: any) => {
   useEffect(() => {
     if (isFocused) {
       refetch();
-      getUpdatedUser();
+      getTotalPlastic();
     }
   }, [isFocused]);
 
@@ -101,9 +104,9 @@ const PlasticScreen = ({ route }: any) => {
           get rewarded.
         </Text>
         <Text
-          className={text({ type: 'b34', class: 'text-center' })}
+          className={text({ type: 'b34', class: 'text-center font-bold' })}
           style={{ marginTop: units.vh * 2 }}>
-          {(data?.data.user?.plasticRescued ?? 0) + 24898}
+          {data?.data?.allTimeRescued || 0}
         </Text>
         <Text className={text({ type: 'r12', class: 'text-center mt-2' })}>
           Plastics rescued so far

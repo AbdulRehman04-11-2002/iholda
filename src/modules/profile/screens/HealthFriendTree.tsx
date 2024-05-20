@@ -4,12 +4,34 @@ import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { useRoute } from '@react-navigation/native';
+import Api from '../../../services/Api';
+import Toast from 'react-native-toast-message';
 
 const HealthFriendTree = ({ navigation }: any) => {
+  const { params }: any = useRoute();
+  const { notification, treeId }: any = params || {};
+  // const { user } = useSelector(userSelector);
   const [sunImage, setSunImage] = React.useState(false);
   const [toolImage, setToolImage] = React.useState(false);
   const [seedUpgrade, setSeedUpgrade] = React.useState(false);
   const [bigtree, setBigTree] = React.useState(false);
+
+  const handleHarvest = async () => {
+    try {
+      // const response: any = await Api.HarvestApples(treeId);
+      navigation.navigate('Harvesting',{
+        treeId
+      });
+    } catch (error) {
+      console.log('🚀 ~ handleModal ~ error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+    }
+  };
+
   return (
     <View className="flex-1 bg-white">
       <FreindTreeHeader label="Friend Tree" wallet={seedUpgrade || toolImage} />
@@ -112,7 +134,7 @@ const HealthFriendTree = ({ navigation }: any) => {
           </View>
           <View className="mt-5 items-center px-8 mb-5">
             <Pressable
-              onPress={() => navigation.navigate('Harvesting')}
+              onPress={handleHarvest}
               className="bg-[#c4c4c4] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
               <Text className={`${text({ type: 'b16' })} text-white font-black`}>Harvest</Text>
             </Pressable>

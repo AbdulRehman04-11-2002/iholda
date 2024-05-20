@@ -42,13 +42,13 @@ const Verification = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="items-center mt-8">
           <Text className={`${text({ type: 'r14' })}`}>
-            Usernames’s verification level is currently at
+          {user2?user2.userName:user?.userName} verification level is currently at
           </Text>
           <Text className={`${text({ type: 'b26' })} font-[900]`}>
             {verificationData?.verificationStatus || '0%'}
           </Text>
         </View>
-        <VerificationRegistration label="Registration" labelRating={10} verificationData={verificationData}/>
+        <VerificationRegistration label="Registration" labelRating={10} verificationData={verificationData} isShowCheck={verificationData?.verificationStatus === '10%' || verificationData?.verificationStatus === '30%'}/>
         <VerificationRegistration
           label="Basic verification"
           labelRating={20}
@@ -59,6 +59,7 @@ const Verification = () => {
           // image={true}
           verificationStatus={verificationData?.verificationStatus}
           referredBy={verificationData?.referredBy}
+          isShowCheck={verificationData?.verificationStatus === '30%'}
         />
         <View className="my-8">
           <Text>Stages left: 3</Text>

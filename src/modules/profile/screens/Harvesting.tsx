@@ -4,12 +4,60 @@ import { text } from '../../../theme/text';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import Entypo from 'react-native-vector-icons/Entypo';
 import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapacityandSpeedModal';
+import Toast from 'react-native-toast-message';
+import Api from '../../../services/Api';
+import { useRoute } from '@react-navigation/native';
 
 const Harvesting = ({ navigation }: any) => {
+  const { params }: any = useRoute();
+  const { notification, treeId }: any = params || {};
+
   const [isModalvisible, setIsmodalVisible] = React.useState(false);
   const [isSecondModalvisible, setIsSecondmodalVisible] = React.useState(false);
+
   const handleModal = () => {
     setIsmodalVisible(true);
+  };
+
+  const handleUpgradeHarvestCapacity =async () =>{
+    try {
+      const response: any = await Api.UpgradeHarvestCapacity(treeId);
+      setIsmodalVisible(false)
+    } catch (error) {
+      setIsmodalVisible(false)
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+    }
+  }
+
+  const handleUpgradeHarvestSpeed =async () =>{
+    try {
+      const response: any = await Api.UpgradeHarvestSpeed(treeId);
+      setIsSecondmodalVisible(false)
+    } catch (error) {
+      setIsSecondmodalVisible(false)
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+    }
+  }
+
+  const handleHarvest = async () => {
+    try {
+      const response: any = await Api.HarvestApples(treeId);
+      navigation.navigate('FreindTreeCalculateScreen',{
+        treeId
+      });
+    } catch (error) {
+      console.log('🚀 ~ handleModal ~ error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+    }
   };
   return (
     <View className="flex-1 bg-white">
@@ -73,7 +121,7 @@ const Harvesting = ({ navigation }: any) => {
             <Text className={`text-[24px] text-center text-gray-500`}>Harvested</Text>
           </View>
           <Pressable
-            onPress={() => navigation.navigate('FreindTreeCalculateScreen')}
+            onPress={handleHarvest}
             className="bg-[#b2b948] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
             <Text className={`${text({ type: 'b16' })} text-white font-black`}>COLLECT ALL</Text>
           </Pressable>
@@ -88,7 +136,7 @@ const Harvesting = ({ navigation }: any) => {
         modalText4="-100CP"
         modalPara="This will increase the total amount of apples your farm can harvest from 1500 to 3000."
         buttonText="Upgrade"
-        onPressButton={() => setIsmodalVisible(false)}
+        onPressButton={handleUpgradeHarvestCapacity}
         onClose={() => setIsmodalVisible(false)}
       />
       <HarvestCapacityandSpeedModal
@@ -100,7 +148,7 @@ const Harvesting = ({ navigation }: any) => {
         modalText4="-50CP"
         modalPara="This will increase the total amount of apples your farm can harvest from 120 to 240."
         buttonText="Upgrade"
-        onPressButton={() => setIsSecondmodalVisible(false)}
+        onPressButton={handleUpgradeHarvestSpeed}
         onClose={() => setIsSecondmodalVisible(false)}
       />
     </View>

@@ -8,8 +8,12 @@ import {useSelector} from 'react-redux';
 import Api from '../../../services/Api';
 import {text} from '../../../theme/text';
 import {height} from '../../../utils/helpers';
+import { useRoute } from '@react-navigation/native';
 
 export const ConfirmReferenceScreen = ({navigation}: any) => {
+  const {params}: any = useRoute()
+  const {treeId, notification}: any = params || {}
+  
   const selectedNotification = useSelector(
     (state: any) => state.notification.selectedNotification,
   );
@@ -17,14 +21,24 @@ export const ConfirmReferenceScreen = ({navigation}: any) => {
   const isSmallScreen = height < 700;
 
   const handleStatusPress = async (status: string) => {
-    const result = await Api.referenceResponse(
-      selectedNotification.sender._id,
-      status,
-    );
+    if (!!treeId) {
+      try {
+        const reqBody = {
+          requestStatus: status === 'accepted' ? 'accept' : 'reject',
+        };
+        // const result = await Api.AcceptOrRejectSeed(treeId, reqBody);
+        navigation.navigate('PlantFriendTree',{treeId,notification})
+        return;
+      } catch (error) {
+        console.log('🚀 ~ handleStatusPress ~ error:', error);
+        return;
+      }
+    }
+    const result = await Api.referenceResponse(selectedNotification.sender._id, status);
     if (status === 'accepted') {
-      navigation.navigate('ReferenceComplete', {type: 'accept'});
+      navigation.navigate('ReferenceComplete', { type: 'accept' });
     } else if (status === 'rejected') {
-      navigation.navigate('ReferenceComplete', {type: 'reject'});
+      navigation.navigate('ReferenceComplete', { type: 'reject' });
     } else {
       Toast.show({
         type: 'error',

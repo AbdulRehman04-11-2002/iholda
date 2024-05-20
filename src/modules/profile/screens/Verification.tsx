@@ -12,7 +12,6 @@ import { useFocusEffect, useRoute } from '@react-navigation/native';
 
 const Verification = () => {
   const [verificationData, setVerificationData] = useState<any>();
-  console.log('🚀 ~ Verification ~  myverificationData:', verificationData?.verificationStatus);
   const { user } = useSelector(userSelector);
   console.log('🚀 ~ Verification ~ user:', user);
   const { user2 }: any = useRoute()?.params || {};
@@ -31,7 +30,6 @@ const Verification = () => {
         return;
       }
       const res: any = await Api.getVerificationStatus(user?._id);
-      console.log('🚀 ~ getData ~ res2:', res);
       setVerificationData(res?.data);
     } catch (error) {
       console.log('🚀 ~ getData ~ error:', error);
@@ -44,13 +42,13 @@ const Verification = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="items-center mt-8">
           <Text className={`${text({ type: 'r14' })}`}>
-            Usernames’s verification level is currently at
+          {user2?user2.userName:user?.userName} verification level is currently at
           </Text>
           <Text className={`${text({ type: 'b26' })} font-[900]`}>
             {verificationData?.verificationStatus || '0%'}
           </Text>
         </View>
-        <VerificationRegistration label="Registration" labelRating={10} />
+        <VerificationRegistration label="Registration" labelRating={10} verificationData={verificationData} isShowCheck={verificationData?.verificationStatus === '10%' || verificationData?.verificationStatus === '30%'}/>
         <VerificationRegistration
           label="Basic verification"
           labelRating={20}
@@ -61,6 +59,7 @@ const Verification = () => {
           // image={true}
           verificationStatus={verificationData?.verificationStatus}
           referredBy={verificationData?.referredBy}
+          isShowCheck={verificationData?.verificationStatus === '30%'}
         />
         <View className="my-8">
           <Text>Stages left: 3</Text>

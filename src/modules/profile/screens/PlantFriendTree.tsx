@@ -1,22 +1,96 @@
 import { View, Text, Image, Pressable } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
+import { useRoute } from '@react-navigation/native';
+import Api from '../../../services/Api';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import Toast from 'react-native-toast-message';
 
 const PlantFriendTree = ({ navigation }: any) => {
-  const [isModal, setIsModal] = React.useState(false);
+  const { params }: any = useRoute();
+  const { notification,treeId }: any = params || {};
+  const { user } = useSelector(userSelector);
 
-  const handleModal = () => {
-    setIsModal(!isModal);
+  const [isModal, setIsModal] = React.useState(false);
+  const [screenLogic, setScreenLogic] = useState({
+    loading: false,
+    alreadyMet: false,
+  });
+
+  //consts
+  const USER_ID = user?._id;
+  const OTHER_USER_ID = notification?.sender?._id;
+  const LOADING = screenLogic?.loading
+  const ALREADY_MET = screenLogic?.alreadyMet
+  const OTHER_USER_NAME = notification?.sender?.firstName;
+
+  useEffect(() => {
+    getUserMet();
+  }, []);
+
+  const getUserMet = async () => {
+    try {
+      const response: any = await Api.getMetsForUsers(USER_ID, OTHER_USER_ID);
+      console.log('🚀 ~ getLast7daysMet ~ reponse:', response?.data.data.length);
+      if (response?.statusCode === 200) {
+        setScreenLogic({
+          loading: true,
+          alreadyMet: true,
+        });
+      } else {
+        setScreenLogic(prevState => ({
+          ...prevState, // spread the previous state
+          loading: true, // update the loading property
+        }));
+      }
+    } catch (error) {
+      console.log("🚀 ~ getUserMet ~ error:", error)
+      setScreenLogic(prevState => ({
+        ...prevState, // spread the previous state
+        loading: true, // update the loading property
+      }));
+    }
   };
+
+  const handleModal = async () => {
+    try {
+      //call api fist
+      const reqBody = {
+        friend: OTHER_USER_ID,
+        tree: treeId
+    }
+    let response
+    if(ALREADY_MET){
+      response = await Api.PlantSeedForMet(reqBody);
+    }else{
+      response = await Api.PlantSeedForNoMet(reqBody);
+    }
+      console.log("🚀 ~ handleModal ~ response:", response)
+      setIsModal(!isModal);
+      
+    } catch (error) {
+      console.log("🚀 ~ handleModal ~ error:", error)
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+      
+    }
+  };
+
   return (
     <View className="flex-1 bg-white">
       <FreindTreeHeader label="Plant a Friend Tree" />
       <View className="flex-1">
         <View className="mt-5 px-8 items-center">
           <Text className={`${text({ type: 'r12' })} text-center`}>
-            @username wants to start a friend tree with you from a distance.
+            {
+            ALREADY_MET?
+            `${OTHER_USER_NAME} wants to start a friend tree with you.You both received a seed when you met each other and now is a chance to start friend tree.`:
+            `${OTHER_USER_NAME} wants to start a friend tree with you from a distance.`}
           </Text>
           <View className="flex-row justify-center mt-12">
             <View className="w-32 h-32 rounded-full border-[3px] border-green-700 relative -right-3 items-center justify-center overflow-hidden bg-white">
@@ -70,7 +144,7 @@ const PlantFriendTree = ({ navigation }: any) => {
         buttonText1="Learn More"
         onPressButton={() => setIsModal(false)}
         onPressButton1={() => {
-          navigation.navigate('HealthFriendTree');
+          navigation.navigate('HealthFriendTree',{notification,treeId});
           setIsModal(false);
         }}
       />

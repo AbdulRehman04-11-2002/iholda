@@ -20,12 +20,17 @@ const MeetupsList: React.FC<Props> = ({ data }) => {
         return (
           <View className="flex-row justify-between items-center rounded-xl mb-5">
             <View className="flex-row items-center gap-3">
+            {data?.photo?.mediaId ? (
               <Image
                 source={{
-                  uri: `https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${data?.photo?.mediaId}/public`,
+                  uri: data?.photo?.mediaId ?`https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${data?.photo?.mediaId}/public`
+                  :'https://i.pravatar.cc/150?img=36',
                 }}
                 className="w-12 h-12 rounded-full"
               />
+            ) : (
+              <View className="bg-[#f8f8f8] w-12 h-12 rounded-full" />
+            )}
               <View>
                 <Text className={`${text({ type: 'b18' })} font-[800] text-[#7a7a7a]`}>
                   {data?.userName}

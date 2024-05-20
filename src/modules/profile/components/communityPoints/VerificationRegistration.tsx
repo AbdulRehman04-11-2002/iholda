@@ -11,6 +11,8 @@ interface Props {
   image?: boolean;
   referredBy?: any;
   verificationStatus?: any;
+  verificationData?:any
+  isShowCheck?:boolean
 }
 
 const VerificationRegistration: React.FC<Props> = ({
@@ -20,8 +22,10 @@ const VerificationRegistration: React.FC<Props> = ({
   image,
   referredBy,
   verificationStatus,
+  verificationData,
+  isShowCheck
 }) => {
-  console.log('🚀 ~ verificationStatus:', verificationStatus);
+  console.log('🚀 ~ verificationStatus:', verificationStatus,verificationData?.invitedBy);
   return (
     <View className="bg-[#f7f7f7] px-3 py-2 rounded-xl gap-2 mt-7">
       <View className="flex-row items-center">
@@ -41,13 +45,8 @@ const VerificationRegistration: React.FC<Props> = ({
             );
           })}
         </View>
-        {(label === 'Registration' || verificationStatus === '10%') && (
+        {isShowCheck && (
           <View className="bg-green-500 rounded-full w-8 h-8 items-center justify-center relative bottom-2">
-            <Icon name="check" size={20} color="#fff" />
-          </View>
-        )}
-        {verificationStatus === '30%' && (
-          <View className="bg-green-500 rounded-full w-8 h-8 items-center justify-center">
             <Icon name="check" size={20} color="#fff" />
           </View>
         )}
@@ -71,8 +70,8 @@ const VerificationRegistration: React.FC<Props> = ({
           </View>
         ) : (
           <Text className={`${text({ type: 'r12' })}`}>
-            User was referred by <Text className="font-black">@username</Text> and completed
-            authentication and registration
+            User was referred by <Text className="font-black">{verificationData?.invitedBy}</Text>{' '}
+            and completed authentication and registration
           </Text>
         )}
       </View>

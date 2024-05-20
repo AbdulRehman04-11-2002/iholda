@@ -58,10 +58,10 @@ const PlasticRescue = () => {
   };
 
   const handleBottlePress = (data: any) => {
-    console.log('🚀 ~ handleBottlePress ~ data:', data);
     navigation.navigate('PlasticConfirmation', {
       plasticId: data?._id,
       plastics: data?.plastics,
+      data:data
     });
   };
 
@@ -182,7 +182,7 @@ const PlasticRescue = () => {
               source={{
                 uri: item?.user?.photo?.mediaId
                   ? getImageLink(item.user?.photo?.mediaId)
-                  : PROFILE_PLACEHOLDER_IMG,
+                  : PROFILE_PLACEHOLDER_IMG ,
               }}
             />
 

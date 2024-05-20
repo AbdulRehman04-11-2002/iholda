@@ -14,7 +14,7 @@ import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
-import { addMessage } from '../../../store/chat/chatSlice';
+import { addMessage, resetUnreadMessages } from '../../../store/chat/chatSlice';
 import { format, parseISO } from 'date-fns';
 import { progressState } from '../../../store/chat/chatProgressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
@@ -33,9 +33,13 @@ const Chat = React.memo(({ reelId, userName }: any) => {
 
   const handleNewMessage = newMessage => {
     dispatch(addMessage(newMessage));
+    dispatch(resetUnreadMessages(reelId));
   };
 
   useEffect(() => {
+    if (reelId) {
+      dispatch(resetUnreadMessages(reelId));
+    }
     socketService.emit('new-reel', {
       loggedInUserId: loggedInUserData?._id,
       userId: selectedUserData?._id,
@@ -44,7 +48,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
     return () => {
       socketService.removeListener(`new-reel/${reelId}`, handleNewMessage);
     };
-  }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id]);
+  }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id, handleNewMessage]);
 
   useEffect(() => {
     emitMessageStatusUpdate();

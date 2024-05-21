@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import Antdesign from 'react-native-vector-icons/AntDesign';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import { text } from '../../../theme/text';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Api from '../../../services/Api';
@@ -147,7 +147,7 @@ export default function Reviews({ id = '' }) {
                     <Video
                       source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
                       style={{ width: '100%', height: '100%' }}
-                      resizeMode="cover"
+                      resizeMode={ResizeMode.COVER}
                       // controlTimeout={1500} // hide controls after ms of inactivity
                       // useNativeControls
                       paused={true}
@@ -212,7 +212,7 @@ export default function Reviews({ id = '' }) {
                     <Video
                       source={{ uri: getVideoLink(c.post.media[0]?.mediaId) }}
                       style={{ width: 220, height: 400 }}
-                      resizeMode="cover"
+                      resizeMode={ResizeMode.COVER}
                       paused={true}
 
                       // shouldPlay={false}
@@ -283,7 +283,7 @@ export default function Reviews({ id = '' }) {
                   volume={1.0}
                   muted={true}
                   repeat
-                  resizeMode={'contain'}
+                  resizeMode={ResizeMode.CONTAIN}
                   style={{ flex: 1 }}
                 />
               </View>

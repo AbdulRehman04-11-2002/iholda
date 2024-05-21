@@ -18,7 +18,7 @@ import {
 } from 'react-native-vision-camera';
 import Icons from '../../../components/Icons';
 import { SendIcon } from '../../../../assets/referralGift';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
@@ -327,7 +327,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
             <Video
               source={{ uri: recordedVideo }}
               style={StyleSheet.absoluteFill}
-              resizeMode={'cover'}
+              resizeMode={ResizeMode.COVER}
               repeat={true}
               paused={false}
             />

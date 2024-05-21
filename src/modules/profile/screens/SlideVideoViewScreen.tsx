@@ -1,27 +1,28 @@
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
+  FlatList,
   StyleSheet,
   Image,
   BackHandler,
   ActivityIndicator,
   AppState,
+  Dimensions,
 } from 'react-native';
-import Video from 'react-native-video';
-import Icons from '../../../components/Icons';
+import Video, { ResizeMode } from 'react-native-video';
 import Header from '../../../components/Header/Header';
 import FeedItemDetailsBar from '../../feed/components/FeedItemDetailsBar';
-import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
+import { getImageLink, getVideoLink, getAudioLink } from '../../moments/helpers/imageHelpers';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { NavigationProp } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
-import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
-import { getAudioLink } from '../../moments/helpers/imageHelpers';
+import FeedItemIndex from '../../feed/components/FeedItemIndex';
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
+const { width, height } = Dimensions.get('window');
 
 export const SlideViewScreen = ({ route, navigation }) => {
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
@@ -29,6 +30,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
   const { user } = useSelector(userSelector);
   const [videoLoading, setVideoLoading] = useState(true);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const audio = videoDetails?.post?.audio;
   const isAudioPlayingRef = useRef(isAudioPlaying);
 
@@ -105,12 +107,9 @@ export const SlideViewScreen = ({ route, navigation }) => {
   const text = videoDetails?.post?.text;
   const senderId = videoDetails?.sender?._id;
 
-  return (
-    <View className="flex-1 bg-black">
-      <View className="mx-4 my-5">
-        <Header showBackIcon backIconColor="#FFFFFF" />
-      </View>
-      {videoDetails?.post?.media[0]?.mediaType?.startsWith('video') ? (
+  const renderMedia = ({ item }) => {
+    if (item.mediaType.startsWith('video')) {
+      return (
         <>
           {videoLoading && (
             <View
@@ -122,9 +121,9 @@ export const SlideViewScreen = ({ route, navigation }) => {
             </View>
           )}
           <Video
-            source={{ uri: getVideoLink(videoDetails?.post?.media[0]?.mediaId) }}
-            style={[StyleSheet.absoluteFill, { zIndex: -1 }]}
-            resizeMode={'cover'}
+            source={{ uri: getVideoLink(item.mediaId) }}
+            style={{ width, height }}
+            resizeMode={ResizeMode.COVER}
             repeat={true}
             paused={false}
             muted={audio ? true : false}
@@ -132,15 +131,47 @@ export const SlideViewScreen = ({ route, navigation }) => {
             onLoad={() => setVideoLoading(false)}
           />
         </>
-      ) : (
+      );
+    } else {
+      return (
         <Image
-          source={{
-            uri: getImageLink(videoDetails?.post?.media[0]?.mediaId),
-          }}
-          style={[StyleSheet.absoluteFill, { zIndex: -1 }]}
+          source={{ uri: getImageLink(item.mediaId) }}
+          style={{ width, height }}
           resizeMode={'cover'}
         />
-      )}
+      );
+    }
+  };
+
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setActiveIndex(viewableItems[0].index);
+    }
+  }).current;
+
+  const viewabilityConfig = {
+    itemVisiblePercentThreshold: 50,
+  };
+
+  return (
+    <View className="flex-1 bg-black">
+      <View className="mx-4 my-5">
+        <Header showBackIcon backIconColor="#FFFFFF" />
+        <View className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]">
+          <FeedItemIndex indexCount={videoDetails?.post?.media.length} activeIndex={activeIndex} />
+        </View>
+      </View>
+      <FlatList
+        data={videoDetails?.post?.media}
+        renderItem={renderMedia}
+        keyExtractor={(item, index) => index.toString()}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        style={StyleSheet.absoluteFill}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+      />
       <FeedItemDetailsBar
         userFirst={userFirst}
         loggedInUser={user}

@@ -15,7 +15,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import CircularProgress from 'react-native-circular-progress-indicator';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 
@@ -65,7 +65,7 @@ const FeedHeader = () => {
                         className="rounded-full z-[999999] w-[40] h-[40] overflow-hidden">
                         {mime.getType(e.thumbnail)?.toLowerCase()?.includes('video') ? (
                           <Video
-                            resizeMode="cover"
+                            resizeMode={ResizeMode.COVER}
                             paused
                             source={{
                               uri: e.thumbnail,

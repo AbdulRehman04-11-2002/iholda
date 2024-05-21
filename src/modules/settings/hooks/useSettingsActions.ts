@@ -301,7 +301,6 @@ export const useSettingActions = () => {
         .headers({ ...Api._getAuthorization(tokens.token) })
         .get()
         .json(result => {
-          console.log(result.data.data, 'klililhdsl'); // Ensure this prints the correct data
           return result;
         });
       const invitedInvitees = response?.data?.data?.filter(

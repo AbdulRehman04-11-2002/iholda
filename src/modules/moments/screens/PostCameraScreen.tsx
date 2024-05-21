@@ -37,7 +37,6 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import mime from 'mime';
-import Spinner from 'react-native-loading-spinner-overlay';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -105,11 +104,12 @@ const PostCameraScreen = () => {
     onPressRecordButton,
     cameraRef,
     loading,
-    setloading,
+    setLoading,
     setIsRecording,
     setMediaType,
-    recordTimeCounter,
+    elapsedTime,
   } = useSelfieActions(60, device);
+  console.log(elapsedTime);
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
@@ -124,7 +124,6 @@ const PostCameraScreen = () => {
       cameraType === 'front' ? setCameraType('back') : setCameraType('front');
       setIsActive(true);
     }
-    return () => {};
   }, [isActive]);
 
   const getLastMediaFromGallery = async () => {
@@ -152,27 +151,18 @@ const PostCameraScreen = () => {
   const handleProceed = () => {
     if (postType === 'Text' && !postTxt?.length) return;
     setTimeout(() => {
-      setloading(false);
+      setLoading(false);
       navigate('PostPreview', { postType, text: postTxt });
     }, 100);
   };
 
   const formatTime = (time: number) => {
-    const newTime = 61 - time;
+    const newTime = 60 - time;
     console.log(time, newTime);
     const minutes = Math.floor(newTime / 60);
     const seconds = newTime % 60;
     return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-    // const minutes = Math.floor(time / 60);
-    // const seconds = time % 60;
-    // const formattedMinutes = 1 - minutes; // Adjust minutes to show 0 to 1
-    // const formattedSeconds = seconds < 10 ? `0${seconds}` : seconds;
-    // return `${formattedMinutes}:${formattedSeconds}`;
   };
-  // useEffect(() => {
-  //   renderCount.current += 1;
-  //   console.log('Component has rendered:', renderCount.current, 'times');
-  // });
 
   useEffect(() => {
     console.log('🚀 ~ moments.length:', moments?.length);
@@ -216,10 +206,7 @@ const PostCameraScreen = () => {
 
     getPermissions();
 
-    // getLastMediaFromGallery();
-
     return () => {
-      // if (isRecordingRef.current) onPressRecordButton();
       dispatch(resetState());
     };
   }, []);
@@ -238,7 +225,6 @@ const PostCameraScreen = () => {
               onInitialized={() => setIsInitialized(true)}
               ref={cameraRef}
               audio={hasMicrophonePermission}
-              // style={StyleSheet.absoluteFill}
               style={
                 isInitialized
                   ? StyleSheet.absoluteFill
@@ -327,7 +313,7 @@ const PostCameraScreen = () => {
                   alignSelf: 'center',
                   color: 'white',
                 }}>
-                {formatTime(recordTimeCounter)}
+                {formatTime(elapsedTime)}
               </Text>
             ) : (
               <View className="flex-row self-center" style={{ paddingLeft: 55 }}>
@@ -351,9 +337,6 @@ const PostCameraScreen = () => {
                   isActive={postType === 'Video'}>
                   Video
                 </PostCameraTabItem>
-                {/* <PostCameraTabItem isActive={postType === 'Text'} >
-                
-              </PostCameraTabItem> */}
               </View>
             )}
             <View className="flex-row justify-between items-center mt-9">
@@ -366,9 +349,8 @@ const PostCameraScreen = () => {
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
                 onPress={() => {
-                  if (postType === 'Photo') setloading(true);
+                  if (postType === 'Photo') setLoading(true);
                   if (postType === 'Photo' || postType === 'Video') {
-                    // setIsRecording(!isRecording);
                     onPressRecordButton();
                   }
                 }}>

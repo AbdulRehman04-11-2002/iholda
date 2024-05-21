@@ -168,9 +168,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const getLast7daysMet = async () => {
     try {
       console.log('test');
-      const response: any = await Api.getMetsForUsers(user?._id, otherUser?._id);
-      console.log('🚀 ~ getLast7daysMet ~ reponse:', response?.data.data.length);
-      if (response?.statusCode === 200) {
+      const response: any = await Api.getAlreadyMetLast7Days(user?._id, otherUser?._id);
+      console.log('🚀 ~ getLast7daysMet ~ reponse:', response);
+      if (response?.data?.met === true) {
         setUserAlreadyMeet(true);
       }
     } catch (error) {
@@ -529,7 +529,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   subTitle="Total plastic rescued"
                   k={true}
                   count={activityStatus?.plasticRescued}
-                  onPress={() => handleScreen('PlasticRescue', { user2: otherUser })}
+                  onPress={() => handleScreen('FreindTreeCalculateScreen', { user2: otherUser })}
                 />
                 <CommunityItem
                   title="Meetups"

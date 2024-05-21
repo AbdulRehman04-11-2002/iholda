@@ -11,7 +11,7 @@ import Toast from 'react-native-toast-message';
 
 const PlantFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
-  const { notification,treeId }: any = params || {};
+  const { notification, treeId }: any = params || {};
   const { user } = useSelector(userSelector);
 
   const [isModal, setIsModal] = React.useState(false);
@@ -23,8 +23,8 @@ const PlantFriendTree = ({ navigation }: any) => {
   //consts
   const USER_ID = user?._id;
   const OTHER_USER_ID = notification?.sender?._id;
-  const LOADING = screenLogic?.loading
-  const ALREADY_MET = screenLogic?.alreadyMet
+  const LOADING = screenLogic?.loading;
+  const ALREADY_MET = screenLogic?.alreadyMet;
   const OTHER_USER_NAME = notification?.sender?.firstName;
 
   useEffect(() => {
@@ -33,9 +33,9 @@ const PlantFriendTree = ({ navigation }: any) => {
 
   const getUserMet = async () => {
     try {
-      const response: any = await Api.getMetsForUsers(USER_ID, OTHER_USER_ID);
-      console.log('🚀 ~ getLast7daysMet ~ reponse:', response?.data.data.length);
-      if (response?.statusCode === 200) {
+      const response: any = await Api.getAlreadyMetLast7Days(USER_ID, OTHER_USER_ID);
+      console.log('🚀 ~ getLast7daysMet ~ reponse:', response);
+      if (response?.data?.met === true) {
         setScreenLogic({
           loading: true,
           alreadyMet: true,
@@ -47,7 +47,7 @@ const PlantFriendTree = ({ navigation }: any) => {
         }));
       }
     } catch (error) {
-      console.log("🚀 ~ getUserMet ~ error:", error)
+      console.log('🚀 ~ getUserMet ~ error:', error);
       setScreenLogic(prevState => ({
         ...prevState, // spread the previous state
         loading: true, // update the loading property
@@ -60,24 +60,22 @@ const PlantFriendTree = ({ navigation }: any) => {
       //call api fist
       const reqBody = {
         friend: OTHER_USER_ID,
-        tree: treeId
-    }
-    let response
-    if(ALREADY_MET){
-      response = await Api.PlantSeedForMet(reqBody);
-    }else{
-      response = await Api.PlantSeedForNoMet(reqBody);
-    }
-      console.log("🚀 ~ handleModal ~ response:", response)
+        tree: treeId,
+      };
+      let response;
+      if (ALREADY_MET) {
+        response = await Api.PlantSeedForMet(reqBody);
+      } else {
+        response = await Api.PlantSeedForNoMet(reqBody);
+      }
+      console.log('🚀 ~ handleModal ~ response:', response);
       setIsModal(!isModal);
-      
     } catch (error) {
-      console.log("🚀 ~ handleModal ~ error:", error)
+      console.log('🚀 ~ handleModal ~ error:', error);
       Toast.show({
         type: 'error',
         text1: 'Something went wrong try again.',
       });
-      
     }
   };
 
@@ -87,10 +85,9 @@ const PlantFriendTree = ({ navigation }: any) => {
       <View className="flex-1">
         <View className="mt-5 px-8 items-center">
           <Text className={`${text({ type: 'r12' })} text-center`}>
-            {
-            ALREADY_MET?
-            `${OTHER_USER_NAME} wants to start a friend tree with you.You both received a seed when you met each other and now is a chance to start friend tree.`:
-            `${OTHER_USER_NAME} wants to start a friend tree with you from a distance.`}
+            {ALREADY_MET
+              ? `${OTHER_USER_NAME} wants to start a friend tree with you.You both received a seed when you met each other and now is a chance to start friend tree.`
+              : `${OTHER_USER_NAME} wants to start a friend tree with you from a distance.`}
           </Text>
           <View className="flex-row justify-center mt-12">
             <View className="w-32 h-32 rounded-full border-[3px] border-green-700 relative -right-3 items-center justify-center overflow-hidden bg-white">
@@ -144,7 +141,7 @@ const PlantFriendTree = ({ navigation }: any) => {
         buttonText1="Learn More"
         onPressButton={() => setIsModal(false)}
         onPressButton1={() => {
-          navigation.navigate('HealthFriendTree',{notification,treeId});
+          navigation.navigate('HealthFriendTree', { notification, treeId });
           setIsModal(false);
         }}
       />

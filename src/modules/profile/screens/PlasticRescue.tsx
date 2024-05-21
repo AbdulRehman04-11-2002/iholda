@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react';
 import {
   ScrollView,
   Text,
@@ -5,35 +6,41 @@ import {
   Image,
   FlatList,
   TouchableOpacity,
-  BackHandler,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
-
 import Icons from '../../../components/Icons';
-import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { PROFILE_PLACEHOLDER_IMG } from '../../../utils/constants';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { useEffect, useState } from 'react';
+
+const renderEmptyContainer = () => (
+  <View className={`justify-center items-center h-screen`}>
+    <Text className={`${text({ type: 'b18' })} font-[800] text-black mb-[100%]`}>
+      No Plastics Found!
+    </Text>
+  </View>
+);
 
 const PlasticRescue = () => {
   const navigation: any = useNavigation();
   const { user } = useSelector(userSelector);
-  const [data, setData] = useState<any>();
+  const [data, setData] = useState<any>([]);
+  const [allTimeRescued, setAllTimeRescued] = useState(0);
+  const [thisWeekRescued, setThisWeekRescued] = useState(0);
   const { user2 }: any = useRoute()?.params || {};
-  console.log('🚀 ~ PlasticRescue ~ user2:', user2);
   const [buttonDisabled, setButtonDisabled] = useState(false);
-
-  const DATA = data?.plastics || [];
-  const allTimeRescued = data?.allTimeRescued;
-  const thisWeekRescued = data?.thisWeekRescued;
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
 
   useEffect(() => {
-    getData();
+    fetchData(currentPage, 10);
     if (user2?._id) {
       setButtonDisabled(true);
     } else {
@@ -41,19 +48,56 @@ const PlasticRescue = () => {
     }
   }, [user2, user]);
 
-  const getData = async () => {
-    const response: any = await Api.getPlasticRescued(user2?._id, 1, 10);
-    console.log('🚀 ~ getData ~ response:', response);
-    setData(response?.data);
+  const fetchData = async (page: any, itemsPerPage: any, isRefreshing = false) => {
+    if (loading) return;
+
+    setLoading(true);
+    if (isRefreshing) setRefreshing(true);
+
+    try {
+      const response: any = await Api.getPlasticRescued(
+        user2 ? user2?._id : user?._id,
+        page,
+        itemsPerPage
+      );
+      const newData = response?.data?.plastics || [];
+      const newAllTimeRescued = response?.data?.allTimeRescued || 0;
+      const newThisWeekRescued = response?.data?.thisWeekRescued || 0;
+
+      if (isRefreshing) {
+        setData(newData);
+      } else {
+        setData((prevData: any) => [...prevData, ...newData]);
+      }
+
+      setAllTimeRescued(newAllTimeRescued);
+      setThisWeekRescued(newThisWeekRescued);
+      setHasMore(newData.length === itemsPerPage); // Assuming that if the returned data length is less than itemsPerPage, there are no more items to fetch
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const handleLoadMore = () => {
+    if (!loading && hasMore) {
+      setCurrentPage(prevPage => prevPage + 1);
+      fetchData(currentPage + 1, 10);
+    }
+  };
+
+  const handleRefresh = () => {
+    setCurrentPage(1);
+    fetchData(1, 10, true);
   };
 
   const getPlasticCounts = (plastics: any) => {
     let count = 0;
-
     for (let i = 0; i < plastics.length; i++) {
       count += plastics[i].quantity;
     }
-
     return count;
   };
 
@@ -61,19 +105,15 @@ const PlasticRescue = () => {
     navigation.navigate('PlasticConfirmation', {
       plasticId: data?._id,
       plastics: data?.plastics,
-      data:data
+      data: data,
     });
   };
 
-  const getDate = (date: string) => {
+  const getDate = (date: any) => {
     const originalDate = new Date(date);
-
-    // Extract day, month, and year from the original date
     const day = originalDate.getUTCDate();
     const month = originalDate.getUTCMonth() + 1; // Months are zero-based, so add 1
     const year = originalDate.getUTCFullYear();
-
-    // Format the date as "DD/MM/YYYY"
     return `${day}/${month}/${year}`;
   };
 
@@ -160,11 +200,11 @@ const PlasticRescue = () => {
       <Text className={text({ type: 'r15', class: 'mb-5' })}>Past rescues</Text>
 
       <FlatList
-        data={DATA}
-        //@ts-ignore
+        data={data}
         keyExtractor={el => el._id}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }: any) => (
+        ListEmptyComponent={renderEmptyContainer}
+        renderItem={({ item }) => (
           <TouchableOpacity
             onPress={() => handleBottlePress(item)}
             disabled={buttonDisabled}
@@ -182,10 +222,9 @@ const PlasticRescue = () => {
               source={{
                 uri: item?.user?.photo?.mediaId
                   ? getImageLink(item.user?.photo?.mediaId)
-                  : PROFILE_PLACEHOLDER_IMG ,
+                  : PROFILE_PLACEHOLDER_IMG,
               }}
             />
-
             <View
               style={{
                 flexDirection: 'row',
@@ -203,7 +242,6 @@ const PlasticRescue = () => {
               <Text className={text({ type: 'r15', class: 'ml-4' })}>
                 {getPlasticCounts(item.plastics)}x
               </Text>
-
               <Image
                 style={{ height: 35, width: 30 }}
                 resizeMode="contain"
@@ -212,6 +250,11 @@ const PlasticRescue = () => {
             </View>
           </TouchableOpacity>
         )}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={() => loading && <ActivityIndicator size="large" />}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
       />
     </View>
   );

@@ -1301,69 +1301,78 @@ class ApiClass {
 
   PlantSeedForNoMet = async (reqBody: any) => {
     await this.externalApi
-    .url(`tree/plant-seed`)
-    .post(reqBody)
-    .json(result => {
-      console.log('PlantSeedForNoMet api', result);
-      return result;
-    });
-}
+      .url(`tree/plant-seed`)
+      .post(reqBody)
+      .json(result => {
+        console.log('PlantSeedForNoMet api', result);
+        return result;
+      });
+  };
 
   AcceptOrRejectSeed = async (treeId: any, reqBody: any) => {
     await this.externalApi
-    .url(`tree/seed-request/${treeId}`)
-    .put(reqBody)
-    .json(result => {
-      console.log('AcceptOrRejectSeed api', result);
-      return result;
-    });
-  }
+      .url(`tree/seed-request/${treeId}`)
+      .put(reqBody)
+      .json(result => {
+        console.log('AcceptOrRejectSeed api', result);
+        return result;
+      });
+  };
 
   HarvestApples = async (treeId: any) => {
     await this.externalApi
-    .url(`tree/harvest/${treeId}`)
-    .put()
-    .json(result => {
-      console.log('harvestApples api', result);
-      return result;
-    });
-  }
+      .url(`tree/harvest/${treeId}`)
+      .put()
+      .json(result => {
+        console.log('harvestApples api', result);
+        return result;
+      });
+  };
 
   UpgradeHarvestCapacity = async (treeId: any) => {
     await this.externalApi
-    .url(`tree/capacity/${treeId}`)
-    .put({
-      tree: treeId
-    })
-    .json(result => {
-      console.log('UpgradeHarvestCapacity api', result);
-      return result;
-    });
-  }
+      .url(`tree/capacity/${treeId}`)
+      .put({
+        tree: treeId,
+      })
+      .json(result => {
+        console.log('UpgradeHarvestCapacity api', result);
+        return result;
+      });
+  };
 
   UpgradeHarvestSpeed = async (treeId: any) => {
     await this.externalApi
-    .url(`tree/speed/${treeId}`)
-    .put({
-      tree: treeId
-    })
-    .json(result => {
-      console.log('UpgradeHarvestSpeed api', result);
-      return result;
-    });
-  }
+      .url(`tree/speed/${treeId}`)
+      .put({
+        tree: treeId,
+      })
+      .json(result => {
+        console.log('UpgradeHarvestSpeed api', result);
+        return result;
+      });
+  };
 
   ExchangeApple = async (reqBody: any) => {
     await this.externalApi
-    .url(`tree/apples-exchange`)
-    .put(reqBody)
-    .json(result => {
-      console.log('ExchangeApple api', result);
-      return result;
-    });
-  }
+      .url(`tree/apples-exchange`)
+      .put(reqBody)
+      .json(result => {
+        console.log('ExchangeApple api', result);
+        return result;
+      });
+  };
 
-
+  getAlreadyMetLast7Days = async (user1: any, user2: any) => {
+    console.log('getMetLast7Days');
+    try {
+      const url = `met/check-met?user1=${user1}&user2=${user2}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
 
 const Api = new ApiClass();

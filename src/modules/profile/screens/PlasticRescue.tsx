@@ -18,23 +18,16 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { PROFILE_PLACEHOLDER_IMG } from '../../../utils/constants';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 
-const renderEmptyContainer = () => (
-  <View className={`justify-center items-center h-screen`}>
-    <Text className={`${text({ type: 'b18' })} font-[800] text-black mb-[100%]`}>
-      No Plastics Found!
-    </Text>
-  </View>
-);
-
 const PlasticRescue = () => {
   const navigation: any = useNavigation();
   const { user } = useSelector(userSelector);
   const [data, setData] = useState<any>([]);
+  console.log('🚀 ~ PlasticRescue ~ data:', data?.length);
   const [allTimeRescued, setAllTimeRescued] = useState(0);
   const [thisWeekRescued, setThisWeekRescued] = useState(0);
   const { user2 }: any = useRoute()?.params || {};
   const [buttonDisabled, setButtonDisabled] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -49,7 +42,7 @@ const PlasticRescue = () => {
   }, [user2, user]);
 
   const fetchData = async (page: any, itemsPerPage: any, isRefreshing = false) => {
-    if (loading) return;
+    // if (loading) return;
 
     setLoading(true);
     if (isRefreshing) setRefreshing(true);
@@ -145,6 +138,19 @@ const PlasticRescue = () => {
   //   };
   // }, []);
 
+  const renderEmptyContainer = () => {
+    return (
+      <View className={`justify-center items-center h-screen`}>
+        {loading ? (
+          <ActivityIndicator size="large" className="mb-[100%]" />
+        ) : (
+          <Text className={`${text({ type: 'b18' })} font-[800] text-black mb-[100%]`}>
+            No Plastics Found!
+          </Text>
+        )}
+      </View>
+    );
+  };
   return (
     <View className="flex-1 bg-white px-6">
       <Header

@@ -1361,6 +1361,18 @@ class ApiClass {
       return result;
     });
   }
+
+  ExchangeApple = async (reqBody: any) => {
+    await this.externalApi
+    .url(`tree/apples-exchange`)
+    .put(reqBody)
+    .json(result => {
+      console.log('ExchangeApple api', result);
+      return result;
+    });
+  }
+
+
 }
 
 const Api = new ApiClass();

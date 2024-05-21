@@ -13,6 +13,7 @@ import { text } from '../../../theme/text';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Feather from 'react-native-vector-icons/Feather';
+import Api from '../../../services/Api';
 
 const numberData = [
   {
@@ -73,6 +74,18 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
   const [appleValue, setAppleValue] = React.useState(false);
   const [usdValue, setUsdValue] = React.useState(false);
   const [usdCP, setUsdCP] = React.useState(false);
+
+  const handleConvertApple = async () =>{
+    try {
+      const reqBody = {
+        apples: appleValue,
+        convertTo: "CP"       // CP or USD
+    }
+      const result = await Api.ExchangeApple(appleValue,);
+    } catch (error) {
+      
+    }
+  }
 
   const handleValues = (val: any) => {
     console.log('🚀 ~ handleValues ~ val:', val);

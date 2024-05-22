@@ -7,6 +7,10 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useRoute } from '@react-navigation/native';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../../store/userDataSlice';
+import TreeProductionLevelHealth from './TreeProductionLevelHealth';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -16,7 +20,7 @@ const HealthFriendTree = ({ navigation }: any) => {
   const [toolImage, setToolImage] = React.useState(false);
   const [seedUpgrade, setSeedUpgrade] = React.useState(false);
   const [bigtree, setBigTree] = React.useState(false);
-
+  const userData = useSelector(selectUser);
   const handleHarvest = async () => {
     try {
       const response: any = await Api.HarvestApples(treeId);
@@ -61,14 +65,14 @@ const HealthFriendTree = ({ navigation }: any) => {
             <View className="flex-row justify-center">
               <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
                 <Image
-                  source={require('../../../../assets/images/girl-image.png')}
-                  className="h-full w-full"
+                source={{uri:getImageLink(notification?.sender?.photo?.mediaId)}}
+                className="h-full w-full"
                 />
               </View>
               <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
                 <Image
-                  source={require('../../../../assets/images/girl-imag-1.png')}
-                  className="h-full w-full"
+                source={{uri:getImageLink(userData?.photo?.mediaId)}}
+                className="h-full w-full"
                 />
               </View>
             </View>
@@ -126,9 +130,11 @@ const HealthFriendTree = ({ navigation }: any) => {
                 />
                 <Text className={`${text({ type: 'b20' })} font-black tracking-wide`}>0/0</Text>
               </View>
-              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>Production</Text>
+              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>Hourly Production</Text>
             </View>
-            <Pressable className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
+            <Pressable 
+             onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+            className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
               <Entypo name="plus" color={'white'} />
             </Pressable>
           </View>

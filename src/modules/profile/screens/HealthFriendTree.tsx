@@ -1,5 +1,5 @@
 import { View, Text, Image, Pressable, ScrollView, TouchableOpacity } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -13,19 +13,71 @@ import { selectUser } from '../../../store/userDataSlice';
 import TreeProductionLevelHealth from './TreeProductionLevelHealth';
 
 const HealthFriendTree = ({ navigation }: any) => {
-  const { notification,params }: any = useRoute();
-  const { treeId }: any = params || {};
+  const { params }: any = useRoute();
+  const { treeId, notification, friend }: any = params || {};
+  console.log('🚀 ~ HealthFriendTree ~ notification:', notification);
   // const { user } = useSelector(userSelector);
   const [sunImage, setSunImage] = React.useState(false);
   const [toolImage, setToolImage] = React.useState(false);
   const [seedUpgrade, setSeedUpgrade] = React.useState(false);
   const [bigtree, setBigTree] = React.useState(false);
+  const [dataTreeLevel, setTreeLevelData] = React.useState([]);
+  const [TreeData, setTreeData] = React.useState<any>();
+  console.log('🚀 ~ HealthFriendTree ~ TreeData:', TreeData);
   const userData = useSelector(selectUser);
+
+  useEffect(() => {
+    getTreeLevelData();
+    getTreeData();
+  }, []);
+
+  useEffect(() => {
+    if (!!TreeData) {
+      if (
+        TreeData?.level === 0 &&
+        TreeData?.health <= 1000 &&
+        Number(getNumberOfDaysPassed(TreeData?.createdAt)) <= 1
+      ) {
+        //
+      } else if (
+        TreeData?.level === 0 &&
+        TreeData?.health <= 1000 &&
+        Number(getNumberOfDaysPassed(TreeData?.createdAt)) === 2
+      ) {
+        setSeedUpgrade(true);
+        setSunImage(true);
+      } else if (
+        TreeData?.level === 1 &&
+        TreeData?.health >= 1000 &&
+        Number(getNumberOfDaysPassed(TreeData?.createdAt)) >= 7
+      ) {
+        setBigTree(true);
+      }
+    }
+  }, [TreeData]);
+
+  const getNumberOfDaysPassed = (createdAt: string) => {
+    const createdAtDate: any = new Date(createdAt);
+    const currentDate: any = new Date();
+
+    if (!createdAtDate) {
+      return '';
+    }
+
+    // Calculate the difference in time
+    const timeDifference = currentDate - createdAtDate;
+
+    // Convert time difference from milliseconds to days
+    const daysDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+
+    return daysDifference;
+  };
+
   const handleHarvest = async () => {
     try {
       const response: any = await Api.HarvestApples(treeId);
-      navigation.navigate('Harvesting',{
-        treeId
+      navigation.navigate('Harvesting', {
+        treeId,
       });
     } catch (error) {
       console.log('🚀 ~ handleModal ~ error:', error);
@@ -33,6 +85,20 @@ const HealthFriendTree = ({ navigation }: any) => {
         type: 'error',
         text1: 'Something went wrong try again.',
       });
+    }
+  };
+
+  const getTreeData = async () => {
+    if (!!friend) {
+      try {
+        const response: any = await Api.GetFriendsTreeData(friend?._id); //REPLCE WITH GET TREE DATA USING TREE ID
+        setTreeData(response?.data);
+      } catch (error) {
+        Toast.show({
+          type: 'error',
+          text1: 'Something went wrong try again.',
+        });
+      }
     }
   };
 
@@ -65,14 +131,14 @@ const HealthFriendTree = ({ navigation }: any) => {
             <View className="flex-row justify-center">
               <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
                 <Image
-                source={{uri:getImageLink(notification?.sender?.photo?.mediaId)}}
-                className="h-full w-full"
+                  source={{ uri: getImageLink(notification?.sender?.photo?.mediaId) }}
+                  className="h-full w-full"
                 />
               </View>
               <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
                 <Image
-                source={{uri:getImageLink(userData?.photo?.mediaId)}}
-                className="h-full w-full"
+                  source={{ uri: getImageLink(userData?.photo?.mediaId) }}
+                  className="h-full w-full"
                 />
               </View>
             </View>
@@ -130,11 +196,13 @@ const HealthFriendTree = ({ navigation }: any) => {
                 />
                 <Text className={`${text({ type: 'b20' })} font-black tracking-wide`}>0/0</Text>
               </View>
-              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>Hourly Production</Text>
+              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>
+                Hourly Production
+              </Text>
             </View>
-            <Pressable 
-             onPress={() => navigation.navigate('TreeProductionLevelHealth')}
-            className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
+            <Pressable
+              onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+              className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
               <Entypo name="plus" color={'white'} />
             </Pressable>
           </View>

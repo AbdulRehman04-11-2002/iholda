@@ -230,12 +230,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       : require('../../../../assets/images/Big_tree.png');
   };
 
-  const handleOpenTree = () => {
-    navigation.navigate('HealthFriendTree', { treeId: otherUserTreeData?._id });
+  const handleOpenTreeOtherUser = () => {
+    navigation.navigate('HealthFriendTree', { treeId: otherUserTreeData?._id, friend: otherUser});
   };
 
-  const handleTreePress = (treeId: any) => {
-    navigation.navigate('HealthFriendTree', { treeId });
+  const handleOpenTreeCurrentUser = (tree: any) => {
+    const treeId: any = tree?._id
+    navigation.navigate('HealthFriendTree', { treeId,friend:tree?.friend });
   }
 
   return (
@@ -341,7 +342,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                     </View>
                   </View>
                   <TouchableOpacity
-                    onPress={handleOpenTree}
+                    onPress={handleOpenTreeOtherUser}
                     className="mt-3 bg-green-400 px-20 py-3 rounded-full">
                     <Text className={text({ type: 'r16', class: 'text-white' })}>Open tree</Text>
                   </TouchableOpacity>
@@ -465,7 +466,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                         //     </View>
                         //   </View>
                         <>
-                        <Pressable onPress={()=>handleTreePress(item?._id)}>
+                        <Pressable onPress={()=>handleOpenTreeCurrentUser(item)}>
                           <View className={`h-1/2 w-full bg-[#537c2b]`}>
                             {haveLevels && <Text
                               className={text({

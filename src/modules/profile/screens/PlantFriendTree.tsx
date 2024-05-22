@@ -66,9 +66,9 @@ const PlantFriendTree = ({ navigation }: any) => {
       };
       let response;
       if (ALREADY_MET) {
-        // response = await Api.PlantSeedForMet(reqBody);
+        response = await Api.PlantSeedForMet(reqBody);
       } else {
-        // response = await Api.PlantSeedForNoMet(reqBody);
+        response = await Api.PlantSeedForNoMet(reqBody);
       }
       console.log('🚀 ~ handleModal ~ response:', response);
       setIsModal(!isModal);

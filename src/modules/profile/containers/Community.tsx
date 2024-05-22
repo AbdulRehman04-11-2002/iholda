@@ -601,7 +601,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   subTitle="Total plastic rescued"
                   k={true}
                   count={activityStatus?.plasticRescued}
-                  onPress={() => handleScreen('FreindTreeCalculateScreen', { user2: otherUser })}
+                  onPress={() => handleScreen('PlasticRescue', { user2: otherUser })}
                 />
                 <CommunityItem
                   title="Meetups"

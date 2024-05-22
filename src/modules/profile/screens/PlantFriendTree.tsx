@@ -141,7 +141,7 @@ const PlantFriendTree = ({ navigation }: any) => {
         buttonText1="Learn More"
         onPressButton={() => setIsModal(false)}
         onPressButton1={() => {
-          navigation.navigate('HealthFriendTree', { notification, treeId });
+          navigation.navigate('HealthFriendTree', { treeId });
           setIsModal(false);
         }}
       />

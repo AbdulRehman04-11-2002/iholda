@@ -21,13 +21,11 @@ const HealthFriendTree = ({ navigation }: any) => {
   const [toolImage, setToolImage] = React.useState(false);
   const [seedUpgrade, setSeedUpgrade] = React.useState(false);
   const [bigtree, setBigTree] = React.useState(false);
-  const [dataTreeLevel, setTreeLevelData] = React.useState([]);
   const [TreeData, setTreeData] = React.useState<any>();
   console.log('🚀 ~ HealthFriendTree ~ TreeData:', TreeData);
   const userData = useSelector(selectUser);
 
   useEffect(() => {
-    getTreeLevelData();
     getTreeData();
   }, []);
 
@@ -143,7 +141,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               </View>
             </View>
             <TouchableOpacity
-              onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+              onPress={() => (navigation.navigate('TreeProductionLevelHealth'), { treeId: treeId })}
               className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.0</Text>
               <View className="flex-row items-center gap-1">
@@ -201,7 +199,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               </Text>
             </View>
             <Pressable
-              onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+              onPress={() => (navigation.navigate('TreeProductionLevelHealth'), { treeId: treeId })}
               className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
               <Entypo name="plus" color={'white'} />
             </Pressable>

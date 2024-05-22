@@ -1373,6 +1373,17 @@ class ApiClass {
       throw error;
     }
   };
+
+  GetTrees = async () => {
+    console.log('GetTrees');
+    try {
+      const url = `tree`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
 
 const Api = new ApiClass();

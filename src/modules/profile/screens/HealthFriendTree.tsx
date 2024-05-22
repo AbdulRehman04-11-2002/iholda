@@ -19,7 +19,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const handleHarvest = async () => {
     try {
-      // const response: any = await Api.HarvestApples(treeId);
+      const response: any = await Api.HarvestApples(treeId);
       navigation.navigate('Harvesting',{
         treeId
       });

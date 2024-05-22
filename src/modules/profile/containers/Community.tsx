@@ -10,6 +10,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import { useEffect, useState } from 'react';
 import Api from '../../../services/Api';
+import Toast from 'react-native-toast-message';
 
 type Props = {
   count: number;
@@ -64,9 +65,11 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
 );
 
 const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
+console.log("🚀 ~ Community ~ otherUser:", otherUser)
+  
   const [modalVisible, setModalVissible] = useState(false);
   const [modalVisible1, setModalVissible1] = useState(false);
-  const [user2Profile, setUser2Profile] = useState(false);
+  const [user2Profile, setUser2Profile] = useState(true);
   const [user3Profile, setUser3Profile] = useState(false);
   const [activityStatus, setActivityStatus] = useState<any>();
 
@@ -77,11 +80,16 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const { user } = useSelector(userSelector);
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
+  const [TreeData, setTreeData] = useState([])
   console.log('🚀 ~ Community ~ userAlreadyMeet:', userAlreadyMeet);
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
   };
+
+  useEffect(() => {
+    getTreeData()
+  }, [])
 
   useEffect(() => {
     if (depositModalVisible) {
@@ -92,6 +100,18 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   useEffect(() => {
     getData();
   }, [user, otherUser]);
+
+  const getTreeData = async () => {
+    try {
+      const response: any = await Api.GetTrees(); //UC
+      setTreeData(response?.data?.trees)
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+    }
+  }
 
   const handleModal = async () => {
     if (userAlreadyMeet) {
@@ -119,44 +139,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       console.log('🚀 ~ getData ~ error:', error);
     }
   };
-  const treeData = [
-    {
-      id: 1,
-      image: 'tree',
-    },
-    {
-      id: 2,
-      image: 'tree-seed',
-    },
-    {
-      id: 3,
-      image: 'updateSeed',
-    },
-    {
-      id: 4,
-      image: 'updateSeed',
-    },
-    {
-      id: 5,
-      image: 'seed',
-    },
-    {
-      id: 6,
-      image: 'tree',
-    },
-    {
-      id: 7,
-      image: 'normal',
-    },
-    {
-      id: 8,
-      image: 'normal',
-    },
-    {
-      id: 9,
-      image: 'normal',
-    },
-  ];
+
   const handleScreen = (screen: string, params?: any) => {
     if (!!params) {
       navigation.navigate(screen, params);
@@ -192,9 +175,19 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     }
   };
 
+  const handleBalanceClick = () => {
+    navigation.navigate('FreindTreeCalculateScreen');
+  }
+
+  const handleCapacityClick = () => {
+    // navigation.navigate('FreindTreeCalculateScreen');
+  }
+
   useEffect(() => {
     getLast7daysMet();
+    
   }, []);
+
   return (
     <>
       {user3Profile ? (
@@ -230,6 +223,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
               </Text>
             </View>
             <View className="justify-center items-center">
+              <Pressable onPress={handleBalanceClick}>
               <View
                 style={{ height: units.vw * 20, width: units.vw * 20 }}
                 className="border-4 border-gray-400 rounded-full justify-center items-center">
@@ -243,9 +237,11 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   </View>
                 </View>
               </View>
+              </Pressable>
               <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Balance</Text>
             </View>
             <View className="justify-center items-center">
+            <Pressable onPress={handleCapacityClick}>
               <View
                 style={{ height: units.vw * 20, width: units.vw * 20 }}
                 className="border-4 border-gray-400 rounded-full justify-center items-center">
@@ -255,48 +251,49 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   </View>
                 </View>
               </View>
+            </Pressable>
               <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Capacity</Text>
             </View>
           </View>
           <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
-            {treeData?.map(item => {
+            {TreeData?.map((item: any) => {
               return (
                 <View
                   className={`h-44 border border-dashed border-white bg-[#537c2b]`}
                   style={{ width: '32%' }}>
-                  {item?.image === 'normal' ? (
+                  {item?.level === 'null' ? (
                     <View className="items-center justify-center h-full">
                       <AntDesign name="plus" size={50} color="#92ac79" />
                     </View>
-                  ) : item.image === 'tree' || item?.image === 'tree-seed' ? (
-                    <View className={`w-full bg-[#537c2b] items-center justify-center h-full`}>
-                      <Text
-                        className={text({
-                          type: 'r14',
-                          class: 'text-white absolute top-1 right-1',
-                        })}>
-                        Lv2
-                      </Text>
-                      <Image
-                        source={
-                          item?.image === 'tree-seed'
-                            ? require('../../../../assets/images/Seed.png')
-                            : require('../../../../assets/images/Big_tree.png')
-                        }
-                        className={item?.image === 'tree-seed' ? 'w-10 h-12' : 'w-24 h-28'}
-                      />
-                      <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
-                        <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
-                          <Image
-                            source={require('../../../../assets/images/girl-image.png')}
-                            className="h-full w-full"
-                          />
-                        </View>
-                        <Text className={text({ type: 'r12', class: 'text-white' })}>
-                          @username
-                        </Text>
-                      </View>
-                    </View>
+                  // ) : item.image === 'tree' || item?.image === 'tree-seed' ? (
+                  //   <View className={`w-full bg-[#537c2b] items-center justify-center h-full`}>
+                  //     <Text
+                  //       className={text({
+                  //         type: 'r14',
+                  //         class: 'text-white absolute top-1 right-1',
+                  //       })}>
+                  //       Lv2
+                  //     </Text>
+                  //     <Image
+                  //       source={
+                  //         item?.image === 'tree-seed'
+                  //           ? require('../../../../assets/images/Seed.png')
+                  //           : require('../../../../assets/images/Big_tree.png')
+                  //       }
+                  //       className={item?.image === 'tree-seed' ? 'w-10 h-12' : 'w-24 h-28'}
+                  //     />
+                  //     <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
+                  //       <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                  //         <Image
+                  //           source={require('../../../../assets/images/girl-image.png')}
+                  //           className="h-full w-full"
+                  //         />
+                  //       </View>
+                  //       <Text className={text({ type: 'r12', class: 'text-white' })}>
+                  //         @username
+                  //       </Text>
+                  //     </View>
+                  //   </View>
                   ) : (
                     <>
                       <View className={`h-1/2 w-full bg-[#537c2b]`}>
@@ -317,9 +314,11 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                           } bg-[#292d32] items-center`}>
                           <Image
                             source={
-                              item?.image === 'seed'
+                              item?.level === 0
                                 ? require('../../../../assets/images/Seed.png')
-                                : require('../../../../assets/images/SeddUpgrade.png')
+                              : item?.level === 1
+                                ?require('../../../../assets/images/SeddUpgrade.png')
+                                :require('../../../../assets/images/Big_tree.png')
                             }
                             className={` ${
                               item?.image === 'seed' ? 'w-8 h-14 bottom-4' : 'w-8 h-16 bottom-8'

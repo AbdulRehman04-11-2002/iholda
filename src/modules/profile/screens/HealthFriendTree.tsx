@@ -10,6 +10,7 @@ import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
+import TreeProductionLevelHealth from './TreeProductionLevelHealth';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -129,9 +130,11 @@ const HealthFriendTree = ({ navigation }: any) => {
                 />
                 <Text className={`${text({ type: 'b20' })} font-black tracking-wide`}>0/0</Text>
               </View>
-              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>Production</Text>
+              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>Hourly Production</Text>
             </View>
-            <Pressable className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
+            <Pressable 
+             onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+            className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
               <Entypo name="plus" color={'white'} />
             </Pressable>
           </View>

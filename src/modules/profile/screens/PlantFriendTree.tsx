@@ -8,12 +8,14 @@ import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
+import { selectUser } from '../../../store/userDataSlice';
 
 const PlantFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { notification, treeId }: any = params || {};
   const { user } = useSelector(userSelector);
-
+  const userData = useSelector(selectUser);
   const [isModal, setIsModal] = React.useState(false);
   const [screenLogic, setScreenLogic] = useState({
     loading: false,
@@ -64,9 +66,9 @@ const PlantFriendTree = ({ navigation }: any) => {
       };
       let response;
       if (ALREADY_MET) {
-        response = await Api.PlantSeedForMet(reqBody);
+        // response = await Api.PlantSeedForMet(reqBody);
       } else {
-        response = await Api.PlantSeedForNoMet(reqBody);
+        // response = await Api.PlantSeedForNoMet(reqBody);
       }
       console.log('🚀 ~ handleModal ~ response:', response);
       setIsModal(!isModal);
@@ -92,13 +94,13 @@ const PlantFriendTree = ({ navigation }: any) => {
           <View className="flex-row justify-center mt-12">
             <View className="w-32 h-32 rounded-full border-[3px] border-green-700 relative -right-3 items-center justify-center overflow-hidden bg-white">
               <Image
-                source={require('../../../../assets/images/girl-image.png')}
+                source={{uri:getImageLink(notification?.sender?.photo?.mediaId)}}
                 className="h-full w-full"
               />
             </View>
             <View className="w-32 h-32 rounded-full border-[3px] border-green-700 relative -left-3 items-center justify-center overflow-hidden bg-white">
               <Image
-                source={require('../../../../assets/images/girl-imag-1.png')}
+                source={{uri:getImageLink(userData?.photo?.mediaId)}}
                 className="h-full w-full"
               />
             </View>

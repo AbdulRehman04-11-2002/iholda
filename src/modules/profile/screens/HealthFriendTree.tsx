@@ -13,7 +13,7 @@ import { selectUser } from '../../../store/userDataSlice';
 import TreeProductionLevelHealth from './TreeProductionLevelHealth';
 
 const HealthFriendTree = ({ navigation }: any) => {
-  const { params }: any = useRoute();
+  const { notification,params }: any = useRoute();
   const { treeId }: any = params || {};
   // const { user } = useSelector(userSelector);
   const [sunImage, setSunImage] = React.useState(false);

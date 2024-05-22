@@ -66,35 +66,34 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
 );
 
 const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
-console.log("🚀 ~ Community ~ otherUser:", otherUser)
-  
-  const [modalVisible, setModalVissible] = useState(false);
-  const [modalVisible1, setModalVissible1] = useState(false);
-  const [user2Profile, setUser2Profile] = useState(true);
-  const [user3Profile, setUser3Profile] = useState(false);
-  const [activityStatus, setActivityStatus] = useState<any>();
+  console.log('🚀 ~ Community ~ otherUser:', otherUser);
 
   const navigation: any = useNavigation();
   const route = useRoute();
-  console.log('🚀 ~ Community ~ route:', route);
   const { depositModalVisible }: any = route?.params || {};
-  const { user } = useSelector(userSelector);
+
+  const [modalVisible, setModalVissible] = useState(false);
+  const [modalVisible1, setModalVissible1] = useState(false);
+  const [activityStatus, setActivityStatus] = useState<any>();
+  const [viewTreesScreen, setViewTreesScreen] = useState(false)
+
+  const { user }: any = useSelector(userSelector);
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
-  const [TreeData, setTreeData] = useState([])
-  const [otherUserTreeData, setOtherUserTreeData] = useState<any>()
-  console.log("🚀 ~ Community ~ otherUserTreeData:", otherUserTreeData)
+  const [TreeData, setTreeData] = useState([]);
+  const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
+  console.log('🚀 ~ Community ~ otherUserTreeData:', TreeData);
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
   };
 
   useEffect(() => {
-    getTreeData()
-    if(!!otherUser){
-      getFriendTreeData()
+    getTreeData();
+    if (!!otherUser) {
+      getFriendTreeData();
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
     if (depositModalVisible) {
@@ -111,10 +110,10 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
   }, [user, otherUser]);
 
   const getFriendTreeData = async () => {
-    if(!!otherUser){
+    if (!!otherUser) {
       try {
-        const response: any = await Api.GetFriendsTreeData(otherUser?._id)
-        setOtherUserTreeData(response?.data)
+        const response: any = await Api.GetFriendsTreeData(otherUser?._id);
+        setOtherUserTreeData(response?.data);
       } catch (error) {
         Toast.show({
           type: 'error',
@@ -122,19 +121,19 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
         });
       }
     }
-  }
+  };
 
   const getTreeData = async () => {
     try {
       const response: any = await Api.GetTrees(); //UC
-      setTreeData(response?.data?.trees)
+      setTreeData(response?.data?.trees);
     } catch (error) {
       Toast.show({
         type: 'error',
         text1: 'Something went wrong try again.',
       });
     }
-  }
+  };
 
   const handleModal = async () => {
     if (userAlreadyMeet) {
@@ -200,193 +199,56 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
 
   const handleBalanceClick = () => {
     navigation.navigate('FreindTreeCalculateScreen');
-  }
+  };
 
   const handleCapacityClick = () => {
     // navigation.navigate('FreindTreeCalculateScreen');
-  }
+  };
 
   const getNumberOfDaysPassed = () => {
-    const createdAtDate: any = new Date(otherUserTreeData.createdAt);
+    const createdAtDate: any = new Date(otherUserTreeData?.createdAt);
     const currentDate: any = new Date();
-  
+
+    if(!createdAtDate){
+      return ''
+    }
+
     // Calculate the difference in time
     const timeDifference = currentDate - createdAtDate;
-  
+
     // Convert time difference from milliseconds to days
     const daysDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
-  
+
     return daysDifference;
-  }
+  };
 
-  const getTreeImgSrcFromLevel = (level: any) =>{
+  const getTreeImgSrcFromLevel = (level: any) => {
     return level === 0
-    ? require('../../../../assets/images/Seed.png')
-  : level === 1
-    ?require('../../../../assets/images/SeddUpgrade.png')
-    :require('../../../../assets/images/Big_tree.png')
-  }
+      ? require('../../../../assets/images/Seed.png')
+      : level === 1
+      ? require('../../../../assets/images/SeddUpgrade.png')
+      : require('../../../../assets/images/Big_tree.png');
+  };
 
-  const handleOpenTree = () =>{
+  const handleOpenTree = () => {
     navigation.navigate('HealthFriendTree', { treeId: otherUserTreeData?._id });
+  };
+
+  const handleTreePress = (treeId: any) => {
+    navigation.navigate('HealthFriendTree', { treeId });
   }
 
   return (
     <>
-      {!user3Profile ? (
-        <View className="w-full">
-          <View className="px-4 py-4 flex-row items-center justify-between w-full">
-            <View className="justify-center items-center">
-              <View
-                style={{ height: units.vw * 20, width: units.vw * 20 }}
-                className="bg-slate-800 rounded-full justify-center items-center">
-                <View
-                  style={{
-                    height: units.vw * 15,
-                    width: units.vw * 15,
-                    borderWidth: 2,
-                    borderColor: '#01ff30',
-                  }}
-                  className="rounded-full justify-center items-center">
-                  <View className="flex-row items-center">
-                    <Text className={text({ type: 'b12', class: 'text-white' })}>
-                      {formatNumberInUnits(cp)}
-                    </Text>
-                    <View className="items-center justify-center">
-                      <Icons.GreenTriangleIcon width={15} height={6} />
-                      <Text className={text({ class: 'text-white text-[8px]' })}>
-                        +{formatNumberInUnits(lastcp)}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              </View>
-              <Text className="mt-2 text-gray-400 text-[14px] text-center w-24">
-                Community Points
-              </Text>
-            </View>
-            <View className="justify-center items-center">
-              <Pressable onPress={handleBalanceClick}>
-              <View
-                style={{ height: units.vw * 20, width: units.vw * 20 }}
-                className="border-4 border-gray-400 rounded-full justify-center items-center">
-                <View className="rounded-full justify-center items-center">
-                  <View className="flex-row items-center gap-2">
-                    <Image
-                      source={require('../../../../assets/images/apple.png')}
-                      className="w-4 h-5"
-                    />
-                    <Text className={text({ type: 'b12', class: 'text-gray-400' })}>55</Text>
-                  </View>
-                </View>
-              </View>
-              </Pressable>
-              <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Balance</Text>
-            </View>
-            <View className="justify-center items-center">
-            <Pressable onPress={handleCapacityClick}>
-              <View
-                style={{ height: units.vw * 20, width: units.vw * 20 }}
-                className="border-4 border-gray-400 rounded-full justify-center items-center">
-                <View className="rounded-full justify-center items-center">
-                  <View className="flex-row items-center gap-1">
-                    <Text className={text({ type: 'b12', class: 'text-gray-400' })}>20/77</Text>
-                  </View>
-                </View>
-              </View>
-            </Pressable>
-              <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Capacity</Text>
-            </View>
-          </View>
-          <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
-            {TreeData?.map((item: any) => {
-              return (
-                <View
-                  className={`h-44 border border-dashed border-white bg-[#537c2b]`}
-                  style={{ width: '32%' }}>
-                  {item?.level === 'null' ? (
-                    <View className="items-center justify-center h-full">
-                      <AntDesign name="plus" size={50} color="#92ac79" />
-                    </View>
-                  // ) : item.image === 'tree' || item?.image === 'tree-seed' ? (
-                  //   <View className={`w-full bg-[#537c2b] items-center justify-center h-full`}>
-                  //     <Text
-                  //       className={text({
-                  //         type: 'r14',
-                  //         class: 'text-white absolute top-1 right-1',
-                  //       })}>
-                  //       Lv2
-                  //     </Text>
-                  //     <Image
-                  //       source={
-                  //         item?.image === 'tree-seed'
-                  //           ? require('../../../../assets/images/Seed.png')
-                  //           : require('../../../../assets/images/Big_tree.png')
-                  //       }
-                  //       className={item?.image === 'tree-seed' ? 'w-10 h-12' : 'w-24 h-28'}
-                  //     />
-                  //     <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
-                  //       <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
-                  //         <Image
-                  //           source={require('../../../../assets/images/girl-image.png')}
-                  //           className="h-full w-full"
-                  //         />
-                  //       </View>
-                  //       <Text className={text({ type: 'r12', class: 'text-white' })}>
-                  //         @username
-                  //       </Text>
-                  //     </View>
-                  //   </View>
-                  ) : (
-                    <>
-                      <View className={`h-1/2 w-full bg-[#537c2b]`}>
-                        <Text
-                          className={text({
-                            type: 'r14',
-                            class: 'text-white absolute top-1 right-1',
-                          })}>
-                          Lv0
-                        </Text>
-                      </View>
-                      <View className={`h-1/2 w-full bg-orange-950 items-center`}>
-                        <View
-                          className={`${
-                            item?.image === 'seed'
-                              ? 'w-10 h-12 rounded-b-full'
-                              : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
-                          } bg-[#292d32] items-center`}>
-                          <Image
-                            source={getTreeImgSrcFromLevel(item?.level)}
-                            className={` ${
-                              item?.image === 'seed' ? 'w-8 h-14 bottom-4' : 'w-8 h-16 bottom-8'
-                            }  relative`}
-                          />
-                        </View>
-                        <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
-                          <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
-                            <Image
-                              source={require('../../../../assets/images/girl-image.png')}
-                              className="h-full w-full"
-                            />
-                          </View>
-                          <Text className={text({ type: 'r12', class: 'text-white' })}>
-                            @username
-                          </Text>
-                        </View>
-                      </View>
-                    </>
-                  )}
-                </View>
-              );
-            })}
-          </View>
-        </View>
-      ) : (
+      {
         <>
-          {!!otherUser ? (
+          {
+          viewTreesScreen?
+          !!otherUser ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">
                 <View className="justify-center items-center">
+                  <Pressable onPress={()=>setViewTreesScreen(false)}>
                   <View
                     style={{ height: units.vw * 20, width: units.vw * 20 }}
                     className="bg-slate-800 rounded-full justify-center items-center">
@@ -411,6 +273,7 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                       </View>
                     </View>
                   </View>
+                  </Pressable>
                   <Text className="mt-2 text-gray-400 text-[14px] text-center w-24">
                     Community Points
                   </Text>
@@ -425,7 +288,9 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                           source={require('../../../../assets/images/apple.png')}
                           className="w-4 h-5"
                         />
-                        <Text className={text({ type: 'b12', class: 'text-gray-400' })}>{otherUserTreeData?.harvestingApples}</Text>
+                        <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
+                          {otherUserTreeData?.harvestingApples}
+                        </Text>
                       </View>
                     </View>
                   </View>
@@ -442,7 +307,9 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                         <Text className={text({ type: 'b14', class: 'text-white font-black' })}>
                           {otherUserTreeData?.health}
                         </Text>
-                        <Text className={text({ type: 'b10', class: 'text-white' })}>Lv.{otherUserTreeData?.level}</Text>
+                        <Text className={text({ type: 'b10', class: 'text-white' })}>
+                          Lv.{otherUserTreeData?.level}
+                        </Text>
                       </View>
                     </View>
                   </View>
@@ -473,14 +340,180 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                       />
                     </View>
                   </View>
-                  <TouchableOpacity onPress={handleOpenTree} className="mt-3 bg-green-400 px-20 py-3 rounded-full">
+                  <TouchableOpacity
+                    onPress={handleOpenTree}
+                    className="mt-3 bg-green-400 px-20 py-3 rounded-full">
                     <Text className={text({ type: 'r16', class: 'text-white' })}>Open tree</Text>
                   </TouchableOpacity>
                 </View>
               </View>
             </View>
           ) : (
+            <View className="w-full">
+              <View className="px-4 py-4 flex-row items-center justify-between w-full">
+                <View className="justify-center items-center">
+                  <Pressable onPress={()=>setViewTreesScreen(false)}>
+                  <View
+                    style={{ height: units.vw * 20, width: units.vw * 20 }}
+                    className="bg-slate-800 rounded-full justify-center items-center">
+                    <View
+                      style={{
+                        height: units.vw * 15,
+                        width: units.vw * 15,
+                        borderWidth: 2,
+                        borderColor: '#01ff30',
+                      }}
+                      className="rounded-full justify-center items-center">
+                      <View className="flex-row items-center">
+                        <Text className={text({ type: 'b12', class: 'text-white' })}>
+                          {formatNumberInUnits(cp)}
+                        </Text>
+                        <View className="items-center justify-center">
+                          <Icons.GreenTriangleIcon width={15} height={6} />
+                          <Text className={text({ class: 'text-white text-[8px]' })}>
+                            +{formatNumberInUnits(lastcp)}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                  </Pressable>
+                  <Text className="mt-2 text-gray-400 text-[14px] text-center w-24">
+                    Community Points
+                  </Text>
+                </View>
+                <View className="justify-center items-center">
+                  <Pressable onPress={handleBalanceClick}>
+                    <View
+                      style={{ height: units.vw * 20, width: units.vw * 20 }}
+                      className="border-4 border-gray-400 rounded-full justify-center items-center">
+                      <View className="rounded-full justify-center items-center">
+                        <View className="flex-row items-center gap-2">
+                          <Image
+                            source={require('../../../../assets/images/apple.png')}
+                            className="w-4 h-5"
+                          />
+                          <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
+                            {user?.appleCount}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Pressable>
+                  <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
+                    Balance
+                  </Text>
+                </View>
+                <View className="justify-center items-center">
+                  <Pressable onPress={handleCapacityClick}>
+                    <View
+                      style={{ height: units.vw * 20, width: units.vw * 20 }}
+                      className="border-4 border-gray-400 rounded-full justify-center items-center">
+                      <View className="rounded-full justify-center items-center">
+                        <View className="flex-row items-center gap-1">
+                          <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
+                            20/1500
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Pressable>
+                  <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
+                    Capacity
+                  </Text>
+                </View>
+              </View>
+              <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
+                {TreeData?.map((item: any) => {
+                  const haveLevels = item?.level !== null && item?.level !== 'null'
+                  return (
+                    <View
+                      className={`h-44 border border-dashed border-white bg-[#537c2b]`}
+                      style={{ width: '32%' }}>
+                      {!haveLevels ? (
+                        <View className="items-center justify-center h-full">
+                          <AntDesign name="plus" size={50} color="#92ac79" />
+                        </View>
+                      ) : (
+                        // ) : item.image === 'tree' || item?.image === 'tree-seed' ? (
+                        //   <View className={`w-full bg-[#537c2b] items-center justify-center h-full`}>
+                        //     <Text
+                        //       className={text({
+                        //         type: 'r14',
+                        //         class: 'text-white absolute top-1 right-1',
+                        //       })}>
+                        //       Lv2
+                        //     </Text>
+                        //     <Image
+                        //       source={
+                        //         item?.image === 'tree-seed'
+                        //           ? require('../../../../assets/images/Seed.png')
+                        //           : require('../../../../assets/images/Big_tree.png')
+                        //       }
+                        //       className={item?.image === 'tree-seed' ? 'w-10 h-12' : 'w-24 h-28'}
+                        //     />
+                        //     <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
+                        //       <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                        //         <Image
+                        //           source={require('../../../../assets/images/girl-image.png')}
+                        //           className="h-full w-full"
+                        //         />
+                        //       </View>
+                        //       <Text className={text({ type: 'r12', class: 'text-white' })}>
+                        //         @username
+                        //       </Text>
+                        //     </View>
+                        //   </View>
+                        <>
+                        <Pressable onPress={()=>handleTreePress(item?._id)}>
+                          <View className={`h-1/2 w-full bg-[#537c2b]`}>
+                            {haveLevels && <Text
+                              className={text({
+                                type: 'r14',
+                                class: 'text-white absolute top-1 right-1',
+                              })}>
+                              Lv {item?.level}
+                            </Text>}
+                          </View>
+                          <View className={`h-1/2 w-full bg-orange-950 items-center`}>
+                            <View
+                              className={`${
+                                item?.image === 'seed'
+                                  ? 'w-10 h-12 rounded-b-full'
+                                  : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
+                              } bg-[#292d32] items-center`}>
+                              <Image
+                                source={getTreeImgSrcFromLevel(item?.level)}
+                                className={` ${
+                                  item?.image === 'seed'
+                                    ? 'w-8 h-14 bottom-4'
+                                    : 'w-8 h-16 bottom-8'
+                                }  relative`}
+                              />
+                            </View>
+                            <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
+                              <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                                <Image
+                                  source={{ uri: getImageLink(item?.friend?.photo?.mediaId) }}
+                                  className="h-full w-full"
+                                />
+                              </View>
+                              <Text className={text({ type: 'r12', class: 'text-white' })}>
+                               {item?.friend?.userName}
+                              </Text>
+                            </View>
+                          </View>
+                        </Pressable>
+                        </>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          ) : (
             <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
+              
               <View className="flex-row justify-between">
                 <Text className={text({ type: 'b20', class: 'text-slate-400 mb-4' })}>
                   Total{'\n'}
@@ -495,6 +528,7 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                 )}
               </View>
               <View className="justify-center items-center">
+                <Pressable onPress={()=>setViewTreesScreen(true)}>
                 <View
                   style={{ height: units.vw * 60, width: units.vw * 60 }}
                   className="bg-slate-800 rounded-full justify-center items-center">
@@ -519,6 +553,7 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                     </View>
                   </View>
                 </View>
+                </Pressable>
               </View>
               {otherUser && (
                 <View className="items-center justify-center pt-5 gap-5">
@@ -628,7 +663,7 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
             </View>
           )}
         </>
-      )}
+      }
     </>
   );
 };

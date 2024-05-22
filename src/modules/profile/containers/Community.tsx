@@ -11,6 +11,7 @@ import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import { useEffect, useState } from 'react';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
 
 type Props = {
   count: number;
@@ -81,7 +82,8 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([])
-  console.log('🚀 ~ Community ~ userAlreadyMeet:', userAlreadyMeet);
+  const [otherUserTreeData, setOtherUserTreeData] = useState<any>()
+  console.log("🚀 ~ Community ~ otherUserTreeData:", otherUserTreeData)
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
@@ -89,6 +91,9 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
 
   useEffect(() => {
     getTreeData()
+    if(!!otherUser){
+      getFriendTreeData()
+    }
   }, [])
 
   useEffect(() => {
@@ -98,8 +103,26 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
   }, [depositModalVisible]);
 
   useEffect(() => {
+    getLast7daysMet();
+  }, []);
+
+  useEffect(() => {
     getData();
   }, [user, otherUser]);
+
+  const getFriendTreeData = async () => {
+    if(!!otherUser){
+      try {
+        const response: any = await Api.GetFriendsTreeData(otherUser?._id)
+        setOtherUserTreeData(response?.data)
+      } catch (error) {
+        Toast.show({
+          type: 'error',
+          text1: 'Something went wrong try again.',
+        });
+      }
+    }
+  }
 
   const getTreeData = async () => {
     try {
@@ -183,14 +206,34 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
     // navigation.navigate('FreindTreeCalculateScreen');
   }
 
-  useEffect(() => {
-    getLast7daysMet();
-    
-  }, []);
+  const getNumberOfDaysPassed = () => {
+    const createdAtDate: any = new Date(otherUserTreeData.createdAt);
+    const currentDate: any = new Date();
+  
+    // Calculate the difference in time
+    const timeDifference = currentDate - createdAtDate;
+  
+    // Convert time difference from milliseconds to days
+    const daysDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+  
+    return daysDifference;
+  }
+
+  const getTreeImgSrcFromLevel = (level: any) =>{
+    return level === 0
+    ? require('../../../../assets/images/Seed.png')
+  : level === 1
+    ?require('../../../../assets/images/SeddUpgrade.png')
+    :require('../../../../assets/images/Big_tree.png')
+  }
+
+  const handleOpenTree = () =>{
+    navigation.navigate('HealthFriendTree', { treeId: otherUserTreeData?._id });
+  }
 
   return (
     <>
-      {user3Profile ? (
+      {!user3Profile ? (
         <View className="w-full">
           <View className="px-4 py-4 flex-row items-center justify-between w-full">
             <View className="justify-center items-center">
@@ -313,13 +356,7 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                               : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
                           } bg-[#292d32] items-center`}>
                           <Image
-                            source={
-                              item?.level === 0
-                                ? require('../../../../assets/images/Seed.png')
-                              : item?.level === 1
-                                ?require('../../../../assets/images/SeddUpgrade.png')
-                                :require('../../../../assets/images/Big_tree.png')
-                            }
+                            source={getTreeImgSrcFromLevel(item?.level)}
                             className={` ${
                               item?.image === 'seed' ? 'w-8 h-14 bottom-4' : 'w-8 h-16 bottom-8'
                             }  relative`}
@@ -346,7 +383,7 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
         </View>
       ) : (
         <>
-          {user2Profile ? (
+          {!!otherUser ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">
                 <View className="justify-center items-center">
@@ -388,7 +425,7 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                           source={require('../../../../assets/images/apple.png')}
                           className="w-4 h-5"
                         />
-                        <Text className={text({ type: 'b12', class: 'text-gray-400' })}>158</Text>
+                        <Text className={text({ type: 'b12', class: 'text-gray-400' })}>{otherUserTreeData?.harvestingApples}</Text>
                       </View>
                     </View>
                   </View>
@@ -403,40 +440,40 @@ console.log("🚀 ~ Community ~ otherUser:", otherUser)
                     <View className="rounded-full justify-center items-center">
                       <View className="items-center gap-1">
                         <Text className={text({ type: 'b14', class: 'text-white font-black' })}>
-                          4050
+                          {otherUserTreeData?.health}
                         </Text>
-                        <Text className={text({ type: 'b10', class: 'text-white' })}>Lv.4</Text>
+                        <Text className={text({ type: 'b10', class: 'text-white' })}>Lv.{otherUserTreeData?.level}</Text>
                       </View>
                     </View>
                   </View>
                   <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
-                    Total Harvest
+                    Tree health
                   </Text>
                 </View>
               </View>
               <View className="items-center mt-24">
                 <View className="items-center">
-                  <Image source={require('../../../../assets/images/Big_tree.png')} />
+                  <Image source={getTreeImgSrcFromLevel(otherUserTreeData?.level)} />
                   <Text className={text({ type: 'r12', class: 'mt-2 text-gray-500' })}>
-                    You both planted this tree : 190 days ago
+                    You both planted this tree : {getNumberOfDaysPassed()} days ago
                   </Text>
                 </View>
                 <View className="items-center mt-8">
                   <View className="flex-row justify-center">
                     <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
                       <Image
-                        source={require('../../../../assets/images/girl-image.png')}
+                        source={{ uri: getImageLink(user?.photo?.mediaId) }}
                         className="h-full w-full"
                       />
                     </View>
                     <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
                       <Image
-                        source={require('../../../../assets/images/girl-imag-1.png')}
+                        source={{ uri: getImageLink(otherUser?.photo?.mediaId) }}
                         className="h-full w-full"
                       />
                     </View>
                   </View>
-                  <TouchableOpacity className="mt-3 bg-green-400 px-20 py-3 rounded-full">
+                  <TouchableOpacity onPress={handleOpenTree} className="mt-3 bg-green-400 px-20 py-3 rounded-full">
                     <Text className={text({ type: 'r16', class: 'text-white' })}>Open tree</Text>
                   </TouchableOpacity>
                 </View>

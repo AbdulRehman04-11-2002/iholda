@@ -10,7 +10,7 @@ import Toast from 'react-native-toast-message';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
-  const { notification, treeId }: any = params || {};
+  const { treeId }: any = params || {};
   // const { user } = useSelector(userSelector);
   const [sunImage, setSunImage] = React.useState(false);
   const [toolImage, setToolImage] = React.useState(false);

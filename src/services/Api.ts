@@ -1384,6 +1384,16 @@ class ApiClass {
       throw error;
     }
   };
+
+  GetFriendsTreeData = async (friendId: string) => {
+    try {
+      const url = `tree/${friendId}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 const Api = new ApiClass();

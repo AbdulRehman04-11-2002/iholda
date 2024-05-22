@@ -1,5 +1,5 @@
 import { View, Text, Image, Pressable, ScrollView, TouchableOpacity } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -20,7 +20,13 @@ const HealthFriendTree = ({ navigation }: any) => {
   const [toolImage, setToolImage] = React.useState(false);
   const [seedUpgrade, setSeedUpgrade] = React.useState(false);
   const [bigtree, setBigTree] = React.useState(false);
+  const [dataTreeLevel, setTreeLevelData] =  React.useState([]);
   const userData = useSelector(selectUser);
+
+  useEffect(() => {
+    getTreeLevelData();
+  }, []);
+
   const handleHarvest = async () => {
     try {
       const response: any = await Api.HarvestApples(treeId);
@@ -35,6 +41,18 @@ const HealthFriendTree = ({ navigation }: any) => {
       });
     }
   };
+  const getTreeLevelData = async () => {
+    try {
+      const response: any = await Api.GetTreesLevel(); //UC
+      console.log("🚀 ~ getTreeData ~ response:", response)   
+      setTreeLevelData(response?.data?.trees)
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong try again.',
+      });
+    }
+  }
 
   return (
     <View className="flex-1 bg-white">
@@ -133,7 +151,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>Hourly Production</Text>
             </View>
             <Pressable 
-             onPress={() => navigation.navigate('TreeProductionLevelHealth')}
+             onPress={() => (navigation.navigate('TreeProductionLevelHealth'),{dataTreeLevel:dataTreeLevel})}
             className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
               <Entypo name="plus" color={'white'} />
             </Pressable>

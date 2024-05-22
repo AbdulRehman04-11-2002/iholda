@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,6 +17,7 @@ import Api from '../../../services/Api';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { SignInResponseType } from '../../../types/AuthTypes';
 import { Slide } from '../containers/Slide';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
   setRecordButtonFalse,
   setReelSelectedUserId,
@@ -37,16 +38,7 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
   const flatListRef = useRef(null);
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
-  // const { data, refetch } = useQuery(
-  //   'otherUserProfile',
-  //   () => Api.getUserProfile(route.params.userId),
-  //   {
-  //     refetchOnMount: false,
-  //   },
-  // );
-
   const [data, setData] = useState<SignInResponseType>();
-  console.log('🚀 ~ OtherUserProfileScreen ~ data:', data);
 
   const getUser = async () => {
     try {
@@ -55,13 +47,12 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
         headers: Api._getAuthorization(tokenSelector.token),
       });
       if (response.status !== 200) return;
-
       const data = await response.json();
 
       setData(data);
       dispatch(setReelSelectedUserId(data.data.user));
     } catch (error) {
-      console.log('🚀 ~ getRatings ~ error:', error);
+      console.log('🚀 ~ getUser ~ error:', error);
     }
   };
 
@@ -101,77 +92,80 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
 
   const invitedBy = data?.data.user?.invitedBy;
   const username = data?.data?.user.userName;
-  console.log(data?.data?.user.photo, 'photo');
   const avatar = data?.data?.user.photo?.mediaId;
-
   const dateString: any = data?.data?.user?.dateJoined;
   const date = new Date(dateString);
-
   const formattedDate = date.toLocaleString('default', {
     month: 'long',
     year: 'numeric',
   });
+  const joinedMonthAndYear = formattedDate;
 
   useEffect(() => {
     const payload = { userId: otherUserProfileId, page: 1 };
-    console.log('Something');
     dispatch(fetchMessages(payload));
   }, [dispatch, isRecordButtonVisible, otherUserProfileId]);
 
-  const joinedMonthAndYear = formattedDate;
-  // const { joinedMonthAndYear } = useSelector(userCommonInformationSelector);
-
   const onPressTabItem = (value: number) => () => {
-    setIndex(value);
+    if (!data?.data?.user?.deactivated) {
+      setIndex(value);
+    }
   };
 
   const scrollHandler = useAnimatedScrollHandler(event => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
   });
 
-  const RenderedComponent =
-    [
-      <Profile
-        otherUser={true}
-        userName={username}
-        description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) => navigate('FeedDetailView', { item: data })}
-        followers={
-          data?.data?.user?.followers ? data?.data?.user?.followers?.length.toString() : '0'
-        }
-        influence={data?.data.user?.influences ? data?.data.user?.influences : '0'}
-        metPeople={
-          data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
-        }
-        key={0}
-        metsUserId={data?.data?.user._id}
-      />,
-      <Community
-        otherUser={data?.data?.user}
-        cp={data?.data?.user?.cp}
-        lastcp={data?.data?.user?.lastCp}
-        key={1}
-      />,
-      // <Wallet key={2} />,
-      <Shared
-        userId={data?.data?.user._id ?? ''}
-        userName={data?.data?.user.userName ?? ''}
-        otherUserAvatar={data?.data?.user?.photo?.mediaId}
-        loginUserId={user?._id ?? ''}
-        key={2}
-      />,
-      <Slide key={3} otherProfile={true} username={username} />,
-    ]?.[index] || [];
+  const RenderedComponent = data?.data?.user?.deactivated
+    ? [
+        <View key="deactivated" className="flex-1 items-center justify-center mt-28">
+          <Icon name="account-cancel" size={55} color="gray" />
+          <Text className="text-base text-center w-full mt-2 font-Regular">
+            This user has deactivated their account.
+          </Text>
+        </View>,
+      ]
+    : [
+        <Profile
+          otherUser={true}
+          userName={username}
+          description={data?.data.user?.bio ?? ''}
+          onPressMet={(data: any) => navigate('FeedDetailView', { item: data })}
+          followers={
+            data?.data?.user?.followers ? data?.data?.user?.followers?.length.toString() : '0'
+          }
+          influence={data?.data.user?.influences ? data?.data.user?.influences : '0'}
+          metPeople={
+            data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
+          }
+          key={0}
+          metsUserId={data?.data?.user._id}
+        />,
+        <Community
+          otherUser={data?.data?.user}
+          cp={data?.data?.user?.cp}
+          lastcp={data?.data?.user?.lastCp}
+          key={1}
+        />,
+        <Shared
+          userId={data?.data?.user._id ?? ''}
+          userName={data?.data?.user.userName ?? ''}
+          otherUserAvatar={data?.data?.user?.photo?.mediaId}
+          loginUserId={user?._id ?? ''}
+          key={2}
+        />,
+        <Slide key={3} otherProfile={true} username={username} />,
+      ]?.[index] || null;
 
-  const onRightFling = ({ nativeEvent }) => {
-    if (nativeEvent.state === State.ACTIVE) {
+  const onRightFling = ({ nativeEvent }: any) => {
+    if (nativeEvent.state === State.ACTIVE && !data?.data?.user?.deactivated) {
       dispatch(setRecordButtonFalse());
       setIndex(prevIndex => Math.max(prevIndex - 1, 0));
     }
   };
 
-  const onLeftFling = ({ nativeEvent }) => {
-    if (nativeEvent.state === State.ACTIVE) {
+  const onLeftFling = ({ nativeEvent }: any) => {
+    if (nativeEvent.state === State.ACTIVE && !data?.data?.user?.deactivated) {
       dispatch(setRecordButtonFalse());
       setIndex(prevIndex => Math.min(prevIndex + 1, 3));
     }
@@ -197,7 +191,6 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
                   flatListRef={flatListRef}
                   navigation={navigation}
                   navigate={navigation.push}
-                  verified={data?.data?.user?.basicVerification?.isVerified ?? false}
                   user={data?.data?.user}
                   top={top}
                   avatar={avatar ?? ''}

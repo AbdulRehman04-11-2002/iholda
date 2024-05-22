@@ -117,11 +117,11 @@ const PostCameraScreen = () => {
 
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
+    cameraType === 'front' ? setCameraType('back') : setCameraType('front');
   }, [isActive]);
 
   useEffect(() => {
     if (!isActive) {
-      cameraType === 'front' ? setCameraType('back') : setCameraType('front');
       setIsActive(true);
     }
   }, [isActive]);
@@ -322,7 +322,6 @@ const PostCameraScreen = () => {
                     setIsActive(false);
                     setPostType('Photo');
                     setMediaType('PHOTO');
-                    setIsActive(true);
                   }}
                   isActive={postType === 'Photo'}>
                   Photo
@@ -332,7 +331,6 @@ const PostCameraScreen = () => {
                     setIsActive(false);
                     setPostType('Video');
                     setMediaType('VIDEO');
-                    setIsActive(true);
                   }}
                   isActive={postType === 'Video'}>
                   Video

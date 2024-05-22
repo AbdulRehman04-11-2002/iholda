@@ -9,7 +9,6 @@ import {
 import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
-// import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 import { units } from '../../../utils/helpers';
 
@@ -19,9 +18,7 @@ import ScrolledHeaderRight from './ScrolledHeaderRight';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { User } from '../../../types/AuthTypes';
 import { useNavigation } from '@react-navigation/native';
-import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
-import { useDispatch, useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { useDispatch } from 'react-redux';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 type Props = {
@@ -36,7 +33,6 @@ type Props = {
   activeY: SharedValue<number>;
   onPressTabItem: (value: number) => () => void;
   user?: User;
-  verified: boolean;
   isAgent?: boolean;
   navigate: any;
   navigation: any;
@@ -56,20 +52,14 @@ const ProfileHeader = ({
   hederThumbnail,
   onPressTabItem,
   user,
-  verified,
   isAgent = false,
-  navigate,
   navigation,
   flatListRef,
   otherUserProfile,
 }: Props) => {
-  console.log('🚀 ~ user:', user);
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
-  const myUser: any = useSelector(userSelector);
-  console.log('🚀 ~ myUser:', myUser.user);
   const dispatch = useDispatch();
-  // const {navigate}: any = useNavigation();
   const isMe = (id: string) => id === user?._id;
 
   const animatedTabsStyle = useAnimatedStyle(() => ({
@@ -87,6 +77,22 @@ const ProfileHeader = ({
       [headerImageHeight, 0]
     ),
   }));
+
+  const renderReferenceUsers = () => {
+    return user?.basicVerification?.referenceUsers.map((referenceUser: any, index: number) => (
+      <TouchableOpacity
+        key={index}
+        className={'rounded-full border-[3px] border-white bg-gray-400 justify-center'}
+        style={{ marginLeft: index > 0 ? -16 : 0 }}>
+        <Image
+          source={{
+            uri: getImageLink(referenceUser.user.photo.mediaId),
+          }}
+          className="w-8 h-8 rounded-full"
+        />
+      </TouchableOpacity>
+    ));
+  };
 
   return (
     <>
@@ -117,25 +123,8 @@ const ProfileHeader = ({
           <View className="flex-row">
             <Text className={text({ type: 'b20', class: 'text-white mr-1 mb-3' })}>{username}</Text>
             {otherUserProfile ? (
-              <View className="flex-row relative bottom-2">
-                <TouchableOpacity className="rounded-full border-[3px] border-white bg-gray-400 justify-center">
-                  <Image
-                    source={{
-                      uri: `https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${myUser?.user?.photo?.mediaId}/public`,
-                    }}
-                    className="w-8 h-8 rounded-full"
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity className="rounded-full right-2 border-[3px] border-white bg-gray-400 ">
-                  <Image
-                    source={{
-                      uri: `https://imagedelivery.net/IhG0c0Nf6gp3rZmGe6l46A/${avatar}/public`,
-                    }}
-                    className="w-8 h-8 rounded-full"
-                  />
-                </TouchableOpacity>
-              </View>
-            ) : verified ? (
+              <View className="flex-row bottom-1.5">{renderReferenceUsers()}</View>
+            ) : user?.basicVerification?.isVerified ? (
               <Icons.BorderedVerifiedIcon />
             ) : (
               <View
@@ -170,12 +159,14 @@ const ProfileHeader = ({
             </TouchableWithoutFeedback>
           </Text>
         </View>
-        <ScrolledHeaderRight
-          user={user}
-          activeY={activeY}
-          top={top}
-          isCurrentUser={isCurrentUser}
-        />
+        {!user?.deactivated && (
+          <ScrolledHeaderRight
+            user={user}
+            activeY={activeY}
+            top={top}
+            isCurrentUser={isCurrentUser}
+          />
+        )}
       </Animated.View>
       <View className="bg-white">
         <ScrolledHeader

@@ -218,6 +218,8 @@ export type User = {
     confirmNumber: string;
   }[];
   plasticAgent: PlasticAgent;
+  deactivated: boolean;
+  influences: any;
 };
 
 export type LocationType = {

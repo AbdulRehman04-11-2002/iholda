@@ -48,9 +48,6 @@ const Harvesting = ({ navigation }: any) => {
   const handleHarvest = async () => {
     try {
       const response: any = await Api.HarvestApples(treeId);
-      navigation.navigate('FreindTreeCalculateScreen',{
-        treeId
-      });
     } catch (error) {
       console.log('🚀 ~ handleModal ~ error:', error);
       Toast.show({

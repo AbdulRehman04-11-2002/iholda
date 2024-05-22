@@ -75,35 +75,20 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
   const [usdValue, setUsdValue] = React.useState(false);
   const [usdCP, setUsdCP] = React.useState(false);
 
-  const handleConvertApple = async () =>{
+  const handleConvertApple = async () => {
     try {
       const reqBody = {
         apples: appleValue,
-        convertTo: "CP"       // CP or USD
-    }
-      const result = await Api.ExchangeApple(appleValue,);
+        convertTo: 'CP', // CP or USD
+      };
+      const result = await Api.ExchangeApple(reqBody);
+      console.log('🚀 ~ handleConvertApple ~ result:', result);
     } catch (error) {
-      
+      console.log('🚀 ~ handleConvertApple ~ error:', error);
     }
-  }
+  };
 
-  const handleValues = (val: any) => {
-    console.log('🚀 ~ handleValues ~ val:', val);
-    if (appleValue) {
-      setValue(value + val);
-    }
-    if (usdValue) {
-      setValue(value + val);
-    }
-  };
-  const handleAppleValue = () => {
-    setAppleValue(true);
-    setUsdValue(false);
-  };
-  const handleUsdValue = () => {
-    setAppleValue(false);
-    setUsdValue(true);
-  };
+  const handleValues = (val: any) => {};
   return (
     <View className="flex-1 bg-[#f6f6f6]">
       <View className="py-8 px-5">
@@ -130,9 +115,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
                   />
                   <SimpleLineIcons name="arrow-down" size={30} />
                 </View>
-                <TouchableOpacity
-                  onPress={handleAppleValue}
-                  className="border border-black w-40 h-14 px-4 py-2 items-center justify-center rounded-lg">
+                <TouchableOpacity className="border border-black w-40 h-14 px-4 py-2 items-center justify-center rounded-lg">
                   <Text className={`${text({ type: 'b18' })}`}>{value}</Text>
                 </TouchableOpacity>
               </View>
@@ -142,9 +125,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
                   <Text className={`${text({ type: 'b30' })}`}>{!usdCP ? 'USD' : 'CP'}</Text>
                   <SimpleLineIcons name="arrow-down" size={30} onPress={() => setUsdCP(!usdCP)} />
                 </View>
-                <TouchableOpacity
-                  onPress={handleUsdValue}
-                  className="border border-black w-40 h-14 px-4 py-2 items-center justify-center rounded-lg">
+                <TouchableOpacity className="border border-black w-40 h-14 px-4 py-2 items-center justify-center rounded-lg">
                   <Text className={`${text({ type: 'b18' })}`}>{value}</Text>
                 </TouchableOpacity>
               </View>

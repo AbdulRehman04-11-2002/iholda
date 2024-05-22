@@ -21,6 +21,7 @@ export const ConfirmReferenceScreen = ({navigation}: any) => {
   const isSmallScreen = height < 700;
 
   const handleStatusPress = async (status: string) => {
+    console.log('treeId',treeId)
     if (!!treeId) {
       try {
         const reqBody = {
@@ -55,7 +56,7 @@ export const ConfirmReferenceScreen = ({navigation}: any) => {
         showBackIcon
         centerComponent={
           <Text className={text({type: 'm16', class: 'text-lg'})}>
-            Confirm reference
+           { treeId? 'Friend tree request':'Confirm reference'}
           </Text>
         }
       />
@@ -82,7 +83,8 @@ export const ConfirmReferenceScreen = ({navigation}: any) => {
         </View>
         <View>
           <Text className="text-center text-gray-500 mb-12 mx-4">
-            {`@${selectedNotification.sender.userName} says you know them in person and wants you to give them reference`}
+
+            {treeId?`@${selectedNotification.sender.userName} wants to start a friends tree with you`:`@${selectedNotification.sender.userName} says you know them in person and wants you to give them reference`}
           </Text>
           <View className="flex-row justify-center">
             <CustomReferenceButton

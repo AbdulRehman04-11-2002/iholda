@@ -66,6 +66,7 @@ const ActivityScreen = () => {
   }
 
   const handlePress = (notification: any, treeId?: any) => {
+    console.log('treeID',treeId)
     dispatch(selectNotification(notification));
     if(treeId){
       navigation.navigate('AcceptReferenceStack', {
@@ -315,11 +316,11 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                // onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
-                onPress={() => handlePress(item, '664a834855a8b390872fd125')} //TODO: treeId
+                onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
+                // onPress={() => handlePress(item, '664a834855a8b390872fd125')} //TODO: treeId
               />
             ) : 
-            item.type === 'tree-test-case' ? ( //TODO: replace with actual item
+            item.type === 'Friend-Tree' ? ( //TODO: replace with actual item
               <MultipleUsersActivity
                 title={item.title}
                 lastUserUsername=""
@@ -334,8 +335,8 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
-              />
+                   onPress={() => handlePress(item,item?._id)} //TODO: treeId
+                />
             ) :
             (
               <></>

@@ -65,11 +65,11 @@ const PlantFriendTree = ({ navigation }: any) => {
         tree: treeId,
       };
       let response;
-      if (ALREADY_MET) {
-        response = await Api.PlantSeedForMet(reqBody);
-      } else {
-        response = await Api.PlantSeedForNoMet(reqBody);
-      }
+      // if (ALREADY_MET) {
+      //   response = await Api.PlantSeedForMet(reqBody);
+      // } else {
+      //   response = await Api.PlantSeedForNoMet(reqBody);
+      // }
       console.log('🚀 ~ handleModal ~ response:', response);
       setIsModal(!isModal);
     } catch (error) {

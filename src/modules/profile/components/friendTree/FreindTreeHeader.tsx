@@ -9,8 +9,9 @@ interface PROPS {
   anotherLabel?: boolean;
   wallet?: boolean;
   navigationBoolean?: boolean;
+  TreeData?:any
 }
-const FreindTreeHeader: React.FC<PROPS> = ({ label, anotherLabel, wallet, navigationBoolean }) => {
+const FreindTreeHeader: React.FC<PROPS> = ({ label, anotherLabel, wallet, navigationBoolean,TreeData }) => {
   const navigation: any = useNavigation();
   return (
     <View className="py-8 px-5">
@@ -31,7 +32,7 @@ const FreindTreeHeader: React.FC<PROPS> = ({ label, anotherLabel, wallet, naviga
               source={require('../../../../../assets/images/Warehouse.png')}
               className="w-6 h-6"
             />
-            <Text className={`${text({ type: 'r12' })} ml-1`}>0/700</Text>
+            <Text className={`${text({ type: 'r12' })} ml-1`}>{TreeData?.applesProduced}/{TreeData?.harvestCapacity}</Text>
           </View>
         ) : (
           anotherLabel && (

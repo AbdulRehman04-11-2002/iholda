@@ -1402,7 +1402,27 @@ class ApiClass {
     } catch (error) {
       throw error;
     }
-  }
+  };
+
+  GetTreesLevel = async () => {
+    console.log('GetTrees');
+    try {
+      const url = `tree/levels`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  GetTreeById = async (treeId: string) => {
+    try {
+      const url = `tree/find/${treeId}`;
+      const response = await this.externalApi.url(url).get().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
 
 const Api = new ApiClass();

@@ -80,10 +80,10 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
     try {
       const reqBody = {
         apples: totalApples,
-        convertTo: !usdCP ? 'USD' : 'CP', // CP or USD
+        convertTo: !usdCP ? 'CFA' : 'CP', // CP or CFA
       };
-      const result = await Api.ExchangeApple(reqBody);
-      setUsdValue(result?.tempKey || 10) //replace with actual key from api
+      const result :any = await Api.ExchangeApple(reqBody);
+      setUsdValue(result?.data?.convertedAmount || 10) //replace with actual key from api
       console.log('🚀 ~ handleConvertApple ~ result:', result);
     } catch (error) {
       console.log('🚀 ~ handleConvertApple ~ error:', error);

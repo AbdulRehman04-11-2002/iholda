@@ -82,7 +82,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
   const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
-  console.log('🚀 ~ Community ~ otherUserTreeData:', TreeData);
+  console.log('🚀 ~ Community ~ otherUserTreeData:', user);
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
@@ -113,6 +113,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     if (!!otherUser) {
       try {
         const response: any = await Api.GetFriendsTreeData(otherUser?._id);
+        console.log("~ startTree ~ response33:",response,otherUserTreeData?.harvestCapacity)
         setOtherUserTreeData(response?.data);
       } catch (error) {
         Toast.show({
@@ -140,7 +141,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       setModalVissible1(!modalVisible1);
     } else {
       const response: any = await Api.startFriendTree(otherUser?._id);
-      console.log('🚀 ~ startTree ~ response:', response);
+      console.log('🚀 ~ startTree ~ response2:', response);
       if (response?.statusCode === 200) {
         setModalVissible(!modalVisible);
       }
@@ -225,9 +226,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const getTreeImgSrcFromLevel = (level: any) => {
     return level === 0
       ? require('../../../../assets/images/Seed.png')
-      : level === 1
-      ? require('../../../../assets/images/SeddUpgrade.png')
-      : require('../../../../assets/images/Big_tree.png');
+      : level === 1?
+      require('../../../../assets/images/Big_tree.png')
+      :require('../../../../assets/images/SeddUpgrade.png');
   };
 
   const handleOpenTreeOtherUser = () => {
@@ -290,7 +291,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                           className="w-4 h-5"
                         />
                         <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                          {otherUserTreeData?.harvestingApples}
+                          {otherUserTreeData?otherUserTreeData?.harvestingApples:user?.appleCount}
                         </Text>
                       </View>
                     </View>
@@ -413,7 +414,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                       <View className="rounded-full justify-center items-center">
                         <View className="flex-row items-center gap-1">
                           <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                            20/1500
+                          20/{otherUserTreeData?otherUserTreeData?.harvestCapacity:1500}
                           </Text>
                         </View>
                       </View>

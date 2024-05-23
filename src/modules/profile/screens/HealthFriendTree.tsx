@@ -129,7 +129,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const handleHarvest = async () => {
     try {
-      // const response: any = await Api.HarvestApples(treeId);
+      const response: any = await Api.HarvestApples(treeId);
       navigation.navigate('Harvesting', {
         TreeData,
       });
@@ -229,7 +229,7 @@ const HealthFriendTree = ({ navigation }: any) => {
                 <View className="bg-white rounded-sm px-1 border border-gray-400">
                   <FontAwesome name="plus" color={'red'} size={15} />
                 </View>
-                <Text className={`${text({ type: 'r12' })}`}>400</Text>
+                <Text className={`${text({ type: 'r12' })}`}>{tree_health}</Text>
               </View>
             </TouchableOpacity>
           </View>
@@ -277,7 +277,8 @@ const HealthFriendTree = ({ navigation }: any) => {
             <Pressable
               onPress={handleHarvest}
               disabled={TreeData?.level === 0}
-              className="bg-[#c4c4c4] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
+              className={`py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px] ${TreeData?.level !== 0 ? 'bg-[#b2b948]' : 'bg-[#c4c4c4]'}`}
+              >
               <Text className={`${text({ type: 'b16' })} text-white font-black`}>Harvest</Text>
             </Pressable>
             <Text className={`${text({ type: 'r10' })} pt-4 text-center text-[#9d9d9d]`}>
@@ -304,7 +305,7 @@ const Level_0 = () => {
 };
 
 const Level_1 = () => {
-  return <Image source={require('../../../../assets/images/seedling.png')} className="h-28 w-28" />;
+  return <Image source={require('../../../../assets/images/seedling.png')} className="h-50 w-50" />;
 };
 
 const Level_2 = () => {
@@ -334,7 +335,7 @@ const Level_4 = () => {
       resizeMode="contain"
       source={require('../../../../assets/images/tree.png')}
       // className="h-36 w-36"
-      style={{ height: 150, width: 100, marginTop: -60 }}
+      style={{ height: 150, width: 100, marginTop: -50 }}
     />
   );
 };

@@ -10,7 +10,7 @@ const TreeProductionLevelHealth = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId }: any = params || {};
   const [list, setList] = React.useState<number | null>(null);
-
+console.log('treeeId',treeId)
   useEffect(() => {
     // Fetch tree level data when component mounts
     getTreeLevelData();
@@ -46,10 +46,10 @@ const TreeProductionLevelHealth = ({ navigation }: any) => {
         }
       }
     } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong, try again.',
-      });
+      // Toast.show({
+      //   type: 'error',
+      //   text1: 'Something went wrong, try again.',
+      // });
     }
   };
 

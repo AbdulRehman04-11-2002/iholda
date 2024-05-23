@@ -8,10 +8,11 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
+import { selectUser } from '../../../store/userDataSlice';
 
 type Props = {
   count: number;
@@ -75,9 +76,10 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [modalVisible, setModalVissible] = useState(false);
   const [modalVisible1, setModalVissible1] = useState(false);
   const [activityStatus, setActivityStatus] = useState<any>();
-  const [viewTreesScreen, setViewTreesScreen] = useState(false)
+  const [viewTreesScreen, setViewTreesScreen] = useState(true)
 
   const { user }: any = useSelector(userSelector);
+  const userData = useSelector(selectUser);
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
@@ -113,7 +115,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     if (!!otherUser) {
       try {
         const response: any = await Api.GetFriendsTreeData(otherUser?._id);
-        console.log("~ startTree ~ response33:",response,otherUserTreeData?.harvestCapacity)
+        console.log("~ startTree ~ response33:",response)
         setOtherUserTreeData(response?.data);
       } catch (error) {
         Toast.show({
@@ -128,6 +130,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     try {
       const response: any = await Api.GetTrees(); //UC
       setTreeData(response?.data?.trees);
+      console.log("responsetreeget",response?.data?.trees)
     } catch (error) {
       Toast.show({
         type: 'error',
@@ -222,14 +225,54 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
 
     return daysDifference;
   };
+ 
+ 
+  const getTreeImgSrcFromLevel = (health:any) => {
+    const TREE_LEVEL =
+    health < 300
+      ? 0
+      : health < 400
+      ? 1
+      : health < 500
+      ? 2
+      : health < 600
+      ? 3
+      : health < 700
+      ? 4
+      : health < 800
+      ? 5
+      : health < 900
+      ? 6
+      : health < 1000
+      ? 7
+      : -1;
+      
+    return getTreeImgSrcImgFromLevel(TREE_LEVEL); // Add return statement to return the result
+};
 
-  const getTreeImgSrcFromLevel = (level: any) => {
-    return level === 0
-      ? require('../../../../assets/images/Seed.png')
-      : level === 1?
-      require('../../../../assets/images/Big_tree.png')
-      :require('../../../../assets/images/SeddUpgrade.png');
-  };
+const getTreeImgSrcImgFromLevel = (TREE_LEVEL:any) => {
+    switch (TREE_LEVEL) {
+      case 0:
+        return require('../../../../assets/images/baby_seed.png');
+      case 1:
+        return require('../../../../assets/images/seedling.png');
+      case 2:
+        return require('../../../../assets/images/vegetative.png');
+      case 3:
+        return require('../../../../assets/images/plant.png');
+      case 4:
+        return require('../../../../assets/images/tree.png');
+      case 5:
+        return require('../../../../assets/images/tree_with_flowers.png');
+      case 6:
+        return require('../../../../assets/images/tree_with_fruit.png');
+      case 7:
+        return require('../../../../assets/images/fully_grown_tree.png');
+      default:
+        return require('../../../../assets/images/baby_seed.png'); 
+    }
+};
+
 
   const handleOpenTreeOtherUser = () => {
     navigation.navigate('HealthFriendTree', { treeId: otherUserTreeData?._id, friend: otherUser});
@@ -245,7 +288,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       {
         <>
           {
-          !viewTreesScreen?
+          viewTreesScreen?
           !!otherUser ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">
@@ -291,7 +334,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                           className="w-4 h-5"
                         />
                         <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                          {otherUserTreeData?otherUserTreeData?.harvestingApples:user?.appleCount}
+                          {otherUserTreeData?otherUserTreeData?.harvestingApples:0}
                         </Text>
                       </View>
                     </View>
@@ -322,7 +365,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
               </View>
               <View className="items-center mt-24">
                 <View className="items-center">
-                  <Image source={getTreeImgSrcFromLevel(otherUserTreeData?.level)} />
+                  <Image style={{height:150,width:120}} source={getTreeImgSrcFromLevel(otherUserTreeData?.health)} />
                   <Text className={text({ type: 'r12', class: 'mt-2 text-gray-500' })}>
                     You both planted this tree : {getNumberOfDaysPassed()} days ago
                   </Text>
@@ -351,10 +394,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
               </View>
             </View>
           ) : (
+         
             <View className="w-full">
               <View className="px-4 py-4 flex-row items-center justify-between w-full">
                 <View className="justify-center items-center">
-                  <Pressable onPress={()=>setViewTreesScreen(false)}>
+                  <Pressable 
+                  // onPress={()=>setViewTreesScreen(false)}
+                  >
                   <View
                     style={{ height: units.vw * 20, width: units.vw * 20 }}
                     className="bg-slate-800 rounded-full justify-center items-center">
@@ -414,7 +460,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                       <View className="rounded-full justify-center items-center">
                         <View className="flex-row items-center gap-1">
                           <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                          20/{otherUserTreeData?otherUserTreeData?.harvestCapacity:1500}
+                          20/1500
                           </Text>
                         </View>
                       </View>
@@ -485,7 +531,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                                   : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
                               } bg-[#292d32] items-center`}>
                               <Image
-                                source={getTreeImgSrcFromLevel(item?.level)}
+                                source={getTreeImgSrcFromLevel(item?.health)}
                                 className={` ${
                                   item?.image === 'seed'
                                     ? 'w-8 h-14 bottom-4'

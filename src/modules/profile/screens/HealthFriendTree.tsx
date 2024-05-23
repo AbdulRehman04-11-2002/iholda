@@ -28,10 +28,11 @@ const HealthFriendTree = ({ navigation }: any) => {
   const [timeDifference, setTimeDifference] = React.useState('0d : 00h : 00m : 00s');
 
   const userData = useSelector(selectUser);
-
+// console.log('treeId',treeId)
   //consts
   const otherUser = notification?.sender || friend;
   const tree_health = TreeData?.health;
+  console.log("tree_health",TreeData)
   // const TREE_LEVEL = 7;
   const TREE_LEVEL =
     tree_health < 300
@@ -145,7 +146,7 @@ const HealthFriendTree = ({ navigation }: any) => {
   const getTreeData = async () => {
     if (!!otherUser) {
       try {
-        const response: any = await Api.GetFriendsTreeData(otherUser?._id); //REPLCE WITH GET TREE DATA USING TREE ID
+        const response: any = await Api.GetTreeById(treeId); //REPLCE WITH GET TREE DATA USING TREE ID
         setTreeData(response?.data);
       } catch (error) {
         console.log('🚀 ~ getTreeData ~ error:', error);
@@ -182,7 +183,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   return (
     <View className="flex-1 bg-white">
-      <FreindTreeHeader label="Friend Tree" wallet={TREE_LEVEL > 3} />
+      <FreindTreeHeader label="Friend Tree" wallet={TREE_LEVEL > 3} TreeData={TreeData} />
       <ScrollView className="flex-1">
         <View className="flex-1">
           {TREE_LEVEL > 0 && (
@@ -222,8 +223,8 @@ const HealthFriendTree = ({ navigation }: any) => {
               </View>
             </View>
             <TouchableOpacity
-              onPress={() => (navigation.navigate('TreeProductionLevelHealth'), { treeId: treeId })}
-              className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
+              onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}    
+                className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>
               <View className="flex-row items-center gap-1">
                 <View className="bg-white rounded-sm px-1 border border-gray-400">
@@ -268,7 +269,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               </Text>
             </View>
             <Pressable
-              onPress={() => (navigation.navigate('TreeProductionLevelHealth'), { treeId: treeId })}
+            onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
               className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
               <Entypo name="plus" color={'white'} />
             </Pressable>
@@ -322,10 +323,10 @@ const Level_2 = () => {
 const Level_3 = () => {
   return (
     <Image
-      resizeMode="contain"
-      source={require('../../../../assets/images/plant.png')}
-      style={{ height: 150, width: 100, marginTop: -60 }}
-    />
+    resizeMode="contain"
+    source={require('../../../../assets/images/plant.png')}
+    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
+  />
   );
 };
 
@@ -335,28 +336,29 @@ const Level_4 = () => {
       resizeMode="contain"
       source={require('../../../../assets/images/tree.png')}
       // className="h-36 w-36"
-      style={{ height: 150, width: 100, marginTop: -50 }}
+    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
     />
+ 
   );
 };
 
 const Level_5 = () => {
   return (
     <Image
-      resizeMode="contain"
-      source={require('../../../../assets/images/tree_with_flowers.png')}
-      style={{ height: 150, width: 100, marginTop: -60 }}
-    />
+    resizeMode="contain"
+    source={require('../../../../assets/images/tree_with_flowers.png')}
+    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
+  />
   );
 };
 
 const Level_6 = () => {
   return (
     <Image
-      resizeMode="contain"
-      source={require('../../../../assets/images/tree_with_fruit.png')}
-      style={{ height: 150, width: 100, marginTop: -60 }}
-    />
+    resizeMode="contain"
+    source={require('../../../../assets/images/tree_with_fruit.png')}
+    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
+  />
   );
 };
 

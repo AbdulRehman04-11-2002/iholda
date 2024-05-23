@@ -31,6 +31,26 @@ const Harvesting = ({ navigation }: any) => {
 
   const START_TIME = TreeData?.updatedAt;
   const END_TIME = TreeData?.harvestEndTime || '2024-05-23T13:41:52.5430Z'
+  const endTimeDate = new Date(END_TIME);
+
+  // Get hours, minutes, and seconds from the Date object
+  const hours = endTimeDate.getHours().toString().padStart(2, '0'); // Get hours and pad with leading zero if needed
+  const minutes = endTimeDate.getMinutes().toString().padStart(2, '0'); // Get minutes and pad with leading zero if needed
+  const seconds = endTimeDate.getSeconds().toString().padStart(2, '0'); // Get seconds and pad with leading zero if needed
+  
+  const formattedTime = `${hours}:${minutes}:${seconds}`;
+  const currentDate = new Date();
+if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()) {
+    const formattedTime = '00:00:00';
+    console.log(formattedTime);
+} else {
+    const hours = endTimeDate.getHours().toString().padStart(2, '0'); 
+    const minutes = endTimeDate.getMinutes().toString().padStart(2, '0');
+    const seconds = endTimeDate.getSeconds().toString().padStart(2, '0'); 
+
+    const formattedTime = `${hours}:${minutes}:${seconds}`;
+    console.log(formattedTime); 
+}
 
   useEffect(() => {
     let intervalId: any = null;
@@ -157,7 +177,7 @@ const Harvesting = ({ navigation }: any) => {
           </View>
           <View className="flex-row items-center">
             <Text className={`${text({ type: 'r14' })} text-[#969696]`}>
-              Time remaining to complete : 00:10:39
+              Time remaining to complete : {formattedTime}
             </Text>
             <Pressable className="bg-[#b2b948] ml-2 h-4 border border-gray-400 items-center justify-center rounded-sm">
               <Entypo name="plus" color={'white'} />

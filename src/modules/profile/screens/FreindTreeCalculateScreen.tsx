@@ -15,6 +15,8 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import Feather from 'react-native-vector-icons/Feather';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 const numberData = [
   {
@@ -75,6 +77,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
   const [usdValue, setUsdValue] = React.useState(false);
   const [usdCP, setUsdCP] = React.useState(false);
   const [totalApples, setTotalApples] = React.useState('')
+  const { user }: any = useSelector(userSelector);
 
   const handleConvertApple = async () => {
     try {
@@ -127,9 +130,9 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
           <Fontisto name="arrow-left-l" size={25} onPress={() => navigation.goBack()} />
           <View className="flex-row items-center">
             <Text className={``}>
-              <Text className="font-black">CP</Text> 550 |{' '}
+              <Text className="font-black">CP</Text>{user?.cp}  |{' '}
               <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />{' '}
-              5500{' '}
+              {user?.appleCount} {' '}
             </Text>
           </View>
         </View>
@@ -153,7 +156,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
               <View className="w-full h-[1px] bg-black my-5" />
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
-                  <Text className={`${text({ type: 'b30' })}`}>{!usdCP ? 'USD' : 'CP'}</Text>
+                  <Text className={`${text({ type: 'b30' })}`}>{!usdCP ? 'CFA' : 'CP'}</Text>
                   <SimpleLineIcons name="arrow-down" size={30} onPress={() => setUsdCP(!usdCP)} />
                 </View>
                 <TouchableOpacity className="border border-black w-40 h-14 px-4 py-2 items-center justify-center rounded-lg">

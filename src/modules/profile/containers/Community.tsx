@@ -244,7 +244,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       {
         <>
           {
-          viewTreesScreen?
+          !viewTreesScreen?
           !!otherUser ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">

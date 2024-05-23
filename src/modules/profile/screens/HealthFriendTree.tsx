@@ -276,6 +276,7 @@ const HealthFriendTree = ({ navigation }: any) => {
           <View className="mt-5 items-center px-8 mb-5">
             <Pressable
               onPress={handleHarvest}
+              disabled={TreeData?.level === 0}
               className="bg-[#c4c4c4] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
               <Text className={`${text({ type: 'b16' })} text-white font-black`}>Harvest</Text>
             </Pressable>

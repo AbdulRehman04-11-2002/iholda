@@ -29,7 +29,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const [TreeData, setTreeData] = React.useState<any>();
   const [timeDifference, setTimeDifference] = React.useState('0d : 00h : 00m : 00s');
-
+  console.log(TreeData, 'treeData');
   const userData = useSelector(selectUser);
   const otherUser = notification?.sender || friend;
   const tree_health = TreeData?.health;
@@ -91,17 +91,29 @@ const HealthFriendTree = ({ navigation }: any) => {
   }, [TreeData]); // Recalculate when TreeData changes
 
   const handleHarvest = async () => {
-    try {
-      const response: any = await Api.HarvestApples(treeId);
+    if (TreeData?.harvestCapacity === TreeData?.harvestedApplesCount) {
+      Toast.show({
+        type: 'info',
+        text1: 'Harvesting Capacity Reached',
+        text2:
+          'You have reached your harvesting limit. Increase the capacity to continue harvesting.',
+      });
       navigation.navigate('Harvesting', {
         TreeData,
       });
-    } catch (error) {
-      console.log('🚀 ~ handleModal ~ error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong try again.',
-      });
+    } else {
+      try {
+        const response = await Api.HarvestApples(treeId);
+        navigation.navigate('Harvesting', {
+          TreeData,
+        });
+      } catch (error) {
+        console.log('🚀 ~ handleModal ~ error:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Something went wrong, please try again.',
+        });
+      }
     }
   };
 
@@ -141,6 +153,27 @@ const HealthFriendTree = ({ navigation }: any) => {
       default:
         return null;
     }
+  };
+
+  const renderProgressBarContainer = () => {
+    const progress = (TreeData?.applesProduced / TreeData?.maxApples) * 610;
+
+    return (
+      <View className="relative px-20 py-4 border border-black rounded-2xl justify-center overflow-hidden">
+        <View
+          style={{ width: `${progress}%` }}
+          className="absolute left-0 top-0 bottom-0 bg-[#fcad61]"
+        />
+        <Image
+          source={require('../../../../assets/images/apple.png')}
+          className="absolute left-6 w-6 h-8"
+        />
+        <Text
+          className={`${text({
+            type: 'b20',
+          })} font-black tracking-wide relative`}>{`${TreeData?.applesProduced}/${TreeData?.maxApples}`}</Text>
+      </View>
+    );
   };
 
   return (
@@ -215,16 +248,7 @@ const HealthFriendTree = ({ navigation }: any) => {
           </View>
           <View className="mt-5 flex-row justify-center items-center">
             <View className="w-1/4" />
-            <View className="px-20 py-4 border border-black rounded-2xl justify-center">
-              <Image
-                source={require('../../../../assets/images/apple.png')}
-                className="absolute left-6 w-6 h-8"
-              />
-              <Text
-                className={`${text({
-                  type: 'b20',
-                })} font-black tracking-wide`}>{`${TreeData?.applesProduced}/${TreeData?.maxApples}`}</Text>
-            </View>
+            {renderProgressBarContainer()}
             <Pressable
               onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
               className="px-2 mt-1 w-1/4">
@@ -236,7 +260,7 @@ const HealthFriendTree = ({ navigation }: any) => {
             <Pressable onPress={handleHarvest} disabled={TreeData?.level === 0}>
               {TreeData?.level > 0 ? <HarvestButtonFilled /> : <HarvestButtonEmpty />}
             </Pressable>
-            <Text className={`${text({ type: 'r10' })} pt-4 text-center text-[#9d9d9d]`}>
+            <Text className={`${text({ type: 'r10' })} pt-4 text-center text-black font-Regular`}>
               You can harvest every 1 hour. Production will stop when cap is reached and will only
               continue when you harvest.
             </Text>

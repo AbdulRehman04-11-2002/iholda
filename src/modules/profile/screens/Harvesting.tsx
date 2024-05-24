@@ -29,6 +29,7 @@ const Harvesting = ({ navigation }: any) => {
     harvestingApples: HARVESTED_APPLES_PER_CAPACITY,
     harvestSpeed: HARVEST_SPEED,
     harvestingBasket: HARVESTABLE_APPLES,
+    harvestedApplesCount: HARVESTED_APPLES_COUNT,
     updatedAt: START_TIME,
     harvestEndTime: END_TIME = '2024-05-23T13:41:52.5430Z',
   } = TreeData;
@@ -175,7 +176,7 @@ const Harvesting = ({ navigation }: any) => {
           </View>
           <View className="flex-row mt-3 items-center">
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
-              Harvest capacity: {`${HARVESTED_APPLES_PER_CAPACITY}/${HARVEST_CAPACITY}`}
+              Harvest capacity: {`${HARVESTED_APPLES_COUNT}/${HARVEST_CAPACITY}`}
             </Text>
             {HARVEST_CAPACITY === 1500 && (
               <Pressable onPress={handleModal} className="mb-1.5 mx-1">

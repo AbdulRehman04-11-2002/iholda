@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Image, ActivityIndicator, StyleSheet, StyleProp, ViewStyle } from 'react-native';
-import Video, { VideoProperties } from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import { getVideoLink } from '../modules/moments/helpers/imageHelpers';
 
 interface VideoProps {
@@ -72,7 +72,7 @@ const VideoWithLoader = ({
             },
             style,
           ]}
-          resizeMode="cover"
+          resizeMode={ResizeMode.COVER}
           repeat={repeat}
           playWhenInactive
           paused={thumbnail ? isVideoPaused : paused}

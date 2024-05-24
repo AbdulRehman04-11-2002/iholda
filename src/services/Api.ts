@@ -238,6 +238,16 @@ class ApiClass {
     }
   };
 
+  deactivateAccount = async () => {
+    try {
+      const url = `user/deactivate`;
+      const response = await this.externalApi.url(url).put().json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
   getTransactions = async (page: any) => {
     try {
       return await this.externalApi

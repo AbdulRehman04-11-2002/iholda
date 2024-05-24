@@ -33,7 +33,7 @@ import {
   postMomentsParamsSelector,
 } from '../../../store/moments/momentsSelectors';
 import { useEffect, useRef, useState } from 'react';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import { resetState } from '../../../store/moments/momentsSlice';
 import { PostScreenParams } from '../../../types/MomentsTypes';
 import { useMutation } from 'react-query';
@@ -129,8 +129,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         let newVideoUri = result;
         // if (newVideoUri.includes('file://')) newVideoUri = newVideoUri.replace('file://', '');
 
-       
-
         if (Platform.OS === 'android') {
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),
@@ -144,7 +142,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           if (!localPath.includes('private')) {
             localPath = localPath.replace('/var', '/private/var');
           }
-          localPath = localPath.replace('file://', '')
+          localPath = localPath.replace('file://', '');
 
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),
@@ -161,7 +159,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         //     console.log('downloadProgress: ', progress);
         //   },
         // });
-
 
         if (Platform.OS === 'android') {
           const imageUri = 'file://' + mediaUri;
@@ -308,7 +305,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                   // isLooping
                   // shouldPlay={true}
                   style={{ width: '100%', height: '100%' }}
-                  resizeMode={'cover'}
+                  resizeMode={ResizeMode.COVER}
                   // useNativeControls
                   source={{
                     uri: moments[0].localUri,

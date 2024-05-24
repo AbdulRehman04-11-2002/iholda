@@ -25,7 +25,7 @@ import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/ima
 import { text } from '../../../theme/text';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -443,7 +443,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
                       {item.post?.media[0]?.mediaType.includes('video') ? (
                         <Video
                           paused={true}
-                          resizeMode="cover"
+                          resizeMode={ResizeMode.COVER}
                           style={{ width: '100%', height: '100%' }}
                           source={{
                             uri: getVideoLink(item?.post?.media[0]?.mediaId),

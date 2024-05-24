@@ -19,7 +19,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
   const [videoDuration] = useState(defaultVideoDuration);
   const dispatch = useAppDispatch();
   const recordedVideoDurationRef = useRef(5);
-  const [loading, setloading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const cameraRef = useRef<Camera>(null);
   const [_, setRecordTimeCounter] = useState(5);
   const [isRecording, setIsRecording] = useState(false);
@@ -33,7 +33,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
       console.log('Photo');
       const photo = await cameraRef?.current?.takePhoto({});
       if (!photo) {
-        setloading(false);
+        setLoading(false);
         return;
       }
       const base64 = await RNFS.readFile(photo.path, 'base64');
@@ -46,10 +46,10 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
           base64: `data:image/jpg;base64,${base64}`,
         })
       );
-      setloading(false);
+      setLoading(false);
     } catch (error) {
       console.error('Error taking photo:', error);
-      setloading(false);
+      setLoading(false);
     }
   };
 
@@ -61,8 +61,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
         videoCodec: 'h264',
         videoBitRate: 'normal',
         onRecordingFinished: video => {
-          const isCb2 = cb2 && typeof cb2 === 'function';
-          if (isCb2) {
+          if (cb2 && typeof cb2 === 'function') {
             console.log('Recording finished');
             cb2({
               base64: '',
@@ -141,7 +140,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
         timerRef.current += 1;
         recordedVideoDurationRef.current += 1;
         if (timerRef.current >= videoDuration) {
-          console.log("🚀 ~ interval=setInterval ~ timerRef.current:", timerRef.current)
+          console.log('🚀 ~ interval=setInterval ~ timerRef.current:', timerRef.current);
           stopRecording();
           clearInterval(interval);
         }
@@ -189,7 +188,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
     onChangeCaption,
     onSelectedMoment,
     loading,
-    setloading,
+    setLoading,
     permissionLoading,
     permissionsGranted,
     onPressRecordButton,
@@ -201,6 +200,5 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
       cameraHeight,
       cameraBottomComponentHeight,
     },
-    recordTimeCounter: videoDuration - timerRef.current,
   };
 };

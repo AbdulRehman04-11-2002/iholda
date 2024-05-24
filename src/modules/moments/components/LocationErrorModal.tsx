@@ -28,22 +28,23 @@ const LocationErrorMOdal = ({ visible, buttonText, text1, text2, buttonCallback 
           className=" bg-white rounded-sm overflow-hidden w-full"
           entering={SlideInDown}>
           <TouchableOpacity activeOpacity={1} className=" px-6 py-2">
-            <Text
-              className={themeText({ type: 'b30', class: 'mt-4 mb-4' })}
-              style={{ color: 'black' }}>
+            <Text className={themeText({ type: 'b24', class: 'my-2' })} style={{ color: 'black' }}>
               {text1}
             </Text>
             {text2 ? (
               <Text
-                className={themeText({ type: 'r20', class: 'text-[#4D4D4D]' })}
+                className={themeText({
+                  type: 'r18',
+                  class: 'text-[#4D4D4D] font-Regular text-justify',
+                })}
                 style={{ color: 'black' }}>
                 {text2}
               </Text>
             ) : null}
-            <View className="justify-end flex-row w-full px-6 py-4">
+            <View className="justify-end flex-row w-full px-3 py-4">
               {buttonText ? (
                 <TouchableOpacity onPress={buttonCallback}>
-                  <Text className={themeText({ type: 'b20' })} style={{ color: 'black' }}>
+                  <Text className={themeText({ type: 'b18' })} style={{ color: 'black' }}>
                     {buttonText}
                   </Text>
                 </TouchableOpacity>

@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Camera, useCameraDevice, useCameraFormat } from 'react-native-vision-camera';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -20,15 +20,7 @@ import {
   selectedMomentSelector,
 } from '../../../store/moments/momentsSelectors';
 import Geolocation from 'react-native-geolocation-service';
-import { Video as VideCompressor } from 'react-native-compressor';
-
-import AddedMomentList from '../components/AddedMomentList';
-import MomentCameraBottom from '../components/MomentCameraBottom';
-import MomentCameraHeader from '../components/MomentCameraHeader';
-import RecordButton from '../components/RecordButton';
-import { useSelfieActions } from '../hooks/useSelfieActions';
-import { MomentsStackParamList } from '../MomentsStackNavigator';
-import { MatchedUserType } from '../../../types/MomentsTypes';
+import { FFmpegKit, FFmpegKitConfig, ReturnCode } from 'ffmpeg-kit-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
@@ -38,7 +30,6 @@ import colors from '../../../theme/colors';
 import Toast from 'react-native-toast-message';
 import { useMutation } from 'react-query';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
-import { uploadFile } from '../../../services/Upload';
 import { generateUniqueId } from '../../../utils/helpers';
 import {
   addPost,
@@ -46,11 +37,18 @@ import {
   updateProgress,
   updateProgressByScale,
 } from '../../../store/postProgress/progressSlice';
-import RNFetchBlob from 'react-native-blob-util';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import { locationPermission } from '../../../utils/permissions';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { UploadItemI } from '../types';
 import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
+import AddedMomentList from '../components/AddedMomentList';
+import MomentCameraBottom from '../components/MomentCameraBottom';
+import MomentCameraHeader from '../components/MomentCameraHeader';
+import RecordButton from '../components/RecordButton';
+import { useSelfieActions } from '../hooks/useSelfieActions';
+import { MomentsStackParamList } from '../MomentsStackNavigator';
+import { MatchedUserType } from '../../../types/MomentsTypes';
 
 type LocationAddress = {
   country: any;
@@ -75,8 +73,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const device = useCameraDevice('front');
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
-  // const [isCameraReady, setIsCameraReady] = useState(false);
-  // const [isInitialized, setIsInitialized] = useState(false);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
   const user = useSelector(userSelector);
   const matchedUser = route?.params;
@@ -104,16 +100,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const { startUpload, abortUpload } = useFileUpload<UploadItemI>({
     url: `${Api.baseUrl}post/upload`,
     field: 'media',
-    // Below options are optional
     method: 'POST',
     onProgress,
   });
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
     const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;
-    console.log('🚀 ~ onProgress ~ item:', item);
-    console.log('🚀 ~ onProgress ~ progress:', progress);
-
     dispatch(
       updateProgressByScale({
         id: item?.progressId,
@@ -121,12 +113,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         length: item?.totalItems,
       })
     );
-    // updateItem({
-    //   item,
-    //   keysAndValues: [{ key: 'progress', value: progress }],
-    // });
   }
-
 
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);
@@ -139,7 +126,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       videoRef.current?.pauseAsync();
     }
     if (isFocused) {
-      console.log('🚀 ~ 1useEffect ~ isFocused:', isFocused);
       dispatch(resetState());
     }
 
@@ -220,7 +206,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
     mutateAsync(reqobj, {
       onSuccess: data => {
-        console.log('🚀 ~ postData69 ~ data:', data?.data);
         dispatch(completeProgress({ id: filesData?.id }));
       },
       onError: (err: any) => {
@@ -232,118 +217,78 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     });
   };
 
-  function mapProgress(progress: number, max: number) {
-    // Ensure progress is within the range 1-max
-    progress = Math.max(1, Math.min(progress, max * 100));
-
-    // Map progress from range 1-max to range 1-100
-    var scaledProgress = (progress - 1) / max;
-
-    return scaledProgress;
-  }
-
   async function getVideoThumbnail(arrayOfObjects: any[]) {
-    // Iterate through the array of objects
     for (const obj of arrayOfObjects) {
-      // Check if the object's type is "video"
       if (obj.type?.includes('video')) {
-        // Generate thumbnail for the video
         const thumbnailResult = await createThumbnail({
           url: obj.uri,
-          timeStamp: 1000, // You may need to adjust this according to your requirements
+          timeStamp: 1000,
         });
-        // Return the generated thumbnail
         return thumbnailResult;
       }
     }
-    // If no video found, return null
     return null;
   }
+
+  const compressVideo = async (inputFile: string, outputFile: string): Promise<string | null> => {
+    const ffmpegCommand = `-i ${inputFile} -c:v libx264 -crf 23 -preset fast -c:a aac -b:a 128k -movflags +faststart ${outputFile}`;
+    console.log('Running FFmpeg command:', ffmpegCommand);
+    return new Promise((resolve, reject) => {
+      FFmpegKit.execute(ffmpegCommand).then(async session => {
+        const returnCode = await session.getReturnCode();
+        if (ReturnCode.isSuccess(returnCode)) {
+          console.log('Compression successful:', outputFile);
+          resolve(outputFile);
+        } else if (ReturnCode.isCancel(returnCode)) {
+          console.log('Compression cancelled');
+          reject('Compression cancelled');
+        } else {
+          const error = await session.getFailStackTrace();
+          console.log('Compression failed:', error);
+          reject(error);
+        }
+      });
+    });
+  };
 
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
 
     const assets = Object.freeze(postMomentsParams.moments);
-
-    // setIsLoading(false);
-    // Toast.show({
-    //   type: 'success',
-    //   text1: 'Your moment will be uploaded.',
-    //   autoHide: true,
-    //   visibilityTime: 1000,
-    // });
-    // reset({
-    //   index: 0,
-    //   routes: [{ name: 'MomentsUpload', params: matchedUser }],
-    // });
-    // dispatch(resetState());
-
-    const compressedAssets = []; // Array to store compressed assets
+    const compressedAssets: any[] = [];
 
     const id = generateUniqueId();
-    // dispatch(addPost({ thumbnail: assets[0].file, id, isCompleted: false, progress: 0 }));
 
-    // try {
-    let index = 0;
     for (const element of assets) {
       if (element.type === 'VIDEO') {
-        const result = await VideCompressor.compress(
-          element.file,
-          { compressionMethod: 'auto' },
-          cProgress => {
-            // console.log('Compression Progress: ', progress);
-            const progress = (cProgress * 100).toString();
-            console.log('🚀 ~ compressAndUploadAssets ~ progress:', progress);
-            // let progressPercentage = parseInt(progress);
-            // const h = index * 100;
-            // progressPercentage = mapProgress(progressPercentage + h, assets.length + 1);
-            // dispatch(updateProgress({ id, progress: progressPercentage }));
+        const outputPath =
+          Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `/storage/emulated/0/Download/`;
+        const randomId = generateUniqueId();
+        const outputFilePath = `${outputPath}${randomId}${element.file?.split('/')?.pop()}`;
+
+        try {
+          console.log('Compressing video:', element.file);
+          const compressedFilePath = await compressVideo(element.file, outputFilePath);
+          if (compressedFilePath) {
+            const videoObject = {
+              name: compressedFilePath?.split('/')?.pop(),
+              type: mime.getType(compressedFilePath),
+              uri: compressedFilePath.startsWith('file://')
+                ? compressedFilePath
+                : 'file://' + compressedFilePath,
+            };
+            compressedAssets.push(videoObject);
           }
-        );
-
-        // const newVideoUri = element.file;
-        const newVideoUri = result;
-        // const newVideoUri = 'file://' + element.file;
-        let videoObject: any;
-
-        if (Platform.OS === 'android') {
-          videoObject = {
-            name: newVideoUri?.split('/')?.pop(),
-            // height: 1920,
-            // width: 1080,
-            type: mime.getType(newVideoUri),
-            uri: newVideoUri,
-          };
-        } else {
-          let localPath = newVideoUri;
-          if (!localPath.includes('private')) {
-            localPath = localPath.replace('/var', '/private/var');
-          }
-          localPath = localPath.replace('file://', '');
-
-          videoObject = {
-            name: newVideoUri?.split('/')?.pop(),
-            // height: 1920,
-            // width: 1080,
-            type: mime.getType(newVideoUri),
-            uri: localPath,
-          };
+        } catch (error) {
+          console.error('Error compressing video:', error);
+          setIsLoading(false);
+          return;
         }
-
-        compressedAssets.push(videoObject);
       } else if (element.type === 'PHOTO') {
-        // const imageUri = 'file://' + element.file;
-
-        // const imageObject = {
-        //   name: element.file.split('/').pop(),
-        //   type: mime.getType(imageUri),
-        //   uri: imageUri,
-        // };
         let imageObject;
 
         if (Platform.OS === 'android') {
           const imageUri = 'file://' + element.file;
-
           imageObject = {
             name: element.file.split('/').pop(),
             type: mime.getType(imageUri),
@@ -362,12 +307,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           };
         }
         compressedAssets.push(imageObject);
-
-        // const h = index * 100;
-        // const progressPercentage = mapProgress(100 + h, assets.length + 1);
-        // dispatch(updateProgress({ id, progress: progressPercentage }));
       }
-      index++;
     }
 
     const uploadData: any[] = [];
@@ -382,13 +322,15 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       });
     });
 
+    console.log('Compressed assets prepared for upload:', uploadData);
+
     const thumbnail = await getVideoThumbnail(compressedAssets);
     if (thumbnail) {
       uploadData.push({
         name: 'thumbnail',
         filename: thumbnail.path?.split('/')?.pop(),
         type: 'image/jpeg',
-        data: thumbnail.path,
+        data: thumbnail.path.startsWith('file://') ? thumbnail.path : 'file://' + thumbnail.path,
         id,
       });
     }
@@ -408,9 +350,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     });
     dispatch(resetState());
 
-
-
-
     const promises = uploadData.map((item, index) =>
       startUpload({
         name: item.filename,
@@ -426,15 +365,19 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     // As of October 2022 you have to polyfill allSettled in React Native.
     const result = await Promise.allSettled(promises);
 
-    console.log('🚀 ~ makePost ~ result:', result);
-    const convertedObject = {};
+    console.log('Upload result:', result);
+
+    const convertedObject: any = {};
     let inappropriateContent = false;
     let mainReqStatus = 'fulfilled';
 
     let progressId = id;
 
     result.forEach((item: any) => {
-      if (item?.status !== 'fulfilled') return (mainReqStatus = item?.status);
+      if (item?.status !== 'fulfilled') {
+        mainReqStatus = item?.status;
+        return;
+      }
       const fieldName = item.value?.item?.field;
       progressId = item.value?.item?.progressId;
 
@@ -446,68 +389,28 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       let uploadedMediaItem = responseBody?.data?.data?.media;
       if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
 
-      if(convertedObject.hasOwnProperty(fieldName)){
-        //@ts-ignore
-        convertedObject[fieldName] =[...convertedObject[fieldName],...uploadedMediaItem];
+      if (convertedObject.hasOwnProperty(fieldName)) {
+        convertedObject[fieldName] = [...convertedObject[fieldName], ...uploadedMediaItem];
         return;
       }
-      //@ts-ignore
       convertedObject[fieldName] = uploadedMediaItem;
     });
-    console.log('🚀 ~ makePost ~ convertedObject:', convertedObject);
 
+    console.log('Converted object for create met:', convertedObject);
 
     handleCreateMet(
       {
         status: inappropriateContent
-        ? 400
-        : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
-        ? 200
-        : 404,
+          ? 400
+          : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
+          ? 200
+          : 404,
         resData: { data: { data: { ...convertedObject } } },
         id: progressId,
       },
       adrs,
       l
     );
-
-
-    return;
-    uploadFile(
-      uploadData,
-      (d, rId) => {
-        console.log('🚀 ~ compressAndUploadAssets ~ rId:', rId, d, d?.data?.data?.media);
-        handleCreateMet(
-          {
-            status: d?.statusCode,
-            resData: d,
-            id: rId,
-          },
-          adrs,
-          l
-        );
-      },
-      id,
-      (postId, progress) => {
-        console.log('postId, progress', postId, progress);
-        // dispatch(updateProgress({ id: postId, progress }));
-        const h = index * 100;
-        const progressPercentage = mapProgress(progress + h, assets.length + 1);
-        dispatch(updateProgress({ id, progress: progressPercentage }));
-      },
-      token
-    );
-
-    // setIsLoading(false);
-    // Toast.show({
-    //   type: 'success',
-    //   text1: 'Your moment will be uploaded.',
-    // });
-    // reset({
-    //   index: 0,
-    //   routes: [{ name: 'MomentsUpload', params: matchedUser }],
-    // });
-    // dispatch(resetState());
   };
 
   const goToMomentsUpload = async () => {
@@ -622,15 +525,10 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                   repeat
                   paused={false}
                   style={{ width: '100%', height: '100%' }}
-                  resizeMode={'cover'}
+                  resizeMode={ResizeMode.COVER}
                   source={{ uri: `file://${selectedMoment.localUri}` }}
                 />
               ))}
-            {/* {selectedMoment && isLoading ? (
-            <View className="justify-center items-center z-[999999]">
-              <ActivityIndicator color={colors.saffron} size={'large'} />
-            </View>
-          ) : null} */}
           </View>
           <AddedMomentList
             moments={moments}

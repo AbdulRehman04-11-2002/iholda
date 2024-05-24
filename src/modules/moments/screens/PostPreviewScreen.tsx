@@ -33,7 +33,7 @@ import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../constants';
 import Toast from 'react-native-toast-message';
-import Video from 'react-native-video';
+import Video, { ResizeMode } from 'react-native-video';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -673,7 +673,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                     paused={isRecording || isLoading}
                     // au
                     style={{ width: '100%', height: '100%' }}
-                    resizeMode={'cover'}
+                    resizeMode={ResizeMode.COVER}
                     // useNativeControls
                     source={source}
                   />

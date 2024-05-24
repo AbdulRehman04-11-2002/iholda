@@ -10,7 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import Video from 'react-native-video'; // Assuming you use react-native-video for video handling
+import Video, { ResizeMode } from 'react-native-video'; // Assuming you use react-native-video for video handling
 import Input from '../../../components/Input';
 import { getVideoLink, getImageLink } from '../../moments/helpers/imageHelpers';
 import Icons from '../../../components/Icons';
@@ -58,7 +58,7 @@ const EditPostCaptionScreen = ({ route }) => {
           <Video
             source={{ uri: getVideoLink(mediaUrl) }}
             className="w-full h-full"
-            resizeMode="cover"
+            resizeMode={ResizeMode.COVER}
             paused={false}
             repeat={true}
           />

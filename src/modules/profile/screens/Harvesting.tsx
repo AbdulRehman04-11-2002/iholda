@@ -1,7 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { text } from '../../../theme/text';
-import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import Entypo from 'react-native-vector-icons/Entypo';
 import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapacityandSpeedModal';
 import Toast from 'react-native-toast-message';
@@ -9,52 +8,41 @@ import Api from '../../../services/Api';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
+import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.svg';
+import CollectAllButton from '../../../../assets/svg/CollectAllButton.svg';
+import CurrentTimeRemaining from '../../../../assets/svg/CurrentTimeRemaining.svg';
 
 const Harvesting = ({ navigation }: any) => {
   const { params }: any = useRoute();
-  const { TreeData }: any = params || {};
+  const { TreeData: treeData }: any = params || {};
+  const [TreeData, setTreeData] = useState(treeData);
   const userData = useSelector(selectUser);
-  console.log('🚀 ~ Harvesting ~ userData:', userData);
-
+  console.log(TreeData, ';l;l;l');
   const [isModalvisible, setIsmodalVisible] = React.useState(false);
   const [isSecondModalvisible, setIsSecondmodalVisible] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
-  console.log('🚀 ~ Harvesting ~ progress:', progress);
+  const [formattedTime, setFormattedTime] = React.useState('00:00:00');
 
-  const treeId = TreeData?.TreeData;
-  const HARVESTING_PROGRESS = 20;
-  const HARVEST_CAPACITY = TreeData?.harvestCapacity;
-  const HARVESTED_APPLES_PER_CAPACITY = TreeData?.harvestedApplesCount;
-  const HARVEST_SPEED = TreeData?.harvestSpeed;
-  const HARVESTABLE_APPLES = TreeData?.harvestingBasket || 20;
+  const {
+    _id: treeId,
+    harvestCapacity: HARVEST_CAPACITY,
+    harvestingApples: HARVESTED_APPLES_PER_CAPACITY,
+    harvestSpeed: HARVEST_SPEED,
+    harvestingBasket: HARVESTABLE_APPLES,
+    updatedAt: START_TIME,
+    harvestEndTime: END_TIME = '2024-05-23T13:41:52.5430Z',
+  } = TreeData;
   const HARVESTED_APPLES = userData?.appleCount || 20;
-
-  const START_TIME = TreeData?.updatedAt;
-  const END_TIME = TreeData?.harvestEndTime || '2024-05-23T13:41:52.5430Z'
-  const endTimeDate = new Date(END_TIME);
-
-  // Get hours, minutes, and seconds from the Date object
-  const hours = endTimeDate.getHours().toString().padStart(2, '0'); // Get hours and pad with leading zero if needed
-  const minutes = endTimeDate.getMinutes().toString().padStart(2, '0'); // Get minutes and pad with leading zero if needed
-  const seconds = endTimeDate.getSeconds().toString().padStart(2, '0'); // Get seconds and pad with leading zero if needed
-  
-  const formattedTime = `${hours}:${minutes}:${seconds}`;
-  const currentDate = new Date();
-if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()) {
-    const formattedTime = '00:00:00';
-    console.log(formattedTime);
-} else {
-    const hours = endTimeDate.getHours().toString().padStart(2, '0'); 
-    const minutes = endTimeDate.getMinutes().toString().padStart(2, '0');
-    const seconds = endTimeDate.getSeconds().toString().padStart(2, '0'); 
-
-    const formattedTime = `${hours}:${minutes}:${seconds}`;
-    console.log(formattedTime); 
-}
 
   useEffect(() => {
     let intervalId: any = null;
-    console.log("🚀 ~ useEffect ~ START_TIME && END_TIME:", START_TIME && END_TIME,START_TIME,END_TIME,TreeData)
+    console.log(
+      '🚀 ~ useEffect ~ START_TIME && END_TIME:',
+      START_TIME && END_TIME,
+      START_TIME,
+      END_TIME,
+      TreeData
+    );
     if (START_TIME && END_TIME) {
       intervalId = setInterval(() => {
         const startTime = new Date(START_TIME).getTime();
@@ -64,22 +52,30 @@ if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()
 
         if (currentTime >= endTime) {
           setProgress(100);
+          setFormattedTime('00:00:00');
+          clearInterval(intervalId);
           return;
         }
-
-        // if (currentTime <= startTime) {
-        //   setProgress(0);
-        //   return;
-        // }
 
         const totalDuration = endTime - startTime;
         const elapsed = currentTime - startTime;
         console.log('🚀 ~ intervalId=setInterval ~ totalDuration:', totalDuration, elapsed);
 
         const progress = (elapsed / totalDuration) * 100;
-
         setProgress(progress);
-      },1000);
+
+        const remainingTime = endTime - currentTime;
+        const hours = Math.floor((remainingTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+          .toString()
+          .padStart(2, '0');
+        const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60))
+          .toString()
+          .padStart(2, '0');
+        const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000)
+          .toString()
+          .padStart(2, '0');
+        setFormattedTime(`${hours}:${minutes}:${seconds}`);
+      }, 1000);
     }
     return () => clearInterval(intervalId); // Cleanup on unmount
   }, [START_TIME, END_TIME]);
@@ -91,40 +87,75 @@ if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()
   const handleUpgradeHarvestCapacity = async () => {
     try {
       const response: any = await Api.UpgradeHarvestCapacity(treeId);
-      setIsmodalVisible(false);
+      console.log(response, 'upgrade harvest speed');
     } catch (error) {
+      console.log(error);
+      let errorMessage = 'Something went wrong, try again.';
+      const errorObject = JSON.parse(error?.message || '');
+      errorMessage = errorObject?.message || errorMessage;
+      if ((errorMessage = 'You do not have enough community points to increase harvest capacity')) {
+        Toast.show({
+          type: 'error',
+          text1: 'Insufficient Community Points',
+          text2: 'You do not have enough CP to increase the harvest capacity.',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: errorMessage,
+        });
+      }
+    } finally {
       setIsmodalVisible(false);
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong try again.',
-      });
     }
   };
 
   const handleUpgradeHarvestSpeed = async () => {
     try {
       const response: any = await Api.UpgradeHarvestSpeed(treeId);
-      setIsSecondmodalVisible(false);
+      console.log(response, 'upgrade harvest speed');
     } catch (error) {
+      console.log(error);
+      let errorMessage = 'Something went wrong, try again.';
+      const errorObject = JSON.parse(error?.message || '');
+      errorMessage = errorObject?.message || errorMessage;
+      if ((errorMessage = 'You do not have enough community points to increase harvest speed')) {
+        Toast.show({
+          type: 'error',
+          text1: 'Insufficient Community Points',
+          text2: 'You do not have enough CP to increase the harvest speed.',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: errorMessage,
+        });
+      }
+    } finally {
       setIsSecondmodalVisible(false);
+    }
+  };
+
+  const handleCollectApples = async () => {
+    try {
+      const response = await Api.CollectApples(treeId);
+      console.log(response, 'response');
+      if (response.statusCode === 200) {
+        setTreeData(response.data);
+        Toast.show({
+          type: 'success',
+          text1: 'Successfully collected all of the apples',
+        });
+      }
+    } catch (error) {
+      console.log('🚀 ~ handleHarvest ~ error:', error);
       Toast.show({
         type: 'error',
-        text1: 'Something went wrong try again.',
+        text1: 'Something went wrong, try again.',
       });
     }
   };
 
-  const handleHarvest = async () => {
-    try {
-      const response: any = await Api.HarvestApples(treeId);
-    } catch (error) {
-      console.log('🚀 ~ handleModal ~ error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong try again.',
-      });
-    }
-  };
   return (
     <View className="flex-1 bg-white">
       <View className="pt-8 pb-3 px-5">
@@ -146,11 +177,11 @@ if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
               Harvest capacity: {`${HARVESTED_APPLES_PER_CAPACITY}/${HARVEST_CAPACITY}`}
             </Text>
-            <Pressable
-              onPress={handleModal}
-              className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
-              <Entypo name="plus" color={'white'} />
-            </Pressable>
+            {HARVEST_CAPACITY === 1500 && (
+              <Pressable onPress={handleModal} className="mb-1.5 mx-1">
+                <UpgradeHarvestButton />
+              </Pressable>
+            )}
           </View>
           <View className="border h-5 rounded-md">
             <View
@@ -169,19 +200,17 @@ if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
               Harvesting speed: {HARVEST_SPEED}/h
             </Text>
-            <Pressable
-              onPress={() => setIsSecondmodalVisible(true)}
-              className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
-              <Entypo name="plus" color={'white'} />
-            </Pressable>
+            {HARVEST_SPEED === 120 && (
+              <Pressable onPress={() => setIsSecondmodalVisible(true)} className="mb-1.5 mx-1">
+                <UpgradeHarvestButton />
+              </Pressable>
+            )}
           </View>
-          <View className="flex-row items-center">
+          <View className="flex-row items-center space-x-1">
             <Text className={`${text({ type: 'r14' })} text-[#969696]`}>
-              Time remaining to complete : {formattedTime}
+              Time remaining to complete: {formattedTime}
             </Text>
-            <Pressable className="bg-[#b2b948] ml-2 h-4 border border-gray-400 items-center justify-center rounded-sm">
-              <Entypo name="plus" color={'white'} />
-            </Pressable>
+            {formattedTime !== '00:00:00' && <CurrentTimeRemaining />}
           </View>
         </View>
 
@@ -198,10 +227,8 @@ if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()
             </View>
             <Text className={`text-[24px] text-center text-gray-500`}>Harvested</Text>
           </View>
-          <Pressable
-            onPress={handleHarvest}
-            className="bg-[#b2b948] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
-            <Text className={`${text({ type: 'b16' })} text-white font-black`}>COLLECT ALL</Text>
+          <Pressable onPress={handleCollectApples}>
+            <CollectAllButton />
           </Pressable>
         </View>
       </View>
@@ -211,6 +238,7 @@ if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()
         modalText="Harvest capacity"
         modalText2="1500"
         modalText3="Upgrade requirements"
+        incrementText="3000"
         modalText4="-100CP"
         modalPara="This will increase the total amount of apples your farm can harvest from 1500 to 3000."
         buttonText="Upgrade"
@@ -223,6 +251,7 @@ if (currentDate > endTimeDate || currentDate.getTime() === endTimeDate.getTime()
         modalText="Harvest speed"
         modalText2="120/H"
         modalText3="Upgrade requirements"
+        incrementText="240/H"
         modalText4="-50CP"
         modalPara="This will increase the total amount of apples your farm can harvest from 120 to 240."
         buttonText="Upgrade"

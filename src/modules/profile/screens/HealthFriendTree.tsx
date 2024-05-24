@@ -19,6 +19,9 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
 import TreeProductionLevelHealth from './TreeProductionLevelHealth';
+import AddButton from '../../../../assets/svg/FriendTreeAddButton.svg';
+import HarvestButtonEmpty from '../../../../assets/svg/HarvestButton.svg';
+import HarvestButtonFilled from '../../../../assets/svg/HarvestButtonFilled.svg';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -28,12 +31,9 @@ const HealthFriendTree = ({ navigation }: any) => {
   const [timeDifference, setTimeDifference] = React.useState('0d : 00h : 00m : 00s');
 
   const userData = useSelector(selectUser);
-// console.log('treeId',treeId)
-  //consts
   const otherUser = notification?.sender || friend;
   const tree_health = TreeData?.health;
-  console.log("tree_health",TreeData)
-  // const TREE_LEVEL = 7;
+
   const TREE_LEVEL =
     tree_health < 300
       ? 0
@@ -60,73 +60,35 @@ const HealthFriendTree = ({ navigation }: any) => {
   useEffect(() => {
     let intervalId: any = null;
     if (!!TreeData) {
+      const targetTime = new Date(TreeData.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000; // Example: 7 days from creation
       intervalId = setInterval(() => {
-        const now: any = new Date();
-        const then: any = new Date(TreeData?.createdAt); // Assuming createdDt is a valid date string
+        const now = new Date().getTime();
+        const diffInMs = targetTime - now;
 
-        const diffInMs = now - then;
-        const totalSeconds = Math.floor(diffInMs / 1000);
+        if (diffInMs <= 0) {
+          setTimeDifference('Tree has started producing');
+          clearInterval(intervalId);
+        } else {
+          const totalSeconds = Math.floor(diffInMs / 1000);
+          const days = Math.floor(totalSeconds / (3600 * 24));
+          const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600)
+            .toString()
+            .padStart(2, '0');
+          const minutes = Math.floor((totalSeconds % 3600) / 60)
+            .toString()
+            .padStart(2, '0');
+          const seconds = Math.floor(totalSeconds % 60)
+            .toString()
+            .padStart(2, '0');
 
-        const days = Math.floor(totalSeconds / (3600 * 24));
-        const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600)
-          .toString()
-          .padStart(2, '0');
-        const minutes = Math.floor((totalSeconds % 3600) / 60)
-          .toString()
-          .padStart(2, '0');
-        const seconds = Math.floor(totalSeconds % 60)
-          .toString()
-          .padStart(2, '0');
-
-        const newTimeDifferenceString = `${days}d : ${hours}h : ${minutes}m : ${seconds}s`;
-        setTimeDifference(newTimeDifferenceString);
+          const newTimeDifferenceString = `${days}d : ${hours}h : ${minutes}m : ${seconds}s`;
+          setTimeDifference(newTimeDifferenceString);
+        }
       }, 1000); // Update every second
     }
 
     return () => clearInterval(intervalId); // Cleanup on unmount
-  }, [TreeData]); // Recalculate when createdDt changes
-
-  // useEffect(() => {
-  //   if (!!TreeData) {
-  //     if (
-  //       TreeData?.level === 0 &&
-  //       TreeData?.health <= 1000 &&
-  //       Number(getNumberOfDaysPassed(TreeData?.createdAt)) <= 1
-  //     ) {
-  //       //
-  //     } else if (
-  //       TreeData?.level === 0 &&
-  //       TreeData?.health <= 1000 &&
-  //       Number(getNumberOfDaysPassed(TreeData?.createdAt)) === 2
-  //     ) {
-  //       setSeedUpgrade(true);
-  //       setSunImage(true);
-  //     } else if (
-  //       TreeData?.level === 1 &&
-  //       TreeData?.health >= 1000 &&
-  //       Number(getNumberOfDaysPassed(TreeData?.createdAt)) >= 7
-  //     ) {
-  //       setBigTree(true);
-  //     }
-  //   }
-  // }, [TreeData]);
-
-  const getNumberOfDaysPassed = (): number => {
-    const createdAtDate: any = new Date(TreeData?.createdAt);
-    const currentDate: any = new Date();
-
-    if (!createdAtDate) {
-      return 0;
-    }
-
-    // Calculate the difference in time
-    const timeDifference = currentDate - createdAtDate;
-
-    // Convert time difference from milliseconds to days
-    const daysDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
-
-    return Number(daysDifference);
-  };
+  }, [TreeData]); // Recalculate when TreeData changes
 
   const handleHarvest = async () => {
     try {
@@ -146,7 +108,7 @@ const HealthFriendTree = ({ navigation }: any) => {
   const getTreeData = async () => {
     if (!!otherUser) {
       try {
-        const response: any = await Api.GetTreeById(treeId); //REPLCE WITH GET TREE DATA USING TREE ID
+        const response: any = await Api.GetTreeById(treeId);
         setTreeData(response?.data);
       } catch (error) {
         console.log('🚀 ~ getTreeData ~ error:', error);
@@ -177,13 +139,13 @@ const HealthFriendTree = ({ navigation }: any) => {
       case 7:
         return <Level_7 />;
       default:
-        return null; // or some default component if needed
+        return null;
     }
   };
 
   return (
     <View className="flex-1 bg-white">
-      <FreindTreeHeader label="Friend Tree" wallet={TREE_LEVEL > 3} TreeData={TreeData} />
+      <FreindTreeHeader label="Friend Tree" wallet={true} TreeData={TreeData} />
       <ScrollView className="flex-1">
         <View className="flex-1">
           {TREE_LEVEL > 0 && (
@@ -199,7 +161,6 @@ const HealthFriendTree = ({ navigation }: any) => {
           {TREE_LEVEL < 2 && (
             <View className="mt-20 px-8 items-center">
               <Text className={`${text({ type: 'b26' })} font-black text-[#868686]`}>
-                {/* 6d : 23h : 59m : 31s{' '} */}
                 {timeDifference}
               </Text>
               <Text className={`${text({ type: 'r14' })} text-[#c2c2c2] mt-2`}>
@@ -223,8 +184,8 @@ const HealthFriendTree = ({ navigation }: any) => {
               </View>
             </View>
             <TouchableOpacity
-              onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}    
-                className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
+              onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
+              className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>
               <View className="flex-row items-center gap-1">
                 <View className="bg-white rounded-sm px-1 border border-gray-400">
@@ -253,34 +214,27 @@ const HealthFriendTree = ({ navigation }: any) => {
             </View>
           </View>
           <View className="mt-5 flex-row justify-center items-center">
-            <View className="items-center">
-              <View className="px-20 py-4 border border-black rounded-md justify-center">
-                <Image
-                  source={require('../../../../assets/images/apple.png')}
-                  className="absolute left-6 w-6 h-8"
-                />
-                <Text
-                  className={`${text({
-                    type: 'b20',
-                  })} font-black tracking-wide`}>{`${TreeData?.applesProduced}/${TreeData?.maxApples}`}</Text>
-              </View>
-              <Text className={`${text({ type: 'b14' })} mt-2 tracking-wide`}>
-                Hourly Production
-              </Text>
+            <View className="w-1/4" />
+            <View className="px-20 py-4 border border-black rounded-2xl justify-center">
+              <Image
+                source={require('../../../../assets/images/apple.png')}
+                className="absolute left-6 w-6 h-8"
+              />
+              <Text
+                className={`${text({
+                  type: 'b20',
+                })} font-black tracking-wide`}>{`${TreeData?.applesProduced}/${TreeData?.maxApples}`}</Text>
             </View>
             <Pressable
-            onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
-              className="bg-[#b2b948] ml-2 mb-4 px-1 py-1 border border-gray-400 items-center justify-center rounded-full">
-              <Entypo name="plus" color={'white'} />
+              onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
+              className="px-2 mt-1 w-1/4">
+              <AddButton />
             </Pressable>
           </View>
+          <Text className={`${text({ type: 'b14' })} text-center mt-2`}>Hourly Production</Text>
           <View className="mt-5 items-center px-8 mb-5">
-            <Pressable
-              onPress={handleHarvest}
-              disabled={TreeData?.level === 0}
-              className={`py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px] ${TreeData?.level !== 0 ? 'bg-[#b2b948]' : 'bg-[#c4c4c4]'}`}
-              >
-              <Text className={`${text({ type: 'b16' })} text-white font-black`}>Harvest</Text>
+            <Pressable onPress={handleHarvest} disabled={TreeData?.level === 0}>
+              {TreeData?.level > 0 ? <HarvestButtonFilled /> : <HarvestButtonEmpty />}
             </Pressable>
             <Text className={`${text({ type: 'r10' })} pt-4 text-center text-[#9d9d9d]`}>
               You can harvest every 1 hour. Production will stop when cap is reached and will only
@@ -323,10 +277,10 @@ const Level_2 = () => {
 const Level_3 = () => {
   return (
     <Image
-    resizeMode="contain"
-    source={require('../../../../assets/images/plant.png')}
-    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
-  />
+      resizeMode="contain"
+      source={require('../../../../assets/images/plant.png')}
+      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+    />
   );
 };
 
@@ -336,29 +290,28 @@ const Level_4 = () => {
       resizeMode="contain"
       source={require('../../../../assets/images/tree.png')}
       // className="h-36 w-36"
-    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
+      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
     />
- 
   );
 };
 
 const Level_5 = () => {
   return (
     <Image
-    resizeMode="contain"
-    source={require('../../../../assets/images/tree_with_flowers.png')}
-    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
-  />
+      resizeMode="contain"
+      source={require('../../../../assets/images/tree_with_flowers.png')}
+      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+    />
   );
 };
 
 const Level_6 = () => {
   return (
     <Image
-    resizeMode="contain"
-    source={require('../../../../assets/images/tree_with_fruit.png')}
-    style={{ height: 250, width: 300,marginTop: -160,marginLeft:-80}}
-  />
+      resizeMode="contain"
+      source={require('../../../../assets/images/tree_with_fruit.png')}
+      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+    />
   );
 };
 

@@ -62,6 +62,7 @@
     "react-native-select-dropdown": "^3.3.4",
     "react-native-share": "^10.2.0",
     "react-native-svg": "^13.9.0",
+    "react-native-svg-transformer": "^1.4.0",
     "react-native-swiper-flatlist": "^3.2.3",
     "react-native-toast-message": "^2.2.0",
     "react-native-use-file-upload": "^0.2.0",

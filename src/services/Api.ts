@@ -1423,11 +1423,20 @@ class ApiClass {
       throw error;
     }
   };
+
+  CollectApples = async (treeId: any) => {
+    try {
+      const response = await this.externalApi.url(`tree/collect-apples/${treeId}`).put();
+      const result = await response.json();
+      console.log(result, 'collect apples api');
+      return result;
+    } catch (error) {
+      console.error(error);
+      throw error; // Rethrow the error so it can be caught in handleHarvest
+    }
+  };
 }
 
 const Api = new ApiClass();
 
 export default Api;
-function getAuthorization(token: any): any {
-  throw new Error('Function not implemented.');
-}

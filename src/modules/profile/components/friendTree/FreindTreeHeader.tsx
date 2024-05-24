@@ -9,40 +9,53 @@ interface PROPS {
   anotherLabel?: boolean;
   wallet?: boolean;
   navigationBoolean?: boolean;
-  TreeData?:any
+  TreeData?: any;
 }
-const FreindTreeHeader: React.FC<PROPS> = ({ label, anotherLabel, wallet, navigationBoolean,TreeData }) => {
+const FreindTreeHeader: React.FC<PROPS> = ({
+  label,
+  anotherLabel,
+  wallet,
+  navigationBoolean,
+  TreeData,
+}) => {
   const navigation: any = useNavigation();
   return (
     <View className="py-8 px-5">
       <View className={`flex-row items-center ${anotherLabel && 'justify-between'}`}>
-        <Fontisto
-          name="arrow-left-l"
-          size={25}
-          onPress={() =>
-            navigationBoolean ? navigation.navigate('FeedStack') : navigation.goBack()
-          }
-        />
-        <Text className={`${anotherLabel && 'ml-3'} ${!anotherLabel && 'flex-1 text-center'} `}>
+        <View className="w-1/4">
+          <Fontisto
+            name="arrow-left-l"
+            size={25}
+            onPress={() =>
+              navigationBoolean ? navigation.navigate('FeedStack') : navigation.goBack()
+            }
+          />
+        </View>
+        <Text
+          className={`w-1/2 ${anotherLabel && 'ml-3'} ${!anotherLabel && 'flex-1 text-center'} `}>
           {label}
         </Text>
-        {wallet ? (
-          <View className="flex-row items-center">
-            <Image
-              source={require('../../../../../assets/images/Warehouse.png')}
-              className="w-6 h-6"
-            />
-            <Text className={`${text({ type: 'r12' })} ml-1`}>{TreeData?.applesProduced}/{TreeData?.harvestCapacity}</Text>
-          </View>
-        ) : (
-          anotherLabel && (
-            <View className="bg-[#cdffae] rounded-full">
-              <Text className={`${text({ type: 'r12' })} my-1 mx-3`}>
-                Avl <Text className={`font-black`}>500CP</Text>
+        <View className="w-1/4">
+          {wallet ? (
+            <View className="flex-row items-center justify-end">
+              <Image
+                source={require('../../../../../assets/images/Warehouse.png')}
+                className="w-6 h-6"
+              />
+              <Text className={`${text({ type: 'r12' })} ml-1`}>
+                {TreeData?.applesProduced}/{TreeData?.harvestCapacity}
               </Text>
             </View>
-          )
-        )}
+          ) : (
+            anotherLabel && (
+              <View className="bg-[#cdffae] rounded-full">
+                <Text className={`${text({ type: 'r12' })} my-1 mx-3`}>
+                  Avl <Text className={`font-black`}>500CP</Text>
+                </Text>
+              </View>
+            )
+          )}
+        </View>
       </View>
     </View>
   );

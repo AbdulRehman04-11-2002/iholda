@@ -52,8 +52,8 @@ export const userAppInit = () => {
 
   useEffect(() => {
     if (data) {
-      dispatch(setUserInfo({...data.data.user,plasticAgent:data.data?.plasticAgent}));
-      dispatch(setUser({...data.data.user,plasticAgent:data.data?.plasticAgent}));
+      dispatch(setUserInfo({ ...data.data.user, plasticAgent: data.data?.plasticAgent }));
+      dispatch(setUser({ ...data.data.user, plasticAgent: data.data?.plasticAgent }));
     }
   }, [data]);
 

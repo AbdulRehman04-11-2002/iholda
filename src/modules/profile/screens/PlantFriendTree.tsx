@@ -94,13 +94,13 @@ const PlantFriendTree = ({ navigation }: any) => {
           <View className="flex-row justify-center mt-12">
             <View className="w-32 h-32 rounded-full border-[3px] border-green-700 relative -right-3 items-center justify-center overflow-hidden bg-white">
               <Image
-                source={{uri:getImageLink(notification?.sender?.photo?.mediaId)}}
+                source={{ uri: getImageLink(notification?.sender?.photo?.mediaId) }}
                 className="h-full w-full"
               />
             </View>
             <View className="w-32 h-32 rounded-full border-[3px] border-green-700 relative -left-3 items-center justify-center overflow-hidden bg-white">
               <Image
-                source={{uri:getImageLink(userData?.photo?.mediaId)}}
+                source={{ uri: getImageLink(userData?.photo?.mediaId) }}
                 className="h-full w-full"
               />
             </View>
@@ -143,7 +143,7 @@ const PlantFriendTree = ({ navigation }: any) => {
         buttonText1="Learn More"
         onPressButton={() => setIsModal(false)}
         onPressButton1={() => {
-          navigation.navigate('HealthFriendTree', { treeId });
+          navigation.navigate('HealthFriendTree', { notification, treeId });
           setIsModal(false);
         }}
       />

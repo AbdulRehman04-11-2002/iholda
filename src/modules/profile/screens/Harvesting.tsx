@@ -1,16 +1,162 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { text } from '../../../theme/text';
-import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import Entypo from 'react-native-vector-icons/Entypo';
 import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapacityandSpeedModal';
+import Toast from 'react-native-toast-message';
+import Api from '../../../services/Api';
+import { useRoute } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../../store/userDataSlice';
+import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.svg';
+import CollectAllButton from '../../../../assets/svg/CollectAllButton.svg';
+import CurrentTimeRemaining from '../../../../assets/svg/CurrentTimeRemaining.svg';
 
 const Harvesting = ({ navigation }: any) => {
+  const { params }: any = useRoute();
+  const { TreeData: treeData }: any = params || {};
+  const [TreeData, setTreeData] = useState(treeData);
+  const userData = useSelector(selectUser);
+  console.log(TreeData, ';l;l;l');
   const [isModalvisible, setIsmodalVisible] = React.useState(false);
   const [isSecondModalvisible, setIsSecondmodalVisible] = React.useState(false);
+  const [progress, setProgress] = React.useState(0);
+  const [formattedTime, setFormattedTime] = React.useState('00:00:00');
+
+  const {
+    _id: treeId,
+    harvestCapacity: HARVEST_CAPACITY,
+    harvestingApples: HARVESTED_APPLES_PER_CAPACITY,
+    harvestSpeed: HARVEST_SPEED,
+    harvestingBasket: HARVESTABLE_APPLES,
+    harvestedApplesCount: HARVESTED_APPLES_COUNT,
+    updatedAt: START_TIME,
+    harvestEndTime: END_TIME = '2024-05-23T13:41:52.5430Z',
+  } = TreeData;
+  const HARVESTED_APPLES = userData?.appleCount || 20;
+
+  useEffect(() => {
+    let intervalId: any = null;
+    console.log(
+      '🚀 ~ useEffect ~ START_TIME && END_TIME:',
+      START_TIME && END_TIME,
+      START_TIME,
+      END_TIME,
+      TreeData
+    );
+    if (START_TIME && END_TIME) {
+      intervalId = setInterval(() => {
+        const startTime = new Date(START_TIME).getTime();
+        const endTime = new Date(END_TIME).getTime();
+        const currentTime = new Date().getTime();
+        console.log('🚀 ~ intervalId=setInterval ~ startTime:', startTime, endTime, currentTime);
+
+        if (currentTime >= endTime) {
+          setProgress(100);
+          setFormattedTime('00:00:00');
+          clearInterval(intervalId);
+          return;
+        }
+
+        const totalDuration = endTime - startTime;
+        const elapsed = currentTime - startTime;
+        console.log('🚀 ~ intervalId=setInterval ~ totalDuration:', totalDuration, elapsed);
+
+        const progress = (elapsed / totalDuration) * 100;
+        setProgress(progress);
+
+        const remainingTime = endTime - currentTime;
+        const hours = Math.floor((remainingTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+          .toString()
+          .padStart(2, '0');
+        const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60))
+          .toString()
+          .padStart(2, '0');
+        const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000)
+          .toString()
+          .padStart(2, '0');
+        setFormattedTime(`${hours}:${minutes}:${seconds}`);
+      }, 1000);
+    }
+    return () => clearInterval(intervalId); // Cleanup on unmount
+  }, [START_TIME, END_TIME]);
+
   const handleModal = () => {
     setIsmodalVisible(true);
   };
+
+  const handleUpgradeHarvestCapacity = async () => {
+    try {
+      const response: any = await Api.UpgradeHarvestCapacity(treeId);
+      console.log(response, 'upgrade harvest speed');
+    } catch (error) {
+      console.log(error);
+      let errorMessage = 'Something went wrong, try again.';
+      const errorObject = JSON.parse(error?.message || '');
+      errorMessage = errorObject?.message || errorMessage;
+      if ((errorMessage = 'You do not have enough community points to increase harvest capacity')) {
+        Toast.show({
+          type: 'error',
+          text1: 'Insufficient Community Points',
+          text2: 'You do not have enough CP to increase the harvest capacity.',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: errorMessage,
+        });
+      }
+    } finally {
+      setIsmodalVisible(false);
+    }
+  };
+
+  const handleUpgradeHarvestSpeed = async () => {
+    try {
+      const response: any = await Api.UpgradeHarvestSpeed(treeId);
+      console.log(response, 'upgrade harvest speed');
+    } catch (error) {
+      console.log(error);
+      let errorMessage = 'Something went wrong, try again.';
+      const errorObject = JSON.parse(error?.message || '');
+      errorMessage = errorObject?.message || errorMessage;
+      if ((errorMessage = 'You do not have enough community points to increase harvest speed')) {
+        Toast.show({
+          type: 'error',
+          text1: 'Insufficient Community Points',
+          text2: 'You do not have enough CP to increase the harvest speed.',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: errorMessage,
+        });
+      }
+    } finally {
+      setIsSecondmodalVisible(false);
+    }
+  };
+
+  const handleCollectApples = async () => {
+    try {
+      const response = await Api.CollectApples(treeId);
+      console.log(response, 'response');
+      if (response.statusCode === 200) {
+        setTreeData(response.data);
+        Toast.show({
+          type: 'success',
+          text1: 'Successfully collected all of the apples',
+        });
+      }
+    } catch (error) {
+      console.log('🚀 ~ handleHarvest ~ error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong, try again.',
+      });
+    }
+  };
+
   return (
     <View className="flex-1 bg-white">
       <View className="pt-8 pb-3 px-5">
@@ -19,7 +165,7 @@ const Harvesting = ({ navigation }: any) => {
       <View className="flex-row-reverse px-4 pb-4">
         <View className="flex-row items-center gap-1">
           <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />
-          <Text className="text-lg">20</Text>
+          <Text className="text-lg">{HARVESTED_APPLES}</Text>
         </View>
       </View>
       <View className="flex-1">
@@ -30,41 +176,51 @@ const Harvesting = ({ navigation }: any) => {
           </View>
           <View className="flex-row mt-3 items-center">
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
-              Harvest capacity: 20/700
+              Harvest capacity: {`${HARVESTED_APPLES_COUNT}/${HARVEST_CAPACITY}`}
             </Text>
-            <Pressable
-              onPress={handleModal}
-              className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
-              <Entypo name="plus" color={'white'} />
-            </Pressable>
+            {HARVEST_CAPACITY === 1500 && (
+              <Pressable onPress={handleModal} className="mb-1.5 mx-1">
+                <UpgradeHarvestButton />
+              </Pressable>
+            )}
           </View>
           <View className="border h-5 rounded-md">
-            <View className="bg-green-600 absolute bottom-[-1px] left-[-1] w-10 h-5 rounded-md" />
+            <View
+              style={{
+                backgroundColor: '#4caf50',
+                height: '100%',
+                borderRadius: 5,
+                position: 'absolute',
+                left: 0,
+                bottom: 0,
+                width: `${progress}%`,
+              }}
+            />
           </View>
           <View className="flex-row mt-2 items-center">
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
-              Harvesting speed: 120/h
+              Harvesting speed: {HARVEST_SPEED}/h
             </Text>
-            <Pressable
-              onPress={() => setIsSecondmodalVisible(true)}
-              className="bg-[#b2b948] ml-2 mb-3 h-4 border border-gray-400 items-center justify-center rounded-sm">
-              <Entypo name="plus" color={'white'} />
-            </Pressable>
+            {HARVEST_SPEED === 120 && (
+              <Pressable onPress={() => setIsSecondmodalVisible(true)} className="mb-1.5 mx-1">
+                <UpgradeHarvestButton />
+              </Pressable>
+            )}
           </View>
-          <View className="flex-row items-center">
+          <View className="flex-row items-center space-x-1">
             <Text className={`${text({ type: 'r14' })} text-[#969696]`}>
-              Time remaining to complete : 00:10:39
+              Time remaining to complete: {formattedTime}
             </Text>
-            <Pressable className="bg-[#b2b948] ml-2 h-4 border border-gray-400 items-center justify-center rounded-sm">
-              <Entypo name="plus" color={'white'} />
-            </Pressable>
+            {formattedTime !== '00:00:00' && <CurrentTimeRemaining />}
           </View>
         </View>
 
         <View className="flex-1 pt-20 px-8 items-center gap-12">
           <View>
             <View className="flex-row item-center gap-2">
-              <Text className={`text-[50px] text-center text-green-500`}>+20</Text>
+              <Text className={`text-[50px] text-center text-green-500`}>
+                +{HARVESTABLE_APPLES}
+              </Text>
               <Image
                 source={require('../../../../assets/images/apple.png')}
                 className="w-8 h-10 relative top-3"
@@ -72,10 +228,8 @@ const Harvesting = ({ navigation }: any) => {
             </View>
             <Text className={`text-[24px] text-center text-gray-500`}>Harvested</Text>
           </View>
-          <Pressable
-            onPress={() => navigation.navigate('FreindTreeCalculateScreen')}
-            className="bg-[#b2b948] py-3 px-8 rounded-2xl border-[#6d6d42] border-[3px]">
-            <Text className={`${text({ type: 'b16' })} text-white font-black`}>COLLECT ALL</Text>
+          <Pressable onPress={handleCollectApples}>
+            <CollectAllButton />
           </Pressable>
         </View>
       </View>
@@ -85,10 +239,11 @@ const Harvesting = ({ navigation }: any) => {
         modalText="Harvest capacity"
         modalText2="1500"
         modalText3="Upgrade requirements"
+        incrementText="3000"
         modalText4="-100CP"
         modalPara="This will increase the total amount of apples your farm can harvest from 1500 to 3000."
         buttonText="Upgrade"
-        onPressButton={() => setIsmodalVisible(false)}
+        onPressButton={handleUpgradeHarvestCapacity}
         onClose={() => setIsmodalVisible(false)}
       />
       <HarvestCapacityandSpeedModal
@@ -97,10 +252,11 @@ const Harvesting = ({ navigation }: any) => {
         modalText="Harvest speed"
         modalText2="120/H"
         modalText3="Upgrade requirements"
+        incrementText="240/H"
         modalText4="-50CP"
         modalPara="This will increase the total amount of apples your farm can harvest from 120 to 240."
         buttonText="Upgrade"
-        onPressButton={() => setIsSecondmodalVisible(false)}
+        onPressButton={handleUpgradeHarvestSpeed}
         onClose={() => setIsSecondmodalVisible(false)}
       />
     </View>

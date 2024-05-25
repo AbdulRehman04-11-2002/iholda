@@ -1,6 +1,7 @@
-import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { text } from '../../../../theme/text';
+import IncrementIcon from '../../../../../assets/svg/IncrementIcon.svg';
 
 type Props = {
   visible: boolean;
@@ -9,6 +10,7 @@ type Props = {
   modalText: string;
   modalText2: string;
   modalText3: string;
+  incrementText: string;
   modalText4: string;
   modalPara: string;
   buttonText: string;
@@ -21,6 +23,7 @@ const HarvestCapacityandSpeedModal = ({
   modalHeading,
   modalText,
   modalText2,
+  incrementText,
   modalText3,
   modalText4,
   modalPara,
@@ -31,7 +34,7 @@ const HarvestCapacityandSpeedModal = ({
     <Modal visible={visible} onRequestClose={onClose} transparent>
       <View className="flex-1 justify-center items-center px-7 bg-black-o-50">
         <Animated.View
-          className="justify-center items-center p-4 bg-[#3b3b3b] rounded-xl py-5 w-full"
+          className="justify-center items-center p-4 bg-[#3b3b3b] rounded-sm py-5 w-full"
           entering={SlideInDown}>
           <View className="w-full gap-5">
             <View className="w-full items-center">
@@ -39,8 +42,14 @@ const HarvestCapacityandSpeedModal = ({
             </View>
             <View className="bg-[#4e4e4e] flex-row justify-between items-center px-5 py-4 rounded-full">
               <Text className={text({ type: 'r14', class: 'text-white' })}>{modalText}</Text>
-              <View>
-                <Text className={text({ type: 'r12', class: 'text-white' })}>{modalText2}</Text>
+              <View className="flex-row items-center">
+                <Text className={text({ type: 'r12', class: 'text-white mr-1' })}>
+                  {modalText2}
+                </Text>
+                <IncrementIcon />
+                <Text className={text({ type: 'r12', class: 'text-[#00CF2D] ml-1' })}>
+                  {incrementText}
+                </Text>
               </View>
             </View>
             <View className="gap-2">

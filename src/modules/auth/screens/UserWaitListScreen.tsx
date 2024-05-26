@@ -88,9 +88,6 @@ const UserWaitListScreen = ({ route }) => {
               ) : (
                 <ActivityIndicator color={'white'} animating />
               )}
-              {/* ) : (
-                <ActivityIndicator />
-              )} */}
             </View>
             <Text
               className={text({ class: 'text-white text-center' })}

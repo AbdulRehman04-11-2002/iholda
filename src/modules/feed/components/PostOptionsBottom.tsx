@@ -74,7 +74,7 @@ export default function PostOptionsBottom({
     met: { _id: metId = '' } = {},
     media = [],
     user: { userName: username = 'DefaultUser' } = {},
-  } = post?.data || post?.bookmark || {};
+  } = post?.data || post?.bookmark || post?.bookmark?.post || {};
 
   const Backdrop = useCallback(
     (props: any) => (
@@ -198,9 +198,12 @@ export default function PostOptionsBottom({
   };
 
   const processMedia = async () => {
-    if (media && media.length > 0) {
+    if (
+      (post?.bookmark?.post?.media && post?.bookmark?.post?.media?.length > 0) ||
+      (media && media.length > 0)
+    ) {
       // const req = await requestPermissions();
-      // if(!req) return;
+      // if(!req) return;s
       // return
 
       // const imageUrl = getImageLink(media[0].mediaId);

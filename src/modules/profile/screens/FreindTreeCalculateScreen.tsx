@@ -76,7 +76,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
   const [appleValue, setAppleValue] = React.useState(false);
   const [usdValue, setUsdValue] = React.useState(false);
   const [usdCP, setUsdCP] = React.useState(false);
-  const [totalApples, setTotalApples] = React.useState('')
+  const [totalApples, setTotalApples] = React.useState('');
   const { user }: any = useSelector(userSelector);
 
   const handleConvertApple = async () => {
@@ -85,8 +85,8 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
         apples: totalApples,
         convertTo: !usdCP ? 'CFA' : 'CP', // CP or CFA
       };
-      const result :any = await Api.ExchangeApple(reqBody);
-      setUsdValue(result?.data?.convertedAmount || 10) //replace with actual key from api
+      const result: any = await Api.ExchangeApple(reqBody);
+      setUsdValue(result?.data?.convertedAmount || 10); //replace with actual key from api
       console.log('🚀 ~ handleConvertApple ~ result:', result);
     } catch (error) {
       console.log('🚀 ~ handleConvertApple ~ error:', error);
@@ -94,16 +94,16 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
   };
 
   const handleValues = (val: any) => {
-    if(val === 'delete'){
-      setTotalApples('')
-      return
+    if (val === 'delete') {
+      setTotalApples('');
+      return;
     }
-    setTotalApples((prevValue) => {
+    setTotalApples(prevValue => {
       // Prevent leading zero unless the total value is exactly '0'
       if (prevValue === '0') {
         return val;
       }
-      
+
       // Prevent more than 6 digits
       if (prevValue.length >= 6) {
         Toast.show({
@@ -112,17 +112,15 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
         });
         return prevValue;
       }
-      
+
       // Add the new value
       return prevValue + val;
     });
-
-    
   };
 
   const handleSwap = () => {
-    handleConvertApple()
-  }
+    handleConvertApple();
+  };
   return (
     <View className="flex-1 bg-[#f6f6f6]">
       <View className="py-8 px-5">
@@ -130,9 +128,10 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
           <Fontisto name="arrow-left-l" size={25} onPress={() => navigation.goBack()} />
           <View className="flex-row items-center">
             <Text className={``}>
-              <Text className="font-black">CP</Text>{user?.cp}  |{' '}
+              <Text className="font-black">CP</Text>
+              {user?.cp} |{' '}
               <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />{' '}
-              {user?.appleCount} {' '}
+              {user?.appleCount || 0}{' '}
             </Text>
           </View>
         </View>
@@ -184,7 +183,9 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
               })}
             </View>
             <View className="my-5 justify-center items-center">
-              <TouchableOpacity onPress={handleSwap} className="justify-center items-center bg-[#006cff] w-[70%] py-4 px-5 rounded-lg">
+              <TouchableOpacity
+                onPress={handleSwap}
+                className="justify-center items-center bg-[#006cff] w-[70%] py-4 px-5 rounded-lg">
                 <Text className={`${text({ type: 'r16' })} text-white font-black`}>Swap</Text>
               </TouchableOpacity>
             </View>

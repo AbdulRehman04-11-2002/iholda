@@ -1,4 +1,4 @@
-import {Text, View} from 'react-native';
+import { Text, View } from 'react-native';
 import {
   NavigationProp,
   RouteProp,
@@ -9,14 +9,13 @@ import {
 import Button from '../../../components/Button';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import {text} from '../../../theme/text';
+import { text } from '../../../theme/text';
 
-import {AgentPlasticStackParamList} from '../AgentPlasticNavigator';
+import { AgentPlasticStackParamList } from '../AgentPlasticNavigator';
 
 const AgentPlasticApprovedScreen = () => {
-  const {params} =
-    useRoute<RouteProp<AgentPlasticStackParamList, 'AgentPlasticApproved'>>();
-  const {reset, goBack, navigate} = useNavigation<any>();
+  const { params } = useRoute<RouteProp<AgentPlasticStackParamList, 'AgentPlasticApproved'>>();
+  const { reset, goBack, navigate } = useNavigation<any>();
 
   return (
     <View className="flex-1 bg-white items-center">
@@ -24,10 +23,10 @@ const AgentPlasticApprovedScreen = () => {
       <View className="flex-1 items-center justify-evenly">
         <View className="items-center">
           <Text
-            className={text({type: 'l16', class: 'text-center mb-12'})}
-            style={{marginHorizontal: 25}}>
+            className={text({ type: 'l16', class: 'text-center mb-12' })}
+            style={{ marginHorizontal: 25 }}>
             You approved {params.totalPlastic} Plastic drop off for @
-            {params.username ? params.username : 'bayuga'}
+            {params.username ? params.username : 'johndoe'}
           </Text>
           <Icons.ApprovedCircleIcon />
           <Text
@@ -44,7 +43,7 @@ const AgentPlasticApprovedScreen = () => {
           onPress={() => {
             reset({
               index: 0,
-              routes: [{name: 'BottomTabs'}],
+              routes: [{ name: 'BottomTabs' }],
             });
           }}
         />

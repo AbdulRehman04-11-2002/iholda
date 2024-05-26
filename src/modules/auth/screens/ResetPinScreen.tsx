@@ -1,5 +1,5 @@
-import {useState} from 'react';
-import {KeyboardAvoidingView, Text, View} from 'react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import {
   NavigationProp,
   RouteProp,
@@ -10,45 +10,44 @@ import {
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
-import {useMutation} from 'react-query';
+import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
-import {text} from '../../../theme/text';
-import {parseApiError} from '../../../utils/helpers';
+import { text } from '../../../theme/text';
+import { parseApiError } from '../../../utils/helpers';
 
-import {AuthStackParamList} from '../AuthStackNavigator';
+import { AuthStackParamList } from '../AuthStackNavigator';
 
 const ResetPinScreen = () => {
-  const {params} = useRoute<RouteProp<AuthStackParamList, 'ResetPin'>>();
-  const {dispatch, reset} = useNavigation<NavigationProp<AuthStackParamList>>();
+  const { params } = useRoute<RouteProp<AuthStackParamList, 'ResetPin'>>();
+  const { dispatch, reset } = useNavigation<NavigationProp<AuthStackParamList>>();
   const [pin, setPin] = useState('');
   const [rePin, setRePin] = useState('');
-  const {mutate, isLoading, error} = useMutation(Api.resetPinCodeFromCode);
+  const { mutate, isLoading, error } = useMutation(Api.resetPinCodeFromCode);
 
   const disabledButton = !pin || !rePin || pin !== rePin;
 
   const onConfirm = () => {
     mutate(
-      {pin: Number(pin), phoneNumber: params.phone},
+      { pin: Number(pin), phoneNumber: params.phone },
       {
         onSuccess: () => {
           reset({
             index: 1,
-            routes: [{name: 'Welcome'}, {name: 'SignUp'}],
+            routes: [{ name: 'Welcome' }, { name: 'SignUp' }],
           });
           // dispatch(StackActions.popToTop());
         },
-      },
+      }
     );
   };
 
   return (
-    <View className="flex-1 bg-blue justify-center px-7">
-      {/* <KeyboardAvoidingView behavior="position"> */}
+    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+      <View className="flex-1 bg-blue justify-center px-7">
+        {/* <KeyboardAvoidingView behavior="position"> */}
         <View style={{ gap: 50 }}>
           <View className="">
-            <Text className={text({type: 'b44', class: 'text-white mb-10'})}>
-              Reset your pin
-            </Text>
+            <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>Reset your pin</Text>
             <Input
               maxLength={4}
               placeholder="Pin"
@@ -73,9 +72,10 @@ const ResetPinScreen = () => {
           />
         </View>
 
-      {/* </KeyboardAvoidingView> */}
-      <ErrorModal errorText={parseApiError(error)} />
-    </View>
+        {/* </KeyboardAvoidingView> */}
+        <ErrorModal errorText={parseApiError(error)} />
+      </View>
+    </ScrollView>
   );
 };
 

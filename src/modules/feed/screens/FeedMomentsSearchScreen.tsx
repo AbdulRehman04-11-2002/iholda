@@ -422,15 +422,6 @@ const FeedMomentsSearchScreen = () => {
                 <Ionicons name="close-a" size={20} color="black" />
               </TouchableOpacity>
             </View>
-            {/* <Video
-                source={{ uri: getVideoLink(videoUri) }}
-                rate={1.0}
-                volume={1.0}
-                muted={true}
-                repeat
-                resizeMode={'contain'}
-                style={{ flex: 1 }}
-              /> */}
             <VideoWithLoader
               style={{ borderRadius: 6 }}
               mediaId={videoUri}
@@ -442,27 +433,6 @@ const FeedMomentsSearchScreen = () => {
         </SafeAreaView>
       </Modal>
       {/* </ScrollView> */}
-
-      {/* <View className="bg-cultured px-4 py-3 rounded-xl flex-row mt-5 items-center">
-        <View className="flex-row items-center">
-          <View className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center">
-            <Image
-              source={{ uri: 'https://i.pravatar.cc/150?img=33' }}
-              className="w-10 h-10 rounded-full"
-            />
-          </View>
-          <View className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400">
-            <Image
-              source={{ uri: 'https://i.pravatar.cc/150?img=33' }}
-              className="w-10 h-10 rounded-full"
-            />
-          </View>
-        </View>
-        <View>
-          <Text className={text({ type: 'b16' })}>Bayuga and Ornela post</Text>
-          <Text className={text({ type: 'r10' })}>Moments</Text>
-        </View>
-      </View> */}
     </View>
   );
 };

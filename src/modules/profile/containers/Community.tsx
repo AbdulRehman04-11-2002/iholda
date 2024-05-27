@@ -10,7 +10,6 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import React, { useEffect, useState } from 'react';
 import Api from '../../../services/Api';
-import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import CommunityPoints from '../components/CommunityPoints';
@@ -51,11 +50,7 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
     className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4">
     <View className="flex-row items-center">
       <View className="w-8 h-8 justify-center items-center bg-saffron rounded-full mr-3">
-        <Text className={text({ class: 'text-black' })}>
-          {count}
-          {/* {k && 'K'}
-          {percent && '%'} */}
-        </Text>
+        <Text className={text({ class: 'text-black' })}>{count}</Text>
       </View>
       <View>
         <Text className={text({ class: 'text-white' })}>{title}</Text>
@@ -75,8 +70,8 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const route = useRoute();
   const { depositModalVisible }: any = route?.params || {};
 
-  const [modalVisible, setModalVissible] = useState(false);
-  const [modalVisible1, setModalVissible1] = useState(false);
+  const [startTreeModalVisible, setStartTreeModalVisible] = useState(false);
+  const [borrowSeedModalVisible, setBorrowSeedModalVisible] = useState(false);
   const [activityStatus, setActivityStatus] = useState<any>();
 
   const { user }: any = useSelector(userSelector);
@@ -92,7 +87,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   };
 
   useEffect(() => {
-    getTreeData();
+    if (user) {
+      getTreeData();
+    }
     if (!!otherUser) {
       getFriendTreeData();
     }
@@ -134,17 +131,14 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     }
   };
 
-  const handleModal = async () => {
+  const handleStartTreeModal = async () => {
     if (userAlreadyMeet) {
-      setModalVissible1(!modalVisible1);
+      setStartTreeModalVisible(true);
     } else {
-      const response: any = await Api.startFriendTree(otherUser?._id);
-      console.log('🚀 ~ startTree ~ response2:', response);
-      if (response?.statusCode === 200) {
-        setModalVissible(!modalVisible);
-      }
+      setBorrowSeedModalVisible(true);
     }
   };
+
   const getData = async () => {
     try {
       if (otherUser) {
@@ -192,7 +186,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       navigation.navigate('FreindTree', {
         otherUser,
       });
-      setModalVissible1(false);
+      setStartTreeModalVisible(false);
     }
   };
 
@@ -283,8 +277,11 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
           {!!otherUser && otherUserTreeData ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">
-                <CommunityPoints cp={cp} lastcp={lastcp} />
-                <Harvest harvestingApples={otherUserTreeData?.harvestingApples} />
+                <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />
+                <Harvest
+                  harvestingApples={otherUserTreeData?.harvestingApples}
+                  isOwnProfile={!otherUser}
+                />
                 <TreeHealth health={otherUserTreeData?.health} level={otherUserTreeData?.level} />
               </View>
               <View className="items-center mt-24">
@@ -322,8 +319,8 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
             </View>
           ) : !otherUser ? (
             <View className="w-full">
-              <View className="flex-row justify-between px-5">
-                <Text className={text({ type: 'b20', class: 'text-slate-400 mb-4' })}>
+              <View className="flex-row justify-between px-5 pt-4">
+                <Text className={text({ type: 'b20', class: 'text-[#94aabc] font-bold mb-4' })}>
                   Total{'\n'}
                   Community points
                 </Text>
@@ -335,7 +332,13 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   </Pressable>
                 )}
               </View>
-              <CommunityPoints cp={cp} lastcp={lastcp} width={60} innerWidth={45} />
+              <CommunityPoints
+                cp={cp}
+                lastcp={lastcp}
+                width={60}
+                innerWidth={45}
+                extraHeadingClass="text-[20px] font-bold"
+              />
               <View className="mt-5 mb-8">
                 <Text
                   className={text({
@@ -345,26 +348,6 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   style={{ color: '#938f9f' }}>
                   Total community points are based on the below activities.
                 </Text>
-              </View>
-              <View className="px-4 py-4 flex-row items-center justify-between w-full">
-                <CommunityPoints cp={cp} lastcp={lastcp} />
-                <Harvest harvestingApples={user?.appleCount || 0} />
-                <View className="justify-center items-center">
-                  <Pressable onPress={handleCapacityClick}>
-                    <View
-                      style={{ height: units.vw * 20, width: units.vw * 20 }}
-                      className="border-4 border-gray-400 rounded-full justify-center items-center">
-                      <View className="rounded-full justify-center items-center">
-                        <View className="flex-row items-center gap-1">
-                          <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                            20/1500
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Pressable>
-                  <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Capacity</Text>
-                </View>
               </View>
               <View className="px-5">
                 <CommunityItem
@@ -399,67 +382,93 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   onPress={() => handleScreen('Campaigns')}
                 />
               </View>
-              <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
-                {TreeData?.map((item: any) => {
-                  const haveLevels = item?.level !== null && item?.level !== 'null';
-                  return (
-                    <View
-                      key={item._id}
-                      className={`h-44 border border-dashed border-white bg-[#537c2b]`}
-                      style={{ width: '32%' }}>
-                      {!haveLevels ? (
-                        <View className="items-center justify-center h-full">
-                          <AntDesign name="plus" size={50} color="#92ac79" />
+              {TreeData.length > 0 && (
+                <View className="px-4 py-4 flex-row items-center justify-between w-full">
+                  <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />
+                  <Harvest harvestingApples={user?.appleCount || 0} isOwnProfile={!otherUser} />
+                  <View className="justify-center items-center">
+                    <Pressable onPress={handleCapacityClick}>
+                      <View
+                        style={{ height: units.vw * 20, width: units.vw * 20 }}
+                        className="border-4 border-gray-400 rounded-full justify-center items-center">
+                        <View className="rounded-full justify-center items-center">
+                          <View className="flex-row items-center gap-1">
+                            <Text className={text({ type: 'b12', class: 'text-[#707171]' })}>
+                              20/1500
+                            </Text>
+                          </View>
                         </View>
-                      ) : (
-                        <>
-                          <Pressable onPress={() => handleOpenTreeCurrentUser(item)}>
-                            <View className={`h-1/2 w-full bg-[#537c2b]`}>
-                              {haveLevels && (
-                                <Text
-                                  className={text({
-                                    type: 'r14',
-                                    class: 'text-white absolute top-1 right-1',
-                                  })}>
-                                  Lv {item?.level}
-                                </Text>
-                              )}
-                            </View>
-                            <View className={`h-1/2 w-full bg-orange-950 items-center`}>
-                              <View
-                                className={`${
-                                  item?.image === 'seed'
-                                    ? 'w-10 h-12 rounded-b-full'
-                                    : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
-                                } bg-[#292d32] items-center`}>
-                                <Image
-                                  source={getTreeImgSrcFromLevel(item?.health)}
-                                  className={` ${
-                                    item?.image === 'seed'
-                                      ? 'w-8 h-14 bottom-4'
-                                      : 'w-8 h-16 bottom-8'
-                                  }  relative`}
-                                />
+                      </View>
+                    </Pressable>
+                    <Text className="mt-2 text-[#707171] text-[12px] text-center w-24">
+                      Capacity
+                    </Text>
+                  </View>
+                </View>
+              )}
+              {TreeData.length > 0 && (
+                <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
+                  {TreeData?.map((item: any) => {
+                    const haveLevels = item?.level !== null && item?.level !== 'null';
+                    return (
+                      <View
+                        key={item._id}
+                        className={`h-44 border border-dashed border-white bg-[#537c2b]`}
+                        style={{ width: '32%' }}>
+                        {!haveLevels ? (
+                          <View className="items-center justify-center h-full">
+                            <AntDesign name="plus" size={50} color="#92ac79" />
+                          </View>
+                        ) : (
+                          <>
+                            <Pressable onPress={() => handleOpenTreeCurrentUser(item)}>
+                              <View className={`h-1/2 w-full bg-[#537c2b]`}>
+                                {haveLevels && (
+                                  <Text
+                                    className={text({
+                                      type: 'r14',
+                                      class: 'text-white absolute top-1 right-1',
+                                    })}>
+                                    Lv {item?.level}
+                                  </Text>
+                                )}
                               </View>
-                              <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
-                                <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                              <View className={`h-1/2 w-full bg-orange-950 items-center`}>
+                                <View
+                                  className={`${
+                                    item?.image === 'seed'
+                                      ? 'w-10 h-12 rounded-b-full'
+                                      : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
+                                  } bg-[#292d32] items-center`}>
                                   <Image
-                                    source={{ uri: getImageLink(item?.friend?.photo?.mediaId) }}
-                                    className="h-full w-full"
+                                    source={getTreeImgSrcFromLevel(item?.health)}
+                                    className={` ${
+                                      item?.image === 'seed'
+                                        ? 'w-10 h-14 bottom-4'
+                                        : 'w-10 h-16 bottom-8'
+                                    }  relative`}
                                   />
                                 </View>
-                                <Text className={text({ type: 'r12', class: 'text-white' })}>
-                                  {item?.friend?.userName}
-                                </Text>
+                                <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
+                                  <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                                    <Image
+                                      source={{ uri: getImageLink(item?.friend?.photo?.mediaId) }}
+                                      className="h-full w-full"
+                                    />
+                                  </View>
+                                  <Text className={text({ type: 'r12', class: 'text-white' })}>
+                                    {item?.friend?.userName}
+                                  </Text>
+                                </View>
                               </View>
-                            </View>
-                          </Pressable>
-                        </>
-                      )}
-                    </View>
-                  );
-                })}
-              </View>
+                            </Pressable>
+                          </>
+                        )}
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
             </View>
           ) : (
             <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
@@ -501,7 +510,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                       <Text className="ml-2 font-black">1x</Text>
                     </View>
                   )}
-                  <Pressable className="mt-5 items-center" onPress={handleModal}>
+                  <Pressable className="mt-5 items-center" onPress={handleStartTreeModal}>
                     <View
                       className={`${
                         userAlreadyMeet ? 'bg-[#117025]' : 'bg-[#707070]'
@@ -547,8 +556,8 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 />
               </View>
               <TreeSeedModal
-                visible={modalVisible}
-                onClose={() => setModalVissible(false)}
+                visible={borrowSeedModalVisible}
+                onClose={() => setBorrowSeedModalVisible(false)}
                 modalHeading="No seed!"
                 modalText="You only get a seed when you meet this user physically. You can borrow a seed together till you meet each other."
                 buttonText="Meet user"
@@ -558,17 +567,17 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   navigation.navigate('BorrowSeed', {
                     otherUser,
                   });
-                  setModalVissible(false);
+                  setBorrowSeedModalVisible(false);
                 }}
               />
               <TreeSeedModal
-                visible={modalVisible1}
-                onClose={() => setModalVissible(false)}
+                visible={startTreeModalVisible}
+                onClose={() => setStartTreeModalVisible(false)}
                 modalHeading="Start a Tree"
                 modalText={`Are you sure you want to start a friend tree with ${otherUser?.userName}?`}
                 buttonText="Cancel"
                 buttonText1="Yes"
-                onPressButton={() => setModalVissible1(false)}
+                onPressButton={() => setStartTreeModalVisible(false)}
                 onPressButton1={startTree}
               />
               <AppModalSingleBtn

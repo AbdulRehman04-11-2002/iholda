@@ -381,14 +381,6 @@ const CreateUnlockPinScreen = () => {
   };
 
   const onConfirm = () => {
-    console.log({
-      password: pin.toString(),
-      userName: userInfo.username,
-      phone: userInfo.phone,
-      countryCode: userInfo.countryCode,
-      fcmToken: userInfo.fcmToken,
-    });
-    
     mutate(
       {
         password: pin.toString(),

@@ -835,12 +835,12 @@ class ApiClass {
       });
   };
 
-  getWaitingNumber = async (): Promise<any> =>
+  getWaitingNumber = async (accessToken: string): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+      .headers({
+        ...this._getAuthorization(accessToken),
+      })
       .get()
       .json(result => result);
 

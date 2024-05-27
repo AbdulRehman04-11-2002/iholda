@@ -97,7 +97,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     ]?.[index] || [];
 
   return (
-    <View className="flex-1 bg-[#f9f9f9]">
+    <View className="flex-1 bg-white">
       <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
       <View style={{ position: 'absolute', top: 0, left: 30 }}>
         <Header backIconColor="#FFFF" showBackIcon />
@@ -108,7 +108,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
         data={[RenderedComponent]}
         onScroll={scrollHandler}
         stickyHeaderIndices={[0]}
-        ListFooterComponent={<View className="h-10 bg-[#f9f9f9]" />}
+        ListFooterComponent={<View className="h-10 bg-white" />}
         nestedScrollEnabled={false}
         className={'flex-1'}
         renderItem={({ item }) => item}

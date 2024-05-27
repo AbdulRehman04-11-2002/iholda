@@ -198,7 +198,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
             title="Skip"
             type="ghost"
             customContainer="self-center pb-8"
-            onPress={() => navigate('UserWaitList')}
+            onPress={() => navigate('UserWaitList', { accessToken: route?.params?.token })}
             customTextClass={text({ type: 'm18', class: 'text-white-o-70 ' })}
           />
           <View style={{ height: verticalScale(16) }} />

@@ -17,6 +17,7 @@ import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { formatNumberInUnits } from '../containers/Community';
 
 const numberData = [
   {
@@ -129,7 +130,7 @@ const FreindTreeCalculateScreen = ({ navigation }: any) => {
           <View className="flex-row items-center">
             <Text className={``}>
               <Text className="font-black">CP</Text>
-              {user?.cp} |{' '}
+              {formatNumberInUnits(user?.cp)} |{' '}
               <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />{' '}
               {user?.appleCount || 0}{' '}
             </Text>

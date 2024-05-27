@@ -9,11 +9,15 @@ const CommunityPoints = ({
   lastcp,
   width = 20,
   innerWidth = 15,
+  heading = true,
+  extraHeadingClass,
 }: {
   cp: number;
   lastcp: number;
   width?: number;
   innerWidth?: number;
+  heading?: boolean;
+  extraHeadingClass?: string;
 }) => (
   <View className="justify-center items-center">
     <View
@@ -23,28 +27,28 @@ const CommunityPoints = ({
         style={{
           height: units.vw * innerWidth,
           width: units.vw * innerWidth,
-          borderWidth: 2,
+          borderWidth: 3,
           borderColor: '#01ff30',
         }}
         className="rounded-full justify-center items-center">
         <View className="flex-row items-center">
-          {width ? (
-            <Text className={text({ type: 'b12', class: 'text-white' })}>
+          {width !== 20 ? (
+            <Text className={text({ type: 'b30', class: 'text-white font-bold' })}>
               {formatNumberInUnits(cp)}
             </Text>
           ) : (
-            <Text className={text({ type: 'b12', class: 'text-white' })}>
+            <Text className={text({ type: 'b12', class: 'text-white font-bold' })}>
               {formatNumberInUnits(cp)}
             </Text>
           )}
-          <View className="items-center justify-center">
+          <View className={`items-center justify-center ${width !== 20 && 'ml-1.5'}`}>
             {width !== 20 ? (
               <Icons.GreenTriangleIcon />
             ) : (
               <Icons.GreenTriangleIcon width={15} height={6} />
             )}
-            {width ? (
-              <Text className={text({ type: 'm12', class: 'text-white text-[8px]' })}>
+            {width !== 20 ? (
+              <Text className={text({ type: 'm12', class: 'text-white' })}>
                 +{formatNumberInUnits(lastcp)}
               </Text>
             ) : (
@@ -56,7 +60,11 @@ const CommunityPoints = ({
         </View>
       </View>
     </View>
-    <Text className="mt-2 text-gray-400 text-[14px] text-center w-24">Community Points</Text>
+    {heading && (
+      <Text className={`mt-2 text-[#707171] text-[14px] text-center w-full ${extraHeadingClass}`}>
+        Community Points
+      </Text>
+    )}
   </View>
 );
 

@@ -12,9 +12,12 @@ import { text } from '../../../theme/text';
 import { horizontalScale, verticalScale, moderateScale } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 
-const UserWaitListScreen = () => {
+const UserWaitListScreen = ({ route }) => {
+  const { accessToken } = route.params;
   const { goBack, dispatch } = useNavigation();
-  const { data } = useQuery('userWaitingNumber', Api.getWaitingNumber);
+  const { data, isLoading } = useQuery('userWaitingNumber', () =>
+    Api.getWaitingNumber(accessToken)
+  );
   const user = useSelector(userSelector);
   const copyToClipboard = (value: string) => Clipboard.setString(value);
 

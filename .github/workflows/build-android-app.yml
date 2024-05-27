@@ -100,3 +100,25 @@ jobs:
           groups: dev_testers
           file: app-release.apk
           releaseNotes: "Changes: ${{ github.event.pull_request.body }}"
+
+      - name: Discord notification for Prod
+        if: github.event.pull_request.base.ref == 'main'
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        uses: Ilshidur/action-discord@master
+        with:
+          args: |
+            A new prod apk has been shared by ${{ github.event.pull_request.user.login }}.
+            Release notes:
+            ${{ env.RELEASE_NOTES }}
+
+      - name: Discord notification for Dev
+        if: github.event.pull_request.base.ref == 'dev'
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        uses: Ilshidur/action-discord@master
+        with:
+          args: |
+            A new dev apk has been shared by ${{ github.event.pull_request.user.login }}.
+            Release notes:
+            ${{ env.RELEASE_NOTES }}

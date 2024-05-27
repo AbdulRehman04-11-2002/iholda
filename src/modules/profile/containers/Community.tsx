@@ -13,6 +13,8 @@ import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
+import CommunityPoints from '../components/CommunityPoints';
+import { Harvest, TreeHealth } from '../components/friendTree/HarvestTreeHealth';
 
 type Props = {
   count: number;
@@ -48,11 +50,11 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
     onPress={onPress}
     className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4">
     <View className="flex-row items-center">
-      <View className=" min-w-[24px] min-h-[24px]' : 'w-[24px] h-[24px] justify-center items-center px-2 bg-saffron rounded-full mr-3">
+      <View className="w-8 h-8 justify-center items-center bg-saffron rounded-full mr-3">
         <Text className={text({ class: 'text-black' })}>
           {count}
           {/* {k && 'K'}
-          {percent && '%'} */}{' '}
+          {percent && '%'} */}
         </Text>
       </View>
       <View>
@@ -76,7 +78,6 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [modalVisible, setModalVissible] = useState(false);
   const [modalVisible1, setModalVissible1] = useState(false);
   const [activityStatus, setActivityStatus] = useState<any>();
-  const [viewTreesScreen, setViewTreesScreen] = useState(true);
 
   const { user }: any = useSelector(userSelector);
   const userData = useSelector(selectUser);
@@ -84,7 +85,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
   const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
-  console.log('🚀 ~ Community ~ otherUserTreeData:', user);
+  console.log('🚀 ~ Community ~ otherUserTreeData:', otherUserTreeData);
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
@@ -118,10 +119,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
         console.log('~ startTree ~ response33:', response);
         setOtherUserTreeData(response?.data);
       } catch (error) {
-        Toast.show({
-          type: 'error',
-          text1: 'Something went wrong try again.',
-        });
+        console.log(error);
       }
     }
   };
@@ -132,10 +130,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       setTreeData(response?.data?.trees);
       console.log('responsetreeget', response?.data?.trees);
     } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong try again.',
-      });
+      console.log(error);
     }
   };
 
@@ -285,372 +280,215 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     <>
       {
         <>
-          {viewTreesScreen ? (
-            !!otherUser ? (
-              <View className="px-4 py-4 w-full">
-                <View className="flex-row items-center justify-between w-full">
-                  <View className="justify-center items-center">
-                    <Pressable onPress={() => setViewTreesScreen(false)}>
-                      <View
-                        style={{ height: units.vw * 20, width: units.vw * 20 }}
-                        className="bg-slate-800 rounded-full justify-center items-center">
-                        <View
-                          style={{
-                            height: units.vw * 15,
-                            width: units.vw * 15,
-                            borderWidth: 2,
-                            borderColor: '#01ff30',
-                          }}
-                          className="rounded-full justify-center items-center">
-                          <View className="flex-row items-center">
-                            <Text className={text({ type: 'b12', class: 'text-white' })}>
-                              {formatNumberInUnits(cp)}
-                            </Text>
-                            <View className="items-center justify-center">
-                              <Icons.GreenTriangleIcon width={15} height={6} />
-                              <Text className={text({ class: 'text-white text-[8px]' })}>
-                                +{formatNumberInUnits(lastcp)}
-                              </Text>
-                            </View>
-                          </View>
-                        </View>
-                      </View>
-                    </Pressable>
-                    <Text className="mt-2 text-gray-400 text-[14px] text-center w-24">
-                      Community Points
-                    </Text>
+          {!!otherUser && otherUserTreeData ? (
+            <View className="px-4 py-4 w-full">
+              <View className="flex-row items-center justify-between w-full">
+                <CommunityPoints cp={cp} lastcp={lastcp} />
+                <Harvest harvestingApples={otherUserTreeData?.harvestingApples} />
+                <TreeHealth health={otherUserTreeData?.health} level={otherUserTreeData?.level} />
+              </View>
+              <View className="items-center mt-24">
+                <View className="items-center">
+                  <Image
+                    style={{ height: 150, width: 120 }}
+                    source={getTreeImgSrcFromLevel(otherUserTreeData?.health)}
+                  />
+                  <Text className={text({ type: 'r12', class: 'mt-2 text-gray-500' })}>
+                    You both planted this tree : {getNumberOfDaysPassed()} days ago
+                  </Text>
+                </View>
+                <View className="items-center mt-8">
+                  <View className="flex-row justify-center">
+                    <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
+                      <Image
+                        source={{ uri: getImageLink(user?.photo?.mediaId) }}
+                        className="h-full w-full"
+                      />
+                    </View>
+                    <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
+                      <Image
+                        source={{ uri: getImageLink(otherUser?.photo?.mediaId) }}
+                        className="h-full w-full"
+                      />
+                    </View>
                   </View>
-                  <View className="justify-center items-center">
+                  <TouchableOpacity
+                    onPress={handleOpenTreeOtherUser}
+                    className="mt-3 bg-green-400 px-20 py-3 rounded-full">
+                    <Text className={text({ type: 'r16', class: 'text-white' })}>Open tree</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          ) : !otherUser ? (
+            <View className="w-full">
+              <View className="flex-row justify-between px-5">
+                <Text className={text({ type: 'b20', class: 'text-slate-400 mb-4' })}>
+                  Total{'\n'}
+                  Community points
+                </Text>
+                {user?.isPlasticAgent && (
+                  <Pressable
+                    className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
+                    onPress={() => navigation.navigate('PlasticActivityScreen')}>
+                    <Text className="text-white text-sm">Agent</Text>
+                  </Pressable>
+                )}
+              </View>
+              <CommunityPoints cp={cp} lastcp={lastcp} width={60} innerWidth={45} />
+              <View className="mt-5 mb-8">
+                <Text
+                  className={text({
+                    type: 'r13',
+                    class: 'text-black px-7 text-center mt-3',
+                  })}
+                  style={{ color: '#938f9f' }}>
+                  Total community points are based on the below activities.
+                </Text>
+              </View>
+              <View className="px-4 py-4 flex-row items-center justify-between w-full">
+                <CommunityPoints cp={cp} lastcp={lastcp} />
+                <Harvest harvestingApples={user?.appleCount || 0} />
+                <View className="justify-center items-center">
+                  <Pressable onPress={handleCapacityClick}>
                     <View
                       style={{ height: units.vw * 20, width: units.vw * 20 }}
                       className="border-4 border-gray-400 rounded-full justify-center items-center">
                       <View className="rounded-full justify-center items-center">
                         <View className="flex-row items-center gap-1">
-                          <Image
-                            source={require('../../../../assets/images/apple.png')}
-                            className="w-4 h-5"
-                          />
                           <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                            {otherUserTreeData ? otherUserTreeData?.harvestingApples : 0}
+                            20/1500
                           </Text>
-                        </View>
-                      </View>
-                    </View>
-                    <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
-                      Total Harvest
-                    </Text>
-                  </View>
-                  <View className="justify-center items-center">
-                    <View
-                      style={{ height: units.vw * 20, width: units.vw * 20 }}
-                      className="bg-green-400 rounded-full justify-center items-center">
-                      <View className="rounded-full justify-center items-center">
-                        <View className="items-center gap-1">
-                          <Text className={text({ type: 'b14', class: 'text-white font-black' })}>
-                            {otherUserTreeData?.health}
-                          </Text>
-                          <Text className={text({ type: 'b10', class: 'text-white' })}>
-                            Lv.{otherUserTreeData?.level}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                    <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
-                      Tree health
-                    </Text>
-                  </View>
-                </View>
-                <View className="items-center mt-24">
-                  <View className="items-center">
-                    <Image
-                      style={{ height: 150, width: 120 }}
-                      source={getTreeImgSrcFromLevel(otherUserTreeData?.health)}
-                    />
-                    <Text className={text({ type: 'r12', class: 'mt-2 text-gray-500' })}>
-                      You both planted this tree : {getNumberOfDaysPassed()} days ago
-                    </Text>
-                  </View>
-                  <View className="items-center mt-8">
-                    <View className="flex-row justify-center">
-                      <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
-                        <Image
-                          source={{ uri: getImageLink(user?.photo?.mediaId) }}
-                          className="h-full w-full"
-                        />
-                      </View>
-                      <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
-                        <Image
-                          source={{ uri: getImageLink(otherUser?.photo?.mediaId) }}
-                          className="h-full w-full"
-                        />
-                      </View>
-                    </View>
-                    <TouchableOpacity
-                      onPress={handleOpenTreeOtherUser}
-                      className="mt-3 bg-green-400 px-20 py-3 rounded-full">
-                      <Text className={text({ type: 'r16', class: 'text-white' })}>Open tree</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            ) : (
-              <View className="w-full">
-                <View className="flex-row justify-between px-5">
-                  <Text className={text({ type: 'b20', class: 'text-slate-400 mb-4' })}>
-                    Total{'\n'}
-                    Community points
-                  </Text>
-                  {user?.isPlasticAgent && !otherUser && (
-                    <Pressable
-                      className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-                      onPress={() => navigation.navigate('PlasticActivityScreen')}>
-                      <Text className="text-white text-sm">Agent</Text>
-                    </Pressable>
-                  )}
-                </View>
-                <View className="justify-center items-center">
-                  <Pressable onPress={() => setViewTreesScreen(true)}>
-                    <View
-                      style={{ height: units.vw * 60, width: units.vw * 60 }}
-                      className="bg-slate-800 rounded-full justify-center items-center">
-                      <View
-                        style={{
-                          height: units.vw * 45,
-                          width: units.vw * 45,
-                          borderWidth: 4,
-                          borderColor: '#01ff30',
-                        }}
-                        className="rounded-full justify-center items-center">
-                        <View className="flex-row items-center">
-                          <Text className={text({ type: 'b30', class: 'text-white' })}>
-                            {formatNumberInUnits(cp)}
-                          </Text>
-                          <View className="ml-2">
-                            <Icons.GreenTriangleIcon />
-                            <Text className={text({ type: 'm12', class: 'text-white' })}>
-                              +{formatNumberInUnits(lastcp)}
-                            </Text>
-                          </View>
                         </View>
                       </View>
                     </View>
                   </Pressable>
-                </View>
-                <View className="mt-5 mb-8">
-                  {/* <Text className={text({ type: 'r12', class: 'text-black-o-30 text-center' })}>
-          Level <Text className={text({ type: 'b26', class: 'text-black' })}>Bronze 👍</Text>
-        </Text> */}
-                  <Text
-                    className={text({
-                      type: 'r13',
-                      class: 'text-black px-7 text-center mt-3',
-                    })}
-                    style={{ color: '#938f9f' }}>
-                    Total community points are based on the below activities.
-                  </Text>
-                </View>
-                <View className="px-5">
-                  <CommunityItem
-                    title="Plastics"
-                    subTitle="Total plastic rescued"
-                    k={true}
-                    count={activityStatus?.plasticRescued}
-                    onPress={() => handleScreen('PlasticRescue', { user2: otherUser })}
-                  />
-                  <CommunityItem
-                    title="Meetups"
-                    subTitle="Meet friends to increase your CPs"
-                    count={activityStatus?.metCount}
-                    onPress={() => handleScreen('Meetups', { user2: otherUser })}
-                  />
-                  <CommunityItem
-                    title="Verification"
-                    subTitle="Verify your account"
-                    count={activityStatus?.verificationStatus}
-                    onPress={() => handleScreen('Verification', { user2: otherUser })}
-                  />
-                  <CommunityItem
-                    title="Restaurant reviews"
-                    subTitle="Review local restaurants to gain CP"
-                    count={0}
-                    onPress={() => handleScreen('CommunityWork')}
-                  />
-
-                  <CommunityItem
-                    title="Give reference"
-                    subTitle="Help your friends pass basic verification"
-                    count={0}
-                    onPress={() => handleScreen('Campaigns')}
-                  />
-                </View>
-                <View className="px-4 py-4 flex-row items-center justify-between w-full">
-                  <View className="justify-center items-center">
-                    <Pressable
-                    // onPress={()=>setViewTreesScreen(false)}
-                    >
-                      <View
-                        style={{ height: units.vw * 20, width: units.vw * 20 }}
-                        className="bg-slate-800 rounded-full justify-center items-center">
-                        <View
-                          style={{
-                            height: units.vw * 15,
-                            width: units.vw * 15,
-                            borderWidth: 2,
-                            borderColor: '#01ff30',
-                          }}
-                          className="rounded-full justify-center items-center">
-                          <View className="flex-row items-center">
-                            <Text className={text({ type: 'b12', class: 'text-white' })}>
-                              {formatNumberInUnits(cp)}
-                            </Text>
-                            <View className="items-center justify-center">
-                              <Icons.GreenTriangleIcon width={15} height={6} />
-                              <Text className={text({ class: 'text-white text-[8px]' })}>
-                                +{formatNumberInUnits(lastcp)}
-                              </Text>
-                            </View>
-                          </View>
-                        </View>
-                      </View>
-                    </Pressable>
-                    <Text className="mt-2 text-gray-400 text-[14px] text-center w-24">
-                      Community Points
-                    </Text>
-                  </View>
-                  <View className="justify-center items-center">
-                    <Pressable onPress={handleBalanceClick}>
-                      <View
-                        style={{ height: units.vw * 20, width: units.vw * 20 }}
-                        className="border-4 border-gray-400 rounded-full justify-center items-center">
-                        <View className="rounded-full justify-center items-center">
-                          <View className="flex-row items-center gap-2">
-                            <Image
-                              source={require('../../../../assets/images/apple.png')}
-                              className="w-4 h-5"
-                            />
-                            <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                              {user?.appleCount || 0}
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Pressable>
-                    <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Balance</Text>
-                  </View>
-                  <View className="justify-center items-center">
-                    <Pressable onPress={handleCapacityClick}>
-                      <View
-                        style={{ height: units.vw * 20, width: units.vw * 20 }}
-                        className="border-4 border-gray-400 rounded-full justify-center items-center">
-                        <View className="rounded-full justify-center items-center">
-                          <View className="flex-row items-center gap-1">
-                            <Text className={text({ type: 'b12', class: 'text-gray-400' })}>
-                              20/1500
-                            </Text>
-                          </View>
-                        </View>
-                      </View>
-                    </Pressable>
-                    <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">
-                      Capacity
-                    </Text>
-                  </View>
-                </View>
-                <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
-                  {TreeData?.map((item: any) => {
-                    const haveLevels = item?.level !== null && item?.level !== 'null';
-                    return (
-                      <View
-                        className={`h-44 border border-dashed border-white bg-[#537c2b]`}
-                        style={{ width: '32%' }}>
-                        {!haveLevels ? (
-                          <View className="items-center justify-center h-full">
-                            <AntDesign name="plus" size={50} color="#92ac79" />
-                          </View>
-                        ) : (
-                          // ) : item.image === 'tree' || item?.image === 'tree-seed' ? (
-                          //   <View className={`w-full bg-[#537c2b] items-center justify-center h-full`}>
-                          //     <Text
-                          //       className={text({
-                          //         type: 'r14',
-                          //         class: 'text-white absolute top-1 right-1',
-                          //       })}>
-                          //       Lv2
-                          //     </Text>
-                          //     <Image
-                          //       source={
-                          //         item?.image === 'tree-seed'
-                          //           ? require('../../../../assets/images/Seed.png')
-                          //           : require('../../../../assets/images/Big_tree.png')
-                          //       }
-                          //       className={item?.image === 'tree-seed' ? 'w-10 h-12' : 'w-24 h-28'}
-                          //     />
-                          //     <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
-                          //       <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
-                          //         <Image
-                          //           source={require('../../../../assets/images/girl-image.png')}
-                          //           className="h-full w-full"
-                          //         />
-                          //       </View>
-                          //       <Text className={text({ type: 'r12', class: 'text-white' })}>
-                          //         @username
-                          //       </Text>
-                          //     </View>
-                          //   </View>
-                          <>
-                            <Pressable onPress={() => handleOpenTreeCurrentUser(item)}>
-                              <View className={`h-1/2 w-full bg-[#537c2b]`}>
-                                {haveLevels && (
-                                  <Text
-                                    className={text({
-                                      type: 'r14',
-                                      class: 'text-white absolute top-1 right-1',
-                                    })}>
-                                    Lv {item?.level}
-                                  </Text>
-                                )}
-                              </View>
-                              <View className={`h-1/2 w-full bg-orange-950 items-center`}>
-                                <View
-                                  className={`${
-                                    item?.image === 'seed'
-                                      ? 'w-10 h-12 rounded-b-full'
-                                      : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
-                                  } bg-[#292d32] items-center`}>
-                                  <Image
-                                    source={getTreeImgSrcFromLevel(item?.health)}
-                                    className={` ${
-                                      item?.image === 'seed'
-                                        ? 'w-8 h-14 bottom-4'
-                                        : 'w-8 h-16 bottom-8'
-                                    }  relative`}
-                                  />
-                                </View>
-                                <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
-                                  <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
-                                    <Image
-                                      source={{ uri: getImageLink(item?.friend?.photo?.mediaId) }}
-                                      className="h-full w-full"
-                                    />
-                                  </View>
-                                  <Text className={text({ type: 'r12', class: 'text-white' })}>
-                                    {item?.friend?.userName}
-                                  </Text>
-                                </View>
-                              </View>
-                            </Pressable>
-                          </>
-                        )}
-                      </View>
-                    );
-                  })}
+                  <Text className="mt-2 text-gray-400 text-[16px] text-center w-24">Capacity</Text>
                 </View>
               </View>
-            )
+              <View className="px-5">
+                <CommunityItem
+                  title="Plastics"
+                  subTitle="Total plastic rescued"
+                  k={true}
+                  count={activityStatus?.plasticRescued}
+                  onPress={() => handleScreen('PlasticRescue')}
+                />
+                <CommunityItem
+                  title="Meetups"
+                  subTitle="Meet friends to increase your CPs"
+                  count={activityStatus?.metCount}
+                  onPress={() => handleScreen('Meetups')}
+                />
+                <CommunityItem
+                  title="Verification"
+                  subTitle="Verify your account"
+                  count={activityStatus?.verificationStatus}
+                  onPress={() => handleScreen('Verification')}
+                />
+                <CommunityItem
+                  title="Restaurant reviews"
+                  subTitle="Review local restaurants to gain CP"
+                  count={0}
+                  onPress={() => handleScreen('CommunityWork')}
+                />
+                <CommunityItem
+                  title="Give reference"
+                  subTitle="Help your friends pass basic verification"
+                  count={0}
+                  onPress={() => handleScreen('Campaigns')}
+                />
+              </View>
+              <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
+                {TreeData?.map((item: any) => {
+                  const haveLevels = item?.level !== null && item?.level !== 'null';
+                  return (
+                    <View
+                      key={item._id}
+                      className={`h-44 border border-dashed border-white bg-[#537c2b]`}
+                      style={{ width: '32%' }}>
+                      {!haveLevels ? (
+                        <View className="items-center justify-center h-full">
+                          <AntDesign name="plus" size={50} color="#92ac79" />
+                        </View>
+                      ) : (
+                        <>
+                          <Pressable onPress={() => handleOpenTreeCurrentUser(item)}>
+                            <View className={`h-1/2 w-full bg-[#537c2b]`}>
+                              {haveLevels && (
+                                <Text
+                                  className={text({
+                                    type: 'r14',
+                                    class: 'text-white absolute top-1 right-1',
+                                  })}>
+                                  Lv {item?.level}
+                                </Text>
+                              )}
+                            </View>
+                            <View className={`h-1/2 w-full bg-orange-950 items-center`}>
+                              <View
+                                className={`${
+                                  item?.image === 'seed'
+                                    ? 'w-10 h-12 rounded-b-full'
+                                    : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
+                                } bg-[#292d32] items-center`}>
+                                <Image
+                                  source={getTreeImgSrcFromLevel(item?.health)}
+                                  className={` ${
+                                    item?.image === 'seed'
+                                      ? 'w-8 h-14 bottom-4'
+                                      : 'w-8 h-16 bottom-8'
+                                  }  relative`}
+                                />
+                              </View>
+                              <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
+                                <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
+                                  <Image
+                                    source={{ uri: getImageLink(item?.friend?.photo?.mediaId) }}
+                                    className="h-full w-full"
+                                  />
+                                </View>
+                                <Text className={text({ type: 'r12', class: 'text-white' })}>
+                                  {item?.friend?.userName}
+                                </Text>
+                              </View>
+                            </View>
+                          </Pressable>
+                        </>
+                      )}
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
           ) : (
             <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
               {otherUser && (
                 <View className="items-center justify-center pt-5 gap-5">
+                  <View
+                    style={{ height: units.vw * 60, width: units.vw * 60 }}
+                    className="bg-slate-800 rounded-full justify-center items-center">
+                    <View
+                      style={{
+                        height: units.vw * 45,
+                        width: units.vw * 45,
+                        borderWidth: 4,
+                        borderColor: '#01ff30',
+                      }}
+                      className="rounded-full justify-center items-center">
+                      <View className="flex-row items-center">
+                        <Text className={text({ type: 'b30', class: 'text-white' })}>
+                          {formatNumberInUnits(cp)}
+                        </Text>
+                        <View className="ml-2">
+                          <Icons.GreenTriangleIcon />
+                          <Text className={text({ type: 'm12', class: 'text-white' })}>
+                            +{formatNumberInUnits(lastcp)}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
                   <Text className="text-[#787878] text-[16px] font-[700]">Community Points</Text>
                   {userAlreadyMeet && (
                     <View className="flex-row items-center justify-center">
@@ -675,6 +513,39 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   </Pressable>
                 </View>
               )}
+              <View className="pt-5">
+                <CommunityItem
+                  title="Plastics"
+                  subTitle="Total plastic rescued"
+                  k={true}
+                  count={activityStatus?.plasticRescued}
+                  onPress={() => handleScreen('PlasticRescue')}
+                />
+                <CommunityItem
+                  title="Meetups"
+                  subTitle="Meet friends to increase your CPs"
+                  count={activityStatus?.metCount}
+                  onPress={() => handleScreen('Meetups')}
+                />
+                <CommunityItem
+                  title="Verification"
+                  subTitle="Verify your account"
+                  count={activityStatus?.verificationStatus}
+                  onPress={() => handleScreen('Verification')}
+                />
+                <CommunityItem
+                  title="Restaurant reviews"
+                  subTitle="Review local restaurants to gain CP"
+                  count={0}
+                  onPress={() => handleScreen('CommunityWork')}
+                />
+                <CommunityItem
+                  title="Give reference"
+                  subTitle="Help your friends pass basic verification"
+                  count={0}
+                  onPress={() => handleScreen('Campaigns')}
+                />
+              </View>
               <TreeSeedModal
                 visible={modalVisible}
                 onClose={() => setModalVissible(false)}

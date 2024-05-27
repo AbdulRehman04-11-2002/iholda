@@ -31,10 +31,7 @@ const FreindTreeHeader: React.FC<PROPS> = ({
             }
           />
         </View>
-        <Text
-          className={`w-1/2 ${anotherLabel && 'ml-3'} ${!anotherLabel && 'flex-1 text-center'} `}>
-          {label}
-        </Text>
+        <Text className={`w-1/2 text-center`}>{label}</Text>
         <View className="w-1/4">
           {wallet ? (
             <View className="flex-row items-center justify-end">

@@ -89,7 +89,7 @@ jobs:
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_CREDENTIAL_FILE_CONTENT }}
           groups: prod_testers
           file: app-release.apk
-          releaseNotes: "Changes: ${{ github.event.pull_request.body }}"
+          releaseNotes: "Production apk: ${{ github.event.pull_request.body }}"
 
       - name: upload dev artifact to Firebase App Distribution
         if: github.event.pull_request.base.ref == 'dev'
@@ -99,7 +99,7 @@ jobs:
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_CREDENTIAL_FILE_CONTENT }}
           groups: dev_testers
           file: app-release.apk
-          releaseNotes: "Changes: ${{ github.event.pull_request.body }}"
+          releaseNotes: "Dev apk: ${{ github.event.pull_request.body }}"
 
       - name: Discord notification for Prod
         if: github.event.pull_request.base.ref == 'main'

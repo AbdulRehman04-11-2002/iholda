@@ -1,0 +1,102 @@
+name: "Build Android app"
+
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - main
+      - dev
+
+jobs:
+  build:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Install Java
+        uses: actions/setup-java@v3
+        with:
+          java-version: 17
+          distribution: adopt
+          cache: gradle
+
+      - name: Setup Node  
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'yarn'
+
+      - name: Run Yarn Install
+        run: |
+             npm i -g corepack
+             yarn install
+      
+      - name: Bump version
+        uses: chkfung/android-version-actions@v1.2.2
+        with:
+          gradlePath: android/app/build.gradle # or app/build.gradle.kts 
+          versionCode: ${{github.run_number}}
+          versionName: 1.0.0
+
+      - name: 'Create prod env file'
+        if: github.event.pull_request.base.ref == 'main'
+        run:  |
+          touch .env
+          echo BASE_URL=${{ secrets.PROD_BASE_URL }} >> .env
+          cat .env
+
+      - name: 'Create dev env file'
+        if: github.event.pull_request.base.ref == 'dev'
+        run:  |
+          touch .env
+          echo BASE_URL=${{ secrets.DEV_BASE_URL }} >> .env
+          cat .env
+
+      - name: Build application
+        run: |
+             cd android
+             ./gradlew assembleRelease
+
+      - name: Upload application
+        uses: actions/upload-artifact@v2
+        with:
+          name: app
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 3
+
+  upload-android:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v2
+        with:
+          name: app
+      - name: Prepare Release Notes
+        id: prepare_notes
+        run: |
+          echo "RELEASE_NOTES<<EOF" >> $GITHUB_ENV
+          echo "${{ github.event.pull_request.body }}" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+      - name: upload prod artifact to Firebase App Distribution
+        if: github.event.pull_request.base.ref == 'main'
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_CREDENTIAL_FILE_CONTENT }}
+          groups: prod_testers
+          file: app-release.apk
+          releaseNotes: "Changes: ${{ github.event.pull_request.body }}"
+
+      - name: upload dev artifact to Firebase App Distribution
+        if: github.event.pull_request.base.ref == 'dev'
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_CREDENTIAL_FILE_CONTENT }}
+          groups: dev_testers
+          file: app-release.apk
+          releaseNotes: "Changes: ${{ github.event.pull_request.body }}"

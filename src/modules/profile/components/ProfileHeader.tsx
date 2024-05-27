@@ -121,7 +121,9 @@ const ProfileHeader = ({
             </TouchableOpacity>
           ) : null}
           <View className="flex-row">
-            <Text className={text({ type: 'b20', class: 'text-white mr-1 mb-3' })}>{username}</Text>
+            <Text className={text({ type: 'b20', class: 'text-white mr-1 mb-3 font-bold' })}>
+              @{username}
+            </Text>
             {otherUserProfile ? (
               <View className="flex-row bottom-1.5">{renderReferenceUsers()}</View>
             ) : user?.basicVerification?.isVerified ? (

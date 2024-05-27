@@ -7,8 +7,6 @@ import Toast from 'react-native-toast-message';
 
 const BorrowSeed = ({ navigation, route }: any) => {
   const { otherUser } = route?.params;
-  console.log('🚀 ~ BorrowSeed ~ otherUser:', otherUser);
-
   const handleProceed = async () => {
     try {
       console.log('res');

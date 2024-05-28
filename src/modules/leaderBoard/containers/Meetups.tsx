@@ -1,15 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import colors from '../../../theme/colors';
-import { units } from '../../../utils/helpers';
 
 import CurrentUserItem from '../components/CurrentUserItem';
 import LeaderBoardUserItem from '../components/LeaderBoardUserItem';
@@ -18,25 +10,22 @@ import { useCommunityRank } from '../hooks/useCommunityRank';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 
-const Meetup = () => {
-  // const [isVisible, setIsVisible] = useState(true);
-  const { rankItems, winners, currentUser, isLoading } = useCommunityRank();
+const Meetups = () => {
+  const { rankItems, winners, currentUser, isLoading, refetch } = useCommunityRank();
   const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
   const currenUserIndex = currentUser?.point || 0;
   const isVisible = useMemo(() => currenUserIndex >= 7, [currenUserIndex]);
   const navigation: any = useNavigation();
+  const { user } = useSelector(userSelector);
+
   const userIsinTop3 = useMemo(
     () => Object.values(winners).find(e => e.userId === user?._id),
     [winners]
   );
 
-  const { user } = useSelector(userSelector);
-
-  // useEffect(() => {
-  //   if (currenUserIndex < 7) {
-  //     setIsVisible(false);
-  //   } else setIsVisible(true);
-  // }, [currenUserIndex, currentUser]);
+  useEffect(() => {
+    refetch();
+  }, []);
 
   if (isLoading) {
     return <ActivityIndicator color={colors.saffron} className="flex-1 self-center" />;
@@ -45,7 +34,7 @@ const Meetup = () => {
   return (
     <View className="flex-1">
       <FlatList
-        data={rankItems?.filter(e => e?.username)}
+        data={rankItems?.reverse().filter(e => e?.username)}
         className="flex-1"
         ListEmptyComponent={
           isLoading ? (
@@ -56,7 +45,6 @@ const Meetup = () => {
             </View>
           ) : null
         }
-        stickyHeaderIndices={[currenUserIndex - 3]}
         keyExtractor={(item, i) => item?._id}
         contentContainerStyle={{ backgroundColor: 'white' }}
         renderItem={({ item, index }) => (
@@ -82,4 +70,4 @@ const Meetup = () => {
   );
 };
 
-export default Meetup;
+export default Meetups;

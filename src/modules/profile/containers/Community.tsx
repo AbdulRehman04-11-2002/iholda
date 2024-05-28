@@ -80,7 +80,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
   const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
-  console.log('🚀 ~ Community ~ otherUserTreeData:', otherUserTreeData);
+  console.log('🚀 ~ Community ~ otherUserTreeData:', otherUserTreeData.isApproved);
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
@@ -274,7 +274,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     <>
       {
         <>
-          {!!otherUser && otherUserTreeData ? (
+          {!!otherUser && otherUserTreeData.isApproved ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">
                 <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />

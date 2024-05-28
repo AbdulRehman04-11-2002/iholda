@@ -16,7 +16,7 @@ export const SettingsHeader = () => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={30} color="white" />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate('MomentsQrCode')}>
+        <TouchableOpacity onPress={() => navigation.navigate('RestaurantSingleUserList')}>
           <Ionicons name="qr-code-sharp" size={30} color="white" />
         </TouchableOpacity>
       </View>

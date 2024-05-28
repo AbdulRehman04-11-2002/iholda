@@ -67,7 +67,6 @@ export const ReferralScreen = ({ navigation }) => {
     const shareOptions = {
       title: 'Share via',
       message: message,
-      url: 'https://your-website.com',
       social: Share.Social.MESSENGER,
       contentType: 'link',
     };

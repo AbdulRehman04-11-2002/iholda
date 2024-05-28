@@ -19,6 +19,7 @@ import Api from '../../../services/Api';
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useQuery('currentUserProfile', Api.getUserProfile0);
   const restaurantData: Restaurant = route.params?.item;
+  const { singleUser = false } = route.params;
   const { user } = useSelector(userSelector);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [spinner, setSpinner] = useState(false);
@@ -91,7 +92,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
 
   const RenderedComponent =
     [
-      <Overview data={restaurantData} key={0} />,
+      <Overview data={restaurantData} key={0} singleUser={singleUser} />,
       <Menu id={restaurantData._id} key={1} />,
       <Reviews id={restaurantData._id} key={2} />,
     ]?.[index] || [];

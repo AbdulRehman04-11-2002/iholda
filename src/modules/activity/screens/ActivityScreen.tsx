@@ -66,14 +66,15 @@ const ActivityScreen = () => {
   }
 
   const handlePress = (notification: any, treeId?: any) => {
+    console.log('treeID',treeId)
     dispatch(selectNotification(notification));
-    if (treeId) {
+    if(treeId){
       navigation.navigate('AcceptReferenceStack', {
         screen: 'ConfirmReference',
-        params: { treeId, notification },
+        params: { treeId, notification }
       });
-    } else if (notification.title === 'Reference check') {
-      //TODO UNCOMMENT
+    }else
+    if (notification.title === 'Reference check') { //TODO UNCOMMENT
       navigation.navigate('AcceptReferenceStack');
     }
   };
@@ -117,10 +118,10 @@ const ActivityScreen = () => {
 
   useEffect(() => {
     if (isFocused) {
-      // if (page === 1)
-      socketService.emit(`getNotificationsCount`, {
-        userId: user?._id,
-      });
+      if (page === 1)
+        socketService.emit(`getNotificationsCount`, {
+          userId: user?._id,
+        });
       getNotifications();
     }
   }, [isFocused]);
@@ -315,10 +316,10 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                // onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
-                onPress={() => handlePress(item, '664a834855a8b390872fd125')} //TODO: treeId
+                onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
               />
-            ) : item.type === 'tree-test-case' ? ( //TODO: replace with actual item
+            ) : 
+            item.type === 'Friend-Tree' ? ( //TODO: replace with actual item
               <MultipleUsersActivity
                 title={item.title}
                 lastUserUsername=""
@@ -333,29 +334,10 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                onPress={() =>
-                  navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
-                }
-                // onPress={() => handlePress(item, '664a834855a8b390872fd125')} //TODO: treeId
-              />
-            ) : item.type === 'Friend-Tree' ? ( //TODO: replace with actual item
-              <MultipleUsersActivity
-                title={item.title}
-                lastUserUsername=""
-                time={getTimeDifference(item.createdAt)}
-                subTitle={item.body}
-                user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
-                user2Photo={getImageLink(userData?.photo?.mediaId)}
-                onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                momentThumbnail={
-                  item?.post?.mediaType?.includes('image')
-                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
-                    : ''
-                }
-                onPress={() => handlePress(item, item?._id)} //TODO: treeId
-              />
-            ) : (
+                   onPress={() => handlePress(item,item?._id)} //TODO: treeId
+                />
+            ) :
+            (
               <></>
             );
           }}
@@ -384,5 +366,22 @@ const ActivityScreen = () => {
     </View>
   );
 };
+
+// const calculateTimeDifference = (createdAt: string, currentTime) => {
+//   const timeDifferenceInSeconds = Math.floor((currentTime - createdAt) / 1000);
+
+//   if (timeDifferenceInSeconds < 60) {
+//     return `${timeDifferenceInSeconds}s`;
+//   } else if (timeDifferenceInSeconds < 3600) {
+//     const minutes = Math.floor(timeDifferenceInSeconds / 60);
+//     return `${minutes}m`;
+//   } else if (timeDifferenceInSeconds < 86400) {
+//     const hours = Math.floor(timeDifferenceInSeconds / 3600);
+//     return `${hours}h`;
+//   } else {
+//     const days = Math.floor(timeDifferenceInSeconds / 86400);
+//     return `${days}d`;
+//   }
+// };
 
 export default ActivityScreen;

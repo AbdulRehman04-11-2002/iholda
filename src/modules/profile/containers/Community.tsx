@@ -379,7 +379,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   onPress={() => handleScreen('Campaigns')}
                 />
               </View>
-              {TreeData.length > 0 && (
+              {TreeData && TreeData.length > 0 && (
                 <View className="px-4 py-4 flex-row items-center justify-between w-full">
                   <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />
                   <Harvest harvestingApples={user?.appleCount || 0} isOwnProfile={!otherUser} />
@@ -403,7 +403,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   </View>
                 </View>
               )}
-              {TreeData.length > 0 && (
+              {TreeData && TreeData.length > 0 && (
                 <View className="bg-[#0e3902] p-2 flex-row flex-wrap justify-between gap-1">
                   {TreeData?.map((item: any) => {
                     const haveLevels = item?.level !== null && item?.level !== 'null';

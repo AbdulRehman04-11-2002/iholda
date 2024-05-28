@@ -22,13 +22,15 @@ import {
 import { Quiz } from '../types/QuizTypes';
 import wretch from 'wretch';
 import { CommentReqBody, CommentsResponseData } from '../modules/feed/types/feedTypes';
+import {BASE_URL} from "@env"
+
 
 class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
   queryId = '';
-  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
+  BASE_PART_URL = BASE_URL; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
 
   baseUrl = `${this.BASE_PART_URL}/api/`;

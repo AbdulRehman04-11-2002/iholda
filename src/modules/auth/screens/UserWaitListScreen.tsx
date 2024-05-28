@@ -79,11 +79,15 @@ const UserWaitListScreen = ({ route }) => {
             </Text>
             <View className="border-b1 self-center px-6 py-2 rounded-2xl my-5 border-coolGreen">
               {/* {data?.id ? ( */}
-              <Text
-                className={text({ class: 'text-white text-center' })}
-                style={{ fontSize: moderateScale(48), fontWeight: '500' }}>
-                {data?.data?.waitingNumber + 1023 ?? 1023}
-              </Text>
+              {!isLoading ? (
+                <Text
+                  className={text({ class: 'text-white text-center' })}
+                  style={{ fontSize: moderateScale(48), fontWeight: '500' }}>
+                  {data?.data?.waitingNumber + 1023 ?? 1023}
+                </Text>
+              ) : (
+                <ActivityIndicator color={'white'} animating />
+              )}
               {/* ) : (
                 <ActivityIndicator />
               )} */}

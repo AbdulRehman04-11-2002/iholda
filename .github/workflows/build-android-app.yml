@@ -108,7 +108,7 @@ jobs:
         uses: Ilshidur/action-discord@master
         with:
           args: |
-            A new prod apk has been shared by ${{ github.event.pull_request.user.login }}.
+            A new iHolda prod apk has been shared by ${{ github.event.pull_request.user.login }}.
             Release notes:
             ${{ env.RELEASE_NOTES }}
 
@@ -119,6 +119,6 @@ jobs:
         uses: Ilshidur/action-discord@master
         with:
           args: |
-            A new dev apk has been shared by ${{ github.event.pull_request.user.login }}.
+            A new iHolda dev apk has been shared by ${{ github.event.pull_request.user.login }}.
             Release notes:
             ${{ env.RELEASE_NOTES }}

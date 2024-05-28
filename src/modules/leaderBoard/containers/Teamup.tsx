@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { FlatList, View, ActivityIndicator, Text } from 'react-native';
 import LeaderBoardTeamUpHeader from '../components/LeaderBoardTeamUpHeader';
 import LeaderBoardTeamUpItem from '../components/LeaderBoardTeamUpItem';
@@ -9,13 +9,11 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { useNavigation } from '@react-navigation/native';
 
 const TeamUp = () => {
-  // const [isVisible, setIsVisible] = useState(true);
-  const { rankItems, winners, currentUser, isLoading } = useCommunityRank(true);
+  const { rankItems, winners, currentUser, isLoading, refetch } = useCommunityRank(true);
   const currenUserIndex = currentUser?.point || 0;
   const isVisible = useMemo(() => currenUserIndex >= 7, [currenUserIndex]);
   const { user } = useSelector(userSelector);
   const navigation: any = useNavigation();
-  console.log(rankItems, ';l;l;l;l');
   const isWinners = Object.values(winners)?.filter(e => e?.userId || e?.userId2)?.length > 0;
 
   const userIsinTop3 = useMemo(
@@ -23,11 +21,9 @@ const TeamUp = () => {
     [winners]
   );
 
-  // useEffect(() => {
-  //   if (currenUserIndex < 7) {
-  //     setIsVisible(false);
-  //   } else setIsVisible(true);
-  // }, [currentUser]);
+  useEffect(() => {
+    refetch();
+  }, []);
 
   if (isLoading) {
     return <ActivityIndicator color={colors.saffron} className="flex-1 self-center" />;
@@ -36,7 +32,7 @@ const TeamUp = () => {
   return (
     <View className="flex-1">
       <FlatList
-        data={rankItems?.filter(e => e.username && e.username2)}
+        data={rankItems.reverse().filter(e => e.username && e.username2)}
         keyExtractor={(item: any) => item?._id}
         ListEmptyComponent={
           isLoading ? (
@@ -47,7 +43,6 @@ const TeamUp = () => {
             </View>
           ) : null
         }
-        stickyHeaderIndices={[currenUserIndex - 3]}
         ListHeaderComponent={
           <LeaderBoardTeamUpHeader
             logginUserID={user?._id}

@@ -1,32 +1,32 @@
-import {Image, Modal, ScrollView, TouchableOpacity, View} from 'react-native';
+import { Image, Modal, ScrollView, TouchableOpacity, View } from 'react-native';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 
-import {Text} from 'react-native';
-import {text} from '../../../theme/text';
-import {Restaurant} from '../types';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import Animated, {SlideInDown} from 'react-native-reanimated';
-import {useState} from 'react';
-import {useNavigation} from '@react-navigation/native';
+import { Text } from 'react-native';
+import { text } from '../../../theme/text';
+import { Restaurant } from '../types';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import Animated, { SlideInDown } from 'react-native-reanimated';
+import { useState } from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 interface Props {
   data: Restaurant;
 }
 
-const Overview = ({data}: Props) => {
+const Overview = ({ data }: Props) => {
   const [discountNoticeVisible, setDiscountNoticeVisible] = useState(false);
-  const {navigate}: any = useNavigation();
+  const { navigate }: any = useNavigation();
+  const route = useRoute();
+  const { singleUser = false } = route.params;
   const discountNotice = () => (
     <Modal visible={discountNoticeVisible} transparent>
       <View className="flex-1 justify-center items-center bg-black-o-50 ">
         <Animated.View
-          style={{maxWidth: 320}}
+          style={{ maxWidth: 320 }}
           className="bg-white py-2 px-3 pt-10 rounded-2xl"
           entering={SlideInDown}>
           <View>
-            <Text
-              className={text({type: 'm20', class: 'text-center'})}
-              style={{color: '#000'}}>
+            <Text className={text({ type: 'm20', class: 'text-center' })} style={{ color: '#000' }}>
               Discount Notice
             </Text>
             <Text
@@ -87,10 +87,8 @@ const Overview = ({data}: Props) => {
         paddingHorizontal: 10,
       }}>
       {discountNotice()}
-      <Text className={text({type: 'b26', class: 'pb-2'})}>{data.name}</Text>
-      <Text
-        className={text({type: 'r14', class: 'py-2'})}
-        style={{color: 'grey'}}>
+      <Text className={text({ type: 'b26', class: 'pb-2' })}>{data.name}</Text>
+      <Text className={text({ type: 'r14', class: 'py-2' })} style={{ color: 'grey' }}>
         Customer reviews {'  '}
         {[1, 2, 3, 4, 5].map(item => (
           <Antdesign
@@ -101,36 +99,26 @@ const Overview = ({data}: Props) => {
         ))}{' '}
         {Math.floor(data.averageRating)}({data.ratingCount}reviews)
       </Text>
-      <Text
-        className={text({type: 'r14', class: 'py-2'})}
-        style={{color: 'grey'}}>
-        Location: <Text style={{color: '#0684fa'}}>{data.address}</Text>
+      <Text className={text({ type: 'r14', class: 'py-2' })} style={{ color: 'grey' }}>
+        Location: <Text style={{ color: '#0684fa' }}>{data.address}</Text>
       </Text>
-      <Text
-        className={text({type: 'r14', class: 'py-2'})}
-        style={{color: 'grey'}}>
-        Cost: <Text style={{color: '#000'}}>Average</Text>
+      <Text className={text({ type: 'r14', class: 'py-2' })} style={{ color: 'grey' }}>
+        Cost: <Text style={{ color: '#000' }}>Average</Text>
       </Text>
       {data?.phone ? (
-        <Text
-          className={text({type: 'r14', class: 'py-2'})}
-          style={{color: 'grey'}}>
-          Contact Number: <Text style={{color: '#000'}}>{data?.phone}</Text>
+        <Text className={text({ type: 'r14', class: 'py-2' })} style={{ color: 'grey' }}>
+          Contact Number: <Text style={{ color: '#000' }}>{data?.phone}</Text>
         </Text>
       ) : null}
-      <View style={{flexDirection: 'row'}} className="py-2">
-        <Text className={text({type: 'r14'})} style={{color: 'grey'}}>
+      <View style={{ flexDirection: 'row' }} className="py-2">
+        <Text className={text({ type: 'r14' })} style={{ color: 'grey' }}>
           opening times:
         </Text>
         <View>
           <Text>
             {'  '}
-            <Text style={{color: '#02891d', fontWeight: 'bold'}}>
-              Open Now .
-            </Text>
-            <Text style={{color: '#000', fontWeight: 'bold'}}>
-              Closes at {data.opening.to}
-            </Text>
+            <Text style={{ color: '#02891d', fontWeight: 'bold' }}>Open Now .</Text>
+            <Text style={{ color: '#000', fontWeight: 'bold' }}>Closes at {data.opening.to}</Text>
           </Text>
 
           <View
@@ -141,21 +129,15 @@ const Overview = ({data}: Props) => {
             }}>
             <View>
               {data.opening.days.map(day => (
-                <Text
-                  className={text({type: 'r14'})}
-                  style={{color: 'black', marginTop: 5}}>
+                <Text className={text({ type: 'r14' })} style={{ color: 'black', marginTop: 5 }}>
                   {day}
                 </Text>
               ))}
             </View>
             <View>
               {data.opening.days.map(day => (
-                <Text
-                  className={text({type: 'r14'})}
-                  style={{color: 'black', marginTop: 5}}>
-                  <Text
-                    className={text({type: 'r14'})}
-                    style={{color: 'black', marginTop: 5}}>
+                <Text className={text({ type: 'r14' })} style={{ color: 'black', marginTop: 5 }}>
+                  <Text className={text({ type: 'r14' })} style={{ color: 'black', marginTop: 5 }}>
                     {data.opening.from} to {data.opening.to}
                   </Text>
                 </Text>
@@ -166,27 +148,27 @@ const Overview = ({data}: Props) => {
       </View>
 
       <Text
-        className={text({type: 'r14', class: 'py-2'})}
-        style={{color: '#000', fontWeight: 'bold'}}>
+        className={text({ type: 'r14', class: 'py-2' })}
+        style={{ color: '#000', fontWeight: 'bold' }}>
         Restaurant Overview
       </Text>
 
-      <Text className={text({type: 'r14'})} style={{color: '#000'}}>
+      <Text className={text({ type: 'r14' })} style={{ color: '#000' }}>
         {data.description}
       </Text>
 
       {data.photos.length > 1 && (
         <Text
-          className={text({type: 'r14', class: 'py-2'})}
-          style={{color: 'grey', fontWeight: 'bold', fontSize: 12}}>
+          className={text({ type: 'r14', class: 'py-2' })}
+          style={{ color: 'grey', fontWeight: 'bold', fontSize: 12 }}>
           Featured images
         </Text>
       )}
 
       {data.photos.length > 1 && (
-        <View style={{height: 300, paddingTop: 10, flexDirection: 'row'}}>
+        <View style={{ height: 300, paddingTop: 10, flexDirection: 'row' }}>
           <Image
-            style={{width: data.photos[1] ? '60%' : '99%', borderRadius: 30}}
+            style={{ width: data.photos[1] ? '60%' : '99%', borderRadius: 30 }}
             className="h-full"
             source={{
               uri: getImageLink(data.photos[0]?.mediaId),
@@ -213,7 +195,7 @@ const Overview = ({data}: Props) => {
               />
               {data.photos[2] ? (
                 <Image
-                  style={{width: '100%', borderRadius: 20, height: '49%'}}
+                  style={{ width: '100%', borderRadius: 20, height: '49%' }}
                   source={{
                     uri: getImageLink(data.photos[2]?.mediaId),
                   }}
@@ -233,7 +215,13 @@ const Overview = ({data}: Props) => {
           justifyContent: 'center',
         }}>
         <TouchableOpacity
-          onPress={() => setDiscountNoticeVisible(true)}
+          onPress={() => {
+            if (singleUser) {
+              navigate('MomentsQrCode');
+            } else {
+              setDiscountNoticeVisible(true);
+            }
+          }}
           style={{
             backgroundColor: '#000',
             height: 45,
@@ -246,11 +234,11 @@ const Overview = ({data}: Props) => {
             gap: 5,
             elevation: 2,
           }}>
-          <Text style={{color: 'white'}}>Get discount code</Text>
+          <Text style={{ color: 'white' }}>Get discount code</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={{height: 200}} />
+      <View style={{ height: 200 }} />
     </ScrollView>
   );
 };

@@ -64,8 +64,6 @@ const CommunityItem = ({ count, title, subTitle, onPress, k, percent }: Props) =
 );
 
 const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
-  console.log('🚀 ~ Community ~ otherUser:', otherUser);
-
   const navigation: any = useNavigation();
   const route = useRoute();
   const { depositModalVisible }: any = route?.params || {};
@@ -80,7 +78,6 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
   const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
-  console.log('🚀 ~ Community ~ otherUserTreeData:', otherUserTreeData.isApproved);
 
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
@@ -274,7 +271,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     <>
       {
         <>
-          {!!otherUser && otherUserTreeData.isApproved ? (
+          {!!otherUser && otherUserTreeData && otherTreeData?.isApproved ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">
                 <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />

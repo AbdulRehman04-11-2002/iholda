@@ -11,7 +11,7 @@ export const SettingsHeader = () => {
   const userData: any = useSelector(userSelector)?.user;
   const navigation = useNavigation();
   return (
-    <View className="bg-blue items-center pt-10 pb-6">
+    <View className="bg-blue items-center py-6">
       <View className="items-center justify-between px-6 flex-row w-full">
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={30} color="white" />

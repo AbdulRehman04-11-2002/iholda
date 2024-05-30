@@ -1,8 +1,22 @@
 import React from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
 import { getImageLink } from '../../../moments/helpers/imageHelpers';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { text } from '../../../../theme/text';
 import { Text } from 'react-native';
+
+const formatViewCount = (count: number) => {
+  if (!count && count !== 0) {
+    return '0';
+  }
+  if (count >= 1000000) {
+    return (count / 1000000).toFixed(1) + 'M';
+  } else if (count >= 1000) {
+    return (count / 1000).toFixed(1) + 'K';
+  } else {
+    return count.toString();
+  }
+};
 
 export default function SearchVideo({ postMedia, postUsers, post, navigation }: any) {
   return (
@@ -47,12 +61,15 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
             className="w-[100%] h-[240px]"
           />
         )}
-        <Text
-          className={
-            text({ type: 'r12' }) + ' absolute bottom-2 left-0.5 p-1 bg-opacity-50 text-white'
-          }>
-          @{postUsers ? postUsers[0]?.userName : ''}
-        </Text>
+        <View className="flex-row bottom-9 p-1 bg-opacity-50 justify-between items-center">
+          <Text className="text-white font-Regular text-[12px] px-1">
+            @{postUsers ? postUsers[0]?.userName : ''}
+          </Text>
+          <View className="flex-row items-center gap-0.5 px-1">
+            <Ionicons name="play-outline" color="white" size={18} />
+            <Text className="text-white text-[12px]">{formatViewCount(post?.viewCount)}</Text>
+          </View>
+        </View>
       </View>
       {/* <Text className={text({ type: 'r12' })}>{post.metTitle}</Text>
       <View className="flex-row justify-between mt-1">

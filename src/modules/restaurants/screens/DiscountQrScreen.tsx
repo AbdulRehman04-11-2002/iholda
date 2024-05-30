@@ -1,6 +1,6 @@
+import React, { useState, useEffect } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Image,
   LayoutChangeEvent,
   ScrollView,
@@ -9,55 +9,68 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Animated, {SlideInLeft} from 'react-native-reanimated';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {
-  NavigationProp,
-  StackActions,
-  useNavigation,
-} from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
-import {useQuery} from 'react-query';
-import {useSelector} from 'react-redux';
+import { useQuery } from 'react-query';
+import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
-import {matchedUserSelector} from '../../../store/moments/momentsSelectors';
-import {text} from '../../../theme/text';
-import {formatDateDifference, units, width} from '../../../utils/helpers';
-
-import {MatchedUserType} from '../../../types/MomentsTypes';
-import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
-import {useState} from 'react';
+import { text } from '../../../theme/text';
+import { formatDateDifference, units, width } from '../../../utils/helpers';
+import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import QRCode from 'react-native-qrcode-svg';
+import { userSelector } from '../../../store/auth/userSelectors';
 
-const DiscountQrScreen = ({route}: any) => {
-  const {top, bottom} = useSafeAreaInsets();
+const DiscountQrScreen = ({ route }: any) => {
+  const { top, bottom } = useSafeAreaInsets();
   const matchedUser = route?.params.user;
+  const { user } = useSelector(userSelector);
   const [viewHeight, setViewHeight] = useState(0);
-
+  const restaurantData = route.params?.restaurantData;
   const handleLayout = (event: LayoutChangeEvent) => {
-    const {width} = event.nativeEvent.layout;
+    const { width } = event.nativeEvent.layout;
     setViewHeight(width);
   };
 
-  const {data} = useQuery('currentUserProfile', Api.getUserProfile0);
-  const {dispatch, reset} = useNavigation<NavigationProp<any>>();
+  const { dispatch, reset } = useNavigation<NavigationProp<any>>();
 
   const navigateToRoot = () => {
-    dispatch(StackActions.popToTop);
+    dispatch(StackActions.popToTop());
   };
 
   const onPressRestaurant = () => {
-    // RestaurentDetail
     reset({
       index: 1,
       routes: [
-        {name: 'BottomTabs'},
+        { name: 'BottomTabs' },
         {
           name: 'RestaurentDetail',
-          params: {item: route.params?.restaurantData},
+          params: { item: restaurantData },
         },
       ],
     });
+  };
+
+  const {
+    isLoading,
+    error,
+    data: discountData,
+  } = useQuery(['calculateDiscount', route.params.merchantId, route.params.metId], () =>
+    Api.calculateDiscount(route.params.merchantId, route.params.metId)
+  );
+
+  if (isLoading) {
+    return <ActivityIndicator size="large" color="#00ff00" />;
+  }
+
+  if (error) {
+    return <Text>Error loading discount data</Text>;
+  }
+
+  const qrPayload = {
+    merchantId: route.params?.merchantId,
+    discountAmount: discountData?.discount,
+    metId: route.params?.metId,
   };
 
   return (
@@ -72,39 +85,31 @@ const DiscountQrScreen = ({route}: any) => {
           type: 'b44',
           class: 'text-white mt-10 text-center px-10 mb-3',
         })}>
-        50% OFF
+        {discountData ? `${discountData.discount}% OFF` : 'Loading Discount...'}
       </Text>
       <Text
         className={text({
           type: 'r14',
           class: 'text-white text-center px-10 mb-3',
         })}>
-        Scan this code at the restaurant to get 50% OFF with @
-        {matchedUser.userName}
+        Scan this code at the restaurant to get {discountData ? `${discountData.discount}%` : ''}{' '}
+        OFF with @{matchedUser.userName}
       </Text>
       <View className="flex-row self-center mb-2 mt-4">
         <View className="overflow-hidden border-white rounded-2xl border-4  -rotate-30 ">
-          <Image
-            source={{uri: getImageLink(data?.data.user.photo.mediaId)}}
-            className="w-16 h-16"
-          />
+          <Image source={{ uri: getImageLink(user?.photo.mediaId) }} className="w-16 h-16" />
         </View>
         <View className="overflow-hidden border-white  rounded-2xl border-4 -left-8 top-2 rotate-30">
           <Image
-            source={{uri: getImageLink(matchedUser?.photo?.mediaId)}}
+            source={{ uri: getImageLink(matchedUser?.photo?.mediaId) }}
             className="w-16 h-16"
           />
         </View>
       </View>
 
       <View className="bg-white  rounded-2xl px-3 py-6 mt-16 h-[350] mx-5">
-        <View
-          onLayout={handleLayout}
-          className="w rounded-xl mt-4 w-full items-center">
-          <QRCode
-            size={viewHeight - 50}
-            value={route.params?.metId + '/' + route.params?.qrCode}
-          />
+        <View onLayout={handleLayout} className="w rounded-xl mt-4 w-full items-center">
+          <QRCode size={viewHeight - 50} value={JSON.stringify(qrPayload)} />
         </View>
 
         <View className="mt-3">
@@ -123,8 +128,8 @@ const DiscountQrScreen = ({route}: any) => {
           type: 'r13',
           class: 'text-center text-white-o-60 mt-5',
         })}>
-        This code is valid for 24 hours and can be used only in the restaurant
-        that you have selected.
+        This code is valid for 24 hours and can be used only in the restaurant that you have
+        selected.
       </Text>
 
       <Button
@@ -138,8 +143,8 @@ const DiscountQrScreen = ({route}: any) => {
 };
 
 const styles = StyleSheet.create({
-  contentContainer: {paddingLeft: units.vw * 12},
-  image: {height: units.vh * 30, width: '100%'},
+  contentContainer: { paddingLeft: units.vw * 12 },
+  image: { height: units.vh * 30, width: '100%' },
 });
 
 export default DiscountQrScreen;

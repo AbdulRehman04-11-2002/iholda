@@ -7,20 +7,23 @@ import { Restaurant } from '../types';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useState } from 'react';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useSelector } from 'react-redux';
 
 interface Props {
   data: Restaurant;
+  singleUser: boolean;
 }
 
-const Overview = ({ data }: Props) => {
+const Overview = ({ data, singleUser = false }: Props) => {
   const [discountNoticeVisible, setDiscountNoticeVisible] = useState(false);
+  const { user } = useSelector(userSelector);
   const { navigate }: any = useNavigation();
-  const route = useRoute();
-  const { singleUser = false } = route.params;
+
   const discountNotice = () => (
     <Modal visible={discountNoticeVisible} transparent>
-      <View className="flex-1 justify-center items-center bg-black-o-50 ">
+      <View className="flex-1 justify-center items-center bg-black-o-50">
         <Animated.View
           style={{ maxWidth: 320 }}
           className="bg-white py-2 px-3 pt-10 rounded-2xl"
@@ -59,9 +62,8 @@ const Overview = ({ data }: Props) => {
                 onPress={() => (
                   setDiscountNoticeVisible(false),
                   navigate('DiscountUserSelect', {
-                    restaurantId: data._id,
-                    qrCode: data.qrCode,
                     restaurantData: data,
+                    merchantId: data.merchant,
                   })
                 )}
                 className="bg-black rounded-md py-2 px-3">
@@ -79,6 +81,7 @@ const Overview = ({ data }: Props) => {
       </View>
     </Modal>
   );
+
   return (
     <ScrollView
       style={{
@@ -97,7 +100,7 @@ const Overview = ({ data }: Props) => {
             color={'#ffc859'}
           />
         ))}{' '}
-        {Math.floor(data.averageRating)}({data.ratingCount}reviews)
+        {Math.floor(data.averageRating)}({data.ratingCount} reviews)
       </Text>
       <Text className={text({ type: 'r14', class: 'py-2' })} style={{ color: 'grey' }}>
         Location: <Text style={{ color: '#0684fa' }}>{data.address}</Text>
@@ -128,18 +131,22 @@ const Overview = ({ data }: Props) => {
               gap: 50,
             }}>
             <View>
-              {data.opening.days.map(day => (
-                <Text className={text({ type: 'r14' })} style={{ color: 'black', marginTop: 5 }}>
+              {data.opening.days.map((day, index) => (
+                <Text
+                  key={index}
+                  className={text({ type: 'r14' })}
+                  style={{ color: 'black', marginTop: 5 }}>
                   {day}
                 </Text>
               ))}
             </View>
             <View>
-              {data.opening.days.map(day => (
-                <Text className={text({ type: 'r14' })} style={{ color: 'black', marginTop: 5 }}>
-                  <Text className={text({ type: 'r14' })} style={{ color: 'black', marginTop: 5 }}>
-                    {data.opening.from} to {data.opening.to}
-                  </Text>
+              {data.opening.days.map((day, index) => (
+                <Text
+                  key={index}
+                  className={text({ type: 'r14' })}
+                  style={{ color: 'black', marginTop: 5 }}>
+                  {data.opening.from} to {data.opening.to}
                 </Text>
               ))}
             </View>
@@ -217,7 +224,10 @@ const Overview = ({ data }: Props) => {
         <TouchableOpacity
           onPress={() => {
             if (singleUser) {
-              navigate('MomentsQrCode');
+              navigate('MomentsQrCode', {
+                restaurantData: data,
+                merchantId: data.merchant,
+              });
             } else {
               setDiscountNoticeVisible(true);
             }
@@ -225,7 +235,6 @@ const Overview = ({ data }: Props) => {
           style={{
             backgroundColor: '#000',
             height: 45,
-            // width: 40,
             borderRadius: 50,
             justifyContent: 'center',
             alignItems: 'center',

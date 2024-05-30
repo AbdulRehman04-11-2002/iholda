@@ -66,15 +66,15 @@ const ActivityScreen = () => {
   }
 
   const handlePress = (notification: any, treeId?: any) => {
-    console.log('treeID',treeId)
+    console.log('treeID', treeId);
     dispatch(selectNotification(notification));
-    if(treeId){
+    if (treeId) {
       navigation.navigate('AcceptReferenceStack', {
         screen: 'ConfirmReference',
-        params: { treeId, notification }
+        params: { treeId, notification },
       });
-    }else
-    if (notification.title === 'Reference check') { //TODO UNCOMMENT
+    } else if (notification.title === 'Reference check') {
+      //TODO UNCOMMENT
       navigation.navigate('AcceptReferenceStack');
     }
   };
@@ -247,6 +247,9 @@ const ActivityScreen = () => {
                 title={item.title}
                 time={getTimeDifference(item.createdAt)}
                 // showFollowBack={item?.sender?.followers?.includes(user?._id)}
+                onPress={() =>
+                  navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
+                }
                 subTitle={item.body}
                 avatars={{
                   user1: getImageLink(item?.sender?.photo?.mediaId),
@@ -257,7 +260,6 @@ const ActivityScreen = () => {
             ) : item.type === 'Plastic-Deposit' ||
               item.type === 'Verification' ||
               item.type === 'Like-Post' ||
-              item.type === 'Reference-Accepted' ||
               item.type === 'Amount-Withdrawn' ||
               item.type === 'Reward_CP' ? (
               <CommonActivity
@@ -286,6 +288,18 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
+              />
+            ) : item.type === 'Reference-Accepted' ? (
+              <CommonActivity
+                title={item.title}
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                avatars={{
+                  user1: getImageLink(item?.receiver?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+                onPressAvatar={() => navigateToUserProfile(item?.receiver?._id)}
+                onPress={() => navigateToUserProfile(item?.receiver?._id)}
               />
             ) : item.type === 'Followed' ? (
               <CommonActivity
@@ -316,10 +330,11 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
+                onPress={() =>
+                  navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
+                }
               />
-            ) : 
-            item.type === 'Friend-Tree' ? ( //TODO: replace with actual item
+            ) : item.type === 'Friend-Tree' ? ( //TODO: replace with actual item
               <MultipleUsersActivity
                 title={item.title}
                 lastUserUsername=""
@@ -334,10 +349,9 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                   onPress={() => handlePress(item,item?._id)} //TODO: treeId
-                />
-            ) :
-            (
+                onPress={() => handlePress(item, item?._id)} //TODO: treeId
+              />
+            ) : (
               <></>
             );
           }}

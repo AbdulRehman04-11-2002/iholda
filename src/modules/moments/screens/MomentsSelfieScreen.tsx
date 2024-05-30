@@ -79,9 +79,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const { goBack, navigate, reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const dispatch = useDispatch();
   const videoRef: any = useRef(null);
-  const format = useCameraFormat(device, [
-    { videoResolution: { width: 640, height: 480 }, pixelFormat: 'native' },
-  ]);
+  const format = useCameraFormat(device, [{ fps: 30 }]);
   const {
     sizes,
     cameraRef,

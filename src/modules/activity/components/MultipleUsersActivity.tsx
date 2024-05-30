@@ -15,6 +15,7 @@ type Props = {
   onPress?: any;
   user1Photo?: any;
   user2Photo?: any;
+  tree?:any;
   onPressAvatar1?: () => void;
   onPressAvatar2?: () => void;
 };
@@ -30,6 +31,7 @@ const MultipleUsersActivity = ({
   time,
   onPress,
   user2Photo,
+  tree
 }: Props) => {
   const userData: any = useSelector(userSelector)?.user;
   return (
@@ -64,6 +66,11 @@ const MultipleUsersActivity = ({
           <Image source={{ uri: momentThumbnail }} className="w-10 h-10 rounded-md" />
         </View>
       )}
+
+      { tree && (<View className='rounded-[5px] border border-[#30c04f] rounded-md' >
+        <Image source={require('../../../../assets/images/Seed.png')} className="w-8 h-8 rounded-md" />
+
+        </View>)}
     </TouchableOpacity>
   );
 };

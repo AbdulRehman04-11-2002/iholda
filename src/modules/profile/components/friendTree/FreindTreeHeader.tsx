@@ -3,6 +3,8 @@ import React from 'react';
 import Fontisto from 'react-native-vector-icons/Fontisto';
 import { text } from '../../../../theme/text';
 import { useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../../store/auth/userSelectors';
 
 interface PROPS {
   label: string;
@@ -19,6 +21,8 @@ const FreindTreeHeader: React.FC<PROPS> = ({
   TreeData,
 }) => {
   const navigation: any = useNavigation();
+  const {user} = useSelector(userSelector);
+
   return (
     <View className="py-8 px-5">
       <View className={`flex-row items-center ${anotherLabel && 'justify-between'}`}>
@@ -47,7 +51,7 @@ const FreindTreeHeader: React.FC<PROPS> = ({
             anotherLabel && (
               <View className="bg-[#cdffae] rounded-full">
                 <Text className={`${text({ type: 'r12' })} my-1 mx-3`}>
-                  Avl <Text className={`font-black`}>500CP</Text>
+                  Avl <Text className={`font-black`}>{user?.cp}</Text>
                 </Text>
               </View>
             )

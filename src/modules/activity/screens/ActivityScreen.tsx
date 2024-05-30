@@ -349,6 +349,7 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
+                tree={true}
                 onPress={() => handlePress(item, item?._id)} //TODO: treeId
               />
             ) : (

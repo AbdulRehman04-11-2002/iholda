@@ -22,8 +22,7 @@ import {
 import { Quiz } from '../types/QuizTypes';
 import wretch from 'wretch';
 import { CommentReqBody, CommentsResponseData } from '../modules/feed/types/feedTypes';
-import {BASE_URL} from "@env"
-
+import { BASE_URL } from '@env';
 
 class ApiClass {
   externalApi;
@@ -805,6 +804,19 @@ class ApiClass {
       // })
       .get()
       .json(result => result);
+
+  calculateDiscount = async (merchantId: string, metId?: string): Promise<any> =>
+    await this.externalApi
+      .url('user/calculate-discount')
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
+      .post({
+        merchantId,
+        ...(metId && { metId }),
+      })
+      .json(result => result);
+
   getUserFollowing = async (): Promise<any> =>
     await this.externalApi
       .url('user/following')

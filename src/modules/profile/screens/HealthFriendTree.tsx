@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import React, { useEffect } from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
@@ -22,6 +23,7 @@ import TreeProductionLevelHealth from './TreeProductionLevelHealth';
 import AddButton from '../../../../assets/svg/FriendTreeAddButton.svg';
 import HarvestButtonEmpty from '../../../../assets/svg/HarvestButton.svg';
 import HarvestButtonFilled from '../../../../assets/svg/HarvestButtonFilled.svg';
+import colors from '../../../theme/colors';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -60,7 +62,7 @@ const HealthFriendTree = ({ navigation }: any) => {
   useEffect(() => {
     let intervalId: any = null;
     if (!!TreeData) {
-      const targetTime = new Date(TreeData.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000; // Example: 7 days from creation
+      const targetTime = new Date(TreeData?.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000; // Example: 7 days from creation
       intervalId = setInterval(() => {
         const now = new Date().getTime();
         const diffInMs = targetTime - now;
@@ -165,13 +167,18 @@ const HealthFriendTree = ({ navigation }: any) => {
           className="absolute left-0 top-0 bottom-0 bg-[#fcad61]"
         />
         <Image
+        resizeMode='contain'
           source={require('../../../../assets/images/apple.png')}
           className="absolute left-6 w-6 h-8"
         />
-        <Text
+
+        { TreeData?
+          <Text
           className={`${text({
             type: 'b20',
-          })} font-black tracking-wide relative`}>{`${TreeData?.applesProduced}/${TreeData?.maxApples}`}</Text>
+          })} font-black tracking-wide relative`}>
+            {`${TreeData?.applesProduced}/${TreeData?.maxApples}`}
+            </Text>:<ActivityIndicator color={colors.saffron}/>}
       </View>
     );
   };
@@ -187,7 +194,9 @@ const HealthFriendTree = ({ navigation }: any) => {
             </View>
           )}
           {TREE_LEVEL > 1 && (
-            <View className="absolute top-28 left-2">
+            <View 
+        
+            className="absolute top-28 left-2">
               <Image source={require('../../../../assets/images/Tool.png')} className="h-12 w-12" />
             </View>
           )}
@@ -217,6 +226,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               </View>
             </View>
             <TouchableOpacity
+            style={{backgroundColor:'red'}}
               onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
               className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>
@@ -261,7 +271,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               {TreeData?.level > 0 ? <HarvestButtonFilled /> : <HarvestButtonEmpty />}
             </Pressable>
             <Text className={`${text({ type: 'r10' })} pt-4 text-center text-black font-Regular`}>
-              You can harvest every 1 hour. Production will stop when cap is reached and will only
+              You can harvest every 1 hour.Production will stop when cap is reached and will only
               continue when you harvest.
             </Text>
           </View>
@@ -284,7 +294,10 @@ const Level_0 = () => {
 };
 
 const Level_1 = () => {
-  return <Image source={require('../../../../assets/images/seedling.png')} className="h-50 w-50" />;
+  return( 
+  <Image source={require('../../../../assets/images/seedling.png')}
+  style={{ height: 150, width: 100, marginTop: -50 }} className="h-50 w-50" />
+  )
 };
 
 const Level_2 = () => {
@@ -303,7 +316,7 @@ const Level_3 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/plant.png')}
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      style={{ height: 250, width: 230, marginTop: -155, marginLeft: -60}}
     />
   );
 };
@@ -313,9 +326,10 @@ const Level_4 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/tree.png')}
-      // className="h-36 w-36"
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      // className="bg-red h-38 w-32"
+      style={{ height: 250, width: 240, marginTop: -150, marginLeft: -65 }}
     />
+
   );
 };
 
@@ -324,7 +338,7 @@ const Level_5 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/tree_with_flowers.png')}
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      style={{ height: 250, width: 240, marginTop: -155, marginLeft: -65 }}
     />
   );
 };
@@ -334,7 +348,7 @@ const Level_6 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/tree_with_fruit.png')}
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      style={{ height: 250, width: 240, marginTop: -155, marginLeft: -65 }}
     />
   );
 };
@@ -344,7 +358,7 @@ const Level_7 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/fully_grown_tree.png')}
-      style={{ height: 150, width: 100, marginTop: -60 }}
+      style={{ height: 250, width: 240, marginTop: -155, marginLeft: -65 }}
     />
   );
 };

@@ -7,9 +7,11 @@ import { useNavigation } from '@react-navigation/native';
 export const Harvest = ({
   harvestingApples,
   isOwnProfile,
+  title = 'Total Harvest',
 }: {
   harvestingApples: number;
   isOwnProfile: boolean;
+  title?: string;
 }) => {
   const navigation = useNavigation();
   return (
@@ -28,7 +30,7 @@ export const Harvest = ({
           </View>
         </View>
       </View>
-      <Text className="mt-2 text-[#707171] text-[12px] text-center w-24">Total Harvest</Text>
+      <Text className="mt-2 text-[#707171] text-[12px] text-center w-24">{title}</Text>
     </TouchableOpacity>
   );
 };

@@ -2488,6 +2488,11 @@
     "@sentry/types" "7.113.0"
     "@sentry/utils" "7.113.0"
 
+"@sentry/cli-linux-x64@2.30.4":
+  version "2.30.4"
+  resolved "https://registry.npmjs.org/@sentry/cli-linux-x64/-/cli-linux-x64-2.30.4.tgz"
+  integrity sha512-Kcb1Fn5wNSQW5bKkF35MpJSATtvgzGAHDzJkuEXPfF9xQMhOaYPnMN/D0aLYZgTpQawL4CM7dcfLuaafGmiazQ==
+
 "@sentry/cli@2.30.4":
   version "2.30.4"
   resolved "https://registry.npmjs.org/@sentry/cli/-/cli-2.30.4.tgz"
@@ -8419,7 +8424,7 @@ react-native-vector-icons@^10.0.3:
     prop-types "^15.7.2"
     yargs "^16.1.1"
 
-react-native-video@^6.0.0:
+react-native-video@^6.1.2:
   version "6.1.2"
   resolved "https://registry.npmjs.org/react-native-video/-/react-native-video-6.1.2.tgz"
   integrity sha512-oKk4hLhcWiL+k5CRgqs+/Bvp23QrHFGx3ylawrF4OWjKRekGeHNCf2mSf7+er66ZmktMtJC0ofBTgEPq4rRG6A==

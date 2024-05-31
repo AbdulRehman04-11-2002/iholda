@@ -55,9 +55,10 @@ const DiscountQrScreen = ({ route }: any) => {
     isLoading,
     error,
     data: discountData,
-  } = useQuery(['calculateDiscount', route.params.merchantId, route.params.metId], () =>
-    Api.calculateDiscount(route.params.merchantId, route.params.metId)
-  );
+  } = useQuery(['calculateDiscount', route.params.merchantId, route.params.metId], async () => {
+    const response = await Api.calculateDiscount(route.params.merchantId, route.params.metId);
+    return response;
+  });
 
   if (isLoading) {
     return <ActivityIndicator size="large" color="#00ff00" />;
@@ -69,7 +70,7 @@ const DiscountQrScreen = ({ route }: any) => {
 
   const qrPayload = {
     merchantId: route.params?.merchantId,
-    discountAmount: discountData?.discount,
+    discountAmount: discountData?.data?.discount,
     metId: route.params?.metId,
   };
 
@@ -85,15 +86,15 @@ const DiscountQrScreen = ({ route }: any) => {
           type: 'b44',
           class: 'text-white mt-10 text-center px-10 mb-3',
         })}>
-        {discountData ? `${discountData.discount}% OFF` : 'Loading Discount...'}
+        {discountData ? `${discountData.data.discount}% OFF` : 'Loading Discount...'}
       </Text>
       <Text
         className={text({
           type: 'r14',
           class: 'text-white text-center px-10 mb-3',
         })}>
-        Scan this code at the restaurant to get {discountData ? `${discountData.discount}%` : ''}{' '}
-        OFF with @{matchedUser.userName}
+        Scan this code at the restaurant to get{' '}
+        {discountData ? `${discountData.data.discount}%` : ''} OFF with @{matchedUser.userName}
       </Text>
       <View className="flex-row self-center mb-2 mt-4">
         <View className="overflow-hidden border-white rounded-2xl border-4  -rotate-30 ">

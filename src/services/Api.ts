@@ -1265,7 +1265,6 @@ class ApiClass {
     }
   };
   startFriendTree = async (friend: any) => {
-    console.log('🚀 ~ ApiClass ~ borrowSeed= ~ friend:', friend);
     try {
       const url = `tree`;
       const response = await this.externalApi.url(url).post({ friend }).json();

@@ -18,6 +18,7 @@ import colors from '../../../theme/colors';
 import socketService from '../../../services/Socket';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
+import FriendTreeActivity from '../components/FriendTreeActivity';
 
 const ActivityScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -289,6 +290,20 @@ const ActivityScreen = () => {
                     : ''
                 }
               />
+            ) : item.type === 'Friend-Seed' ? (
+              <FriendTreeActivity
+                title={item.title}
+                lastUserUsername=""
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
+                user2Photo={getImageLink(userData?.photo?.mediaId)}
+                onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                extraContainerClass="bg-[#f0f0f0]"
+                tree={true}
+                onPress={() => {}}
+              />
             ) : item.type === 'Reference-Accepted' ? (
               <CommonActivity
                 title={item.title}
@@ -335,7 +350,7 @@ const ActivityScreen = () => {
                 }
               />
             ) : item.type === 'Friend-Tree' ? ( //TODO: replace with actual item
-              <MultipleUsersActivity
+              <FriendTreeActivity
                 title={item.title}
                 lastUserUsername=""
                 time={getTimeDifference(item.createdAt)}
@@ -344,11 +359,7 @@ const ActivityScreen = () => {
                 user2Photo={getImageLink(userData?.photo?.mediaId)}
                 onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                 onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                momentThumbnail={
-                  item?.post?.mediaType?.includes('image')
-                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
-                    : ''
-                }
+                extraContainerClass="bg-[#ddfbe9]"
                 tree={true}
                 onPress={() => handlePress(item, item?._id)} //TODO: treeId
               />

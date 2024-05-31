@@ -14,6 +14,7 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import CommunityPoints from '../components/CommunityPoints';
 import { Harvest, TreeHealth } from '../components/friendTree/HarvestTreeHealth';
+import Toast from 'react-native-toast-message';
 
 type Props = {
   count: number;
@@ -177,13 +178,36 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   };
 
   const startTree = async () => {
-    const response: any = await Api.startFriendTree(otherUser?._id);
-    console.log('🚀 ~ startTree ~ response:', response);
-    if (response?.statusCode === 200) {
-      navigation.navigate('FreindTree', {
-        otherUser,
-      });
-      setStartTreeModalVisible(false);
+    try {
+      const response: any = await Api.startFriendTree(otherUser?._id);
+      console.log('🚀 ~ startTree ~ response:', response);
+      if (response?.statusCode === 200) {
+        setStartTreeModalVisible(false);
+        navigation.navigate('FreindTree', {
+          otherUser,
+        });
+      }
+    } catch (error) {
+      let errorMessageObject;
+      try {
+        errorMessageObject = JSON.parse(error?.message);
+      } catch (parseError) {
+        console.log('Failed to parse error message:', parseError);
+      }
+      if (errorMessageObject?.message === 'A tree already exists between this user and friend') {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'A tree already exists between you and your friend',
+        });
+        setStartTreeModalVisible(false);
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Unexpected error occurred',
+        });
+      }
     }
   };
 
@@ -571,7 +595,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                 visible={startTreeModalVisible}
                 onClose={() => setStartTreeModalVisible(false)}
                 modalHeading="Start a Tree"
-                modalText={`Are you sure you want to start a friend tree with ${otherUser?.userName}?`}
+                modalText={`Are you sure you want to start a friend tree with @${otherUser?.userName}?`}
                 buttonText="Cancel"
                 buttonText1="Yes"
                 onPressButton={() => setStartTreeModalVisible(false)}

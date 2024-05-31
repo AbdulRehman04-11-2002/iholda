@@ -42,7 +42,7 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 
 export default function MomentsStackNavigator() {
   return (
-    <MomentsStack.Navigator screenOptions={commonScreenOptions} initialRouteName="MomentsSelfie">
+    <MomentsStack.Navigator screenOptions={commonScreenOptions}>
       <MomentsStack.Screen
         name="MomentsQrScan"
         options={commonOptions}

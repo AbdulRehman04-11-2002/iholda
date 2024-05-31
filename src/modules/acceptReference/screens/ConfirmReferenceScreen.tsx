@@ -24,7 +24,10 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         const reqBody = {
           requestStatus: status === 'accepted' ? 'accept' : 'reject',
         };
-        // const result = await Api.AcceptOrRejectSeed(treeId, reqBody);
+        if (status === 'rejected') {
+          const result = await Api.AcceptOrRejectSeed(treeId, reqBody);
+          return;
+        }
         navigation.navigate('PlantFriendTree', { treeId, notification });
         return;
       } catch (error) {

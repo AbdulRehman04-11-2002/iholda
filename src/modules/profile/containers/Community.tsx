@@ -406,7 +406,11 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
               {TreeData && TreeData.length > 0 && (
                 <View className="px-4 py-4 flex-row items-center justify-between w-full">
                   <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />
-                  <Harvest harvestingApples={user?.appleCount || 0} isOwnProfile={!otherUser} />
+                  <Harvest
+                    harvestingApples={user?.appleCount || 0}
+                    isOwnProfile={!otherUser}
+                    title="Balance"
+                  />
                   <View className="justify-center items-center">
                     <Pressable onPress={handleCapacityClick}>
                       <View

@@ -1376,13 +1376,14 @@ class ApiClass {
   };
 
   ExchangeApple = async (reqBody: any) => {
-    await this.externalApi
-      .url(`tree/apples-exchange`)
-      .put(reqBody)
-      .json(result => {
-        console.log('ExchangeApple api', result);
-        return result;
-      });
+    try {
+      const response = await this.externalApi.url(`tree/apples-exchange`).put(reqBody).json();
+      console.log('ExchangeApple api', response);
+      return response;
+    } catch (error) {
+      console.error('Error in ExchangeApple:', error);
+      throw error;
+    }
   };
 
   getAlreadyMetLast7Days = async (user1: any, user2: any) => {

@@ -24,12 +24,12 @@ export type AuthStackParamList = {
   SignUp: undefined;
   ConfirmOtp: any;
   UserWaitList: undefined;
-  SignIn: {phone: string; numWithoutCountryCode: any; selectedCountry: any};
+  SignIn: { phone: string; numWithoutCountryCode: any; selectedCountry: any };
   CreateUnlockPin: undefined;
-  ResetPin: {phone: string};
-  EnterOtp: {phone: string; otp?: any};
+  ResetPin: { phone: string };
+  EnterOtp: { phone: string; otp?: any };
   EnterReferralCode: undefined;
-  ReferralCodeSuccessful: {result: any};
+  ReferralCodeSuccessful: { result: any };
   UserAvatarAndUsernameUpdate: undefined;
   PlasticStack: any;
   PrivacyPolicy: undefined;
@@ -50,46 +50,22 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 export default function AuthStackNavigator() {
   return (
     <AuthStack.Navigator screenOptions={commonScreenOptions}>
-      <AuthStack.Screen
+      {/* <AuthStack.Screen
         options={commonOptions}
         name="Welcome"
         component={WelcomeScreen}
-      />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="SignUp"
-        component={SignUpScreen}
-      />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="ChooseAuthMethod"
-        component={SignUpScreen}
-      />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="PrivacyPolicy"
-        component={PrivacyPolicy}
-      />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="ContactUs"
-        component={ContactUs}
-      />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="ConfirmOtp"
-        component={ConfirmOtpScreen}
-      />
+      /> */}
+      <AuthStack.Screen options={commonOptions} name="SignUp" component={SignUpScreen} />
+      <AuthStack.Screen options={commonOptions} name="ChooseAuthMethod" component={SignUpScreen} />
+      <AuthStack.Screen options={commonOptions} name="PrivacyPolicy" component={PrivacyPolicy} />
+      <AuthStack.Screen options={commonOptions} name="ContactUs" component={ContactUs} />
+      <AuthStack.Screen options={commonOptions} name="ConfirmOtp" component={ConfirmOtpScreen} />
       <AuthStack.Screen
         options={commonOptions}
         name="UserAvatarAndUsernameUpdate"
         component={UserAvatarAndUsernameUpdate}
       />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="SignIn"
-        component={SignInScreen}
-      />
+      <AuthStack.Screen options={commonOptions} name="SignIn" component={SignInScreen} />
       <AuthStack.Screen
         options={commonOptions}
         name="CreateUnlockPin"
@@ -110,16 +86,8 @@ export default function AuthStackNavigator() {
         name="ReferralCodeSuccessful"
         component={ReferralCodeSuccessfulScreen}
       />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="EnterOtp"
-        component={EnterOptScreen}
-      />
-      <AuthStack.Screen
-        options={commonOptions}
-        name="ResetPin"
-        component={ResetPinScreen}
-      />
+      <AuthStack.Screen options={commonOptions} name="EnterOtp" component={EnterOptScreen} />
+      <AuthStack.Screen options={commonOptions} name="ResetPin" component={ResetPinScreen} />
 
       <AuthStack.Screen
         name="PlasticStack"

@@ -88,8 +88,9 @@ const FeedScreen = () => {
         const newData = { ...oldData };
         const postIndex = newData.result.posts.findIndex(post => post._id === variables.postId);
         if (postIndex !== -1) {
-          newData.result.posts[postIndex].bookmarkCount += 1;
-          newData.result.posts[postIndex].bookmarked = true;
+          const post = newData.result.posts[postIndex];
+          post.bookmarkCount += post.bookmarked ? -1 : 1; // Adjust bookmark count based on current state
+          post.bookmarked = !post.bookmarked; // Toggle the bookmarked state
         }
         return newData;
       });

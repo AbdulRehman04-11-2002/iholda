@@ -187,13 +187,12 @@ const FeedItem = ({
   // console.log('🚀 ~ user:', user?._id);
   // console.log('🚀 ~ data?.likes:', data?.likes);
   // console.log('🚀 ~ liked:', liked);
-  console.log(data.bookmarked, '[o[o[p[p');
   const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
+  const [bookmarksCount, setBookmarksCount] = useState<number>(bookmarks);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
   const [likesCount, setLikesCount] = useState(0);
-  const [bookmarksCount, setBookmarksCount] = useState(bookmarks);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const isVideoLoadedRef = useRef(isVideoLoaded);
   isVideoLoadedRef.current = isVideoLoaded;
@@ -501,8 +500,8 @@ const FeedItem = ({
         />
         <FeedItemActionBar
           liked={liked}
-          bookmarked={bookmarked}
-          bookmarks={bookmarksCount}
+          bookmarked={data.bookmarked}
+          bookmarks={data.bookmarkCount}
           shares={shares}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
@@ -536,8 +535,8 @@ const FeedItem = ({
               { postId: id },
               {
                 onSuccess() {
-                  setBookmarksCount(prev => (bookmarked ? prev - 1 : prev + 1));
-                  setBookmarked(prev => !prev);
+                  data.bookmarkCount += data.bookmarked ? -1 : 1;
+                  data.bookmarked = !data.bookmarked;
                 },
               }
             )

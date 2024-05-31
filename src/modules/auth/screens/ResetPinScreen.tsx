@@ -32,8 +32,8 @@ const ResetPinScreen = () => {
       {
         onSuccess: () => {
           reset({
-            index: 1,
-            routes: [{ name: 'Welcome' }, { name: 'SignUp' }],
+            index: 0,
+            routes: [{ name: 'SignUp' }],
           });
           // dispatch(StackActions.popToTop());
         },

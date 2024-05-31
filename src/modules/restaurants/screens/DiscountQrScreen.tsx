@@ -56,7 +56,11 @@ const DiscountQrScreen = ({ route }: any) => {
     error,
     data: discountData,
   } = useQuery(['calculateDiscount', route.params.merchantId, route.params.metId], async () => {
-    const response = await Api.calculateDiscount(route.params.merchantId, route.params.metId);
+    const response = await Api.calculateDiscount(
+      route.params.merchantId,
+      user?._id,
+      route.params.metId
+    );
     return response;
   });
 
@@ -72,6 +76,7 @@ const DiscountQrScreen = ({ route }: any) => {
     merchantId: route.params?.merchantId,
     discountAmount: discountData?.data?.discount,
     metId: route.params?.metId,
+    userId: user?._id,
   };
 
   return (

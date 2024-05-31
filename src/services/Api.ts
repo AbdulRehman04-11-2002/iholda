@@ -805,7 +805,7 @@ class ApiClass {
       .get()
       .json(result => result);
 
-  calculateDiscount = async (merchantId: string, metId?: string): Promise<any> =>
+  calculateDiscount = async (merchantId: string, userId?: string, metId?: string): Promise<any> =>
     await this.externalApi
       .url('user/calculate-discount')
       // .headers({
@@ -813,6 +813,7 @@ class ApiClass {
       // })
       .post({
         merchantId,
+        userId,
         ...(metId && { metId }),
       })
       .json(result => result);

@@ -23,7 +23,6 @@ import FriendTreeActivity from '../components/FriendTreeActivity';
 const ActivityScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
-  console.log('🚀 ~ ActivityScreen ~ data:', data);
   const [page, setPage] = useState(1);
   const { user } = useSelector(userSelector);
   const tokenSelector = useSelector(tokensSelector);
@@ -67,7 +66,6 @@ const ActivityScreen = () => {
   }
 
   const handlePress = (notification: any, treeId?: any) => {
-    console.log('treeID', treeId);
     dispatch(selectNotification(notification));
     if (treeId) {
       navigation.navigate('AcceptReferenceStack', {

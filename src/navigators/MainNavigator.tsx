@@ -54,6 +54,7 @@ import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalc
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 import { useQuery } from 'react-query';
 import { MMKV } from 'react-native-mmkv';
+import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
@@ -178,6 +179,11 @@ export default function MainNavigator({ fcmToken }: any) {
             name="PlasticApproveScreen"
             options={commonOptions}
             component={AgentPlasticApprovedScreen}
+          />
+          <MainStack.Screen
+            name="RestaurantSingleUserList"
+            options={commonOptions}
+            component={RestaurantSingleUserList}
           />
 
           {/* <MainStack.Screen

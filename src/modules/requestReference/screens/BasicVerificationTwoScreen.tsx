@@ -1,20 +1,13 @@
-import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
-import {Formik} from 'formik';
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TextInput, TouchableOpacity, Platform } from 'react-native';
+import { Formik } from 'formik';
 import Header from '../../../components/Header/Header';
-import {CustomReferenceInput} from '../components/CustomReferenceInput';
-import {text} from '../../../theme/text';
+import { CustomReferenceInput } from '../components/CustomReferenceInput';
+import { text } from '../../../theme/text';
 import * as Yup from 'yup';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import {CustomReferenceButton} from '../components/CustomReferenceButton';
-import {useRequestReferenceAction} from '../hooks/useRequestReferenceActions';
+import { CustomReferenceButton } from '../components/CustomReferenceButton';
+import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
 
 const verificationSchema = Yup.object().shape({
   fullName: Yup.string()
@@ -25,18 +18,14 @@ const verificationSchema = Yup.object().shape({
   dob: Yup.string()
     .matches(
       /^(0?[1-9]|[12][0-9]|3[01])\/(0?[1-9]|1[012])\/(19|20)\d\d$/,
-      'Invalid date format. Must be DD/MM/YYYY',
+      'Invalid date format. Must be DD/MM/YYYY'
     )
     .test('valid-date', 'Invalid Date', function (value) {
       if (!value) return true;
       const currentDate = new Date();
       const [day, month, year] = value.split('/').map(Number);
       const selectedDate = new Date(year, month - 1, day);
-      return (
-        selectedDate instanceof Date &&
-        !isNaN(selectedDate) &&
-        selectedDate <= currentDate
-      );
+      return selectedDate instanceof Date && !isNaN(selectedDate) && selectedDate <= currentDate;
     })
     .required('Date is required'),
   email: Yup.string()
@@ -63,16 +52,14 @@ const verificationSchema = Yup.object().shape({
         return false;
       }
       const lowercasedValue = value.toLowerCase().trim();
-      const lowercasedCountries = countriesData.map(country =>
-        country.name.toLowerCase(),
-      );
+      const lowercasedCountries = countriesData.map(country => country.name.toLowerCase());
       const countryExists = lowercasedCountries.includes(lowercasedValue);
       return countryExists;
     }),
 });
 
 export const BasicVerificationTwoScreen = () => {
-  const {handleNavigation2} = useRequestReferenceAction();
+  const { handleNavigation2 } = useRequestReferenceAction();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [touched, setTouched] = useState(false);
   const [date, setDate] = useState(new Date(2020, 11, 31));
@@ -103,40 +90,32 @@ export const BasicVerificationTwoScreen = () => {
 
   const formatDate = date => {
     if (!date) return '';
-    return `${date.getDate().toString().padStart(2, '0')}/${(
-      date.getMonth() + 1
-    )
+    return `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth() + 1)
       .toString()
       .padStart(2, '0')}/${date.getFullYear()}`;
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{flexGrow: 1}}
-      showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="px-6 flex-1">
         <Header
           showBackIcon
           centerComponent={
-            <Text className={text({type: 'm16', class: 'mt-2 text-lg'})}>
-              Basic verification
-            </Text>
+            <Text className={text({ type: 'm16', class: 'mt-2 text-lg' })}>Basic verification</Text>
           }
           title="Basic verification"
-          rightComponent={
-            <Text className={text({type: 'm16', class: 'mt-1'})}>2/3</Text>
-          }
+          rightComponent={<Text className={text({ type: 'm16', class: 'mt-1' })}>2/3</Text>}
         />
         <Formik
           initialValues={initialValues}
           validationSchema={verificationSchema}
           validateOnChange={false}
           onSubmit={handleSubmit}>
-          {({handleChange, handleSubmit, values, errors, setFieldValue}) => (
+          {({ handleChange, handleSubmit, values, errors, setFieldValue }) => (
             <View className="my-12">
               <CustomReferenceInput
                 label="Full name"
-                placeholder="e.g Betrand Bayuga"
+                placeholder="e.g John Doe"
                 field="fullName"
                 handleChange={handleChange('fullName')}
                 value={values.fullName}
@@ -148,7 +127,7 @@ export const BasicVerificationTwoScreen = () => {
                   className={`bg-neutral-200 rounded-3xl h-12 px-4 w-full justify-center ${
                     errors.dob ? 'border-red-600 border-2' : ''
                   }`}>
-                  <Text style={{color: touched ? 'black' : 'gray'}}>
+                  <Text style={{ color: touched ? 'black' : 'gray' }}>
                     {touched ? formatDate(date) : '01/09/2000'}
                   </Text>
                 </View>
@@ -163,9 +142,7 @@ export const BasicVerificationTwoScreen = () => {
                   placeholderTextColor={'gray'}
                 /> */}
                 <View className="h-5">
-                  {errors.dob && (
-                    <Text style={{color: 'red'}}>{errors.dob}</Text>
-                  )}
+                  {errors.dob && <Text style={{ color: 'red' }}>{errors.dob}</Text>}
                 </View>
               </TouchableOpacity>
               {isDatePickerVisible && (

@@ -22,6 +22,7 @@ import Api from '../../../services/Api';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Ionicons from 'react-native-vector-icons/Fontisto';
+import Ionicons2 from 'react-native-vector-icons/Ionicons';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
@@ -313,10 +314,11 @@ const FeedMomentsSearchScreen = () => {
     <View className="bg-white flex-1">
       <View className="px-4">
         <Header
-          showBackIcon
+          leftComponent={<Ionicons2 name="chevron-back-outline" size={30} />}
+          onPressLeft={() => navigation.goBack()}
           centerComponent={
             <View
-              className="my-4 flex-1 border border-[#cecece] ml-4 mt-5 rounded-3xl px-5 flex-row items-center"
+              className="my-4 flex-1 border border-[#cecece] ml-1 mt-5 rounded-3xl px-5 flex-row items-center"
               style={Platform.OS === 'ios' ? { paddingVertical: 8 } : {}}>
               <TextInput
                 value={searchTxt}
@@ -326,7 +328,7 @@ const FeedMomentsSearchScreen = () => {
                 className="flex-1"
                 placeholderTextColor={'#949494'}
               />
-              <Icons.MagnitudeIcon color={'#cecece'} />
+              <Icons.MagnitudeIcon color={'#969697'} />
             </View>
           }
         />
@@ -362,13 +364,15 @@ const FeedMomentsSearchScreen = () => {
                       shadowRadius: 2.22,
 
                       elevation: 3,
-                      marginLeft: index === 0 ? 45 : 12,
+                      marginLeft: index === 0 ? 30 : 12,
                     }
                   : {
-                      marginLeft: index === 0 ? 45 : 12,
+                      marginLeft: index === 0 ? 30 : 12,
                     }
               }>
-              <Text className={text({ type: 'm16', class: 'text-center' })}>{c.name}</Text>
+              <Text className={text({ type: 'm14', class: 'text-center font-Regular' })}>
+                {c.name}
+              </Text>
             </TouchableOpacity>
           )}
         />
@@ -377,7 +381,7 @@ const FeedMomentsSearchScreen = () => {
       <View style={{ height: 20 }} />
 
       {/* <ScrollView className="px-5"> */}
-      <View className="px-5">
+      <View>
         {isLoading ? (
           <ActivityIndicator />
         ) : (
@@ -422,15 +426,6 @@ const FeedMomentsSearchScreen = () => {
                 <Ionicons name="close-a" size={20} color="black" />
               </TouchableOpacity>
             </View>
-            {/* <Video
-                source={{ uri: getVideoLink(videoUri) }}
-                rate={1.0}
-                volume={1.0}
-                muted={true}
-                repeat
-                resizeMode={'contain'}
-                style={{ flex: 1 }}
-              /> */}
             <VideoWithLoader
               style={{ borderRadius: 6 }}
               mediaId={videoUri}
@@ -442,27 +437,6 @@ const FeedMomentsSearchScreen = () => {
         </SafeAreaView>
       </Modal>
       {/* </ScrollView> */}
-
-      {/* <View className="bg-cultured px-4 py-3 rounded-xl flex-row mt-5 items-center">
-        <View className="flex-row items-center">
-          <View className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center">
-            <Image
-              source={{ uri: 'https://i.pravatar.cc/150?img=33' }}
-              className="w-10 h-10 rounded-full"
-            />
-          </View>
-          <View className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400">
-            <Image
-              source={{ uri: 'https://i.pravatar.cc/150?img=33' }}
-              className="w-10 h-10 rounded-full"
-            />
-          </View>
-        </View>
-        <View>
-          <Text className={text({ type: 'b16' })}>Bayuga and Ornela post</Text>
-          <Text className={text({ type: 'r10' })}>Moments</Text>
-        </View>
-      </View> */}
     </View>
   );
 };

@@ -18,11 +18,11 @@ import colors from '../../../theme/colors';
 import socketService from '../../../services/Socket';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
+import FriendTreeActivity from '../components/FriendTreeActivity';
 
 const ActivityScreen = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
-  console.log('🚀 ~ ActivityScreen ~ data:', data);
   const [page, setPage] = useState(1);
   const { user } = useSelector(userSelector);
   const tokenSelector = useSelector(tokensSelector);
@@ -117,10 +117,10 @@ const ActivityScreen = () => {
 
   useEffect(() => {
     if (isFocused) {
-      if (page === 1)
-        socketService.emit(`getNotificationsCount`, {
-          userId: user?._id,
-        });
+      // if (page === 1)
+      socketService.emit(`getNotificationsCount`, {
+        userId: user?._id,
+      });
       getNotifications();
     }
   }, [isFocused]);
@@ -246,6 +246,9 @@ const ActivityScreen = () => {
                 title={item.title}
                 time={getTimeDifference(item.createdAt)}
                 // showFollowBack={item?.sender?.followers?.includes(user?._id)}
+                onPress={() =>
+                  navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
+                }
                 subTitle={item.body}
                 avatars={{
                   user1: getImageLink(item?.sender?.photo?.mediaId),
@@ -256,7 +259,6 @@ const ActivityScreen = () => {
             ) : item.type === 'Plastic-Deposit' ||
               item.type === 'Verification' ||
               item.type === 'Like-Post' ||
-              item.type === 'Reference-Accepted' ||
               item.type === 'Amount-Withdrawn' ||
               item.type === 'Reward_CP' ? (
               <CommonActivity
@@ -285,6 +287,32 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
+              />
+            ) : item.type === 'Friend-Seed' ? (
+              <FriendTreeActivity
+                title={item.title}
+                lastUserUsername=""
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
+                user2Photo={getImageLink(userData?.photo?.mediaId)}
+                onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                extraContainerClass="bg-[#f0f0f0]"
+                tree={true}
+                onPress={() => {}}
+              />
+            ) : item.type === 'Reference-Accepted' ? (
+              <CommonActivity
+                title={item.title}
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                avatars={{
+                  user1: getImageLink(item?.receiver?.photo?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+                onPressAvatar={() => navigateToUserProfile(item?.receiver?._id)}
+                onPress={() => navigateToUserProfile(item?.receiver?._id)}
               />
             ) : item.type === 'Followed' ? (
               <CommonActivity
@@ -315,31 +343,12 @@ const ActivityScreen = () => {
                     ? getImageLink(item?.post?.media?.[0]?.mediaId)
                     : ''
                 }
-                // onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })}
-                onPress={() => handlePress(item, '664a834855a8b390872fd125')} //TODO: treeId
-              />
-            ) : item.type === 'tree-test-case' ? ( //TODO: replace with actual item
-              <MultipleUsersActivity
-                title={item.title}
-                lastUserUsername=""
-                time={getTimeDifference(item.createdAt)}
-                subTitle={item.body}
-                user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
-                user2Photo={getImageLink(userData?.photo?.mediaId)}
-                onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                momentThumbnail={
-                  item?.post?.mediaType?.includes('image')
-                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
-                    : ''
-                }
                 onPress={() =>
                   navigation.navigate('SlideVideoView', { videoDetails: item, notification: true })
                 }
-                // onPress={() => handlePress(item, '664a834855a8b390872fd125')} //TODO: treeId
               />
             ) : item.type === 'Friend-Tree' ? ( //TODO: replace with actual item
-              <MultipleUsersActivity
+              <FriendTreeActivity
                 title={item.title}
                 lastUserUsername=""
                 time={getTimeDifference(item.createdAt)}
@@ -348,11 +357,8 @@ const ActivityScreen = () => {
                 user2Photo={getImageLink(userData?.photo?.mediaId)}
                 onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                 onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                momentThumbnail={
-                  item?.post?.mediaType?.includes('image')
-                    ? getImageLink(item?.post?.media?.[0]?.mediaId)
-                    : ''
-                }
+                extraContainerClass="bg-[#ddfbe9]"
+                tree={true}
                 onPress={() => handlePress(item, item?._id)} //TODO: treeId
               />
             ) : (
@@ -384,22 +390,5 @@ const ActivityScreen = () => {
     </View>
   );
 };
-
-// const calculateTimeDifference = (createdAt: string, currentTime) => {
-//   const timeDifferenceInSeconds = Math.floor((currentTime - createdAt) / 1000);
-
-//   if (timeDifferenceInSeconds < 60) {
-//     return `${timeDifferenceInSeconds}s`;
-//   } else if (timeDifferenceInSeconds < 3600) {
-//     const minutes = Math.floor(timeDifferenceInSeconds / 60);
-//     return `${minutes}m`;
-//   } else if (timeDifferenceInSeconds < 86400) {
-//     const hours = Math.floor(timeDifferenceInSeconds / 3600);
-//     return `${hours}h`;
-//   } else {
-//     const days = Math.floor(timeDifferenceInSeconds / 86400);
-//     return `${days}d`;
-//   }
-// };
 
 export default ActivityScreen;

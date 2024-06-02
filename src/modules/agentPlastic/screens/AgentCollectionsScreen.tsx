@@ -59,7 +59,7 @@ const AgentCollectionsScreen = () => {
         renderItem={({ item }) => (
           <UpcomingDropOffItem
             key={item.id}
-            name={item.user.username ? item.user.username : 'bayuga'}
+            name={item.user.username ? item.user.username : 'johndoe'}
             totalPlasticCount={item.totalAmount}
             // avatar={item.user.user_profile.user_profile_image.image}
           />

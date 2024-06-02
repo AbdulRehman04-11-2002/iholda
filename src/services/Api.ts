@@ -22,8 +22,7 @@ import {
 import { Quiz } from '../types/QuizTypes';
 import wretch from 'wretch';
 import { CommentReqBody, CommentsResponseData } from '../modules/feed/types/feedTypes';
-import {BASE_URL} from "@env"
-
+import { BASE_URL } from '@env';
 
 class ApiClass {
   externalApi;
@@ -32,7 +31,7 @@ class ApiClass {
   queryId = '';
   BASE_PART_URL = BASE_URL; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
-
+  // baseUrl = 'http://ihold.yameenyousuf.com/api/'
   baseUrl = `${this.BASE_PART_URL}/api/`;
 
   _otp = 0;
@@ -805,6 +804,20 @@ class ApiClass {
       // })
       .get()
       .json(result => result);
+
+  calculateDiscount = async (merchantId: string, userId?: string, metId?: string): Promise<any> =>
+    await this.externalApi
+      .url('user/calculate-discount')
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
+      .post({
+        merchantId,
+        userId,
+        ...(metId && { metId }),
+      })
+      .json(result => result);
+
   getUserFollowing = async (): Promise<any> =>
     await this.externalApi
       .url('user/following')
@@ -1253,7 +1266,6 @@ class ApiClass {
     }
   };
   startFriendTree = async (friend: any) => {
-    console.log('🚀 ~ ApiClass ~ borrowSeed= ~ friend:', friend);
     try {
       const url = `tree`;
       const response = await this.externalApi.url(url).post({ friend }).json();
@@ -1365,13 +1377,14 @@ class ApiClass {
   };
 
   ExchangeApple = async (reqBody: any) => {
-    await this.externalApi
-      .url(`tree/apples-exchange`)
-      .put(reqBody)
-      .json(result => {
-        console.log('ExchangeApple api', result);
-        return result;
-      });
+    try {
+      const response = await this.externalApi.url(`tree/apples-exchange`).put(reqBody).json();
+      console.log('ExchangeApple api', response);
+      return response;
+    } catch (error) {
+      console.error('Error in ExchangeApple:', error);
+      throw error;
+    }
   };
 
   getAlreadyMetLast7Days = async (user1: any, user2: any) => {

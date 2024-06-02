@@ -12,18 +12,19 @@ export default function SearchRestaurant({
   likeCount,
   name,
   averageRating,
+  extraClass,
 }: any) {
   return (
     <TouchableOpacity
       onPress={onPress}
       // className="flex-1 mx-2 mb-1 ml-4 bg-black w-full"
-      className={`${index === 0 ? 'w-[100%]' : 'w-[49%]'} mt-2 pl-0`}>
+      className={`${index === 0 ? 'w-[100%]' : 'w-[49.8%]'} mt-2 pl-0 ${extraClass}`}>
       <ImageBackground
         source={{
           uri: getImageLink(mediaId),
         }}
         resizeMode="cover"
-        className="rounded-3xl overflow-hidden w-[100%] h-[240px] items-end justify-end">
+        className="overflow-hidden w-[100%] h-[240px] items-end justify-end">
         <View
           style={{
             marginRight: 30,

@@ -33,7 +33,7 @@ export default function UserItem({
     }
   };
   return (
-    <TouchableOpacity onPress={onPress} className="p-2 flex-row items-center px-0 w-full">
+    <TouchableOpacity onPress={onPress} className="p-2 flex-row items-center px-4 w-full">
       <Image
         source={{
           uri: mediaId
@@ -49,7 +49,7 @@ export default function UserItem({
         }}
       />
       <View style={{ flex: 1 }}>
-        <Text className="font-semibold">{userName}</Text>
+        <Text className="font-bold text-[#595858]">{userName}</Text>
         <Text className="text-gray-500">Met {metPeopleCount} people</Text>
       </View>
       <View>

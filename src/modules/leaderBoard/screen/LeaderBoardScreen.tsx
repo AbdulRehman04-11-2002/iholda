@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { useState, useEffect } from 'react';
+import { Text, View, ActivityIndicator } from 'react-native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 
@@ -10,6 +10,21 @@ import TeamUp from '../containers/Teamup';
 
 const LeaderBoardScreen = () => {
   const [tabIndex, setTabIndex] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadedTabs, setLoadedTabs] = useState([1]); // Keeps track of loaded tabs
+
+  const handleTabSwitch = index => {
+    setIsLoading(true);
+    setTabIndex(index);
+    if (!loadedTabs.includes(index)) {
+      setLoadedTabs([...loadedTabs, index]);
+    }
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    setIsLoading(false);
+  }, [tabIndex]);
 
   return (
     <View className="bg-black flex-1">
@@ -28,16 +43,23 @@ const LeaderBoardScreen = () => {
         <LeaderBoardTabItem
           title="Meetups"
           isSelected={tabIndex === 1}
-          onPressTabItem={() => setTabIndex(1)}
+          onPressTabItem={() => handleTabSwitch(1)}
         />
         <LeaderBoardTabItem
           title="Teamup"
           isSelected={tabIndex === 2}
-          onPressTabItem={() => setTabIndex(2)}
+          onPressTabItem={() => handleTabSwitch(2)}
         />
       </View>
-      {tabIndex === 1 && <Meetups />}
-      {tabIndex === 2 && <TeamUp />}
+      {isLoading ? (
+        <ActivityIndicator color="white" className="flex-1 self-center" />
+      ) : (
+        <>
+          {tabIndex === 0 && <Community />}
+          {tabIndex === 1 && <Meetups />}
+          {tabIndex === 2 && <TeamUp />}
+        </>
+      )}
     </View>
   );
 };

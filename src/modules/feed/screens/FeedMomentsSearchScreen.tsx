@@ -4,7 +4,6 @@ import {
   Modal,
   Platform,
   SafeAreaView,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -17,7 +16,7 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { text } from '../../../theme/text';
 
 import { FeedStackParamList } from '../FeedStackNavigator';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Api from '../../../services/Api';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -58,6 +57,7 @@ const FeedMomentsSearchScreen = () => {
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const [isModalVisible, setModalVisible] = useState(false);
 
@@ -66,10 +66,6 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const isFocused = useIsFocused();
-
-  // const handlePressUser = () => {
-  //   navigation.navigate('ProfileStack', { screen: 'Profile', params: { isCurrentUser: false } });
-  // };
 
   const isMe = (id: string) => id === user?._id;
 
@@ -85,7 +81,7 @@ const FeedMomentsSearchScreen = () => {
     return pairs;
   }
 
-  async function getData(url = '') {
+  async function getData(url = '', signal: AbortSignal) {
     const result = storage.getString('tokensAndQueryId');
     const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
     const response = await fetch(url, {
@@ -93,6 +89,7 @@ const FeedMomentsSearchScreen = () => {
       headers: {
         accessToken: accessToken,
       },
+      signal,
     });
     return { ...(await response.json()), status: response.status };
   }
@@ -125,11 +122,15 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const search = async (t: Categories, specificPage?: number, loadMoreData?: boolean) => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
+
     if (specificPage) setPage(specificPage);
-    // if(loadMoreData)
 
     const pageToLoad = specificPage ? specificPage : page;
-    // setPage
 
     const limit = searchTxt ? 7 : t.slug === 'user' ? 30 : 10;
 
@@ -138,10 +139,9 @@ const FeedMomentsSearchScreen = () => {
       `met/all?type=${t.slug}&page=${pageToLoad}&limit=${limit}` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     console.log('🚀 ~ search ~ url:', url);
-    const res = await getData(url);
+    const res = await getData(url, abortController.signal);
     console.log('🚀 ~ search ~ res:', res.data);
 
-    // if (!query || page === 1) setPage(prevState => prevState + 1);
     if (t.slug === 'video') {
       const posts = res.data?.posts ?? [];
       const metUsers = res.data?.metUsers ?? [];
@@ -162,14 +162,12 @@ const FeedMomentsSearchScreen = () => {
           prev[0],
           ...makePairs([...flatArray(prev.slice(1)), ...restaurants]),
         ]);
-      // setSearchResult((prev: any) => [...prev, [firstRestaurant], ...restaurants]);
       else setSearchResult([[firstRestaurant], ...makePairs(restaurants.slice(1))]);
       console.log(restaurants, ';l;l;l;l;l');
       console.log(searchResult, ';l;l;l;l');
     }
 
     if (t.slug === 'all') {
-      // hard to understand code sorry for that
       const posts = res.data?.posts ?? [];
       const metUsers = res.data?.metUsers ?? [];
       const restaurants = res.data?.restaurants ?? [];
@@ -193,20 +191,8 @@ const FeedMomentsSearchScreen = () => {
     setIsLoading(false);
   };
 
-  // const renderFooter = () => {
-  //   return (
-  //     //Footer View with Load More button
-  //     <View>
-  //       <TouchableOpacity activeOpacity={0.9}>
-  //         {isLoading ? <ActivityIndicator style={{marginLeft: 8}} /> : null}
-  //       </TouchableOpacity>
-  //     </View>
-  //   );
-  // };
-
   const loadMore = () => {
     if (searchTxt) return;
-    console.log('Loading mor');
     search(searchType, undefined, true);
   };
 
@@ -216,20 +202,17 @@ const FeedMomentsSearchScreen = () => {
   };
 
   useEffect(() => {
-    // searchList();
     setSearchResult([]);
     searchList(searchType, 1);
   }, [debouncedSearchTerm]);
 
   useEffect(() => {
     if (isFocused && searchType.slug === 'restaurant') {
-      // console.log('🚀 ~ FeedMomentsSearchScreen ~ searchType:', searchType);
       searchList({ slug: 'restaurant', name: 'Restaurant' }, 1);
     }
   }, [isFocused]);
 
   const renderItem = (item: any, index: number) => {
-    // const isUser = item?.users && item?.users[0]?.metCount !== undefined;
     if (!item) return null;
     const isUser = !item?.post && !item?.user;
     const isRestaurant = item?.merchant;
@@ -243,8 +226,6 @@ const FeedMomentsSearchScreen = () => {
 
     const postMedia = post?.media;
     const postUsers = item?.post ? item?.users : [item?.user];
-
-    // if (index === 0) console.log(item);
 
     if (isUser && !item.userName && !isRestaurant) return null;
     else
@@ -343,9 +324,9 @@ const FeedMomentsSearchScreen = () => {
           renderItem={({ item: c, index }) => (
             <TouchableOpacity
               onPress={() => {
-                if (isLoading || searchType === c) return;
-                setSearchType(c);
+                if (searchType === c) return;
                 setSearchResult([]);
+                setSearchType(c);
                 searchList(c, 1);
               }}
               className={
@@ -380,7 +361,6 @@ const FeedMomentsSearchScreen = () => {
 
       <View style={{ height: 20 }} />
 
-      {/* <ScrollView className="px-5"> */}
       <View>
         {isLoading ? (
           <ActivityIndicator />
@@ -392,7 +372,6 @@ const FeedMomentsSearchScreen = () => {
             renderItem={({ item, index }) => (
               <View>
                 {Array.isArray(item) ? (
-                  // ? item.map((el, i) => renderItem(el, i))
                   <View className="flex-row w-full justify-between">
                     {renderItem(item[0], index)}
                     {renderItem(item[1], index)}
@@ -436,7 +415,6 @@ const FeedMomentsSearchScreen = () => {
           </View>
         </SafeAreaView>
       </Modal>
-      {/* </ScrollView> */}
     </View>
   );
 };

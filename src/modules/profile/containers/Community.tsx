@@ -254,7 +254,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
         ? 6
         : health <= 1000
         ? 7
-        : -1;
+        : 7;
 
     return getTreeImgSrcImgFromLevel(TREE_LEVEL); // Add return statement to return the result
   };

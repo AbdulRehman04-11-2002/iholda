@@ -53,7 +53,7 @@ const HealthFriendTree = ({ navigation }: any) => {
       ? 6
       : tree_health <= 1000
       ? 7
-      : -1;
+      : 7;
 
   useEffect(() => {
     getTreeData();
@@ -167,18 +167,21 @@ const HealthFriendTree = ({ navigation }: any) => {
           className="absolute left-0 top-0 bottom-0 bg-[#fcad61]"
         />
         <Image
-        resizeMode='contain'
+          resizeMode="contain"
           source={require('../../../../assets/images/apple.png')}
           className="absolute left-6 w-6 h-8"
         />
 
-        { TreeData?
+        {TreeData ? (
           <Text
-          className={`${text({
-            type: 'b20',
-          })} font-black tracking-wide relative`}>
+            className={`${text({
+              type: 'b20',
+            })} font-black tracking-wide relative`}>
             {`${TreeData?.applesProduced}/${TreeData?.maxApples}`}
-            </Text>:<ActivityIndicator color={colors.saffron}/>}
+          </Text>
+        ) : (
+          <ActivityIndicator color={colors.saffron} />
+        )}
       </View>
     );
   };
@@ -194,9 +197,7 @@ const HealthFriendTree = ({ navigation }: any) => {
             </View>
           )}
           {TREE_LEVEL > 1 && (
-            <View 
-        
-            className="absolute top-28 left-2">
+            <View className="absolute top-28 left-2">
               <Image source={require('../../../../assets/images/Tool.png')} className="h-12 w-12" />
             </View>
           )}
@@ -226,7 +227,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               </View>
             </View>
             <TouchableOpacity
-            style={{backgroundColor:'red'}}
+              style={{ backgroundColor: 'red' }}
               onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
               className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>
@@ -294,10 +295,13 @@ const Level_0 = () => {
 };
 
 const Level_1 = () => {
-  return( 
-  <Image source={require('../../../../assets/images/seedling.png')}
-  style={{ height: 150, width: 100, marginTop: -50 }} className="h-50 w-50" />
-  )
+  return (
+    <Image
+      source={require('../../../../assets/images/seedling.png')}
+      style={{ height: 150, width: 100, marginTop: -50 }}
+      className="h-50 w-50"
+    />
+  );
 };
 
 const Level_2 = () => {
@@ -316,7 +320,7 @@ const Level_3 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/plant.png')}
-      style={{ height: 250, width: 230, marginTop: -155, marginLeft: -60}}
+      style={{ height: 250, width: 230, marginTop: -155, marginLeft: -60 }}
     />
   );
 };
@@ -329,7 +333,6 @@ const Level_4 = () => {
       // className="bg-red h-38 w-32"
       style={{ height: 250, width: 240, marginTop: -150, marginLeft: -65 }}
     />
-
   );
 };
 

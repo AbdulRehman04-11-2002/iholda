@@ -295,7 +295,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     <>
       {
         <>
-          {!!otherUser && otherUserTreeData && otherTreeData?.isApproved ? (
+          {!!otherUser && otherUserTreeData && otherUserTreeData?.isApproved ? (
             <View className="px-4 py-4 w-full">
               <View className="flex-row items-center justify-between w-full">
                 <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />

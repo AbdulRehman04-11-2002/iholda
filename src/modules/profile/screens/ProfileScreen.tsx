@@ -63,7 +63,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
         : currentPage;
       dispatch(fetchFunction(payload));
     }
-  }, [dispatch, isRecordButtonVisible, selectedUserData?._id, index]);
+  }, [isRecordButtonVisible, selectedUserData?._id, index]);
 
   const handleEndReached = () => {
     if (currentPage < totalPages) {

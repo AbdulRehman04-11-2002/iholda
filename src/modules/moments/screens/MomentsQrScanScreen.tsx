@@ -54,8 +54,6 @@ const MomentsQrScanScreen = () => {
   const [errorModal, setErrorModal] = useState<boolean>(false);
   const [errorMessages, setErrorMessages] = useState('');
   console.log('🚀 ~ MomentsQrScanScreen ~ errorMessage:', errorMessages);
-  useQuery('currentUserProfile', Api.getUserProfile0);
-  console.log();
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { handleLocationPress } = useSettingActions();
   useEffect(() => {

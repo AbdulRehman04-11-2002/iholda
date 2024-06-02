@@ -25,7 +25,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
           requestStatus: status === 'accepted' ? 'accept' : 'reject',
         };
         const result = await Api.AcceptOrRejectSeed(treeId, reqBody);
-        console.log("result reject",result)
+        // console.log("result reject",result)
         if (status === 'rejected') {
          navigation.goBack()
           return;

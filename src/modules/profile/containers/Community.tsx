@@ -238,21 +238,21 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
 
   const getTreeImgSrcFromLevel = (health: any) => {
     const TREE_LEVEL =
-      health < 300
+      health <= 300
         ? 0
-        : health < 400
+        : health <= 400
         ? 1
-        : health < 500
+        : health <= 500
         ? 2
-        : health < 600
+        : health <= 600
         ? 3
-        : health < 700
+        : health <= 700
         ? 4
-        : health < 800
+        : health <= 800
         ? 5
-        : health < 900
+        : health <= 900
         ? 6
-        : health < 1000
+        : health <= 1000
         ? 7
         : -1;
 

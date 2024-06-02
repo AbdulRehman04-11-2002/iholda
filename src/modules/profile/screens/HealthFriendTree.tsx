@@ -37,21 +37,21 @@ const HealthFriendTree = ({ navigation }: any) => {
   const tree_health = TreeData?.health;
 
   const TREE_LEVEL =
-    tree_health < 300
+    tree_health <= 300
       ? 0
-      : tree_health < 400
+      : tree_health <= 400
       ? 1
-      : tree_health < 500
+      : tree_health <= 500
       ? 2
-      : tree_health < 600
+      : tree_health <= 600
       ? 3
-      : tree_health < 700
+      : tree_health <= 700
       ? 4
-      : tree_health < 800
+      : tree_health <= 800
       ? 5
-      : tree_health < 900
+      : tree_health <= 900
       ? 6
-      : tree_health < 1000
+      : tree_health <= 1000
       ? 7
       : -1;
 

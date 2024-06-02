@@ -67,6 +67,7 @@ const ActivityScreen = () => {
 
   const handlePress = (notification: any, treeId?: any) => {
     dispatch(selectNotification(notification));
+    console.log('treeID',treeId)
     if (treeId) {
       navigation.navigate('AcceptReferenceStack', {
         screen: 'ConfirmReference',
@@ -359,7 +360,7 @@ const ActivityScreen = () => {
                 onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                 extraContainerClass="bg-[#ddfbe9]"
                 tree={true}
-                onPress={() => handlePress(item, item?._id)} //TODO: treeId
+                onPress={() => handlePress(item, item?.tree?._id)} //TODO: treeId
               />
             ) : (
               <></>

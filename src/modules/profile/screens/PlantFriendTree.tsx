@@ -74,11 +74,14 @@ const PlantFriendTree = ({ navigation }: any) => {
       }
       console.log('🚀 ~ handleModal ~ response:', response);
       setIsModal(!isModal);
-    } catch (error) {
+    } catch (error:any) {
       console.log('🚀 ~ handleModal ~ error:', error);
+      let errorMessage = 'Something went wrong, try again.';
+      const errorObject = JSON.parse(error?.message || '');
+      errorMessage = errorObject?.message || errorMessage;
       Toast.show({
         type: 'error',
-        text1: 'Something went wrong try again.',
+        text1: errorMessage
       });
     }
   };
@@ -94,7 +97,7 @@ const PlantFriendTree = ({ navigation }: any) => {
       <View className="flex-1">
         <View className="mt-1 px-8 items-center">
           <Text className={`${text({ type: 'r12' })} text-center`}>
-            {!ALREADY_MET
+            {ALREADY_MET
               ? `${OTHER_USER_NAME} wants to start a friend tree with you.You both received a seed when you met each other and now is a chance to start friend tree.`
               : `${OTHER_USER_NAME} wants to start a friend tree with you from a distance.`}
           </Text>

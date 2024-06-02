@@ -29,7 +29,7 @@ class ApiClass {
   token = '';
   refreshToken = '';
   queryId = '';
-  BASE_PART_URL = BASE_URL; // <--dev
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/'
   baseUrl = `${this.BASE_PART_URL}/api/`;
@@ -488,39 +488,6 @@ class ApiClass {
       })
       .json(result => result);
 
-  // checkUserIsAgent = async (): Promise<{
-  //   agentId: number;
-  //   isAgent: boolean;
-  //   todayDelivery: number;
-  //   totalDelivery: number;
-  // }> =>
-  //   await this.externalApi
-  //     .url('plastics/plastic-agents/check/')
-  //     .headers({
-  //       ...this._getAuthorization(this.token),
-  //     })
-  //     .get()
-  //     .json(result => {
-  //       let isAgent = undefined;
-  //       try {
-  //         isAgent =
-  //           result.details.includes('authenticated user is agent.') ||
-  //           result.details.includes('user is agent') ||
-  //           result.details.includes('is agent');
-  //       } catch {
-  //         isAgent = false;
-  //       }
-
-  //       return {
-  //         isAgent,
-  //         agentId: result.id,
-  //         totalDelivery: result.total_delivery,
-  //         todayDelivery: result.today_delivery,
-  //         dropoff_locations: result.dropoff_locations,
-  //         ...result,
-  //       };
-  //     });
-
   checkUserIsAgent = async (id: string) =>
     await this.externalApi
       .url('plastic/agent/count/' + id)
@@ -574,21 +541,6 @@ class ApiClass {
       // })
       .get()
       .json(result => result);
-
-  // decodeQrCode = async ({
-  //   ...params
-  // }: {
-  //   query_id: string;
-  //   plastic_id: string;
-  //   encrypted_data: string;
-  // }): Promise<DecodePlasticsQrResponseType> =>
-  //   await this.externalApi
-  //     .url('plastics/qrcode/')
-  //     .headers({
-  //       ...this._getAuthorization(this.token),
-  //     })
-  //     .post({ key: 'iHolda_Secret_Key', ...params })
-  //     .json(result => result);
 
   basicVerification = async ({
     gender,

@@ -86,7 +86,7 @@ const ProfileHeader = ({
         style={{ marginLeft: index > 0 ? -16 : 0 }}>
         <Image
           source={{
-            uri: getImageLink(referenceUser.user.photo.mediaId),
+            uri: getImageLink(referenceUser?.user?.photo?.mediaId),
           }}
           className="w-8 h-8 rounded-full"
         />

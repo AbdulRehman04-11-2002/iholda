@@ -27,10 +27,10 @@ type Props = {
 
 export const formatNumberInUnits = (number: number) => {
   const removeTrailingZero = (formattedStr: string) =>
-    formattedStr.endsWith('.0') ? formattedStr.slice(0, -2) : formattedStr;
+    formattedStr.endsWith('.0') ? formattedStr?.slice(0, -2) : formattedStr;
   let formattedNumber = '';
   if (number < 1000) {
-    formattedNumber = number.toFixed(1);
+    formattedNumber = number?.toFixed(1);
   } else if (number < 1000000) {
     formattedNumber = (number / 1000).toFixed(1) + 'k';
   } else {

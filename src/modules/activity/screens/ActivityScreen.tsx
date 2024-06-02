@@ -300,7 +300,7 @@ const ActivityScreen = () => {
                 onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                 extraContainerClass="bg-[#f0f0f0]"
                 tree={true}
-                onPress={() => {}}
+                onPress={() => {}} // take 2 user2 profile...
               />
             ) : item.type === 'Reference-Accepted' ? (
               <CommonActivity

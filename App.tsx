@@ -112,4 +112,6 @@ const App = () => {
   );
 };
 
-export default Sentry.wrap(App);
+const EnvBasedApp = __DEV__ ? App : Sentry.wrap(App);
+
+export default EnvBasedApp;

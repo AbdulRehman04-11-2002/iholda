@@ -120,5 +120,5 @@ jobs:
         with:
           args: |
             A new iHolda dev apk has been shared by ${{ github.event.pull_request.user.login }}.
-            Release notes:
+            Change log:
             ${{ env.RELEASE_NOTES }}

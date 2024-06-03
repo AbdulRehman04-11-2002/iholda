@@ -12,28 +12,24 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';
 
-const EnterOtpScreen = ({ route }: any) => {
+const EnterOptScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
   const { goBack } = useNavigation();
   const { params } = useRoute<RouteProp<AuthStackParamList, 'EnterOtp'>>();
   const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
 
-  const createdAt: any = new Date(params?.createdAt);
-  const updatedAt: any = new Date(params?.updatedAt);
-  const now: any = new Date();
-  const elapsedTime = (now - updatedAt) / 1000;
-  const remainingTime = 600 - elapsedTime;
-
-  const [timeLeft, setTimeLeft] = useState(Math.max(remainingTime, 0));
+  const updatedAt = new Date(params.updatedAt).getTime();
+  const currentTime = Date.now();
+  const initialRemainingTime = Math.max(600000 - (currentTime - updatedAt), 0);
+  const [remainingTime, setRemainingTime] = useState(initialRemainingTime);
 
   useEffect(() => {
-    if (timeLeft > 0) {
-      const timer = setInterval(() => {
-        setTimeLeft(prev => prev - 1);
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-  }, [timeLeft]);
+    const interval = setInterval(() => {
+      setRemainingTime(prev => (prev > 0 ? prev - 1000 : 0));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const setMethod = (m: string) => {
     setParams({
@@ -52,10 +48,17 @@ const EnterOtpScreen = ({ route }: any) => {
   const enterOtpMutationErrorMessage = parseApiError(error as { message: string });
 
   const onPressContinue = () => {
+    console.log(otp);
     mutate({
       code: otp,
-      phoneNumber: params?.phone,
+      phoneNumber: params.phone,
     });
+  };
+
+  const formatTime = time => {
+    const minutes = Math.floor(time / 60000);
+    const seconds = ((time % 60000) / 1000).toFixed(0);
+    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
   };
 
   return (
@@ -72,7 +75,11 @@ const EnterOtpScreen = ({ route }: any) => {
             {route?.params?.method === 'SMS' ? '\n' : ' '}OTP code
           </Text>
           <View className="flex-row items-center">
-            <Text className={text({ type: 'l13', class: 'text-white opacity-80 mr-2' })}>
+            <Text
+              className={text({
+                type: 'l13',
+                class: 'text-white opacity-80 mr-2',
+              })}>
               sent to {params?.phone}
             </Text>
             <Button
@@ -80,32 +87,40 @@ const EnterOtpScreen = ({ route }: any) => {
               title="Change"
               onPress={goBack}
               hitSlop={getHitSlop({ value: 15 })}
-              customTextClass={text({ type: 'm13', class: 'underline text-white font-Medium' })}
+              customTextClass={text({
+                type: 'm13',
+                class: 'underline text-white font-Medium',
+              })}
             />
           </View>
         </View>
         <OTPInput onChangeOtp={setOtp} />
         <Pressable
           onPress={() => {
-            if (timeLeft !== 0) return;
+            if (remainingTime > 0) return;
             navigate('ChooseAuthMethod', {
               isSelectScreen: true,
               setMethod,
+              resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
               phoneNumber: route?.params?.numWithoutCountryCode,
               selectedCountry: route?.params?.selectedCountry,
             });
           }}
-          disabled={timeLeft !== 0}>
-          <Text className={text({ type: 'r15', class: 'text-center text-white mb-8' })}>
-            {timeLeft === 0
-              ? 'Try again'
-              : `Resend in ${Math.floor(timeLeft / 60)}:${('0' + Math.floor(timeLeft % 60)).slice(
-                  -2
-                )}`}
+          disabled={remainingTime > 0}>
+          <Text
+            className={text({
+              type: 'r15',
+              class: 'text-center text-white mb-8',
+            })}>
+            {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>
         {__DEV__ && (
-          <Text className={text({ type: 'm13', class: 'text-white text-center mb-2' })}>
+          <Text
+            className={text({
+              type: 'm13',
+              class: 'text-white text-center mb-2',
+            })}>
             {params?.otp} is showed for only dev mode
           </Text>
         )}
@@ -124,4 +139,4 @@ const EnterOtpScreen = ({ route }: any) => {
   );
 };
 
-export default EnterOtpScreen;
+export default EnterOptScreen;

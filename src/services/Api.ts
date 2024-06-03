@@ -110,7 +110,7 @@ class ApiClass {
           };
         }
 
-        throw { message: 'Try again!' };
+        throw error;
       });
 
   verifyOtp = async ({ otp }: { otp: string }) =>

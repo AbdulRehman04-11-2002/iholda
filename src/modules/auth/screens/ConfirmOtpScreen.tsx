@@ -1,31 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useMutation } from 'react-query';
-import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
-import { userPhoneSelector, userSelector } from '../../../store/auth/userSelectors';
-import { useTimer } from '../../../store/auth/useTimer';
 import { text } from '../../../theme/text';
-import { VerifyOTPMessage } from '../../../types/AuthTypes';
 import { getHitSlop, verticalScale } from '../../../utils/helpers';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
+import { useSelector } from 'react-redux';
+import { userPhoneSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
+import { VerifyOTPMessage } from '../../../types/AuthTypes';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
   const { goBack } = useNavigation();
   const phone = useSelector(userPhoneSelector);
   const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
-  const { remainingTime, resetTimer } = useTimer({
-    duration: 30,
-    onTimeout: () => null,
-  });
+
+  const updatedAt = new Date(route.params.updatedAt).getTime();
+  const currentTime = Date.now();
+  const initialRemainingTime = Math.max(600000 - (currentTime - updatedAt), 0);
+  const [remainingTime, setRemainingTime] = useState(initialRemainingTime);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRemainingTime(prev => (prev > 0 ? prev - 1000 : 0));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const setMethod = (m: string) => {
     setParams({
@@ -35,7 +43,6 @@ const ConfirmOtpScreen = ({ route }: any) => {
 
   const { error, isLoading, mutate } = useMutation(Api.verifyOtp, {
     onSuccess: result => {
-      console.log('🚀 ~ ConfirmOtpScreen ~ result:', result);
       if (
         result.message === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
         result.message === VerifyOTPMessage.OTP_VERIFIED
@@ -44,15 +51,23 @@ const ConfirmOtpScreen = ({ route }: any) => {
       }
     },
     onError: err => {
-      console.log('🚀 ~ ConfirmOtpScreen ~ err:', err);
+      Toast.show({
+        type: 'error',
+        text1: err.message,
+      });
     },
   });
 
+  const onPressContinue = () => mutate({ otp });
   const errorMessage = (error as { message: string })?.message;
   const confirmMutationErrorMessage =
     errorMessage === 'OTP not found' ? 'Invalid OTP' : errorMessage;
 
-  const onPressContinue = () => mutate({ otp });
+  const formatTime = time => {
+    const minutes = Math.floor(time / 60000);
+    const seconds = ((time % 60000) / 1000).toFixed(0);
+    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  };
 
   return (
     <View className="flex-1 bg-blue justify-center" style={{ paddingHorizontal: 10 }}>
@@ -62,8 +77,8 @@ const ConfirmOtpScreen = ({ route }: any) => {
         contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
           <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm {route?.params?.method}
-            {route?.params?.method === 'SMS' ? '\n' : ' '}OTP code
+            Confirm {route.params.method}
+            {route.params.method === 'SMS' ? '\n' : ' '}OTP code
           </Text>
           <View className="flex-row items-center">
             <Text
@@ -71,7 +86,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
                 type: 'l13',
                 class: 'text-white opacity-80 mr-2',
               })}>
-              sent to {phone} via {route?.params?.method}
+              sent to {phone} via {route.params.method}
             </Text>
             <Button
               type="ghost"
@@ -88,23 +103,22 @@ const ConfirmOtpScreen = ({ route }: any) => {
         <OTPInput onChangeOtp={setOtp} />
         <Pressable
           onPress={() => {
-            if (remainingTime !== '00') return;
+            if (remainingTime > 0) return;
             navigate('ChooseAuthMethod', {
               isSelectScreen: true,
               setMethod,
-              resetTimer,
+              resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
               phoneNumber: route?.params?.numWithoutCountryCode,
               selectedCountry: route?.params?.selectedCountry,
             });
-            return;
           }}
-          disabled={remainingTime !== '00'}>
+          disabled={remainingTime > 0}>
           <Text
             className={text({
               type: 'r15',
               class: 'text-center text-white mb-8',
             })}>
-            {remainingTime === '00' ? 'Try again' : `Resend in ${remainingTime}`}
+            {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>
         {__DEV__ && (

@@ -184,6 +184,18 @@ export const useSignInActions = () => {
             ...param,
           });
         },
+        onError: (error: any) => {
+          if (error.message === 'cannot generate OTP within 10 minutes') {
+            const updatedAt = error.data.updatedAt;
+
+            navigate('EnterOtp', {
+              phone: params.phone,
+              updatedAt, // Pass updatedAt
+              otp: error.data.otp,
+              ...param,
+            });
+          }
+        },
       }
     );
   };

@@ -36,49 +36,36 @@ const SignUpScreen = ({ route }: any) => {
   const [method, setMethod] = useState('Whatsapp');
 
   const isVisibleKeyboard = useKeyboardVisible();
-
   const isSelectScreen = route?.params?.isSelectScreen;
 
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
   const OTPSender = useMutation(Api.verifyPhoneBeforeRegister, {
-    onSuccess: data => {
-      const { createdAt, updatedAt } = data.data;
-      navigate('EnterOtp', {
-        method,
-        numWithoutCountryCode: phoneNumber,
-        selectedCountry,
-        createdAt,
-        updatedAt,
-      });
+    onSuccess: () => {
+      route?.params?.resetTimer();
+      goBack();
     },
     onError: err => {
-      const { createdAt, updatedAt } = err.response.data;
-      navigate('EnterOtp', {
-        method,
-        numWithoutCountryCode: phoneNumber,
-        selectedCountry,
-        createdAt,
-        updatedAt,
-      });
-      Toast.show({
-        type: 'error',
-        text1: 'Something went wrong try again.',
-      });
+      if (err.message === 'cannot generate OTP within 10 minutes') {
+        route?.params?.resetTimer();
+        goBack();
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Something went wrong try again.',
+        });
+      }
     },
   });
 
   const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
     onSuccess: data => {
-      const { createdAt, updatedAt } = data.data;
       if (data.navigateTo === 'ConfirmOtp') {
-        navigate('EnterOtp', {
+        navigate(data.navigateTo, {
           method: 'Whatsapp',
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
-          createdAt,
-          updatedAt,
         });
         return;
       }
@@ -88,26 +75,25 @@ const SignUpScreen = ({ route }: any) => {
           phone: formattedPhone.substring(1, formattedPhone.length),
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
-          createdAt,
-          updatedAt,
         });
         return;
       }
     },
-    onError: error => {
-      if (error.message === 'Try again!') {
+    onError: (error: any) => {
+      if (error.message === 'cannot generate OTP within 10 minutes') {
+        const updatedAt = error.data.updatedAt;
+
+        navigate('ConfirmOtp', {
+          method: 'Whatsapp',
+          phone: `${selectedCountry.phone}${phoneNumber}`,
+          numWithoutCountryCode: phoneNumber,
+          selectedCountry,
+          updatedAt,
+        });
+      } else {
         setErrorText('Invalid phone number');
         setModalVisible(true);
-        return;
       }
-      const { createdAt, updatedAt } = error.response.data;
-      navigate('EnterOtp', {
-        method: 'Whatsapp',
-        numWithoutCountryCode: phoneNumber,
-        selectedCountry,
-        createdAt,
-        updatedAt,
-      });
     },
   });
 

@@ -942,14 +942,14 @@ class ApiClass {
       .get()
       .json(result => result.data.data);
 
-  getFeed = async (): Promise<any> =>
-    await this.externalApi
-      .url('post/')
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
-      .get()
-      .json(result => result.data);
+  getFeed = async ({ pageParam = 1 }): Promise<any> => {
+    const response = await this.externalApi.url(`post/?page=${pageParam}`).get().json();
+    return {
+      posts: response.data.result.posts,
+      nextPage: response.data.result.pagination.nextPage,
+      hasNextPage: response.data.result.pagination.hasNextPage,
+    };
+  };
 
   getCommunityPointsRank = async (): Promise<CommunityRankItemType[]> =>
     await this.externalApi

@@ -9,11 +9,11 @@ import { userSelector } from '../../../store/auth/userSelectors';
 export const Slide = ({ otherProfile, username }: any) => {
   const dispatch = useDispatch();
   const [showChat, setShowChat] = useState(false);
-  const [reelsId, setReelsId] = useState();
+  const [reelsId, setReelsId] = useState<string | undefined>();
   const { chats } = useSelector((state: any) => state.chat);
   const { user } = useSelector(userSelector);
 
-  const handlePress = (itemId, selectedUserData) => {
+  const handlePress = (itemId: string, selectedUserData: any) => {
     dispatch(setReelSelectedUserId(selectedUserData));
     setReelsId(itemId);
     setShowChat(true);

@@ -19,7 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from 'react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { height, units, wH, wW, windowSizes } from '../../../utils/helpers';
@@ -37,7 +37,6 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { userAppInit } from '../../../hooks/useAppInit';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setUser } from '../../../store/userDataSlice';
-import SwiperFlatList from 'react-native-swiper-flatlist';
 import socketService from '../../../services/Socket';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -64,7 +63,15 @@ const FeedScreen = () => {
 
   const { user } = useSelector(userSelector);
   const queryClient = useQueryClient();
-  const { data, refetch, isLoading } = useQuery('feeds', Api.getFeed);
+  const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
+    'feeds',
+    Api.getFeed,
+    {
+      getNextPageParam: (lastPage, pages) => {
+        return lastPage.hasNextPage ? lastPage.nextPage : undefined;
+      },
+    }
+  );
   const [selectedUsers, setSelectedUsers] = useState([]);
 
   const dispatch = useAppDispatch();
@@ -89,8 +96,8 @@ const FeedScreen = () => {
         const postIndex = newData.result.posts.findIndex(post => post._id === variables.postId);
         if (postIndex !== -1) {
           const post = newData.result.posts[postIndex];
-          post.bookmarkCount += post.bookmarked ? -1 : 1; // Adjust bookmark count based on current state
-          post.bookmarked = !post.bookmarked; // Toggle the bookmarked state
+          post.bookmarkCount += post.bookmarked ? -1 : 1;
+          post.bookmarked = !post.bookmarked;
         }
         return newData;
       });
@@ -121,7 +128,6 @@ const FeedScreen = () => {
 
   const handleBookmarkPost = postId => {
     if (isBookmarking) return;
-    console.log(postId, ';l;l;l;');
     bookmarkPost({ postId });
   };
 
@@ -135,7 +141,6 @@ const FeedScreen = () => {
   };
 
   const toTop = () => {
-    // use current
     flatListRef?.current?.scrollToOffset({ animated: true, offset: 0 });
   };
 
@@ -144,25 +149,19 @@ const FeedScreen = () => {
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
     mutate(
-      //@ts-ignore
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
         onSuccess(data) {
-          // ToastAndroid.showWithGravity(
-          //   'Post shared',
-          //   ToastAndroid.SHORT,
-          //   ToastAndroid.CENTER,
-          // );
           Toast.show({
             type: 'success',
             text1: 'Post shared',
           });
           queryClient.setQueryData('feeds', oldData => {
-            if (!oldData) return; // guard against undefined data
-            const newData = { ...oldData }; // copy the old data
+            if (!oldData) return;
+            const newData = { ...oldData };
             const postIndex = newData.result.posts.findIndex(post => post._id === postId);
             if (postIndex !== -1) {
-              newData.result.posts[postIndex].shareCount += 1; // increment the share count
+              newData.result.posts[postIndex].shareCount += 1;
             }
             return newData;
           });
@@ -172,7 +171,6 @@ const FeedScreen = () => {
   };
 
   const isFocused = useIsFocused();
-  // const { status } = userAppInit();
 
   useEffect(() => {
     const backAction = () => {
@@ -201,18 +199,15 @@ const FeedScreen = () => {
   };
 
   const { height: newHeight } = useWindowDimensions();
-  // console.log("🚀 ~ file: FeedScreen.tsx:58 ~ FeedScreen ~ kdj:", kdj)
 
   const ITEM_HEIGHT = newHeight - (newHeight / 100) * 8;
-  // console.log("🚀 ~ file: FeedScreen.tsx:61 ~ FeedScreen ~ height:", height)
-  // units.vh * 8
+
   const onRefresh = () => {
     setRefreshing(true);
     queryClient.setQueryData('feeds', null);
     setIndex(undefined);
     refetch().finally(() => {
       setIndex(0);
-      // toTop();
       setRefreshing(false);
     });
   };
@@ -242,14 +237,12 @@ const FeedScreen = () => {
     return !itemMedia && !item?.userQuiz ? null : (
       <Pressable
         key={item._id}
-        // onPress={() => navigate('FeedDetailView', {item})}
         style={{
           width: wW,
           height: Platform.select({
             ios: wH - units.vh * 8,
             android: ITEM_HEIGHT,
           }),
-          // marginTop: top,
         }}>
         <FeedItem
           loggedInUser={userData?.data.user}
@@ -285,7 +278,7 @@ const FeedScreen = () => {
           userId1={users[0]?.user?._id}
           userId2={users[1] ? users[1]?.user?._id : ''}
           audio={item?.audio?.mediaId}
-          alldata={data?.result?.posts}
+          alldata={data?.pages?.flatMap(page => page?.posts)}
         />
       </Pressable>
     );
@@ -301,7 +294,6 @@ const FeedScreen = () => {
 
   const getNewData = () => {
     setIndex(undefined);
-
     refetch().finally(() => {
       setIndex(0);
       toTop();
@@ -323,35 +315,20 @@ const FeedScreen = () => {
     });
   }, []);
 
-  // const onViewCallBack = useCallback(viewableItems => {
-  //   console.log(viewableItems);
-  //   // Use viewable items in state or as intended
-  // }, []); // any dependencies that require the function to be "redeclared"
-
-  // const viewConfigRef = useRef({
-  //   waitForInteraction: true,
-  //   viewAreaCoveragePercentThreshold: 100,
-  // });
-
   return (
     <>
-      {/* {__DEV__ && <View style={{ height: StatusBar.currentHeight, backgroundColor: 'black' }} />} */}
       <FeedHeader />
       {isLoading ||
         (refreshing && Platform.OS === 'ios' ? (
-          <View className="absolute self-center z-40  justify-end items-center h-[100px]  w-full">
+          <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">
             <ActivityIndicator color={colors.saffron} size={'large'} />
           </View>
         ) : (
           false
         ))}
 
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: 'black',
-        }}>
-        {!setRefreshing && !isLoading && !data?.result?.posts?.length ? (
+      <View style={{ flex: 1, backgroundColor: 'black' }}>
+        {!setRefreshing && !isLoading && !data?.pages[0]?.posts?.length ? (
           <View
             style={{
               flex: 1,
@@ -376,7 +353,7 @@ const FeedScreen = () => {
             data={
               selectedPost && Object.keys(selectedPost).length > 0
                 ? [selectedPost]
-                : data?.result?.posts ?? []
+                : data?.pages?.flatMap(page => page?.posts) ?? []
             }
             className="bg-black"
             renderItem={renderItem}
@@ -401,7 +378,7 @@ const FeedScreen = () => {
               const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
               if (
                 newIndex !== currentIndex &&
-                newIndex < data?.result?.posts.length &&
+                newIndex < data?.pages?.flatMap(page => page?.posts).length &&
                 newIndex >= 0
               ) {
                 setIndex(Math.round(newIndex));
@@ -413,6 +390,12 @@ const FeedScreen = () => {
             snapToAlignment="start"
             refreshing={refreshing}
             refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
+            onEndReached={() => {
+              if (hasNextPage) {
+                fetchNextPage();
+              }
+            }}
+            onEndReachedThreshold={0.5}
           />
         )}
 
@@ -426,27 +409,6 @@ const FeedScreen = () => {
           openShareModal={() => setPostId(postId)}
         />
 
-        {/* <Modal
-          isVisible={isShareOptionsVisible}
-          onSwipeComplete={() => setIsShareOptionsVisible(false)}
-          swipeDirection={['down']}
-          backdropOpacity={0.1}
-          onBackdropPress={() => setIsShareOptionsVisible(false)}
-          style={styles.modal}>
-          <View style={styles.modalContent}>
-            <Text style={styles.containerHeadline}>Share</Text>
-            <View className="flex-row justify-between items-start">
-              {shareModalIcons.map(icon => (
-                <TouchableOpacity key={icon.label} className="flex flex-col items-center w-1/5">
-                  <View className="p-2 rounded-full bg-[#7f7f7f]">
-                    <icon.iconComponent name={icon.name} size={20} color="white" />
-                  </View>
-                  <Text className="text-[10px] mt-1 text-center">{icon.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-        </Modal> */}
         <SelectUserBottomModal
           selectedUsers={selectedUsers}
           setSelectedUsers={setSelectedUsers}

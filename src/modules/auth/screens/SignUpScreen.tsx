@@ -25,8 +25,6 @@ import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 const SignUpScreen = ({ route }: any) => {
   const { countries } = useLoadCountries();
   const [phoneNumber, setPhoneNumber] = useState(route?.params?.phoneNumber ?? '5468167196');
-  console.log(route?.params?.phoneNumber, 'pipipipip');
-  console.log(phoneNumber, 'phone number');
   const [showCountriesModal, setShowCountriesModal] = useState(false);
   const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const [showPhoneConfirmationModal, setShowPhoneConfirmationModal] = useState(false);
@@ -40,18 +38,30 @@ const SignUpScreen = ({ route }: any) => {
   const isVisibleKeyboard = useKeyboardVisible();
 
   const isSelectScreen = route?.params?.isSelectScreen;
-  console.log('🚀 ~ SignUpScreen ~ isSelectScreen:', isSelectScreen);
 
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
   const OTPSender = useMutation(Api.verifyPhoneBeforeRegister, {
-    onSuccess: () => {
-      route?.params?.resetTimer();
-      goBack();
+    onSuccess: data => {
+      const { createdAt, updatedAt } = data.data;
+      navigate('EnterOtp', {
+        method,
+        numWithoutCountryCode: phoneNumber,
+        selectedCountry,
+        createdAt,
+        updatedAt,
+      });
     },
     onError: err => {
-      console.log('🚀 ~ SignUpScreen ~ err:', err);
+      const { createdAt, updatedAt } = err.response.data;
+      navigate('EnterOtp', {
+        method,
+        numWithoutCountryCode: phoneNumber,
+        selectedCountry,
+        createdAt,
+        updatedAt,
+      });
       Toast.show({
         type: 'error',
         text1: 'Something went wrong try again.',
@@ -61,14 +71,15 @@ const SignUpScreen = ({ route }: any) => {
 
   const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
     onSuccess: data => {
-      console.log("🚀 ~ SignUpScreen ~ data:", data)
+      const { createdAt, updatedAt } = data.data;
       if (data.navigateTo === 'ConfirmOtp') {
-        navigate(data.navigateTo, {
+        navigate('EnterOtp', {
           method: 'Whatsapp',
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
+          createdAt,
+          updatedAt,
         });
-
         return;
       }
       if (data.navigateTo === 'SignIn') {
@@ -77,20 +88,26 @@ const SignUpScreen = ({ route }: any) => {
           phone: formattedPhone.substring(1, formattedPhone.length),
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
+          createdAt,
+          updatedAt,
         });
-
         return;
       }
     },
-    onError: (error: any) => {
-      console.log("🚀 ~ SignUpScreen ~ error:", error)
-      // console.log("🚀 ~ file: SignUpScreen.tsx:51 ~ SignUpScreen ~ error:", error?.message)
+    onError: error => {
       if (error.message === 'Try again!') {
         setErrorText('Invalid phone number');
         setModalVisible(true);
-        // Toast.show({type:'error',text1:"Invalid phone number"});
         return;
       }
+      const { createdAt, updatedAt } = error.response.data;
+      navigate('EnterOtp', {
+        method: 'Whatsapp',
+        numWithoutCountryCode: phoneNumber,
+        selectedCountry,
+        createdAt,
+        updatedAt,
+      });
     },
   });
 

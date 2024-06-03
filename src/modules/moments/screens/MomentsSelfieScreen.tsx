@@ -50,6 +50,7 @@ import RecordButton from '../components/RecordButton';
 import { useSelfieActions } from '../hooks/useSelfieActions';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
+import { storage } from '../../../../App';
 
 type LocationAddress = {
   country: any;
@@ -74,6 +75,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
+  const [headers, setHeaders] = useState<Headers>();
   const user = useSelector(userSelector);
   const matchedUser = route?.params;
   const { goBack, navigate, reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
@@ -100,6 +102,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     field: 'media',
     method: 'POST',
     onProgress,
+    headers,
   });
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
@@ -125,6 +128,14 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     }
     if (isFocused) {
       dispatch(resetState());
+
+      const result = storage.getString('tokensAndQueryId');
+
+      const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+  
+      const headers = new Headers();
+      headers.append('accessToken', accessToken);
+      setHeaders(headers);
     }
 
     if (isFocused && selectedMoment && selectedMoment.type === 'VIDEO')

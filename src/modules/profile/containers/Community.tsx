@@ -252,9 +252,9 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
         ? 5
         : health <= 900
         ? 6
-        : health <= 1000
+        : health > 900
         ? 7
-        : 7;
+        : -1;
 
     return getTreeImgSrcImgFromLevel(TREE_LEVEL); // Add return statement to return the result
   };
@@ -464,7 +464,8 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                                     item?.image === 'seed'
                                       ? 'w-10 h-12 rounded-b-full'
                                       : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
-                                  } bg-[#292d32] items-center`}>
+                                  }  items-center`}>
+
                                   <Image
                                     source={getTreeImgSrcFromLevel(item?.health)}
                                     className={` ${

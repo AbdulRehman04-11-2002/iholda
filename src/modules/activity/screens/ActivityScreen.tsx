@@ -70,7 +70,7 @@ const ActivityScreen = () => {
       },
     });
     const data = await response.json();
-    console.log(data, 'data');
+    console.log(data.data, 'data');
     return {
       data: data.data.data,
       nextPage: data.data.pagination?.nextPage ?? null,
@@ -344,6 +344,20 @@ const ActivityScreen = () => {
                 extraContainerClass="bg-[#ddfbe9]"
                 tree
                 onPress={() => handlePress(item, item?.tree?._id)}
+              />
+            ) : item.type === 'New-Restaurant' ? (
+              <CommonActivity
+                title={item.title}
+                time={getTimeDifference(item.createdAt)}
+                subTitle={item.body}
+                avatars={{
+                  user1: getImageLink(item?.restaurant?.coverImage?.mediaId),
+                  user2: 'https://i.pravatar.cc/150?img=36',
+                }}
+                onPressAvatar={() =>
+                  navigation.navigate('RestaurentDetail', { item: item.restaurant })
+                }
+                onPress={() => navigation.navigate('RestaurentDetail', { item: item.restaurant })}
               />
             ) : null;
           }}

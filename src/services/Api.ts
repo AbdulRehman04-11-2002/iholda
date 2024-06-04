@@ -32,6 +32,7 @@ class ApiClass {
   BASE_PART_URL = BASE_URL; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/'
+  // baseUrl = 'http://209.38.136.187:8000/api/'
   baseUrl = `${this.BASE_PART_URL}/api/`;
 
   _otp = 0;
@@ -1294,15 +1295,21 @@ class ApiClass {
       });
   };
 
-  HarvestApples = async (treeId: any) => {
-    await this.externalApi
-      .url(`tree/harvest/${treeId}`)
-      .put()
-      .json(result => {
-        console.log('harvestApples api', result);
-        return result;
-      });
+  HarvestApples = async (treeId:any) => {
+    try {
+      const response = await this.externalApi
+        .url(`tree/harvest/${treeId}`)
+        .put();
+      
+      const result = await response.json();
+      console.log('harvestApples api', result);
+      return result;
+    } catch (error) {
+      console.error('Error harvesting apples:', error);
+      throw error;
+    }
   };
+  
 
   UpgradeHarvestCapacity = async (treeId: any) => {
     await this.externalApi

@@ -36,14 +36,10 @@ console.log('treeeId',treeId)
 
   const getTreeLevelData = async () => {
     try {
-      const response: any = await Api.GetTreesLevel(); // UC
+      const response: any = await Api.GetTreeById(treeId);
       console.log("🚀 ~ getTreeData ~ response:", response);
       if (response && response.statusCode === 200 && response.data) {
-        const tree = response.data.find((tree: any) => tree._id === treeId);
-        console.log(tree._id,treeId)
-        if (tree) {
-          setList(tree.level); 
-        }
+        setList(response.data.level); 
       }
     } catch (error) {
       // Toast.show({

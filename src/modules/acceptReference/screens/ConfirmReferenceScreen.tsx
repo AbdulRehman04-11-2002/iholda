@@ -13,7 +13,7 @@ import { useRoute } from '@react-navigation/native';
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId, notification }: any = params || {};
-
+  
   const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
   console.log(selectedNotification, 'selectedNotification');
   const isSmallScreen = height < 700;

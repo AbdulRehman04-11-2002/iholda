@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, ScrollView} from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -7,17 +7,20 @@ import Toast from 'react-native-toast-message';
 import Api from '../../../services/Api';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
-import { selectUser } from '../../../store/userDataSlice';
+import {setUser, selectUser } from '../../../store/userDataSlice';
+import { setUserInfo } from '../../../store/auth/userSlice';
+import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.svg';
 import CollectAllButton from '../../../../assets/svg/CollectAllButton.svg';
 import CurrentTimeRemaining from '../../../../assets/svg/CurrentTimeRemaining.svg';
 
 const Harvesting = ({ navigation }: any) => {
   const { params }: any = useRoute();
+  const dispatch = useAppDispatch();
   const { TreeData: treeData }: any = params || {};
   const [TreeData, setTreeData] = useState(treeData);
   const userData = useSelector(selectUser);
-  console.log(TreeData, ';l;l;l');
+
   const [isModalvisible, setIsmodalVisible] = React.useState(false);
   const [isSecondModalvisible, setIsSecondmodalVisible] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
@@ -33,7 +36,7 @@ const Harvesting = ({ navigation }: any) => {
     updatedAt: START_TIME,
     harvestEndTime: END_TIME = '2024-05-23T13:41:52.5430Z',
   } = TreeData;
-  const HARVESTED_APPLES = userData?.appleCount || 20;
+  const HARVESTED_APPLES = userData?.appleCount || 0;
 
   useEffect(() => {
     let intervalId: any = null;
@@ -139,10 +142,12 @@ const Harvesting = ({ navigation }: any) => {
 
   const handleCollectApples = async () => {
     try {
-      const response = await Api.CollectApples(treeId);
+      const response :any = await Api.CollectApples(treeId);
       console.log(response, 'response');
       if (response.statusCode === 200) {
         setTreeData(response.data);
+        dispatch(setUserInfo({ ...userData, appleCount: userData.appleCount + HARVESTABLE_APPLES }));
+        dispatch(setUser({ ...userData, appleCount: userData.appleCount + HARVESTABLE_APPLES }));
         Toast.show({
           type: 'success',
           text1: 'Successfully collected all of the apples',
@@ -156,13 +161,13 @@ const Harvesting = ({ navigation }: any) => {
       });
     }
   };
-
+ const disableCollectAll:any = progress !== 100 || !HARVESTABLE_APPLES 
   return (
     <View className="flex-1 bg-white">
-      <View className="pt-8 pb-3 px-5">
+      <View className="pt-2 pb-2 px-5">
         <Entypo name="cross" size={30} color={'#000'} onPress={() => navigation.goBack()} />
       </View>
-      <View className="flex-row-reverse px-4 pb-4">
+      <View className="flex-row-reverse px-4 pb-2">
         <View className="flex-row items-center gap-1">
           <Image source={require('../../../../assets/images/apple.png')} className="w-4 h-5" />
           <Text className="text-lg">{HARVESTED_APPLES}</Text>
@@ -228,7 +233,9 @@ const Harvesting = ({ navigation }: any) => {
             </View>
             <Text className={`text-[24px] text-center text-gray-500`}>Harvested</Text>
           </View>
-          <Pressable onPress={handleCollectApples}>
+          <Pressable style={{opacity:disableCollectAll?0.45:1}} onPress={handleCollectApples}
+           disabled={disableCollectAll}
+           >
             <CollectAllButton />
           </Pressable>
         </View>

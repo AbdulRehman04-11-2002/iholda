@@ -51,9 +51,9 @@ const HealthFriendTree = ({ navigation }: any) => {
       ? 5
       : tree_health <= 900
       ? 6
-      : tree_health <= 1000
+      : tree_health > 900
       ? 7
-      : 7;
+      : -1;
 
   useEffect(() => {
     getTreeData();
@@ -94,6 +94,8 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const handleHarvest = async () => {
     if (TreeData?.harvestCapacity === TreeData?.harvestedApplesCount) {
+      console.log("ifffff")
+
       Toast.show({
         type: 'info',
         text1: 'Harvesting Capacity Reached',
@@ -106,6 +108,7 @@ const HealthFriendTree = ({ navigation }: any) => {
     } else {
       try {
         const response = await Api.HarvestApples(treeId);
+        console.log("responseeee",response)
         navigation.navigate('Harvesting', {
           TreeData,
         });
@@ -227,7 +230,6 @@ const HealthFriendTree = ({ navigation }: any) => {
               </View>
             </View>
             <TouchableOpacity
-              style={{ backgroundColor: 'red' }}
               onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
               className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>

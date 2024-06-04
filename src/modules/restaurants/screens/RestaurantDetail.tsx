@@ -23,7 +23,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const { user } = useSelector(userSelector);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [spinner, setSpinner] = useState(false);
-  const [isLiked, setIsLiked] = useState(restaurantData.likes.includes(user?._id ?? ''));
+  const [isLiked, setIsLiked] = useState(restaurantData?.likes?.includes(user?._id ?? ''));
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(route?.params?.index ?? 0);
@@ -36,7 +36,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   );
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');
-  const avatar = getImageLink(restaurantData.coverImage.mediaId);
+  const avatar = getImageLink(restaurantData?.coverImage?.mediaId);
 
   const dispatch = useDispatch();
 
@@ -44,8 +44,8 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     dispatch(showModal(modalInitialState));
   };
 
-  const lat = restaurantData.location.coordinates[1];
-  const lng = restaurantData.location.coordinates[0];
+  const lat = restaurantData.location?.coordinates[1];
+  const lng = restaurantData.location?.coordinates[0];
 
   const scheme = Platform.select({ ios: 'maps://0,0?q=', android: 'geo:0,0?q=' });
   const latLng = `${lat},${lng}`;

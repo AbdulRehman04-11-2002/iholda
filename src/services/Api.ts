@@ -31,9 +31,9 @@ class ApiClass {
   queryId = '';
   BASE_PART_URL = BASE_URL; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
-  // baseUrl = 'http://ihold.yameenyousuf.com/api/'
+  baseUrl = 'http://ihold.yameenyousuf.com/api/'
   // baseUrl = 'http://209.38.136.187:8000/api/'
-  baseUrl = `${this.BASE_PART_URL}/api/`;
+  // baseUrl = `${this.BASE_PART_URL}/api/`;
 
   _otp = 0;
   _headers = {

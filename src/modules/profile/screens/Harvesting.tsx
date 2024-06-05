@@ -19,6 +19,7 @@ const Harvesting = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { TreeData: treeData }: any = params || {};
   const [TreeData, setTreeData] = useState(treeData);
+  console.log("treeeeData",TreeData)
   const userData = useSelector(selectUser);
 
   const [isModalvisible, setIsmodalVisible] = React.useState(false);
@@ -144,10 +145,10 @@ const Harvesting = ({ navigation }: any) => {
     try {
       const response :any = await Api.CollectApples(treeId);
       console.log(response, 'response');
-      if (response.statusCode === 200) {
-        setTreeData(response.data);
-        dispatch(setUserInfo({ ...userData, appleCount: userData.appleCount + HARVESTABLE_APPLES }));
-        dispatch(setUser({ ...userData, appleCount: userData.appleCount + HARVESTABLE_APPLES }));
+      if (response?.statusCode === 200) {
+        setTreeData(response?.data);
+        dispatch(setUserInfo({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
+        dispatch(setUser({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
         Toast.show({
           type: 'success',
           text1: 'Successfully collected all of the apples',
@@ -161,7 +162,7 @@ const Harvesting = ({ navigation }: any) => {
       });
     }
   };
- const disableCollectAll:any = progress !== 100 || !HARVESTABLE_APPLES 
+ const disableCollectAll:any =  progress !== 100 || !HARVESTABLE_APPLES 
   return (
     <View className="flex-1 bg-white">
       <View className="pt-2 pb-2 px-5">

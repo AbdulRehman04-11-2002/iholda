@@ -14,6 +14,12 @@ import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.sv
 import CollectAllButton from '../../../../assets/svg/CollectAllButton.svg';
 import CurrentTimeRemaining from '../../../../assets/svg/CurrentTimeRemaining.svg';
 
+enum HARVESTING_MESSAGE {
+STARTED = '',
+PROGRESS = 'Harvesting already in progress',
+COMPLETED = 'Harvesting completed'
+}
+
 const Harvesting = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const dispatch = useAppDispatch();
@@ -26,7 +32,9 @@ const Harvesting = ({ navigation }: any) => {
   const [isSecondModalvisible, setIsSecondmodalVisible] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
   const [formattedTime, setFormattedTime] = React.useState('00:00:00');
-
+  const [isTimerActive, setIsTimerActive] = useState(false); // State to track if the timer is active
+  const intervalIdRef = React.useRef<any>(null); // Ref to store the interval ID
+  
   const {
     _id: treeId,
     harvestCapacity: HARVEST_CAPACITY,
@@ -40,7 +48,6 @@ const Harvesting = ({ navigation }: any) => {
   const HARVESTED_APPLES = userData?.appleCount || 0;
 
   useEffect(() => {
-    let intervalId: any = null;
     console.log(
       '🚀 ~ useEffect ~ START_TIME && END_TIME:',
       START_TIME && END_TIME,
@@ -48,17 +55,41 @@ const Harvesting = ({ navigation }: any) => {
       END_TIME,
       TreeData
     );
+    handleTimer()
+    return () => clearInterval(intervalIdRef?.current); // Cleanup on unmount
+  }, [START_TIME, END_TIME]);
+
+  const handleTimer = () => {
     if (START_TIME && END_TIME) {
-      intervalId = setInterval(() => {
-        const startTime = new Date(START_TIME).getTime();
-        const endTime = new Date(END_TIME).getTime();
+      const startTime = new Date(START_TIME).getTime();
+      const endTime = new Date(END_TIME).getTime();
+      const currentTime = new Date().getTime();
+
+      if (currentTime >= endTime) {
+        // Timer already expired dont start timer set progress to 100
+        setProgress(100);
+        setFormattedTime('00:00:00');
+        setIsTimerActive(false);
+        return;
+      }
+
+      //start timer
+      setIsTimerActive(true); // Set timer as active
+
+      intervalIdRef.current = setInterval(async () => {
         const currentTime = new Date().getTime();
-        console.log('🚀 ~ intervalId=setInterval ~ startTime:', startTime, endTime, currentTime);
 
         if (currentTime >= endTime) {
+          const response:any = await Api.HarvestApples(treeId);
+          if(response?.message !== HARVESTING_MESSAGE.COMPLETED || progress === 100){
+            // backend timer not completed do not set progress completed
+            return
+          }
+          // Timer completed
           setProgress(100);
           setFormattedTime('00:00:00');
-          clearInterval(intervalId);
+          clearInterval(intervalIdRef?.current);
+          setIsTimerActive(false); // Set timer as inactive
           return;
         }
 
@@ -66,8 +97,8 @@ const Harvesting = ({ navigation }: any) => {
         const elapsed = currentTime - startTime;
         console.log('🚀 ~ intervalId=setInterval ~ totalDuration:', totalDuration, elapsed);
 
-        const progress = (elapsed / totalDuration) * 100;
-        setProgress(progress);
+        const progress_elapsed = (elapsed / totalDuration) * 100;
+        setProgress(progress_elapsed);
 
         const remainingTime = endTime - currentTime;
         const hours = Math.floor((remainingTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
@@ -80,10 +111,14 @@ const Harvesting = ({ navigation }: any) => {
           .toString()
           .padStart(2, '0');
         setFormattedTime(`${hours}:${minutes}:${seconds}`);
-      }, 1000);
+      }, 5000);
+    }else if(START_TIME && !END_TIME) {
+        setProgress(100);
+        setFormattedTime('00:00:00');
+        setIsTimerActive(false);
+        return;
     }
-    return () => clearInterval(intervalId); // Cleanup on unmount
-  }, [START_TIME, END_TIME]);
+  }
 
   const handleModal = () => {
     setIsmodalVisible(true);
@@ -162,7 +197,7 @@ const Harvesting = ({ navigation }: any) => {
       });
     }
   };
- const disableCollectAll:any =  progress !== 100 || !HARVESTABLE_APPLES 
+ const disableCollectAll:any =  progress !== 100 || !HARVESTABLE_APPLES || isTimerActive
   return (
     <View className="flex-1 bg-white">
       <View className="pt-2 pb-2 px-5">
@@ -184,11 +219,11 @@ const Harvesting = ({ navigation }: any) => {
             <Text className={`${text({ type: 'r14' })} mt-2 mb-5 text-[#969696]`}>
               Harvest capacity: {`${HARVESTED_APPLES_COUNT}/${HARVEST_CAPACITY}`}
             </Text>
-            {HARVEST_CAPACITY === 1500 && (
+            {/* {HARVEST_CAPACITY === 1500 && ( */}
               <Pressable onPress={handleModal} className="mb-1.5 mx-1">
                 <UpgradeHarvestButton />
               </Pressable>
-            )}
+            {/* )} */}
           </View>
           <View className="border h-5 rounded-md">
             <View

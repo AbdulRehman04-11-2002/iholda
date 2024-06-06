@@ -342,6 +342,5 @@ const FeedMomentsSearchScreen = () => {
     </View>
   );
 };
-sss;
 
 export default FeedMomentsSearchScreen;

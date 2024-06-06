@@ -89,6 +89,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'multipart/form-data',
+          ...Api._getAuthorization(),
         },
         body: data,
       });

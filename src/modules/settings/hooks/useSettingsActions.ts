@@ -211,7 +211,7 @@ export const useSettingActions = () => {
     }
     try {
       const response = await wretch(`${Api.baseUrl}user`)
-        .headers({ 'Content-Type': 'multipart/form-data', ...Api._getAuthorization(tokens.token) })
+        .headers({ 'Content-Type': 'multipart/form-data', ...Api._getAuthorization() })
         .put(formData)
         .json();
 
@@ -298,7 +298,7 @@ export const useSettingActions = () => {
   const handleGetInvitees = async () => {
     try {
       const response = await wretch(`${Api.baseUrl}user/invitees`)
-        .headers({ ...Api._getAuthorization(tokens.token) })
+        .headers({ ...Api._getAuthorization() })
         .get()
         .json(result => {
           return result;

@@ -15,7 +15,7 @@ const FreindTree = ({ navigation, route }: any) => {
           <View className="mt-16 bg-green-500 p-5 rounded-full">
             <FontAwesome5 name="check" size={30} color={'white'} />
           </View>
-          <Text className={`${text({ type: 'r14' })} mt-8 text-black`}>
+          <Text className={`${text({ type: 'r14' })} mt-8 text-black text-center`}>
             Friend tree seed have been sent to {otherUser?.userName}
           </Text>
         </View>

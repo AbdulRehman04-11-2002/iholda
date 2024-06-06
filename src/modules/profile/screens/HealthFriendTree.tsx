@@ -53,7 +53,7 @@ const HealthFriendTree = ({ navigation }: any) => {
       ? 6
       : tree_health > 900
       ? 7
-      : -1;
+      : 7;
 
   useEffect(() => {
     getTreeData();
@@ -100,7 +100,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const handleHarvest = async () => {
     if (TreeData?.harvestCapacity === TreeData?.harvestedApplesCount) {
-      console.log("ifffff")
+      console.log('ifffff');
 
       Toast.show({
         type: 'info',
@@ -113,14 +113,14 @@ const HealthFriendTree = ({ navigation }: any) => {
       });
     } else {
       try {
-        const response:any = await Api.HarvestApples(treeId);
-        console.log("responseeee",response)
+        const response: any = await Api.HarvestApples(treeId);
+        console.log('responseeee', response);
         Toast.show({
           type: 'info',
           text1: response.message,
         });
         navigation.navigate('Harvesting', {
-          TreeData:response.data
+          TreeData: response.data,
         });
       } catch (error) {
         console.log('🚀 ~ handleModal ~ error:', error);

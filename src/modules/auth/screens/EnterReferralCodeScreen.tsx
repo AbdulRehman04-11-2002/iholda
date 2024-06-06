@@ -20,7 +20,6 @@ import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { Image as ImageCompresor } from 'react-native-compressor';
 import { verticalScale } from '../../../utils/helpers';
-
 import { AuthStackParamList } from '../AuthStackNavigator';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
@@ -35,12 +34,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
   const { mutate, error, isLoading } = useMutation(Api.setReferralCode);
   const [errorModalText, setErrorModalText] = useState('');
   const userImage = useSelector(userSelector);
-  console.log(route.params?.token, ';l;l;l');
   const dispatch = useDispatch();
-  // const { mutate: updateUser } = useMutation(Api.updateuser);
-  // const isVisibleKeyboard = useKeyboardVisible();
-
-  // TODO: add type
   const userInfo: any = useSelector(userSelector);
 
   async function postData(url = '', data: FormData) {
@@ -48,17 +42,13 @@ const EnterReferralCodeScreen = ({ route }: any) => {
       method: 'Put',
       headers: {
         accessToken: route.params?.token,
-        // ...Api._getAuthorization(route.params?.token),
-        // 'Content-Type': 'multipart/form-data',
       },
       body: data,
     });
-    // console.log("🚀 ~ file: MomentsMoodScreen.tsx:43 ~ postData ~ response.json():", await  response.text())
     return { ...(await response.json()), status: response.status };
   }
 
   const onContinue = () => {
-    console.log('🚀 ~ onContinue ~ route.params:', route.params);
     const headers = route.params?.token ? { accessToken: route.params?.token } : {};
     mutate(
       { referralCode: referralCode.trim(), headers },
@@ -68,7 +58,6 @@ const EnterReferralCodeScreen = ({ route }: any) => {
             storage.set(
               'tokensAndQueryId',
               JSON.stringify({
-                queryId: undefined,
                 accessToken: route?.params?.token,
                 refreshToken: route?.params?.refreshToken,
               })
@@ -88,7 +77,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
         onError: error => {
           const errorText = JSON.parse(error.message);
           if (errorText.message === 'user has already referred 5 users') {
-            setErrorModalText('This referral code have reached the referral limit');
+            setErrorModalText('This referral code has reached the referral limit');
           } else {
             setErrorModalText('Incorrect Referral code!');
           }
@@ -96,7 +85,6 @@ const EnterReferralCodeScreen = ({ route }: any) => {
         },
       }
     );
-    // console.log("🚀 ~ onContinue ~ Api:", Api.token)
   };
 
   useEffect(() => {
@@ -137,14 +125,11 @@ const EnterReferralCodeScreen = ({ route }: any) => {
         formData1.append('photo', image);
 
         postData(Api.baseUrl + 'user', formData1);
-
-        // Api.updateuser(formdata).then(() => {
-        //   navigate('EnterReferralCode');
-        // });
       });
     }
   }, []);
   if (Platform.OS !== 'ios') LayoutAnimation.easeInEaseOut();
+  const imageUri = userImage.userImage || getImageLink(userInfo.user?.photo?.mediaId);
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
@@ -153,15 +138,13 @@ const EnterReferralCodeScreen = ({ route }: any) => {
           Referral code
         </Text>
         <View className="flex-row self-center">
-          <Image
-            source={{
-              uri: userImage.userImage
-                ? userImage.userImage
-                : getImageLink(userInfo.user?.photo?.mediaId),
-            }}
-            className={'w-28 h-28 rounded-3xl border-4 border-white -rotate-30'}
-            style={{ borderColor: 'white', borderWidth: 4 }}
-          />
+          {imageUri && (
+            <Image
+              source={{ uri: imageUri }}
+              className={'w-28 h-28 rounded-3xl border-4 border-white -rotate-30'}
+              style={{ borderColor: 'white', borderWidth: 4 }}
+            />
+          )}
           <View
             className={
               'w-28 h-28 rounded-3xl border-4 border-white rotate-30 -left-8 top-2 bg-blue justify-center items-center'
@@ -175,7 +158,6 @@ const EnterReferralCodeScreen = ({ route }: any) => {
           placeholder="Enter referral code"
           customInputClass="text-20 mx-7"
           placeholderTextColor={colors['white-o-60']}
-          // keyboardType="numeric"
         />
         <View style={{ height: verticalScale(64) }} />
         <View>

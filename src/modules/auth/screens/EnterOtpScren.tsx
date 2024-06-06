@@ -1,43 +1,35 @@
-import {useState} from 'react';
-import {
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
-import {
-  NavigationProp,
-  RouteProp,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { NavigationProp, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
-import {useAppNavigation} from '../../../hooks/useAppNavigation';
-import {useMutation} from 'react-query';
+import { useAppNavigation } from '../../../hooks/useAppNavigation';
+import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
-import {useTimer} from '../../../store/auth/useTimer';
-import {text} from '../../../theme/text';
-import {getHitSlop, parseApiError} from '../../../utils/helpers';
-
-import {AuthStackParamList} from '../AuthStackNavigator';
+import { text } from '../../../theme/text';
+import { getHitSlop, parseApiError } from '../../../utils/helpers';
+import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
-import {useSelector} from 'react-redux';
-import {RootState} from '../../../store/store';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {horizontalScale, verticalScale} from '../../../utils/helpers';
+import { horizontalScale, verticalScale } from '../../../utils/helpers';
 
-const EnterOptScreen = ({route}: any) => {
+const EnterOptScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
-  const {goBack} = useNavigation();
-  const {params} = useRoute<RouteProp<AuthStackParamList, 'EnterOtp'>>();
-  const {navigate, setParams} =
-    useAppNavigation<NavigationProp<AuthStackParamList>>();
-  const {remainingTime, resetTimer} = useTimer({
-    duration: 30,
-    onTimeout: () => null,
-  });
+  const { goBack } = useNavigation();
+  const { params } = useRoute<RouteProp<AuthStackParamList, 'EnterOtp'>>();
+  const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
+
+  const updatedAt = new Date(params.updatedAt).getTime();
+  const currentTime = Date.now();
+  const initialRemainingTime = Math.max(600000 - (currentTime - updatedAt), 0);
+  const [remainingTime, setRemainingTime] = useState(initialRemainingTime);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRemainingTime(prev => (prev > 0 ? prev - 1000 : 0));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const setMethod = (m: string) => {
     setParams({
@@ -45,36 +37,40 @@ const EnterOptScreen = ({route}: any) => {
     });
   };
 
-  const {error, isLoading, mutate} = useMutation(Api.resetPinCodeConfirm, {
+  const { error, isLoading, mutate } = useMutation(Api.resetPinCodeConfirm, {
     onSuccess: result => {
       if (result.message === 'OTP verified successfully') {
-        navigate('ResetPin', {phone: params.phone});
+        navigate('ResetPin', { phone: params.phone });
       }
     },
   });
 
-  const enterOtpMutationErrorMessage = parseApiError(
-    error as {message: string},
-  );
+  const enterOtpMutationErrorMessage = parseApiError(error as { message: string });
 
   const onPressContinue = () => {
     console.log(otp);
     mutate({
       code: otp,
-      phoneNumber: params?.phone,
+      phoneNumber: params.phone,
     });
+  };
+
+  const formatTime = time => {
+    const minutes = Math.floor(time / 60000);
+    const seconds = ((time % 60000) / 1000).toFixed(0);
+    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
   };
 
   return (
     <View
       className="flex-1 bg-blue justify-center"
-      style={{paddingHorizontal: horizontalScale(12)}}>
+      style={{ paddingHorizontal: horizontalScale(12) }}>
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{marginTop: verticalScale(120)}}>
+        contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
-          <Text className={text({type: 'b44', class: 'text-white'})}>
+          <Text className={text({ type: 'b44', class: 'text-white' })}>
             Confirm {route?.params?.method}
             {route?.params?.method === 'SMS' ? '\n' : ' '}OTP code
           </Text>
@@ -90,7 +86,7 @@ const EnterOptScreen = ({route}: any) => {
               type="ghost"
               title="Change"
               onPress={goBack}
-              hitSlop={getHitSlop({value: 15})}
+              hitSlop={getHitSlop({ value: 15 })}
               customTextClass={text({
                 type: 'm13',
                 class: 'underline text-white font-Medium',
@@ -100,26 +96,23 @@ const EnterOptScreen = ({route}: any) => {
         </View>
         <OTPInput onChangeOtp={setOtp} />
         <Pressable
-          // onPress={resetTimer}
           onPress={() => {
-            if (remainingTime !== '00') return;
+            if (remainingTime > 0) return;
             navigate('ChooseAuthMethod', {
               isSelectScreen: true,
               setMethod,
-              resetTimer,
+              resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
               phoneNumber: route?.params?.numWithoutCountryCode,
               selectedCountry: route?.params?.selectedCountry,
             });
           }}
-          disabled={remainingTime !== '00'}>
+          disabled={remainingTime > 0}>
           <Text
             className={text({
               type: 'r15',
               class: 'text-center text-white mb-8',
             })}>
-            {remainingTime === '00'
-              ? 'Try again'
-              : `Resend in ${remainingTime}`}
+            {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>
         {__DEV__ && (
@@ -134,7 +127,7 @@ const EnterOptScreen = ({route}: any) => {
         <Button
           title="Continue"
           type="borderedSolid"
-          extraStyles={{borderWidth: 5, borderColor: 'white', width: 190}}
+          extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
           isLoading={isLoading}
           onPress={onPressContinue}
           disabled={isLoading || otp.length !== 6}

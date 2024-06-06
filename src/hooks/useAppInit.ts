@@ -23,12 +23,11 @@ export const userAppInit = () => {
     const result = storage.getString(key);
 
     if (result) {
-      const { queryId, accessToken, refreshToken } = JSON.parse(result);
-      await Api._setToken(accessToken);
+      const { accessToken, refreshToken } = JSON.parse(result);
+      await Api.setToken(accessToken);
       console.log(accessToken, 'popopo');
-      dispatch(setTokensAndQueryId({ queryId, accessToken, refreshToken }));
-      Api.setQueryIdValue(queryId);
-      return { queryId, accessToken, refreshToken };
+      dispatch(setTokensAndQueryId({ accessToken, refreshToken }));
+      return { accessToken, refreshToken };
     }
     return;
   };

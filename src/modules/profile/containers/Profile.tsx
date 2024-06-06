@@ -66,7 +66,7 @@ Props) => {
 
       const response = await fetch(`${Api.baseUrl}${endpoint}`, {
         method: 'GET',
-        headers: Api._getAuthorization(tokenSelector.token),
+        headers: { ...Api._getAuthorization() },
       });
       if (response.status !== 200) return;
 

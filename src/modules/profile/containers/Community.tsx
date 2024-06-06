@@ -27,7 +27,7 @@ type Props = {
 
 export const formatNumberInUnits = (number: number) => {
   const removeTrailingZero = (formattedStr: string) =>
-    formattedStr.endsWith('.0') ? formattedStr?.slice(0, -2) : formattedStr;
+    formattedStr?.endsWith('.0') ? formattedStr?.slice(0, -2) : formattedStr;
   let formattedNumber = '';
   if (number < 1000) {
     formattedNumber = number?.toFixed(1);
@@ -254,7 +254,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
         ? 6
         : health > 900
         ? 7
-        : -1;
+        : 7;
 
     return getTreeImgSrcImgFromLevel(TREE_LEVEL); // Add return statement to return the result
   };

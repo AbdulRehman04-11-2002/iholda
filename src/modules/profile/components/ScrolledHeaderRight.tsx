@@ -111,7 +111,7 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
     axios
       .get(`${Api.baseUrl}user`, {
         headers: {
-          ...Api._getAuthorization(tokenSelector.token),
+          ...Api._getAuthorization(),
         },
       })
       .then(function (response) {

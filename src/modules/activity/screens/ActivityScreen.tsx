@@ -62,19 +62,8 @@ const ActivityScreen = () => {
   }
 
   const fetchNotifications = async ({ pageParam = 1 }) => {
-    const response = await fetch(`${Api.baseUrl}user/notifications?page=${pageParam}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        ...Api._getAuthorization(tokenSelector.token),
-      },
-    });
-    const data = await response.json();
-    console.log(data.data, 'data');
-    return {
-      data: data.data.data,
-      nextPage: data.data.pagination?.nextPage ?? null,
-    };
+    const result = await Api.fetchNotifications(pageParam);
+    return result;
   };
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =

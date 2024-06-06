@@ -87,13 +87,11 @@ export const useSignInActions = () => {
           storage.set(
             'tokensAndQueryId',
             JSON.stringify({
-              queryId: result.query_id,
               accessToken: result.data.accessToken,
               refreshToken: result.data.refreshToken,
             })
           );
-          Api.setQueryIdValue(result.query_id);
-          Api._setToken(result.data.accessToken);
+          Api.setToken(result.data.accessToken);
           dispatch(
             setUserInfo({
               ...result.data.user,
@@ -130,9 +128,7 @@ export const useSignInActions = () => {
               image: { id: string; image: string; uploaded_at: string };
             };
 
-            Api.setTokenValue(userData.accessToken);
-            Api.setQueryIdValue(userData.user.query_id);
-
+            Api.setToken(userData.accessToken);
             dispatch(
               setUserInfo({
                 phone: userInfo.phone,

@@ -69,7 +69,6 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 
 export default function MainNavigator({ fcmToken }: any) {
   const tokens = useSelector(tokensSelector);
-  const queryId = useSelector(queryIdSelector);
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
   const { status } = userAppInit();
@@ -95,9 +94,13 @@ export default function MainNavigator({ fcmToken }: any) {
 
   React.useEffect(() => {
     socketService.initializeSocket();
-    Api.setQueryIdValue(queryId);
-    Api.setTokenValue(tokens.token);
+    Api.setToken(tokens.token);
   }, []);
+
+  React.useEffect(() => {
+    // Update ApiClass with the new token whenever it changes in the Redux store
+    Api.setToken(tokens.token);
+  }, [tokens]);
 
   React.useEffect(() => {
     if (fcmToken !== '') {

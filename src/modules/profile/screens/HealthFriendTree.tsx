@@ -8,12 +8,12 @@ import {
   Dimensions,
   ActivityIndicator,
 } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import { useRoute } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
@@ -31,7 +31,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const [TreeData, setTreeData] = React.useState<any>();
   const [timeDifference, setTimeDifference] = React.useState('0d : 00h : 00m : 00s');
-  console.log(TreeData, 'treeData');
+  // console.log(TreeData, 'treeData');
   const userData = useSelector(selectUser);
   const otherUser = notification?.sender || friend;
   const tree_health = TreeData?.health;
@@ -51,13 +51,19 @@ const HealthFriendTree = ({ navigation }: any) => {
       ? 5
       : tree_health <= 900
       ? 6
-      : tree_health <= 1000
+      : tree_health > 900
       ? 7
       : 7;
 
   useEffect(() => {
     getTreeData();
-  }, []);
+  }, [TreeData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      getTreeData();
+    }, [])
+  );
 
   useEffect(() => {
     let intervalId: any = null;
@@ -94,6 +100,8 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const handleHarvest = async () => {
     if (TreeData?.harvestCapacity === TreeData?.harvestedApplesCount) {
+      console.log('ifffff');
+
       Toast.show({
         type: 'info',
         text1: 'Harvesting Capacity Reached',
@@ -105,9 +113,14 @@ const HealthFriendTree = ({ navigation }: any) => {
       });
     } else {
       try {
-        const response = await Api.HarvestApples(treeId);
+        const response: any = await Api.HarvestApples(treeId);
+        console.log('responseeee', response);
+        Toast.show({
+          type: 'info',
+          text1: response.message,
+        });
         navigation.navigate('Harvesting', {
-          TreeData,
+          TreeData: response.data,
         });
       } catch (error) {
         console.log('🚀 ~ handleModal ~ error:', error);
@@ -123,12 +136,16 @@ const HealthFriendTree = ({ navigation }: any) => {
     if (!!otherUser) {
       try {
         const response: any = await Api.GetTreeById(treeId);
+        // console.log("gettreeby id",response)
         setTreeData(response?.data);
       } catch (error) {
         console.log('🚀 ~ getTreeData ~ error:', error);
+        let errorMessage = 'Something went wrong, try again.';
+        const errorObject = JSON.parse(error?.message || '');
+        errorMessage = errorObject?.message || errorMessage;
         Toast.show({
           type: 'error',
-          text1: 'Something went wrong try again.',
+          text1: errorMessage,
         });
       }
     }
@@ -227,7 +244,6 @@ const HealthFriendTree = ({ navigation }: any) => {
               </View>
             </View>
             <TouchableOpacity
-              style={{ backgroundColor: 'red' }}
               onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
               className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
               <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>

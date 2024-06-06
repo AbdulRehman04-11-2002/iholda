@@ -121,7 +121,7 @@ const Overview = ({ data, singleUser = false }: Props) => {
           <Text>
             {'  '}
             <Text style={{ color: '#02891d', fontWeight: 'bold' }}>Open Now .</Text>
-            <Text style={{ color: '#000', fontWeight: 'bold' }}>Closes at {data.opening.to}</Text>
+            <Text style={{ color: '#000', fontWeight: 'bold' }}>Closes at {data?.opening?.to}</Text>
           </Text>
 
           <View
@@ -131,7 +131,7 @@ const Overview = ({ data, singleUser = false }: Props) => {
               gap: 50,
             }}>
             <View>
-              {data.opening.days.map((day, index) => (
+              {data?.opening?.days?.map((day, index) => (
                 <Text
                   key={index}
                   className={text({ type: 'r14' })}
@@ -141,12 +141,12 @@ const Overview = ({ data, singleUser = false }: Props) => {
               ))}
             </View>
             <View>
-              {data.opening.days.map((day, index) => (
+              {data?.opening?.days?.map((day, index) => (
                 <Text
                   key={index}
                   className={text({ type: 'r14' })}
                   style={{ color: 'black', marginTop: 5 }}>
-                  {data.opening.from} to {data.opening.to}
+                  {data?.opening?.from} to {data?.opening?.to}
                 </Text>
               ))}
             </View>
@@ -164,7 +164,7 @@ const Overview = ({ data, singleUser = false }: Props) => {
         {data.description}
       </Text>
 
-      {data.photos.length > 1 && (
+      {data?.photos?.length > 1 && (
         <Text
           className={text({ type: 'r14', class: 'py-2' })}
           style={{ color: 'grey', fontWeight: 'bold', fontSize: 12 }}>
@@ -172,17 +172,17 @@ const Overview = ({ data, singleUser = false }: Props) => {
         </Text>
       )}
 
-      {data.photos.length > 1 && (
+      {data?.photos?.length > 1 && (
         <View style={{ height: 300, paddingTop: 10, flexDirection: 'row' }}>
           <Image
-            style={{ width: data.photos[1] ? '60%' : '99%', borderRadius: 30 }}
+            style={{ width: data?.photos[1] ? '60%' : '99%', borderRadius: 30 }}
             className="h-full"
             source={{
-              uri: getImageLink(data.photos[0]?.mediaId),
+              uri: getImageLink(data?.photos[0]?.mediaId),
             }}
           />
 
-          {data.photos[1] ? (
+          {data?.photos[1] ? (
             <View
               style={{
                 flex: 1,
@@ -194,17 +194,17 @@ const Overview = ({ data, singleUser = false }: Props) => {
                 style={{
                   width: '100%',
                   borderRadius: 20,
-                  height: data.photos[2] ? '49%' : '100%',
+                  height: data?.photos[2] ? '49%' : '100%',
                 }}
                 source={{
-                  uri: getImageLink(data.photos[1]?.mediaId),
+                  uri: getImageLink(data?.photos[1]?.mediaId),
                 }}
               />
-              {data.photos[2] ? (
+              {data?.photos[2] ? (
                 <Image
                   style={{ width: '100%', borderRadius: 20, height: '49%' }}
                   source={{
-                    uri: getImageLink(data.photos[2]?.mediaId),
+                    uri: getImageLink(data?.photos[2]?.mediaId),
                   }}
                 />
               ) : null}

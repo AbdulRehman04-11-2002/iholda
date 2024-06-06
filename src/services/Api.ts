@@ -28,10 +28,10 @@ class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
-  queryId = '';
   BASE_PART_URL = BASE_URL; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/'
+  // baseUrl = 'http://209.38.136.187:8000/api/'
   baseUrl = `${this.BASE_PART_URL}/api/`;
 
   _otp = 0;
@@ -47,9 +47,17 @@ class ApiClass {
       .headers(this._headers);
   }
 
-  _getAuthorization = (value: string) => ({
-    accessToken: value,
+  _getAuthorization = () => ({
+    accessToken: this.token,
   });
+
+  setToken = (value: string) => {
+    this.token = value;
+    this.externalApi = this.externalApi.headers({
+      ...this._headers,
+      ...this._getAuthorization(),
+    });
+  };
 
   _removeToken = () => {
     this.token = '';
@@ -58,18 +66,6 @@ class ApiClass {
 
   setTokenValue = (value: string) => {
     this.token = value;
-  };
-
-  setQueryIdValue = (value: string) => {
-    this.queryId = value;
-  };
-
-  _setToken = (value: string) => {
-    this.token = value;
-    this.externalApi = this.externalApi.headers({
-      ...this._headers,
-      accessToken: this.token,
-    });
   };
 
   _setHeaders = () => {
@@ -271,9 +267,9 @@ class ApiClass {
   }) =>
     await this.externalApi
       .url('user/referral-code')
-      .headers({
-        ...headers,
-      })
+      // .headers({
+      //   ...headers,
+      // })
       .put({ referralCode: referralCode.toString() })
       .json(result => result);
 
@@ -805,9 +801,9 @@ class ApiClass {
   getWaitingNumber = async (accessToken: string): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
-      .headers({
-        ...this._getAuthorization(accessToken),
-      })
+      // .headers({
+      //   ...this._getAuthorization(accessToken),
+      // })
       .get()
       .json(result => result);
 
@@ -1082,6 +1078,20 @@ class ApiClass {
       .post(reqBody)
       // .res();
       .json(result => result);
+
+  fetchNotifications = async (pageParam = 1) => {
+    const response = await this.externalApi
+      .url(`user/notifications?page=${pageParam}`)
+      .get()
+      .json(data => {
+        return {
+          data: data.data.data,
+          nextPage: data.data.pagination?.nextPage ?? null,
+        };
+      });
+
+    return response;
+  };
   attemptQuiz = async (reqBody: any): Promise<any> =>
     await this.externalApi
       .url('quiz/attempt/')
@@ -1151,9 +1161,9 @@ class ApiClass {
   likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
     await this.externalApi
       .url('post/boost-like/' + reqBody.postId)
-      .headers({
-        ...this._getAuthorization(this.token),
-      })
+      // .headers({
+      //   ...this._getAuthorization(this.token),
+      // })
       .put(reqBody)
       .json(result => result);
 
@@ -1295,13 +1305,16 @@ class ApiClass {
   };
 
   HarvestApples = async (treeId: any) => {
-    await this.externalApi
-      .url(`tree/harvest/${treeId}`)
-      .put()
-      .json(result => {
-        console.log('harvestApples api', result);
-        return result;
-      });
+    try {
+      const response = await this.externalApi.url(`tree/harvest/${treeId}`).put();
+
+      const result = await response.json();
+      console.log('harvestApples api', result);
+      return result;
+    } catch (error) {
+      console.error('Error harvesting apples:', error);
+      throw error;
+    }
   };
 
   UpgradeHarvestCapacity = async (treeId: any) => {

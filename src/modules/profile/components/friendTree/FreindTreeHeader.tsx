@@ -21,7 +21,7 @@ const FreindTreeHeader: React.FC<PROPS> = ({
   TreeData,
 }) => {
   const navigation: any = useNavigation();
-  const {user} = useSelector(userSelector);
+  const { user } = useSelector(userSelector);
 
   return (
     <View className="py-8 px-5">
@@ -51,7 +51,7 @@ const FreindTreeHeader: React.FC<PROPS> = ({
             anotherLabel && (
               <View className="bg-[#cdffae] rounded-full">
                 <Text className={`${text({ type: 'r12' })} my-1 mx-3`}>
-                  Avl <Text className={`font-black`}>{user?.cp}</Text>
+                  Avl <Text className={`font-black`}>{user?.cp?.toFixed(1)}</Text>
                 </Text>
               </View>
             )

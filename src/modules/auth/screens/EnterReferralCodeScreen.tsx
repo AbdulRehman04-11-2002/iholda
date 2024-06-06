@@ -58,7 +58,6 @@ const EnterReferralCodeScreen = ({ route }: any) => {
             storage.set(
               'tokensAndQueryId',
               JSON.stringify({
-                queryId: undefined,
                 accessToken: route?.params?.token,
                 refreshToken: route?.params?.refreshToken,
               })

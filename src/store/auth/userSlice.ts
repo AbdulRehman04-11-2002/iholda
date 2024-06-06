@@ -5,7 +5,6 @@ import { User } from '../../types/AuthTypes';
 export type UserState = {
   user?: User;
   phone: string;
-  query_id: string;
   username?: string;
   userImage?: string;
   accessToken: string;
@@ -18,7 +17,6 @@ const initialState: UserState = {
   phone: '',
   accessToken: '',
   refreshToken: '',
-  query_id: '',
   userImage: '',
   username: '',
   countryCode: '',
@@ -65,12 +63,10 @@ export const userSlice = createSlice({
       action: PayloadAction<{
         accessToken: string;
         refreshToken: string;
-        queryId: string;
       }>
     ) => {
       state = {
         ...state,
-        query_id: action.payload.queryId,
         accessToken: action.payload.accessToken,
         refreshToken: action.payload.refreshToken,
       };
@@ -84,7 +80,6 @@ export const userSlice = createSlice({
     resetToken: state => {
       state = {
         ...state,
-        query_id: '',
         accessToken: '',
         refreshToken: '',
       };

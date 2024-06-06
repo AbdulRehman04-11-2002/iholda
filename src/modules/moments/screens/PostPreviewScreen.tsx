@@ -56,6 +56,7 @@ import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { UploadItemI } from '../types';
 import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
 import { useStopwatch } from '../../../hooks/useStopWatch';
+import { storage } from '../../../../App';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -86,6 +87,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
+  const [headers, setHeaders] = useState<Headers>();
+
   const postsProgresses = useSelector(progressSelector);
   const { mutateAsync } = useMutation(Api.createPost);
 
@@ -110,6 +113,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     // Below options are optional
     method: 'POST',
     onProgress,
+    headers,
   });
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
@@ -639,6 +643,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   };
 
   useEffect(() => {
+    const result = storage.getString('tokensAndQueryId');
+
+    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+
+    const headers = new Headers();
+    headers.append('accessToken', accessToken);
+    setHeaders(headers);
     // recording = new Audio.Recording();
     return () => {
       // recording = new Audio.Recording();

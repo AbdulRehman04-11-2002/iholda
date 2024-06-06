@@ -1,10 +1,10 @@
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Modal,
   Platform,
   SafeAreaView,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -17,19 +17,19 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { text } from '../../../theme/text';
 
 import { FeedStackParamList } from '../FeedStackNavigator';
-import { useEffect, useState } from 'react';
 import Api from '../../../services/Api';
 import { useDispatch, useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import Ionicons from 'react-native-vector-icons/Fontisto';
+import Ionicons2 from 'react-native-vector-icons/Ionicons';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
 import SearchRestaurant from '../components/Search/SearchRestaurant';
-import { storage } from '../../../../App';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
+import { useInfiniteQuery } from 'react-query';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -47,28 +47,16 @@ const categories: Categories[] = [
 const FeedMomentsSearchScreen = () => {
   const navigation: any = useNavigation();
   const dispatch = useDispatch();
-  // TODO: add types
-  const [searchResult, setSearchResult] = useState<any>([]);
   const [searchType, setSearchType] = useState<Categories>(categories[0]);
-  const [isLoading, setIsLoading] = useState(false);
   const [searchTxt, setSearchTxt] = useState('');
-  const [videoUri, setVideoUri] = useState('');
-  const [page, setPage] = useState(1);
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
+  const { token } = useSelector(tokensSelector);
+  console.log(token, 'token');
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
-
-  const [isModalVisible, setModalVisible] = useState(false);
-
-  const toggleModal = () => {
-    setModalVisible(prev => !prev);
-  };
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const isFocused = useIsFocused();
-
-  // const handlePressUser = () => {
-  //   navigation.navigate('ProfileStack', { screen: 'Profile', params: { isCurrentUser: false } });
-  // };
 
   const isMe = (id: string) => id === user?._id;
 
@@ -84,151 +72,62 @@ const FeedMomentsSearchScreen = () => {
     return pairs;
   }
 
-  async function getData(url = '') {
-    const result = storage.getString('tokensAndQueryId');
-    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+  async function getData(url = '', signal: AbortSignal) {
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        accessToken: accessToken,
+        ...Api._getAuthorization(),
       },
+      signal,
     });
     return { ...(await response.json()), status: response.status };
   }
 
-  const flatArray = (arr: any) => arr.flatMap((innerArray: any) => innerArray);
-
-  const isEmptyData = data => {
-    if (!data.length) return true;
-    if (searchType.slug === 'video') {
-      return data.every(subArray => {
-        if (Array.isArray(subArray)) {
-          return subArray.every(item => {
-            return item.post?.media?.every(mediaItem => !mediaItem.mediaId);
-          });
-        } else {
-          return subArray.post?.media?.every(mediaItem => !mediaItem.mediaId);
-        }
-      });
-    } else {
-      return data.every(subArray => {
-        if (Array.isArray(subArray)) {
-          return subArray.every(item => {
-            return !item || (item.userName === undefined && item.name === undefined);
-          });
-        } else {
-          return !subArray || (subArray.userName === undefined && subArray.name === undefined);
-        }
-      });
+  const fetchSearchResults = async ({ pageParam = 1 }) => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
     }
-  };
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
 
-  const search = async (t: Categories, specificPage?: number, loadMoreData?: boolean) => {
-    if (specificPage) setPage(specificPage);
-    // if(loadMoreData)
-
-    const pageToLoad = specificPage ? specificPage : page;
-    // setPage
-
-    const limit = searchTxt ? 7 : t.slug === 'user' ? 30 : 10;
+    const limit = searchTxt ? 10 : searchType.slug === 'user' ? 30 : 10;
 
     const url =
       Api.baseUrl +
-      `met/all?type=${t.slug}&page=${pageToLoad}&limit=${limit}` +
+      `met/all?type=${searchType.slug}&page=${pageParam}&limit=${limit}` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
-    console.log('🚀 ~ search ~ url:', url);
-    const res = await getData(url);
-    console.log('🚀 ~ search ~ res:', res.data);
+    const res = await getData(url, abortController.signal);
 
-    // if (!query || page === 1) setPage(prevState => prevState + 1);
-    if (t.slug === 'video') {
-      const posts = res.data?.posts ?? [];
-      const metUsers = res.data?.metUsers ?? [];
-      const videos = [...metUsers, ...posts];
-      if (loadMoreData) setSearchResult((prev: any) => makePairs([...flatArray(prev), ...videos]));
-      else setSearchResult(makePairs(videos));
-    }
-    if (t.slug === 'user') {
-      const users = res.data?.users ?? [];
-      if (loadMoreData) setSearchResult((prev: any) => [...prev, ...users]);
-      else setSearchResult(users);
-    }
-    if (t.slug === 'restaurant') {
-      const firstRestaurant = res.data?.restaurants[0];
-      const restaurants = res.data?.restaurants;
-      if (loadMoreData)
-        setSearchResult((prev: any) => [
-          prev[0],
-          ...makePairs([...flatArray(prev.slice(1)), ...restaurants]),
-        ]);
-      // setSearchResult((prev: any) => [...prev, [firstRestaurant], ...restaurants]);
-      else setSearchResult([[firstRestaurant], ...makePairs(restaurants.slice(1))]);
-      console.log(restaurants, ';l;l;l;l;l');
-      console.log(searchResult, ';l;l;l;l');
-    }
+    const isLastPage =
+      res.data.posts.length === 0 &&
+      res.data.restaurants.length === 0 &&
+      res.data.users.length === 0;
 
-    if (t.slug === 'all') {
-      // hard to understand code sorry for that
-      const posts = res.data?.posts ?? [];
-      const metUsers = res.data?.metUsers ?? [];
-      const restaurants = res.data?.restaurants ?? [];
-      const postsAndRestaurants = [...metUsers, ...posts, ...restaurants];
-      const pairedpostsAndRestaurants = makePairs(postsAndRestaurants);
-      const users = res.data?.users ?? [];
-      let searchUsers = users?.filter((e: any) => e?.userName);
-      searchUsers = searchUsers.slice(0, 5);
-      if (loadMoreData)
-        setSearchResult((prev: any) => [
-          ...prev.filter((el: any) => el?.metPeopleCount !== undefined),
-          ...makePairs([
-            ...flatArray(prev).filter((el: any) => el?.metPeopleCount === undefined),
-            ...postsAndRestaurants,
-          ]),
-        ]);
-      else setSearchResult([...searchUsers, ...pairedpostsAndRestaurants]);
-    }
-    setPage(prev => (specificPage ? 2 : prev + 1));
-
-    setIsLoading(false);
+    return {
+      data: res.data,
+      nextPage: isLastPage ? undefined : pageParam + 1,
+      pageNumber: pageParam,
+    };
   };
 
-  // const renderFooter = () => {
-  //   return (
-  //     //Footer View with Load More button
-  //     <View>
-  //       <TouchableOpacity activeOpacity={0.9}>
-  //         {isLoading ? <ActivityIndicator style={{marginLeft: 8}} /> : null}
-  //       </TouchableOpacity>
-  //     </View>
-  //   );
-  // };
-
-  const loadMore = () => {
-    if (searchTxt) return;
-    console.log('Loading mor');
-    search(searchType, undefined, true);
-  };
-
-  const searchList = (c: Categories, specificPage?: number, loadMoreData?: boolean) => {
-    setIsLoading(true);
-    search(c, specificPage, loadMoreData);
-  };
+  const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
+    useInfiniteQuery(['searchResults', searchType, debouncedSearchTerm], fetchSearchResults, {
+      getNextPageParam: lastPage => {
+        return lastPage.nextPage ?? false;
+      },
+    });
 
   useEffect(() => {
-    // searchList();
-    setSearchResult([]);
-    searchList(searchType, 1);
-  }, [debouncedSearchTerm]);
+    refetch();
+  }, [debouncedSearchTerm, searchType]);
 
   useEffect(() => {
     if (isFocused && searchType.slug === 'restaurant') {
-      // console.log('🚀 ~ FeedMomentsSearchScreen ~ searchType:', searchType);
-      searchList({ slug: 'restaurant', name: 'Restaurant' }, 1);
+      refetch();
     }
   }, [isFocused]);
 
   const renderItem = (item: any, index: number) => {
-    // const isUser = item?.users && item?.users[0]?.metCount !== undefined;
     if (!item) return null;
     const isUser = !item?.post && !item?.user;
     const isRestaurant = item?.merchant;
@@ -242,8 +141,6 @@ const FeedMomentsSearchScreen = () => {
 
     const postMedia = post?.media;
     const postUsers = item?.post ? item?.users : [item?.user];
-
-    // if (index === 0) console.log(item);
 
     if (isUser && !item.userName && !isRestaurant) return null;
     else
@@ -276,8 +173,8 @@ const FeedMomentsSearchScreen = () => {
             isFollowed={isFollowed}
             index={index}
             user={user}
-            searchResult={searchResult}
-            setSearchResult={setSearchResult}
+            searchResult={data ? data.pages.flatMap(page => page.data.users) : []}
+            setSearchResult={refetch}
           />
         )
       ) : index === 0 && searchType.slug === categories[0].slug ? null : (
@@ -313,10 +210,11 @@ const FeedMomentsSearchScreen = () => {
     <View className="bg-white flex-1">
       <View className="px-4">
         <Header
-          showBackIcon
+          leftComponent={<Ionicons2 name="chevron-back-outline" size={30} />}
+          onPressLeft={() => navigation.goBack()}
           centerComponent={
             <View
-              className="my-4 flex-1 border border-[#cecece] ml-4 mt-5 rounded-3xl px-5 flex-row items-center"
+              className="my-4 flex-1 border border-[#cecece] ml-1 mt-5 rounded-3xl px-5 flex-row items-center"
               style={Platform.OS === 'ios' ? { paddingVertical: 8 } : {}}>
               <TextInput
                 value={searchTxt}
@@ -326,7 +224,7 @@ const FeedMomentsSearchScreen = () => {
                 className="flex-1"
                 placeholderTextColor={'#949494'}
               />
-              <Icons.MagnitudeIcon color={'#cecece'} />
+              <Icons.MagnitudeIcon color={'#969697'} />
             </View>
           }
         />
@@ -341,10 +239,9 @@ const FeedMomentsSearchScreen = () => {
           renderItem={({ item: c, index }) => (
             <TouchableOpacity
               onPress={() => {
-                if (isLoading || searchType === c) return;
+                if (searchType === c) return;
                 setSearchType(c);
-                setSearchResult([]);
-                searchList(c, 1);
+                refetch();
               }}
               className={
                 (searchType.slug === c.slug ? 'bg-[#ffde71] ' : 'border border-[#808080]') +
@@ -362,13 +259,15 @@ const FeedMomentsSearchScreen = () => {
                       shadowRadius: 2.22,
 
                       elevation: 3,
-                      marginLeft: index === 0 ? 45 : 12,
+                      marginLeft: index === 0 ? 30 : 12,
                     }
                   : {
-                      marginLeft: index === 0 ? 45 : 12,
+                      marginLeft: index === 0 ? 30 : 12,
                     }
               }>
-              <Text className={text({ type: 'm16', class: 'text-center' })}>{c.name}</Text>
+              <Text className={text({ type: 'm14', class: 'text-center font-Regular' })}>
+                {c.name}
+              </Text>
             </TouchableOpacity>
           )}
         />
@@ -376,19 +275,50 @@ const FeedMomentsSearchScreen = () => {
 
       <View style={{ height: 20 }} />
 
-      {/* <ScrollView className="px-5"> */}
-      <View className="px-5">
+      <View>
         {isLoading ? (
           <ActivityIndicator />
         ) : (
           <FlatList
-            data={isEmptyData(searchResult) ? [] : searchResult}
+            contentContainerStyle={{ paddingBottom: '38%' }}
+            data={
+              data
+                ? searchType.slug === 'user'
+                  ? data.pages.flatMap(page => page.data.users || [])
+                  : makePairs(
+                      data.pages.flatMap(page => {
+                        if (!page || !page.data) return [];
+                        console.log('Page data:', page.data.pageNumber);
+                        if (searchType.slug === 'video') {
+                          return [...(page.data.posts || []), ...(page.data.metUsers || [])];
+                        } else if (searchType.slug === 'user') {
+                          return page.data.users || [];
+                        } else if (searchType.slug === 'restaurant') {
+                          return page.data.restaurants || [];
+                        } else {
+                          if (page.pageNumber === 1) {
+                            return [
+                              ...(page.data.users || []),
+                              ...(page.data.metUsers || []),
+                              ...(page.data.posts || []),
+                              ...(page.data.restaurants || []),
+                            ];
+                          } else {
+                            return [
+                              ...(page.data.metUsers || []),
+                              ...(page.data.posts || []),
+                              ...(page.data.restaurants || []),
+                            ];
+                          }
+                        }
+                      })
+                    )
+                : []
+            }
             keyExtractor={(item, i) => i.toString()}
-            ListFooterComponent={() => <View style={{ height: 200 }} />}
             renderItem={({ item, index }) => (
               <View>
                 {Array.isArray(item) ? (
-                  // ? item.map((el, i) => renderItem(el, i))
                   <View className="flex-row w-full justify-between">
                     {renderItem(item[0], index)}
                     {renderItem(item[1], index)}
@@ -399,70 +329,16 @@ const FeedMomentsSearchScreen = () => {
               </View>
             )}
             ListEmptyComponent={renderEmptyComponent}
-            onEndReached={loadMore}
+            onEndReached={() => {
+              if (hasNextPage) {
+                fetchNextPage();
+              }
+            }}
             onEndReachedThreshold={0.3}
+            ListFooterComponent={isFetchingNextPage ? <ActivityIndicator /> : null}
           />
         )}
       </View>
-
-      <Modal
-        visible={isModalVisible}
-        animationType="slide"
-        onRequestClose={toggleModal}
-        style={{ backgroundColor: 'black' }}>
-        <SafeAreaView style={{ flex: 1 }}>
-          <View style={{ flex: 1 }}>
-            <View style={{ alignSelf: 'flex-end' }}>
-              <TouchableOpacity
-                style={{
-                  marginHorizontal: 16,
-                  marginVertical: 16,
-                }}
-                onPress={toggleModal}>
-                <Ionicons name="close-a" size={20} color="black" />
-              </TouchableOpacity>
-            </View>
-            {/* <Video
-                source={{ uri: getVideoLink(videoUri) }}
-                rate={1.0}
-                volume={1.0}
-                muted={true}
-                repeat
-                resizeMode={'contain'}
-                style={{ flex: 1 }}
-              /> */}
-            <VideoWithLoader
-              style={{ borderRadius: 6 }}
-              mediaId={videoUri}
-              thumbnail
-              muted
-              repeat={false}
-            />
-          </View>
-        </SafeAreaView>
-      </Modal>
-      {/* </ScrollView> */}
-
-      {/* <View className="bg-cultured px-4 py-3 rounded-xl flex-row mt-5 items-center">
-        <View className="flex-row items-center">
-          <View className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center">
-            <Image
-              source={{ uri: 'https://i.pravatar.cc/150?img=33' }}
-              className="w-10 h-10 rounded-full"
-            />
-          </View>
-          <View className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400">
-            <Image
-              source={{ uri: 'https://i.pravatar.cc/150?img=33' }}
-              className="w-10 h-10 rounded-full"
-            />
-          </View>
-        </View>
-        <View>
-          <Text className={text({ type: 'b16' })}>Bayuga and Ornela post</Text>
-          <Text className={text({ type: 'r10' })}>Moments</Text>
-        </View>
-      </View> */}
     </View>
   );
 };

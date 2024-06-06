@@ -1,16 +1,33 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import Api from '../../services/Api';
 
-export const fetchChats = createAsyncThunk('chat/fetchChats', async (currentPage, { getState }) => {
-  const response = await Api.getReelChats(currentPage);
-  return response.data;
-});
+export const fetchChats = createAsyncThunk(
+  'chat/fetchChats',
+  async (currentPage, { rejectWithValue }) => {
+    try {
+      const response = await Api.getReelChats(currentPage);
+      if (!response || !response.data) {
+        return rejectWithValue('No data found');
+      }
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
 
 export const fetchMessages = createAsyncThunk(
   'chat/fetchMessages',
-  async ({ userId, page }, { getState }) => {
-    const response = await Api.getReelMessages({ userId, page });
-    return response.data;
+  async ({ userId, page }, { rejectWithValue }) => {
+    try {
+      const response = await Api.getReelMessages({ userId, page });
+      if (!response || !response.data) {
+        return rejectWithValue('No data found');
+      }
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
   }
 );
 
@@ -26,13 +43,14 @@ const initialState = {
     totalPages: 0,
   },
   isLoading: false,
+  error: null,
 };
 
 const chatSlice = createSlice({
   name: 'chat',
   initialState,
   reducers: {
-    addMessage: (state: any, action) => {
+    addMessage: (state, action) => {
       console.log('addmessage called');
       state.messages.data = [action.payload, ...state.messages.data];
     },
@@ -47,8 +65,7 @@ const chatSlice = createSlice({
       }
     },
     updateChatAndMoveToTop: (state, action) => {
-      // Assuming action.payload is an array and you need the first element.
-      const updatedChat = action.payload[0]; // This extracts the chat object from the array.
+      const updatedChat = action.payload[0];
       const chatIndex = state.chats.data.findIndex(chat => chat._id === updatedChat._id);
       if (chatIndex !== -1) {
         state.chats.data.splice(chatIndex, 1);
@@ -81,10 +98,18 @@ const chatSlice = createSlice({
         state.chats.data = [...sortedChats];
         state.chats.totalPages = action.payload.pagination.totalPages;
       })
-      .addCase(fetchMessages.fulfilled, (state: any, action) => {
+      .addCase(fetchMessages.fulfilled, (state, action) => {
         state.isLoading = false;
         state.messages.data = [...state.messages.data, ...action.payload.data];
         state.messages.totalPages = action.payload.pagination.totalPages;
+      })
+      .addCase(fetchChats.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchMessages.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
       });
   },
 });

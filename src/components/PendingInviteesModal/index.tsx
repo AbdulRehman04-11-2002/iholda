@@ -33,19 +33,19 @@ export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
               <TouchableOpacity
                 onPress={() => {
                   onClose();
-                  dispatch(setOtherUserProfileId(user?.invitee?._id));
+                  dispatch(setOtherUserProfileId(user?._id));
                   navigation.navigate('OtherUserProfileMain');
                 }}>
-                {user?.invitee?.photo?.mediaId ? (
+                {user?.photo?.mediaId ? (
                   <Image
-                    source={{ uri: getImageLink(user?.invitee?.photo?.mediaId) }}
+                    source={{ uri: getImageLink(user?.photo?.mediaId) }}
                     style={{ width: 26, height: 26, borderRadius: 20 }}
                   />
                 ) : (
-                  <Userpic size={26} name={user.invitee?.userName} />
+                  <Userpic size={26} name={user?.userName} />
                 )}
               </TouchableOpacity>
-              <Text className="ml-2 text-sm">{user.invitee?.userName}</Text>
+              <Text className="ml-2 text-sm">{user?.userName}</Text>
             </View>
           ))
         ) : (

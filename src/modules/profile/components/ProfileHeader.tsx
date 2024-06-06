@@ -86,7 +86,7 @@ const ProfileHeader = ({
         style={{ marginLeft: index > 0 ? -16 : 0 }}>
         <Image
           source={{
-            uri: getImageLink(referenceUser.user.photo.mediaId),
+            uri: getImageLink(referenceUser?.user?.photo?.mediaId),
           }}
           className="w-8 h-8 rounded-full"
         />
@@ -121,7 +121,9 @@ const ProfileHeader = ({
             </TouchableOpacity>
           ) : null}
           <View className="flex-row">
-            <Text className={text({ type: 'b20', class: 'text-white mr-1 mb-3' })}>{username}</Text>
+            <Text className={text({ type: 'b20', class: 'text-white mr-1 mb-3 font-bold' })}>
+              @{username}
+            </Text>
             {otherUserProfile ? (
               <View className="flex-row bottom-1.5">{renderReferenceUsers()}</View>
             ) : user?.basicVerification?.isVerified ? (

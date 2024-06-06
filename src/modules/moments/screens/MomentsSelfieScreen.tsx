@@ -4,6 +4,7 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  SafeAreaView,
   StyleSheet,
   Text,
   View,
@@ -49,6 +50,7 @@ import RecordButton from '../components/RecordButton';
 import { useSelfieActions } from '../hooks/useSelfieActions';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
+import { storage } from '../../../../App';
 
 type LocationAddress = {
   country: any;
@@ -68,20 +70,18 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const isFocused = useIsFocused();
   const [isLoading, setIsLoading] = useState(false);
   const caption = useSelector(captionSelector);
-  const [cameraType, setCameraType] = useState<any>('back');
   const { token } = useSelector(tokensSelector);
   const device = useCameraDevice('front');
   const moments = useSelector(allMomentsSelector);
   const selectedMoment = useSelector(selectedMomentSelector);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
+  const [headers, setHeaders] = useState<Headers>();
   const user = useSelector(userSelector);
   const matchedUser = route?.params;
   const { goBack, navigate, reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const dispatch = useDispatch();
   const videoRef: any = useRef(null);
-  const format = useCameraFormat(device, [
-    { videoResolution: { width: 640, height: 480 }, pixelFormat: 'native' },
-  ]);
+  const format = useCameraFormat(device, [{ fps: 30 }]);
   const {
     sizes,
     cameraRef,
@@ -102,6 +102,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     field: 'media',
     method: 'POST',
     onProgress,
+    headers,
   });
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
@@ -127,6 +128,14 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     }
     if (isFocused) {
       dispatch(resetState());
+
+      const result = storage.getString('tokensAndQueryId');
+
+      const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+  
+      const headers = new Headers();
+      headers.append('accessToken', accessToken);
+      setHeaders(headers);
     }
 
     if (isFocused && selectedMoment && selectedMoment.type === 'VIDEO')
@@ -456,120 +465,122 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   return (
-    <KeyboardAvoid>
-      <View
-        className="flex-1 bg-black px-4"
-        style={{ paddingBottom: sizes.bottom, paddingTop: 10 }}>
+    <SafeAreaView style={StyleSheet.absoluteFill}>
+      <KeyboardAvoid>
         <View
-          style={{ marginTop: sizes.top }}
-          className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
-          <MomentCameraHeader
-            goBack={() => {
-              if (selectedMoment) {
-                dispatch(setSelectedMoment(undefined));
-                return;
-              }
-              goBack();
-            }}
-            matchedUserUsername={matchedUser?.user.userName || ''}
-            selectedMomentId={selectedMoment?.id}
-            onDeleteMoment={() => {
-              selectedMoment && onDeleteMoment(selectedMoment);
-            }}
-          />
-          {isLoading ? (
-            <View
-              style={{ zIndex: 9999 }}
-              className=" absolute h-full w-full justify-center items-center z-[999999]">
-              <ActivityIndicator color={colors.saffron} size={'large'} />
-            </View>
-          ) : null}
-          <View style={{ height: sizes.cameraHeight - 25, zIndex: -1 }}>
-            {isFocused && !selectedMoment && showCamera && (
-              <View
-                style={{
-                  top: 0,
-                  right: 0,
-                  width: '100%',
-                  height: '100%',
-                }}>
-                {device && (
-                  <Camera
-                    format={Platform.OS === 'ios' ? undefined : format}
-                    style={
-                      // isInitialized ? { width: '99.5%', height: '99.5%' } :
-                      StyleSheet.absoluteFill
-                    }
-                    ref={cameraRef}
-                    device={device}
-                    photo={true}
-                    video={true}
-                    audio={true}
-                    isActive={isFocused && showCamera && !selectedMoment}
-                    // onInitialized={() => setIsCameraReady(true)}
-                    orientation="portrait"
-                  />
-                )}
-              </View>
-            )}
-
-            {selectedMoment &&
-              (selectedMoment.type === 'PHOTO' ? (
-                <Image
-                  source={{ uri: `file://${selectedMoment.localUri}` }}
-                  className="w-full h-full"
-                />
-              ) : (
-                <Video
-                  ref={videoRef}
-                  repeat
-                  paused={false}
-                  style={{ width: '100%', height: '100%' }}
-                  resizeMode={ResizeMode.COVER}
-                  source={{ uri: `file://${selectedMoment.localUri}` }}
-                />
-              ))}
-          </View>
-          <AddedMomentList
-            moments={moments}
-            listHeight={sizes.cameraHeight}
-            selectedMoment={selectedMoment}
-          />
-          {!selectedMoment?.id && (
-            <RecordButton
-              time={formatTime(elapsedTime)}
-              postType={mediaType}
-              isRecording={isRecording}
-              onPressRecord={() => {
-                if (moments.length < 4) return onPressRecordButton();
-
-                Toast.show({
-                  type: 'info',
-                  text1: 'More than 4 media is not allowed.',
-                });
+          className="flex-1 bg-black px-4"
+          style={{ paddingBottom: sizes.bottom, paddingTop: 10 }}>
+          <View
+            style={{ marginTop: sizes.top }}
+            className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
+            <MomentCameraHeader
+              goBack={() => {
+                if (selectedMoment) {
+                  dispatch(setSelectedMoment(undefined));
+                  return;
+                }
+                goBack();
+              }}
+              matchedUserUsername={matchedUser?.user.userName || ''}
+              selectedMomentId={selectedMoment?.id}
+              onDeleteMoment={() => {
+                selectedMoment && onDeleteMoment(selectedMoment);
               }}
             />
-          )}
-        </View>
+            {isLoading ? (
+              <View
+                style={{ zIndex: 9999 }}
+                className=" absolute h-full w-full justify-center items-center z-[999999]">
+                <ActivityIndicator color={colors.saffron} size={'large'} />
+              </View>
+            ) : null}
+            <View style={{ height: sizes.cameraHeight - 25, zIndex: -1 }}>
+              {isFocused && !selectedMoment && showCamera && (
+                <View
+                  style={{
+                    top: 0,
+                    right: 0,
+                    width: '100%',
+                    height: '100%',
+                  }}>
+                  {device && (
+                    <Camera
+                      format={Platform.OS === 'ios' ? undefined : format}
+                      style={
+                        // isInitialized ? { width: '99.5%', height: '99.5%' } :
+                        StyleSheet.absoluteFill
+                      }
+                      ref={cameraRef}
+                      device={device}
+                      photo={true}
+                      video={true}
+                      audio={true}
+                      isActive={isFocused && showCamera && !selectedMoment}
+                      // onInitialized={() => setIsCameraReady(true)}
+                      orientation="portrait"
+                    />
+                  )}
+                </View>
+              )}
 
-        <MomentCameraBottom
-          caption={caption}
-          mediaType={mediaType}
-          onPressQuiz={() => matchedUser && navigate('MomentsQuiz', { ...matchedUser })}
-          onPressMediaType={setMediaType}
-          selectedMoment={selectedMoment}
-          onChangeCaption={onChangeCaption}
-          onSelectedMoment={onSelectedMoment}
-          onPressNext={() => goToMomentsUpload()}
-          onPressNextText={() => {
-            if (!moments[0]) return;
-            dispatch(setSelectedMoment(moments[0]));
-          }}
-          sectionHeight={sizes.cameraBottomComponentHeight}
-          showNextBtn={moments?.length > 0}
-        />
-      </View>
-    </KeyboardAvoid>
+              {selectedMoment &&
+                (selectedMoment.type === 'PHOTO' ? (
+                  <Image
+                    source={{ uri: `file://${selectedMoment.localUri}` }}
+                    className="w-full h-full"
+                  />
+                ) : (
+                  <Video
+                    ref={videoRef}
+                    repeat
+                    paused={false}
+                    style={{ width: '100%', height: '100%' }}
+                    resizeMode={ResizeMode.COVER}
+                    source={{ uri: `file://${selectedMoment.localUri}` }}
+                  />
+                ))}
+            </View>
+            <AddedMomentList
+              moments={moments}
+              listHeight={sizes.cameraHeight}
+              selectedMoment={selectedMoment}
+            />
+            {!selectedMoment?.id && (
+              <RecordButton
+                time={formatTime(elapsedTime)}
+                postType={mediaType}
+                isRecording={isRecording}
+                onPressRecord={() => {
+                  if (moments.length < 4) return onPressRecordButton();
+
+                  Toast.show({
+                    type: 'info',
+                    text1: 'More than 4 media is not allowed.',
+                  });
+                }}
+              />
+            )}
+          </View>
+
+          <MomentCameraBottom
+            caption={caption}
+            mediaType={mediaType}
+            onPressQuiz={() => matchedUser && navigate('MomentsQuiz', { ...matchedUser })}
+            onPressMediaType={setMediaType}
+            selectedMoment={selectedMoment}
+            onChangeCaption={onChangeCaption}
+            onSelectedMoment={onSelectedMoment}
+            onPressNext={() => goToMomentsUpload()}
+            onPressNextText={() => {
+              if (!moments[0]) return;
+              dispatch(setSelectedMoment(moments[0]));
+            }}
+            sectionHeight={sizes.cameraBottomComponentHeight}
+            showNextBtn={moments?.length > 0}
+          />
+        </View>
+      </KeyboardAvoid>
+    </SafeAreaView>
   );
 };
 

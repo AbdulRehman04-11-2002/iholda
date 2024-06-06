@@ -14,11 +14,27 @@ async function requestUserPermission() {
   }
 }
 
-export const notificationPermission = () => {
+const checkAndroidPermission = async () => {
+  try {
+    const permission = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
+    const result = await PermissionsAndroid.request(permission);
+    return result === PermissionsAndroid.RESULTS.GRANTED;
+  } catch (error) {
+    console.error('Failed to request notification permission', error);
+    return false;
+  }
+};
+
+export const notificationPermission = async () => {
   if (Platform.OS === 'ios') {
-    requestUserPermission();
+    await requestUserPermission();
   } else if (Platform.OS === 'android') {
-    PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    const granted = await checkAndroidPermission();
+    if (granted) {
+      console.log('Notification permission granted');
+    } else {
+      console.log('Notification permission denied');
+    }
   }
 };
 

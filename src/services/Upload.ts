@@ -1,6 +1,5 @@
 import axios from 'axios';
 // import BackgroundService from 'react-native-background-actions';
-import * as RNFS from '@dr.pogodin/react-native-fs';
 import Api from './Api';
 import RNFetchBlob from 'react-native-blob-util';
 import { storage } from '../../App';
@@ -88,21 +87,17 @@ export const uploadFile = async (
 ) => {
   const uploadUrl = `${Api.baseUrl}post/upload`;
 
-  const result = storage.getString('tokensAndQueryId');
-  const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
-
-  RNFetchBlob
-    .fetch(
-      'POST',
-      uploadUrl,
-      {
-        //... some headers,
-        ...Api._getAuthorization(accessToken),
-        'Content-Type': 'multipart/form-data',
-        // Connection: 'close',
-      },
-      data
-    )
+  RNFetchBlob.fetch(
+    'POST',
+    uploadUrl,
+    {
+      //... some headers,
+      ...Api._getAuthorization(),
+      'Content-Type': 'multipart/form-data',
+      // Connection: 'close',
+    },
+    data
+  )
     .uploadProgress(async (written, total) => {
       const progress = ((written / total) * 100).toString();
       let progressPercentage = parseInt(progress);

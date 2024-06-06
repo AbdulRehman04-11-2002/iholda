@@ -20,7 +20,7 @@ import { notificationPermission } from './src/utils/permissions';
 {
   !__DEV__ &&
     Sentry.init({
-      dsn: 'https://cdef76f6ade83e9e37b6595f71c287d4@o4506960797171712.ingest.us.sentry.io/4506960801562624',
+      dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
       tracesSampleRate: 1.0,
     });
 }
@@ -112,4 +112,6 @@ const App = () => {
   );
 };
 
-export default Sentry.wrap(App);
+const EnvBasedApp = __DEV__ ? App : Sentry.wrap(App);
+
+export default EnvBasedApp;

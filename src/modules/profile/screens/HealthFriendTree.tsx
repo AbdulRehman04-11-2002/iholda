@@ -6,13 +6,14 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import { useRoute } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
@@ -22,6 +23,7 @@ import TreeProductionLevelHealth from './TreeProductionLevelHealth';
 import AddButton from '../../../../assets/svg/FriendTreeAddButton.svg';
 import HarvestButtonEmpty from '../../../../assets/svg/HarvestButton.svg';
 import HarvestButtonFilled from '../../../../assets/svg/HarvestButtonFilled.svg';
+import colors from '../../../theme/colors';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -29,38 +31,44 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const [TreeData, setTreeData] = React.useState<any>();
   const [timeDifference, setTimeDifference] = React.useState('0d : 00h : 00m : 00s');
-  console.log(TreeData, 'treeData');
+  // console.log(TreeData, 'treeData');
   const userData = useSelector(selectUser);
   const otherUser = notification?.sender || friend;
   const tree_health = TreeData?.health;
 
   const TREE_LEVEL =
-    tree_health < 300
+    tree_health <= 300
       ? 0
-      : tree_health < 400
+      : tree_health <= 400
       ? 1
-      : tree_health < 500
+      : tree_health <= 500
       ? 2
-      : tree_health < 600
+      : tree_health <= 600
       ? 3
-      : tree_health < 700
+      : tree_health <= 700
       ? 4
-      : tree_health < 800
+      : tree_health <= 800
       ? 5
-      : tree_health < 900
+      : tree_health <= 900
       ? 6
-      : tree_health < 1000
+      : tree_health > 900
       ? 7
-      : -1;
+      : 7;
 
   useEffect(() => {
     getTreeData();
-  }, []);
+  }, [TreeData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      getTreeData();
+    }, [])
+  );
 
   useEffect(() => {
     let intervalId: any = null;
     if (!!TreeData) {
-      const targetTime = new Date(TreeData.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000; // Example: 7 days from creation
+      const targetTime = new Date(TreeData?.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000; // Example: 7 days from creation
       intervalId = setInterval(() => {
         const now = new Date().getTime();
         const diffInMs = targetTime - now;
@@ -92,6 +100,8 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const handleHarvest = async () => {
     if (TreeData?.harvestCapacity === TreeData?.harvestedApplesCount) {
+      console.log('ifffff');
+
       Toast.show({
         type: 'info',
         text1: 'Harvesting Capacity Reached',
@@ -103,9 +113,14 @@ const HealthFriendTree = ({ navigation }: any) => {
       });
     } else {
       try {
-        const response = await Api.HarvestApples(treeId);
+        const response: any = await Api.HarvestApples(treeId);
+        console.log('responseeee', response);
+        Toast.show({
+          type: 'info',
+          text1: response.message,
+        });
         navigation.navigate('Harvesting', {
-          TreeData,
+          TreeData: response.data,
         });
       } catch (error) {
         console.log('🚀 ~ handleModal ~ error:', error);
@@ -121,12 +136,16 @@ const HealthFriendTree = ({ navigation }: any) => {
     if (!!otherUser) {
       try {
         const response: any = await Api.GetTreeById(treeId);
+        // console.log("gettreeby id",response)
         setTreeData(response?.data);
       } catch (error) {
         console.log('🚀 ~ getTreeData ~ error:', error);
+        let errorMessage = 'Something went wrong, try again.';
+        const errorObject = JSON.parse(error?.message || '');
+        errorMessage = errorObject?.message || errorMessage;
         Toast.show({
           type: 'error',
-          text1: 'Something went wrong try again.',
+          text1: errorMessage,
         });
       }
     }
@@ -165,13 +184,21 @@ const HealthFriendTree = ({ navigation }: any) => {
           className="absolute left-0 top-0 bottom-0 bg-[#fcad61]"
         />
         <Image
+          resizeMode="contain"
           source={require('../../../../assets/images/apple.png')}
           className="absolute left-6 w-6 h-8"
         />
-        <Text
-          className={`${text({
-            type: 'b20',
-          })} font-black tracking-wide relative`}>{`${TreeData?.applesProduced}/${TreeData?.maxApples}`}</Text>
+
+        {TreeData ? (
+          <Text
+            className={`${text({
+              type: 'b20',
+            })} font-black tracking-wide relative`}>
+            {`${TreeData?.applesProduced}/${TreeData?.maxApples}`}
+          </Text>
+        ) : (
+          <ActivityIndicator color={colors.saffron} />
+        )}
       </View>
     );
   };
@@ -261,7 +288,7 @@ const HealthFriendTree = ({ navigation }: any) => {
               {TreeData?.level > 0 ? <HarvestButtonFilled /> : <HarvestButtonEmpty />}
             </Pressable>
             <Text className={`${text({ type: 'r10' })} pt-4 text-center text-black font-Regular`}>
-              You can harvest every 1 hour. Production will stop when cap is reached and will only
+              You can harvest every 1 hour.Production will stop when cap is reached and will only
               continue when you harvest.
             </Text>
           </View>
@@ -284,7 +311,13 @@ const Level_0 = () => {
 };
 
 const Level_1 = () => {
-  return <Image source={require('../../../../assets/images/seedling.png')} className="h-50 w-50" />;
+  return (
+    <Image
+      source={require('../../../../assets/images/seedling.png')}
+      style={{ height: 150, width: 100, marginTop: -50 }}
+      className="h-50 w-50"
+    />
+  );
 };
 
 const Level_2 = () => {
@@ -303,7 +336,7 @@ const Level_3 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/plant.png')}
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      style={{ height: 250, width: 230, marginTop: -155, marginLeft: -60 }}
     />
   );
 };
@@ -313,8 +346,8 @@ const Level_4 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/tree.png')}
-      // className="h-36 w-36"
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      // className="bg-red h-38 w-32"
+      style={{ height: 250, width: 240, marginTop: -150, marginLeft: -65 }}
     />
   );
 };
@@ -324,7 +357,7 @@ const Level_5 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/tree_with_flowers.png')}
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      style={{ height: 250, width: 240, marginTop: -155, marginLeft: -65 }}
     />
   );
 };
@@ -334,7 +367,7 @@ const Level_6 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/tree_with_fruit.png')}
-      style={{ height: 250, width: 300, marginTop: -160, marginLeft: -80 }}
+      style={{ height: 250, width: 240, marginTop: -155, marginLeft: -65 }}
     />
   );
 };
@@ -344,7 +377,7 @@ const Level_7 = () => {
     <Image
       resizeMode="contain"
       source={require('../../../../assets/images/fully_grown_tree.png')}
-      style={{ height: 150, width: 100, marginTop: -60 }}
+      style={{ height: 250, width: 240, marginTop: -155, marginLeft: -65 }}
     />
   );
 };

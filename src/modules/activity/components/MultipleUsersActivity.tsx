@@ -15,6 +15,7 @@ type Props = {
   onPress?: any;
   user1Photo?: any;
   user2Photo?: any;
+  tree?: any;
   onPressAvatar1?: () => void;
   onPressAvatar2?: () => void;
 };
@@ -30,6 +31,7 @@ const MultipleUsersActivity = ({
   time,
   onPress,
   user2Photo,
+  tree,
 }: Props) => {
   const userData: any = useSelector(userSelector)?.user;
   return (

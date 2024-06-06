@@ -212,7 +212,7 @@ const PostCameraScreen = () => {
   }, []);
 
   return (
-    <>
+    <SafeAreaView style={StyleSheet.absoluteFill}>
       <View className="flex-1  justify-between bg-black">
         {device && isActive ? (
           <SafeAreaView style={StyleSheet.absoluteFill}>
@@ -390,7 +390,7 @@ const PostCameraScreen = () => {
           </View>
         </View>
       </View>
-    </>
+    </SafeAreaView>
   );
 };
 

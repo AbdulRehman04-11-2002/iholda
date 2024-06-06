@@ -54,6 +54,7 @@ import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalc
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 import { useQuery } from 'react-query';
 import { MMKV } from 'react-native-mmkv';
+import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
@@ -68,7 +69,6 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 
 export default function MainNavigator({ fcmToken }: any) {
   const tokens = useSelector(tokensSelector);
-  const queryId = useSelector(queryIdSelector);
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
   const { status } = userAppInit();
@@ -94,9 +94,13 @@ export default function MainNavigator({ fcmToken }: any) {
 
   React.useEffect(() => {
     socketService.initializeSocket();
-    Api.setQueryIdValue(queryId);
-    Api.setTokenValue(tokens.token);
+    Api.setToken(tokens.token);
   }, []);
+
+  React.useEffect(() => {
+    // Update ApiClass with the new token whenever it changes in the Redux store
+    Api.setToken(tokens.token);
+  }, [tokens]);
 
   React.useEffect(() => {
     if (fcmToken !== '') {
@@ -178,6 +182,11 @@ export default function MainNavigator({ fcmToken }: any) {
             name="PlasticApproveScreen"
             options={commonOptions}
             component={AgentPlasticApprovedScreen}
+          />
+          <MainStack.Screen
+            name="RestaurantSingleUserList"
+            options={commonOptions}
+            component={RestaurantSingleUserList}
           />
 
           {/* <MainStack.Screen

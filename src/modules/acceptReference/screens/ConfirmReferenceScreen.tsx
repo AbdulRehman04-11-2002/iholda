@@ -13,7 +13,7 @@ import { useRoute } from '@react-navigation/native';
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId, notification }: any = params || {};
-
+  
   const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
   console.log(selectedNotification, 'selectedNotification');
   const isSmallScreen = height < 700;
@@ -24,11 +24,23 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         const reqBody = {
           requestStatus: status === 'accepted' ? 'accept' : 'reject',
         };
-        // const result = await Api.AcceptOrRejectSeed(treeId, reqBody);
+        const result = await Api.AcceptOrRejectSeed(treeId, reqBody);
+        // console.log("result reject",result)
+        if (status === 'rejected') {
+         navigation.goBack()
+          return;
+        }
         navigation.navigate('PlantFriendTree', { treeId, notification });
         return;
-      } catch (error) {
+      } catch (error:any) {
         console.log('🚀 ~ handleStatusPress ~ error:', error);
+        let errorMessage = 'Something went wrong, try again.';
+        const errorObject = JSON.parse(error?.message || '');
+        errorMessage = errorObject?.message || errorMessage;
+        Toast.show({
+          type: 'error',
+          text1: errorMessage
+        });
         return;
       }
     }

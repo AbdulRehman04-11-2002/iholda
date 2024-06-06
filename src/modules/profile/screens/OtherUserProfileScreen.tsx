@@ -44,7 +44,7 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
     try {
       const response = await fetch(Api.baseUrl + `user?userId=${otherUserProfileId}`, {
         method: 'GET',
-        headers: Api._getAuthorization(tokenSelector.token),
+        headers: { ...Api._getAuthorization() },
       });
       if (response.status !== 200) return;
       const data = await response.json();

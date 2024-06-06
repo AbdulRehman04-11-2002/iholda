@@ -7,8 +7,6 @@ import Toast from 'react-native-toast-message';
 
 const BorrowSeed = ({ navigation, route }: any) => {
   const { otherUser } = route?.params;
-  console.log('🚀 ~ BorrowSeed ~ otherUser:', otherUser);
-
   const handleProceed = async () => {
     try {
       console.log('res');
@@ -45,8 +43,8 @@ const BorrowSeed = ({ navigation, route }: any) => {
 
         <View className="flex-1 justify-end mb-20 px-8 items-center gap-3">
           <Text className={`${text({ type: 'r10' })} text-center`}>
-            To borrow this seed, both you and user2 will need to deposit 50cp each and this will be
-            refunded into your accounts when you meet each other.
+            To borrow this seed, both you and {otherUser?.userName} will need to deposit 50cp each
+            and this will be refunded into your accounts when you meet each other.
           </Text>
           <Pressable className="bg-[#117025] px-10 py-3 rounded-full" onPress={handleProceed}>
             <Text className={`${text({ type: 'r12' })} font-black text-white`}>

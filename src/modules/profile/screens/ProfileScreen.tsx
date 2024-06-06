@@ -63,7 +63,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
         : currentPage;
       dispatch(fetchFunction(payload));
     }
-  }, [dispatch, isRecordButtonVisible, selectedUserData?._id, index]);
+  }, [isRecordButtonVisible, selectedUserData?._id, index]);
 
   const handleEndReached = () => {
     if (currentPage < totalPages) {
@@ -143,7 +143,12 @@ const ProfileScreen = ({ route, navigation }: any) => {
         metsUserId={user?._id}
         key={0}
       />,
-      <Community cp={data?.data.user?.cp ?? '0'} lastcp={data?.data.user?.lastCp} key={1} />,
+      <Community
+        cp={data?.data.user?.cp ?? '0'}
+        lastcp={data?.data.user?.lastCp}
+        key={1}
+        flatListRef={flatListRef}
+      />,
       <Wallet key={2} />,
       <Slide key={3} handleRecordButtonShow={handleRecordButtonShow} />,
     ]?.[index] || [];

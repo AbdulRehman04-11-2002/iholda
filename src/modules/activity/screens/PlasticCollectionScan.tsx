@@ -39,9 +39,9 @@ const PlasticCollectionScreen = () => {
   const { hasPermission, requestPermission } = useCameraPermission();
   const [sccannedQrCode, setScannedQrCode] = useState('');
   const isFocused = useIsFocused();
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
+  // const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
   const { navigate } = useNavigation<NavigationProp<any>>();
-  const { user } = useSelector(userSelector);
+  const userData = useSelector(userSelector);
   const device = useCameraDevice('back');
 
   const { mutate, isLoading } = useMutation(Api.agentScan, {
@@ -128,7 +128,7 @@ const PlasticCollectionScreen = () => {
           onPress={() => {
             mutate({
               queryId: sccannedQrCode,
-              agentId: data?.data?.plasticAgent?.agentId,
+              agentId: userData.user?.plasticAgent?.agentId,
             });
             // navigate('ModifyConfirmPlastic');
           }}

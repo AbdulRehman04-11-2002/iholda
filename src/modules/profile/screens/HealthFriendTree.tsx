@@ -53,7 +53,7 @@ const HealthFriendTree = ({ navigation }: any) => {
       ? 6
       : tree_health > 900
       ? 7
-      : 7;
+      : -1;
 
   useEffect(() => {
     getTreeData();
@@ -138,7 +138,7 @@ const HealthFriendTree = ({ navigation }: any) => {
         const response: any = await Api.GetTreeById(treeId);
         // console.log("gettreeby id",response)
         setTreeData(response?.data);
-      } catch (error) {
+      } catch (error:any) {
         console.log('🚀 ~ getTreeData ~ error:', error);
         let errorMessage = 'Something went wrong, try again.';
         const errorObject = JSON.parse(error?.message || '');
@@ -205,7 +205,10 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   return (
     <View className="flex-1 bg-white">
-      <FreindTreeHeader label="Friend Tree" wallet={true} TreeData={TreeData} />
+      {
+      TreeData?
+      ( <> 
+        <FreindTreeHeader label="Friend Tree" wallet={true} TreeData={TreeData} />
       <ScrollView className="flex-1">
         <View className="flex-1">
           {TREE_LEVEL > 0 && (
@@ -294,6 +297,11 @@ const HealthFriendTree = ({ navigation }: any) => {
           </View>
         </View>
       </ScrollView>
+    </>):
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
+    <ActivityIndicator size="large" color={colors.saffron} /></View>
+   
+      }
     </View>
   );
 };

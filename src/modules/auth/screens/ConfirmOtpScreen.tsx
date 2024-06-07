@@ -4,8 +4,6 @@ import { NavigationProp, useNavigation, useRoute } from '@react-navigation/nativ
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useMutation } from 'react-query';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { getHitSlop, verticalScale } from '../../../utils/helpers';
 
@@ -14,13 +12,15 @@ import OTPInput from '../components/OTPInput';
 import { useSelector } from 'react-redux';
 import { userPhoneSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
-import { VerifyOTPMessage } from '../../../types/AuthTypes';
+import auth from '@react-native-firebase/auth';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
   const { goBack } = useNavigation();
   const phone = useSelector(userPhoneSelector);
   const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const updatedAt = new Date(route.params.updatedAt).getTime();
   const currentTime = Date.now();
@@ -41,27 +41,22 @@ const ConfirmOtpScreen = ({ route }: any) => {
     });
   };
 
-  const { error, isLoading, mutate } = useMutation(Api.verifyOtp, {
-    onSuccess: result => {
-      if (
-        result.message === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
-        result.message === VerifyOTPMessage.OTP_VERIFIED
-      ) {
-        navigate('UserAvatarAndUsernameUpdate');
-      }
-    },
-    onError: err => {
-      Toast.show({
-        type: 'error',
-        text1: err.message,
-      });
-    },
-  });
+  const verifyOtp = async () => {
+    setIsLoading(true);
+    try {
+      const { verificationId } = route.params;
+      const credential = auth.PhoneAuthProvider.credential(verificationId, otp);
+      console.log(credential, 'credential');
+      navigate('UserAvatarAndUsernameUpdate');
+    } catch (error) {
+      console.log(error, 'errror');
+      setErrorMessage('Invalid OTP');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  const onPressContinue = () => mutate({ otp });
-  const errorMessage = (error as { message: string })?.message;
-  const confirmMutationErrorMessage =
-    errorMessage === 'OTP not found' ? 'Invalid OTP' : errorMessage;
+  const onPressContinue = () => verifyOtp();
 
   const formatTime = time => {
     const minutes = Math.floor(time / 60000);
@@ -121,7 +116,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
             {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>
-        {__DEV__ && (
+        {/* {__DEV__ && (
           <Text
             className={text({
               type: 'm13',
@@ -129,7 +124,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
             })}>
             {Api._otp} is showed for only dev mode
           </Text>
-        )}
+        )} */}
         <Button
           title="Continue"
           type="borderedSolid"
@@ -140,7 +135,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
           customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
         />
       </ScrollView>
-      <ErrorModal errorText={confirmMutationErrorMessage} />
+      <ErrorModal errorText={errorMessage} />
     </View>
   );
 };

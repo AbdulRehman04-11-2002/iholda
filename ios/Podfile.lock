@@ -415,7 +415,7 @@ PODS:
   - react-native-pager-view (6.3.1):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - react-native-safe-area-context (4.10.3):
+  - react-native-safe-area-context (4.10.4):
     - React-Core
   - react-native-video (6.1.2):
     - RCT-Folly (= 2021.07.22.00)
@@ -424,7 +424,7 @@ PODS:
   - react-native-video/Video (6.1.2):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
-  - react-native-webview (13.10.2):
+  - react-native-webview (13.8.1):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
   - React-NativeModulesApple (0.72.14):
@@ -556,7 +556,7 @@ PODS:
     - React-Core
   - RNPermissions (4.1.5):
     - React-Core
-  - RNReanimated (3.8.1):
+  - RNReanimated (3.11.0):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
     - ReactCommon/turbomodule/core
@@ -564,16 +564,18 @@ PODS:
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
     - React-RCTImage
-  - RNSentry (5.22.3):
+  - RNSentry (5.20.0):
     - hermes-engine
     - React-Core
     - React-hermes
-    - Sentry/HybridSDK (= 8.26.0)
+    - Sentry/HybridSDK (= 8.21.0)
   - RNShare (10.2.1):
     - React-Core
   - RNSVG (13.14.1):
     - React-Core
-  - Sentry/HybridSDK (8.26.0)
+  - Sentry/HybridSDK (8.21.0):
+    - SentryPrivate (= 8.21.0)
+  - SentryPrivate (8.21.0)
   - SocketRocket (0.6.1)
   - VisionCamera (4.0.5):
     - VisionCamera/Core (= 4.0.5)
@@ -673,6 +675,7 @@ SPEC REPOS:
     - nanopb
     - PromisesObjC
     - Sentry
+    - SentryPrivate
     - SocketRocket
 
 EXTERNAL SOURCES:
@@ -863,9 +866,9 @@ SPEC CHECKSUMS:
   react-native-mmkv: b32f1737fe11d8df1a76a45eaa6e779d97fe3cbc
   react-native-netinfo: 48c5f79a84fbc3ba1d28a8b0d04adeda72885fa8
   react-native-pager-view: d99fbc999033dd0b8c0def2aa8ae7bd1f88d02d9
-  react-native-safe-area-context: b01d8f42d4e62a7be5a3e69fd332e0c7e67584c7
+  react-native-safe-area-context: 399a5859f6acbdf67f671c69b53113f535f3b5b0
   react-native-video: 6e80920694028e9b80ca93f3ce014e4b270c0c7f
-  react-native-webview: 3ca47966252829c90526faf2c7f7279abd6a4c35
+  react-native-webview: e3e628fa35b16dec62a9fd5f83711c4c83feafd3
   React-NativeModulesApple: e96337e41019c4301e001a0368158a275ee52dbd
   React-perflogger: daabc494c6328efc1784a4b49b8b74fca305d11c
   React-RCTActionSheet: 0e0e64a7cf6c07f1de73d1f0a92d26a70262b256
@@ -890,12 +893,13 @@ SPEC CHECKSUMS:
   RNFBMessaging: cad9f5dcd04671a01621135b55b892b8b2547da2
   RNGestureHandler: e8136f17f433457f317408580c27491a49f77a4c
   RNPermissions: da0163dc5517ad034d142d969bf6a67a330e7c52
-  RNReanimated: 068e508188021cbe24ae25c6cb2827d0abf6054e
+  RNReanimated: 44c3e49aeb06cb02d597c3ad00e57f8d0fbfcc62
   RNScreens: dc2dd6ebc31978d9346df2159962550e5316b71a
-  RNSentry: 7e184247ee04989474d12cce0b7ef7bc4a71632f
+  RNSentry: 5381e9284aec59a546e4a7d40e33ad0839b99c1e
   RNShare: 0fad69ae2d71de9d1f7b9a43acf876886a6cb99c
   RNSVG: af3907ac5d4fa26a862b75a16d8f15bc74f2ceda
-  Sentry: 74a073c71c998117edb08f56f443c83570a31bed
+  Sentry: ebc12276bd17613a114ab359074096b6b3725203
+  SentryPrivate: d651efb234cf385ec9a1cdd3eff94b5e78a0e0fe
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   VisionCamera: 59949b04a51c00a52a6d7125425d01664792c9bd
   Yoga: c32e0be1a17f8f1f0e633a3122f7666441f52c82

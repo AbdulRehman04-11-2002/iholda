@@ -131,7 +131,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
           extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
           isLoading={isLoading}
           onPress={onPressContinue}
-          disabled={isLoading || otp.length !== 6}
+          disabled={isLoading || otp.length !== 6 || remainingTime === 0}
           customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
         />
       </ScrollView>

@@ -32,6 +32,7 @@ const SignUpScreen = ({ route }: any) => {
   const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(
     route?.params?.selectedCountry ?? INITIAL_SELECTED_COUNTRY
   );
+  const [isLoading, setIsLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const isVisibleKeyboard = useKeyboardVisible();
@@ -39,20 +40,33 @@ const SignUpScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
-  const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
+  const { mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
     onSuccess: async data => {
+      setIsLoading(true);
       if (data.navigateTo === 'ConfirmOtp') {
         try {
           const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
-          const confirmation = await auth().verifyPhoneNumber(formattedPhone);
+          const confirmation = await auth()
+            .verifyPhoneNumber(formattedPhone)
+            .on('state_changed', phoneAuthSnapshot => {
+              console.log('Snapshot state: ', phoneAuthSnapshot);
+              if (phoneAuthSnapshot.state === 'error') {
+                setIsLoading(false);
+                setErrorText('Failed to send OTP. Please try again.');
+                setModalVisible(true);
+              }
+            });
           console.log(confirmation, 'confirmationFirebase');
+          setIsLoading(false);
           navigate('ConfirmOtp', {
             verificationId: confirmation.verificationId,
             method: 'SMS', // or 'SMS'
             numWithoutCountryCode: phoneNumber,
             selectedCountry,
+            updatedAt: new Date().toISOString(),
           });
         } catch (error) {
+          setIsLoading(false);
           setErrorText('Failed to send OTP. Please try again.');
           setModalVisible(true);
         }
@@ -65,6 +79,7 @@ const SignUpScreen = ({ route }: any) => {
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
         });
+        setIsLoading(false);
         return;
       }
     },
@@ -77,21 +92,30 @@ const SignUpScreen = ({ route }: any) => {
             .verifyPhoneNumber(formattedPhone)
             .on('state_changed', phoneAuthSnapshot => {
               console.log('Snapshot state: ', phoneAuthSnapshot);
+              if (phoneAuthSnapshot.state === 'error') {
+                setIsLoading(false);
+                setErrorText('Failed to send OTP. Please try again.');
+                setModalVisible(true);
+              }
             });
           console.log(confirmation, 'confirmationFirebase');
+          setIsLoading(false);
           navigate('ConfirmOtp', {
             verificationId: confirmation.verificationId,
             method: 'SMS',
             phone: formattedPhone,
             numWithoutCountryCode: phoneNumber,
             selectedCountry,
+            updatedAt: error.data.updatedAt,
           });
         } catch (error) {
           console.log(error, 'error');
+          setIsLoading(false);
           setErrorText('Failed to send OTP. Please try again.');
           setModalVisible(true);
         }
       } else {
+        setIsLoading(false);
         setErrorText('Invalid phone number');
         setModalVisible(true);
       }

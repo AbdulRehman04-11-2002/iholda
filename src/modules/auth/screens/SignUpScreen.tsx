@@ -22,6 +22,7 @@ import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
 import auth, { firebase } from '@react-native-firebase/auth';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import { storage } from '../../../../App';
 
 const SignUpScreen = ({ route }: any) => {
   const { countries } = useLoadCountries();
@@ -46,6 +47,32 @@ const SignUpScreen = ({ route }: any) => {
       if (data.navigateTo === 'ConfirmOtp') {
         try {
           const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
+          const storedVerificationId = storage.getString('verificationId');
+          const storedPhoneNumber = storage.getString('phoneNumber');
+          const storedCreatedAt = storage.getString('createdAt');
+          if (storedVerificationId && storedPhoneNumber === formattedPhone && storedCreatedAt) {
+            const createdAt = new Date(storedCreatedAt);
+            const now = new Date();
+            const diff = (now.getTime() - createdAt.getTime()) / 1000;
+
+            if (diff < 600) {
+              setIsLoading(false);
+              navigate('ConfirmOtp', {
+                verificationId: storedVerificationId,
+                method: 'SMS',
+                numWithoutCountryCode: phoneNumber,
+                selectedCountry,
+                updatedAt: storedCreatedAt,
+                formattedPhone: formattedPhone.substring(1, formattedPhone.length),
+              });
+              return;
+            } else {
+              storage.delete('verificationId');
+              storage.delete('phoneNumber');
+              storage.delete('createdAt');
+            }
+          }
+
           const confirmation = await auth()
             .verifyPhoneNumber(formattedPhone)
             .on('state_changed', phoneAuthSnapshot => {
@@ -57,13 +84,17 @@ const SignUpScreen = ({ route }: any) => {
               }
             });
           console.log(confirmation, 'confirmationFirebase');
+          storage.set('verificationId', confirmation.verificationId);
+          storage.set('phoneNumber', formattedPhone);
+          storage.set('createdAt', new Date().toISOString());
+
           setIsLoading(false);
           navigate('ConfirmOtp', {
             verificationId: confirmation.verificationId,
-            method: 'SMS', // or 'SMS'
+            method: 'SMS',
             numWithoutCountryCode: phoneNumber,
             selectedCountry,
-            updatedAt: new Date().toISOString(),
+            formattedPhone,
           });
         } catch (error) {
           setIsLoading(false);
@@ -84,41 +115,9 @@ const SignUpScreen = ({ route }: any) => {
       }
     },
     onError: async (error: any) => {
-      if (error.message === 'cannot generate OTP within 10 minutes') {
-        const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
-        console.log(formattedPhone);
-        try {
-          const confirmation = await auth()
-            .verifyPhoneNumber(formattedPhone)
-            .on('state_changed', phoneAuthSnapshot => {
-              console.log('Snapshot state: ', phoneAuthSnapshot);
-              if (phoneAuthSnapshot.state === 'error') {
-                setIsLoading(false);
-                setErrorText('Failed to send OTP. Please try again.');
-                setModalVisible(true);
-              }
-            });
-          console.log(confirmation, 'confirmationFirebase');
-          setIsLoading(false);
-          navigate('ConfirmOtp', {
-            verificationId: confirmation.verificationId,
-            method: 'SMS',
-            phone: formattedPhone,
-            numWithoutCountryCode: phoneNumber,
-            selectedCountry,
-            updatedAt: error.data.updatedAt,
-          });
-        } catch (error) {
-          console.log(error, 'error');
-          setIsLoading(false);
-          setErrorText('Failed to send OTP. Please try again.');
-          setModalVisible(true);
-        }
-      } else {
-        setIsLoading(false);
-        setErrorText('Invalid phone number');
-        setModalVisible(true);
-      }
+      setIsLoading(false);
+      setErrorText('Invalid phone number');
+      setModalVisible(true);
     },
   });
 

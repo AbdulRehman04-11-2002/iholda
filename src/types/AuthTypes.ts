@@ -122,8 +122,8 @@ export type VerifyPhoneBeforeRegisterResponse = {
 };
 
 export enum VerifyPhoneBeforeRegisterMessage {
-  OTP_GENERATED_SUCCESSFULLY = 'OTP generated successfully',
-  PHONE_NUMBER_IS_EXIST = 'phone number is already registered',
+  USER_NOT_FOUND_CAN_GENERATE_OTP = 'User not available, you can register',
+  PHONE_NUMBER_IS_EXIST = 'User already registered',
 }
 
 export enum VerifyOTPMessage {

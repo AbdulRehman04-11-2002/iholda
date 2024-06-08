@@ -83,9 +83,13 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
   const user = useSelector(userSelector).user;
   const dispatch = useDispatch();
 
-  const handleConvert = async () => {
+  const handleEmptyInputs = () => {
     setTotalAmount('');
     setConvertedValue('');
+  };
+
+  const handleConvert = async () => {
+    handleEmptyInputs();
     try {
       const reqBody = {
         amount: totalAmount,
@@ -114,13 +118,18 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
       }
     } catch (error) {
       console.log('🚀 ~ handleConvert ~ error:', error);
+      const errorMessage = JSON.parse(error.message);
       Toast.show({
         type: 'error',
         text1: 'Conversion failed',
-        text2: error.message || 'An error occurred',
+        text2: errorMessage.message || 'An error occurred',
       });
     }
   };
+
+  useEffect(() => {
+    handleEmptyInputs();
+  }, [convertToCP]);
 
   const handleValues = (val: any) => {
     if (val === 'delete') {

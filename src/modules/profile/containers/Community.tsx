@@ -33,9 +33,14 @@ type Props = {
   percent?: boolean;
 };
 
-export const formatNumberInUnits = (number: number) => {
+export const formatNumberInUnits = (number: any) => {
   const removeTrailingZero = (formattedStr: string) =>
     formattedStr?.endsWith('.0') ? formattedStr?.slice(0, -2) : formattedStr;
+
+  if (typeof number !== 'number' || isNaN(number)) {
+    return '0';
+  }
+
   let formattedNumber = '';
   if (number < 1000) {
     formattedNumber = number?.toFixed(1);
@@ -83,13 +88,14 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
 
   const { user }: any = useSelector(userSelector);
   const userData = useSelector(selectUser);
+  const isMe = id => id === user?._id;
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
   const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
   const [loading, setLoading] = useState(false);
   const [metcheckloading, setMetCheckLoading] = useState(false);
-console.log('metcheckloading',metcheckloading)
+  console.log('metcheckloading', metcheckloading);
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
   };
@@ -115,10 +121,8 @@ console.log('metcheckloading',metcheckloading)
   useFocusEffect(
     React.useCallback(() => {
       getLast7daysMet();
- 
     }, [])
   );
-  
 
   useEffect(() => {
     getData();
@@ -186,7 +190,7 @@ console.log('metcheckloading',metcheckloading)
 
   const getLast7daysMet = async () => {
     try {
-      console.log("meeeeet checkinnnnngggg")
+      console.log('meeeeet checkinnnnngggg');
       setMetCheckLoading(true);
       console.log('test');
       const response: any = await Api.getAlreadyMetLast7Days(user?._id, otherUser?._id);
@@ -201,7 +205,7 @@ console.log('metcheckloading',metcheckloading)
         setMetCheckLoading(false);
       }
       console.log('🚀 ~ getLast7daysMet ~ error:', error);
-    } finally{
+    } finally {
       setMetCheckLoading(false);
     }
   };
@@ -317,7 +321,10 @@ console.log('metcheckloading',metcheckloading)
 
   const handleOpenTreeCurrentUser = (tree: any) => {
     const treeId: any = tree?._id;
-    navigation.navigate('HealthFriendTree', { treeId, friend:tree?.friend?._id === user?._id?tree?.user:tree?.friend });
+    navigation.navigate('HealthFriendTree', {
+      treeId,
+      friend: tree?.friend?._id === user?._id ? tree?.user : tree?.friend,
+    });
   };
   console.log('otheruser', otherUser);
 
@@ -357,32 +364,36 @@ console.log('metcheckloading',metcheckloading)
                   {!loading ? (
                     !otherUserTreeData ? (
                       <>
-                      {!metcheckloading?
-                      <>
-                        {userAlreadyMeet && (
-                          <View className="flex-row items-center justify-center">
-                            <View className="border-[2px] border-[#38c255] py-1 px-3 rounded-full">
-                              <Image
-                                source={require('../../../../assets/images/Seed.png')}
-                                className="w-8 h-8"
-                              />
-                            </View>
-                            <Text className="ml-2 font-black">1x</Text>
-                          </View>
+                        {!metcheckloading ? (
+                          <>
+                            {userAlreadyMeet && (
+                              <View className="flex-row items-center justify-center">
+                                <View className="border-[2px] border-[#38c255] py-1 px-3 rounded-full">
+                                  <Image
+                                    source={require('../../../../assets/images/Seed.png')}
+                                    className="w-8 h-8"
+                                  />
+                                </View>
+                                <Text className="ml-2 font-black">1x</Text>
+                              </View>
+                            )}
+                            <Pressable className="mt-5 items-center" onPress={handleStartTreeModal}>
+                              <View
+                                className={`${
+                                  userAlreadyMeet ? 'bg-[#117025]' : 'bg-[#707070]'
+                                } py-4 px-8 rounded-full`}>
+                                <Text
+                                  className={`${text({ type: 'l16' })} text-white tracking-wider`}>
+                                  Start a tree with{' '}
+                                  <Text className="font-black">{otherUser?.userName}</Text>
+                                </Text>
+                              </View>
+                            </Pressable>
+                          </>
+                        ) : (
+                          <ActivityIndicator color="black" />
                         )}
-                        <Pressable className="mt-5 items-center" onPress={handleStartTreeModal}>
-                          <View
-                            className={`${
-                              userAlreadyMeet ? 'bg-[#117025]' : 'bg-[#707070]'
-                            } py-4 px-8 rounded-full`}>
-                            <Text className={`${text({ type: 'l16' })} text-white tracking-wider`}>
-                              Start a tree with{' '}
-                              <Text className="font-black">{otherUser?.userName}</Text>
-                            </Text>
-                          </View>
-                        </Pressable>
-                        </>:<ActivityIndicator color="black" />}
-                        </>    
+                      </>
                     ) : (
                       <View className="mt-5 mb-8">
                         <Text
@@ -629,16 +640,23 @@ console.log('metcheckloading',metcheckloading)
                                 <View className="absolute left-1 bottom-1 flex-row items-center gap-2">
                                   <View className="w-6 h-6 rounded-full border-[1px] border-white relative -right-1 items-center justify-center overflow-hidden bg-white">
                                     <Image
-                                      source={{ uri: getImageLink(item.friend?._id === user?._id?item?.user?.photo?.mediaId:item?.friend?.photo?.mediaId) }}
+                                      source={{
+                                        uri: getImageLink(
+                                          item.friend?._id === user?._id
+                                            ? item?.user?.photo?.mediaId
+                                            : item?.friend?.photo?.mediaId
+                                        ),
+                                      }}
                                       className="h-full w-full"
                                     />
                                   </View>
                                   <Text
-                                  style={{flexShrink: 1,
-                                  }}
-                                   numberOfLines={1}
-                                   className={text({ type: 'r12', class: 'text-white' })}>
-                                    {item?.friend?._id === user?._id?item?.user?.userName:item?.friend?.userName}
+                                    style={{ flexShrink: 1 }}
+                                    numberOfLines={1}
+                                    className={text({ type: 'r12', class: 'text-white' })}>
+                                    {item?.friend?._id === user?._id
+                                      ? item?.user?.userName
+                                      : item?.friend?.userName}
                                   </Text>
                                 </View>
                               </View>

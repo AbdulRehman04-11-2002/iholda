@@ -31,7 +31,6 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   const [TreeData, setTreeData] = React.useState<any>();
   const [timeDifference, setTimeDifference] = React.useState('0d : 00h : 00m : 00s');
-  // console.log(TreeData, 'treeData');
   const userData = useSelector(selectUser);
   const otherUser = notification?.sender || friend;
   const tree_health = TreeData?.health;
@@ -57,7 +56,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   useEffect(() => {
     getTreeData();
-  }, [TreeData]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -136,9 +135,9 @@ const HealthFriendTree = ({ navigation }: any) => {
     if (!!otherUser) {
       try {
         const response: any = await Api.GetTreeById(treeId);
-        // console.log("gettreeby id",response)
+        console.log('gettreeby id', response);
         setTreeData(response?.data);
-      } catch (error:any) {
+      } catch (error: any) {
         console.log('🚀 ~ getTreeData ~ error:', error);
         let errorMessage = 'Something went wrong, try again.';
         const errorObject = JSON.parse(error?.message || '');
@@ -205,103 +204,116 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   return (
     <View className="flex-1 bg-white">
-      {
-      TreeData?
-      ( <> 
-        <FreindTreeHeader label="Friend Tree" wallet={true} TreeData={TreeData} />
-      <ScrollView className="flex-1">
-        <View className="flex-1">
-          {TREE_LEVEL > 0 && (
-            <View className="px-10">
-              <Image source={require('../../../../assets/images/Sun.png')} className="h-20 w-20" />
-            </View>
-          )}
-          {TREE_LEVEL > 1 && (
-            <View className="absolute top-28 left-2">
-              <Image source={require('../../../../assets/images/Tool.png')} className="h-12 w-12" />
-            </View>
-          )}
-          {TREE_LEVEL < 2 && (
-            <View className="mt-20 px-8 items-center">
-              <Text className={`${text({ type: 'b26' })} font-black text-[#868686]`}>
-                {timeDifference}
-              </Text>
-              <Text className={`${text({ type: 'r14' })} text-[#c2c2c2] mt-2`}>
-                Left for tree to start producing
-              </Text>
-            </View>
-          )}
-          <View className="flex-row items-center justify-between px-2 mt-28">
-            <View className="flex-row justify-center">
-              <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
-                <Image
-                  source={{ uri: getImageLink(otherUser?.photo?.mediaId) }}
-                  className="h-full w-full"
-                />
-              </View>
-              <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
-                <Image
-                  source={{ uri: getImageLink(userData?.photo?.mediaId) }}
-                  className="h-full w-full"
-                />
-              </View>
-            </View>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
-              className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
-              <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>
-              <View className="flex-row items-center gap-1">
-                <View className="bg-white rounded-sm px-1 border border-gray-400">
-                  <FontAwesome name="plus" color={'red'} size={15} />
+      {TreeData ? (
+        <>
+          <FreindTreeHeader label="Friend Tree" wallet={true} TreeData={TreeData} />
+          <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
+            <View className="flex-1">
+              <View className="flex-1 justify-between">
+                {TREE_LEVEL > 0 && (
+                  <View className="px-10">
+                    <Image
+                      source={require('../../../../assets/images/Sun.png')}
+                      className="h-20 w-20"
+                    />
+                  </View>
+                )}
+                {TREE_LEVEL > 1 && (
+                  <View className="absolute top-28 left-2">
+                    <Image
+                      source={require('../../../../assets/images/Tool.png')}
+                      className="h-12 w-12"
+                    />
+                  </View>
+                )}
+                {TREE_LEVEL < 2 && (
+                  <View className="mt-[20%] px-8 items-center">
+                    <Text className={`${text({ type: 'b26' })} font-black text-[#868686]`}>
+                      {timeDifference}
+                    </Text>
+                    <Text className={`${text({ type: 'r14' })} text-[#c2c2c2] mt-2`}>
+                      Left for tree to start producing
+                    </Text>
+                  </View>
+                )}
+                <View className="flex-row items-center justify-between px-2 mt-24">
+                  <View className="flex-row justify-center">
+                    <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -right-1 items-center justify-center overflow-hidden bg-white">
+                      <Image
+                        source={{ uri: getImageLink(otherUser?.photo?.mediaId) }}
+                        className="h-full w-full"
+                      />
+                    </View>
+                    <View className="w-8 h-8 rounded-full border-[3px] border-green-700 relative -left-1 items-center justify-center overflow-hidden bg-white">
+                      <Image
+                        source={{ uri: getImageLink(userData?.photo?.mediaId) }}
+                        className="h-full w-full"
+                      />
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() =>
+                      navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })
+                    }
+                    className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
+                    <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>
+                    <View className="flex-row items-center gap-1">
+                      <View className="bg-white rounded-sm px-1 border border-gray-400">
+                        <FontAwesome name="plus" color={'red'} size={15} />
+                      </View>
+                      <Text className={`${text({ type: 'r12' })}`}>{tree_health}</Text>
+                    </View>
+                  </TouchableOpacity>
                 </View>
-                <Text className={`${text({ type: 'r12' })}`}>{tree_health}</Text>
+                <View className="">
+                  <View
+                    style={{
+                      position: 'absolute',
+                      zIndex: 10,
+                      left: '50%',
+                      transform: [{ translateX: -50 }, { translateY: -50 }],
+                    }}>
+                    {handleRenderTreeLevel()}
+                  </View>
+                  <View className="mt-2 relative">
+                    <View className="w-full h-2 bg-[#537c2b]" />
+                    <View className="w-full h-52 bg-[#3c1f1b]" />
+                  </View>
+                </View>
+                <View className="mt-5 flex-row justify-between items-center">
+                  <View className="w-1/4" />
+                  {renderProgressBarContainer()}
+                  <Pressable
+                    onPress={() =>
+                      navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })
+                    }
+                    className="px-2 mt-1 w-1/4">
+                    <AddButton />
+                  </Pressable>
+                </View>
+                <Text className={`${text({ type: 'b14' })} text-center mt-2`}>
+                  Hourly Production
+                </Text>
+                <View className="mt-5 items-center px-8 mb-5">
+                  <Pressable onPress={handleHarvest} disabled={TreeData?.level === 0}>
+                    {TreeData?.level > 0 ? <HarvestButtonFilled /> : <HarvestButtonEmpty />}
+                  </Pressable>
+                  <Text
+                    className={`${text({ type: 'r10' })} pt-4 text-center text-black font-Regular`}>
+                    You can harvest every 1 hour. Production will stop when cap is reached and will
+                    only continue when you harvest.
+                  </Text>
+                </View>
               </View>
-            </TouchableOpacity>
-          </View>
-          <View className="">
-            {/* <View className={`absolute z-10 ${bigtree ? 'left-[35%]' : 'left-[43%]'} -top-4`}> */}
-            <View
-              style={{
-                position: 'absolute',
-                zIndex: 10,
-                // top: '50%',
-                left: '50%',
-                transform: [{ translateX: -50 }, { translateY: -50 }],
-              }}>
-              {handleRenderTreeLevel()}
             </View>
-            {/* </View> */}
-            <View className="mt-2 relative">
-              <View className="w-full h-2 bg-[#537c2b]" />
-              <View className="w-full h-52 bg-[#3c1f1b] " />
-            </View>
-          </View>
-          <View className="mt-5 flex-row justify-center items-center">
-            <View className="w-1/4" />
-            {renderProgressBarContainer()}
-            <Pressable
-              onPress={() => navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })}
-              className="px-2 mt-1 w-1/4">
-              <AddButton />
-            </Pressable>
-          </View>
-          <Text className={`${text({ type: 'b14' })} text-center mt-2`}>Hourly Production</Text>
-          <View className="mt-5 items-center px-8 mb-5">
-            <Pressable onPress={handleHarvest} disabled={TreeData?.level === 0}>
-              {TreeData?.level > 0 ? <HarvestButtonFilled /> : <HarvestButtonEmpty />}
-            </Pressable>
-            <Text className={`${text({ type: 'r10' })} pt-4 text-center text-black font-Regular`}>
-              You can harvest every 1 hour.Production will stop when cap is reached and will only
-              continue when you harvest.
-            </Text>
-          </View>
+          </ScrollView>
+        </>
+      ) : (
+        <View
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
+          <ActivityIndicator size="large" color={colors.saffron} />
         </View>
-      </ScrollView>
-    </>):
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
-    <ActivityIndicator size="large" color={colors.saffron} /></View>
-   
-      }
+      )}
     </View>
   );
 };

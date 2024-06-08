@@ -28,7 +28,7 @@ class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
-  BASE_PART_URL = BASE_URL; // <--dev
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/'
   // baseUrl = 'http://209.38.136.187:8000/api/'
@@ -74,25 +74,22 @@ class ApiClass {
 
   verifyPhoneBeforeRegister = async ({
     phone,
-    via = 'whatsapp',
   }: {
     phone: string;
-    via?: string;
   }): Promise<VerifyPhoneBeforeRegisterResponse> =>
     await this.externalApi
-      .url('otp/register')
+      .url('user/check-user')
       .post({
         phone,
-        via,
         role: 'user',
       })
       .json((result): VerifyPhoneBeforeRegisterResponse => {
-        this._otp = result.data.otp;
-        console.log(phone);
+        // this._otp = result.data.otp;
+        // console.log(phone);
         return {
           ...result,
           navigateTo:
-            result.message === VerifyPhoneBeforeRegisterMessage.OTP_GENERATED_SUCCESSFULLY &&
+            result.message === VerifyPhoneBeforeRegisterMessage.USER_NOT_FOUND_CAN_GENERATE_OTP &&
             'ConfirmOtp',
         };
       })
@@ -164,6 +161,16 @@ class ApiClass {
 
         return result;
       });
+
+  resetPasswordToken = async ({ phone }: { phone: string }) => {
+    try {
+      const url = `user/get-reset-token`;
+      const response = await this.externalApi.url(url).post({ phone: phone, role: 'user' }).json();
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
 
   confirmOtp = async ({ otp }: { otp: string }): Promise<{ status: number }> =>
     await this.externalApi

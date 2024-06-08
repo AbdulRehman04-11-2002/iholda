@@ -1,9 +1,9 @@
-import {useEffect, useState} from 'react';
-import {Modal, Pressable, Text, View} from 'react-native';
-import Animated, {SlideInDown} from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, Text, View } from 'react-native';
+import Animated, { SlideInDown } from 'react-native-reanimated';
 import Button from '../../components/Button';
 import Icons from '../../components/Icons';
-import {text} from '../../theme/text';
+import { text } from '../../theme/text';
 
 type Props = {
   errorText?: string;
@@ -45,9 +45,7 @@ const ErrorModal = ({
             </Pressable>
           )}
           <Icons.WarningIcon />
-          <Text className={text({type: 'r20', class: 'mt-4 mb-7'})}>
-            {errorText}
-          </Text>
+          <Text className={text({ type: 'r20', class: 'mt-4 mb-7 text-center' })}>{errorText}</Text>
           <Button
             title={btnTxt.toUpperCase()}
             customContainer="px-6"

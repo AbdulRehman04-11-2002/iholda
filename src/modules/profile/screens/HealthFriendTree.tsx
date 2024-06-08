@@ -54,16 +54,6 @@ const HealthFriendTree = ({ navigation }: any) => {
       ? 7
       : -1;
 
-  useEffect(() => {
-    getTreeData();
-  }, [TreeData]);
-
-  useFocusEffect(
-    useCallback(() => {
-      getTreeData();
-    }, [])
-  );
-
   useFocusEffect(
     useCallback(() => {
       getTreeData();

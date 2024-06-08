@@ -220,6 +220,7 @@ export type User = {
   plasticAgent: PlasticAgent;
   deactivated: boolean;
   influences: any;
+  appleCount: number;
 };
 
 export type LocationType = {

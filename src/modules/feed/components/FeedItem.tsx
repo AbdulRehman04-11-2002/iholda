@@ -380,7 +380,7 @@ const FeedItem = ({
         </View>
         {metCount ? (
           <View
-            className="absolute z-20 flex-row self-center items-center right-10"
+            className="absolute z-20 flex-row self-center items-center right-8"
             style={{ top: units.vh * 20 }}>
             <BorderedText size={50}>{metCount}</BorderedText>
           </View>

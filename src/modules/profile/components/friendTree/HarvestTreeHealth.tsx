@@ -47,6 +47,6 @@ export const TreeHealth = ({ health, level }: { health: number; level: number })
         </View>
       </View>
     </View>
-    <Text className="mt-2 text-[#707171] text-[16px] text-center w-24">Tree health</Text>
+    <Text className="mt-2 text-[#707171] text-[12px] text-center w-24">Tree health</Text>
   </View>
 );

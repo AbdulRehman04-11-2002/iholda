@@ -80,8 +80,8 @@ android {
         applicationId "com.ihold.user"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 23
-        versionName "1.2.0build1"
+        versionCode 24
+        versionName "1.2.5"
     }
     signingConfigs {
         debug {

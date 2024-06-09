@@ -16,6 +16,7 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUser } from '../../../store/userDataSlice';
+import auth, { firebase } from '@react-native-firebase/auth';
 
 export const useSignInActions = () => {
   const dispatch = useAppDispatch();
@@ -31,6 +32,7 @@ export const useSignInActions = () => {
       }
     >
   >();
+  const [otpLoading, setOtpLoading] = useState(false);
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
   const { mutate, isLoading, error } = useMutation(Api.signIn);
   const sendCodeMutation = useMutation(Api.sendCodeForForgotPin);
@@ -167,33 +169,67 @@ export const useSignInActions = () => {
     );
   };
 
-  const onPressConfirmOtpConfirmationModal = (param: any) => {
+  const onPressConfirmOtpConfirmationModal = async (param: any) => {
     if (!param) param = {};
-    sendCodeMutation.mutate(
-      { phoneNumber: params.phone },
-      {
-        onSuccess: result => {
-          setShowConfirmationModal(false);
-          navigate('EnterOtp', {
-            phone: params.phone,
-            otp: result.data.otp,
-            ...param,
-          });
-        },
-        onError: (error: any) => {
-          if (error.message === 'cannot generate OTP within 10 minutes') {
-            const updatedAt = error.data.updatedAt;
+    const formattedPhone = `${param.selectedCountry.phone}${param.numWithoutCountryCode}`;
 
-            navigate('EnterOtp', {
-              phone: params.phone,
-              updatedAt, // Pass updatedAt
-              otp: error.data.otp,
-              ...param,
-            });
+    const storedVerificationId = storage.getString('verificationId');
+    const storedPhoneNumber = storage.getString('phoneNumber');
+    const storedCreatedAt = storage.getString('createdAt');
+
+    const currentTime = new Date().getTime();
+    const tenMinutesInMillis = 10 * 60 * 1000;
+    const isWithinTenMinutes =
+      storedCreatedAt && currentTime - new Date(storedCreatedAt).getTime() < tenMinutesInMillis;
+
+    if (storedVerificationId && storedPhoneNumber === formattedPhone && isWithinTenMinutes) {
+      setShowConfirmationModal(false);
+      navigate('ConfirmOtp', {
+        phone: param.phone,
+        verificationId: storedVerificationId,
+        method: 'SMS',
+        numWithoutCountryCode: param.numWithoutCountryCode,
+        selectedCountry: param.selectedCountry,
+        type: 'resetPin',
+        updatedAt: storedCreatedAt,
+        formattedPhone: formattedPhone.substring(1, formattedPhone.length),
+      });
+      return;
+    } else {
+      storage.delete('verificationId');
+      storage.delete('phoneNumber');
+      storage.delete('createdAt');
+    }
+
+    try {
+      setShowConfirmationModal(false);
+      setOtpLoading(true);
+      const confirmation = await auth()
+        .verifyPhoneNumber(formattedPhone)
+        .on('state_changed', phoneAuthSnapshot => {
+          console.log('Snapshot state: ', phoneAuthSnapshot);
+          if (phoneAuthSnapshot.state === 'error') {
+            setErrorText('Failed to send OTP. Please try again.');
+            setModalVisible(true);
           }
-        },
-      }
-    );
+        });
+      storage.set('verificationId', confirmation.verificationId);
+      storage.set('phoneNumber', formattedPhone);
+      storage.set('createdAt', new Date().toISOString());
+      setOtpLoading(false);
+      navigate('ConfirmOtp', {
+        phone: param.phone,
+        verificationId: confirmation.verificationId,
+        method: 'SMS',
+        numWithoutCountryCode: param.numWithoutCountryCode,
+        selectedCountry: param.selectedCountry,
+        type: 'resetPin',
+        formattedPhone: formattedPhone.substring(1, formattedPhone.length),
+      });
+    } catch (error) {
+      setErrorText('Failed to send OTP. Please try again.');
+      setModalVisible(true);
+    }
   };
 
   return {
@@ -215,5 +251,6 @@ export const useSignInActions = () => {
     modalVisible,
     setModalVisible,
     errorText,
+    otpLoading,
   };
 };

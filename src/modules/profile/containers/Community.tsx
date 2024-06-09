@@ -88,7 +88,6 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
 
   const { user }: any = useSelector(userSelector);
   const userData = useSelector(selectUser);
-  const isMe = id => id === user?._id;
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
@@ -335,7 +334,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
           {!!otherUser ? (
             <ScrollView>
               <View className="flex-1 bg-white pt-6 px-6" style={{}}>
-                <View className="items-center justify-center pt-5 gap-5">
+                <View className="items-center justify-center pt-5 space-y-5">
                   <View
                     style={{ height: units.vw * 60, width: units.vw * 60 }}
                     className="bg-slate-800 rounded-full justify-center items-center">
@@ -444,7 +443,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   />
                 </View>
               </View>
-              {otherUserTreeData && otherUserTreeData?.isApproved ? (
+              {otherUserTreeData && otherUserTreeData?.seedAcceptedDate ? (
                 <View className="px-4 py-4 w-full">
                   <View className="flex-row items-center justify-between w-full">
                     <CommunityPoints cp={cp} lastcp={lastcp} extraHeadingClass="text-[12px]" />

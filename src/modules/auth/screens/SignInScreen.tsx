@@ -32,6 +32,7 @@ const SignInScreen = () => {
     errorText,
     modalVisible,
     setModalVisible,
+    otpLoading,
   } = useSignInActions();
 
   return (
@@ -62,7 +63,7 @@ const SignInScreen = () => {
             type="solid"
             title="Login"
             onPress={onSignIn}
-            isLoading={isLoading}
+            isLoading={isLoading || otpLoading}
             disabled={isLoading || pin.length !== 4}
           />
         </KeyboardAvoidingView>
@@ -70,6 +71,7 @@ const SignInScreen = () => {
         <Button
           type="ghost"
           title="forgot pin?"
+          disabled={otpLoading}
           onPress={() => setShowConfirmationModal(true)}
           customTextClass={text({ type: 'r20', class: 'text-white mb-4' })}
         />

@@ -7,7 +7,7 @@ import WelcomeScreen from './screens/WelcomeScreen';
 
 import ConfirmOtpScreen from './screens/ConfirmOtpScreen';
 import CreateUnlockPinScreen from './screens/CreateUnlockPinScreen';
-import EnterOptScreen from './screens/EnterOtpScren';
+// import EnterOptScreen from './screens/EnterOtpScren';
 import EnterReferralCodeScreen from './screens/EnterReferralCodeScreen';
 import ReferralCodeSuccessfulScreen from './screens/ReferralCodeSuccessfulScreen';
 import ResetPinScreen from './screens/ResetPinScreen';
@@ -86,7 +86,7 @@ export default function AuthStackNavigator() {
         name="ReferralCodeSuccessful"
         component={ReferralCodeSuccessfulScreen}
       />
-      <AuthStack.Screen options={commonOptions} name="EnterOtp" component={EnterOptScreen} />
+      {/* <AuthStack.Screen options={commonOptions} name="EnterOtp" component={EnterOptScreen} /> */}
       <AuthStack.Screen options={commonOptions} name="ResetPin" component={ResetPinScreen} />
 
       <AuthStack.Screen

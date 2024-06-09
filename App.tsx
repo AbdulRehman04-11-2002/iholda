@@ -11,11 +11,14 @@ import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MMKV } from 'react-native-mmkv';
-export const storage = new MMKV();
-LogBox.ignoreAllLogs(); //Ignore all log notifications
 import messaging from '@react-native-firebase/messaging';
 import * as Sentry from '@sentry/react-native';
 import { notificationPermission } from './src/utils/permissions';
+import appCheck, { firebase } from '@react-native-firebase/app-check';
+import { FIREBASE_APPCHECK_DEBUG_TOKEN } from './src/utils/constants';
+
+export const storage = new MMKV();
+LogBox.ignoreAllLogs(); // Ignore all log notifications
 
 {
   !__DEV__ &&
@@ -24,15 +27,10 @@ import { notificationPermission } from './src/utils/permissions';
       tracesSampleRate: 1.0,
     });
 }
+
 const queryClient = new QueryClient();
 
 const toastConfig: ToastConfig = {
-  /*
-     create a completely new type - `tomatoToast`,
-    building the layout from scratch.
-    I can consume any custom `props` I want.
-    They will be passed when calling the `show` method (see below)
-  */
   appToast: ({ text1, text2 }) => (
     <View
       style={{
@@ -52,12 +50,6 @@ const toastConfig: ToastConfig = {
 
 const App = () => {
   const [fcmToken, setFcmToken] = useState('');
-  useEffect(() => {
-    notificationPermission();
-    messaging().setBackgroundMessageHandler(async remoteMessage => {
-      console.log('Message handled in the background!', remoteMessage);
-    });
-  }, []);
   const [networkErrorVisible, setNetworkErrorVisible] = useState(false);
 
   const checkNetworkStatus = async () => {
@@ -66,6 +58,33 @@ const App = () => {
       setNetworkErrorVisible(!state.isConnected);
     } catch (error) {
       console.error('Failed to check network status:', error);
+    }
+  };
+
+  const initializeAppCheck = async () => {
+    const rnfbProvider = firebase.appCheck().newReactNativeFirebaseAppCheckProvider();
+
+    rnfbProvider.configure({
+      android: {
+        provider: __DEV__ ? 'debug' : 'playIntegrity',
+        debugToken: FIREBASE_APPCHECK_DEBUG_TOKEN,
+      },
+      apple: {
+        provider: __DEV__ ? 'debug' : 'appAttestWithDeviceCheckFallback',
+        debugToken: FIREBASE_APPCHECK_DEBUG_TOKEN,
+      },
+    });
+
+    firebase.appCheck().initializeAppCheck({
+      provider: rnfbProvider,
+      isTokenAutoRefreshEnabled: true,
+    });
+
+    try {
+      const appCheckToken = await appCheck().getToken();
+      console.log('App Check Token:', appCheckToken.token);
+    } catch (error) {
+      console.error('Failed to get App Check Token:', error);
     }
   };
 
@@ -90,6 +109,8 @@ const App = () => {
     const unsubscribe = NetInfo.addEventListener(state => {
       setNetworkErrorVisible(!state.isConnected);
     });
+
+    initializeAppCheck();
 
     return unsubscribe;
   }, []);

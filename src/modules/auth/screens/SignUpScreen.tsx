@@ -20,7 +20,9 @@ import { height, verticalScale } from '../../../utils/helpers';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
+import auth, { firebase } from '@react-native-firebase/auth';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import { storage } from '../../../../App';
 
 const SignUpScreen = ({ route }: any) => {
   const { countries } = useLoadCountries();
@@ -31,42 +33,74 @@ const SignUpScreen = ({ route }: any) => {
   const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(
     route?.params?.selectedCountry ?? INITIAL_SELECTED_COUNTRY
   );
+  const [isLoading, setIsLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const [method, setMethod] = useState('Whatsapp');
-
   const isVisibleKeyboard = useKeyboardVisible();
-  const isSelectScreen = route?.params?.isSelectScreen;
-
+  // const isSelectScreen = route?.params?.isSelectScreen;
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
-  const OTPSender = useMutation(Api.verifyPhoneBeforeRegister, {
-    onSuccess: () => {
-      route?.params?.resetTimer();
-      goBack();
-    },
-    onError: err => {
-      if (err.message === 'cannot generate OTP within 10 minutes') {
-        route?.params?.resetTimer();
-        goBack();
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Something went wrong try again.',
-        });
-      }
-    },
-  });
-
-  const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
-    onSuccess: data => {
+  const { mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
+    onSuccess: async data => {
+      setIsLoading(true);
       if (data.navigateTo === 'ConfirmOtp') {
-        navigate(data.navigateTo, {
-          method: 'Whatsapp',
-          numWithoutCountryCode: phoneNumber,
-          selectedCountry,
-        });
+        try {
+          const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
+          const storedVerificationId = storage.getString('verificationId');
+          const storedPhoneNumber = storage.getString('phoneNumber');
+          const storedCreatedAt = storage.getString('createdAt');
+          if (storedVerificationId && storedPhoneNumber === formattedPhone && storedCreatedAt) {
+            const createdAt = new Date(storedCreatedAt);
+            const now = new Date();
+            const diff = (now.getTime() - createdAt.getTime()) / 1000;
+
+            if (diff < 600) {
+              setIsLoading(false);
+              navigate('ConfirmOtp', {
+                verificationId: storedVerificationId,
+                method: 'SMS',
+                numWithoutCountryCode: phoneNumber,
+                selectedCountry,
+                updatedAt: storedCreatedAt,
+                formattedPhone: formattedPhone.substring(1, formattedPhone.length),
+              });
+              return;
+            } else {
+              storage.delete('verificationId');
+              storage.delete('phoneNumber');
+              storage.delete('createdAt');
+            }
+          }
+
+          const confirmation = await auth()
+            .verifyPhoneNumber(formattedPhone)
+            .on('state_changed', phoneAuthSnapshot => {
+              console.log('Snapshot state: ', phoneAuthSnapshot);
+              if (phoneAuthSnapshot.state === 'error') {
+                setIsLoading(false);
+                setErrorText('Failed to send OTP. Please try again.');
+                setModalVisible(true);
+              }
+            });
+          console.log(confirmation, 'confirmationFirebase');
+          storage.set('verificationId', confirmation.verificationId);
+          storage.set('phoneNumber', formattedPhone);
+          storage.set('createdAt', new Date().toISOString());
+
+          setIsLoading(false);
+          navigate('ConfirmOtp', {
+            verificationId: confirmation.verificationId,
+            method: 'SMS',
+            numWithoutCountryCode: phoneNumber,
+            selectedCountry,
+            formattedPhone,
+          });
+        } catch (error) {
+          setIsLoading(false);
+          setErrorText('Failed to send OTP. Please try again.');
+          setModalVisible(true);
+        }
         return;
       }
       if (data.navigateTo === 'SignIn') {
@@ -76,24 +110,14 @@ const SignUpScreen = ({ route }: any) => {
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
         });
+        setIsLoading(false);
         return;
       }
     },
-    onError: (error: any) => {
-      if (error.message === 'cannot generate OTP within 10 minutes') {
-        const updatedAt = error.data.updatedAt;
-
-        navigate('ConfirmOtp', {
-          method: 'Whatsapp',
-          phone: `${selectedCountry.phone}${phoneNumber}`,
-          numWithoutCountryCode: phoneNumber,
-          selectedCountry,
-          updatedAt,
-        });
-      } else {
-        setErrorText('Invalid phone number');
-        setModalVisible(true);
-      }
+    onError: async (error: any) => {
+      setIsLoading(false);
+      setErrorText('Invalid phone number');
+      setModalVisible(true);
     },
   });
 
@@ -147,73 +171,12 @@ const SignUpScreen = ({ route }: any) => {
           selectedCountry={selectedCountry}
           onPressCountryCode={() => setShowCountriesModal(true)}
         />
-
-        {isSelectScreen ? (
-          <Text
-            onPress={goBack}
-            className={text({ type: 'r12', class: 'mt-4 mb-8 text-center' })}
-            style={{ color: 'white' }}>
-            Receive code through?
-          </Text>
-        ) : null}
-
-        {isSelectScreen ? (
-          <View className="flex-row justify-between gap-20 self-center">
-            <View className="flex-row items-center ">
-              <TouchableOpacity
-                onPress={() => setMethod('Whatsapp')}
-                className="border-[1.5px] border-white rounded-[5px] p-[2px]">
-                <AntDesign
-                  name="check"
-                  size={16}
-                  color={method !== 'Whatsapp' ? '#389DD6' : 'white'}
-                />
-              </TouchableOpacity>
-              <Text
-                onPress={() => setMethod('Whatsapp')}
-                className={text({ type: 'r14', class: 'text-white ml-2' })}>
-                Whatsapp
-              </Text>
-            </View>
-
-            <View className="flex-row items-center">
-              <TouchableOpacity
-                onPress={() => setMethod('SMS')}
-                className="border-[1.5px] border-white rounded-[5px] p-[2px]">
-                <AntDesign name="check" size={16} color={method !== 'SMS' ? '#389DD6' : 'white'} />
-              </TouchableOpacity>
-              <Text
-                onPress={() => setMethod('SMS')}
-                className={text({ type: 'r14', class: 'text-white ml-2' })}>
-                SMS
-              </Text>
-            </View>
-          </View>
-        ) : null}
         <Button
-          title={isSelectScreen ? 'Resend' : 'Continue'}
+          title={'Continue'}
           type="borderedSolid"
           extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
-          isLoading={isSelectScreen ? OTPSender.isLoading : isLoading}
+          isLoading={isLoading}
           onPress={() => {
-            if (isSelectScreen) {
-              const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
-              const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
-
-              dispatch(
-                setCountryCode({
-                  countryCode: selectedCountry.countryCode,
-                  phone: formattedPhoneWithoutPlus,
-                })
-              );
-              route?.params?.setMethod(method);
-              OTPSender.mutate({
-                phone: formattedPhoneWithoutPlus,
-                via: method === 'SMS' ? 'sim' : 'whatsapp',
-              });
-
-              return;
-            }
             setShowPhoneConfirmationModal(true);
           }}
           disabled={isLoading || !phoneNumber || phoneNumber.length < 4}

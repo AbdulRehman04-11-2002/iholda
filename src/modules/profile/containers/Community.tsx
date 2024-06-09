@@ -88,7 +88,6 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
 
   const { user }: any = useSelector(userSelector);
   const userData = useSelector(selectUser);
-  const isMe = id => id === user?._id;
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);

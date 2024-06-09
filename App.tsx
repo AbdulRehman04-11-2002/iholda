@@ -20,6 +20,14 @@ import { FIREBASE_APPCHECK_DEBUG_TOKEN } from './src/utils/constants';
 export const storage = new MMKV();
 LogBox.ignoreAllLogs(); // Ignore all log notifications
 
+{
+  !__DEV__ &&
+    Sentry.init({
+      dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
+      tracesSampleRate: 1.0,
+    });
+}
+
 const queryClient = new QueryClient();
 
 const toastConfig: ToastConfig = {

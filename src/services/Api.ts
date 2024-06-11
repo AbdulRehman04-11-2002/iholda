@@ -346,14 +346,27 @@ class ApiClass {
         return result;
       });
 
-  resetPinCodeFromCode = async ({ phoneNumber, pin }: { phoneNumber: string; pin: number }) =>
+  resetPinCodeFromCode = async ({
+    phoneNumber,
+    pin,
+    resetToken,
+  }: {
+    phoneNumber: string;
+    pin: number;
+    resetToken: string;
+  }) => {
+    console.log(resetToken, 'api reset');
     await this.externalApi
       .url('auth/reset-password')
+      .headers({
+        accessToken: resetToken,
+      })
       .put({ password: pin, confirmPassword: pin })
       .json(result => {
         console.log(result, 'dddddddddddddd');
         return result;
       });
+  };
 
   getPlasticSizes = async (): Promise<PlasticItemType[]> =>
     await this.externalApi

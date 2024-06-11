@@ -72,6 +72,7 @@ const SignUpScreen = ({ route }: any) => {
               storage.delete('createdAt');
             }
           }
+          console.log("🚀 ~ SignUpScreen ~ formattedPhone:", formattedPhone)
 
           const confirmation = await auth()
             .verifyPhoneNumber(formattedPhone)

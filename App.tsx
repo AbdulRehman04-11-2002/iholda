@@ -105,7 +105,9 @@ const App = () => {
     };
 
     fetchAndLogToken();
+  }, [messaging]);
 
+  useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
       setNetworkErrorVisible(!state.isConnected);
     });

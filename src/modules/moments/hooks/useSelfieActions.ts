@@ -14,7 +14,7 @@ import { sH, wH } from '../../../utils/helpers';
 import { useHardwarePermission } from './useHardwarePermission';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: any) => {
+export const useSelfieActions = (defaultVideoDuration = 5 * 60, device) => {
   const timerRef = useRef(0);
   const [videoDuration] = useState(defaultVideoDuration);
   const dispatch = useAppDispatch();
@@ -28,7 +28,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
   const { bottom, top } = useSafeAreaInsets();
   const [elapsedTime, setElapsedTime] = useState(0);
 
-  const takeShot = async (cb?: () => void) => {
+  const takeShot = async cb => {
     try {
       console.log('Photo');
       const photo = await cameraRef?.current?.takePhoto({});
@@ -53,11 +53,11 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
     }
   };
 
-  const startRecording = async (cb2?: (d: any) => void) => {
+  const startRecording = async cb2 => {
     setIsRecording(true); // Start recording
 
     try {
-      cameraRef.current?.startRecording({
+      await cameraRef.current?.startRecording({
         videoCodec: 'h264',
         videoBitRate: 'normal',
         onRecordingFinished: video => {
@@ -79,6 +79,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
               size: 10,
             })
           );
+          setIsRecording(false);
         },
         onRecordingError: error => {
           console.error('Recording Error:', error);
@@ -91,8 +92,18 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
     }
   };
 
-  const onPressRecordButton = (cb?: () => void, cb2?: (d: any) => void) => {
-    console.log(cb2);
+  const stopRecording = async () => {
+    if (!isRecording) return;
+    setIsRecording(false);
+    setRecordTimeCounter(5);
+    try {
+      await cameraRef.current?.stopRecording();
+    } catch (error) {
+      console.error('Error stopping recording:', error);
+    }
+  };
+
+  const onPressRecordButton = (cb, cb2) => {
     if (!device) {
       Alert.alert('Device not ready', 'The camera is not ready yet.');
       return;
@@ -107,14 +118,8 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
     if (cb) cb();
   };
 
-  const stopRecording = async () => {
-    setIsRecording(false);
-    setRecordTimeCounter(5);
-    cameraRef.current?.stopRecording();
-  };
-
   useEffect(() => {
-    let interval: any;
+    let interval;
     if (isRecording) {
       interval = setInterval(() => {
         setElapsedTime(prevTime => prevTime + 1);
@@ -132,7 +137,7 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
   };
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval;
     timerRef.current = 0;
 
     if (isRecording && videoDuration) {
@@ -155,19 +160,15 @@ export const useSelfieActions = (defaultVideoDuration: number = 5 * 60, device: 
 
   const onDeleteMoment = (value: MomentType) => {
     dispatch(deleteMoment(value.id));
-    // RNFS?.deleteAsync(value.localUri);
   };
 
   const onSelectedMoment = (value?: MomentType | undefined) => dispatch(setSelectedMoment(value));
 
   const onChangeCaption = (value: string) => dispatch(setCaption(value));
 
-  useEffect(
-    () => () => {
-      onSelectedMoment();
-    },
-    []
-  );
+  useEffect(() => {
+    onSelectedMoment();
+  }, []);
 
   const height = Platform.select({ android: wH, ios: sH }) || 0;
   const cameraHeight = (height - top - bottom) * 0.9;

@@ -79,8 +79,13 @@ const SignUpScreen = ({ route }: any) => {
               console.log('Snapshot state: ', phoneAuthSnapshot);
               if (phoneAuthSnapshot.state === 'error') {
                 setIsLoading(false);
-                setErrorText('Failed to send OTP. Please try again.');
+                const errorMessage =
+                  phoneAuthSnapshot?.error?.code === 'auth/invalid-phone-number'
+                    ? 'Invalid Phone Number. Please enter a valid phone number.'
+                    : 'Failed to send OTP. Please try again.';
+                setErrorText(errorMessage);
                 setModalVisible(true);
+                return;
               }
               if (phoneAuthSnapshot.state === 'sent') {
                 console.log(phoneAuthSnapshot, 'confirmationFirebase');

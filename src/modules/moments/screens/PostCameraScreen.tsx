@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Image,
   Platform,
   Pressable,
@@ -208,6 +209,20 @@ const PostCameraScreen = () => {
 
     return () => {
       dispatch(resetState());
+    };
+  }, []);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'background') {
+        setIsActive(false);
+      } else if (nextAppState === 'active') {
+        setIsActive(true);
+      }
+    });
+
+    return () => {
+      subscription.remove();
     };
   }, []);
 

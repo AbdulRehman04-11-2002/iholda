@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import Chat from '../components/Chat';
 import { ChatContact } from '../components/ChatContact';
 import { setReelSelectedUserId, toggleRecordButtonVisibility } from '../../../store/uiSlice';
@@ -32,8 +32,8 @@ export const Slide = ({ otherProfile, username }: any) => {
     <View style={{ flex: 1, backgroundColor: 'white', padding: 8 }}>
       {showChat || otherProfile ? (
         <Chat reelId={reelsId} userName={otherProfile && username} />
-      ) : (
-        chats?.data?.map((chat, index) => {
+      ) : chats?.data?.length > 0 ? (
+        chats.data.map((chat, index) => {
           const contact = getContact(chat);
           return (
             <ChatContact
@@ -46,6 +46,11 @@ export const Slide = ({ otherProfile, username }: any) => {
             />
           );
         })
+      ) : (
+        <Text
+          style={{ textAlign: 'center', marginTop: '30%', color: 'gray', marginHorizontal: '10%' }}>
+          Your contact list and chats will appear here once you start interacting with others.
+        </Text>
       )}
     </View>
   );

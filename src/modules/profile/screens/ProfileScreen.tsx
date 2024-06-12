@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
+import { BackHandler, Text, TouchableOpacity, View, RefreshControl, Platform } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -235,7 +235,10 @@ const ProfileScreen = ({ route, navigation }: any) => {
             alignItems: 'center',
             justifyContent: 'center',
             paddingTop: 9,
-            paddingBottom: 5,
+            paddingBottom: Platform.select({
+              android: 5,
+              ios: 15,
+            }),
             borderTopWidth: 0.7,
             borderColor: '#DDDDDD',
           }}>

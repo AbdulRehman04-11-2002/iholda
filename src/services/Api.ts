@@ -274,9 +274,9 @@ class ApiClass {
   }) =>
     await this.externalApi
       .url('user/referral-code')
-      // .headers({
-      //   ...headers,
-      // })
+      .headers({
+        ...headers,
+      })
       .put({ referralCode: referralCode.toString() })
       .json(result => result);
 
@@ -821,9 +821,9 @@ class ApiClass {
   getWaitingNumber = async (accessToken: string): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
-      // .headers({
-      //   ...this._getAuthorization(accessToken),
-      // })
+      .headers({
+        accessToken: accessToken,
+      })
       .get()
       .json(result => result);
 

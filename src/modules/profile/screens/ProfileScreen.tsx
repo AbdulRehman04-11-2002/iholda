@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { BackHandler, Text, TouchableOpacity, View, RefreshControl } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -9,12 +9,10 @@ import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
 import Profile from '../containers/Profile';
 import Wallet from '../containers/Wallet';
-import Shared from '../containers/Shared';
 import { selectUser, setUser } from '../../../store/userDataSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import Api from '../../../services/Api';
 import { useQuery } from 'react-query';
-import Work from '../containers/Work';
 import { useIsFocused } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
@@ -25,7 +23,6 @@ import {
   updateChatAndMoveToTop,
 } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
-import socketService from '../../../services/Socket';
 
 const selectChatPagination = state => ({
   currentPage: state.chat.chats.currentPage,
@@ -41,8 +38,8 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const { user } = useSelector(userSelector);
-  // console.log("🚀 ~ file: ProfileScreen.tsx:26 ~ ProfileScreen ~ user:", user?.basicVerification)
   const invitedBy = user?.invitedBy?.userName;
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
@@ -54,6 +51,8 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const messagePagination = useSelector(selectMessagePagination);
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
   const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
+
+  const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
 
   useEffect(() => {
     if (index === 3) {
@@ -102,7 +101,25 @@ const ProfileScreen = ({ route, navigation }: any) => {
     }
   }, [index]);
 
-  const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
+  const getUpdatedUserData = async () => {
+    await refetchUserData()
+      .then(response => {
+        dispatch(
+          setUser({
+            ...response.data?.data.user,
+            plasticAgent: response.data?.data?.plasticAgent,
+          })
+        );
+      })
+      .catch(err => console.log(err));
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      getUpdatedUserData();
+      refetch();
+    }
+  }, [isFocused]);
 
   const handleRecordButtonShow = () => {
     dispatch(toggleRecordButtonVisibility());
@@ -115,6 +132,12 @@ const ProfileScreen = ({ route, navigation }: any) => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
   });
 
+  const handleRefresh = () => {
+    setRefreshing(true);
+    getUpdatedUserData();
+    refetch().then(() => setRefreshing(false));
+  };
+
   const AgentRenderedComponent =
     [
       <Profile
@@ -125,9 +148,9 @@ const ProfileScreen = ({ route, navigation }: any) => {
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         key={0}
         metsUserId={user?._id}
+        refreshing={refreshing}
       />,
       <Community cp={data?.data.user?.cp ?? '0'} lastcp={data?.data.user?.lastCp} key={1} />,
-      // <Work key={2} />,
       <Wallet key={2} />,
       <Slide key={3} />,
     ]?.[index] || [];
@@ -152,27 +175,6 @@ const ProfileScreen = ({ route, navigation }: any) => {
       <Wallet key={2} />,
       <Slide key={3} handleRecordButtonShow={handleRecordButtonShow} />,
     ]?.[index] || [];
-
-  const getUpdatedUserData = async () => {
-    await refetchUserData()
-      .then(response => {
-        dispatch(
-          setUser({
-            ...response.data?.data.user,
-            plasticAgent: response.data?.data?.plasticAgent,
-          })
-        );
-      })
-      .catch(err => console.log(err));
-  };
-
-  useEffect(() => {
-    // dispatch(setUserInfo(data.data.user));
-    if (isFocused) {
-      getUpdatedUserData();
-      refetch();
-    }
-  }, [isFocused]);
 
   const onRightFling = ({ nativeEvent }) => {
     if (nativeEvent.state === State.ACTIVE) {
@@ -200,9 +202,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
             stickyHeaderIndices={[0]}
             ListFooterComponent={<View className="h-10" />}
             nestedScrollEnabled={false}
-            // horizontal
-            // onEndReached={index === 3 ? handleEndReached : null}
-            // onEndReachedThreshold={index === 3 ? 0.8 : null}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
             className={'flex-1'}
             renderItem={({ item }) => item}
             ListHeaderComponent={

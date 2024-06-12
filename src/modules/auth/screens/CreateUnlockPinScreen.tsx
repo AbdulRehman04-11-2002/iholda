@@ -395,7 +395,14 @@ const CreateUnlockPinScreen = () => {
           if (result?.statusCode === 200) {
             dispatch(setQrCode(result.data.user.userQrCode));
             // dispatch(setTokensAndQueryId({ accessToken: result.data.accessToken }));
-
+            storage.set(
+              'tokensAndQueryId',
+              JSON.stringify({
+                accessToken: result.data.accessToken,
+                refreshToken: result.data.refreshToken,
+              })
+            );
+            Api.setToken(result?.data?.accessToken);
             navigate('EnterReferralCode', {
               token: result?.data?.accessToken,
               refreshToken: result?.data?.refreshToken,

@@ -132,7 +132,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       const result = storage.getString('tokensAndQueryId');
 
       const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
-  
+
       const headers = new Headers();
       headers.append('accessToken', accessToken);
       setHeaders(headers);

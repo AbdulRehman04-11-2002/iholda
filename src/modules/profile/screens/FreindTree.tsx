@@ -3,11 +3,12 @@ import React from 'react';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import Screen from '../../../components/Screen';
 
 const FreindTree = ({ navigation, route }: any) => {
   const { otherUser } = route?.params;
   return (
-    <View className="flex-1 bg-white">
+    <Screen>
       <FreindTreeHeader label="Friend Tree" navigationBoolean={true} />
       <View className="flex-1">
         <View className="mt-20 px-8 items-center">
@@ -31,7 +32,7 @@ const FreindTree = ({ navigation, route }: any) => {
           </Pressable>
         </View>
       </View>
-    </View>
+    </Screen>
   );
 };
 

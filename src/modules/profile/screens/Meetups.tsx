@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Api from '../../../services/Api';
 import { useRoute } from '@react-navigation/native';
+import Screen from '../../../components/Screen';
 
 const Meetups = () => {
   const [data, setData] = React.useState([]);
@@ -29,14 +30,16 @@ const Meetups = () => {
     getData();
   }, []);
   return (
-    <View className="px-5 pt-7 bg-white flex-1">
-      <CommunityPointHeader label="Meetups" />
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="py-8">
-          <MeetupsList data={data} />
-        </View>
-      </ScrollView>
-    </View>
+    <Screen>
+      <View className="px-5 pt-7 flex-1">
+        <CommunityPointHeader label="Meetups" />
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View className="py-8">
+            <MeetupsList data={data} />
+          </View>
+        </ScrollView>
+      </View>
+    </Screen>
   );
 };
 

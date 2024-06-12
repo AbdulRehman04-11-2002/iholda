@@ -13,6 +13,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.svg';
 import CollectAllButton from '../../../../assets/svg/CollectAllButton.svg';
 import CurrentTimeRemaining from '../../../../assets/svg/CurrentTimeRemaining.svg';
+import Screen from '../../../components/Screen';
 
 enum HARVESTING_MESSAGE {
 STARTED = '',
@@ -199,7 +200,7 @@ const Harvesting = ({ navigation }: any) => {
   };
  const disableCollectAll:any =  progress !== 100 || !HARVESTABLE_APPLES || isTimerActive
   return (
-    <View className="flex-1 bg-white">
+    <Screen>
       <View className="pt-2 pb-2 px-5">
         <Entypo name="cross" size={30} color={'#000'} onPress={() => navigation.goBack()} />
       </View>
@@ -302,7 +303,7 @@ const Harvesting = ({ navigation }: any) => {
         onPressButton={handleUpgradeHarvestSpeed}
         onClose={() => setIsSecondmodalVisible(false)}
       />
-    </View>
+    </Screen>
   );
 };
 

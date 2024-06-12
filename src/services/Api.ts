@@ -821,9 +821,9 @@ class ApiClass {
   getWaitingNumber = async (accessToken: string): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
-      // .headers({
-      //   ...this._getAuthorization(accessToken),
-      // })
+      .headers({
+        accessToken: accessToken,
+      })
       .get()
       .json(result => result);
 

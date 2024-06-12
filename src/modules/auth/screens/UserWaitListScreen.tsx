@@ -81,14 +81,17 @@ const UserWaitListScreen = ({ route }) => {
               {/* {data?.id ? ( */}
               {!isLoading ? (
                 <Text
-                  className={text({ class: 'text-white text-center' })}
+                  className="text-white text-center"
                   style={{ fontSize: moderateScale(48), fontWeight: '500' }}>
-                  {data?.data?.waitingNumber + 1023 ?? 1023}
+                  {Number.isInteger(data?.data?.waitingNumber)
+                    ? data.data.waitingNumber + 1023
+                    : 1023}
                 </Text>
               ) : (
-                <ActivityIndicator color={'white'} animating />
+                <ActivityIndicator color="white" animating />
               )}
             </View>
+
             <Text
               className={text({ class: 'text-white text-center' })}
               style={{ fontSize: moderateScale(22), fontWeight: '500' }}>

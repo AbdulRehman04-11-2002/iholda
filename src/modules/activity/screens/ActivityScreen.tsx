@@ -355,7 +355,7 @@ const ActivityScreen = () => {
               fetchNextPage();
             }
           }}
-          onEndReachedThreshold={0.6}
+          onEndReachedThreshold={0.65}
           ListFooterComponent={renderFooter}
         />
       )}

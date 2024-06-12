@@ -62,8 +62,6 @@ const ConfirmOtpScreen = ({ route }: any) => {
       console.log(userCredential, 'userCredential');
 
       if (type === 'resetPin') {
-        console.log('resetPin');
-        console.log(route.params, 'lklklk');
         const response = await Api.resetPasswordToken({ phone: route.params.formattedPhone });
         console.log(response, 'response');
         if (response.statusCode === 200) {

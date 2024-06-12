@@ -42,7 +42,6 @@ const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) 
   const itemMedia = isMet ? itemMediaLinks ?? [] : itemMediaLinks;
 
   const media = userQuiz ? [userQuiz?.recording ?? userQuiz.recording] : itemMedia;
-  console.log(item.thumbnail, 'lklklk');
   const getOtheruser = () => {
     return users?.find((e: any) => e._id !== user?._id);
   };

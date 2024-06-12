@@ -50,9 +50,9 @@ const DeletePostModal = ({}: Props) => {
               </Text>
             ) : null}
             <View
-              className={`${
-                buttonText2 ? 'justify-between' : 'justify-center'
-              } flex-row w-full px-6 pt-4`}>
+              className={`px-6 ${
+                buttonText2 ? 'justify-between px-2' : 'justify-center'
+              } flex-row w-full pt-4`}>
               {buttonText ? (
                 <Button
                   disabled={buttonText.toLowerCase() === 'loading'}

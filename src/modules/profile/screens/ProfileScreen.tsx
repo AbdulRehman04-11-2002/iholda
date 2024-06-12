@@ -236,8 +236,8 @@ const ProfileScreen = ({ route, navigation }: any) => {
             justifyContent: 'center',
             paddingTop: 9,
             paddingBottom: Platform.select({
-              android:5,
-              ios: 15
+              android: 5,
+              ios: 15,
             }),
             borderTopWidth: 0.7,
             borderColor: '#DDDDDD',

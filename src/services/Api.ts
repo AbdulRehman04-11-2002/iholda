@@ -516,7 +516,7 @@ class ApiClass {
     await this.externalApi
       .url('auth/logout')
       .headers({
-        ...this._getAuthorization(auhttoken),
+        accessToken: auhttoken,
       })
       .post(req)
       .json(result => {

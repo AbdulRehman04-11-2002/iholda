@@ -27,8 +27,9 @@ const ResetPinScreen = () => {
   const disabledButton = !pin || !rePin || pin !== rePin;
 
   const onConfirm = () => {
+    console.log(params.resetToken, 'resetToken');
     mutate(
-      { pin: Number(pin), phoneNumber: params.phone },
+      { pin: Number(pin), phoneNumber: params.phone, resetToken: params.resetToken },
       {
         onSuccess: () => {
           reset({

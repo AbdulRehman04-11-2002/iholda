@@ -82,20 +82,23 @@ const SignUpScreen = ({ route }: any) => {
                 setErrorText('Failed to send OTP. Please try again.');
                 setModalVisible(true);
               }
-            });
-          console.log(confirmation, 'confirmationFirebase');
-          storage.set('verificationId', confirmation.verificationId);
-          storage.set('phoneNumber', formattedPhone);
-          storage.set('createdAt', new Date().toISOString());
+              if (phoneAuthSnapshot.state === 'sent') {
+                console.log(phoneAuthSnapshot, 'confirmationFirebase');
+                storage.set('verificationId', phoneAuthSnapshot.verificationId);
+                storage.set('phoneNumber', formattedPhone);
+                storage.set('createdAt', new Date().toISOString());
 
-          setIsLoading(false);
-          navigate('ConfirmOtp', {
-            verificationId: confirmation.verificationId,
-            method: 'SMS',
-            numWithoutCountryCode: phoneNumber,
-            selectedCountry,
-            formattedPhone,
-          });
+                setIsLoading(false);
+                navigate('ConfirmOtp', {
+                  verificationId: phoneAuthSnapshot.verificationId,
+                  method: 'SMS',
+                  numWithoutCountryCode: phoneNumber,
+                  selectedCountry,
+                  formattedPhone,
+                });
+                return;
+              }
+            });
         } catch (error) {
           setIsLoading(false);
           setErrorText('Failed to send OTP. Please try again.');

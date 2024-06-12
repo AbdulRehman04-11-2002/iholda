@@ -212,20 +212,23 @@ export const useSignInActions = () => {
             setErrorText('Failed to send OTP. Please try again.');
             setModalVisible(true);
           }
+          if (phoneAuthSnapshot.state === 'sent') {
+            storage.set('verificationId', phoneAuthSnapshot.verificationId);
+            storage.set('phoneNumber', formattedPhone);
+            storage.set('createdAt', new Date().toISOString());
+            setOtpLoading(false);
+            navigate('ConfirmOtp', {
+              phone: param.phone,
+              verificationId: phoneAuthSnapshot.verificationId,
+              method: 'SMS',
+              numWithoutCountryCode: param.numWithoutCountryCode,
+              selectedCountry: param.selectedCountry,
+              type: 'resetPin',
+              formattedPhone: formattedPhone.substring(1, formattedPhone.length),
+            });
+            return;
+          }
         });
-      storage.set('verificationId', confirmation.verificationId);
-      storage.set('phoneNumber', formattedPhone);
-      storage.set('createdAt', new Date().toISOString());
-      setOtpLoading(false);
-      navigate('ConfirmOtp', {
-        phone: param.phone,
-        verificationId: confirmation.verificationId,
-        method: 'SMS',
-        numWithoutCountryCode: param.numWithoutCountryCode,
-        selectedCountry: param.selectedCountry,
-        type: 'resetPin',
-        formattedPhone: formattedPhone.substring(1, formattedPhone.length),
-      });
     } catch (error) {
       setErrorText('Failed to send OTP. Please try again.');
       setModalVisible(true);

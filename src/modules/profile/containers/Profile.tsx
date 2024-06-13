@@ -1,13 +1,11 @@
-import { ActivityIndicator, Text, View, RefreshControl } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
 import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
 import { useEffect, useState } from 'react';
-import { UserMoment } from '../types';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useIsFocused } from '@react-navigation/native';
@@ -73,6 +71,8 @@ const Profile = ({
     refetch: refetchPosts,
   } = useQuery(['posts', metsUserId], () => fetchPosts(metsUserId), {
     enabled: activeIndex === 0,
+    staleTime: 60000, // 1 minute
+    cacheTime: 300000, // 5 minutes
   });
 
   const {
@@ -81,6 +81,8 @@ const Profile = ({
     refetch: refetchMoments,
   } = useQuery(['moments', metsUserId], () => fetchMoments(metsUserId), {
     enabled: activeIndex === 1,
+    staleTime: 60000, // 1 minute
+    cacheTime: 300000, // 5 minutes
   });
 
   const {
@@ -89,6 +91,8 @@ const Profile = ({
     refetch: refetchBookmarks,
   } = useQuery('bookmarks', fetchBookmarks, {
     enabled: activeIndex === 2,
+    staleTime: 60000, // 1 minute
+    cacheTime: 300000, // 5 minutes
   });
 
   useEffect(() => {
@@ -163,7 +167,6 @@ const Profile = ({
         <ProfilePostItem
           activeIndex={activeIndex}
           sendData={activeIndex === 0 || activeIndex === 2}
-          //@ts-ignore
           user={!otherUser ? user : { _id: metsUserId }}
           onPress={onPressMet}
           item={item}
@@ -173,4 +176,5 @@ const Profile = ({
     />
   );
 };
+
 export default Profile;

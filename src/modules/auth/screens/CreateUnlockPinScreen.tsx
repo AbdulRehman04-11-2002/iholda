@@ -9,6 +9,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Pressable,
+  ScrollView,
 } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
@@ -387,7 +388,7 @@ const CreateUnlockPinScreen = () => {
         userName: userInfo.username,
         phone: userInfo.phone,
         countryCode: userInfo.countryCode,
-        fcmToken: userInfo.fcmToken,
+        fcmToken: userInfo?.fcmToken?.length > 0 ? userInfo.fcmToken : '1234567',
       },
       {
         onSuccess: result => {
@@ -435,39 +436,46 @@ const CreateUnlockPinScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-blue justify-center px-7">
-      <KeyboardAvoid>
-        {/* mb-20 */}
-        <View className="pt-20">
-          <Text
-            className={text({
-              type: isVisibleKeyboard ? 'b32' : 'b44',
-              class: 'text-white mb-10',
-            })}>
-            Create your unlock pin
-          </Text>
-          <Input
-            returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-            maxLength={4}
-            placeholder="Pin"
-            onChangeText={setPin}
-            keyboardType="number-pad"
-            customInputClass="text-white mb-7 py-5 text-18"
-          />
-          <Input
-            returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-            maxLength={4}
-            placeholder="Re-enter"
-            onChangeText={e => {
-              setRePin(e);
-            }}
-            keyboardType="number-pad"
-            customInputClass="text-white py-5 text-18"
-          />
-        </View>
-        {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}
-        {!isVisibleKeyboard ? (
-          <Text className="text-white font-Regular text-[12px] mb-8 mt-[35%] px-2">
+    <ScrollView
+      className="flex-1"
+      contentContainerStyle={{
+        flexGrow: 1,
+        justifyContent: 'center',
+        backgroundColor: '#009ad6',
+      }}>
+      <View className="flex-1 px-7">
+        <KeyboardAvoid>
+          {/* mb-20 */}
+          <View className="pt-28">
+            <Text
+              className={text({
+                type: isVisibleKeyboard ? 'b32' : 'b44',
+                class: 'text-white mb-10',
+              })}>
+              Create your unlock pin
+            </Text>
+            <Input
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+              maxLength={4}
+              placeholder="Pin"
+              onChangeText={setPin}
+              keyboardType="number-pad"
+              customInputClass="text-white mb-7 py-5 text-18"
+            />
+            <Input
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+              maxLength={4}
+              placeholder="Re-enter"
+              onChangeText={e => {
+                setRePin(e);
+              }}
+              keyboardType="number-pad"
+              customInputClass="text-white py-5 text-18"
+            />
+          </View>
+          {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}
+
+          <Text className="text-white font-Regular text-[12px] mb-8 mt-[30%] px-2">
             By Confirming and creating your account, you agree to iHolda’s{' '}
             <Text onPress={() => onPenSheet('EULA')} className="font-Bold text-black underline ">
               EULA Terms and conditions,
@@ -485,54 +493,52 @@ const CreateUnlockPinScreen = () => {
             this platform and any user who is found to go against these terms will have their
             account suspended or terminated.
           </Text>
-        ) : (
-          <View className="h-[50]" />
-        )}
-        <Button
-          title="Confirm"
-          onPress={onConfirm}
-          isLoading={isLoading}
-          disabled={disabledButton}
-          customContainer={disabledButton ? 'opacity-50 mb-10' : 'mb-10'}
+          <Button
+            title="Confirm"
+            onPress={onConfirm}
+            isLoading={isLoading}
+            disabled={disabledButton}
+            customContainer={disabledButton ? 'opacity-50 mb-10' : 'mb-10'}
+          />
+        </KeyboardAvoid>
+        <CustomErrorModal
+          errorText={errorText}
+          visible={modalVisible}
+          onClose={() => setModalVisible(false)}
+          buttonTitle="CLOSE"
         />
-      </KeyboardAvoid>
-      <CustomErrorModal
-        errorText={errorText}
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        buttonTitle="CLOSE"
-      />
-      {/* <ErrorModal errorText={parseApiError(error)} /> */}
+        {/* <ErrorModal errorText={parseApiError(error)} /> */}
 
-      <BottomSheet
-        enableContentPanningGesture={true}
-        ref={bottomSheetRef}
-        index={-1}
-        snapPoints={snapPoints}
-        // onChange={handleSheetChanges}
-        handleIndicatorStyle={{ display: 'none' }}
-        handleStyle={{ display: 'none' }}
-        style={{
-          borderRadius: 25,
-          overflow: 'hidden',
-        }}
-        enablePanDownToClose
-        // index={0}
-        // snapPoints={snapPoints}
-      >
-        <View style={styles.contentContainer}>
-          <TouchableOpacity
-            onPress={closeSheet}
-            className="bg-[#F1F1F1] rounded-full p-[2px] mt-5 ml-7">
-            <Ionicons size={25} name="close-outline" color="#545454" />
-          </TouchableOpacity>
-          <Text style={styles.containerHeadline}>{TitleToRender}</Text>
-          <BottomSheetScrollView>
-            <>{ContentToRender ? <ContentToRender /> : null}</>
-          </BottomSheetScrollView>
-        </View>
-      </BottomSheet>
-    </View>
+        <BottomSheet
+          enableContentPanningGesture={true}
+          ref={bottomSheetRef}
+          index={-1}
+          snapPoints={snapPoints}
+          // onChange={handleSheetChanges}
+          handleIndicatorStyle={{ display: 'none' }}
+          handleStyle={{ display: 'none' }}
+          style={{
+            borderRadius: 25,
+            overflow: 'hidden',
+          }}
+          enablePanDownToClose
+          // index={0}
+          // snapPoints={snapPoints}
+        >
+          <View style={styles.contentContainer}>
+            <TouchableOpacity
+              onPress={closeSheet}
+              className="bg-[#F1F1F1] rounded-full p-[2px] mt-5 ml-7">
+              <Ionicons size={25} name="close-outline" color="#545454" />
+            </TouchableOpacity>
+            <Text style={styles.containerHeadline}>{TitleToRender}</Text>
+            <BottomSheetScrollView>
+              <>{ContentToRender ? <ContentToRender /> : null}</>
+            </BottomSheetScrollView>
+          </View>
+        </BottomSheet>
+      </View>
+    </ScrollView>
   );
 };
 

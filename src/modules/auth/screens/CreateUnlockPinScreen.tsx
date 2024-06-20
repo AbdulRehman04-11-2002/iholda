@@ -467,13 +467,13 @@ const CreateUnlockPinScreen = () => {
         </View>
         {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}
         {!isVisibleKeyboard ? (
-          <Text className="text-white font-Regular mb-8 mt-10 px-2">
+          <Text className="text-white font-Regular text-[12px] mb-8 mt-[35%] px-2">
             By Confirming and creating your account, you agree to iHolda’s{' '}
             <Text onPress={() => onPenSheet('EULA')} className="font-Bold text-black underline ">
               EULA Terms and conditions,
             </Text>{' '}
             <Text onPress={() => onPenSheet('TAndC')} className="font-Bold text-black underline ">
-              Terms and conditions of use
+              Terms and conditions of use{' '}
             </Text>
             and{' '}
             <Text

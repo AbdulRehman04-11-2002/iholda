@@ -20,7 +20,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
   const { goBack } = useNavigation();
   const phone = useSelector(userPhoneSelector);
-  const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
+  const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
 
   const updatedAt = new Date(route.params.updatedAt).getTime();
   const currentTime = Date.now();
@@ -34,12 +34,6 @@ const ConfirmOtpScreen = ({ route }: any) => {
 
     return () => clearInterval(interval);
   }, []);
-
-  const setMethod = (m: string) => {
-    setParams({
-      method: m,
-    });
-  };
 
   const { error, isLoading, mutate } = useMutation(Api.verifyOtp, {
     onSuccess: result => {
@@ -74,8 +68,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
         contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
           <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm {route.params.method}
-            {route.params.method === 'SMS' ? '\n' : ' '}OTP code
+            Confirm Whatsapp OTP code
           </Text>
           <View className="flex-row items-center">
             <Text
@@ -83,7 +76,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
                 type: 'l13',
                 class: 'text-white opacity-80 mr-2',
               })}>
-              sent to {phone} via {route.params.method}
+              sent to {phone} via whatsapp
             </Text>
             <Button
               type="ghost"
@@ -103,7 +96,6 @@ const ConfirmOtpScreen = ({ route }: any) => {
             if (remainingTime > 0) return;
             navigate('ChooseAuthMethod', {
               isSelectScreen: true,
-              setMethod,
               resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
               phoneNumber: route?.params?.numWithoutCountryCode,
               selectedCountry: route?.params?.selectedCountry,

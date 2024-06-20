@@ -81,6 +81,7 @@ const App = () => {
         setFcmToken(fcmToken);
         console.log('Your Firebase Token is:', fcmToken);
       } else {
+        setFcmToken('1234567');
         console.log('Failed to get FCM token');
       }
     };

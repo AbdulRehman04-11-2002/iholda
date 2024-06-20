@@ -33,8 +33,6 @@ const SignUpScreen = ({ route }: any) => {
   );
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const [method, setMethod] = useState('Whatsapp');
-
   const isVisibleKeyboard = useKeyboardVisible();
   const isSelectScreen = route?.params?.isSelectScreen;
 
@@ -63,7 +61,6 @@ const SignUpScreen = ({ route }: any) => {
     onSuccess: data => {
       if (data.navigateTo === 'ConfirmOtp') {
         navigate(data.navigateTo, {
-          method: 'Whatsapp',
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
         });
@@ -84,7 +81,6 @@ const SignUpScreen = ({ route }: any) => {
         const updatedAt = error.data.updatedAt;
 
         navigate('ConfirmOtp', {
-          method: 'Whatsapp',
           phone: `${selectedCountry.phone}${phoneNumber}`,
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
@@ -147,49 +143,6 @@ const SignUpScreen = ({ route }: any) => {
           selectedCountry={selectedCountry}
           onPressCountryCode={() => setShowCountriesModal(true)}
         />
-
-        {isSelectScreen ? (
-          <Text
-            onPress={goBack}
-            className={text({ type: 'r12', class: 'mt-4 mb-8 text-center' })}
-            style={{ color: 'white' }}>
-            Receive code through?
-          </Text>
-        ) : null}
-
-        {isSelectScreen ? (
-          <View className="flex-row justify-between gap-20 self-center">
-            <View className="flex-row items-center ">
-              <TouchableOpacity
-                onPress={() => setMethod('Whatsapp')}
-                className="border-[1.5px] border-white rounded-[5px] p-[2px]">
-                <AntDesign
-                  name="check"
-                  size={16}
-                  color={method !== 'Whatsapp' ? '#389DD6' : 'white'}
-                />
-              </TouchableOpacity>
-              <Text
-                onPress={() => setMethod('Whatsapp')}
-                className={text({ type: 'r14', class: 'text-white ml-2' })}>
-                Whatsapp
-              </Text>
-            </View>
-
-            <View className="flex-row items-center">
-              <TouchableOpacity
-                onPress={() => setMethod('SMS')}
-                className="border-[1.5px] border-white rounded-[5px] p-[2px]">
-                <AntDesign name="check" size={16} color={method !== 'SMS' ? '#389DD6' : 'white'} />
-              </TouchableOpacity>
-              <Text
-                onPress={() => setMethod('SMS')}
-                className={text({ type: 'r14', class: 'text-white ml-2' })}>
-                SMS
-              </Text>
-            </View>
-          </View>
-        ) : null}
         <Button
           title={isSelectScreen ? 'Resend' : 'Continue'}
           type="borderedSolid"
@@ -206,7 +159,6 @@ const SignUpScreen = ({ route }: any) => {
                   phone: formattedPhoneWithoutPlus,
                 })
               );
-              route?.params?.setMethod(method);
               OTPSender.mutate({
                 phone: formattedPhoneWithoutPlus,
                 via: method === 'SMS' ? 'sim' : 'whatsapp',

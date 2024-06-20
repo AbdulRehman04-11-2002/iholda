@@ -20,9 +20,7 @@ import { height, verticalScale } from '../../../utils/helpers';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
-import auth, { firebase } from '@react-native-firebase/auth';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
-import { storage } from '../../../../App';
 
 const SignUpScreen = ({ route }: any) => {
   const { countries } = useLoadCountries();
@@ -33,83 +31,39 @@ const SignUpScreen = ({ route }: any) => {
   const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(
     route?.params?.selectedCountry ?? INITIAL_SELECTED_COUNTRY
   );
-  const [isLoading, setIsLoading] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const isVisibleKeyboard = useKeyboardVisible();
-  // const isSelectScreen = route?.params?.isSelectScreen;
+  const isSelectScreen = route?.params?.isSelectScreen;
+
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
-  const { mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
-    onSuccess: async data => {
-      setIsLoading(true);
+  const OTPSender = useMutation(Api.verifyPhoneBeforeRegister, {
+    onSuccess: () => {
+      route?.params?.resetTimer();
+      goBack();
+    },
+    onError: err => {
+      if (err.message === 'cannot generate OTP within 10 minutes') {
+        route?.params?.resetTimer();
+        goBack();
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Something went wrong try again.',
+        });
+      }
+    },
+  });
+
+  const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
+    onSuccess: data => {
       if (data.navigateTo === 'ConfirmOtp') {
-        try {
-          const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
-          const storedVerificationId = storage.getString('verificationId');
-          const storedPhoneNumber = storage.getString('phoneNumber');
-          const storedCreatedAt = storage.getString('createdAt');
-          if (storedVerificationId && storedPhoneNumber === formattedPhone && storedCreatedAt) {
-            const createdAt = new Date(storedCreatedAt);
-            const now = new Date();
-            const diff = (now.getTime() - createdAt.getTime()) / 1000;
-
-            if (diff < 600) {
-              setIsLoading(false);
-              navigate('ConfirmOtp', {
-                verificationId: storedVerificationId,
-                method: 'SMS',
-                numWithoutCountryCode: phoneNumber,
-                selectedCountry,
-                updatedAt: storedCreatedAt,
-                formattedPhone: formattedPhone.substring(1, formattedPhone.length),
-              });
-              return;
-            } else {
-              storage.delete('verificationId');
-              storage.delete('phoneNumber');
-              storage.delete('createdAt');
-            }
-          }
-          console.log("🚀 ~ SignUpScreen ~ formattedPhone:", formattedPhone)
-
-          const confirmation = await auth()
-            .verifyPhoneNumber(formattedPhone)
-            .on('state_changed', phoneAuthSnapshot => {
-              console.log('Snapshot state: ', phoneAuthSnapshot);
-              if (phoneAuthSnapshot.state === 'error') {
-                setIsLoading(false);
-                const errorMessage =
-                  phoneAuthSnapshot?.error?.code === 'auth/invalid-phone-number'
-                    ? 'Invalid Phone Number. Please enter a valid phone number.'
-                    : 'Failed to send OTP. Please try again.';
-                setErrorText(errorMessage);
-                setModalVisible(true);
-                return;
-              }
-              if (phoneAuthSnapshot.state === 'sent') {
-                console.log(phoneAuthSnapshot, 'confirmationFirebase');
-                storage.set('verificationId', phoneAuthSnapshot.verificationId);
-                storage.set('phoneNumber', formattedPhone);
-                storage.set('createdAt', new Date().toISOString());
-
-                setIsLoading(false);
-                navigate('ConfirmOtp', {
-                  verificationId: phoneAuthSnapshot.verificationId,
-                  method: 'SMS',
-                  numWithoutCountryCode: phoneNumber,
-                  selectedCountry,
-                  formattedPhone,
-                });
-                return;
-              }
-            });
-        } catch (error) {
-          setIsLoading(false);
-          setErrorText('Failed to send OTP. Please try again.');
-          setModalVisible(true);
-        }
+        navigate(data.navigateTo, {
+          numWithoutCountryCode: phoneNumber,
+          selectedCountry,
+        });
         return;
       }
       if (data.navigateTo === 'SignIn') {
@@ -119,14 +73,23 @@ const SignUpScreen = ({ route }: any) => {
           numWithoutCountryCode: phoneNumber,
           selectedCountry,
         });
-        setIsLoading(false);
         return;
       }
     },
-    onError: async (error: any) => {
-      setIsLoading(false);
-      setErrorText('Invalid phone number');
-      setModalVisible(true);
+    onError: (error: any) => {
+      if (error.message === 'cannot generate OTP within 10 minutes') {
+        const updatedAt = error.data.updatedAt;
+
+        navigate('ConfirmOtp', {
+          phone: `${selectedCountry.phone}${phoneNumber}`,
+          numWithoutCountryCode: phoneNumber,
+          selectedCountry,
+          updatedAt,
+        });
+      } else {
+        setErrorText('Invalid phone number');
+        setModalVisible(true);
+      }
     },
   });
 
@@ -181,11 +144,28 @@ const SignUpScreen = ({ route }: any) => {
           onPressCountryCode={() => setShowCountriesModal(true)}
         />
         <Button
-          title={'Continue'}
+          title={isSelectScreen ? 'Resend' : 'Continue'}
           type="borderedSolid"
           extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
-          isLoading={isLoading}
+          isLoading={isSelectScreen ? OTPSender.isLoading : isLoading}
           onPress={() => {
+            if (isSelectScreen) {
+              const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
+              const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
+
+              dispatch(
+                setCountryCode({
+                  countryCode: selectedCountry.countryCode,
+                  phone: formattedPhoneWithoutPlus,
+                })
+              );
+              OTPSender.mutate({
+                phone: formattedPhoneWithoutPlus,
+                via: method === 'SMS' ? 'sim' : 'whatsapp',
+              });
+
+              return;
+            }
             setShowPhoneConfirmationModal(true);
           }}
           disabled={isLoading || !phoneNumber || phoneNumber.length < 4}

@@ -51,6 +51,7 @@ import { useSelfieActions } from '../hooks/useSelfieActions';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
 import { storage } from '../../../../App';
+import Screen from '../../../components/Screen';
 
 type LocationAddress = {
   country: any;
@@ -132,7 +133,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       const result = storage.getString('tokensAndQueryId');
 
       const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
-  
+
       const headers = new Headers();
       headers.append('accessToken', accessToken);
       setHeaders(headers);
@@ -465,13 +466,13 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   return (
-    <SafeAreaView style={StyleSheet.absoluteFill}>
+    <Screen background='black'>
       <KeyboardAvoid>
         <View
           className="flex-1 bg-black px-4"
-          style={{ paddingBottom: sizes.bottom, paddingTop: 10 }}>
+          style={{ paddingBottom: sizes.bottom,  }}>
           <View
-            style={{ marginTop: sizes.top }}
+            // style={{ marginTop: sizes.top }}
             className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
             <MomentCameraHeader
               goBack={() => {
@@ -580,7 +581,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           />
         </View>
       </KeyboardAvoid>
-    </SafeAreaView>
+    </Screen>
   );
 };
 

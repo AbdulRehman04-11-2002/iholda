@@ -11,6 +11,7 @@ import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import AcceptAndPlant from '../../../../assets/svg/AcceptAndPlant.svg';
+import Screen from '../../../components/Screen';
 
 
 const PlantFriendTree = ({ navigation }: any) => {
@@ -92,7 +93,7 @@ const PlantFriendTree = ({ navigation }: any) => {
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <Screen>
       <FreindTreeHeader label={ALREADY_MET? "Start a friend tree":"Plant a friend tree"} />
       <View className="flex-1">
         <View className="mt-1 px-8 items-center">
@@ -159,7 +160,7 @@ const PlantFriendTree = ({ navigation }: any) => {
           setIsModal(false);
         }}
       />
-    </View>
+    </Screen>
   );
 };
 

@@ -4,6 +4,7 @@ import { text } from '../../../theme/text';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
+import Screen from '../../../components/Screen';
 
 const BorrowSeed = ({ navigation, route }: any) => {
   const { otherUser } = route?.params;
@@ -26,7 +27,7 @@ const BorrowSeed = ({ navigation, route }: any) => {
     }
   };
   return (
-    <View className="flex-1 bg-white">
+    <Screen>
       <FreindTreeHeader label="Seeds" anotherLabel={true} />
       <View className="flex-1">
         <View className="mt-5 px-8 items-center">
@@ -54,7 +55,7 @@ const BorrowSeed = ({ navigation, route }: any) => {
           </Pressable>
         </View>
       </View>
-    </View>
+    </Screen>
   );
 };
 

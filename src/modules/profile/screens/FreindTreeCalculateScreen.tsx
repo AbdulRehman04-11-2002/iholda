@@ -19,6 +19,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { formatNumberInUnits } from '../containers/Community';
+import Screen from '../../../components/Screen';
 
 const numberData = [
   {
@@ -170,7 +171,7 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View className="flex-1 bg-[#f6f6f6]">
+    <Screen background='#f6f6f6'>
       <View className="py-8 px-5">
         <View className="flex-row items-center justify-between">
           <Fontisto name="arrow-left-l" size={25} onPress={() => navigation.goBack()} />
@@ -267,7 +268,7 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </Screen>
   );
 };
 

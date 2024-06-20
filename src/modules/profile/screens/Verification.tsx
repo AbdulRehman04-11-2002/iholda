@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Api from '../../../services/Api';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
+import Screen from '../../../components/Screen';
 
 const Verification = () => {
   const [verificationData, setVerificationData] = useState<any>();
@@ -37,18 +38,26 @@ const Verification = () => {
   };
 
   return (
-    <View className="px-5 pt-7 bg-white flex-1">
+    <Screen style={{ paddingTop: 28, paddingHorizontal: 20 }}>
       <CommunityPointHeader label="Verification" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="items-center mt-8">
           <Text className={`${text({ type: 'r14' })}`}>
-          {user2?user2.userName:user?.userName} verification level is currently at
+            {user2 ? user2.userName : user?.userName} verification level is currently at
           </Text>
           <Text className={`${text({ type: 'b26' })} font-[900]`}>
             {verificationData?.verificationStatus || '0%'}
           </Text>
         </View>
-        <VerificationRegistration label="Registration" labelRating={10} verificationData={verificationData} isShowCheck={verificationData?.verificationStatus === '10%' || verificationData?.verificationStatus === '30%'}/>
+        <VerificationRegistration
+          label="Registration"
+          labelRating={10}
+          verificationData={verificationData}
+          isShowCheck={
+            verificationData?.verificationStatus === '10%' ||
+            verificationData?.verificationStatus === '30%'
+          }
+        />
         <VerificationRegistration
           label="Basic verification"
           labelRating={20}
@@ -78,7 +87,7 @@ const Verification = () => {
           />
         </View>
       </ScrollView>
-    </View>
+    </Screen>
   );
 };
 

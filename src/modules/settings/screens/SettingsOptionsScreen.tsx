@@ -15,7 +15,7 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
         <ReferralGiftIcon />
         <View className="ml-2">
           <Text className="text-base font-semibold">Invite friends</Text>
-          <Text className="text-base font-semibold text-amber-500">and Get 500cfa</Text>
+          <Text className="text-base font-semibold text-amber-500">and Get 25CP</Text>
         </View>
       </Pressable>
       <View className="px-8">

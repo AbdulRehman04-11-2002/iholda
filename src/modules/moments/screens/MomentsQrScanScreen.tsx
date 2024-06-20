@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Alert, ScrollView, Text, View, ActivityIndicator } from 'react-native';
+import {
+  StyleSheet,
+  Alert,
+  ScrollView,
+  Text,
+  View,
+  ActivityIndicator,
+  AppState,
+} from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
@@ -51,6 +59,7 @@ const MomentsQrScanScreen = () => {
   const [isInitialized, setIsInitialized] = useState(false);
   const [isError, setIsErrror] = useState(false);
   const isFocused = useIsFocused();
+  const [isActive, setIsActive] = useState(false);
   const [errorModal, setErrorModal] = useState<boolean>(false);
   const [errorMessages, setErrorMessages] = useState('');
   console.log('🚀 ~ MomentsQrScanScreen ~ errorMessage:', errorMessages);
@@ -193,7 +202,22 @@ const MomentsQrScanScreen = () => {
   });
 
   useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'background') {
+        setIsActive(false);
+      } else if (nextAppState === 'active') {
+        setIsActive(true);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
     if (isFocused) {
+      setIsActive(true);
       setIsErrror(false);
       dispatch(resetState());
     }
@@ -217,7 +241,7 @@ const MomentsQrScanScreen = () => {
               <Camera
                 style={isInitialized ? sizes : StyleSheet.absoluteFill}
                 device={device}
-                isActive={isFocused}
+                isActive={isActive}
                 codeScanner={isError ? undefined : codeScanner}
                 onInitialized={() => setIsInitialized(true)}
               />

@@ -76,20 +76,22 @@ class ApiClass {
     phone,
   }: {
     phone: string;
+    via?: string;
   }): Promise<VerifyPhoneBeforeRegisterResponse> =>
     await this.externalApi
-      .url('user/check-user')
+      .url('otp/register')
       .post({
         phone,
+        via: 'whatsapp',
         role: 'user',
       })
       .json((result): VerifyPhoneBeforeRegisterResponse => {
-        // this._otp = result.data.otp;
-        // console.log(phone);
+        this._otp = result.data.otp;
+        console.log(phone);
         return {
           ...result,
           navigateTo:
-            result.message === VerifyPhoneBeforeRegisterMessage.USER_NOT_FOUND_CAN_GENERATE_OTP &&
+            result.message === VerifyPhoneBeforeRegisterMessage.OTP_GENERATED_SUCCESSFULLY &&
             'ConfirmOtp',
         };
       })
@@ -253,6 +255,7 @@ class ApiClass {
   };
 
   getTransactions = async (page: any) => {
+    console.log('Somethin');
     try {
       return await this.externalApi
         .url(`plastic/transactions?page=${page}`)
@@ -274,9 +277,9 @@ class ApiClass {
   }) =>
     await this.externalApi
       .url('user/referral-code')
-      // .headers({
-      //   ...headers,
-      // })
+      .headers({
+        ...headers,
+      })
       .put({ referralCode: referralCode.toString() })
       .json(result => result);
 
@@ -503,7 +506,7 @@ class ApiClass {
     await this.externalApi
       .url('auth/logout')
       .headers({
-        ...this._getAuthorization(auhttoken),
+        accessToken: auhttoken,
       })
       .post(req)
       .json(result => {
@@ -808,9 +811,9 @@ class ApiClass {
   getWaitingNumber = async (accessToken: string): Promise<any> =>
     await this.externalApi
       .url('auth/waiting-number')
-      // .headers({
-      //   ...this._getAuthorization(accessToken),
-      // })
+      .headers({
+        accessToken: accessToken,
+      })
       .get()
       .json(result => result);
 

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
+import { useMutation } from 'react-query';
+import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { getHitSlop, verticalScale } from '../../../utils/helpers';
 
@@ -12,17 +14,13 @@ import OTPInput from '../components/OTPInput';
 import { useSelector } from 'react-redux';
 import { userPhoneSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
-import auth from '@react-native-firebase/auth';
-import Api from '../../../services/Api';
-import { storage } from '../../../../App';
+import { VerifyOTPMessage } from '../../../types/AuthTypes';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
   const { goBack } = useNavigation();
   const phone = useSelector(userPhoneSelector);
-  const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
 
   const updatedAt = new Date(route.params.updatedAt).getTime();
   const currentTime = Date.now();
@@ -31,64 +29,30 @@ const ConfirmOtpScreen = ({ route }: any) => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setRemainingTime(prev => {
-        if (prev > 0) {
-          return prev - 1000;
-        } else {
-          clearInterval(interval);
-          return 0;
-        }
-      });
+      setRemainingTime(prev => (prev > 0 ? prev - 1000 : 0));
     }, 1000);
 
     return () => clearInterval(interval);
   }, []);
 
-  const setMethod = (m: string) => {
-    setParams({
-      method: m,
-    });
-  };
-
-  const verifyOtp = async () => {
-    setIsLoading(true);
-    try {
-      const { verificationId, type } = route.params;
-      const credential = auth.PhoneAuthProvider.credential(verificationId, otp);
-      console.log(credential, 'credential');
-
-      // Use signInWithCredential to verify the OTP and sign in or create the user
-      const userCredential = await auth().signInWithCredential(credential);
-      console.log(userCredential, 'userCredential');
-
-      if (type === 'resetPin') {
-        console.log('resetPin');
-        console.log(route.params, 'lklklk');
-        const response = await Api.resetPasswordToken({ phone: route.params.formattedPhone });
-        console.log(response, 'response');
-        if (response.statusCode === 200) {
-          navigate('ResetPin', {
-            phone: route.params.formattedPhone,
-            resetToken: response.data.resetToken,
-          });
-        } else {
-          setErrorMessage('Failed to get reset token. Please try again.');
-        }
-      } else {
+  const { error, isLoading, mutate } = useMutation(Api.verifyOtp, {
+    onSuccess: result => {
+      if (
+        result.message === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
+        result.message === VerifyOTPMessage.OTP_VERIFIED
+      ) {
         navigate('UserAvatarAndUsernameUpdate');
       }
-    } catch (error) {
-      console.log(error, 'error');
-      setErrorMessage('Invalid OTP or failed to create user');
-    } finally {
-      setIsLoading(false);
-      storage.delete('verificationId');
-      storage.delete('phoneNumber');
-      storage.delete('createdAt');
-    }
-  };
+    },
+    onError: err => {
+      console.log(err);
+    },
+  });
 
-  const onPressContinue = () => verifyOtp();
+  const onPressContinue = () => mutate({ otp });
+  const errorMessage = (error as { message: string })?.message;
+  const confirmMutationErrorMessage =
+    errorMessage === 'OTP not found' ? 'Invalid OTP' : errorMessage;
 
   const formatTime = time => {
     const minutes = Math.floor(time / 60000);
@@ -104,8 +68,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
         contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
           <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm {route.params.method}
-            {route.params.method === 'SMS' ? '\n' : ' '}OTP code
+            Confirm Whatsapp OTP code
           </Text>
           <View className="flex-row items-center">
             <Text
@@ -113,7 +76,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
                 type: 'l13',
                 class: 'text-white opacity-80 mr-2',
               })}>
-              sent to {phone} via {route.params.method}
+              sent to {phone} via whatsapp
             </Text>
             <Button
               type="ghost"
@@ -133,7 +96,6 @@ const ConfirmOtpScreen = ({ route }: any) => {
             if (remainingTime > 0) return;
             navigate('ChooseAuthMethod', {
               isSelectScreen: true,
-              setMethod,
               resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
               phoneNumber: route?.params?.numWithoutCountryCode,
               selectedCountry: route?.params?.selectedCountry,
@@ -148,17 +110,26 @@ const ConfirmOtpScreen = ({ route }: any) => {
             {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>
+        {__DEV__ && (
+          <Text
+            className={text({
+              type: 'm13',
+              class: 'text-white text-center mb-2',
+            })}>
+            {Api._otp} is showed for only dev mode
+          </Text>
+        )}
         <Button
           title="Continue"
           type="borderedSolid"
           extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
           isLoading={isLoading}
           onPress={onPressContinue}
-          disabled={isLoading || otp.length !== 6 || remainingTime === 0}
+          disabled={isLoading || otp.length !== 6}
           customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
         />
       </ScrollView>
-      <ErrorModal errorText={errorMessage} />
+      <ErrorModal errorText={confirmMutationErrorMessage} />
     </View>
   );
 };

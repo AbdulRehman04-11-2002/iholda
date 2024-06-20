@@ -24,6 +24,7 @@ import AddButton from '../../../../assets/svg/FriendTreeAddButton.svg';
 import HarvestButtonEmpty from '../../../../assets/svg/HarvestButton.svg';
 import HarvestButtonFilled from '../../../../assets/svg/HarvestButtonFilled.svg';
 import colors from '../../../theme/colors';
+import Screen from '../../../components/Screen';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -226,7 +227,7 @@ const HealthFriendTree = ({ navigation }: any) => {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <Screen >
       {loading ? (
         <View
           style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
@@ -341,7 +342,7 @@ const HealthFriendTree = ({ navigation }: any) => {
           </>
         )
       )}
-    </View>
+    </Screen>
   );
 };
 

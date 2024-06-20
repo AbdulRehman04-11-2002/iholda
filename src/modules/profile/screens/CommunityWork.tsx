@@ -2,10 +2,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import CommunityPointHeader from '../components/communityPoints/CommunityPointHeader';
 import { text } from '../../../theme/text';
+import Screen from '../../../components/Screen';
 
 const CommunityWork = () => {
   return (
-    <View className="px-5 pt-7 bg-white flex-1">
+    <Screen style={{ paddingTop: 28, paddingHorizontal: 20 }}>
       <CommunityPointHeader label="Community work" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flex: 1 }}>
         <View className="justify-center items-center flex-1">
@@ -14,7 +15,7 @@ const CommunityWork = () => {
           </Text>
         </View>
       </ScrollView>
-    </View>
+    </Screen>
   );
 };
 

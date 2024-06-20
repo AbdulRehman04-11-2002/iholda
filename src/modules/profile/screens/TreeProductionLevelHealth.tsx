@@ -5,6 +5,7 @@ import { text } from '../../../theme/text';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { useRoute } from '@react-navigation/native';
+import Screen from '../../../components/Screen';
 
 const TreeProductionLevelHealth = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -50,7 +51,7 @@ console.log('treeeId',treeId)
   };
 
   return (
-    <View className="flex-1 bg-[#3b3b3b]">
+    <Screen background='#3b3b3b'>
       <View className="pt-8 pb-3 px-5">
         <Entypo name="cross" size={30} color={'#fff'} onPress={() => navigation.goBack()} />
       </View>
@@ -101,7 +102,7 @@ console.log('treeeId',treeId)
           </View>
         </View>
       </ScrollView>
-    </View>
+    </Screen>
   );
 };
 

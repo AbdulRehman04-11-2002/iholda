@@ -2,6 +2,7 @@ import { View, Text, ScrollView, FlatList, Pressable } from 'react-native';
 import React from 'react';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { text } from '../../../theme/text';
+import Screen from '../../../components/Screen';
 
 const IncreaseTreeHealth = ({ navigation }: any) => {
   const data = [
@@ -18,7 +19,7 @@ const IncreaseTreeHealth = ({ navigation }: any) => {
   ];
 
   return (
-    <View className="flex-1 bg-white">
+    <Screen>
       <View className="pt-8 pb-3 px-5">
         <Entypo name="cross" size={30} color={'#000'} onPress={() => navigation.goBack()} />
       </View>
@@ -54,7 +55,7 @@ const IncreaseTreeHealth = ({ navigation }: any) => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </Screen>
   );
 };
 

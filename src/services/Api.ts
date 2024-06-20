@@ -255,6 +255,7 @@ class ApiClass {
   };
 
   getTransactions = async (page: any) => {
+    console.log('Somethin');
     try {
       return await this.externalApi
         .url(`plastic/transactions?page=${page}`)

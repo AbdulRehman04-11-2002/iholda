@@ -24,7 +24,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
 
   const updatedAt = new Date(route.params.updatedAt).getTime();
   const currentTime = Date.now();
-  const initialRemainingTime = Math.max(600000 - (currentTime - updatedAt), 0);
+  const initialRemainingTime = updatedAt ? Math.max(600000 - (currentTime - updatedAt), 0) : 600000;
   const [remainingTime, setRemainingTime] = useState(initialRemainingTime);
 
   useEffect(() => {
@@ -51,10 +51,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
       }
     },
     onError: err => {
-      Toast.show({
-        type: 'error',
-        text1: err.message,
-      });
+      console.log(err);
     },
   });
 

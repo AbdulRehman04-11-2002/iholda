@@ -6,10 +6,6 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactActivityDelegate;
 import android.os.Bundle;
 
-import com.google.firebase.FirebaseApp;
-import com.google.firebase.appcheck.FirebaseAppCheck;
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory;
-
 public class MainActivity extends ReactActivity {
 
   /**
@@ -23,13 +19,7 @@ public class MainActivity extends ReactActivity {
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
-      super.onCreate(null);
-
-      // Initialize Firebase App and App Check
-      FirebaseApp.initializeApp(this);
-      FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
-      firebaseAppCheck.installAppCheckProviderFactory(
-          PlayIntegrityAppCheckProviderFactory.getInstance());
+    super.onCreate(null);
   }
 
   /**

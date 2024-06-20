@@ -20,7 +20,7 @@ const EnterOptScreen = ({ route }: any) => {
 
   const updatedAt = new Date(params.updatedAt).getTime();
   const currentTime = Date.now();
-  const initialRemainingTime = Math.max(600000 - (currentTime - updatedAt), 0);
+  const initialRemainingTime = updatedAt ? Math.max(600000 - (currentTime - updatedAt), 0) : 600000;
   const [remainingTime, setRemainingTime] = useState(initialRemainingTime);
 
   useEffect(() => {
@@ -45,8 +45,6 @@ const EnterOptScreen = ({ route }: any) => {
     },
   });
 
-  const enterOtpMutationErrorMessage = parseApiError(error as { message: string });
-
   const onPressContinue = () => {
     console.log(otp);
     mutate({
@@ -54,7 +52,19 @@ const EnterOptScreen = ({ route }: any) => {
       phoneNumber: params.phone,
     });
   };
-
+  let confirmMutationErrorMessage;
+  if (error) {
+    confirmMutationErrorMessage = 'Failed to verify OTP. Please try again';
+    const errorMessage = (error as { message: string })?.message;
+    try {
+      const parsedError = JSON.parse(errorMessage);
+      confirmMutationErrorMessage =
+        parsedError.message === 'OTP not found' ? 'Invalid OTP' : parsedError.message;
+    } catch (e) {
+      console.error('Failed to parse error message:', e);
+      confirmMutationErrorMessage = 'Failed to verify OTP. Please try again';
+    }
+  }
   const formatTime = time => {
     const minutes = Math.floor(time / 60000);
     const seconds = ((time % 60000) / 1000).toFixed(0);
@@ -71,7 +81,7 @@ const EnterOptScreen = ({ route }: any) => {
         contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
           <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm {route?.params?.method}
+            Confirm Whatsapp
             {route?.params?.method === 'SMS' ? '\n' : ' '}OTP code
           </Text>
           <View className="flex-row items-center">
@@ -134,7 +144,7 @@ const EnterOptScreen = ({ route }: any) => {
           customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
         />
       </ScrollView>
-      <ErrorModal errorText={enterOtpMutationErrorMessage} />
+      <ErrorModal errorText={confirmMutationErrorMessage} />
     </View>
   );
 };

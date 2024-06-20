@@ -181,15 +181,30 @@ export const useSignInActions = () => {
           });
         },
         onError: (error: any) => {
-          if (error.message === 'cannot generate OTP within 10 minutes') {
-            const updatedAt = error.data.updatedAt;
+          setShowConfirmationModal(false);
+          console.log(error, 'error');
+          let errorMessage = error?.message;
+          let errorData;
+
+          try {
+            const parsedError = JSON.parse(errorMessage);
+            errorMessage = parsedError.message;
+            errorData = parsedError.data;
+          } catch (e) {
+            console.error('Failed to parse error message:', e);
+          }
+          if (errorMessage === 'cannot generate OTP within 10 minutes' && errorData) {
+            const updatedAt = errorData.updatedAt;
 
             navigate('EnterOtp', {
               phone: params.phone,
               updatedAt, // Pass updatedAt
-              otp: error.data.otp,
+              otp: errorData.otp,
               ...param,
             });
+          } else {
+            setErrorText('Failed to generate OTP. Please try again');
+            setModalVisible(true);
           }
         },
       }

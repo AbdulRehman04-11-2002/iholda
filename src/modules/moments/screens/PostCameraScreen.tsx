@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -49,7 +49,6 @@ const getCheckPermissionPromise = async () => {
         readExternalStorage === 'granted' && readMediaVideo === 'granted'
     );
   } else {
-    // For iOS, handle permissions accordingly
     const readExternalStorage = await Permissions.check(Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY);
     const readMediaVideo = await Permissions.check(Permissions.PERMISSIONS.IOS.CAMERA);
     return readExternalStorage === 'granted' && readMediaVideo === 'granted';
@@ -72,7 +71,6 @@ async function hasPermission() {
       statuses[Permissions.PERMISSIONS.ANDROID.READ_MEDIA_VIDEO] === 'granted'
     );
   } else {
-    // For iOS, handle permissions accordingly
     const [readExternalStorage, readMediaVideo] = await Promise.all([
       Permissions.request(Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY),
       Permissions.request(Permissions.PERMISSIONS.IOS.CAMERA),
@@ -80,6 +78,7 @@ async function hasPermission() {
     return readExternalStorage === 'granted' && readMediaVideo === 'granted';
   }
 }
+
 const PostCameraScreen = () => {
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
@@ -94,7 +93,6 @@ const PostCameraScreen = () => {
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
-  console.log('🚀 ~ PostCameraScreen ~ pickingLoading:', pickingLoading);
   const format = useCameraFormat(device, [{ fps: 30 }]);
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
@@ -110,7 +108,6 @@ const PostCameraScreen = () => {
     setMediaType,
     elapsedTime,
   } = useSelfieActions(60, device);
-  console.log(elapsedTime);
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
@@ -118,8 +115,8 @@ const PostCameraScreen = () => {
 
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
-    cameraType === 'front' ? setCameraType('back') : setCameraType('front');
-  }, [isActive]);
+    setCameraType(prevType => (prevType === 'front' ? 'back' : 'front'));
+  }, []);
 
   useEffect(() => {
     if (!isActive) {
@@ -139,41 +136,35 @@ const PostCameraScreen = () => {
 
       if (result.edges?.length > 0) {
         const lastPhotoUri = result?.edges[0]?.node?.image?.uri;
-        console.log('Last photo URI:', lastPhotoUri);
         setLastMedia(lastPhotoUri);
-      } else {
-        console.log('No photos found in the gallery.');
       }
     } catch (error) {
       console.error('Error retrieving the last media from gallery:', error);
     }
   };
 
-  const handleProceed = () => {
+  const handleProceed = useCallback(() => {
     if (postType === 'Text' && !postTxt?.length) return;
     setTimeout(() => {
       setLoading(false);
       navigate('PostPreview', { postType, text: postTxt });
     }, 100);
-  };
+  }, [navigate, postTxt, postType, setLoading]);
 
-  const formatTime = (time: number) => {
+  const formatTime = useCallback((time: number) => {
     const newTime = 60 - time;
-    console.log(time, newTime);
     const minutes = Math.floor(newTime / 60);
     const seconds = newTime % 60;
     return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-  };
+  }, []);
 
   useEffect(() => {
-    console.log('🚀 ~ moments.length:', moments?.length);
     if (!moments?.length || renderCount.current === 1) return;
 
     handleProceed();
-  }, [moments]);
+  }, [moments, handleProceed]);
 
   useEffect(() => {
-    console.log('🚀 ~ pickedImage:', pickedImage);
     if (!pickedImage) return;
 
     const isVideo = mime.getType(pickedImage.uri)?.toLowerCase()?.includes('video');
@@ -187,9 +178,9 @@ const PostCameraScreen = () => {
     );
 
     handleProceed();
-  }, [pickedImage]);
+  }, [pickedImage, dispatch, handleProceed]);
 
-  const getPermissions = async () => {
+  const getPermissions = useCallback(async () => {
     if (!cameraPermission.hasPermission) {
       await cameraPermission.requestPermission();
     }
@@ -198,7 +189,7 @@ const PostCameraScreen = () => {
     }
 
     getLastMediaFromGallery();
-  };
+  }, [cameraPermission, microphonePermission]);
 
   useEffect(() => {
     setMediaType('VIDEO');
@@ -210,7 +201,7 @@ const PostCameraScreen = () => {
     return () => {
       dispatch(resetState());
     };
-  }, []);
+  }, [getPermissions, dispatch, setMediaType]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {

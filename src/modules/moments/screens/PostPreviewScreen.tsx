@@ -315,9 +315,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       const randomId = generateRandomId(4);
       let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
 
-      let command = `-i ${mediaPath} -c:v libx264 -crf 23 -preset fast -c:a aac -b:a 128k -movflags +faststart ${outputFilePath}`;
+      let command = `-i ${mediaPath} -c:v libx264 -crf 28 -preset ultrafast -c:a aac -b:a 128k -movflags +faststart ${outputFilePath}`;
+      command += ' -threads 0';
 
-      // Execute ffmpeg command
       const result = await FFmpegKit.execute(command);
 
       const resultState = await result.getState();
@@ -325,13 +325,11 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       if (resultState === SessionState.COMPLETED) {
         console.log('Video compressed successfully');
-        // Handle success
         console.log('~ outputFilePath:', outputFilePath);
         return outputFilePath;
       } else {
         console.log('Error compressing:', result);
         return null;
-        // Handle error
       }
     } catch (error) {
       console.error('Error compressing video:', error);
@@ -410,15 +408,30 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       if (mediaUri) {
         console.log('🚀 ~ mediaUri:', mediaUri);
         isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
-
         if (isVideo) {
           // const result = await VideCompressor.compress(mediaUri, {}, cProgress =>
           //   console.log('progressPercentage:', cProgress * 100)
           // );
           // const result = 'file://'+mediaUri;
+          dispatch(
+            addPost({
+              thumbnail: thumbnailObject?.uri
+                ? thumbnailObject?.uri
+                : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
+              id,
+              isCompleted: false,
+              progress: 0,
+            })
+          );
+
+          setIsLoading(false);
+          const tabName: any = 'BottomTabs';
+          reset({
+            index: 0,
+            routes: [{ name: tabName }],
+          });
           const result = await compressVideo(mediaUri);
           // console.log('🚀 ~ makePost ~ result:', result);
-
           let newVideoUri = result ? 'file://' + result : mediaUri;
           console.log('🚀 ~ newVideoUri:', newVideoUri);
 
@@ -461,13 +474,23 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             uri: thumbnailResult.path,
           };
         } else {
-          // const imgRes = await ImageCompresor.compress(mediaUri, {
-          //   progressDivider: 10,
-          //   downloadProgress: progress => {
-          //     console.log('downloadProgress: ', progress);
-          //   },
-          // });
+          dispatch(
+            addPost({
+              thumbnail: thumbnailObject?.uri
+                ? thumbnailObject?.uri
+                : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
+              id,
+              isCompleted: false,
+              progress: 0,
+            })
+          );
 
+          setIsLoading(false);
+          const tabName: any = 'BottomTabs';
+          reset({
+            index: 0,
+            routes: [{ name: tabName }],
+          });
           if (Platform.OS === 'android') {
             const imageUri = 'file://' + mediaUri;
 
@@ -495,22 +518,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       const media: any = imageObject?.uri ? imageObject : videoObject;
       console.log('🚀 ~ makePost ~ media:', media);
-
-      // if(isVideo){
-
-      // }
-
-      // if (media) formdata.append('media', media);
-
-      // const uploadData = [
-      //   {
-      //     name: 'media',
-      //     filename: media?.name,
-      //     type: media?.type,
-      //     data: RNFetchBlob.wrap(media?.uri),
-      //   },
-      // ];
-
       const uploadData = [
         {
           name: 'media',
@@ -530,24 +537,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           id,
         });
       }
-
-      dispatch(
-        addPost({
-          thumbnail: thumbnailObject?.uri
-            ? thumbnailObject?.uri
-            : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
-          id,
-          isCompleted: false,
-          progress: 0,
-        })
-      );
-
-      setIsLoading(false);
-      const tabName: any = 'BottomTabs';
-      reset({
-        index: 0,
-        routes: [{ name: tabName }],
-      });
 
       const promises = uploadData.map((item, index) =>
         startUpload(

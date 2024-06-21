@@ -1,3 +1,4 @@
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -9,12 +10,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useEffect, useState } from 'react';
-import Api from '../../../services/Api';
 import { useDispatch } from 'react-redux';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 import Ionicons2 from 'react-native-vector-icons/Ionicons';
@@ -23,21 +21,67 @@ import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import SearchRestaurant from '../../feed/components/Search/SearchRestaurant';
 import { storage } from '../../../../App';
+import { useInfiniteQuery } from 'react-query';
+import Api from '../../../services/Api';
 
 const RestaurantSingleUserList = () => {
   const navigation: any = useNavigation();
   const dispatch = useDispatch();
-  const [searchResult, setSearchResult] = useState<any>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [searchTxt, setSearchTxt] = useState('');
   const [videoUri, setVideoUri] = useState('');
-  const [page, setPage] = useState(1);
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
 
   const [isModalVisible, setModalVisible] = useState(false);
-
   const toggleModal = () => {
     setModalVisible(prev => !prev);
+  };
+
+  const isFocused = useIsFocused();
+
+  const fetchRestaurants = async ({ pageParam = 1 }) => {
+    const result = storage.getString('tokensAndQueryId');
+    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+    const limit = searchTxt ? 7 : 10;
+    const url =
+      Api.baseUrl +
+      `met/all?type=restaurant&page=${pageParam}&limit=${limit}` +
+      (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        accessToken: accessToken,
+      },
+    });
+
+    const data = await response.json();
+    const isLastPage = data.data.restaurants.length === 0;
+
+    return {
+      restaurants: data.data.restaurants,
+      nextPage: isLastPage ? undefined : pageParam + 1,
+      pageNumber: pageParam,
+    };
+  };
+
+  const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
+    useInfiniteQuery(['restaurants', debouncedSearchTerm], fetchRestaurants, {
+      getNextPageParam: lastPage => lastPage.nextPage ?? undefined,
+    });
+
+  useEffect(() => {
+    refetch();
+  }, [debouncedSearchTerm]);
+
+  useEffect(() => {
+    if (isFocused) {
+      refetch();
+    }
+  }, [isFocused]);
+
+  const loadMore = () => {
+    if (searchTxt || isFetchingNextPage || !hasNextPage) return;
+    fetchNextPage();
   };
 
   function makePairs(arr: any) {
@@ -51,68 +95,13 @@ const RestaurantSingleUserList = () => {
     }
     return pairs;
   }
-  const flatArray = (arr: any) => arr.flatMap((innerArray: any) => innerArray);
-  const isFocused = useIsFocused();
-
-  async function getData(url = '') {
-    const result = storage.getString('tokensAndQueryId');
-    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        accessToken: accessToken,
-      },
-    });
-    return { ...(await response.json()), status: response.status };
-  }
-
-  const search = async (specificPage?: number, loadMoreData?: boolean) => {
-    if (specificPage) setPage(specificPage);
-    const pageToLoad = specificPage ? specificPage : page;
-    const limit = searchTxt ? 7 : 10;
-
-    const url =
-      Api.baseUrl +
-      `met/all?type=restaurant&page=${pageToLoad}&limit=${limit}` +
-      (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
-    console.log('🚀 ~ search ~ url:', url);
-    const res = await getData(url);
-    console.log('🚀 ~ search ~ res:', res.data);
-    const firstRestaurant = res.data?.restaurants[0];
-    const restaurants = res.data?.restaurants;
-    if (loadMoreData)
-      setSearchResult((prev: any) => [
-        prev[0],
-        ...makePairs([...flatArray(prev.slice(1)), ...restaurants]),
-      ]);
-    // setSearchResult((prev: any) => [...prev, [firstRestaurant], ...restaurants]);
-    else setSearchResult([[firstRestaurant], ...makePairs(restaurants.slice(1))]);
-    console.log(restaurants, ';l;l;l;l;l');
-    console.log(searchResult, ';l;l;l;l');
-  };
-
-  const loadMore = () => {
-    if (searchTxt) return;
-    search(undefined, true);
-  };
-
-  useEffect(() => {
-    setSearchResult([]);
-    search(1);
-  }, [debouncedSearchTerm]);
-
-  useEffect(() => {
-    if (isFocused) {
-      search(1);
-    }
-  }, [isFocused]);
 
   const renderEmptyComponent = () => (
     <Text className="text-center text-base text-black">No restaurants found</Text>
   );
 
   const renderItem = (item: any, index: number) => (
-    <View className="flex-1 m-1">
+    <View className="flex-1 m-0.5">
       <SearchRestaurant
         name={item.name}
         averageRating={item?.averageRating}
@@ -155,16 +144,14 @@ const RestaurantSingleUserList = () => {
         />
       </View>
 
-      <View style={{ height: 20 }} />
-
       <View>
         {isLoading ? (
-          <ActivityIndicator />
+          <ActivityIndicator animating={true} size={'large'} color={'black'} />
         ) : (
           <FlatList
-            data={searchResult}
+            contentContainerStyle={{ paddingBottom: '38%' }}
+            data={data ? makePairs(data.pages.flatMap(page => page.restaurants)) : []}
             keyExtractor={(item, i) => i.toString()}
-            ListFooterComponent={() => <View style={{ height: 200 }} />}
             renderItem={({ item, index }) => (
               <View>
                 {Array.isArray(item) ? (
@@ -180,6 +167,11 @@ const RestaurantSingleUserList = () => {
             ListEmptyComponent={renderEmptyComponent}
             onEndReached={loadMore}
             onEndReachedThreshold={0.3}
+            ListFooterComponent={
+              isFetchingNextPage ? (
+                <ActivityIndicator animating={true} size={26} color={'black'} />
+              ) : null
+            }
           />
         )}
       </View>

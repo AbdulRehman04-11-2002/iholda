@@ -242,10 +242,11 @@ const PostCameraScreen = () => {
               audio={hasMicrophonePermission}
               style={
                 isInitialized
-                  ? StyleSheet.absoluteFill
-                  : {
-                      flex: 0,
+                  ? {
+                      width,
+                      height,
                     }
+                  : StyleSheet.absoluteFill
               }
             />
           </SafeAreaView>

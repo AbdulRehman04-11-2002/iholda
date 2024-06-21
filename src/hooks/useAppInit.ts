@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from 'react-query';
 import Api from '../services/Api';
 import { useAppDispatch } from './useAppDispatch';
@@ -7,6 +7,7 @@ import { setInvitees } from '../store/settings/inviteeSlice';
 import { setTokensAndQueryId } from '../store/auth/userSlice';
 import { setUserInfo } from '../store/auth/userSlice';
 import { storage } from '../../App';
+import RNBootSplash from 'react-native-bootsplash';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
@@ -48,6 +49,12 @@ export const userAppInit = () => {
       setStatus('FAILED');
     }
   };
+
+  useEffect(() => {
+    if (status === 'SUCCESS' || status === 'FAILED') {
+      RNBootSplash.hide({ fade: true });
+    }
+  }, [status]);
 
   useEffect(() => {
     if (data) {

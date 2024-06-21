@@ -94,7 +94,6 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
   const [loading, setLoading] = useState(false);
   const [metcheckloading, setMetCheckLoading] = useState(false);
-  console.log('metcheckloading', metcheckloading);
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
   };
@@ -132,7 +131,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       try {
         setLoading(true);
         const response: any = await Api.GetFriendsTreeData(otherUser?._id);
-        console.log('~ startTree ~ response33:', response);
+        console.log('~ startTree ~ response33:', response, ';l;l;l;ooooiehjfoiehoifhweohnfonewofn');
         setOtherUserTreeData(response?.data);
       } catch (error) {
         console.log(error);
@@ -189,9 +188,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
 
   const getLast7daysMet = async () => {
     try {
-      console.log('meeeeet checkinnnnngggg');
       setMetCheckLoading(true);
-      console.log('test');
       const response: any = await Api.getAlreadyMetLast7Days(user?._id, otherUser?._id);
       console.log('🚀 ~ getLast7daysMet ~ reponse:', response);
       if (response?.data?.met === true) {
@@ -361,7 +358,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
                   </View>
                   <Text className="text-[#787878] text-[16px] font-[700]">Community Points</Text>
                   {!loading ? (
-                    !otherUserTreeData ? (
+                    !otherUserTreeData?.seedAcceptedDate ? (
                       <>
                         {!metcheckloading ? (
                           <>

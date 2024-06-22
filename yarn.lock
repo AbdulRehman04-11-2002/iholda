@@ -3559,7 +3559,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:*, @types/react@npm:18.2.6":
+"@types/react@npm:*":
   version: 18.2.6
   resolution: "@types/react@npm:18.2.6"
   dependencies:
@@ -3567,6 +3567,16 @@ __metadata:
     "@types/scheduler": "*"
     csstype: ^3.0.2
   checksum: dea9d232d8df7ac357367a69dcb557711ab3d5501807ffa77cebeee73d49ee94d095f298e36853c63ed47cce097eee4c7eae2aaa8c02fac3f0171ec1b523a819
+  languageName: node
+  linkType: hard
+
+"@types/react@npm:18.3.3":
+  version: 18.3.3
+  resolution: "@types/react@npm:18.3.3"
+  dependencies:
+    "@types/prop-types": "*"
+    csstype: ^3.0.2
+  checksum: c63d6a78163244e2022b01ef79b0baec4fe4da3475dc4a90bb8accefad35ef0c43560fd0312e5974f92a0f1108aa4d669ac72d73d66396aa060ea03b5d2e3873
   languageName: node
   linkType: hard
 
@@ -7001,7 +7011,7 @@ __metadata:
     "@reduxjs/toolkit": 2.2.5
     "@sentry/react-native": 5.23.1
     "@types/mime": ^3.0.4
-    "@types/react": 18.2.6
+    "@types/react": 18.3.3
     "@types/react-native-vector-icons": ^6.4.18
     "@types/react-native-video": ^5.0.20
     "@types/react-test-renderer": ^18.0.0
@@ -7036,7 +7046,7 @@ __metadata:
     react-native-image-picker: 7.1.2
     react-native-linear-gradient: ^2.8.3
     react-native-loading-spinner-overlay: ^3.0.1
-    react-native-mmkv: ^2.12.1
+    react-native-mmkv: 2.12.2
     react-native-modal: ^13.0.1
     react-native-pager-view: ^6.3.3
     react-native-permissions: ^4.1.4
@@ -10515,7 +10525,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-mmkv@npm:^2.12.1":
+"react-native-mmkv@npm:2.12.2":
   version: 2.12.2
   resolution: "react-native-mmkv@npm:2.12.2"
   peerDependencies:

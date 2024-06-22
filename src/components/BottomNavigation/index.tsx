@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import React, { memo, useEffect, useState, useRef } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -9,10 +9,11 @@ import { units } from '../../utils/helpers';
 import BottomNavigationItem from './BottomNavigationItem';
 import socketService from '../../services/Socket';
 import { useDispatch, useSelector } from 'react-redux';
-import { userSelector } from '../../store/auth/userSelectors';
 import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
 import { User } from '../../types/AuthTypes';
 import { fetchChats, updateChatAndMoveToTop } from '../../store/chat/chatSlice';
+import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import { getAudioLink } from '../../modules/moments/helpers/imageHelpers';
 
 interface ExtendedBottomTabBarProps extends BottomTabBarProps {
   user?: User;
@@ -25,10 +26,7 @@ const BottomNavigation = ({
   user,
   isRecordButtonVisible,
 }: ExtendedBottomTabBarProps) => {
-  // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ state:", )
-  // console.log("🚀 ~ file: index.tsx:12 ~ BottomNavigation ~ navigate:", navigate)
   const [notifCount, setNotifCount] = useState(0);
-  // const { user } = useSelector(userSelector);
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
@@ -37,10 +35,22 @@ const BottomNavigation = ({
   const { selectedPost } = useSelector(restaurantReviewSelector);
   const { chats } = useSelector((state: any) => state.chat);
   const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
+  const audioRecorderPlayer = new AudioRecorderPlayer();
 
   const handleNewMessage = newMessage => {
     console.log(newMessage, 'newMessage');
     dispatch(updateChatAndMoveToTop(newMessage.data));
+  };
+
+  const playNotificationSound = async () => {
+    try {
+      await audioRecorderPlayer.startPlayer(
+        getAudioLink('82fdab05-eb3d-4fc7-8157-f5e2a908846f-notification.mp3')
+      );
+      audioRecorderPlayer.setVolume(1.0);
+    } catch (e) {
+      console.error('Failed to play sound', e);
+    }
   };
 
   useEffect(() => {
@@ -61,10 +71,21 @@ const BottomNavigation = ({
   };
 
   useEffect(() => {
-    socketService.on(`getNotificationsCount/${user?._id}`, ({ data }) => {
-      setNotifCount(data ?? 0);
-    });
-  }, []);
+    const handleNotificationsCount = async ({ data }) => {
+      setNotifCount(prevCount => {
+        if (data && data > prevCount) {
+          playNotificationSound();
+        }
+        return data ?? 0;
+      });
+    };
+
+    socketService.on(`getNotificationsCount/${user?._id}`, handleNotificationsCount);
+
+    return () => {
+      socketService.removeListener(`getNotificationsCount/${user?._id}`, handleNotificationsCount);
+    };
+  }, [user?._id]);
 
   if (
     isRecordButtonVisible ||
@@ -89,7 +110,6 @@ const BottomNavigation = ({
           console.log(route, 'route');
           const isRouteScreen = state.routes[state.index].state?.index === 0;
           const Icon = isActive ? BottomNavigationFilledIcons[route] : BottomNavigationIcons[route];
-          // return null;
 
           return (
             <BottomNavigationItem

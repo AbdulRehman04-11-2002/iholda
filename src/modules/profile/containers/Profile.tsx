@@ -1,3 +1,4 @@
+import React, { useState, useEffect, useCallback } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
@@ -5,7 +6,6 @@ import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
 import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useIsFocused } from '@react-navigation/native';
@@ -27,7 +27,6 @@ const fetchPosts = async (metsUserId: string) => {
     headers: { ...Api._getAuthorization() },
   });
   const data = await response.json();
-  console.log(data);
   return data?.data?.result?.posts.filter((post: any) => !post.met);
 };
 
@@ -37,7 +36,6 @@ const fetchMoments = async (metsUserId: string) => {
     headers: { ...Api._getAuthorization() },
   });
   const data = await response.json();
-  console.log(data);
   return data?.data?.data;
 };
 
@@ -47,7 +45,6 @@ const fetchBookmarks = async () => {
     headers: { ...Api._getAuthorization() },
   });
   const data = await response.json();
-  console.log(data);
   return data?.data?.posts;
 };
 
@@ -62,6 +59,7 @@ const Profile = ({
   otherUser,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [previousData, setPreviousData] = useState<any>(null);
   const { user } = useSelector(userSelector);
   const isFocused = useIsFocused();
 
@@ -71,8 +69,11 @@ const Profile = ({
     refetch: refetchPosts,
   } = useQuery(['posts', metsUserId], () => fetchPosts(metsUserId), {
     enabled: activeIndex === 0,
-    staleTime: 60000, // 1 minute
-    cacheTime: 300000, // 5 minutes
+    onSuccess: data => {
+      if (JSON.stringify(data) !== JSON.stringify(previousData)) {
+        setPreviousData(data);
+      }
+    },
   });
 
   const {
@@ -81,8 +82,11 @@ const Profile = ({
     refetch: refetchMoments,
   } = useQuery(['moments', metsUserId], () => fetchMoments(metsUserId), {
     enabled: activeIndex === 1,
-    staleTime: 60000, // 1 minute
-    cacheTime: 300000, // 5 minutes
+    onSuccess: data => {
+      if (JSON.stringify(data) !== JSON.stringify(previousData)) {
+        setPreviousData(data);
+      }
+    },
   });
 
   const {
@@ -91,8 +95,11 @@ const Profile = ({
     refetch: refetchBookmarks,
   } = useQuery('bookmarks', fetchBookmarks, {
     enabled: activeIndex === 2,
-    staleTime: 60000, // 1 minute
-    cacheTime: 300000, // 5 minutes
+    onSuccess: data => {
+      if (JSON.stringify(data) !== JSON.stringify(previousData)) {
+        setPreviousData(data);
+      }
+    },
   });
 
   useEffect(() => {
@@ -102,6 +109,16 @@ const Profile = ({
       if (activeIndex === 2) refetchBookmarks();
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    if (activeIndex === 0 && JSON.stringify(posts) !== JSON.stringify(previousData)) {
+      refetchPosts();
+    } else if (activeIndex === 1 && JSON.stringify(moments) !== JSON.stringify(previousData)) {
+      refetchMoments();
+    } else if (activeIndex === 2 && JSON.stringify(bookmarks) !== JSON.stringify(previousData)) {
+      refetchBookmarks();
+    }
+  }, [activeIndex]);
 
   const renderEmptyComponent = () => {
     let message = '';

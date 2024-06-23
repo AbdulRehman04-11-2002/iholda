@@ -161,7 +161,6 @@ const SignUpScreen = ({ route }: any) => {
               );
               OTPSender.mutate({
                 phone: formattedPhoneWithoutPlus,
-                via: method === 'SMS' ? 'sim' : 'whatsapp',
               });
 
               return;

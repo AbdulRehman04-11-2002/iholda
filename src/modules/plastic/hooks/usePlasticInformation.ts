@@ -26,20 +26,23 @@ import Toast from 'react-native-toast-message';
 export const usePlasticInformation = () => {
   const dispatch = useAppDispatch();
   const { params } = useRoute<RouteProp<any>>();
-  const { navigate,goBack } = useNavigation<NavigationProp<PlasticStackParamList>>();
+  const { navigate, goBack } = useNavigation<NavigationProp<PlasticStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false);
   const [modalText, setModalText] = useState('');
-  const { data } = params || {}
-  const {plastics : addedPlastics,plasticId  } = params || {}
-  if(!plasticId){
-    return
+  const { data } = params || {};
+  const { plastics: addedPlastics, plasticId } = params || {};
+  if (!plasticId) {
+    return;
   }
-  const { totalPlastic, totalPrice } = addedPlastics.reduce((acc:any, plastic: any) => {
-    acc.totalPlastic += plastic.quantity;
-    acc.totalPrice += plastic.quantity * plastic.perUnitPrice;
-    return acc;
-  }, { totalPlastic: 0, totalPrice: 0 });
-  
+  const { totalPlastic, totalPrice } = addedPlastics.reduce(
+    (acc: any, plastic: any) => {
+      acc.totalPlastic += plastic.quantity;
+      acc.totalPrice += plastic.quantity * plastic.perUnitPrice;
+      return acc;
+    },
+    { totalPlastic: 0, totalPrice: 0 }
+  );
+
   // const totalPrice = useSelector(addedPlasticTotalPriceSelector);
   // const totalPlastic = useSelector(plasticCountTotalSelector);
   const userQrCode = useSelector(selectQrCodeData);
@@ -66,7 +69,7 @@ export const usePlasticInformation = () => {
     [addPlastics, updatePlasticRatios, updatePlastics]
   );
 
-  const onSuccessPlastics = async (data:any) => {
+  const onSuccessPlastics = async (data: any) => {
     // dispatch(setPlasticSupplyData(data.data));
 
     // console.log(data.data, 'llllllllll');
@@ -113,7 +116,7 @@ export const usePlasticInformation = () => {
         quantity: item?.quantity,
       })),
     };
-    
+
     // if (plasticId) {
     //   updatePlastics.mutate(
     //     { plasticId, ...commonParams },

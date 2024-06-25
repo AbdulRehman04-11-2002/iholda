@@ -32,8 +32,8 @@ import {
 } from 'react-native-vision-camera';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import LocationErrorMOdal from '../components/LocationErrorModal';
-import { useSettingActions } from '../../settings/hooks/useSettingsActions';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { useUserUpdateActions } from '../../settings/hooks/useUserUpdateActions';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -64,7 +64,7 @@ const MomentsQrScanScreen = () => {
   const [errorMessages, setErrorMessages] = useState('');
   console.log('🚀 ~ MomentsQrScanScreen ~ errorMessage:', errorMessages);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
-  const { handleLocationPress } = useSettingActions();
+  const { handleLocationPress } = useUserUpdateActions();
   useEffect(() => {
     if (!hasPermission) {
       requestPermission();

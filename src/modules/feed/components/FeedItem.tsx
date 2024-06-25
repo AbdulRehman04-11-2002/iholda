@@ -332,14 +332,7 @@ const FeedItem = ({
                   Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width)
                 );
               }}
-              // contentContainerStyle={{ borderWidth: 4, borderColor: 'blue' }}
-              // style={{
-              //   borderWidth:2,
-              //   borderColor:"blue"
-              // }}
               renderItem={({ item, index }) => {
-                // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
-                // const videoLink = getVideoLink(item.mediaId);
                 return (
                   <Pressable
                     style={{
@@ -350,7 +343,7 @@ const FeedItem = ({
 
                       // borderWidth: 2,
                       // borderColor:"white",
-                      width: canGoBack ? wW - 22 : wW,
+                      width: wW,
                       height: '100%',
                     }}
                     onPress={() => onPress(item.mediaType.includes('video'))}>

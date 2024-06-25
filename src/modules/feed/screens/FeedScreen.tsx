@@ -245,40 +245,26 @@ const FeedScreen = () => {
           }),
         }}>
         <FeedItem
-          loggedInUser={userData?.data.user}
-          dispatch={dispatch}
-          ratingData={item?.rating}
-          onPressPostOpts={openPostSheet}
           createdByMe={item?.met?.createdBy === user?._id}
-          isMet={isMet}
-          metCount={item?.met?.metCount}
-          setPostId={setPostId}
-          quizzData={quizzData}
-          postId={item?._id}
-          users={users}
-          isFocused={isFocused}
           currentIndex={currentIndex}
-          index={index}
-          shares={item.shareCount}
-          bookmarks={item.bookmarkCount}
-          gotoDetailOnPress={users?.length > 1 ? true : false}
-          likes={item.likes?.length}
-          onPressLike={() => refetch()}
-          comments={item.comments?.length}
-          id={item._id}
-          caption={item.text ?? ''}
-          subText={item.subText ?? ''}
-          image={imageUri}
-          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia}
           data={item}
-          username1={'@' + users[0]?.user?.userName}
-          username2={users[1] ? '@' + users[1]?.user.userName : ''}
-          userpic1={users[0]?.user?.photo}
-          userpic2={users[1] ? users[1]?.user?.photo : ''}
-          userId1={users[0]?.user?._id}
-          userId2={users[1] ? users[1]?.user?._id : ''}
-          audio={item?.audio?.mediaId}
-          alldata={data?.pages?.flatMap(page => page?.posts)}
+          gotoDetailOnPress={users?.length > 1 ? true : false}
+          id={item._id}
+          image={imageUri}
+          index={index}
+          isMet={isMet}
+          loggedInUser={userData?.data.user}
+          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia}
+          metCount={item?.met?.metCount}
+          onPressLike={() => refetch()}
+          onPressPostOpts={openPostSheet}
+          post={item}
+          postId={item?._id}
+          quizzData={quizzData}
+          ratingData={item?.rating}
+          setPostId={setPostId}
+          usersData={users}
+          users={users}
         />
       </Pressable>
     );

@@ -2,10 +2,10 @@ import { View, Text, Pressable, ScrollView, ActivityIndicator, Linking } from 'r
 import { SettingsHeader } from '../components/SettingsHeader';
 import { CustomSettingOption } from '../components/CustomSettingOption';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
-import { useSettingActions } from '../hooks/useSettingsActions';
+import { useUserProfileActions } from '../hooks/useUserProfileActions';
 
 export const SettingsOptionScreen = ({ navigation }: any) => {
-  const { logout, isLoading } = useSettingActions();
+  const { logout, isLoading } = useUserProfileActions();
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
       <SettingsHeader />

@@ -4,8 +4,8 @@ import { Formik } from 'formik';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import * as Yup from 'yup';
 import { height } from '../../../utils/helpers';
-import { useSettingActions } from '../hooks/useSettingsActions';
 import CustomHeader from '../../../components/Header/CustomHeader';
+import { useUserProfileActions } from '../hooks/useUserProfileActions';
 
 const validationSchema = Yup.object().shape({
   oldPassword: Yup.string()
@@ -24,7 +24,7 @@ const validationSchema = Yup.object().shape({
 });
 
 export const ChangePinScreen = () => {
-  const { handleSubmit } = useSettingActions();
+  const { handleSubmit } = useUserProfileActions();
   const isSmallScreen = height < 700;
   const initialValues = {
     oldPassword: '',

@@ -8,8 +8,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { CustomSocialLink } from '../components/CustomSocialLink';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import Toast from 'react-native-toast-message';
-import { useSettingActions } from '../hooks/useSettingsActions';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
 
 function isValidURL(str: string): boolean {
   if (!str) return false;
@@ -34,7 +34,7 @@ export const SocialMediaScreen = () => {
   const dispatch = useDispatch();
   const userData = useSelector(userSelector)?.user;
   console.log('🚀 ~ SocialMediaScreen ~ userData:', userData?.socialLinks);
-  const { handleUpdateSetting } = useSettingActions();
+  const { handleUpdateSetting } = useUserUpdateActions();
   console.log(userData?.socialLinks);
 
   const toggleLinkInput = index => {

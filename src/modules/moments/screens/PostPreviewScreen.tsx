@@ -40,7 +40,6 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import BottomSheet from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/BottomSheet';
-import SelectUserBotttom from '../../feed/components/SelectUserBotttom';
 import { uploadFile } from '../../../services/Upload';
 import {
   addPost,
@@ -762,11 +761,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         setIsVisible={setIsShareUserListVisible}
         modalOpen={false}
       />
-      {/* <SelectUserBotttom
-        selectedUsers={selectedUsers}
-        setSelectedUsers={setSelectedUsers}
-        sheetRef={selectUserSheetRef}
-      /> */}
     </>
   );
 };

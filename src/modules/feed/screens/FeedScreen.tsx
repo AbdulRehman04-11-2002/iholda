@@ -159,10 +159,14 @@ const FeedScreen = () => {
           queryClient.setQueryData('feeds', oldData => {
             if (!oldData) return;
             const newData = { ...oldData };
-            const postIndex = newData.result.posts.findIndex(post => post._id === postId);
+
+            const flattenedPosts = newData.pages.flatMap(page => page.posts);
+            const postIndex = flattenedPosts.findIndex(post => post._id === postId);
+            console.log(postIndex, 'postIndex: ');
             if (postIndex !== -1) {
-              newData.result.posts[postIndex].shareCount += 1;
+              flattenedPosts[postIndex].shareCount += 1;
             }
+
             return newData;
           });
         },
@@ -294,12 +298,6 @@ const FeedScreen = () => {
       getNewData();
     }
   }, [isFocused]);
-
-  useEffect(() => {
-    socketService.emit(`getNotificationsCount`, {
-      userId: user?._id,
-    });
-  }, []);
 
   return (
     <>

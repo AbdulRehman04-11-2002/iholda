@@ -120,7 +120,6 @@ const FeedItem = ({
     shareCount: shares = 0,
     subText = '',
   } = post && post.audio ? post : {};
-
   const userId1 = usersData?.[0]?.user?._id || usersData?.user?._id;
   const userId2 = usersData?.[1]?.user?._id || '';
   const username1 = '@' + usersData?.[0]?.user?.userName;

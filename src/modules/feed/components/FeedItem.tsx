@@ -117,17 +117,15 @@ const FeedItem = ({
   const {
     audio: { mediaId: audio = undefined } = {},
     text: caption = '',
-    shareCount: shares = undefined,
+    shareCount: shares = 0,
     subText = '',
   } = post && post.audio ? post : {};
-
   const userId1 = usersData?.[0]?.user?._id || usersData?.user?._id;
   const userId2 = usersData?.[1]?.user?._id || '';
   const username1 = '@' + usersData?.[0]?.user?.userName;
   const username2 = usersData?.[1] ? '@' + users?.[1]?.user.userName : '';
   const userpic1 = usersData?.[0]?.user?.photo || usersData?.photo;
   const userpic2 = usersData?.[1]?.user?.photo || '';
-
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const sound = useRef(isAudioPlaying);
   sound.current = isAudioPlaying;
@@ -420,7 +418,7 @@ const FeedItem = ({
           liked={liked}
           bookmarked={data.bookmarked}
           bookmarks={data.bookmarkCount}
-          shares={shares}
+          shares={shares ? shares : data?.shareCount}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
           comments={totalCommentsCount}

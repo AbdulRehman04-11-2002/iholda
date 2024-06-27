@@ -229,6 +229,7 @@ const Commentsui = ({
             commentData,
           ]);
           setData(updatedCommentsData);
+          setVisibleReplies(prev => ({ ...prev, [selectedComment._id]: true })); // Update visibility
         } else {
           setData(prevData => [...prevData, commentData]);
           scrollViewRef.current?.scrollTo({
@@ -250,6 +251,7 @@ const Commentsui = ({
 
   const handleViewMore = parentId => {
     fetchComment({ postId: postID, parentId });
+    setVisibleReplies(prev => ({ ...prev, [parentId]: true })); // Ensure visibility is updated
   };
 
   const handleLikecomment = (el: Comment, isLiked: boolean) => {

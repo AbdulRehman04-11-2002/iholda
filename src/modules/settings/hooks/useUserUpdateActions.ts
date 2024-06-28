@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import wretch from 'wretch';
 import Api from '../../../services/Api';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Geolocation from 'react-native-geolocation-service';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
@@ -16,6 +16,7 @@ export const useUserUpdateActions = () => {
   const userData = userInfo?.user;
   const [cityCountry, setCityCountry] = useState(userData.address);
   const navigation = useNavigation();
+  const { token } = useSelector(tokensSelector);
   const [isLoading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
@@ -144,7 +145,7 @@ export const useUserUpdateActions = () => {
     }
     try {
       const response = await wretch(`${Api.baseUrl}user`)
-        .headers({ 'Content-Type': 'multipart/form-data', ...Api._getAuthorization() })
+        .headers({ 'Content-Type': 'multipart/form-data', accessToken: token })
         .put(formData)
         .json();
 

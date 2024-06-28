@@ -28,7 +28,7 @@ class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
-  BASE_PART_URL = BASE_URL; // <--dev
+  BASE_PART_URL = 'http://209.38.136.187:8000'; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/'
   // baseUrl = 'http://209.38.136.187:8000/api/'
@@ -948,8 +948,21 @@ class ApiClass {
       .get()
       .json(result => result.data.data);
 
-  getFeed = async ({ pageParam = 1 }): Promise<any> => {
-    const response = await this.externalApi.url(`post/?page=${pageParam}`).get().json();
+  getFeed = async ({
+    pageParam = 1,
+    token,
+  }: {
+    pageParam?: number;
+    token: string;
+  }): Promise<any> => {
+    console.log(token, ';l;l;l');
+    const response: any = await this.externalApi
+      .url(`post/?page=${pageParam}`)
+      .headers({
+        accessToken: token,
+      })
+      .get()
+      .json();
     return {
       posts: response.data.result.posts,
       nextPage: response.data.result.pagination.nextPage,

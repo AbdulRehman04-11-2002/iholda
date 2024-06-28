@@ -298,7 +298,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
   };
 
-  const compressVideo = async (mediaPath: string) => {
+  const compressVideo = async (mediaPath: string, id: string) => {
     try {
       const isVideo = mime.getType(mediaPath)?.toLowerCase()?.includes('video');
       if (!isVideo) return null;
@@ -316,6 +316,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       let command = `-i ${mediaPath} -c:v libx264 -crf 28 -preset ultrafast -c:a aac -b:a 128k -movflags +faststart ${outputFilePath}`;
       command += ' -threads 0';
+      dispatch(
+        updateProgress({
+          id: id,
+          progress: 18,
+        })
+      );
 
       const result = await FFmpegKit.execute(command);
 
@@ -429,7 +435,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             index: 0,
             routes: [{ name: tabName }],
           });
-          const result = await compressVideo(mediaUri);
+          const result = await compressVideo(mediaUri, id);
           // console.log('🚀 ~ makePost ~ result:', result);
           let newVideoUri = result ? 'file://' + result : mediaUri;
           console.log('🚀 ~ newVideoUri:', newVideoUri);

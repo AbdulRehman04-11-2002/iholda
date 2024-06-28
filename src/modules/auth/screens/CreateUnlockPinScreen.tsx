@@ -394,7 +394,12 @@ const CreateUnlockPinScreen = () => {
           console.log('🚀 ~ onConfirm ~ result:', result);
           if (result?.statusCode === 200) {
             dispatch(setQrCode(result.data.user.userQrCode));
-            // dispatch(setTokensAndQueryId({ accessToken: result.data.accessToken }));
+            dispatch(
+              setTokensAndQueryId({
+                accessToken: result?.data?.accessToken,
+                refreshToken: result?.data?.refreshToken,
+              })
+            );
             storage.set(
               'tokensAndQueryId',
               JSON.stringify({

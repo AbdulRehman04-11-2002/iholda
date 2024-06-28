@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
@@ -153,6 +153,13 @@ const Profile = ({
     );
   };
 
+  const handlePressTabItem = (index: number) => {
+    if (index === 2 && otherUser && otherUser?._id !== user?._id) {
+      return;
+    }
+    setActiveIndex(index);
+  };
+
   const data = activeIndex === 0 ? posts : activeIndex === 1 ? moments : bookmarks;
 
   return (
@@ -176,7 +183,7 @@ const Profile = ({
             description={description}
           />
           <View className="border-[0.5px] border-black-o-10" />
-          <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={i => setActiveIndex(i)} />
+          <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={handlePressTabItem} />
         </>
       }
       ListEmptyComponent={renderEmptyComponent}

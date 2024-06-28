@@ -9,6 +9,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  RefreshControl,
 } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
@@ -29,7 +30,8 @@ import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
 import SearchRestaurant from '../components/Search/SearchRestaurant';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery, useQueryClient } from 'react-query';
+import colors from '../../../theme/colors';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -44,15 +46,35 @@ const categories: Categories[] = [
   { slug: 'restaurant', name: 'Restaurant' },
 ];
 
+const shuffleArray = (array: any[]) => {
+  let m = array.length,
+    t,
+    i;
+
+  while (m) {
+    i = Math.floor(Math.random() * m--);
+
+    t = array[m];
+    array[m] = array[i];
+    array[i] = t;
+  }
+
+  return array;
+};
+
 const FeedMomentsSearchScreen = () => {
   const navigation: any = useNavigation();
   const dispatch = useDispatch();
   const [searchType, setSearchType] = useState<Categories>(categories[0]);
   const [searchTxt, setSearchTxt] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [shuffledData, setShuffledData] = useState<any[]>([]);
+  const [topUsers, setTopUsers] = useState<any[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const queryClient = useQueryClient();
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
   const { token } = useSelector(tokensSelector);
-  console.log(token, 'token');
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -127,6 +149,29 @@ const FeedMomentsSearchScreen = () => {
     }
   }, [isFocused]);
 
+  useEffect(() => {
+    if (data) {
+      setInitialLoading(false);
+    }
+    if (searchType.slug === 'all' && data) {
+      const allData = data.pages.flatMap(page => {
+        if (!page || !page.data) return [];
+        return [
+          ...(page.data.users || []),
+          ...(page.data.metUsers || []),
+          ...(page.data.posts || []),
+          ...(page.data.restaurants || []),
+        ];
+      });
+
+      const users = allData.filter(item => item.userName).slice(0, 5);
+      const nonUsers = allData.filter(item => !item.userName);
+
+      setTopUsers(users);
+      setShuffledData(nonUsers);
+    }
+  }, [data, searchType]);
+
   const renderItem = (item: any, index: number) => {
     if (!item) return null;
     const isUser = !item?.post && !item?.user;
@@ -141,7 +186,6 @@ const FeedMomentsSearchScreen = () => {
 
     const postMedia = post?.media;
     const postUsers = item?.post ? item?.users : [item?.user];
-
     if (isUser && !item.userName && !isRestaurant) return null;
     else
       return isRestaurant ? (
@@ -204,6 +248,71 @@ const FeedMomentsSearchScreen = () => {
         break;
     }
     return <Text className="text-center text-base text-black">{message}</Text>;
+  };
+
+  const onRefresh = () => {
+    if (searchType.slug === 'all') {
+      setRefreshing(true);
+      const newShuffledData = shuffleArray([...shuffledData]);
+      setShuffledData(newShuffledData);
+
+      // Update the query cache with shuffled data
+      queryClient.setQueryData(['searchResults', searchType, debouncedSearchTerm], oldData => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          pages: oldData.pages.map(page => ({
+            ...page,
+            data: {
+              ...page.data,
+              posts: newShuffledData.filter(item => item.post),
+              restaurants: newShuffledData.filter(item => item.merchant),
+              users: topUsers,
+            },
+          })),
+        };
+      });
+
+      setRefreshing(false);
+    } else {
+      refetch();
+    }
+  };
+
+  const onEndReached = () => {
+    if (hasNextPage) {
+      fetchNextPage().then(newData => {
+        if (searchType.slug === 'all' && newData) {
+          const newNonUsers = newData.pages.flatMap(page => {
+            if (!page || !page.data) return [];
+            return [
+              ...(page.data.metUsers || []),
+              ...(page.data.posts || []),
+              ...(page.data.restaurants || []),
+            ];
+          });
+
+          const updatedShuffledData = shuffleArray([...shuffledData, ...newNonUsers]);
+          setShuffledData(updatedShuffledData);
+
+          // Update the query cache with the updated shuffled data
+          queryClient.setQueryData(['searchResults', searchType, debouncedSearchTerm], oldData => {
+            return {
+              ...oldData,
+              pages: oldData.pages.concat(newData.pages).map(page => ({
+                ...page,
+                data: {
+                  ...page.data,
+                  posts: updatedShuffledData.filter(item => item.post),
+                  restaurants: updatedShuffledData.filter(item => item.merchant),
+                  users: topUsers,
+                },
+              })),
+            };
+          });
+        }
+      });
+    }
   };
 
   return (
@@ -273,47 +382,48 @@ const FeedMomentsSearchScreen = () => {
         />
       </View>
 
-      <View style={{ height: 20 }} />
+      <View style={{ height: 10 }} />
 
       <View>
-        {isLoading ? (
-          <ActivityIndicator />
+        {initialLoading ? (
+          <View className="items-center justify-center mt-[60%]">
+            <ActivityIndicator size={40} color={colors.saffron} />
+          </View>
         ) : (
           <FlatList
             contentContainerStyle={{ paddingBottom: '38%' }}
             data={
-              data
-                ? searchType.slug === 'user'
-                  ? data.pages.flatMap(page => page.data.users || [])
-                  : makePairs(
-                      data.pages.flatMap(page => {
-                        if (!page || !page.data) return [];
-                        console.log('Page data:', page.data.pageNumber);
-                        if (searchType.slug === 'video') {
-                          return [...(page.data.posts || []), ...(page.data.metUsers || [])];
-                        } else if (searchType.slug === 'user') {
-                          return page.data.users || [];
-                        } else if (searchType.slug === 'restaurant') {
-                          return page.data.restaurants || [];
+              searchType.slug === 'all'
+                ? [...topUsers, ...makePairs(shuffledData)]
+                : searchType.slug === 'user'
+                ? data.pages.flatMap(page => page.data.users || [])
+                : makePairs(
+                    data.pages.flatMap(page => {
+                      if (!page || !page.data) return [];
+                      if (searchType.slug === 'video') {
+                        return [...(page.data.posts || []), ...(page.data.metUsers || [])];
+                      } else if (searchType.slug === 'user') {
+                        return page.data.users || [];
+                      } else if (searchType.slug === 'restaurant') {
+                        return page.data.restaurants || [];
+                      } else {
+                        if (page.pageNumber === 1) {
+                          return [
+                            ...(page.data.users || []),
+                            ...(page.data.metUsers || []),
+                            ...(page.data.posts || []),
+                            ...(page.data.restaurants || []),
+                          ];
                         } else {
-                          if (page.pageNumber === 1) {
-                            return [
-                              ...(page.data.users || []),
-                              ...(page.data.metUsers || []),
-                              ...(page.data.posts || []),
-                              ...(page.data.restaurants || []),
-                            ];
-                          } else {
-                            return [
-                              ...(page.data.metUsers || []),
-                              ...(page.data.posts || []),
-                              ...(page.data.restaurants || []),
-                            ];
-                          }
+                          return [
+                            ...(page.data.metUsers || []),
+                            ...(page.data.posts || []),
+                            ...(page.data.restaurants || []),
+                          ];
                         }
-                      })
-                    )
-                : []
+                      }
+                    })
+                  )
             }
             keyExtractor={(item, i) => i.toString()}
             renderItem={({ item, index }) => (
@@ -329,13 +439,12 @@ const FeedMomentsSearchScreen = () => {
               </View>
             )}
             ListEmptyComponent={renderEmptyComponent}
-            onEndReached={() => {
-              if (hasNextPage) {
-                fetchNextPage();
-              }
-            }}
+            onEndReached={onEndReached}
             onEndReachedThreshold={0.3}
-            ListFooterComponent={isFetchingNextPage ? <ActivityIndicator /> : null}
+            ListFooterComponent={
+              isFetchingNextPage ? <ActivityIndicator size={28} color={colors.saffron} /> : null
+            }
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           />
         )}
       </View>

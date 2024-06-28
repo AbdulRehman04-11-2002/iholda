@@ -69,7 +69,7 @@ interface Props {
   showOnlyPost?: boolean;
   useTabHeight?: boolean;
   usersData: any;
-  username?: string;
+  username?: string | any;
   users?: any;
 }
 
@@ -187,17 +187,13 @@ const FeedItem = ({
   const startPlayback = async () => {
     await audioRecorderPlayer?.startPlayer(getAudioLink(audio));
     setIsAudioPlaying(true);
-    // audioRecorderPlayer.pl
-    // console.log('Audio playback started');
   };
 
   const pauseAudio = async () => {
     try {
       if (!sound.current) return;
-      console.log('Pausing audio playback...');
       await audioRecorderPlayer?.pausePlayer();
       setIsAudioPlaying(false);
-      // audioRecorderPlayer.removePlayBackListener();
     } catch (error) {
       console.error('Error stopping audio:', error);
     }
@@ -205,7 +201,6 @@ const FeedItem = ({
 
   const stopAudio = async (removeListener = false) => {
     try {
-      console.log('Stoping audio playback...');
       await audioRecorderPlayer?.stopPlayer();
       setIsAudioPlaying(false);
       if (removeListener) audioRecorderPlayer.removePlayBackListener();
@@ -215,18 +210,12 @@ const FeedItem = ({
   };
 
   const onPlayBack = async (e: PlayBackType) => {
-    if (
-      !isFocusedRef.current ||
-      currentIndexRef.current !== indexRef.current
-      // &&
-      // !isVideoLoadedRef.current
-    ) {
+    if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) {
       stopAudio();
     } else if (!videoPausedRef.current && !sound.current) playAudio();
 
     if (e.currentPosition !== e.duration) return;
 
-    // console.log('Reached the end of the audio, restarting...');
     await audioRecorderPlayer?.stopPlayer();
     await startPlayback();
   };
@@ -235,7 +224,6 @@ const FeedItem = ({
     if (!audio || !isFocused) return;
 
     try {
-      console.log('Resuming audio playback...');
       await audioRecorderPlayer?.resumePlayer();
       setIsAudioPlaying(true);
     } catch (error) {
@@ -247,7 +235,6 @@ const FeedItem = ({
     if (!audio || !isFocused) return;
 
     try {
-      console.log('Starting audio playback...');
       await startPlayback();
       audioRecorderPlayer?.addPlayBackListener(onPlayBack);
     } catch (error) {
@@ -257,7 +244,6 @@ const FeedItem = ({
 
   useEffect(() => {
     socketService.on(`newComment/${postId}`, data => {
-      console.log('🚀 newComment ~ data:', data);
       setCommentData(data?.commentsData?.result?.reverse());
     });
   }, []);
@@ -334,14 +320,9 @@ const FeedItem = ({
                 return (
                   <Pressable
                     style={{
-                      // flex: 1,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      // width: '100%',
-
-                      // borderWidth: 2,
-                      // borderColor:"white",
-                      width: wW,
+                      width: canGoBack ? wW - 22 : wW,
                       height: '100%',
                     }}
                     onPress={() => onPress(item.mediaType.includes('video'))}>
@@ -362,11 +343,9 @@ const FeedItem = ({
                       <ImageWithLoader
                         onImageLoaded={() => {}}
                         resizeMode="cover"
-                        poo
                         style={{
                           width: '100%',
                           height: Dimensions.get('screen').height,
-                          // marginLeft: -3,
                         }}
                         source={{
                           uri: getImageLink(item.mediaId),
@@ -408,7 +387,12 @@ const FeedItem = ({
           }}
           userSecond={{
             emotion: '😍',
-            username: username2 || '',
+            username:
+              users?.[1]?.user.userName > 0
+                ? username2
+                : username?.length > 0
+                ? `@${username}`
+                : '',
             avatar: userpic2 || null,
           }}
           subText={subText}

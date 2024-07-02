@@ -13,8 +13,8 @@ import { useUserProfileActions } from '../hooks/useUserProfileActions';
 const validationSchema = Yup.object().shape({
   number: Yup.string()
     .required('This field is required')
-    .min(6, 'Number must be at least 6 characters')
-    .max(9, 'Number must be at most 9 characters'),
+    .min(8, 'Number must be at least 8 characters')
+    .max(16, 'Number must be at most 20 characters'),
   confirmNumber: Yup.string()
     .required('This field is required')
     .oneOf([Yup.ref('number')], "Confirm number doesn't match"),

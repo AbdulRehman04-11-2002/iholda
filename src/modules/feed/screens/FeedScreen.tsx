@@ -275,7 +275,7 @@ const FeedScreen = () => {
     } else if (Array.isArray(item?.users)) {
       users = item.users.map((u: any) => ({ user: u }));
     } else if (item?.user) {
-      users = [{ user: item.user[0] }];
+      users = [{ user: item.user }];
     }
     const itemMedia = isMet ? item?.media ?? [] : item?.media;
     const quizzData = item?.userQuiz?.rawQuizData;

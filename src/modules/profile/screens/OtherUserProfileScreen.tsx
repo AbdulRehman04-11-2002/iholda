@@ -25,6 +25,7 @@ import {
 } from '../../../store/uiSlice';
 import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
+import CustomHeader from '../../../components/Header/CustomHeader';
 
 const OtherUserProfileScreen = ({ navigation }: any) => {
   const { isRecordButtonVisible, otherUserProfileId } = useSelector(state => ({
@@ -39,6 +40,7 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
   const [data, setData] = useState<SignInResponseType>();
+  const [userNotFound, setUserNotFound] = useState(false);
 
   const getUser = async () => {
     try {
@@ -46,6 +48,10 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
         method: 'GET',
         headers: { ...Api._getAuthorization() },
       });
+      if (response.status === 404) {
+        setUserNotFound(true);
+        return;
+      }
       if (response.status !== 200) return;
       const data = await response.json();
 
@@ -175,7 +181,17 @@ const OtherUserProfileScreen = ({ navigation }: any) => {
     <FlingGestureHandler direction={Directions.RIGHT} onHandlerStateChange={onRightFling}>
       <FlingGestureHandler direction={Directions.LEFT} onHandlerStateChange={onLeftFling}>
         <View className="flex-1 bg-white">
-          {data ? (
+          {userNotFound ? (
+            <View className="flex-1 mx-6 my-3">
+              <CustomHeader showBackIcon />
+              <View className="flex-1 items-center justify-center mx-5">
+                <Icon name="account-alert" size={55} color="red" />
+                <Text className="text-lg text-center w-full mt-2 font-Regular">
+                  User not found or the user has deleted their profile.
+                </Text>
+              </View>
+            </View>
+          ) : data ? (
             <Animated.FlatList
               ref={flatListRef}
               numColumns={3}

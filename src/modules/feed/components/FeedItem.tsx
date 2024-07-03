@@ -1,7 +1,7 @@
 import { Image, View, FlatList, Dimensions, Text, AppState } from 'react-native';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp } from '@react-navigation/native';
+import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { units, wW } from '../../../utils/helpers';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -21,7 +21,7 @@ import {
 } from '../../../modules/moments/helpers/imageHelpers';
 import { useRef, useState } from 'react';
 import MomentCameraHeader from '../../../modules/moments/components/MomentCameraHeader';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
 import socketService from '../../../services/Socket';
@@ -34,58 +34,25 @@ import React from 'react';
 import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
 
-const LETTERS = [
-  'a',
-  'b',
-  'c',
-  'd',
-  'e',
-  'f',
-  'g',
-  'h',
-  'i',
-  'j',
-  'k',
-  'l',
-  'm',
-  'n',
-  'o',
-  'p',
-  'q',
-  'r',
-  's',
-  't',
-  'u',
-  'v',
-  'w',
-  'x',
-  'y',
-  'z',
-];
-
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
 
 interface Props {
-  image: string;
-  username1?: string;
-  username2?: string;
-  userpic1?: any;
-  showCrossIcon?: any;
-  useTabHeight?: boolean;
-  userpic2?: any;
-  caption: string;
-  subText: string;
+  createdByMe: boolean;
+  currentIndex: number;
+  data?: any;
+  gotoDetailOnPress?: boolean;
   id: string;
-  likes: number;
-  comments: number;
+  image: string;
+  index: number;
+  isMet: any;
+  loggedInUser: any;
   media: {
     mediaId: string;
     mediaType: 'video' | 'image';
   }[];
-  gotoDetailOnPress?: boolean;
-  data?: any;
-  canGoBack?: () => boolean | number;
+  metCount: any;
+  onPressLike: (index: number) => void;
   onPressPostOpts: (
     id: string,
     id1: any,
@@ -94,27 +61,16 @@ interface Props {
     metId?: string,
     data?: any
   ) => void;
-  username?: string;
-  bookmarks: number;
-  shares: number;
-  userId1: string;
-  userId2: string;
-  onPressLike: (index: number) => void;
-  index: number;
-  currentIndex: number;
-  isFocused: boolean;
-  audio?: string;
-  users: any;
+  post: any;
   postId: string;
   quizzData: any;
-  alldata: any;
-  setPostId: any;
-  metCount: any;
-  isMet: any;
-  createdByMe: boolean;
   ratingData: any;
-  dispatch: any;
-  loggedInUser: any;
+  setPostId: any;
+  showOnlyPost?: boolean;
+  useTabHeight?: boolean;
+  usersData: any;
+  username?: string | any;
+  users?: any;
 }
 
 let timer: any = null;
@@ -135,60 +91,49 @@ const debounce = (onSingle: any, onDouble: any) => {
 const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const FeedItem = ({
-  username,
-  image,
-  username1,
-  username2,
-  userpic1,
-  userpic2,
-  caption,
-  subText,
-  id,
   createdByMe,
-  comments,
-  media,
-  useTabHeight = true,
-  gotoDetailOnPress = false,
-  data,
-  canGoBack = () => false,
-  bookmarks,
-  shares,
-  userId1,
-  userId2,
-  onPressLike,
-  index,
   currentIndex,
-  isFocused,
-  audio,
-  users,
-  postId,
-  quizzData,
-  alldata,
-  setPostId,
-  metCount,
+  data,
+  gotoDetailOnPress = false,
+  id,
+  index,
   isMet,
-  onPressPostOpts,
-  showCrossIcon,
-  ratingData,
-  dispatch,
   loggedInUser: user,
+  media,
+  metCount,
+  onPressPostOpts,
+  post,
+  postId,
+  ratingData,
+  setPostId,
+  showOnlyPost,
+  useTabHeight = true,
+  usersData,
+  username,
+  users,
 }: Props) => {
-  // console.log(users, 'users oihefoihohfogof');
-  // console.log('🚀 ~ file: FeedItem.tsx:98 ~ index:', index);
-  // console.log('🚀 ~ file: FeedItem.tsx:98 ~ currentIndex:', currentIndex);
+  const dispatch = useDispatch();
+  const isFocused = useIsFocused();
+  const {
+    audio: { mediaId: audio = undefined } = {},
+    text: caption = '',
+    shareCount: shares = 0,
+    subText = '',
+  } = post && post.audio ? post : {};
+  const userId1 = usersData?.[0]?.user?._id || usersData?.user?._id;
+  const userId2 = usersData?.[1]?.user?._id || '';
+  const username1 = '@' + usersData?.[0]?.user?.userName;
+  const username2 = usersData?.[1] ? '@' + users?.[1]?.user.userName : '';
+  const userpic1 = usersData?.[0]?.user?.photo || usersData?.photo;
+  const userpic2 = usersData?.[1]?.user?.photo || '';
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const sound = useRef(isAudioPlaying);
   sound.current = isAudioPlaying;
-  // const { top } = useSafeAreaInsets();
-  // const { mutate } = useMutation(Api.sharePost);
-  // const { user } = useSelector(userSelector);
+  const canGoBack = !showOnlyPost;
+  const showCrossIcon = !showOnlyPost;
+
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
-  // console.log('🚀 ~ user:', user?._id);
-  // console.log('🚀 ~ data?.likes:', data?.likes);
-  // console.log('🚀 ~ liked:', liked);
-  const [bookmarked, setBookmarked] = useState<boolean>(data?.bookmarked ?? false);
-  const [bookmarksCount, setBookmarksCount] = useState<number>(bookmarks);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
@@ -199,15 +144,6 @@ const FeedItem = ({
   const [videoPaused, setVideoPaused] = useState(false);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
-  // const [activeQuizQestion, setActiveQuizQestion] = useState(0);
-  // const activeQuizQestionRef = useRef(activeQuizQestion);
-  // activeQuizQestionRef.current = activeQuizQestion;
-
-  // const [showQuizAnswer, setShowQuizAnswer] = useState(false);
-
-  // const [isVideoPlaying, seIsVideoPlaying] = useState(false);
-  // const isVideoPlayingRef = useRef(isVideoPlaying);
-  // isVideoPlayingRef.current = isVideoPlaying;
 
   const { mutate: bookmark } = useMutation(Api.bookMarkPost);
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
@@ -230,7 +166,6 @@ const FeedItem = ({
   const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
     Api.getPostComments({ postId })
   );
-  // const [commenstCount, setCommentsCount] = useState<number>(0);
   const indexRef = useRef(index);
   indexRef.current = index;
 
@@ -242,11 +177,6 @@ const FeedItem = ({
 
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
 
-  // useEffect(() => {
-  //   const audioRecorderPlayer = new AudioRecorderPlayer();
-  //   sound.current = audioRecorderPlayer;
-  // }, []);
-
   useEffect(() => {
     if (user) {
       setLiked(data?.likes?.includes(user?._id));
@@ -254,21 +184,16 @@ const FeedItem = ({
     }
   }, [data?.likes, user]);
 
-  // const processedTimestamps = useRef(new Set());
   const startPlayback = async () => {
     await audioRecorderPlayer?.startPlayer(getAudioLink(audio));
     setIsAudioPlaying(true);
-    // audioRecorderPlayer.pl
-    // console.log('Audio playback started');
   };
 
   const pauseAudio = async () => {
     try {
       if (!sound.current) return;
-      console.log('Pausing audio playback...');
       await audioRecorderPlayer?.pausePlayer();
       setIsAudioPlaying(false);
-      // audioRecorderPlayer.removePlayBackListener();
     } catch (error) {
       console.error('Error stopping audio:', error);
     }
@@ -276,7 +201,6 @@ const FeedItem = ({
 
   const stopAudio = async (removeListener = false) => {
     try {
-      console.log('Stoping audio playback...');
       await audioRecorderPlayer?.stopPlayer();
       setIsAudioPlaying(false);
       if (removeListener) audioRecorderPlayer.removePlayBackListener();
@@ -286,18 +210,12 @@ const FeedItem = ({
   };
 
   const onPlayBack = async (e: PlayBackType) => {
-    if (
-      !isFocusedRef.current ||
-      currentIndexRef.current !== indexRef.current
-      // &&
-      // !isVideoLoadedRef.current
-    ) {
+    if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) {
       stopAudio();
     } else if (!videoPausedRef.current && !sound.current) playAudio();
 
     if (e.currentPosition !== e.duration) return;
 
-    // console.log('Reached the end of the audio, restarting...');
     await audioRecorderPlayer?.stopPlayer();
     await startPlayback();
   };
@@ -306,7 +224,6 @@ const FeedItem = ({
     if (!audio || !isFocused) return;
 
     try {
-      console.log('Resuming audio playback...');
       await audioRecorderPlayer?.resumePlayer();
       setIsAudioPlaying(true);
     } catch (error) {
@@ -318,7 +235,6 @@ const FeedItem = ({
     if (!audio || !isFocused) return;
 
     try {
-      console.log('Starting audio playback...');
       await startPlayback();
       audioRecorderPlayer?.addPlayBackListener(onPlayBack);
     } catch (error) {
@@ -326,19 +242,15 @@ const FeedItem = ({
     }
   };
 
-  const checkVisible = (isVisible: boolean) => {
-    console.log(`🚀 ~ index: ${index} ~ isVisible:`, isVisible);
-  };
-
   useEffect(() => {
     socketService.on(`newComment/${postId}`, data => {
-      console.log('🚀 newComment ~ data:', data);
       setCommentData(data?.commentsData?.result?.reverse());
     });
   }, []);
 
   const onSingleTap = () =>
     !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
+
   const onDoubleTap = () =>
     likePost(
       { postId: id },
@@ -365,17 +277,14 @@ const FeedItem = ({
   return (
     <>
       <View style={{ width: '100%', height: '100%' }}>
-        {canGoBack() && username !== undefined && (
+        {canGoBack && username !== undefined && (
           <MomentCameraHeader
             showCrossIcon={showCrossIcon}
             goBack={goBack}
             matchedUserUsername={isMet ? username : undefined}
           />
         )}
-        <View
-          className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]"
-          // style={{paddingTop: 20}}
-        >
+        <View className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]">
           <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
         </View>
         {metCount ? (
@@ -407,25 +316,13 @@ const FeedItem = ({
                   Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width)
                 );
               }}
-              // contentContainerStyle={{ borderWidth: 4, borderColor: 'blue' }}
-              // style={{
-              //   borderWidth:2,
-              //   borderColor:"blue"
-              // }}
               renderItem={({ item, index }) => {
-                // console.log('🚀 ~ file: FeedItem.tsx:191 ~ item:', item);
-                // const videoLink = getVideoLink(item.mediaId);
                 return (
                   <Pressable
                     style={{
-                      // flex: 1,
                       alignItems: 'center',
                       justifyContent: 'center',
-                      // width: '100%',
-
-                      // borderWidth: 2,
-                      // borderColor:"white",
-                      width: canGoBack() ? wW - 22 : wW,
+                      width: canGoBack ? wW - 22 : wW,
                       height: '100%',
                     }}
                     onPress={() => onPress(item.mediaType.includes('video'))}>
@@ -446,11 +343,9 @@ const FeedItem = ({
                       <ImageWithLoader
                         onImageLoaded={() => {}}
                         resizeMode="cover"
-                        poo
                         style={{
                           width: '100%',
                           height: Dimensions.get('screen').height,
-                          // marginLeft: -3,
                         }}
                         source={{
                           uri: getImageLink(item.mediaId),
@@ -484,7 +379,7 @@ const FeedItem = ({
           navigate={navigate}
           rating={ratingData?.star ? ratingData?.star : rating}
           restaurantData={ratingData?.to}
-          paddingBottom={canGoBack() ? 30 : 12}
+          paddingBottom={canGoBack ? 30 : 12}
           userFirst={{
             emotion: '😄',
             username: username1 || '@userFirst',
@@ -492,7 +387,12 @@ const FeedItem = ({
           }}
           userSecond={{
             emotion: '😍',
-            username: username2 || '',
+            username:
+              users?.[1]?.user.userName > 0
+                ? username2
+                : username?.length > 0
+                ? `@${username}`
+                : '',
             avatar: userpic2 || null,
           }}
           subText={subText}
@@ -502,7 +402,7 @@ const FeedItem = ({
           liked={liked}
           bookmarked={data.bookmarked}
           bookmarks={data.bookmarkCount}
-          shares={shares}
+          shares={shares ? shares : data?.shareCount}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
           comments={totalCommentsCount}
@@ -513,14 +413,12 @@ const FeedItem = ({
             })
           }
           onPressLike={() => {
-            console.log('like');
-            // Incrementing and changing before becoz of slow like response
             setLikesCount(prev => (liked ? prev - 1 : prev + 1));
             setLiked(prev => !prev);
             likePost(
               { postId: id },
               {
-                onSuccess(data) {
+                onSuccess() {
                   console.log('Success');
                 },
               }

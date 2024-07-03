@@ -948,8 +948,21 @@ class ApiClass {
       .get()
       .json(result => result.data.data);
 
-  getFeed = async ({ pageParam = 1 }): Promise<any> => {
-    const response = await this.externalApi.url(`post/?page=${pageParam}`).get().json();
+  getFeed = async ({
+    pageParam = 1,
+    token,
+  }: {
+    pageParam?: number;
+    token: string;
+  }): Promise<any> => {
+    console.log(token, ';l;l;l');
+    const response: any = await this.externalApi
+      .url(`post/?page=${pageParam}`)
+      .headers({
+        accessToken: token,
+      })
+      .get()
+      .json();
     return {
       posts: response.data.result.posts,
       nextPage: response.data.result.pagination.nextPage,

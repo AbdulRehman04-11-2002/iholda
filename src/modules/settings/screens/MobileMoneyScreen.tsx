@@ -1,35 +1,33 @@
 // import Header from 'components/Header/Header';
-import {View, Text, ScrollView} from 'react-native';
-import {CustomSettingsInput} from '../components/CustomSettingsInput';
-import {Formik} from 'formik';
-import {CustomReferenceButton} from '../../../modules/requestReference/components/CustomReferenceButton';
+import { View, Text, ScrollView } from 'react-native';
+import { CustomSettingsInput } from '../components/CustomSettingsInput';
+import { Formik } from 'formik';
+import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import * as Yup from 'yup';
-import {useSelector} from 'react-redux';
-import {selectUser} from '../../../store/userDataSlice';
-import {useSettingActions} from '../hooks/useSettingsActions';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../../store/userDataSlice';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import {userSelector} from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useUserProfileActions } from '../hooks/useUserProfileActions';
 
 const validationSchema = Yup.object().shape({
   number: Yup.string()
     .required('This field is required')
-    .min(6, 'Number must be at least 6 characters')
-    .max(9, 'Number must be at most 9 characters'),
+    .min(8, 'Number must be at least 8 characters')
+    .max(16, 'Number must be at most 20 characters'),
   confirmNumber: Yup.string()
     .required('This field is required')
     .oneOf([Yup.ref('number')], "Confirm number doesn't match"),
 });
 
-const CustomPaymentAccount = ({index, number, default: paymentDefault}) => {
+const CustomPaymentAccount = ({ index, number, default: paymentDefault }) => {
   const numStars = Math.max(0, number.length - 4);
   const stars = '*'.repeat(numStars);
-  const formattedNumber = `${number.substring(0, 2)}${stars}${number.slice(
-    -2,
-  )}`;
+  const formattedNumber = `${number.substring(0, 2)}${stars}${number.slice(-2)}`;
   return (
     <View
       className="flex-row justify-between items-center py-3"
-      style={{borderBottomWidth: 0.5, borderColor: 'gray'}}>
+      style={{ borderBottomWidth: 0.5, borderColor: 'gray' }}>
       <Text className="text-base text-black font-semibold">{`${index}. ${formattedNumber}`}</Text>
       <View className="flex-row items-center">
         <Text className="text-xs font-semibold text-gray-500">Default</Text>
@@ -42,8 +40,8 @@ const CustomPaymentAccount = ({index, number, default: paymentDefault}) => {
   );
 };
 
-export const MobileMoneyScreen = ({navigation}: any) => {
-  const {handleAddPaymentAccount} = useSettingActions();
+export const MobileMoneyScreen = ({ navigation }: any) => {
+  const { handleAddPaymentAccount } = useUserProfileActions();
   const userData: any = useSelector(userSelector)?.user;
   console.log(userData.linkedPaymentAccounts);
   const initialValues = {
@@ -52,20 +50,14 @@ export const MobileMoneyScreen = ({navigation}: any) => {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{flexGrow: 1}}
-      showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="px-6">
         <CustomHeader
           showBackIcon
-          centerComponent={
-            <Text className="text-gray-500 font-semibold">Mobile money</Text>
-          }
+          centerComponent={<Text className="text-gray-500 font-semibold">Mobile money</Text>}
         />
         <View className="mx-4 my-12">
-          <Text className="text-base text-black font-semibold">
-            Current linked accounts
-          </Text>
+          <Text className="text-base text-black font-semibold">Current linked accounts</Text>
           {userData.linkedPaymentAccounts.map((account, index) => (
             <CustomPaymentAccount key={index} index={index + 1} {...account} />
           ))}
@@ -74,7 +66,7 @@ export const MobileMoneyScreen = ({navigation}: any) => {
             onSubmit={handleAddPaymentAccount}
             validationSchema={validationSchema}
             validateOnChange={false}>
-            {({handleChange, handleSubmit, values, errors}) => (
+            {({ handleChange, handleSubmit, values, errors }) => (
               <View className="justify-between my-12 mx-6">
                 <View>
                   <CustomSettingsInput
@@ -96,11 +88,11 @@ export const MobileMoneyScreen = ({navigation}: any) => {
                     error={errors.confirmNumber}
                   />
                 </View>
-                <View style={{alignSelf: 'center', marginTop: '70%'}}>
+                <View style={{ alignSelf: 'center', marginTop: '70%' }}>
                   <CustomReferenceButton
                     title="Save"
                     customContainerClass={'w-44'}
-                    extraStyles={{borderWidth: 5}}
+                    extraStyles={{ borderWidth: 5 }}
                     onPress={handleSubmit}
                   />
                 </View>

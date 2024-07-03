@@ -1,27 +1,22 @@
 import Header from '../../../components/Header/Header';
-import {CustomReferenceButton} from '../../../modules/requestReference/components/CustomReferenceButton';
-import {View, Text, TextInput, ScrollView} from 'react-native';
-import {height} from '../../../utils/helpers';
-import {moderateScale} from '../../../utils/helpers';
-import {useSettingActions} from '../hooks/useSettingsActions';
+import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
+import { View, Text, TextInput, ScrollView } from 'react-native';
+import { height } from '../../../utils/helpers';
+import { moderateScale } from '../../../utils/helpers';
+import { useUserProfileActions } from '../hooks/useUserProfileActions';
 
 export const FeedbackScreen = () => {
-  const {handleDeleteAccount} = useSettingActions();
+  const { handleDeleteAccount } = useUserProfileActions();
   const isSmallScreen = height < 700;
   return (
-    <ScrollView className="px-6" contentContainerStyle={{flexGrow: 1}}>
+    <ScrollView className="px-6" contentContainerStyle={{ flexGrow: 1 }}>
       <Header
         showBackIcon
         centerComponent={
-          <Text style={{fontSize: 16, fontWeight: '700', marginTop: 2}}>
-            Feedback
-          </Text>
+          <Text style={{ fontSize: 16, fontWeight: '700', marginTop: 2 }}>Feedback</Text>
         }
       />
-      <View
-        className={`justify-between flex-1 ${
-          isSmallScreen ? 'mb-20 mt-12' : 'mb-32 mt-20'
-        }`}>
+      <View className={`justify-between flex-1 ${isSmallScreen ? 'mb-20 mt-12' : 'mb-32 mt-20'}`}>
         <View className="px-4 flex-column gap-4">
           <Text className="text-base font-bold">Why are you leaving us?</Text>
           <TextInput

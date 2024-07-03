@@ -9,7 +9,6 @@ import { Userpic } from 'react-native-userpic';
 import { FacebookIcon } from '../../../../assets/facebook';
 import { LinkIcon } from '../../../../assets/link';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
-import { useSettingActions } from '../hooks/useSettingsActions';
 import { selectUser } from '../../../store/userDataSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
@@ -20,9 +19,10 @@ import Share from 'react-native-share';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
+import { useUserProfileActions } from '../hooks/useUserProfileActions';
 
 export const ReferralScreen = ({ navigation }) => {
-  const { handleGetInvitees } = useSettingActions();
+  const { handleGetInvitees, handleReferralCopy } = useUserProfileActions();
   const invitedInvitees = (useSelector(selectInvitedInvitees) || []).slice(0, 5);
   const pendingInvitees = (useSelector(selectPendingInvitees) || []).slice(0, 5);
   const invitedInviteesWithEmptyObjects = [...invitedInvitees];
@@ -85,7 +85,6 @@ export const ReferralScreen = ({ navigation }) => {
   }, []);
 
   const userData = useSelector(userSelector)?.user;
-  const { handleReferralCopy } = useSettingActions();
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-5">

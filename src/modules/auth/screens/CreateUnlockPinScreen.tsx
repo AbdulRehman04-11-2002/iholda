@@ -31,7 +31,6 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { setQrCode } from '../../../store/plastic/userPlasticSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
-import mime from 'mime';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { storage } from '../../../../App';
 
@@ -395,7 +394,12 @@ const CreateUnlockPinScreen = () => {
           console.log('🚀 ~ onConfirm ~ result:', result);
           if (result?.statusCode === 200) {
             dispatch(setQrCode(result.data.user.userQrCode));
-            // dispatch(setTokensAndQueryId({ accessToken: result.data.accessToken }));
+            dispatch(
+              setTokensAndQueryId({
+                accessToken: result?.data?.accessToken,
+                refreshToken: result?.data?.refreshToken,
+              })
+            );
             storage.set(
               'tokensAndQueryId',
               JSON.stringify({

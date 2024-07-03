@@ -39,7 +39,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
 import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { TouchableOpacity } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -52,6 +52,22 @@ import { setRecordButtonFalse } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 
+const shuffleArray = (array: any[]) => {
+  let m = array.length,
+    t,
+    i;
+
+  while (m) {
+    i = Math.floor(Math.random() * m--);
+
+    t = array[m];
+    array[m] = array[i];
+    array[i] = t;
+  }
+
+  return array;
+};
+
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -60,12 +76,12 @@ const FeedScreen = () => {
   const [metId, setMetId] = useState<string>();
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
   const { navigate }: any = useNavigation();
-
+  const { token } = useSelector(tokensSelector);
   const { user } = useSelector(userSelector);
   const queryClient = useQueryClient();
   const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
     'feeds',
-    Api.getFeed,
+    ({ pageParam = 1 }) => Api.getFeed({ pageParam, token }),
     {
       getNextPageParam: (lastPage, pages) => {
         return lastPage.hasNextPage ? lastPage.nextPage : undefined;
@@ -159,10 +175,14 @@ const FeedScreen = () => {
           queryClient.setQueryData('feeds', oldData => {
             if (!oldData) return;
             const newData = { ...oldData };
-            const postIndex = newData.result.posts.findIndex(post => post._id === postId);
+
+            const flattenedPosts = newData.pages.flatMap(page => page.posts);
+            const postIndex = flattenedPosts.findIndex(post => post._id === postId);
+            console.log(postIndex, 'postIndex: ');
             if (postIndex !== -1) {
-              newData.result.posts[postIndex].shareCount += 1;
+              flattenedPosts[postIndex].shareCount += 1;
             }
+
             return newData;
           });
         },
@@ -204,12 +224,39 @@ const FeedScreen = () => {
 
   const onRefresh = () => {
     setRefreshing(true);
-    queryClient.setQueryData('feeds', null);
-    setIndex(undefined);
-    refetch().finally(() => {
-      setIndex(0);
-      setRefreshing(false);
+    queryClient.setQueryData('feeds', oldData => {
+      if (!oldData) return oldData;
+      const newData = { ...oldData };
+      newData.pages = newData.pages.map(page => {
+        return {
+          ...page,
+          posts: shuffleArray([...page.posts]),
+        };
+      });
+      return newData;
     });
+    setRefreshing(false);
+  };
+
+  const onEndReached = () => {
+    if (hasNextPage) {
+      fetchNextPage().then(newData => {
+        if (newData) {
+          queryClient.setQueryData('feeds', oldData => {
+            if (!oldData) return oldData;
+            const newDataPages = newData.pages;
+            const updatedPages = oldData.pages.concat(newDataPages).map(page => ({
+              ...page,
+              posts: shuffleArray([...page.posts]),
+            }));
+            return {
+              ...oldData,
+              pages: updatedPages,
+            };
+          });
+        }
+      });
+    }
   };
 
   const renderItem = ({ item, index }: any) => {
@@ -231,7 +278,6 @@ const FeedScreen = () => {
       users = [{ user: item.user }];
     }
     const itemMedia = isMet ? item?.media ?? [] : item?.media;
-
     const quizzData = item?.userQuiz?.rawQuizData;
 
     return !itemMedia && !item?.userQuiz ? null : (
@@ -245,40 +291,27 @@ const FeedScreen = () => {
           }),
         }}>
         <FeedItem
-          loggedInUser={userData?.data.user}
-          dispatch={dispatch}
-          ratingData={item?.rating}
-          onPressPostOpts={openPostSheet}
           createdByMe={item?.met?.createdBy === user?._id}
-          isMet={isMet}
-          metCount={item?.met?.metCount}
-          setPostId={setPostId}
-          quizzData={quizzData}
-          postId={item?._id}
-          users={users}
-          isFocused={isFocused}
           currentIndex={currentIndex}
-          index={index}
-          shares={item.shareCount}
-          bookmarks={item.bookmarkCount}
-          gotoDetailOnPress={users?.length > 1 ? true : false}
-          likes={item.likes?.length}
-          onPressLike={() => refetch()}
-          comments={item.comments?.length}
-          id={item._id}
-          caption={item.text ?? ''}
-          subText={item.subText ?? ''}
-          image={imageUri}
-          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia}
           data={item}
-          username1={'@' + users[0]?.user?.userName}
-          username2={users[1] ? '@' + users[1]?.user.userName : ''}
-          userpic1={users[0]?.user?.photo}
-          userpic2={users[1] ? users[1]?.user?.photo : ''}
-          userId1={users[0]?.user?._id}
-          userId2={users[1] ? users[1]?.user?._id : ''}
-          audio={item?.audio?.mediaId}
-          alldata={data?.pages?.flatMap(page => page?.posts)}
+          gotoDetailOnPress={users?.length > 1 ? true : false}
+          id={item._id}
+          image={imageUri}
+          index={index}
+          isMet={isMet}
+          loggedInUser={userData?.data.user}
+          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia}
+          metCount={item?.met?.metCount}
+          onPressLike={() => refetch()}
+          onPressPostOpts={openPostSheet}
+          post={item}
+          showOnlyPost={true}
+          postId={item?._id}
+          quizzData={quizzData}
+          ratingData={item?.rating}
+          setPostId={setPostId}
+          usersData={users}
+          users={users}
         />
       </Pressable>
     );
@@ -308,12 +341,6 @@ const FeedScreen = () => {
       getNewData();
     }
   }, [isFocused]);
-
-  useEffect(() => {
-    socketService.emit(`getNotificationsCount`, {
-      userId: user?._id,
-    });
-  }, []);
 
   return (
     <>
@@ -390,11 +417,7 @@ const FeedScreen = () => {
             snapToAlignment="start"
             refreshing={refreshing}
             refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
-            onEndReached={() => {
-              if (hasNextPage) {
-                fetchNextPage();
-              }
-            }}
+            onEndReached={onEndReached}
             onEndReachedThreshold={0.5}
           />
         )}

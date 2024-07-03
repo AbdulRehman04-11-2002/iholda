@@ -10,10 +10,10 @@ import { CustomEditProfileOption } from '../components/CustomEditProfileOption';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useDispatch, useSelector } from 'react-redux';
-import { useSettingActions } from '../hooks/useSettingsActions';
 import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
 
 export const EditProfileScreen = ({ navigation }: any) => {
   const userData: any = useSelector(userSelector)?.user;
@@ -24,7 +24,7 @@ export const EditProfileScreen = ({ navigation }: any) => {
     handleUpdateSetting,
     cityCountry,
     isLoading,
-  } = useSettingActions();
+  } = useUserUpdateActions();
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>

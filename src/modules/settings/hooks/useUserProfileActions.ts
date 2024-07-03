@@ -1,0 +1,175 @@
+import { useSelector, useDispatch } from 'react-redux';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import Toast from 'react-native-toast-message';
+import Api from '../../../services/Api';
+import { resetToken, setUserInfo } from '../../../store/auth/userSlice';
+import { setInvitees } from '../../../store/settings/inviteeSlice';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { storage } from '../../../../App';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useState } from 'react';
+import { clearUser } from '../../../store/userDataSlice';
+import wretch from 'wretch';
+
+export const useUserProfileActions = () => {
+  const userInfo = useSelector(userSelector);
+  const userData = userInfo?.user;
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
+  const [isLoading, setLoading] = useState(false);
+
+  const handleSubmit = async (values: any) => {
+    const { oldPassword, newPassword, confirmPassword } = values;
+    try {
+      const result = await Api.changePassword({
+        oldPassword: parseInt(oldPassword),
+        newPassword: parseInt(newPassword),
+        confirmPassword: parseInt(confirmPassword),
+      });
+      console.log('🚀 ~ handleSubmit ~ result:', result);
+      if (result.message === 'Password updated successfully') {
+        Toast.show({
+          type: 'success',
+          text1: 'Password changed successfully',
+        });
+        navigation.goBack();
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Unexpected error occurred',
+        });
+      }
+    } catch (err) {
+      console.log('🚀 ~ handleSubmit ~ err:', err);
+      const error = JSON.parse(err.message);
+      if (error.message === 'Old password is incorrect') {
+        Toast.show({
+          type: 'error',
+          text1: 'Current Pin is incorrect',
+        });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: error.message?.includes('contains an invalid value')
+            ? 'Password is too basic'
+            : 'Unexpected error occurred',
+        });
+      }
+    }
+  };
+
+  const handleReferralCopy = () => {
+    Clipboard.setString(userData.referralCode);
+    Toast.show({
+      type: 'success',
+      text1: 'Referral Code Successfully Copied',
+    });
+  };
+
+  const handleDeleteAccount = async () => {
+    const result = await Api.deleteAccount();
+    dispatch(clearUser());
+    dispatch(setInvitees({}));
+    dispatch(resetToken());
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Auth' }],
+      })
+    );
+  };
+
+  const logout = async () => {
+    const result = storage.getString('tokensAndQueryId');
+    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
+
+    setLoading(true);
+    const requestBody = {
+      fcmToken: userInfo.fcmToken,
+    };
+    try {
+      const response = await Api.logout(requestBody, accessToken);
+      dispatch(clearUser());
+      dispatch(setInvitees({}));
+      dispatch(resetToken());
+      console.log(requestBody, 'logout');
+      storage.delete('tokensAndQueryId');
+      setLoading(false);
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Auth' }],
+      });
+      return true;
+    } catch (error) {
+      setLoading(false);
+      console.error('An error occurred during logout:', error);
+      return false;
+    }
+  };
+
+  const handleGetInvitees = async () => {
+    try {
+      const response = await wretch(`${Api.baseUrl}user/invitees`)
+        .headers({ ...Api._getAuthorization() })
+        .get()
+        .json(result => {
+          return result;
+        });
+      const invitedInvitees = response?.data?.data?.filter(
+        invitee => invitee.isInviterRewarded === true
+      );
+      const pendingInvitees = response?.data?.data?.filter(
+        invitee => invitee.isInviterRewarded === false
+      );
+      dispatch(setInvitees({ invitedInvitees, pendingInvitees }));
+      console.log('Invitees:', response);
+    } catch (error) {
+      console.error('API Error:', error);
+    }
+  };
+
+  const handleAddPaymentAccount = async values => {
+    const paymentAccountData = {
+      number: values.number,
+      default: 'mtn',
+      confirmNumber: values.confirmNumber,
+    };
+
+    const allPaymentAccounts = [...userData.linkedPaymentAccounts, paymentAccountData];
+
+    try {
+      const result = await Api.setPaymentAccount({
+        number: values.number,
+        default: 'mtn',
+        confirmNumber: values.confirmNumber,
+        previousAccounts: userData.linkedPaymentAccounts,
+      });
+
+      if (result.message === 'payment account added') {
+        dispatch(setUserInfo({ ...userData, linkedPaymentAccounts: allPaymentAccounts }));
+        Toast.show({
+          type: 'success',
+          text1: 'Payment Account Added',
+        });
+        navigation.goBack();
+      }
+    } catch (error) {
+      console.error('API Error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error Adding Payment Account',
+      });
+      navigation.goBack();
+    }
+  };
+
+  return {
+    handleSubmit,
+    handleReferralCopy,
+    handleDeleteAccount,
+    handleGetInvitees,
+    handleAddPaymentAccount,
+    logout,
+    isLoading,
+  };
+};

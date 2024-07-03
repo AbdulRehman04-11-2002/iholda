@@ -207,11 +207,6 @@ export default function MainNavigator({ fcmToken }: any) {
             component={AgentPlasticStackNavigator}
           />
           <MainStack.Screen
-            name="FeedDetails"
-            component={FeedDetailsScreen}
-            options={{ ...commonOptions, animation: 'slide_from_bottom' }}
-          />
-          <MainStack.Screen
             name="LeaderBoardStack"
             options={commonOptions}
             component={LeaderBoardStackNavigator}

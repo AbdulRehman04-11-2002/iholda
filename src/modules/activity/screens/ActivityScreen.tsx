@@ -75,9 +75,9 @@ const ActivityScreen = () => {
 
   const isMe = id => id === user?._id;
   const navigateToUserProfile = item => {
-    const isCurrentUser = isMe(item?._id ?? '');
+    const isCurrentUser = isMe(item ?? '');
     if (!isCurrentUser) {
-      dispatch(setOtherUserProfileId(item?._id));
+      dispatch(setOtherUserProfileId(item));
     }
     navigation.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
   };
@@ -110,7 +110,7 @@ const ActivityScreen = () => {
   return (
     <View className="flex-1 bg-white px-6">
       <Header />
-      <Text className={text({ type: 'b32', class: 'mb-10' })}>Activity</Text>
+      <Text className={text({ type: 'b32', class: 'mb-8' })}>Activity</Text>
       {!data?.pages[0]?.data?.length ? (
         <View
           style={{

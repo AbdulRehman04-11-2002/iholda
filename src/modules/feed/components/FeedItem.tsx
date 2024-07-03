@@ -408,7 +408,7 @@ const FeedItem = ({
           comments={totalCommentsCount}
           onPressPostOpts={() =>
             onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, {
-              data,
+              data: data.data,
               index: activeIndex0,
             })
           }

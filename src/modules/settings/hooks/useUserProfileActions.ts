@@ -164,7 +164,6 @@ export const useUserProfileActions = () => {
   };
 
   return {
-    handleBioChange,
     handleSubmit,
     handleReferralCopy,
     handleDeleteAccount,

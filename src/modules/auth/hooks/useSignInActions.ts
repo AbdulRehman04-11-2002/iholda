@@ -8,7 +8,7 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
-import { setUserInfo } from '../../../store/auth/userSlice';
+import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { parseApiError } from '../../../utils/helpers';
 import messaging from '@react-native-firebase/messaging';
 
@@ -97,6 +97,12 @@ export const useSignInActions = () => {
             })
           );
           Api.setToken(result.data.accessToken);
+          dispatch(
+            setTokensAndQueryId({
+              accessToken: result?.data?.accessToken,
+              refreshToken: result?.data?.refreshToken,
+            })
+          );
           dispatch(
             setUserInfo({
               ...result.data.user,

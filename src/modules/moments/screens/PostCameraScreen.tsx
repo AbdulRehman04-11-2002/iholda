@@ -217,6 +217,20 @@ const PostCameraScreen = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'background') {
+        setIsActive(false);
+      } else if (nextAppState === 'active') {
+        setIsActive(true);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
   return (
     <SafeAreaView style={StyleSheet.absoluteFill}>
       <View className="flex-1  justify-between bg-black">

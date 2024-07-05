@@ -6,6 +6,7 @@ export const uiSlice = createSlice({
     isRecordButtonVisible: false,
     selectedUserData: null,
     otherUserProfileId: null,
+    maintenanceModalVisible: false,
   },
   reducers: {
     toggleRecordButtonVisibility: state => {
@@ -20,6 +21,12 @@ export const uiSlice = createSlice({
     setOtherUserProfileId: (state, action) => {
       state.otherUserProfileId = action.payload;
     },
+    showMaintenanceModal: state => {
+      state.maintenanceModalVisible = true;
+    },
+    hideMaintenanceModal: state => {
+      state.maintenanceModalVisible = false;
+    },
   },
 });
 
@@ -28,6 +35,8 @@ export const {
   setRecordButtonFalse,
   setReelSelectedUserId,
   setOtherUserProfileId,
+  showMaintenanceModal,
+  hideMaintenanceModal,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

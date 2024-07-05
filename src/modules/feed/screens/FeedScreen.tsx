@@ -52,22 +52,6 @@ import { setRecordButtonFalse } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 
-const shuffleArray = (array: any[]) => {
-  let m = array.length,
-    t,
-    i;
-
-  while (m) {
-    i = Math.floor(Math.random() * m--);
-
-    t = array[m];
-    array[m] = array[i];
-    array[i] = t;
-  }
-
-  return array;
-};
-
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -224,39 +208,12 @@ const FeedScreen = () => {
 
   const onRefresh = () => {
     setRefreshing(true);
-    queryClient.setQueryData('feeds', oldData => {
-      if (!oldData) return oldData;
-      const newData = { ...oldData };
-      newData.pages = newData.pages.map(page => {
-        return {
-          ...page,
-          posts: shuffleArray([...page.posts]),
-        };
-      });
-      return newData;
+    queryClient.setQueryData('feeds', null);
+    setIndex(undefined);
+    refetch().finally(() => {
+      setIndex(0);
+      setRefreshing(false);
     });
-    setRefreshing(false);
-  };
-
-  const onEndReached = () => {
-    if (hasNextPage) {
-      fetchNextPage().then(newData => {
-        if (newData) {
-          queryClient.setQueryData('feeds', oldData => {
-            if (!oldData) return oldData;
-            const newDataPages = newData.pages;
-            const updatedPages = oldData.pages.concat(newDataPages).map(page => ({
-              ...page,
-              posts: shuffleArray([...page.posts]),
-            }));
-            return {
-              ...oldData,
-              pages: updatedPages,
-            };
-          });
-        }
-      });
-    }
   };
 
   const renderItem = ({ item, index }: any) => {
@@ -278,6 +235,7 @@ const FeedScreen = () => {
       users = [{ user: item.user }];
     }
     const itemMedia = isMet ? item?.media ?? [] : item?.media;
+
     const quizzData = item?.userQuiz?.rawQuizData;
 
     return !itemMedia && !item?.userQuiz ? null : (
@@ -417,7 +375,11 @@ const FeedScreen = () => {
             snapToAlignment="start"
             refreshing={refreshing}
             refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
-            onEndReached={onEndReached}
+            onEndReached={() => {
+              if (hasNextPage) {
+                fetchNextPage();
+              }
+            }}
             onEndReachedThreshold={0.5}
           />
         )}

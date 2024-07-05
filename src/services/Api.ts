@@ -23,12 +23,14 @@ import { Quiz } from '../types/QuizTypes';
 import wretch from 'wretch';
 import { CommentReqBody, CommentsResponseData } from '../modules/feed/types/feedTypes';
 import { BASE_URL } from '@env';
+import { store } from '../store/store';
+import { showMaintenanceModal } from '../store/uiSlice';
 
 class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
-  BASE_PART_URL = BASE_URL; // <--dev
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/'
   // baseUrl = 'http://209.38.136.187:8000/api/'
@@ -44,7 +46,11 @@ class ApiClass {
       .options({
         credentials: 'include',
       })
-      .headers(this._headers);
+      .headers(this._headers)
+      .catcher(503, error => {
+        store.dispatch(showMaintenanceModal());
+        throw error;
+      });
   }
 
   _getAuthorization = () => ({

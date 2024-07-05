@@ -16,6 +16,7 @@ LogBox.ignoreAllLogs(); //Ignore all log notifications
 import messaging from '@react-native-firebase/messaging';
 import * as Sentry from '@sentry/react-native';
 import { notificationPermission } from './src/utils/permissions';
+import MaintenanceModal from './src/components/MaintenanceModal';
 
 {
   !__DEV__ &&

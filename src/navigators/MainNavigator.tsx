@@ -8,7 +8,6 @@ import {
 import { userAppInit } from '../hooks/useAppInit';
 import AgentPlasticStackNavigator from '../modules/agentPlastic/AgentPlasticNavigator';
 import AuthStackNavigator from '../modules/auth/AuthStackNavigator';
-import FeedDetailsScreen from '../modules/feed/screens/FeedDetailScreen';
 import JobApplyingStackNavigator from '../modules/jobApplying/JobApplyingStackNavigator';
 import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackNavigator';
 import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
@@ -55,6 +54,7 @@ import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 import { useQuery } from 'react-query';
 import { MMKV } from 'react-native-mmkv';
 import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
+import MaintenanceModal from '../components/MaintenanceModal';
 const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
@@ -324,6 +324,7 @@ export default function MainNavigator({ fcmToken }: any) {
             component={FreindTreeCalculateScreen}
           />
         </MainStack.Navigator>
+        <MaintenanceModal />
       </NavigationContainer>
       <DeletePostModal />
     </>

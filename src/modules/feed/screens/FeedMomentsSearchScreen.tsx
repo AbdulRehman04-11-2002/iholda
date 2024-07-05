@@ -396,9 +396,9 @@ const FeedMomentsSearchScreen = () => {
               searchType.slug === 'all'
                 ? [...topUsers, ...makePairs(shuffledData)]
                 : searchType.slug === 'user'
-                ? data.pages.flatMap(page => page.data.users || [])
+                ? data?.pages?.flatMap(page => page.data.users || []) || []
                 : makePairs(
-                    data.pages.flatMap(page => {
+                    data?.pages?.flatMap(page => {
                       if (!page || !page.data) return [];
                       if (searchType.slug === 'video') {
                         return [...(page.data.posts || []), ...(page.data.metUsers || [])];
@@ -422,7 +422,7 @@ const FeedMomentsSearchScreen = () => {
                           ];
                         }
                       }
-                    })
+                    }) || []
                   )
             }
             keyExtractor={(item, i) => i.toString()}

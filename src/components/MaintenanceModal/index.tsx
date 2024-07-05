@@ -25,7 +25,7 @@ const MaintenanceModal = () => {
       animationOut={'bounceOutDown'}>
       <View className="bg-white p-8 rounded-lg shadow-lg flex-1 justify-center">
         <Text className="text-3xl font-bold mb-4 text-center text-black">Maintenance Mode</Text>
-        <View className="h-[35%] my-8">
+        <View className="h-[45%]">
           <MaintenanceSvg />
         </View>
         <Text className="text-base mb-8 text-center text-black">

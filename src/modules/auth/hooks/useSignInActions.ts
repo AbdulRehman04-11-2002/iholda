@@ -15,7 +15,18 @@ import messaging from '@react-native-firebase/messaging';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { setUser } from '../../../store/userDataSlice';
+
+export const filterContacts = (contacts: string[], phoneCode: string) => {
+  return contacts
+    .map(contact => {
+      let filteredContact = contact.replace(/\s|\+/g, ''); // Remove spaces and plus sign
+      if (filteredContact.startsWith('0')) {
+        filteredContact = phoneCode + filteredContact.substring(1); // Replace leading zero with phoneCode
+      }
+      return filteredContact;
+    })
+    .filter(contact => contact.length > 6 && /^\d+$/.test(contact));
+};
 
 export const useSignInActions = () => {
   const dispatch = useAppDispatch();
@@ -79,13 +90,17 @@ export const useSignInActions = () => {
       fcmToken = '1234567';
     }
     console.log('🚀 ~ onSignIn ~ fcmToken:', fcmToken);
-
+    let filteredContacts: any = [];
+    if (userInfo.contactList && userInfo.contactList.length > 0) {
+      filteredContacts = await filterContacts(userInfo.contactList, userInfo.phoneCode);
+    }
     mutate(
       {
         pin,
         phone: userInfo.phone,
         countryCode: userInfo.countryCode,
         fcmToken: fcmToken,
+        contacts: filteredContacts,
       },
       {
         onSuccess: result => {

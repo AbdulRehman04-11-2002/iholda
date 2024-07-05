@@ -6,34 +6,30 @@ import { Provider } from 'react-redux';
 import { store } from './src/store/store';
 import NetInfo from '@react-native-community/netinfo';
 import Toast, { ToastConfig } from 'react-native-toast-message';
-import { Modal, Platform, Text, View } from 'react-native';
+import { Platform, Text, View, PermissionsAndroid } from 'react-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MMKV } from 'react-native-mmkv';
-export const storage = new MMKV();
-LogBox.ignoreAllLogs(); //Ignore all log notifications
 import messaging from '@react-native-firebase/messaging';
 import * as Sentry from '@sentry/react-native';
 import { notificationPermission } from './src/utils/permissions';
-import MaintenanceModal from './src/components/MaintenanceModal';
+import Contacts from 'react-native-contacts';
+import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 
-{
-  !__DEV__ &&
-    Sentry.init({
-      dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
-      tracesSampleRate: 1.0,
-    });
+export const storage = new MMKV();
+LogBox.ignoreAllLogs(); // Ignore all log notifications
+
+if (!__DEV__) {
+  Sentry.init({
+    dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
+    tracesSampleRate: 1.0,
+  });
 }
+
 const queryClient = new QueryClient();
 
 const toastConfig: ToastConfig = {
-  /*
-     create a completely new type - `tomatoToast`,
-    building the layout from scratch.
-    I can consume any custom `props` I want.
-    They will be passed when calling the `show` method (see below)
-  */
   appToast: ({ text1, text2 }) => (
     <View
       style={{
@@ -53,14 +49,8 @@ const toastConfig: ToastConfig = {
 
 const App = () => {
   const [fcmToken, setFcmToken] = useState('');
-  useEffect(() => {
-    notificationPermission();
-    messaging().setBackgroundMessageHandler(async remoteMessage => {
-      console.log('Message handled in the background!', remoteMessage);
-    });
-  }, []);
+  const [contactList, setContactList] = useState<any>();
   const [networkErrorVisible, setNetworkErrorVisible] = useState(false);
-
   const checkNetworkStatus = async () => {
     try {
       const state = await NetInfo.fetch();
@@ -71,6 +61,60 @@ const App = () => {
   };
 
   useEffect(() => {
+    const requestContactPermission = async () => {
+      if (Platform.OS === 'android') {
+        try {
+          const granted = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
+            {
+              title: 'Contacts Permission',
+              message: 'This app would like to view your contacts.',
+              buttonNeutral: 'Ask Me Later',
+              buttonNegative: 'Cancel',
+              buttonPositive: 'OK',
+            }
+          );
+          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+            console.log('Contact permission granted');
+            fetchContacts();
+          } else {
+            console.log('Contact permission denied');
+          }
+        } catch (err) {
+          console.warn(err);
+        }
+      } else if (Platform.OS === 'ios') {
+        try {
+          const result = await request(PERMISSIONS.IOS.CONTACTS);
+          console.log('Permission check result:', result);
+
+          if (result === RESULTS.GRANTED) {
+            console.log('Contact permission granted');
+            fetchContacts();
+          } else {
+            console.log('Contact permission denied');
+          }
+        } catch (error) {
+          console.error('Failed to request contact permission:', error);
+        }
+      }
+    };
+
+    const fetchContacts = async () => {
+      console.log('fetchContacts');
+      try {
+        const contacts = await Contacts.getAll();
+        const phoneNumbers = contacts.flatMap(contact =>
+          contact.phoneNumbers.map(phone => phone.number)
+        );
+        console.log('Filtered phone numbers:', phoneNumbers);
+        setContactList(phoneNumbers);
+      } catch (e) {
+        console.error('Error fetching contacts:', e);
+      }
+    };
+
+    requestContactPermission();
     notificationPermission();
     messaging().setBackgroundMessageHandler(async remoteMessage => {
       console.log('Message handled in the background!', remoteMessage);
@@ -101,12 +145,12 @@ const App = () => {
       <Provider store={store}>
         <QueryClientProvider client={queryClient}>
           <CustomErrorModal
-            errorText={'Please check your internet connection and try again.'}
+            errorText="Please check your internet connection and try again."
             visible={networkErrorVisible}
             onClose={() => checkNetworkStatus()}
             buttonTitle="Try Again"
           />
-          <MainNavigator fcmToken={fcmToken} />
+          <MainNavigator fcmToken={fcmToken} contactList={contactList} />
         </QueryClientProvider>
         <Toast config={toastConfig} />
       </Provider>

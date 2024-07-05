@@ -40,7 +40,7 @@ import ReportPost from '../modules/feed/screens/ReportPost';
 import DeletePostModal from '../modules/feed/components/DeletePostModal';
 import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
 import { SlideViewScreen } from '../modules/profile/screens/SlideVideoViewScreen';
-import { setFcmToken } from '../store/auth/userSlice';
+import { setContactList, setFcmToken } from '../store/auth/userSlice';
 import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
 import BorrowSeed from '../modules/profile/screens/BorrowSeed';
 import FreindTree from '../modules/profile/screens/FreindTree';
@@ -67,7 +67,7 @@ const commonScreenOptions: NativeStackNavigationOptions = {
   animation: 'slide_from_right',
 };
 
-export default function MainNavigator({ fcmToken }: any) {
+export default function MainNavigator({ fcmToken, contactList }: any) {
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
@@ -107,6 +107,12 @@ export default function MainNavigator({ fcmToken }: any) {
       dispatch(setFcmToken(fcmToken));
     }
   }, [fcmToken]);
+
+  React.useEffect(() => {
+    if (contactList && contactList.length > 0) {
+      dispatch(setContactList(contactList));
+    }
+  }, [contactList]);
 
   React.useEffect(() => {
     if (userData?.user?._id) {

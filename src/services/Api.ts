@@ -139,6 +139,7 @@ class ApiClass {
     pin,
     countryCode,
     fcmToken,
+    contacts,
   }: LoginParameters): Promise<SignInResponseType> =>
     await this.externalApi
       .url('auth/login')
@@ -148,6 +149,7 @@ class ApiClass {
         fcmToken: fcmToken,
         countryCode: countryCode,
         role: 'user',
+        contacts: contacts,
       })
       .json((result: SignInResponseType) => {
         this.token = result.data.accessToken;
@@ -207,7 +209,15 @@ class ApiClass {
       .post({ pin })
       .json(result => result);
 
-  authRegister = async ({ userName, phone, dob, password, countryCode, fcmToken }: any) => {
+  authRegister = async ({
+    userName,
+    phone,
+    dob,
+    password,
+    countryCode,
+    fcmToken,
+    contacts,
+  }: any) => {
     try {
       return await this.externalApi
         .url('auth/register')
@@ -217,6 +227,7 @@ class ApiClass {
           password,
           countryCode,
           fcmToken,
+          contacts,
           role: 'user',
         })
         .json(result => {

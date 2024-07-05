@@ -11,6 +11,8 @@ export type UserState = {
   refreshToken: string;
   countryCode: string;
   fcmToken: string;
+  contactList: string[];
+  phoneCode: string;
 };
 
 const initialState: UserState = {
@@ -21,6 +23,8 @@ const initialState: UserState = {
   username: '',
   countryCode: '',
   fcmToken: '',
+  contactList: [],
+  phoneCode: '',
 };
 
 export const userSlice = createSlice({
@@ -48,11 +52,15 @@ export const userSlice = createSlice({
       return state;
     },
 
-    setCountryCode: (state, action: PayloadAction<{ countryCode: string; phone: string }>) => {
+    setCountryCode: (
+      state,
+      action: PayloadAction<{ countryCode: string; phone: string; phoneCode: string }>
+    ) => {
       state = {
         ...state,
         countryCode: action.payload.countryCode,
         phone: action.payload.phone,
+        phoneCode: action.payload.phoneCode,
       };
 
       return state;
@@ -77,6 +85,11 @@ export const userSlice = createSlice({
       console.log(action.payload, 'fcmToken redux');
       state.fcmToken = action.payload;
     },
+
+    setContactList: (state, action: PayloadAction<string[]>) => {
+      state.contactList = action.payload;
+    },
+
     resetToken: state => {
       state = {
         ...state,
@@ -95,6 +108,7 @@ export const {
   setTokensAndQueryId,
   setCountryCode,
   setFcmToken,
+  setContactList,
   resetToken,
 } = userSlice.actions;
 

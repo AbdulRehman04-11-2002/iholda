@@ -131,9 +131,8 @@ const FeedItem = ({
   sound.current = isAudioPlaying;
   const canGoBack = !showOnlyPost;
   const showCrossIcon = !showOnlyPost;
-
   const { rating } = useSelector(restaurantReviewSelector);
-  const [liked, setLiked] = useState<boolean>(data?.likes?.includes(user?._id));
+  const [liked, setLiked] = useState<boolean>(data?.isLiked);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
@@ -179,8 +178,8 @@ const FeedItem = ({
 
   useEffect(() => {
     if (user) {
-      setLiked(data?.likes?.includes(user?._id));
-      setLikesCount(data?.likes?.length);
+      setLiked(data?.isLiked);
+      setLikesCount(data?.likeCount);
     }
   }, [data?.likes, user]);
 

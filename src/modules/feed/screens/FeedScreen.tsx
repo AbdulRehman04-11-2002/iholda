@@ -1,43 +1,29 @@
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  ListRenderItem,
   Platform,
   Pressable,
   RefreshControl,
-  ScrollView,
-  StatusBar,
   Text,
   View,
-  ViewToken,
   useWindowDimensions,
   StyleSheet,
   BackHandler,
-  Image,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from 'react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { height, units, wH, wW, windowSizes } from '../../../utils/helpers';
-import FeatherIcons from 'react-native-vector-icons/Feather';
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
-import IonIcons from 'react-native-vector-icons/Ionicons';
-import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 import Modal from 'react-native-modal';
 
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { Post } from '../../../types/PostsTypes';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { userAppInit } from '../../../hooks/useAppInit';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setUser } from '../../../store/userDataSlice';
-import socketService from '../../../services/Socket';
 import { useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -50,7 +36,22 @@ import {
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { setRecordButtonFalse } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
-import { progressSelector } from '../../../store/postProgress/progressSelector';
+
+const shuffleArray = (array: any[]) => {
+  let m = array.length,
+    t,
+    i;
+
+  while (m) {
+    i = Math.floor(Math.random() * m--);
+
+    t = array[m];
+    array[m] = array[i];
+    array[i] = t;
+  }
+
+  return array;
+};
 
 const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
@@ -208,12 +209,39 @@ const FeedScreen = () => {
 
   const onRefresh = () => {
     setRefreshing(true);
-    queryClient.setQueryData('feeds', null);
-    setIndex(undefined);
-    refetch().finally(() => {
-      setIndex(0);
-      setRefreshing(false);
+    queryClient.setQueryData('feeds', oldData => {
+      if (!oldData) return oldData;
+      const newData = { ...oldData };
+      newData.pages = newData.pages.map(page => {
+        return {
+          ...page,
+          posts: shuffleArray([...page.posts]),
+        };
+      });
+      return newData;
     });
+    setRefreshing(false);
+  };
+
+  const onEndReached = () => {
+    if (hasNextPage) {
+      fetchNextPage().then(newData => {
+        if (newData) {
+          queryClient.setQueryData('feeds', oldData => {
+            if (!oldData) return oldData;
+            const newDataPages = newData.pages;
+            const updatedPages = oldData.pages.concat(newDataPages).map(page => ({
+              ...page,
+              posts: shuffleArray([...page.posts]),
+            }));
+            return {
+              ...oldData,
+              pages: updatedPages,
+            };
+          });
+        }
+      });
+    }
   };
 
   const renderItem = ({ item, index }: any) => {
@@ -235,7 +263,6 @@ const FeedScreen = () => {
       users = [{ user: item.user }];
     }
     const itemMedia = isMet ? item?.media ?? [] : item?.media;
-
     const quizzData = item?.userQuiz?.rawQuizData;
 
     return !itemMedia && !item?.userQuiz ? null : (
@@ -274,14 +301,6 @@ const FeedScreen = () => {
       </Pressable>
     );
   };
-
-  const shareModalIcons = [
-    { name: 'flag', label: 'Report', iconComponent: IonIcons },
-    { name: 'download', label: 'Save video', iconComponent: FeatherIcons },
-    { name: 'shield', label: 'Not interested', iconComponent: SimpleLineIcons },
-    { name: 'upload', label: 'Share to', iconComponent: FeatherIcons },
-    { name: 'bookmark', label: 'Save', iconComponent: IonIcons },
-  ];
 
   const getNewData = () => {
     setIndex(undefined);
@@ -375,11 +394,7 @@ const FeedScreen = () => {
             snapToAlignment="start"
             refreshing={refreshing}
             refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
-            onEndReached={() => {
-              if (hasNextPage) {
-                fetchNextPage();
-              }
-            }}
+            onEndReached={onEndReached}
             onEndReachedThreshold={0.5}
           />
         )}

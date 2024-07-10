@@ -14,8 +14,6 @@ import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/n
 import Header from '../../../components/Header/Header';
 import Input from '../../../components/Input';
 import mime from 'mime';
-import RNFetchBlob from 'react-native-blob-util';
-import { Video as VideCompressor } from 'react-native-compressor';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { FFmpegKit, FFprobeKit, SessionState } from 'ffmpeg-kit-react-native';
 
@@ -56,6 +54,7 @@ import { UploadItemI } from '../types';
 import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
 import { useStopwatch } from '../../../hooks/useStopWatch';
 import { storage } from '../../../../App';
+import { saveNewPost } from '../../../store/uiSlice';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -132,27 +131,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     //   keysAndValues: [{ key: 'progress', value: progress }],
     // });
   }
-
-  console.log('🚀 ~ moments:', moments[0]?.localUri);
-  console.log('🚀 ~ moments:', moments[0]?.type);
-
-  console.log('🚀 ~ moments:1', moments[1]?.localUri);
-  console.log('🚀 ~ moments:1', moments[1]?.type);
-  // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
-
-  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
-  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
-
-  // useEffect(() => {
-  //  setTimeout(() => {
-  //    setPaused(false)
-  //  }, 1500);
-  // },[])
-
-  const openSelectUserSheet = () => {
-    selectUserSheetRef.current?.snapToIndex(0);
-  };
-
   const closeSelectUserSheet = () => {
     selectUserSheetRef.current?.close();
   };
@@ -316,18 +294,23 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       let command = `-i ${mediaPath} -c:v libx264 -crf 28 -preset ultrafast -c:a aac -b:a 128k -movflags +faststart ${outputFilePath}`;
       command += ' -threads 0';
+
       dispatch(
         updateProgress({
           id: id,
-          progress: 18,
+          progress: 20,
         })
       );
-
       const result = await FFmpegKit.execute(command);
 
       const resultState = await result.getState();
       console.log('~ resultState:', resultState);
-
+      dispatch(
+        updateProgress({
+          id: id,
+          progress: 45,
+        })
+      );
       if (resultState === SessionState.COMPLETED) {
         console.log('Video compressed successfully');
         console.log('~ outputFilePath:', outputFilePath);
@@ -378,8 +361,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     mutateAsync(reqObj, {
       onSuccess: data => {
-        console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
+        console.log('🚀 ~ postData70 ~ data:', JSON.stringify(data));
         dispatch(completeProgress({ id: filesData?.id }));
+        dispatch(saveNewPost(data.data.post));
 
         // if (data.status !== 200) {
         //   setIsLoading(false);

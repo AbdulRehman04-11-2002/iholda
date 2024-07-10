@@ -7,6 +7,7 @@ export const uiSlice = createSlice({
     selectedUserData: null,
     otherUserProfileId: null,
     maintenanceModalVisible: false,
+    newPost: [],
   },
   reducers: {
     toggleRecordButtonVisibility: state => {
@@ -27,6 +28,9 @@ export const uiSlice = createSlice({
     hideMaintenanceModal: state => {
       state.maintenanceModalVisible = false;
     },
+    saveNewPost: (state, action) => {
+      state.newPost.push(action.payload);
+    },
   },
 });
 
@@ -37,6 +41,7 @@ export const {
   setOtherUserProfileId,
   showMaintenanceModal,
   hideMaintenanceModal,
+  saveNewPost,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

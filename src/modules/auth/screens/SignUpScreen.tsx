@@ -87,7 +87,7 @@ const SignUpScreen = ({ route }: any) => {
           updatedAt,
         });
       } else {
-        setErrorText('Invalid phone number');
+        setErrorText(error.message);
         setModalVisible(true);
       }
     },

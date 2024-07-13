@@ -47,7 +47,7 @@ import {
 } from '../../../store/postProgress/progressSlice';
 import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
-import { tokensSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { UploadItemI } from '../types';
@@ -80,7 +80,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [selectedUsers, setSelectedUsers] = useState([]);
   // const { token } = useSelector(tokensSelector);
   const { reset: resetStopWatch, seconds, start, stop } = useStopwatch();
-
+  const { user } = useSelector(userSelector);
+  console.log(JSON.stringify(user, null, 2));
   const snapPoints = useMemo(() => ['25%'], []);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
@@ -361,15 +362,62 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     mutateAsync(reqObj, {
       onSuccess: data => {
-        console.log('🚀 ~ postData70 ~ data:', JSON.stringify(data));
-        dispatch(completeProgress({ id: filesData?.id }));
-        dispatch(saveNewPost(data.data.post));
+        console.log('🚀 ~ postData70 ~ data:', JSON.stringify(data, null, 2));
 
-        // if (data.status !== 200) {
-        //   setIsLoading(false);
-        //   alert(data?.resData?.message ?? 'Something went wrong');
-        //   return;
-        // }
+        const responseData = data.data.post;
+
+        const transformedPost = {
+          _id: responseData._id,
+          audio: responseData.audio,
+          bookMarkedUsers: responseData.bookMarkedUsers || [],
+          bookmarkCount: responseData.bookmarkCount || 0,
+          commentCount: responseData.comments?.length || 0,
+          commentedUsers: responseData.commentedUsers || [],
+          comments: responseData.comments || [],
+          compositeScore: null,
+          createdAt: responseData.createdAt,
+          downloadedBy: responseData.downloadedBy || [],
+          hexCode: responseData.hexCode,
+          isBookmarked: false,
+          isCommented: false,
+          isDeleted: responseData.isDeleted,
+          isLiked: false,
+          isUploaded: responseData.isUploaded,
+          likeCount: 0,
+          media: responseData.media,
+          mediaType: responseData.mediaType,
+          met: responseData.met,
+          metUsers: responseData.metUsers,
+          rating: responseData.rating,
+          reportedUsers: responseData.reportedUsers || [],
+          shareCount: responseData.shareCount || 0,
+          sharedBy: responseData.sharedBy,
+          sharedPost: responseData.sharedPost,
+          subText: responseData.subText,
+          taggedUsers: responseData.taggedUsers || [],
+          text: responseData.text,
+          thumbnail: responseData.thumbnail,
+          updatedAt: responseData.updatedAt,
+          user: {
+            _id: user._id,
+            userName: user.userName,
+            firstName: user.firstName,
+            lastName: user.lastName || 'null',
+            photo: user.photo,
+            location: {
+              type: 'Point',
+              coordinates: user.location?.coordinates || [],
+            },
+            deactivated: user.deactivated,
+            isDeleted: user.isDeleted,
+          },
+          userQuiz: responseData.userQuiz,
+          viewCount: responseData.viewCount,
+          visibility: responseData.visibility,
+        };
+
+        dispatch(completeProgress({ id: filesData?.id }));
+        dispatch(saveNewPost(transformedPost));
       },
       onError: (err: any) => {
         const errorMessageObject = JSON.parse(err?.message);

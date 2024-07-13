@@ -52,6 +52,7 @@ import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
 import { storage } from '../../../../App';
 import Screen from '../../../components/Screen';
+import { saveNewPost } from '../../../store/uiSlice';
 
 type LocationAddress = {
   country: any;
@@ -82,7 +83,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const { goBack, navigate, reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const dispatch = useDispatch();
   const videoRef: any = useRef(null);
-  const format = useCameraFormat(device, [{ fps: 30 }]);
   const {
     sizes,
     cameraRef,
@@ -181,7 +181,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   const handleCreateMet = async (filesData: any, adrs: LocationAddress, l: any) => {
     if (!matchedUser || !user?.user?._id) {
       dispatch(completeProgress({ id: filesData?.id }));
-
       return;
     }
 
@@ -216,7 +215,76 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
     mutateAsync(reqobj, {
       onSuccess: data => {
+        const responseData = data.data.met;
+        const metUsers = responseData?.metUsers || [];
+
+        const createdByUser = metUsers.find(user => user._id === responseData?.createdBy) || {};
+
+        const formattedData = {
+          _id: responseData?.post?._id,
+          user: {
+            _id: createdByUser?._id,
+            userName: createdByUser?.userName,
+            firstName: createdByUser?.firstName,
+            lastName: createdByUser?.lastName || 'null',
+            photo: createdByUser?.photo,
+            location: {
+              type: 'Point',
+              coordinates: responseData?.location?.coordinates || [],
+            },
+            isDeleted: createdByUser?.isDeleted,
+            deactivated: createdByUser?.deactivated,
+          },
+          text: responseData?.post?.text,
+          subText: responseData?.post?.subText,
+          media: responseData?.post?.media,
+          mediaType: responseData?.post?.mediaType,
+          audio: responseData?.post?.audio,
+          thumbnail: responseData?.post?.thumbnail,
+          visibility: responseData?.post?.visibility,
+          hexCode: responseData?.post?.hexCode,
+          sharedPost: responseData?.post?.sharedPost,
+          sharedBy: responseData?.post?.sharedBy,
+          shareCount: responseData?.post?.shareCount,
+          bookMarkedUsers: responseData?.post?.bookMarkedUsers,
+          bookmarkCount: responseData?.post?.bookmarkCount,
+          comments: responseData?.post?.comments,
+          commentedUsers: responseData?.post?.commentedUsers,
+          downloadedBy: responseData?.post?.downloadedBy,
+          taggedUsers: responseData?.post?.taggedUsers,
+          userQuiz: responseData?.post?.userQuiz,
+          met: responseData?.post?.met,
+          metUsers: metUsers.map(user => ({
+            _id: user?._id,
+            userName: user?.userName,
+            firstName: user?.firstName,
+            lastName: user?.lastName || 'null',
+            photo: user?.photo,
+            metCount: user?.metCount,
+            metPeopleCount: user?.metPeopleCount,
+            isDeleted: user?.isDeleted,
+            createdAt: user?.createdAt,
+            deactivated: user?.deactivated,
+          })),
+          rating: responseData?.post?.rating,
+          reportedUsers: responseData?.post?.reportedUsers,
+          isUploaded: responseData?.post?.isUploaded,
+          isDeleted: responseData?.post?.isDeleted,
+          viewCount: responseData?.post?.viewCount,
+          createdAt: responseData?.createdAt,
+          updatedAt: responseData?.updatedAt,
+          isLiked: false,
+          isBookmarked: false,
+          isCommented: false,
+          compositeScore: null,
+          likeCount: 0,
+          commentCount: 0,
+        };
+
+        console.log('🚀 ~ postData70 ~ data:', JSON.stringify(formattedData, null, 2));
+
         dispatch(completeProgress({ id: filesData?.id }));
+        dispatch(saveNewPost(formattedData));
       },
       onError: (err: any) => {
         const errorMessageObject = JSON.parse(err?.message);
@@ -466,11 +534,9 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   return (
-    <Screen background='black'>
+    <Screen background="black">
       <KeyboardAvoid>
-        <View
-          className="flex-1 bg-black px-4"
-          style={{ paddingBottom: sizes.bottom,  }}>
+        <View className="flex-1 bg-black px-4" style={{ paddingBottom: sizes.bottom }}>
           <View
             // style={{ marginTop: sizes.top }}
             className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
@@ -506,7 +572,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                   }}>
                   {device && (
                     <Camera
-                      format={Platform.OS === 'ios' ? undefined : format}
                       style={
                         // isInitialized ? { width: '99.5%', height: '99.5%' } :
                         StyleSheet.absoluteFill

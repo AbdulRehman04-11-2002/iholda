@@ -152,7 +152,7 @@ const FeedItemDetailsBar = ({
                 </TouchableOpacity>
               )}
             </TouchableOpacity>
-            {userSecond?.username ? (
+            {userSecond?.username.length > 0 ? (
               <TouchableOpacity
                 onPress={() => {
                   const isCurrentUser = isMe(userId2 ?? '');

@@ -59,10 +59,12 @@ const FeedItemActionBar = ({
         <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{bookmarks}</Text>
       </TouchableOpacity>
     )}
-    <TouchableOpacity className="mb-7" onPress={onPressPostOpts} hitSlop={getHitSlop({})}>
-      {/* <Icons.CaretDownIcon /> */}
-      <Feather name="dots-three-horizontal" color={'white'} size={30} />
-    </TouchableOpacity>
+    {!rating && (
+      <TouchableOpacity className="mb-7" onPress={onPressPostOpts} hitSlop={getHitSlop({})}>
+        {/* <Icons.CaretDownIcon /> */}
+        <Feather name="dots-three-horizontal" color={'white'} size={30} />
+      </TouchableOpacity>
+    )}
   </View>
 );
 

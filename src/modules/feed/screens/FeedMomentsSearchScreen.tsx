@@ -2,9 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Modal,
-  Platform,
-  SafeAreaView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -21,10 +18,8 @@ import { FeedStackParamList } from '../FeedStackNavigator';
 import Api from '../../../services/Api';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
-import Ionicons from 'react-native-vector-icons/Fontisto';
 import Ionicons2 from 'react-native-vector-icons/Ionicons';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
-import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
@@ -71,6 +66,7 @@ const FeedMomentsSearchScreen = () => {
   const [shuffledData, setShuffledData] = useState<any[]>([]);
   const [topUsers, setTopUsers] = useState<any[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [isTabLoading, setIsTabLoading] = useState(false); // New state for tab loading
   const queryClient = useQueryClient();
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
@@ -140,7 +136,7 @@ const FeedMomentsSearchScreen = () => {
     });
 
   useEffect(() => {
-    refetch();
+    refetch().finally(() => setIsTabLoading(false)); // Set isTabLoading to false after fetching
   }, [debouncedSearchTerm, searchType]);
 
   useEffect(() => {
@@ -315,6 +311,30 @@ const FeedMomentsSearchScreen = () => {
     }
   };
 
+  const isDataEmpty = () => {
+    if (!data || !data.pages || data.pages.length === 0) return true;
+    switch (searchType.slug) {
+      case 'user':
+        return data.pages.every(page => page.data.users.length === 0);
+      case 'restaurant':
+        return data.pages.every(page => page.data.restaurants.length === 0);
+      case 'video':
+        return data.pages.every(
+          page => page.data.posts.length === 0 && page.data.metUsers.length === 0
+        );
+      default:
+        return data.pages.every(
+          page =>
+            page.data.users.length === 0 &&
+            page.data.metUsers.length === 0 &&
+            page.data.posts.length === 0 &&
+            page.data.restaurants.length === 0
+        );
+    }
+  };
+
+  const shouldShowLoader = initialLoading || isTabLoading || isLoading || (!data && isDataEmpty());
+
   return (
     <View className="bg-white flex-1">
       <View className="px-4">
@@ -349,8 +369,8 @@ const FeedMomentsSearchScreen = () => {
             <TouchableOpacity
               onPress={() => {
                 if (searchType === c) return;
+                setIsTabLoading(!data || isDataEmpty()); // Set loading state based on data
                 setSearchType(c);
-                refetch();
               }}
               className={
                 (searchType.slug === c.slug ? 'bg-[#ffde71] ' : 'border border-[#808080]') +
@@ -385,7 +405,7 @@ const FeedMomentsSearchScreen = () => {
       <View style={{ height: 10 }} />
 
       <View>
-        {initialLoading ? (
+        {shouldShowLoader ? (
           <View className="items-center justify-center mt-[60%]">
             <ActivityIndicator size={40} color={colors.saffron} />
           </View>
@@ -438,7 +458,7 @@ const FeedMomentsSearchScreen = () => {
                 )}
               </View>
             )}
-            ListEmptyComponent={renderEmptyComponent}
+            ListEmptyComponent={!shouldShowLoader && renderEmptyComponent}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.3}
             ListFooterComponent={

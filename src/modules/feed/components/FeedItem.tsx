@@ -43,7 +43,6 @@ interface Props {
   data?: any;
   gotoDetailOnPress?: boolean;
   id: string;
-  image: string;
   index: number;
   isMet: any;
   loggedInUser: any;
@@ -114,12 +113,8 @@ const FeedItem = ({
 }: Props) => {
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
-  const {
-    audio: { mediaId: audio = undefined } = {},
-    text: caption = '',
-    shareCount: shares = 0,
-    subText = '',
-  } = post && post.audio ? post : {};
+  const { audio: { mediaId: audio = undefined } = {} } = post && post.audio ? post : {};
+  const { text: caption = '', shareCount: shares = 0, subText = '' } = post ? post : {};
   const userId1 = usersData?.[0]?.user?._id || usersData?.user?._id;
   const userId2 = usersData?.[1]?.user?._id || '';
   const username1 = '@' + usersData?.[0]?.user?.userName;
@@ -132,7 +127,9 @@ const FeedItem = ({
   const canGoBack = !showOnlyPost;
   const showCrossIcon = !showOnlyPost;
   const { rating } = useSelector(restaurantReviewSelector);
-  const [liked, setLiked] = useState<boolean>(data?.isLiked);
+  const [liked, setLiked] = useState<boolean>(data?.isLiked || false);
+  const [bookmarked, setBookmarked] = useState(data?.bookmarked || false);
+  const [bookmarkCount, setBookmarkCount] = useState(data?.bookmarkCount || 0);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
@@ -179,7 +176,7 @@ const FeedItem = ({
   useEffect(() => {
     if (user) {
       setLiked(data?.isLiked);
-      setLikesCount(data?.likeCount);
+      setLikesCount(data?.likeCount || 0);
     }
   }, [data?.likes, user]);
 
@@ -386,12 +383,7 @@ const FeedItem = ({
           }}
           userSecond={{
             emotion: '😍',
-            username:
-              users?.[1]?.user.userName > 0
-                ? username2
-                : username?.length > 0
-                ? `@${username}`
-                : '',
+            username: users?.[1]?.user.userName ? username2 : '',
             avatar: userpic2 || null,
           }}
           subText={subText}
@@ -399,18 +391,19 @@ const FeedItem = ({
         />
         <FeedItemActionBar
           liked={liked}
-          bookmarked={data.bookmarked}
-          bookmarks={data.bookmarkCount}
+          bookmarked={bookmarked}
+          bookmarks={bookmarkCount}
           shares={shares ? shares : data?.shareCount}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
           comments={totalCommentsCount}
-          onPressPostOpts={() =>
+          onPressPostOpts={() => {
+            console.log(data, 'date12');
             onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, {
-              data: data.data,
+              data: data,
               index: activeIndex0,
-            })
-          }
+            });
+          }}
           onPressLike={() => {
             setLikesCount(prev => (liked ? prev - 1 : prev + 1));
             setLiked(prev => !prev);
@@ -431,9 +424,12 @@ const FeedItem = ({
             bookmark(
               { postId: id },
               {
-                onSuccess() {
-                  data.bookmarkCount += data.bookmarked ? -1 : 1;
-                  data.bookmarked = !data.bookmarked;
+                onSuccess: () => {
+                  setBookmarkCount(prev => (bookmarked ? prev - 1 : prev + 1));
+                  setBookmarked(prev => !prev);
+                },
+                onError: error => {
+                  console.error('Bookmark error:', error);
                 },
               }
             )

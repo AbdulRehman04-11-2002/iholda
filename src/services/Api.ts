@@ -1163,14 +1163,22 @@ class ApiClass {
       // })
       .post(reqBody)
       .json(result => result);
-  bookMarkPost = async (reqBody: { postId: string }): Promise<any> =>
-    await this.externalApi
-      .url('user/bookmark/' + reqBody.postId)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
-      .post(reqBody)
-      .json(result => result);
+  bookMarkPost = async (reqBody: { postId: string }): Promise<any> => {
+    try {
+      const result = await this.externalApi
+        .url('user/bookmark/' + reqBody.postId)
+        // .headers({
+        //   ...this._getAuthorization(this.token),
+        // })
+        .post(reqBody)
+        .json();
+
+      return result;
+    } catch (error) {
+      console.error('Error in bookMarkPost:', error);
+      throw error; // Rethrow the error after logging it
+    }
+  };
   addComment = async (reqBody: CommentReqBody): Promise<any> =>
     await this.externalApi
       .url('post/add-comment')
@@ -1334,9 +1342,9 @@ class ApiClass {
       });
   };
 
-  AcceptOrRejectSeed = async (treeId: any, reqBody: any) => {
+  AcceptOrRejectSeed = async (notificationId: string, reqBody: any) => {
     await this.externalApi
-      .url(`tree/seed-request/${treeId}`)
+      .url(`tree/seed-request/${notificationId}`)
       .put(reqBody)
       .json(result => {
         console.log('AcceptOrRejectSeed api', result);

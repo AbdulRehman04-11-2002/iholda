@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
-
-export const uiSlice = createSlice({
+const FIVE_MINUTES = 5 * 60 * 1000;
+const uiSlice = createSlice({
   name: 'ui',
   initialState: {
     isRecordButtonVisible: false,
@@ -31,6 +31,11 @@ export const uiSlice = createSlice({
     saveNewPost: (state, action) => {
       state.newPost.push(action.payload);
     },
+    removeOldPosts: state => {
+      state.newPost = state.newPost.filter(
+        post => Date.now() - new Date(post.createdAt).getTime() < FIVE_MINUTES
+      );
+    },
   },
 });
 
@@ -42,6 +47,7 @@ export const {
   showMaintenanceModal,
   hideMaintenanceModal,
   saveNewPost,
+  removeOldPosts,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

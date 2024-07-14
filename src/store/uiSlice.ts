@@ -36,6 +36,22 @@ const uiSlice = createSlice({
         post => Date.now() - new Date(post.createdAt).getTime() < FIVE_MINUTES
       );
     },
+    updateBookmarkCount: (state, action) => {
+      const postId = action.payload;
+      const postIndex = state.newPost.findIndex(post => post._id === postId);
+      if (postIndex !== -1) {
+        const post = state.newPost[postIndex];
+        post.bookmarkCount += post.bookmarked ? -1 : 1;
+        post.bookmarked = !post.bookmarked;
+      }
+    },
+    updateShareCount: (state, action) => {
+      const postId = action.payload;
+      const postIndex = state.newPost.findIndex(post => post._id === postId);
+      if (postIndex !== -1) {
+        state.newPost[postIndex].shareCount += 1;
+      }
+    },
   },
 });
 
@@ -48,6 +64,8 @@ export const {
   hideMaintenanceModal,
   saveNewPost,
   removeOldPosts,
+  updateBookmarkCount,
+  updateShareCount,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

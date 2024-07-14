@@ -31,7 +31,12 @@ import {
   setSelectedPost,
 } from '../../../store/restaurant/restaurantSlice';
 import PostOptionsBottom from '../components/PostOptionsBottom';
-import { removeOldPosts, setRecordButtonFalse } from '../../../store/uiSlice.ts';
+import {
+  removeOldPosts,
+  setRecordButtonFalse,
+  updateBookmarkCount,
+  updateShareCount,
+} from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
@@ -59,7 +64,6 @@ const FeedScreen = () => {
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
   const { navigate }: any = useNavigation();
   const { newPost } = useSelector(state => state.ui);
-  console.log(JSON.stringify(newPost, null, 2));
   const { token } = useSelector(tokensSelector);
   const { user } = useSelector(userSelector);
   const queryClient = useQueryClient();
@@ -100,6 +104,7 @@ const FeedScreen = () => {
           const post = newData.pages[0].posts[postIndex];
           post.bookmarkCount += post.bookmarked ? -1 : 1;
           post.bookmarked = !post.bookmarked;
+          console.log(post.bookmarked, 'popiii');
         } else {
           // Iterate through the pages to find the post
           newData.pages = newData.pages.map(page => {
@@ -109,13 +114,14 @@ const FeedScreen = () => {
               post.bookmarkCount += post.bookmarked ? -1 : 1;
               post.bookmarked = !post.bookmarked;
             }
+            console.log(post.bookmarked, 'popiii2');
             return page;
           });
         }
 
-        console.log('Bookmark successful');
         return newData;
       });
+      dispatch(updateBookmarkCount(variables.postId));
     },
     onError: error => {
       Toast.show({
@@ -143,6 +149,7 @@ const FeedScreen = () => {
 
   const handleBookmarkPost = postId => {
     if (isBookmarking) return;
+    console.log(postId, 'pupipewe');
     bookmarkPost({ postId });
   };
 
@@ -163,6 +170,7 @@ const FeedScreen = () => {
     if (isloading) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
+    console.log(postId, 'pipiipi');
     mutate(
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
@@ -177,9 +185,7 @@ const FeedScreen = () => {
             const newPostIndex = newPost.findIndex(post => post._id === postId);
             if (newPostIndex !== -1) {
               newPost[newPostIndex].shareCount += 1;
-              console.log(newPostIndex, 'newPostIndex');
             } else {
-              console.log(newPostIndex, 'newPostIndex');
               newData.pages = newData.pages.map(page => {
                 const postIndex = page.posts.findIndex(post => post._id === postId);
                 if (postIndex !== -1) {
@@ -192,6 +198,7 @@ const FeedScreen = () => {
 
             return newData;
           });
+          dispatch(updateShareCount(postId));
         },
       }
     );

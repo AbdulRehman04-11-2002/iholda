@@ -68,7 +68,7 @@ export default function PostOptionsBottom({
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();
-  console.log(post, 'pi238028380');
+
   const {
     _id: postId = '',
     met = {},

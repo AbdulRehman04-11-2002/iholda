@@ -28,7 +28,7 @@ interface Props {
   post: any;
   callback?: () => void;
   showDelete: boolean;
-  openShareModal?: (postId: string) => void;
+  openShareModal?: () => void;
   bookmarkPost: (postId: string) => void;
 }
 
@@ -440,7 +440,7 @@ export default function PostOptionsBottom({
         </View>
         <View className="items-center">
           <TouchableOpacity
-            onPress={() => openShareModal(postId)}
+            onPress={() => openShareModal()}
             className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
             <Feather name="share" color={'white'} size={20} />
           </TouchableOpacity>

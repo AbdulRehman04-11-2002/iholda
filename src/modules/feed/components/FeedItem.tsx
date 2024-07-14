@@ -33,6 +33,7 @@ import AudioRecorderPlayer, { PlayBackType } from 'react-native-audio-recorder-p
 import React from 'react';
 import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
+import { updateBookmarkCount } from '../../../store/uiSlice';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -128,7 +129,7 @@ const FeedItem = ({
   const showCrossIcon = !showOnlyPost;
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.isLiked || false);
-  const [bookmarked, setBookmarked] = useState(data?.bookmarked || false);
+  const [bookmarked, setBookmarked] = useState(data.isBookmarked || false);
   const [bookmarkCount, setBookmarkCount] = useState(data?.bookmarkCount || 0);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
@@ -425,6 +426,7 @@ const FeedItem = ({
               { postId: id },
               {
                 onSuccess: () => {
+                  dispatch(updateBookmarkCount(id));
                   setBookmarkCount(prev => (bookmarked ? prev - 1 : prev + 1));
                   setBookmarked(prev => !prev);
                 },

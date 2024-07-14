@@ -29,7 +29,7 @@ const uiSlice = createSlice({
       state.maintenanceModalVisible = false;
     },
     saveNewPost: (state, action) => {
-      state.newPost.push(action.payload);
+      state.newPost.unshift(action.payload);
     },
     removeOldPosts: state => {
       state.newPost = state.newPost.filter(
@@ -39,10 +39,11 @@ const uiSlice = createSlice({
     updateBookmarkCount: (state, action) => {
       const postId = action.payload;
       const postIndex = state.newPost.findIndex(post => post._id === postId);
+      console.log(postIndex, 'bookmark count');
       if (postIndex !== -1) {
         const post = state.newPost[postIndex];
-        post.bookmarkCount += post.bookmarked ? -1 : 1;
-        post.bookmarked = !post.bookmarked;
+        post.bookmarkCount += post.isBookmarked ? -1 : 1;
+        post.isBookmarked = !post.isBookmarked;
       }
     },
     updateShareCount: (state, action) => {

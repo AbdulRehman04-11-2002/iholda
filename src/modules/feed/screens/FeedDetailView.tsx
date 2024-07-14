@@ -26,6 +26,7 @@ import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
+import { updateBookmarkCount, updateShareCount } from '../../../store/uiSlice';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -35,6 +36,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<any[]>([]);
   const [err, setErr] = useState('');
+  const dispatch = useDispatch();
   const { user } = useSelector(userSelector);
   const { item: routeData } = route.params;
   const [postId, setPostID] = useState(routeData?.bookmark?._id || routeData?.bookmark?.post?._id);
@@ -62,14 +64,14 @@ const FeedDetailView = ({ route, navigation }: any) => {
         if (updatedItem0.bookmark?.post) {
           // Update the bookmark count and bookmarked status based on the response
           updatedItem0.bookmark.post.bookmarkCount = post.bookmarkCount;
-          updatedItem0.bookmark.post.bookmarked = !updatedItem0.bookmark.post.bookmarked;
+          updatedItem0.bookmark.post.isBookmarked = !updatedItem0.bookmark.post.isBookmarked;
         } else {
           console.error('Bookmark structure is incorrect or post data is missing');
         }
       } else {
         console.error('Unexpected response structure:', response);
       }
-
+      dispatch(updateBookmarkCount(postId));
       setItem0(updatedItem0);
     },
     onError: error => {
@@ -96,8 +98,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
     // bottomSheetRef.current?.expand();
   };
 
-  const setPostId = paramsPostId => {
-    setPostID(paramsPostId);
+  const setPostId = () => {
     setIsShareUserListVisible(true);
   };
 
@@ -127,6 +128,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
             if (updatedItem0.bookmark?.post?.shareCount) {
               updatedItem0.bookmark.post.shareCount += 1;
             }
+            dispatch(
+              updateShareCount(item0.bookmark?.post?._id ? item0.bookmark?.post?._id : paramsPostId)
+            );
             setItem0(updatedItem0);
           } else {
             console.error('Bookmark structure is incorrect or post data is missing');

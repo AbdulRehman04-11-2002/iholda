@@ -378,7 +378,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           createdAt: responseData.createdAt,
           downloadedBy: responseData.downloadedBy || [],
           hexCode: responseData.hexCode,
-          bookmarked: false,
+          isBookmarked: false,
           isCommented: false,
           isDeleted: responseData.isDeleted,
           isLiked: false,

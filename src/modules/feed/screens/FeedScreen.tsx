@@ -102,19 +102,17 @@ const FeedScreen = () => {
         let postIndex = newData.pages[0].posts.findIndex(post => post._id === variables.postId);
         if (postIndex !== -1) {
           const post = newData.pages[0].posts[postIndex];
-          post.bookmarkCount += post.bookmarked ? -1 : 1;
-          post.bookmarked = !post.bookmarked;
-          console.log(post.bookmarked, 'popiii');
+          post.bookmarkCount += post.isBookmarked ? -1 : 1;
+          post.isBookmarked = !post.isBookmarked;
         } else {
           // Iterate through the pages to find the post
           newData.pages = newData.pages.map(page => {
             postIndex = page.posts.findIndex(post => post._id === variables.postId);
             if (postIndex !== -1) {
               const post = page.posts[postIndex];
-              post.bookmarkCount += post.bookmarked ? -1 : 1;
-              post.bookmarked = !post.bookmarked;
+              post.bookmarkCount += post.isBookmarked ? -1 : 1;
+              post.isBookmarked = !post.isBookmarked;
             }
-            console.log(post.bookmarked, 'popiii2');
             return page;
           });
         }

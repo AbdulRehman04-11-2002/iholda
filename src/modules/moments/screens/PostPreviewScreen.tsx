@@ -295,6 +295,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       let command = `-i ${mediaPath} -c:v libx264 -crf 28 -preset ultrafast -c:a aac -b:a 128k -movflags +faststart ${outputFilePath}`;
       command += ' -threads 0';
+      dispatch(
+        updateProgress({
+          id: id,
+          progress: 18,
+        })
+      );
 
       dispatch(
         updateProgress({

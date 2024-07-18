@@ -147,7 +147,6 @@ const FeedScreen = () => {
 
   const handleBookmarkPost = postId => {
     if (isBookmarking) return;
-    console.log(postId, 'pupipewe');
     bookmarkPost({ postId });
   };
 

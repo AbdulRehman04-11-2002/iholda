@@ -1,56 +1,45 @@
-import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  ListRenderItem,
   Platform,
   Pressable,
   RefreshControl,
-  ScrollView,
-  StatusBar,
   Text,
   View,
-  ViewToken,
   useWindowDimensions,
   StyleSheet,
   BackHandler,
-  Image,
+  TouchableOpacity,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from 'react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
-import { height, units, wH, wW, windowSizes } from '../../../utils/helpers';
-import FeatherIcons from 'react-native-vector-icons/Feather';
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
-import IonIcons from 'react-native-vector-icons/Ionicons';
-import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 import Modal from 'react-native-modal';
-
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { Post } from '../../../types/PostsTypes';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { userAppInit } from '../../../hooks/useAppInit';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setUser } from '../../../store/userDataSlice';
-import socketService from '../../../services/Socket';
 import { useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { TouchableOpacity } from 'react-native';
 import Toast from 'react-native-toast-message';
 import {
   restaurantReviewSelector,
   setSelectedPost,
 } from '../../../store/restaurant/restaurantSlice';
 import PostOptionsBottom from '../components/PostOptionsBottom';
-import { setRecordButtonFalse } from '../../../store/uiSlice.ts';
+import {
+  removeOldPosts,
+  setRecordButtonFalse,
+  updateBookmarkCount,
+  updateShareCount,
+} from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
-import { progressSelector } from '../../../store/postProgress/progressSelector';
+
+const FIVE_MINUTES = 5 * 60 * 1000;
 
 const shuffleArray = (array: any[]) => {
   let m = array.length,
@@ -59,7 +48,6 @@ const shuffleArray = (array: any[]) => {
 
   while (m) {
     i = Math.floor(Math.random() * m--);
-
     t = array[m];
     array[m] = array[i];
     array[i] = t;
@@ -73,9 +61,9 @@ const FeedScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [showDelete, setShowDelete] = useState(true);
   const [postId, setPostID] = useState('');
-  const [metId, setMetId] = useState<string>();
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
   const { navigate }: any = useNavigation();
+  const { newPost } = useSelector(state => state.ui);
   const { token } = useSelector(tokensSelector);
   const { user } = useSelector(userSelector);
   const queryClient = useQueryClient();
@@ -109,14 +97,29 @@ const FeedScreen = () => {
       queryClient.setQueryData('feeds', oldData => {
         if (!oldData) return oldData;
         const newData = { ...oldData };
-        const postIndex = newData.result.posts.findIndex(post => post._id === variables.postId);
+
+        // Check if the post exists in the new posts
+        let postIndex = newData.pages[0].posts.findIndex(post => post._id === variables.postId);
         if (postIndex !== -1) {
-          const post = newData.result.posts[postIndex];
-          post.bookmarkCount += post.bookmarked ? -1 : 1;
-          post.bookmarked = !post.bookmarked;
+          const post = newData.pages[0].posts[postIndex];
+          post.bookmarkCount += post.isBookmarked ? -1 : 1;
+          post.isBookmarked = !post.isBookmarked;
+        } else {
+          // Iterate through the pages to find the post
+          newData.pages = newData.pages.map(page => {
+            postIndex = page.posts.findIndex(post => post._id === variables.postId);
+            if (postIndex !== -1) {
+              const post = page.posts[postIndex];
+              post.bookmarkCount += post.isBookmarked ? -1 : 1;
+              post.isBookmarked = !post.isBookmarked;
+            }
+            return page;
+          });
         }
+
         return newData;
       });
+      dispatch(updateBookmarkCount(variables.postId));
     },
     onError: error => {
       Toast.show({
@@ -135,7 +138,7 @@ const FeedScreen = () => {
     metID?: string,
     data?: any
   ) => {
-    setMetId(metID);
+    console.log(postID, 'pipiuy2376');
     setModalSelectedPost(data);
     setPostID(postID);
     setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
@@ -164,6 +167,7 @@ const FeedScreen = () => {
     if (isloading) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
+    console.log(postId, 'pipiipi');
     mutate(
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
@@ -175,16 +179,23 @@ const FeedScreen = () => {
           queryClient.setQueryData('feeds', oldData => {
             if (!oldData) return;
             const newData = { ...oldData };
-
-            const flattenedPosts = newData.pages.flatMap(page => page.posts);
-            const postIndex = flattenedPosts.findIndex(post => post._id === postId);
-            console.log(postIndex, 'postIndex: ');
-            if (postIndex !== -1) {
-              flattenedPosts[postIndex].shareCount += 1;
+            const newPostIndex = newPost.findIndex(post => post._id === postId);
+            if (newPostIndex !== -1) {
+              newPost[newPostIndex].shareCount += 1;
+            } else {
+              newData.pages = newData.pages.map(page => {
+                const postIndex = page.posts.findIndex(post => post._id === postId);
+                if (postIndex !== -1) {
+                  const post = page.posts[postIndex];
+                  post.shareCount += 1;
+                }
+                return page;
+              });
             }
 
             return newData;
           });
+          dispatch(updateShareCount(postId));
         },
       }
     );
@@ -259,13 +270,36 @@ const FeedScreen = () => {
     }
   };
 
-  const renderItem = ({ item, index }: any) => {
-    const imageUri = getImageLink(item.media[0]?.mediaId);
+  const getShuffledPosts = (posts: any[], newPosts: any[]) => {
+    const now = Date.now();
+    const recentPosts = newPosts.filter(
+      post => now - new Date(post.createdAt).getTime() < FIVE_MINUTES
+    );
+    const shuffledPosts = shuffleArray(posts);
+    dispatch(removeOldPosts());
 
-    const isMet = item?.met?._id;
+    return [...recentPosts, ...shuffledPosts];
+  };
+
+  useEffect(() => {
+    if (newPost.length > 0) {
+      queryClient.setQueryData('feeds', oldData => {
+        if (!oldData) return;
+        const newData = { ...oldData };
+        newData.pages[0].posts = [...newPost, ...newData.pages[0].posts];
+        return newData;
+      });
+    }
+  }, [newPost, queryClient]);
+
+  const renderItem = ({ item, index }: any) => {
+    const isMet = item.met;
     let users = [];
-    if (item?.met?._id && Array.isArray(item.met.users)) {
-      users = item.met.users.map((u: any) => ({ user: u }));
+
+    if (item?.met?._id && Array.isArray(item.met.metUsers)) {
+      users = item.met.metUsers.map((u: any) => ({ user: u }));
+    } else if (item.met && Array.isArray(item.metUsers)) {
+      users = item.metUsers.map((u: any) => ({ user: u }));
     } else if (
       item?.userQuiz &&
       Array.isArray(item.userQuiz.users) &&
@@ -277,17 +311,17 @@ const FeedScreen = () => {
     } else if (item?.user) {
       users = [{ user: item.user }];
     }
-    const itemMedia = isMet ? item?.media ?? [] : item?.media;
+    const itemMedia = isMet && item.met._id ? item?.met?.post?.media : item?.media;
     const quizzData = item?.userQuiz?.rawQuizData;
 
     return !itemMedia && !item?.userQuiz ? null : (
       <Pressable
         key={item._id}
         style={{
-          width: wW,
+          width: '100%',
           height: Platform.select({
-            ios: wH - units.vh * 8,
-            android: ITEM_HEIGHT,
+            ios: newHeight - (newHeight / 100) * 8,
+            android: newHeight - (newHeight / 100) * 8,
           }),
         }}>
         <FeedItem
@@ -295,8 +329,7 @@ const FeedScreen = () => {
           currentIndex={currentIndex}
           data={item}
           gotoDetailOnPress={users?.length > 1 ? true : false}
-          id={item._id}
-          image={imageUri}
+          id={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
           index={index}
           isMet={isMet}
           loggedInUser={userData?.data.user}
@@ -304,9 +337,9 @@ const FeedScreen = () => {
           metCount={item?.met?.metCount}
           onPressLike={() => refetch()}
           onPressPostOpts={openPostSheet}
-          post={item}
+          post={item?.met?.post?._id ? item.met.post : item}
           showOnlyPost={true}
-          postId={item?._id}
+          postId={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
           quizzData={quizzData}
           ratingData={item?.rating}
           setPostId={setPostId}
@@ -316,14 +349,6 @@ const FeedScreen = () => {
       </Pressable>
     );
   };
-
-  const shareModalIcons = [
-    { name: 'flag', label: 'Report', iconComponent: IonIcons },
-    { name: 'download', label: 'Save video', iconComponent: FeatherIcons },
-    { name: 'shield', label: 'Not interested', iconComponent: SimpleLineIcons },
-    { name: 'upload', label: 'Share to', iconComponent: FeatherIcons },
-    { name: 'bookmark', label: 'Save', iconComponent: IonIcons },
-  ];
 
   const getNewData = () => {
     setIndex(undefined);
@@ -342,6 +367,14 @@ const FeedScreen = () => {
     }
   }, [isFocused]);
 
+  const feedData = useMemo(() => {
+    const posts = data?.pages?.flatMap(page => page?.posts) ?? [];
+    if (!refreshing) {
+      return [...newPost, ...posts];
+    }
+    return getShuffledPosts(posts, newPost);
+  }, [data, newPost, refreshing]);
+
   return (
     <>
       <FeedHeader />
@@ -355,7 +388,7 @@ const FeedScreen = () => {
         ))}
 
       <View style={{ flex: 1, backgroundColor: 'black' }}>
-        {!setRefreshing && !isLoading && !data?.pages[0]?.posts?.length ? (
+        {!refreshing && !isLoading && !feedData.length ? (
           <View
             style={{
               flex: 1,
@@ -377,11 +410,7 @@ const FeedScreen = () => {
         ) : (
           <FlatList
             ref={flatListRef}
-            data={
-              selectedPost && Object.keys(selectedPost).length > 0
-                ? [selectedPost]
-                : data?.pages?.flatMap(page => page?.posts) ?? []
-            }
+            data={selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedData}
             className="bg-black"
             renderItem={renderItem}
             windowSize={Platform.select({
@@ -403,11 +432,7 @@ const FeedScreen = () => {
             }}
             onMomentumScrollEnd={({ nativeEvent }) => {
               const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
-              if (
-                newIndex !== currentIndex &&
-                newIndex < data?.pages?.flatMap(page => page?.posts).length &&
-                newIndex >= 0
-              ) {
+              if (newIndex !== currentIndex && newIndex < feedData.length && newIndex >= 0) {
                 setIndex(Math.round(newIndex));
                 closeSheet();
               }

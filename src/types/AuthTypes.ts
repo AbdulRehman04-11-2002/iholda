@@ -78,6 +78,7 @@ export type LoginParameters = {
   phone: string;
   countryCode: string;
   fcmToken: string;
+  contacts: string[];
 };
 
 export type CountryCodeType = {

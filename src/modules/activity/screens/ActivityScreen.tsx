@@ -332,7 +332,7 @@ const ActivityScreen = () => {
                 onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                 extraContainerClass="bg-[#ddfbe9]"
                 tree
-                onPress={() => handlePress(item, item?.tree?._id)}
+                onPress={() => handlePress(item, item?._id)}
               />
             ) : item.type === 'New-Restaurant' ? (
               <CommonActivity

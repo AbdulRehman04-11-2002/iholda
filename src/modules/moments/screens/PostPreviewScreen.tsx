@@ -14,8 +14,6 @@ import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/n
 import Header from '../../../components/Header/Header';
 import Input from '../../../components/Input';
 import mime from 'mime';
-import RNFetchBlob from 'react-native-blob-util';
-import { Video as VideCompressor } from 'react-native-compressor';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { FFmpegKit, FFprobeKit, SessionState } from 'ffmpeg-kit-react-native';
 
@@ -49,13 +47,14 @@ import {
 } from '../../../store/postProgress/progressSlice';
 import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
-import { tokensSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { UploadItemI } from '../types';
 import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
 import { useStopwatch } from '../../../hooks/useStopWatch';
 import { storage } from '../../../../App';
+import { saveNewPost } from '../../../store/uiSlice';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -81,7 +80,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [selectedUsers, setSelectedUsers] = useState([]);
   // const { token } = useSelector(tokensSelector);
   const { reset: resetStopWatch, seconds, start, stop } = useStopwatch();
-
+  const { user } = useSelector(userSelector);
+  console.log(JSON.stringify(user, null, 2));
   const snapPoints = useMemo(() => ['25%'], []);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
@@ -132,27 +132,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     //   keysAndValues: [{ key: 'progress', value: progress }],
     // });
   }
-
-  console.log('🚀 ~ moments:', moments[0]?.localUri);
-  console.log('🚀 ~ moments:', moments[0]?.type);
-
-  console.log('🚀 ~ moments:1', moments[1]?.localUri);
-  console.log('🚀 ~ moments:1', moments[1]?.type);
-  // console.log('🚀 ~ PostPreviewScreen ~ moments:', moments);
-
-  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.type);
-  // console.log('🚀 ~ PostPreviewScreen ~ postType:', moments[0]?.localUri);
-
-  // useEffect(() => {
-  //  setTimeout(() => {
-  //    setPaused(false)
-  //  }, 1500);
-  // },[])
-
-  const openSelectUserSheet = () => {
-    selectUserSheetRef.current?.snapToIndex(0);
-  };
-
   const closeSelectUserSheet = () => {
     selectUserSheetRef.current?.close();
   };
@@ -323,11 +302,22 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         })
       );
 
+      dispatch(
+        updateProgress({
+          id: id,
+          progress: 20,
+        })
+      );
       const result = await FFmpegKit.execute(command);
 
       const resultState = await result.getState();
       console.log('~ resultState:', resultState);
-
+      dispatch(
+        updateProgress({
+          id: id,
+          progress: 45,
+        })
+      );
       if (resultState === SessionState.COMPLETED) {
         console.log('Video compressed successfully');
         console.log('~ outputFilePath:', outputFilePath);
@@ -378,14 +368,62 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     mutateAsync(reqObj, {
       onSuccess: data => {
-        console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
-        dispatch(completeProgress({ id: filesData?.id }));
+        console.log('🚀 ~ postData70 ~ data:', JSON.stringify(data, null, 2));
 
-        // if (data.status !== 200) {
-        //   setIsLoading(false);
-        //   alert(data?.resData?.message ?? 'Something went wrong');
-        //   return;
-        // }
+        const responseData = data.data.post;
+
+        const transformedPost = {
+          _id: responseData._id,
+          audio: responseData.audio,
+          bookMarkedUsers: responseData.bookMarkedUsers || [],
+          bookmarkCount: responseData.bookmarkCount || 0,
+          commentCount: responseData.comments?.length || 0,
+          commentedUsers: responseData.commentedUsers || [],
+          comments: responseData.comments || [],
+          compositeScore: null,
+          createdAt: responseData.createdAt,
+          downloadedBy: responseData.downloadedBy || [],
+          hexCode: responseData.hexCode,
+          isBookmarked: false,
+          isCommented: false,
+          isDeleted: responseData.isDeleted,
+          isLiked: false,
+          isUploaded: responseData.isUploaded,
+          likeCount: 0,
+          media: responseData.media,
+          mediaType: responseData.mediaType,
+          met: responseData.met,
+          metUsers: responseData.metUsers,
+          rating: responseData.rating,
+          reportedUsers: responseData.reportedUsers || [],
+          shareCount: responseData.shareCount || 0,
+          sharedBy: responseData.sharedBy,
+          sharedPost: responseData.sharedPost,
+          subText: responseData.subText,
+          taggedUsers: responseData.taggedUsers || [],
+          text: responseData.text,
+          thumbnail: responseData.thumbnail,
+          updatedAt: responseData.updatedAt,
+          user: {
+            _id: user._id,
+            userName: user.userName,
+            firstName: user.firstName,
+            lastName: user.lastName || 'null',
+            photo: user.photo,
+            location: {
+              type: 'Point',
+              coordinates: user.location?.coordinates || [],
+            },
+            deactivated: user.deactivated,
+            isDeleted: user.isDeleted,
+          },
+          userQuiz: responseData.userQuiz,
+          viewCount: responseData.viewCount,
+          visibility: responseData.visibility,
+        };
+
+        dispatch(completeProgress({ id: filesData?.id }));
+        dispatch(saveNewPost(transformedPost));
       },
       onError: (err: any) => {
         const errorMessageObject = JSON.parse(err?.message);

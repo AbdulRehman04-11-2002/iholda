@@ -33,6 +33,7 @@ import { setQrCode } from '../../../store/plastic/userPlasticSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { storage } from '../../../../App';
+import { filterContacts } from '../hooks/useSignInActions';
 
 const privacyPolicyInfo = [
   {
@@ -380,7 +381,11 @@ const CreateUnlockPinScreen = () => {
     bottomSheetRef.current?.close();
   };
 
-  const onConfirm = () => {
+  const onConfirm = async () => {
+    let filteredContacts: any = [];
+    if (userInfo.contactList && userInfo.contactList.length > 0) {
+      filteredContacts = await filterContacts(userInfo?.contactList, userInfo?.phoneCode);
+    }
     mutate(
       {
         password: pin.toString(),
@@ -388,6 +393,7 @@ const CreateUnlockPinScreen = () => {
         phone: userInfo.phone,
         countryCode: userInfo.countryCode,
         fcmToken: userInfo?.fcmToken?.length > 0 ? userInfo.fcmToken : '1234567',
+        contacts: filteredContacts,
       },
       {
         onSuccess: result => {

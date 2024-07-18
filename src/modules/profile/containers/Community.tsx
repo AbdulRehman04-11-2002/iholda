@@ -85,9 +85,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
   const [startTreeModalVisible, setStartTreeModalVisible] = useState(false);
   const [borrowSeedModalVisible, setBorrowSeedModalVisible] = useState(false);
   const [activityStatus, setActivityStatus] = useState<any>();
-
   const { user }: any = useSelector(userSelector);
-  const userData = useSelector(selectUser);
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
   const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
   const [TreeData, setTreeData] = useState([]);
@@ -131,7 +129,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       try {
         setLoading(true);
         const response: any = await Api.GetFriendsTreeData(otherUser?._id);
-        console.log('~ startTree ~ response33:', response, ';l;l;l;ooooiehjfoiehoifhweohnfonewofn');
+        // console.log('~ startTree ~ response33:', JSON.stringify(response, null, 2));
         setOtherUserTreeData(response?.data);
       } catch (error) {
         console.log(error);
@@ -146,7 +144,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
       setLoading(true);
       const response: any = await Api.GetTrees(); //UC
       setTreeData(response?.data?.trees);
-      console.log('responsetreeget', response?.data?.trees);
+      // console.log('responsetreeget', response?.data?.trees);
     } catch (error) {
       console.log(error);
     } finally {
@@ -166,7 +164,7 @@ const Community = ({ cp = 0, lastcp = 0, otherUser = false }: any) => {
     try {
       if (otherUser) {
         const res: any = await Api.getUserActivityStatus(otherUser?._id);
-        console.log('🚀 ~ getData ~ res1:', res);
+        // console.log('🚀 ~ getData ~ res1:', res);
         setActivityStatus(res?.data);
         return;
       }

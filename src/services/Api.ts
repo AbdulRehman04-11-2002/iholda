@@ -23,12 +23,14 @@ import { Quiz } from '../types/QuizTypes';
 import wretch from 'wretch';
 import { CommentReqBody, CommentsResponseData } from '../modules/feed/types/feedTypes';
 import { BASE_URL } from '@env';
+import { store } from '../store/store';
+import { showMaintenanceModal } from '../store/uiSlice';
 
 class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
-  BASE_PART_URL = BASE_URL; // <--dev
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
   // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/'
   // baseUrl = 'http://209.38.136.187:8000/api/'
@@ -44,7 +46,11 @@ class ApiClass {
       .options({
         credentials: 'include',
       })
-      .headers(this._headers);
+      .headers(this._headers)
+      .catcher(503, error => {
+        store.dispatch(showMaintenanceModal());
+        throw error;
+      });
   }
 
   _getAuthorization = () => ({
@@ -133,6 +139,7 @@ class ApiClass {
     pin,
     countryCode,
     fcmToken,
+    contacts,
   }: LoginParameters): Promise<SignInResponseType> =>
     await this.externalApi
       .url('auth/login')
@@ -142,6 +149,7 @@ class ApiClass {
         fcmToken: fcmToken,
         countryCode: countryCode,
         role: 'user',
+        contacts: contacts,
       })
       .json((result: SignInResponseType) => {
         this.token = result.data.accessToken;
@@ -201,7 +209,15 @@ class ApiClass {
       .post({ pin })
       .json(result => result);
 
-  authRegister = async ({ userName, phone, dob, password, countryCode, fcmToken }: any) => {
+  authRegister = async ({
+    userName,
+    phone,
+    dob,
+    password,
+    countryCode,
+    fcmToken,
+    contacts,
+  }: any) => {
     try {
       return await this.externalApi
         .url('auth/register')
@@ -211,6 +227,7 @@ class ApiClass {
           password,
           countryCode,
           fcmToken,
+          contacts,
           role: 'user',
         })
         .json(result => {
@@ -1146,14 +1163,22 @@ class ApiClass {
       // })
       .post(reqBody)
       .json(result => result);
-  bookMarkPost = async (reqBody: { postId: string }): Promise<any> =>
-    await this.externalApi
-      .url('user/bookmark/' + reqBody.postId)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
-      .post(reqBody)
-      .json(result => result);
+  bookMarkPost = async (reqBody: { postId: string }): Promise<any> => {
+    try {
+      const result = await this.externalApi
+        .url('user/bookmark/' + reqBody.postId)
+        // .headers({
+        //   ...this._getAuthorization(this.token),
+        // })
+        .post(reqBody)
+        .json();
+
+      return result;
+    } catch (error) {
+      console.error('Error in bookMarkPost:', error);
+      throw error; // Rethrow the error after logging it
+    }
+  };
   addComment = async (reqBody: CommentReqBody): Promise<any> =>
     await this.externalApi
       .url('post/add-comment')
@@ -1317,9 +1342,9 @@ class ApiClass {
       });
   };
 
-  AcceptOrRejectSeed = async (treeId: any, reqBody: any) => {
+  AcceptOrRejectSeed = async (notificationId: string, reqBody: any) => {
     await this.externalApi
-      .url(`tree/seed-request/${treeId}`)
+      .url(`tree/seed-request/${notificationId}`)
       .put(reqBody)
       .json(result => {
         console.log('AcceptOrRejectSeed api', result);

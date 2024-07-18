@@ -87,7 +87,7 @@ const SignUpScreen = ({ route }: any) => {
           updatedAt,
         });
       } else {
-        setErrorText('Invalid phone number');
+        setErrorText(error.message);
         setModalVisible(true);
       }
     },
@@ -112,6 +112,7 @@ const SignUpScreen = ({ route }: any) => {
       setCountryCode({
         countryCode: selectedCountry.countryCode,
         phone: formattedPhoneWithoutPlus,
+        phoneCode: selectedCountry.phone,
       })
     );
     mutate({
@@ -156,6 +157,7 @@ const SignUpScreen = ({ route }: any) => {
               dispatch(
                 setCountryCode({
                   countryCode: selectedCountry.countryCode,
+                  phoneCode: selectedCountry.phone,
                   phone: formattedPhoneWithoutPlus,
                 })
               );

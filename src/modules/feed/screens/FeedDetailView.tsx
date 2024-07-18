@@ -26,6 +26,7 @@ import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
+import { updateBookmarkCount, updateShareCount } from '../../../store/uiSlice';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -35,6 +36,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<any[]>([]);
   const [err, setErr] = useState('');
+  const dispatch = useDispatch();
   const { user } = useSelector(userSelector);
   const { item: routeData } = route.params;
   const [postId, setPostID] = useState(routeData?.bookmark?._id || routeData?.bookmark?.post?._id);
@@ -45,10 +47,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const [item0, setItem0] = useState<any>(routeData);
   const fetchUsersData = item0?.users ? item0?.users : item0;
   const [showDelete, setShowDelete] = useState(true);
-  const dispatch = useDispatch();
-  const queryClient = useQueryClient();
   const thumbRef: any = useRef();
-  const topRef: any = useRef();
   const showOnlyPost = routeData?.bookmark?.post;
 
   const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
@@ -59,25 +58,30 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation(Api.bookMarkPost, {
     onSuccess: (response, variables) => {
       const updatedItem0 = { ...item0 };
-      if (updatedItem0.bookmark?.post) {
-        if (updatedItem0.bookmark.post.bookmarked) {
-          updatedItem0.bookmark.post.bookmarkCount -= 1;
-          updatedItem0.bookmark.post.bookmarked = false;
+
+      if (response.data && response.data.post) {
+        const post = response.data.post;
+        if (updatedItem0.bookmark?.post) {
+          // Update the bookmark count and bookmarked status based on the response
+          updatedItem0.bookmark.post.bookmarkCount = post.bookmarkCount;
+          updatedItem0.bookmark.post.isBookmarked = !updatedItem0.bookmark.post.isBookmarked;
         } else {
-          updatedItem0.bookmark.post.bookmarkCount += 1;
-          updatedItem0.bookmark.post.bookmarked = true;
+          console.error('Bookmark structure is incorrect or post data is missing');
         }
-        console.log(updatedItem0.bookmark.post, 'post');
-        setItem0(updatedItem0);
       } else {
-        console.error('Bookmark structure is incorrect or post data is missing');
+        console.error('Unexpected response structure:', response);
       }
+      dispatch(updateBookmarkCount(postId));
+      setItem0(updatedItem0);
+    },
+    onError: error => {
+      console.error('Error in bookmarking post:', error);
     },
   });
 
-  const handleBookmarkPost = () => {
+  const handleBookmarkPost = paramsPostId => {
     if (isBookmarking) return;
-    bookmarkPost({ postId: postId });
+    bookmarkPost({ postId: postId ? postId : paramsPostId });
   };
 
   const openPostSheet = (
@@ -98,13 +102,16 @@ const FeedDetailView = ({ route, navigation }: any) => {
     setIsShareUserListVisible(true);
   };
 
-  const sharePost = () => {
+  const sharePost = paramsPostId => {
     if (isloading) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
     mutate(
       //@ts-ignore
-      { postId: item0.bookmark?.post?._id, receiver: selectedUsers[0]?._id },
+      {
+        postId: item0.bookmark?.post?._id ? item0.bookmark?.post?._id : paramsPostId,
+        receiver: selectedUsers[0]?._id,
+      },
       {
         onSuccess(data) {
           // ToastAndroid.showWithGravity(
@@ -121,6 +128,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
             if (updatedItem0.bookmark?.post?.shareCount) {
               updatedItem0.bookmark.post.shareCount += 1;
             }
+            dispatch(
+              updateShareCount(item0.bookmark?.post?._id ? item0.bookmark?.post?._id : paramsPostId)
+            );
             setItem0(updatedItem0);
           } else {
             console.error('Bookmark structure is incorrect or post data is missing');
@@ -137,12 +147,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
         setIsLoading(false);
         return;
       }
-      console.log('🚀 ~ FeedDetailView ~ fetchUsersData:', fetchUsersData);
-
       const userId1 = fetchUsersData[0]?.user?._id ? fetchUsersData[0]?.user?._id : user?._id;
       const userId2 = fetchUsersData[1]?.user?._id ? fetchUsersData[1]?.user?._id : user?._id;
       const url = Api.baseUrl + `met?userId=${userId1}&userId2=${userId2}`;
-      console.log('🚀 ~ getTwoUserMet ~ url:', url);
       const response = await fetch(url, {
         method: 'GET',
       });
@@ -158,7 +165,6 @@ const FeedDetailView = ({ route, navigation }: any) => {
       }
 
       if (!res?.data?.data?.length) setErr('No moments found');
-      console.log(res.data.data?.length, 'oioioi');
       setData(res.data.data);
       setIsLoading(false);
     } catch (error) {
@@ -233,13 +239,11 @@ const FeedDetailView = ({ route, navigation }: any) => {
     const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
     const createdBy = item?.met?.createdBy ? item?.met?.createdBy : item?.createdBy;
     const postID = isMet === item?._id ? item?.post?._id : item?._id;
-
     const quizzData = item?.userQuiz?.rawQuizData;
-
+    const users = item.users.map((u: any) => ({ user: u.user }));
     const itemMedia = item?.post?.media ?? [];
     const metCount = index + 1;
     const post = item?.post;
-
     return (
       <View
         style={{
@@ -249,14 +253,13 @@ const FeedDetailView = ({ route, navigation }: any) => {
         }}>
         <View
           className={`flex-1 ${
-            !showOnlyPost ? 'border-white rounded-3xl mt-10 border-2 overflow-hidden' : ''
+            !showOnlyPost ? 'border-white rounded-3xl mt-4 border-2 overflow-hidden' : ''
           }`}>
           <FeedItem
             createdByMe={createdBy === user?._id}
             currentIndex={activeIndex}
             data={item?.post ? item?.post : item}
             id={postID ? postID : item0.bookmark?.post?._id}
-            image=""
             index={index}
             isMet={isMet}
             loggedInUser={user}
@@ -271,12 +274,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
             setPostId={setPostId}
             showOnlyPost={showOnlyPost}
             useTabHeight={false}
-            username={
-              fetchUsersData[1]?.user?.userName
-                ? fetchUsersData[1]?.user?.userName
-                : fetchUsersData[0]?.user?.userName
-            }
-            usersData={item.users}
+            usersData={users}
+            users={users}
           />
         </View>
       </View>
@@ -302,9 +301,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             <Ionicons name="arrow-back" size={30} color="white" />
           </TouchableOpacity>
         )}
-        <View ref={topRef} className="flex-1 flex-row">
-          {data.map(renderItem)}
-        </View>
+        <View className="flex-1 flex-row">{data.map(renderItem)}</View>
 
         {!showOnlyPost ? (
           <View className="flex-row mt-3">
@@ -378,12 +375,18 @@ const FeedDetailView = ({ route, navigation }: any) => {
       </View>
       <PostOptionsBottom
         showDelete={showDelete}
-        post={item0}
+        post={
+          data?.[activeIndex]?.met?._id
+            ? data?.[activeIndex]?.met?.post?.post
+            : data?.[activeIndex]?.post
+            ? data?.[activeIndex]?.post
+            : item0
+        }
         sheetRef={postOptSheetRef}
         snapPoints={snapPoints}
         postId={postId}
         bookmarkPost={handleBookmarkPost}
-        openShareModal={() => setPostId()}
+        openShareModal={setPostId}
       />
 
       <SelectUserBottomModal

@@ -68,13 +68,15 @@ export default function PostOptionsBottom({
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();
+
   const {
     _id: postId = '',
-    met: { _id: metId = '' } = {},
+    met = {},
     media = [],
     user: { userName: username = 'DefaultUser' } = {},
-  } = post?.data || post?.bookmark || post?.bookmark?.post || {};
+  } = post?.data || post?.bookmark || post?.bookmark?.post || post || {};
 
+  const metId = met?._id || '';
   const Backdrop = useCallback(
     (props: any) => (
       <BottomSheetBackdrop
@@ -411,7 +413,7 @@ export default function PostOptionsBottom({
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('EditPostCaption', {
-                  postData: post?.data,
+                  postData: post?.data ? post?.data : post,
                 })
               }
               className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
@@ -438,7 +440,7 @@ export default function PostOptionsBottom({
         </View>
         <View className="items-center">
           <TouchableOpacity
-            onPress={openShareModal}
+            onPress={() => openShareModal()}
             className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
             <Feather name="share" color={'white'} size={20} />
           </TouchableOpacity>

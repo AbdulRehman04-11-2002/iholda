@@ -1,5 +1,12 @@
 import React from 'react';
-import { Image, Text, TouchableOpacity, TouchableWithoutFeedback, View,StyleSheet } from 'react-native';
+import {
+  Image,
+  Text,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
+  StyleSheet,
+} from 'react-native';
 import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
@@ -34,6 +41,7 @@ type Props = {
   onPressBookmark: () => void;
   isLiked: boolean;
   isBookmarked: boolean;
+  handleOpenBottomSheet?: any;
 };
 
 const RestaurantHeader = ({
@@ -52,6 +60,7 @@ const RestaurantHeader = ({
   onPressLike,
   isLiked,
   isBookmarked,
+  handleOpenBottomSheet,
 }: Props) => {
   const navigation: any = useNavigation();
   const headerImageHeight = units.vh * 40;
@@ -143,6 +152,7 @@ const RestaurantHeader = ({
           activeY={activeY}
           top={top}
           isCurrentUser={isCurrentUser}
+          handleOpenBottomSheet={handleOpenBottomSheet}
         />
       </Animated.View>
       <View className="bg-white">

@@ -34,6 +34,8 @@ import React from 'react';
 import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import { updateBookmarkCount } from '../../../store/uiSlice';
+import CardSheet from '../../moments/components/CardSheet';
+import ReachargeSheet from '../../moments/components/RechargeSheet';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -139,6 +141,9 @@ const FeedItem = ({
   const isVideoLoadedRef = useRef(isVideoLoaded);
   isVideoLoadedRef.current = isVideoLoaded;
   const [videoPaused, setVideoPaused] = useState(false);
+  const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
+  const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
+  const [AppleCount, setAppleCount] = useState(0);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
 
@@ -271,6 +276,14 @@ const FeedItem = ({
     debounce(singlePress, onDoubleTap);
   };
 
+
+    const onClose = () => {
+    setIsVisibleCardSheet(false);
+    setIsVisibleRechargeSheet(true);
+  };
+
+
+
   return (
     <>
       <View style={{ width: '100%', height: '100%' }}>
@@ -394,9 +407,12 @@ const FeedItem = ({
           liked={liked}
           bookmarked={bookmarked}
           bookmarks={bookmarkCount}
+          Apples={AppleCount}
           shares={shares ? shares : data?.shareCount}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
+          isVisibleCardSheet = {isVisibleCardSheet}
+          setIsVisibleCardSheet ={setIsVisibleCardSheet}
           comments={totalCommentsCount}
           onPressPostOpts={() => {
             console.log(data, 'date12');
@@ -436,8 +452,23 @@ const FeedItem = ({
               }
             )
           }
+          onPressApple={()=>{
+            setIsVisibleCardSheet(true)
+            setAppleCount(prev => (AppleCount ? prev - 1 : prev + 1));
+          }}
         />
       </View>
+      {
+        isVisibleCardSheet &&
+        <CardSheet
+        isVisibleCardSheet={isVisibleCardSheet}
+        setIsVisibleCardSheet={setIsVisibleCardSheet}
+        onClose={onClose}
+        />
+      }
+      {isVisibleRechargeSheet &&
+      <ReachargeSheet isVisibleRechargeSheet={isVisibleRechargeSheet} setIsVisibleRechargeSheet={setIsVisibleRechargeSheet} />
+      }
     </>
   );
 };

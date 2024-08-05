@@ -17,6 +17,7 @@ type Props = {
   rightComponent?: React.ReactNode;
   centerComponent?: React.ReactNode;
   contextMenu?: React.ReactNode | null;
+  isBackText:any;
   onPressBackIcon?: () => void;
 };
 
@@ -31,6 +32,7 @@ const Header = ({
   rightComponent,
   centerComponent,
   customTopHeight,
+  isBackText
 }: Props) => {
   const { top } = useSafeAreaInsets();
   const { goBack } = useAppNavigation<{ goBack: () => void }>();
@@ -41,8 +43,10 @@ const Header = ({
       style={{ marginTop: customTopHeight || top + 8, zIndex: 10 }}>
       <View className="flex-row z-20">
         {showBackIcon && !leftComponent && (
-          <TouchableOpacity onPress={onPressBackIcon ?? goBack} hitSlop={getHitSlop({ value: 20 })}>
-            <Icons.ArrowLeftIcon color={backIconColor} />
+          <TouchableOpacity className='flex-row item-center' onPress={onPressBackIcon ?? goBack} hitSlop={getHitSlop({ value: 20 })}> 
+            <Icons.ArrowLeftIcon className='mt-1' color={backIconColor} />
+            {isBackText && <Text className='font-medium text-[17px] ml-0.5 text-center'>Back</Text>}
+               
           </TouchableOpacity>
         )}
         {leftComponent && (

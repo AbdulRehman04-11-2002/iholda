@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -15,15 +15,22 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { Restaurant } from '../types';
 import { useMutation, useQuery } from 'react-query';
 import Api from '../../../services/Api';
+import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import Icons from '../../../components/Icons';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import PastOrder from '../../moments/components/PastOrderSheet';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useQuery('currentUserProfile', Api.getUserProfile0);
-  const restaurantData: Restaurant = route.params?.item;
-  const { singleUser = false } = route.params;
+  const restaurantData: Restaurant = route?.params?.item;
+  const { singleUser = false } = route?.params;
   const { user } = useSelector(userSelector);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [spinner, setSpinner] = useState(false);
   const [isLiked, setIsLiked] = useState(restaurantData?.likes?.includes(user?._id ?? ''));
+  const [isPastOrder, setIsPastOrder] = useState(false);
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(route?.params?.index ?? 0);
@@ -34,9 +41,21 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const { mutate: getVisitStatus, isLoading: getVisitStatusLoading } = useMutation(
     Api.checkRestaurantVisitStatus
   );
+  const { cardItems, totalCardItemPrice } = useSelector((state: any) => state.retaurantDatail);
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');
   const avatar = getImageLink(restaurantData?.coverImage?.mediaId);
+
+  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  const snapPoints = useMemo(() => ['30%', '50%'], []);
+
+  const handleOpenBottomSheet = useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
+  const handleCloseBottomSheet = useCallback(() => {
+    bottomSheetModalRef.current?.dismiss();
+  }, []);
 
   const dispatch = useDispatch();
 
@@ -97,79 +116,215 @@ const RestaurentDetail = ({ route, navigation }: any) => {
       <Reviews id={restaurantData._id} key={2} />,
     ]?.[index] || [];
 
+  const shareData = [
+    {
+      id: '1',
+      name: 'whatsapp',
+      color: '#0AC332',
+    },
+    {
+      id: '1',
+      name: 'instagram',
+      color: '#FF000F',
+    },
+    {
+      id: '1',
+      name: 'snapchat',
+      color: '#D8C305',
+    },
+    {
+      id: '1',
+      name: 'facebook-square',
+      color: '#0468E5',
+    },
+    {
+      id: '1',
+      name: 'whatsapp',
+      color: '#0AC332',
+    },
+    {
+      id: '1',
+      name: 'instagram',
+      color: '#FF000F',
+    },
+    {
+      id: '1',
+      name: 'snapchat',
+      color: '#D8C305',
+    },
+    {
+      id: '1',
+      name: 'facebook-square',
+      color: '#0468E5',
+    },
+    {
+      id: '1',
+      name: 'facebook-square',
+      color: '#0468E5',
+    },
+    {
+      id: '1',
+      name: 'facebook-square',
+      color: '#0468E5',
+    },
+  ];
+
   return (
-    <View className="flex-1 bg-white">
-      <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
-      <View style={{ position: 'absolute', top: 0, left: 30 }}>
-        <Header backIconColor="#FFFF" showBackIcon />
-      </View>
+    <BottomSheetModalProvider>
+      <View className="flex-1 bg-white">
+        <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
+        <View style={{ position: 'absolute', top: 0, left: 30 }}>
+          <Header backIconColor="#FFFF" showBackIcon />
+        </View>
 
-      <Animated.FlatList
-        numColumns={3}
-        data={[RenderedComponent]}
-        onScroll={scrollHandler}
-        stickyHeaderIndices={[0]}
-        ListFooterComponent={<View className="h-10 bg-white" />}
-        nestedScrollEnabled={false}
-        className={'flex-1'}
-        renderItem={({ item }) => item}
-        ListHeaderComponent={
-          <RestaurantHeader
-            isLiked={isLiked}
-            isBookmarked={isBookmarked}
-            onPressBookmark={onPressBookmark}
-            onPressLike={onPressLike}
-            top={top}
-            isCurrentUser={isCurrentUser}
-            avatar={avatar}
-            activeY={activeY}
-            username={restaurantData?.name}
-            activeIndex={index}
-            key={'restaurantHeader'}
-            invitedBy={invitedBy ?? ''}
-            hederThumbnail={avatar}
-            monthAndYear={joinedMonthAndYear}
-            onPressTabItem={onPressTabItem}
-            onPressReview={() => {
-              // navigation.navigate('AddReview', { restaurantId: restaurantData._id });
+        <Animated.FlatList
+          numColumns={3}
+          data={[RenderedComponent]}
+          onScroll={scrollHandler}
+          stickyHeaderIndices={[0]}
+          ListFooterComponent={<View className="h-10 bg-white" />}
+          nestedScrollEnabled={false}
+          className={'flex-1'}
+          renderItem={({ item }) => item}
+          ListHeaderComponent={
+            <RestaurantHeader
+              isLiked={isLiked}
+              isBookmarked={isBookmarked}
+              onPressBookmark={onPressBookmark}
+              onPressLike={onPressLike}
+              top={top}
+              isCurrentUser={isCurrentUser}
+              avatar={avatar}
+              activeY={activeY}
+              username={restaurantData?.name}
+              activeIndex={index}
+              key={'restaurantHeader'}
+              invitedBy={invitedBy ?? ''}
+              hederThumbnail={avatar}
+              monthAndYear={joinedMonthAndYear}
+              onPressTabItem={onPressTabItem}
+              handleOpenBottomSheet={handleOpenBottomSheet}
+              onPressReview={() => {
+                // navigation.navigate('AddReview', { restaurantId: restaurantData._id });
 
-              // return;
+                // return;
+                if (getVisitStatusLoading) return;
 
-              if (getVisitStatusLoading) return;
-
-              setSpinner(true);
-
-              getVisitStatus(restaurantData._id, {
-                onSuccess: res => {
-                  setSpinner(false);
-                  navigation.navigate('AddReview', { restaurantId: restaurantData._id });
-                  console.log('🚀 ~ RestaurentDetail ~ res1:', res);
-                },
-                onError: err => {
-                  console.log('🚀 ~ RestaurentDetail ~ err1:', err);
-                  setSpinner(false);
-                  dispatch(
-                    showModal({
-                      visible: true,
-                      text1: 'Review not allowed',
-                      text2:
-                        'You need to have purchase from this restaurant in order to review it.',
-                      buttonText: 'Close',
-                      buttonCallback: closeModal,
-                      closeModal: closeModal,
-                    })
+                setSpinner(true);
+                getVisitStatus(restaurantData._id, {
+                  onSuccess: res => {
+                    setSpinner(false);
+                    // navigation.navigate('AddReview', { restaurantId: restaurantData._id });
+                    setIsPastOrder(true);
+                    console.log('🚀 ~ RestaurentDetail ~ res1:', res);
+                  },
+                  onError: err => {
+                    console.log('🚀 ~ RestaurentDetail ~ err1:', err);
+                    setSpinner(false);
+                    dispatch(
+                      showModal({
+                        visible: true,
+                        text1: 'Review not allowed',
+                        text2:
+                          'You need to have purchase from this restaurant in order to review it.',
+                        buttonText: 'Close',
+                        buttonCallback: closeModal,
+                        closeModal: closeModal,
+                      })
+                    );
+                  },
+                });
+              }}
+              onPressDirection={() => url && Linking.openURL(url)}
+              onPressContact={() =>
+                restaurantData?.phone && Linking.openURL(`tel:+${restaurantData.phone}`)
+              }
+            />
+          }
+        />
+        <View style={{ paddingHorizontal: 8 }}>
+          <BottomSheetModal
+            ref={bottomSheetModalRef}
+            snapPoints={snapPoints}
+            handleIndicatorStyle={{ display: 'none' }}
+            backgroundStyle={{ backgroundColor: '#fff', borderRadius: 12 }}>
+            <View style={{}}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: 20,
+                  paddingBottom: 20,
+                }}>
+                <View />
+                <Text style={{ fontSize: 16, fontWeight: '600', color: 'black' }}>Share to</Text>
+                <TouchableOpacity onPress={handleCloseBottomSheet}>
+                  <Icons.CrossIcon height={20} />
+                </TouchableOpacity>
+              </View>
+              <View className="flex-row items-center flex-wrap justify-between px-[24px] h-full">
+                {shareData.map((item, index) => {
+                  return (
+                    <TouchableOpacity className="ml-[15px] mt-[24px] items-center ">
+                      <FontAwesome name={item.name} color={item.color} size={40} />
+                      <Text className="text-[12px] font-Regular leading-[23] text-black">
+                        Whatsapp
+                      </Text>
+                    </TouchableOpacity>
                   );
-                },
-              });
+                })}
+              </View>
+            </View>
+          </BottomSheetModal>
+        </View>
+        <PastOrder
+          isPastOrder={isPastOrder}
+          setIsPastOrder={setIsPastOrder}
+          restaurantData={restaurantData}
+        />
+        {cardItems?.length > 0 && index === 1 && (
+          <View
+            style={{
+              shadowColor: '#000',
+              shadowOffset: {
+                width: 0,
+                height: 1,
+              },
+              shadowOpacity: 0.2,
+              shadowRadius: 1.41,
+              marginBottom: 20,
+              elevation: 5,
             }}
-            onPressDirection={() => url && Linking.openURL(url)}
-            onPressContact={() =>
-              restaurantData?.phone && Linking.openURL(`tel:+${restaurantData.phone}`)
-            }
-          />
-        }
-      />
-    </View>
+            className="h-[69px] px-[39px] absolute bottom-10 left-0 right-0 mx-[23px] justify-center rounded-[100px] bg-white border border-black">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center">
+                <View className="w-[34px] h-[34px] justify-center items-center rounded-full bg-[#ECECEC]">
+                  <View className="flex-row items-center justify-center">
+                    <Ionicons name="lock-closed-outline" size={20} />
+                    <Text className="absolute font-Black text-[8px] text-black pt-[6px]">
+                      {cardItems?.length}
+                    </Text>
+                  </View>
+                </View>
+                <Text className="text-black pl-[6px] font-medium text-[16px] leading-[20] tracking-[0.5px]">
+                  Total
+                </Text>
+                <Text className="text-[#D80B0B] pl-[13px] font-bold text-[15px] leading-[20] tracking-[0.5px]">
+                  {`${totalCardItemPrice}NGN`}
+                </Text>
+              </View>
+              <TouchableOpacity
+                className="bg-black flex-row justify-center px-[21px] py-[8px] items-center rounded-[33px]"
+                onPress={() => navigation.navigate('MyCart')}>
+                <Text className="font-black text-[13px] leading-[24.8] text-white">checkout</Text>
+                <MaterialIcons name="keyboard-arrow-right" color={'#fff'} size={20} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      </View>
+    </BottomSheetModalProvider>
   );
 };
 

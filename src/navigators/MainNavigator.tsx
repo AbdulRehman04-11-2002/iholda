@@ -55,6 +55,9 @@ import { useQuery } from 'react-query';
 import { MMKV } from 'react-native-mmkv';
 import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 import MaintenanceModal from '../components/MaintenanceModal';
+import ProductDetail from '../modules/restaurants/screens/ProductDetail';
+import MyCart from '../modules/restaurants/screens/MyCart';
+import Discount from '../modules/restaurants/screens/Discount';
 const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
@@ -329,6 +332,13 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             name="FreindTreeCalculateScreen"
             component={FreindTreeCalculateScreen}
           />
+          <MainStack.Screen
+            options={commonOptions}
+            name="ProductDetail"
+            component={ProductDetail}
+          />
+          <MainStack.Screen options={commonOptions} name="MyCart" component={MyCart} />
+          <MainStack.Screen options={commonOptions} name="Discount" component={Discount} />
         </MainStack.Navigator>
         <MaintenanceModal />
       </NavigationContainer>

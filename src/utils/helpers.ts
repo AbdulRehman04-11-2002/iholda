@@ -244,3 +244,7 @@ export function mapProgress(progress: number, max: number) {
 export function isMultipleOfTen(number: number) {
   return number % 100 === 0;
 }
+
+export const calculateDiagonal = (width: number, height: number) => {
+  return Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2));
+};

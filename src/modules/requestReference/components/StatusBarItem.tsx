@@ -1,10 +1,23 @@
 import React from 'react';
-import { View, Text, Pressable, Image } from 'react-native';
+import { View, Text, Pressable, Image, ActivityIndicator } from 'react-native';
 import Octicons from 'react-native-vector-icons/Octicons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import Icons from '../../../components/Icons';
 
-const StatusBarItem = ({
+interface StatusBarItemProps {
+  status?: 'completed' | 'pending' | string;
+  title: string;
+  subText?: string;
+  onPress?: () => void;
+  subTextColor?: string;
+  crossIcon?: boolean;
+  lock?: boolean;
+  lockTitle?: string;
+  spacing?: number;
+  opacity?: boolean;
+  loading?: boolean;
+}
+
+const StatusBarItem: React.FC<StatusBarItemProps> = ({
   status,
   title,
   subText,
@@ -15,7 +28,14 @@ const StatusBarItem = ({
   lockTitle,
   spacing,
   opacity,
+  loading,
 }) => {
+  const handlePress = () => {
+    if (status !== 'completed' && onPress) {
+      onPress();
+    }
+  };
+
   return (
     <>
       {!lock ? (
@@ -23,7 +43,7 @@ const StatusBarItem = ({
           className={`bg-gray-200 justify-between flex-row h-20 items-center px-5 mb-2 ${
             spacing ? `mt-[${spacing}px]` : 'my-2'
           } rounded-xl`}
-          onPress={onPress}>
+          onPress={handlePress}>
           {subText ? (
             <View className="flex-row items-center gap-[18px]">
               <Text>{title}</Text>
@@ -37,12 +57,14 @@ const StatusBarItem = ({
           ) : (
             <Text>{title}</Text>
           )}
-          {status === 'completed' ? (
+          {loading ? (
+            <ActivityIndicator size="small" color="#0000ff" />
+          ) : status === 'completed' ? (
             <Octicons name="check-circle-fill" color="#01d34f" size={24} />
           ) : status === 'pending' ? (
             <Text className="italic text-[#fe822f]">Pending</Text>
           ) : crossIcon ? (
-            <Image source={require('../../../../assets/images/cross-bg.png')} />
+            <AntDesign name="closecircle" color="#4a4a4a" size={24} />
           ) : (
             <View className={`${opacity && 'opacity-[0.5]'}`}>
               <AntDesign name="rightcircle" color="#4a4a4a" size={24} />

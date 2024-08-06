@@ -5,10 +5,12 @@ import { ReferralGiftIcon } from '../../../../assets/referralGift';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
 import React, { useState } from 'react';
 import BusinessCardModal from '../components/BusinessCardModal';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useSelector } from 'react-redux';
 
 export const SettingsOptionScreen = ({ navigation }: any) => {
   const { logout, isLoading } = useUserProfileActions();
-  const [localCreator, setLocalCreator] = useState(false);
+  const { user } = useSelector(userSelector);
   const [businessCardModal, setBusinessCardModal] = React.useState(false);
   const onClickStrartTrial = () => {
     navigation.navigate('StartFreeTrial');
@@ -34,7 +36,9 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
         <CustomSettingOption
           option="Local Creator"
           onPress={() =>
-            navigation.navigate(localCreator ? 'LocalCreatorScreen' : 'CreatorEarningSummary')
+            navigation.navigate(
+              user.isLocalCreator !== 'verified' ? 'LocalCreatorScreen' : 'CreatorEarningSummary'
+            )
           }
         />
         <CustomSettingOption option="Balance" onPress={() => navigation.navigate('Balance')} />

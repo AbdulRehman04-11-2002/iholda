@@ -987,6 +987,45 @@ class ApiClass {
     };
   };
 
+  getCommunityVerification = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url(`user/community-verification`).get().json();
+    return {
+      statusCode: response.statusCode,
+      message: response.message,
+      data: response.data,
+    };
+  };
+
+  submitVerification = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url('user/submit-verification').post().json();
+    return response;
+  };
+
+  submitLocalCreatorVerification = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url('user/apply-for-creator').post().json();
+    return response;
+  };
+
+  verifySelfie = async ({
+    token,
+    formData,
+  }: {
+    token: string;
+    formData: FormData;
+  }): Promise<any> => {
+    const response = await this.externalApi.url('user/verify-selfie').post(formData).json();
+    return response;
+  };
+
+  getLocalCreator = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url(`user/local-creator`).get().json();
+    return {
+      statusCode: response.statusCode,
+      message: response.message,
+      data: response.data,
+    };
+  };
+
   getCommunityPointsRank = async (): Promise<CommunityRankItemType[]> =>
     await this.externalApi
       .url('wallets/get-by/?community-points=highest&period=month')

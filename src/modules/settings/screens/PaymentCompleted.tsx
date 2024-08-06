@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import PaymentCardModal from '../components/PaymentCardModal';
 
 const PaymentCompleted = ({ navigation }: any) => {
-  const [paymentCardModal, setPaymentCardModal] = useState(false);
+  const [paymentCardModal, setPaymentCardModal] = useState(true);
   return (
     <View className="flex-1 bg-white">
       <View className="flex-1 justify-center items-center">
@@ -18,7 +18,7 @@ const PaymentCompleted = ({ navigation }: any) => {
             <Text className="text-[16px] text-[#6E6E6E]">Close</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => setPaymentCardModal(true)}
+            onPress={() => navigation.navigate('MomentsStack')}
             className="px-[66.75px] py-[12.27px] rounded-[38px] bg-[#389DD6] justify-center items-center">
             <Text className="text-[16px] text-[#fff]">Go Live</Text>
           </TouchableOpacity>

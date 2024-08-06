@@ -1,25 +1,54 @@
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useState } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../components/StatusBarItem';
 import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
-import SelfieTakenScreen from './SelfieTakenScreen';
+import { useQuery } from 'react-query';
+import { useDispatch, useSelector } from 'react-redux';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import Api from '../../../services/Api';
+import { setUserInfo } from '../../../store/auth/userSlice';
 
-const CommunityVerification = ({ navigation, route }: any) => {
+const CommunityVerification = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
-  const [selfie, setSelfie] = useState(false);
+  const { token } = useSelector(tokensSelector);
   const [selfieModal, setSelfieModal] = useState(false);
+  const dispatch = useDispatch();
+  const userData = useSelector(userSelector);
+  const { user } = userData;
   const [submiteModalTrue, setSubmiteModalTrue] = useState(false);
-  const { completed } = route?.params;
-  console.log('🚀 ~ CommunityVerification ~ completed:', completed);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { data, isLoading, error } = useQuery('communityVerification', () =>
+    Api.getCommunityVerification({ token })
+  );
+
+  const handleSubmit = async () => {
+    if (data?.data?.isCommunityVerified === 'enable') {
+      setIsSubmitting(true);
+      try {
+        await Api.submitVerification({ token });
+        dispatch(setUserInfo({ ...userData, isCommunityVerified: 'verified' }));
+        navigation.navigate('BasicVerificationSubmitted');
+      } catch (err) {
+        console.error('Error submitting verification', err);
+      } finally {
+        setIsSubmitting(false);
+      }
+    } else {
+      setSubmiteModalTrue(true);
+    }
+  };
+
+  const { verifiedUsersCount, visitCount, isCommunityVerified } = data?.data || {};
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-      <View className="px-[20px] py-[15.5px]">
+      <View className="px-5 py-4">
         <CustomHeader
           showBackIcon
-          centerComponent={<Text className="text-base ">Community verification</Text>}
+          centerComponent={<Text className="text-base">Community verification</Text>}
         />
       </View>
       <View className={`${isSmallScreen ? 'mb-8 mt-8' : 'mb-10 mt-14'}`}>
@@ -28,33 +57,52 @@ const CommunityVerification = ({ navigation, route }: any) => {
         </Text>
       </View>
       <View className={`px-4 ${isSmallScreen ? 'pb-8' : ''}`}>
-        <StatusBarItem status={'completed'} title={'Pass basic verification'} />
         <StatusBarItem
-          status={'panding'}
-          subText={'1/5'}
+          status={user?.basicVerification?.isVerified ? 'completed' : 'pending'}
+          title={'Pass basic verification'}
+          loading={isLoading}
+        />
+        <StatusBarItem
+          status={verifiedUsersCount >= 5 ? 'completed' : ''}
+          subText={`${verifiedUsersCount}/5`}
           title={'Meet someone with basic verification'}
+          loading={isLoading}
+          subTextColor={verifiedUsersCount >= 5 ? 'black' : '#FF0000'}
           onPress={() => navigation.navigate('MomentsStack')}
         />
         <StatusBarItem
-          status={'panding'}
-          subText={'0/3'}
+          status={visitCount >= 3 ? 'completed' : ''}
+          subText={`${visitCount}/3`}
           title={'Visit a local business'}
+          loading={isLoading}
+          subTextColor={visitCount >= 3 ? 'black' : '#FF0000'}
           onPress={() => navigation.navigate('MetPeople')}
         />
         <StatusBarItem
-          status={completed ? 'completed' : 'panding'}
+          status={isCommunityVerified === 'enable' ? 'completed' : ''}
           title={'Verify selfie'}
+          loading={isLoading}
           onPress={() =>
-            !selfie ? navigation.navigate('SelfieTakenScreen') : setSelfieModal(true)
+            isCommunityVerified === 'disable'
+              ? navigation.navigate('SelfieTakenScreen')
+              : setSelfieModal(true)
           }
-          opacity={true}
         />
       </View>
-      <View className="flex-1 items-center justify-end mb-[80.47px]">
+      <View className="flex-1 items-center justify-end mb-[18%]">
         <TouchableOpacity
-          className="rounded-[38px] border-[5px] border-[#389de04d] py-[12.27px] px-[50px] justify-center items-center"
-          onPress={() => setSubmiteModalTrue(true)}>
-          <Text className="text-[18.4px] tracking-[0.71px] text-black opacity-[0.30]">Submit</Text>
+          className="rounded-full border-[5px] border-[#389de04d] py-[12.27px] px-[50px] justify-center items-center"
+          onPress={handleSubmit}>
+          {isSubmitting ? (
+            <ActivityIndicator size="large" color="black" />
+          ) : (
+            <Text
+              className={`text-[18.4px] tracking-[0.71px] text-black ${
+                isCommunityVerified !== 'enable' ? 'opacity-[0.30]' : ''
+              }`}>
+              Submit
+            </Text>
+          )}
         </TouchableOpacity>
       </View>
       <BusinessCardModal

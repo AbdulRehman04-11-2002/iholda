@@ -1,26 +1,32 @@
 import {
   PermissionsAndroid,
   Platform,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
   Image,
+  ActivityIndicator,
+  StyleSheet,
 } from 'react-native';
 import React, { useState, useEffect, useRef } from 'react';
 import Icons from '../../../components/Icons';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
+import { useSelector } from 'react-redux';
+import { tokensSelector } from '../../../store/auth/userSelectors';
+import Api from '../../../services/Api';
+import mime from 'mime';
+import { Image as ImageCompressor } from 'react-native-compressor';
 
 const SelfieTakenScreen = ({ navigation }: any) => {
   const [cameraPermission, setCameraPermission] = useState<boolean>(false);
   const [selfieDone, setSelfieDone] = useState<boolean>(false);
-  const [isVisibleSellLiveModal, setIsVisibleSellLiveModal] = useState<boolean>(false);
-  const [activeButton, setActiveButton] = useState('');
   const [photo, setPhoto] = useState<any>(null);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
   const camera = useRef<Camera>(null);
+  const { token } = useSelector(tokensSelector);
 
-  const devices = useCameraDevice('front');
+  const devices = useCameraDevice('back');
   const device = devices;
 
   useEffect(() => {
@@ -59,24 +65,51 @@ const SelfieTakenScreen = ({ navigation }: any) => {
     setPhoto(null);
   };
 
+  const uploadPhoto = async () => {
+    if (!photo) return;
+
+    setIsUploading(true);
+    try {
+      // Compress the photo
+      const compressedPhoto = await ImageCompressor.compress(photo.path, {
+        compressionMethod: 'auto',
+      });
+
+      const formData = new FormData();
+      const imageUri = 'file://' + compressedPhoto;
+      formData.append('selfie', {
+        name: compressedPhoto.split('/').pop(),
+        type: mime.getType(imageUri),
+        uri: imageUri,
+      });
+
+      await Api.verifySelfie({ token, formData });
+      setSelfieDone(true);
+    } catch (error) {
+      console.error('Failed to upload photo:', error);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   if (device == null) return <Text>Loading...</Text>;
   if (!cameraPermission)
     return (
-      <View style={styles.centeredView}>
-        <Text style={styles.permissionText}>Camera permission is required</Text>
+      <View className="flex-1 bg-black justify-center items-center flex-row">
+        <Text className="text-white text-2xl">Camera permission is required</Text>
       </View>
     );
 
   return (
-    <View style={styles.container}>
-      <View style={styles.cameraWrapper}>
+    <View className="flex-1 bg-black py-6 px-1.5">
+      <View className="flex-1 rounded-3xl border border-white">
         {!photo && (
-          <TouchableOpacity style={styles.closeButton} onPress={() => navigation.goBack()}>
+          <TouchableOpacity className="p-6 z-10" onPress={() => navigation.goBack()}>
             <Icons.CrossIcon color="#fff" />
           </TouchableOpacity>
         )}
         {photo ? (
-          <Image source={{ uri: `file://${photo.path}` }} style={StyleSheet.absoluteFill} />
+          <Image source={{ uri: `file://${photo.path}` }} className="rounded-3xl w-full h-full" />
         ) : (
           <Camera
             ref={camera}
@@ -87,32 +120,36 @@ const SelfieTakenScreen = ({ navigation }: any) => {
           />
         )}
       </View>
-      <View style={styles.captureButtonWrapper}>
-        {photo ? (
-          <View style={styles.actionButtons}>
-            <TouchableOpacity onPress={retryPhoto}>
-              <Text style={styles.actionButtonTextRetry}>Retry</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.actionButton} onPress={() => setSelfieDone(true)}>
-              <Text style={styles.actionButtonText}>Upload</Text>
-              <Image source={require('../../../../assets/images/upload-icon.png')} />
-            </TouchableOpacity>
-          </View>
-        ) : (
+      {photo ? (
+        <View className="mt-[8%] pb-6 flex-row justify-around items-center">
+          <TouchableOpacity onPress={retryPhoto}>
+            <Text className="text-xl text-white">Retry</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="bg-[#00D9F5] h-10 w-40 rounded-full flex-row justify-center items-center"
+            onPress={uploadPhoto}
+            disabled={isUploading}>
+            {isUploading ? (
+              <ActivityIndicator size="small" color="black" />
+            ) : (
+              <View className="flex-row items-center gap-2">
+                <Text className="text-xl text-[#3E3E3E]">Upload</Text>
+                <Image source={require('../../../../assets/images/upload-icon.png')} />
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <View className="items-center mt-7">
           <TouchableOpacity onPress={takePhoto}>
-            <View style={styles.outerCircle}>
-              <View style={styles.innerCircle} />
+            <View className="w-16 h-16 rounded-full border-2 p-0.5 border-white">
+              <View className="w-full h-full bg-white rounded-full" />
             </View>
           </TouchableOpacity>
-        )}
-      </View>
+        </View>
+      )}
       <BusinessCardModal
-        onpress={() =>
-          navigation.navigate('CommunityVerification', {
-            completed: true,
-          })
-        }
-        // onpress2={() => navigation.navigate('LinkedBusinesses')}
+        onpress={() => navigation.navigate('CommunityVerification')}
         visible={selfieDone}
         onClose={() => setSelfieDone(false)}
         title="Notice!"
@@ -125,78 +162,3 @@ const SelfieTakenScreen = ({ navigation }: any) => {
 };
 
 export default SelfieTakenScreen;
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: 'black',
-    paddingVertical: 37,
-    paddingHorizontal: 6,
-  },
-  cameraWrapper: {
-    height: '80%',
-    borderRadius: 31,
-    borderWidth: 1,
-    borderColor: 'white',
-    overflow: 'hidden',
-  },
-  closeButton: {
-    padding: 24,
-    zIndex: 1,
-  },
-  captureButtonWrapper: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  outerCircle: {
-    width: 65,
-    height: 65,
-    borderRadius: 73,
-    borderWidth: 2,
-    padding: 1,
-    borderColor: 'white',
-  },
-  innerCircle: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: 'white',
-    borderRadius: 100,
-  },
-  actionButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingHorizontal: 60,
-    alignItems: 'center',
-  },
-  actionButton: {
-    backgroundColor: '#00D9F5',
-    paddingHorizontal: 36,
-    paddingVertical: 12,
-    borderRadius: 100,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 10,
-  },
-  actionButtonTextRetry: {
-    fontSize: 20,
-    color: '#fff',
-  },
-  actionButtonText: {
-    color: '#3E3E3E',
-    fontSize: 23,
-  },
-  centeredView: {
-    flex: 1,
-    backgroundColor: 'black',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  permissionText: {
-    color: 'white',
-    fontSize: 20,
-  },
-});

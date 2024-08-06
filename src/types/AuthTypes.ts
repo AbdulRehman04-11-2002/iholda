@@ -222,6 +222,8 @@ export type User = {
   deactivated: boolean;
   influences: any;
   appleCount: number;
+  isLocalCreator: string;
+  isCommunityVerified: string;
 };
 
 export type LocationType = {

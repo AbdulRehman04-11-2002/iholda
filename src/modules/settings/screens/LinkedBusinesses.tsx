@@ -3,7 +3,7 @@ import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
-import BusinessImage from '../../../../assets/svg/BusinessImage.svg'
+import BusinessImage from '../../../../assets/svg/BusinessImage.svg';
 
 const LinkedBusinesses = ({ navigation }: any) => {
   const [data, setData] = React.useState(false);
@@ -48,7 +48,7 @@ const LinkedBusinesses = ({ navigation }: any) => {
         <View className="">
           {!data ? (
             <View className="items-center">
-              <BusinessImage width={250} height={250}/>
+              <BusinessImage width={250} height={250} />
               <Text className="px-[50px] py-[34px] text-center leading-[16.9] font-Regular text-[13.27px] tracking-[0.21px] text-black">
                 You currently don’t have any business linked to your profile
               </Text>

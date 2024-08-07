@@ -73,13 +73,7 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
         />
         <StatusBarItem
           title={'Community verification'}
-          status={
-            userData.isCommunityVerified === null
-              ? ''
-              : userData.isCommunityVerified === 'verified'
-              ? 'completed'
-              : 'pending'
-          }
+          status={userData.isCommunityVerified === 'verified' ? 'completed' : ''}
           onPress={() => navigation.navigate('CommunityVerification')}
         />
         <StatusBarItem

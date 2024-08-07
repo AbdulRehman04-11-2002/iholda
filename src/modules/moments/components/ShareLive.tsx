@@ -59,7 +59,7 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
             <TouchableOpacity onPress={() => setIsVisible(false)}>
               <AntDesign name="close" size={20} color="black" />
             </TouchableOpacity>
-            <Text className="w-1/2 text-center text-[#000] text-[15px] tracking-[0.2px] font-bold">
+            <Text className="w-1/2 text-center text-[#585859] text-[15px] tracking-[0.2px] font-bold">
               Share Live
             </Text>
             <View />

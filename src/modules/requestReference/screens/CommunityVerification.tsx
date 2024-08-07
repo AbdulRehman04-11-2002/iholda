@@ -76,7 +76,7 @@ const CommunityVerification = ({ navigation }: any) => {
           title={'Visit a local business'}
           loading={isLoading}
           subTextColor={visitCount >= 3 ? 'black' : '#FF0000'}
-          onPress={() => navigation.navigate('MetPeople')}
+          onPress={() => navigation.navigate('UnifiedSearch')}
         />
         <StatusBarItem
           status={isCommunityVerified === 'enable' ? 'completed' : ''}

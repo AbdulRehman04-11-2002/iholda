@@ -58,6 +58,7 @@ import MaintenanceModal from '../components/MaintenanceModal';
 import ProductDetail from '../modules/restaurants/screens/ProductDetail';
 import MyCart from '../modules/restaurants/screens/MyCart';
 import Discount from '../modules/restaurants/screens/Discount';
+import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
@@ -315,6 +316,11 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             options={commonOptions}
             name="HealthFriendTree"
             component={HealthFriendTree}
+          />
+          <MainStack.Screen
+            options={commonOptions}
+            name="UnifiedSearch"
+            component={FeedMomentsSearchScreen}
           />
           <MainStack.Screen
             options={commonOptions}

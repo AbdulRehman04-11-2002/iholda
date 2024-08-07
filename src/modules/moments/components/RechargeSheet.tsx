@@ -21,15 +21,17 @@ const ReachargeSheet = ({ isVisibleRechargeSheet, setIsVisibleRechargeSheet }: a
 
   const renderItem = ({ item }: any) => (
     <TouchableOpacity
-      style={{ width: sW / 3 - 12, height: sW / 3 - 25, marginBottom: 5 }}
+      style={{ width: sW / 3 - 12, height: sW / 3 - 40, marginBottom: 5 }}
       onPress={() => setSelectedItem(item.id)}>
       <View
-        className={`flex-1 m-1.5 p-2.5 rounded-lg border ${selectedItem === item.id ? 'border-[#03A9F4] border-2' : 'border-gray-300'} bg-white items-center`}>
-        <View className="flex-row items-center mb-2.5 self-center">
-          <Cowrie width={30} height={40} />
-          <Text className="text-gray-700 ml-2">{item.cowries}</Text>
+        className={`flex-1 m-1.5 p-2.5 rounded-lg border ${
+          selectedItem === item.id ? 'border-[#03A9F4] border-2' : 'border-gray-200'
+        } bg-white items-center`}>
+        <View className="flex-row items-center mb-1 self-center">
+          <Cowrie width={30} height={30} />
+          <Text className="text-gray-700 text-center text-sm">{item.cowries}</Text>
         </View>
-        <Text className="text-gray-400">NGN {item.amount}</Text>
+        <Text className="text-gray-400 text-center text-xs">NGN {item.amount}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -44,9 +46,9 @@ const ReachargeSheet = ({ isVisibleRechargeSheet, setIsVisibleRechargeSheet }: a
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white p-5 w-full rounded-t-xl h-2/3">
           <View className="flex-row justify-center w-full">
-            <Text className="text-black text-lg font-bold">Recharge</Text>
+            <Text className="text-black text-sm font-bold">Recharge</Text>
           </View>
-          <Text className="text-gray-600 mt-3">Balance: 0 Cowries</Text>
+          <Text className="text-gray-600 mt-3 text-xs">Balance: 0 Cowries</Text>
           <FlatList
             data={data}
             showsVerticalScrollIndicator={false}
@@ -56,7 +58,9 @@ const ReachargeSheet = ({ isVisibleRechargeSheet, setIsVisibleRechargeSheet }: a
             onEndReachedThreshold={0.7}
             contentContainerStyle={{ paddingBottom: 40 }}
           />
-          <TouchableOpacity onPress={() => setIsVisibleRechargeSheet(false)} className="bg-green-600 h-11 rounded-lg justify-center mt-3 mb-5">
+          <TouchableOpacity
+            onPress={() => setIsVisibleRechargeSheet(false)}
+            className="bg-green-500 h-11 rounded-lg justify-center mt-3 mb-5">
             <Text className="text-white text-center font-bold">Recharge</Text>
           </TouchableOpacity>
         </View>

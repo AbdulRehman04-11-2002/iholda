@@ -83,7 +83,7 @@ export const SendRequestModal = ({ isVisible, setIsVisible, setIsLiveRequest }: 
             <TouchableOpacity onPress={() => setIsVisible(false)}>
               <Icons.CrossIcon color="#000" />
             </TouchableOpacity>
-            <Text className="text-[15px] font-bold text-black leading-[16] tracking-[0.2]">
+            <Text className="text-[15px] font-bold text-[#585859] leading-[16] tracking-[0.2]">
               Send request
             </Text>
             <View />

@@ -359,9 +359,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                       Sales
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setIsFoodProductModal(true)}>
+                  <TouchableOpacity
+                    onPress={() => setIsFoodProductModal(true)}
+                    className="items-center">
                     <Inventory />
-                    <Text className=" text-[10px] text-center text-white tracking-[-0.43px]">
+                    <Text className="text-[10px] text-center text-white tracking-[-0.43px]">
                       Inventory
                     </Text>
                   </TouchableOpacity>
@@ -696,7 +698,8 @@ const ProductsVerticalList = ({
               borderRadius: 50,
               borderWidth: 1,
               borderColor: '#fefefe',
-              padding: 5,
+              paddingHorizontal: 0,
+              paddingVertical: 5,
             }}>
             <Text
               style={{

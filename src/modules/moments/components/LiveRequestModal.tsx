@@ -50,7 +50,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
             <Pressable onPress={() => setIsVisibleLiveRequest(false)} className="">
               <Icons.CrossIcon />
             </Pressable>
-            <Text className="w-1/2 text-center ml-16 text-[#000] text-[15px] tracking-[0.2px] font-bold">
+            <Text className="w-1/2 text-center ml-16 text-[#585859] text-[15px] tracking-[0.2px] font-bold">
               Live request
             </Text>
           </View>

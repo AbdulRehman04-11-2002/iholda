@@ -42,7 +42,7 @@ const GoliveModal = ({
                 </Text>
               </Pressable>
               <Pressable
-                className={`bg-[#30C04F] rounded-[22px] w-[138px] py-[11px]`}
+                className={`bg-[#FF0000] rounded-[22px] w-[138px] py-[11px]`}
                 onPress={onPressButton1}>
                 <Text className={`text-center text-white font-[700] text-[13px]`}>
                   {buttonText1}

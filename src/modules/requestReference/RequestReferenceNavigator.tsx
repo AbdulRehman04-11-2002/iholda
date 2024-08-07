@@ -88,7 +88,6 @@ export default function RequestReferenceStackNavigator() {
         name="BasicVerificationSubmited"
         component={BasicVerificationSubmited}
       />
-      <AcceptReferenceStack.Screen options={commonOptions} name="MetPeople" component={MetPeople} />
       <AcceptReferenceStack.Screen
         options={commonOptions}
         name="MomentsStack"

@@ -23,7 +23,7 @@ const LinkStore = ({ navigation }: any) => {
             return (
               <View
                 // onPress={() => navigation.navigate('BusinessProfile')}
-                className="flex-row bg-[#FAFAFA] px-[6px] py-[7px] justify-between items-center mb-[23.33px]">
+                className="rounded-xl flex-row bg-[#FAFAFA] pl-1.5 pr-6 py-[7px] justify-between items-center mb-[23.33px]">
                 <View className="flex-row items-center gap-[5.1px]">
                   <Image
                     className="rounded-[9.8px] w-[58.89px] h-[58.89px]"

@@ -159,7 +159,7 @@ const SelectItems = ({ navigation }: any) => {
             </Text>
           }
         />
-        <View className="py-[38px] flex-row items-center">
+        <View className="py-5 flex-row items-center">
           <View className="absolute left-[18px] z-50">
             <AntDesign name="search1" color="#A6A6AA" size={18} />
           </View>
@@ -185,7 +185,7 @@ const SelectItems = ({ navigation }: any) => {
       </ScrollView>
       {foodeItem?.length > 0 && (
         <View style={styles.selectedItemsContainer}>
-          <View className="bg-[#F2F2F2] p-[25px]">
+          <View className="bg-[#F2F2F2] p-[20px]">
             <FlatList
               data={foodeItem}
               keyExtractor={item => item?.id}
@@ -194,15 +194,15 @@ const SelectItems = ({ navigation }: any) => {
               renderItem={({ item, index }) => {
                 return (
                   <View className="mr-[11.33px]">
-                    <View className="bg-white w-[44px] rounded-[3.78px] p-[0.94px] overflow-hidden">
+                    <View className="bg-white w-[44px] rounded-[3.78px] mt-4">
                       <TouchableOpacity
                         onPress={() => handleRemove(item?.id)}
-                        className="w-[8.66px] h-[8.66px] rounded-full absolute z-50 right-[1px] justify-center items-center border border-black">
+                        className="w-3 h-3 rounded-full absolute z-50 right-[-2px] top-[-3] justify-center items-center border border-black bg-gray-300">
                         <View className="w-[3.46px] bg-[#292D32] h-[1px]" />
                       </TouchableOpacity>
                       <Image
                         source={item?.image}
-                        className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
+                        className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] w-10 h-8"
                       />
                       <View className="py-[4px] flex-row justify-between items-center">
                         <View className="gap-[1.89px] items-center">

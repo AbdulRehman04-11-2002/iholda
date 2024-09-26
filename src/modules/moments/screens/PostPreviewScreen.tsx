@@ -1054,7 +1054,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                                     <View className="flex-row items-center justify-between">
                                       <View className="flex-row items-center gap-[8.1px]">
                                         <Image
-                                          source={{ uri: getImageLink(item?.photo.mediaId) }}
+                                          source={{ uri: getImageLink(item?.photo?.mediaId) }}
                                           className="h-[53.98px] w-[53.98px] rounded-full"
                                         />
                                         <View className="gap-[2.7px]">

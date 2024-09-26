@@ -44,6 +44,8 @@ import SellLiveModal from '../components/SellLiveModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
+import Api from '../../../services/Api';
+import { setChannelName, setStreamCreatedBy, setStreamToken } from '../../../store/golive';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -86,7 +88,7 @@ async function hasPermission() {
 }
 
 const GoliveCameraStart = ({ navigation, route }: any) => {
-  const { sellLive, foodeItem } = route?.params;
+  const { sellLive, foodeItem, menuId, menuID } = route?.params;
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
@@ -97,6 +99,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const [postTxt, setPostTxt] = useState('');
   const [isLiveText, setIsLiveText] = useState(false);
   const [activeButton, setActiveButton] = useState('');
+  console.log('🚀 ~ GoliveCameraStart ~ activeButton:', activeButton);
   const [liveTextValue, setLiveTextValue] = useState('Hi, I am going live now. Join me!');
   console.log('🚀 ~ GoliveCameraStart ~ liveTextValue:', liveTextValue);
   const [postType, setPostType] = useState<PostTypes>('Video');
@@ -107,6 +110,9 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
   const [creatorModal, setCreatorModal] = React.useState<boolean>(false);
   const format = useCameraFormat(device, [{ fps: 30 }]);
+  const [linkedStore, setLinkedStore] = useState<any>([]);
+  const [activeSellLiveButton, setActiveSellLiveButton] = useState(false);
+
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
     []
@@ -229,6 +235,60 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     };
   }, []);
 
+  const CreatGoLive = async () => {
+    const data = {
+      text: liveTextValue,
+      visibility: 'Public',
+      media: [],
+    };
+    const response: any = await Api.createGoLive(data);
+    console.log('🚀 ~ CreatGoLive ~ response:', response?.data.stream?.channelName);
+    if (response?.statusCode) {
+      dispatch(setChannelName(response?.data?.stream?.channelName));
+      dispatch(setStreamToken(response?.data?.stream?.streamToken));
+
+      navigation.navigate('GoLiveCountDown', { mainHost: true });
+    }
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+  };
+
+  const CreatSellLive = async () => {
+    const data = {
+      text: liveTextValue,
+      visibility: 'Public',
+      media: [{ mediaType: 'image/jpeg', mediaId: '1bc0cda3-cee3-44b2-63ab-d84d24f4e200' }],
+      streamType: 'sell',
+      linkedShop: menuID,
+      menu: menuId,
+    };
+    console.log('🚀 ~ CreatSellLive ~ data:', data);
+    const response: any = await Api.createGoLive(data);
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+    if (response?.statusCode) {
+      dispatch(setChannelName(response?.data?.stream?.channelName));
+      dispatch(setStreamToken(response?.data?.stream?.streamToken));
+      dispatch(setStreamCreatedBy(response?.data?.stream?.createdBy));
+
+      navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+    }
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+  };
+
+  const getAllLinkedSTore = async () => {
+    try {
+      const response: any = await Api.getLinkedBusiness();
+      if (response?.data.length) {
+        navigate('LinkStore', {
+          linkedStore: response?.data,
+        });
+      }
+    } catch (error) {
+      console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
+      if (error) {
+        setActiveSellLiveButton(true);
+      }
+    }
+  };
   return (
     <View className="flex-1 bg-black">
       <View className="py-8 px-5 flex-1">
@@ -244,11 +304,23 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           <View className="flex-row items-center justify-between w-full">
             <TouchableOpacity
               className="bg-[#FFFFFF] h-[100px] w-[72px] p-2 rounded-[10px] items-center justify-between"
-              onPress={() =>
-                navigate('GoLiveCover', {
-                  liveTextValue,
-                })
-              }>
+              onPress={() => {
+                if (activeButton === 'Sell') {
+                  navigate('GoLiveCover', {
+                    liveTextValue,
+                    sellLive: true,
+                    menuID,
+                    menuId,
+                  });
+                } else {
+                  navigate('GoLiveCover', {
+                    liveTextValue,
+                    sellLive: false,
+                    menuID,
+                    menuId,
+                  });
+                }
+              }}>
               <Text className="text-[10px] text-black">Add Cover</Text>
               <Image source={require('../../../../assets/images/cover-icon.png')} />
             </TouchableOpacity>
@@ -271,16 +343,19 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           </View>
         </View>
         <View className="items-center justify-end mb-10">
-          {!sellLive ? (
+          {!sellLive && !activeSellLiveButton ? (
             <TouchableOpacity
-              onPress={() => navigate('GoLiveCountDown')}
+              onPress={CreatGoLive}
               className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center">
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black">Go Live</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              onPress={() => navigate('GoLiveCountDown', { foodeItem })}
+              onPress={() => {
+                // navigate('GoLiveCountDown', { foodeItem })
+                CreatSellLive();
+              }}
               className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center">
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
@@ -299,8 +374,9 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             <TouchableOpacity
               onPress={() => {
                 // setIsVisibleSellLiveModal(true);
-                setCreatorModal(true);
+                // setCreatorModal(true);
                 setActiveButton('Sell');
+                getAllLinkedSTore();
               }}>
               <Text className={`text-white ${activeButton === 'Sell' && 'text-[#383838]'}`}>
                 Sell
@@ -326,10 +402,10 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           buttonText="Link Store"
           buttontext2="Close"
           button2={true}
-          onpress={() => 
-           { 
-            setCreatorModal(false)
-            navigation.navigate('LinkStore')}}
+          onpress={() => {
+            setCreatorModal(false);
+            navigation.navigate('LinkStore');
+          }}
           onpress2={() => setCreatorModal(false)}
         />
       </View>

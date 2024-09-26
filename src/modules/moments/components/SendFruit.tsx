@@ -21,11 +21,15 @@ const fruitSVGMapping: any = {
   Strawberry: StrawberrySVG,
 };
 
-const SendFruit = ({ isVisibleSendFruit, setIsVisibleSendFruit }: any) => {
+const SendFruit = ({
+  isVisibleSendFruit,
+  setIsVisibleSendFruit,
+  cowriesValue,
+  handleCowriesStream,
+}: any) => {
   const [selectedItem, setSelectedItem] = useState(null);
+  console.log('🚀 ~ selectedItem:', selectedItem);
   const [isVisible, setIsVisible] = React.useState(false);
-
-  let cowriesValue = 0;
 
   const data = [
     { id: 1, cowries: 10, fruitName: 'Apples' },
@@ -37,9 +41,22 @@ const SendFruit = ({ isVisibleSendFruit, setIsVisibleSendFruit }: any) => {
 
   const handleSetDefaultFruit = () => {
     const appleItem: any = data.find(item => item.fruitName === 'Apples');
+    console.log('🚀 ~ handleSetDefaultFruit ~ appleItem:', appleItem);
     if (appleItem) {
       setSelectedItem(appleItem.id);
     }
+  };
+
+  const handleGift = () => {
+    const fruit = data.find(val => val.id === selectedItem);
+    console.log('🚀 ~ handleGift ~ fruit:', fruit);
+    const fruitName = fruit?.fruitName.toLowerCase();
+    if (fruitName === 'apples') {
+      handleCowriesStream('apple');
+    } else {
+      handleCowriesStream(fruitName);
+    }
+    console.log('🚀 ~ handleGift ~ fruit:', fruit);
   };
 
   const onClose = () => {
@@ -50,8 +67,11 @@ const SendFruit = ({ isVisibleSendFruit, setIsVisibleSendFruit }: any) => {
   const renderItem = ({ item }: any) => {
     const FruitSVG = fruitSVGMapping[item.fruitName];
 
+    const isDisabled = cowriesValue < item.cowries;
+
     return (
       <TouchableOpacity
+        disabled={isDisabled}
         style={{ width: sW / 4 - 12, height: sW / 4, marginBottom: 5 }}
         onPress={() => setSelectedItem(item.id)}>
         <View
@@ -77,9 +97,9 @@ const SendFruit = ({ isVisibleSendFruit, setIsVisibleSendFruit }: any) => {
       onBackdropPress={() => setIsVisibleSendFruit(false)}
       onBackButtonPress={() => setIsVisibleSendFruit(false)}>
       <View className="flex-1 justify-end items-center m-0">
-        <View className="bg-white p-5 w-full rounded-t-xl h-3/5">
+        <View className="bg-white p-5 w-full rounded-t-xl h-2/3">
           <View className="flex-row justify-center w-full">
-            <Text className="text-black text-sm font-bold">Send Fruit to a friend</Text>
+            <Text className="text-black text-lg font-bold">Send Fruit to a friend</Text>
           </View>
           <TouchableOpacity
             className="flex-row items-center self-end mt-7 mb-2"
@@ -96,20 +116,21 @@ const SendFruit = ({ isVisibleSendFruit, setIsVisibleSendFruit }: any) => {
             onEndReachedThreshold={0.7}
             contentContainerStyle={{ paddingBottom: 40 }}
           />
-          <Text className="text-red-600 text-xs text-right mb-2 font-semibold">
-            Low Balance: <Text className="text-gray-600 font-normal">0 Cowries</Text>
+          <Text className="text-red-600 text-xs text-right mb-2">
+            Low Balance: <Text className="text-gray-600">{cowriesValue} Cowries</Text>
           </Text>
           <TouchableOpacity
             onPress={() => setIsVisible(true)}
-            className="flex-row items-center justify-between w-28 h-8 self-end bg-gray-200 border border-gray-300 rounded-md p-1 mb-2">
+            className="flex-row items-center justify-between w-32 h-11 self-end bg-gray-200 border border-gray-300 rounded-md p-1 mb-2">
             <Money width={15} height={15} />
-            <Text className="text-gray-700 text-xs">Recharge</Text>
+            <Text className="text-gray-700 text-sm">Recharge</Text>
             <ArrowRight width={15} height={15} />
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={handleGift}
             disabled={cowriesValue <= 0}
             className={`h-11 w-[100%] rounded-md justify-center self-end mt-2 mb-5 ${
-              cowriesValue <= 0 ? 'bg-gray-300' : 'bg-blue-500'
+              cowriesValue <= 0 ? 'bg-gray-300' : 'bg-blue'
             }`}>
             <Text className="text-white text-center font-bold">Send</Text>
           </TouchableOpacity>

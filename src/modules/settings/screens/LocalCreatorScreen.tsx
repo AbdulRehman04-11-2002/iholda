@@ -37,7 +37,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
     }
   };
 
-  const { metCount, cp, localReviewCount, followersCount } = data ? data.data : {};
+  const { metCount, cp, localReviewCount, followersCount }:any = data ? data.data : {};
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }}>

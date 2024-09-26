@@ -17,10 +17,15 @@ import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import SellLiveModal from '../components/SellLiveModal';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
+import Api from '../../../services/Api';
+import { useDispatch } from 'react-redux';
+import { setChannelName, setStreamCreatedBy, setStreamToken } from '../../../store/golive';
 
 const GoLive = ({ navigation, route }: any) => {
   console.log('🚀 ~ GoLive ~ route:', route.params);
-  const { imageUri, liveTextValue } = route.params;
+  const { imageUri, liveTextValue, sellLive, menuID, menuId } = route.params;
+  console.log('🚀 ~ GoLive ~ sellLive:', sellLive);
+  console.log('🚀 ~ GoLive ~ imageUri:', imageUri);
 
   const [cameraPermission, setCameraPermission] = React.useState<boolean>(false);
   const [rotateCamera, setRotateCamera] = React.useState<'back' | 'front'>('back');
@@ -31,6 +36,22 @@ const GoLive = ({ navigation, route }: any) => {
 
   const devices = useCameraDevice(rotateCamera);
   const device = devices;
+  const dispatch = useDispatch();
+
+  const CreatGoLive = async () => {
+    const data = {
+      text: liveTextValue,
+      visibility: 'Public',
+      media: [{ mediaType: 'image/jpeg', mediaId: imageUri }],
+    };
+    const response: any = await Api.createGoLive(data);
+    if (response?.statusCode) {
+      dispatch(setChannelName(response?.data?.stream?.channelName));
+      dispatch(setStreamToken(response?.data?.stream?.streamToken));
+      navigation.navigate('GoLiveCountDown');
+    }
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+  };
 
   React.useEffect(() => {
     const requestCameraPermission = async () => {
@@ -64,6 +85,28 @@ const GoLive = ({ navigation, route }: any) => {
       </View>
     );
 
+  const CreatSellLive = async () => {
+    const data = {
+      text: liveTextValue,
+      visibility: 'Public',
+      media: [{ mediaType: 'image/jpeg', mediaId: imageUri }],
+      streamType: 'sell',
+      linkedShop: menuID,
+      menu: menuId,
+    };
+    console.log('🚀 ~ CreatSellLive ~ data:', data);
+    const response: any = await Api.createGoLive(data);
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+    if (response?.statusCode) {
+      dispatch(setChannelName(response?.data?.stream?.channelName));
+      dispatch(setStreamToken(response?.data?.stream?.streamToken));
+      dispatch(setStreamCreatedBy(response?.data?.stream?.createdBy));
+
+      navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+    }
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+  };
+
   return (
     <View className="flex-1 bg-black">
       <View className="py-8 px-5 flex-1">
@@ -85,13 +128,25 @@ const GoLive = ({ navigation, route }: any) => {
             <Text className="text-gray-500">{liveTextValue}</Text>
           </TouchableOpacity>
         </View>
-        <View className="items-center justify-end flex-1 mb-10">
-          <TouchableOpacity
-            onPress={() => navigation.navigate('GoLiveCountDown')}
-            className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center">
-            <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
-            <Text className="text-[26.26px] text-black">Go Live</Text>
-          </TouchableOpacity>
+        <View className="items-center justify-end flex-1 mb-5">
+          {!sellLive ? (
+            <TouchableOpacity
+              onPress={CreatGoLive}
+              className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center">
+              <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
+              <Text className="text-[26.26px] text-black">Go Live</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={() => {
+                // navigate('GoLiveCountDown', { foodeItem })
+                CreatSellLive();
+              }}
+              className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center">
+              <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
+              <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
+            </TouchableOpacity>
+          )}
           <View className="flex-row items-center gap-4 mt-1">
             <TouchableOpacity
               onPress={() => {
@@ -127,9 +182,10 @@ const GoLive = ({ navigation, route }: any) => {
         buttonText="Link Store"
         buttontext2="Close"
         button2={true}
-        onpress={() =>
-         { setCreatorModal(false)
-           navigation.navigate('LinkStore')}}
+        onpress={() => {
+          setCreatorModal(false);
+          navigation.navigate('LinkStore');
+        }}
         onpress2={() => setCreatorModal(false)}
       />
     </View>

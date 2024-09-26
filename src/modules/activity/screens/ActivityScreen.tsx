@@ -32,16 +32,24 @@ import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet
 import Icons from '../../../components/Icons';
 import { Calendar } from 'react-native-calendars';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
+import Toast from 'react-native-toast-message';
+import JoinLiveModal from '../../moments/components/JoinLiveModal';
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
 
   const { user } = useSelector(userSelector);
+  const { channelName } = useSelector((state: any) => state.goLive);
   const tokenSelector = useSelector(tokensSelector);
   const [selectedTab, setSelectedTab] = useState(TABS[0]);
+  const [isJoinLiveModal, setIsJoinLiveModal] = useState(false);
+  const [liveStreamData, setLiveStreamData] = useState([]);
 
   const navigation: any = useNavigation();
   const userData = useSelector(selectUser);
+  const { streamRole } = useSelector((state: any) => state.goLive);
+
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
 
@@ -79,6 +87,7 @@ const ActivityScreen = () => {
 
   const fetchNotifications = async ({ pageParam = 1 }) => {
     const result = await Api.fetchNotifications(pageParam);
+    console.log('result', result);
     return result;
   };
 
@@ -123,6 +132,49 @@ const ActivityScreen = () => {
     }
   }, [isFocused]);
 
+  const isViewerLive = async (channelName: string, role: string = 'subscriber') => {
+    console.log('channelNamechannelName', channelName);
+    const data = {
+      channelName,
+      role: role,
+    };
+    try {
+      const response: any = await Api.agoraToken(data);
+      if (response?.statusCode === 200) {
+        dispatch(setChannelName(channelName));
+        dispatch(setStreamToken(response?.data?.token));
+        navigation.navigate('MomentsStackNav', {
+          screen: 'LiveScreen',
+          params: { isViewer: role === 'subscriber' ? true : false },
+        });
+      }
+      socketService.emit('get-activities', { channel: channelName });
+      console.log('🚀 ~ isViewerLive ~ response:', response, response?.data?.token);
+    } catch (error) {
+      console.log('🚀 ~ isViewerLive ~ error:', error);
+      let errorMessage = 'Something went wrong, try again.';
+      const errorObject = JSON.parse(error?.message || '');
+      errorMessage = errorObject?.message || errorMessage;
+      Toast.show({
+        type: 'error',
+        text1: errorMessage,
+      });
+      return;
+    }
+  };
+
+  const getAllLiveStream = async () => {
+    try {
+      const response: any = await Api.getLiveStream();
+      setLiveStreamData(response?.data.data);
+    } catch (error) {
+      console.log('🚀 ~ getAllLiveStream ~ error:', error);
+    }
+  };
+
+  useEffect(() => {
+    getAllLiveStream();
+  }, []);
   return (
     <View className="flex-1 bg-white px-6">
       <Text />
@@ -130,7 +182,7 @@ const ActivityScreen = () => {
         showBackIcon
         isBackText
         centerComponent={
-          <Text className="text-black text-30 font-bold mr-10 align-center">Activity</Text>
+          <Text className="text-black text-30 font-bold mr-12 align-center">Activity</Text>
         }
       />
       <Text />
@@ -163,7 +215,7 @@ const ActivityScreen = () => {
       </View>
       {selectedTab === TABS[0] ? (
         <>
-          <LiveUsersList />
+          <LiveUsersList onpress={isViewerLive} data={liveStreamData} />
           {!data?.pages[0]?.data?.length ? (
             <View
               style={{
@@ -190,6 +242,7 @@ const ActivityScreen = () => {
               keyExtractor={n => n._id}
               refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}
               renderItem={({ item }) => {
+                // console.log('🚀 ~ ActivityScreen ~ item:', item);
                 return item.type === 'Met' ? (
                   <SharedMomentActivity
                     avatars={{
@@ -424,6 +477,46 @@ const ActivityScreen = () => {
                       navigation.navigate('RestaurentDetail', { item: item.restaurant })
                     }
                   />
+                ) : item.type === 'New-Livestream' ? (
+                  <CommonActivity
+                    title={item.title}
+                    time={getTimeDifference(item.createdAt)}
+                    subTitle={item.body}
+                    avatars={{
+                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user2: 'https://i.pravatar.cc/150?img=36',
+                    }}
+                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    onPress={() => isViewerLive(item?.liveStream.channelName)}
+                  />
+                ) : item.type === 'Share-Stream' ? (
+                  <CommonActivity
+                    title={item.title}
+                    time={getTimeDifference(item.createdAt)}
+                    subTitle={item.body}
+                    avatars={{
+                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user2: 'https://i.pravatar.cc/150?img=36',
+                    }}
+                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    onPress={() => isViewerLive(item?.liveStream.channelName)}
+                  />
+                ) : item.type === 'Request-For-Cohost' ? (
+                  <CommonActivity
+                    title={item.title}
+                    time={getTimeDifference(item.createdAt)}
+                    subTitle={item.body}
+                    avatars={{
+                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user2: 'https://i.pravatar.cc/150?img=36',
+                    }}
+                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    onPress={() => {
+                      dispatch(setStreamRole(item));
+                      dispatch(setChannelName(item?.liveStream.channelName));
+                      setIsJoinLiveModal(true);
+                    }}
+                  />
                 ) : null;
               }}
               onEndReached={() => {
@@ -439,6 +532,23 @@ const ActivityScreen = () => {
       ) : (
         <Orders />
       )}
+      <JoinLiveModal
+        visible={isJoinLiveModal}
+        onClose={() => setIsJoinLiveModal(false)}
+        modalHeading="Join Live"
+        image1={getImageLink(streamRole?.sender?.photo?.mediaId)}
+        image2={getImageLink(streamRole?.receiver?.photo?.mediaId)}
+        modalText={`@${streamRole?.body}`}
+        modalText2="Your followers will be notified that you are going live"
+        buttonText="Reject"
+        buttonText1="Accept"
+        // singleButton={true}
+        onPressButton={() => setIsJoinLiveModal(false)}
+        onPressButton1={() => {
+          setIsJoinLiveModal(false);
+          isViewerLive(channelName, 'publisher');
+        }}
+      />
     </View>
   );
 };

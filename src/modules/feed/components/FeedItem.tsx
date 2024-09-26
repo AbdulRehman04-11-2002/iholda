@@ -276,13 +276,26 @@ const FeedItem = ({
     debounce(singlePress, onDoubleTap);
   };
 
-
-    const onClose = () => {
+  const onClose = () => {
     setIsVisibleCardSheet(false);
     setIsVisibleRechargeSheet(true);
   };
 
-
+  const sendGiftData = async () => {
+    const gift = 'strawberry';
+    try {
+      const response = await Api.sendGift({ postId, gift });
+      console.log('🚀 ~ sendGiftData ~ reponse:', response);
+      setAppleCount(prev => (AppleCount ? prev - 1 : prev + 1));
+    } catch (error: any) {
+      console.log('🚀 ~ sendGiftData ~ error:', error);
+      const parsedError = JSON.parse(error?.message || '');
+      const message = parsedError.message;
+      if (message === 'Insufficient cowries') {
+        setIsVisibleCardSheet(true);
+      }
+    }
+  };
 
   return (
     <>
@@ -411,8 +424,8 @@ const FeedItem = ({
           shares={shares ? shares : data?.shareCount}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
-          isVisibleCardSheet = {isVisibleCardSheet}
-          setIsVisibleCardSheet ={setIsVisibleCardSheet}
+          isVisibleCardSheet={isVisibleCardSheet}
+          setIsVisibleCardSheet={setIsVisibleCardSheet}
           comments={totalCommentsCount}
           onPressPostOpts={() => {
             console.log(data, 'date12');
@@ -452,23 +465,22 @@ const FeedItem = ({
               }
             )
           }
-          onPressApple={()=>{
-            setIsVisibleCardSheet(true)
-            setAppleCount(prev => (AppleCount ? prev - 1 : prev + 1));
-          }}
+          onPressApple={sendGiftData}
         />
       </View>
-      {
-        isVisibleCardSheet &&
+      {isVisibleCardSheet && (
         <CardSheet
-        isVisibleCardSheet={isVisibleCardSheet}
-        setIsVisibleCardSheet={setIsVisibleCardSheet}
-        onClose={onClose}
+          isVisibleCardSheet={isVisibleCardSheet}
+          setIsVisibleCardSheet={setIsVisibleCardSheet}
+          onClose={onClose}
         />
-      }
-      {isVisibleRechargeSheet &&
-      <ReachargeSheet isVisibleRechargeSheet={isVisibleRechargeSheet} setIsVisibleRechargeSheet={setIsVisibleRechargeSheet} />
-      }
+      )}
+      {isVisibleRechargeSheet && (
+        <ReachargeSheet
+          isVisibleRechargeSheet={isVisibleRechargeSheet}
+          setIsVisibleRechargeSheet={setIsVisibleRechargeSheet}
+        />
+      )}
     </>
   );
 };

@@ -31,10 +31,12 @@ class ApiClass {
   token = '';
   refreshToken = '';
   // BASE_PART_URL = BASE_URL; // <--dev
-  // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
-  baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  // BASE_PART_URL = 'http://192.168.100.4:3017'; // <--dev
+  // BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--prod
+  // baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com';
   // baseUrl = 'http://209.38.136.187:8000/api/';
-  // baseUrl = `${this.BASE_PART_URL}/api/`;
+  baseUrl = `${this.BASE_PART_URL}/api/`;
 
   _otp = 0;
   _headers = {
@@ -1500,6 +1502,233 @@ class ApiClass {
     } catch (error) {
       console.error(error);
       throw error; // Rethrow the error so it can be caught in handleHarvest
+    }
+  };
+
+  createGoLive = async ({
+    text,
+    visibility,
+    media,
+    streamType,
+    linkedShop,
+    menu,
+  }: {
+    text?: string;
+    visibility?: string;
+    media?: any;
+    streamType?: any;
+    linkedShop?: any;
+    menu?: any;
+  }) => {
+    console.log('golive run', text, visibility, media, streamType, linkedShop, menu);
+    try {
+      const url = `goLive/create`;
+      const response = await this.externalApi
+        .url(url)
+        .post({ text, visibility, media, streamType, linkedShop, menu })
+        .json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  agoraToken = async ({ channelName, role }: { channelName: string; role: string }) => {
+    console.log('agora token', channelName, role);
+    try {
+      const url = `goLive/get-agora-token`;
+      const response = await this.externalApi.url(url).post({ channelName, role }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  getLiveStream = async () => {
+    try {
+      const url = `goLive/get-live-streams`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  requestForCohost = async ({ channelName }: { channelName: string }) => {
+    console.log('requestForCohost', channelName);
+    try {
+      const url = `goLive/request-for-cohost`;
+      const response = await this.externalApi.url(url).post({ channelName }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  leaveStram = async ({ channelName }: { channelName: string }) => {
+    console.log('leaveStram', channelName);
+    try {
+      const url = `goLive/leave-stream`;
+      const response = await this.externalApi.url(url).post({ channelName }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  getPendingRequest = async ({ channelName }: { channelName: string }) => {
+    console.log('getMetLast7Days');
+    try {
+      const url = `goLive/get-pending-requests?channelName=${channelName}`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  createHashtag = async ({ name }: { name: string }) => {
+    try {
+      const url = `hashtag`;
+      const response = await this.externalApi.url(url).post({ name }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  getHashTags = async ({ name }: { name: string }) => {
+    console.log('🚀 ~ ApiClass ~ getHashTags= ~ name:', name);
+    try {
+      const url = `hashtag/${name}`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getAllHashtags = async () => {
+    try {
+      const url = `hashtag/`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  sendGift = async ({ postId, gift }: any) => {
+    try {
+      const url = `post/send-gift/${postId}`;
+      const response = await this.externalApi.url(url).put({ gift }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  shareLive = async ({ channelName, receiver }: any) => {
+    try {
+      const url = `goLive/share-live-stream`;
+      const response = await this.externalApi.url(url).post({ channelName, receiver }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  invitCoHost = async ({ channelName, receiver }: any) => {
+    try {
+      const url = `goLive/invite-cohost`;
+      const response = await this.externalApi.url(url).post({ channelName, receiver }).json();
+      console.log('🚀 ~ ApiClass ~ invitCoHost= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  acceptRequest = async ({ channelName, sender }: any) => {
+    try {
+      const url = `goLive/accept-request`;
+      const response = await this.externalApi.url(url).post({ channelName, sender }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  rejectRequest = async ({ channelName, sender }: any) => {
+    try {
+      const url = `goLive/reject-request`;
+      const response = await this.externalApi.url(url).post({ channelName, sender }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  removeCoHost = async ({ channelName, cohostId }: { channelName: string; cohostId: any }) => {
+    try {
+      const url = `goLive/remove-cohost`;
+      const response = await this.externalApi.url(url).post({ channelName, cohostId }).json();
+
+      console.log('🚀 ~ ApiClass ~ removeCoHost ~ response:', response);
+      return response;
+    } catch (error) {
+      console.error('Error in removeCoHost:', error); // Log the error
+      throw error;
+    }
+  };
+
+  linkBusiness = async ({ businessId }: any) => {
+    try {
+      const url = `user/link-business/${businessId}`;
+      const response = await this.externalApi.url(url).put().json();
+      console.log('🚀 ~ ApiClass ~ linkBusiness= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  unlinkBusiness = async ({ userId, businessId }: any) => {
+    console.log('🚀 ~ ApiClass ~ unlinkBusiness= ~ userId, businessId:', userId, businessId);
+    try {
+      const url = `user/unlink-business`;
+      const response = await this.externalApi.url(url).put({ userId, businessId }).json();
+      console.log('🚀 ~ ApiClass ~ unlinkBusiness= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  getLinkedBusiness = async () => {
+    try {
+      const url = `user/linked-businesses`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getLinkedBusiness= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
     }
   };
 }

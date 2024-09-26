@@ -7,10 +7,12 @@ type Props = {
   onClose: any;
   modalHeading: string;
   modalText: string;
-  buttonText: string;
-  buttonText1: string;
-  onPressButton: any;
-  onPressButton1: any;
+  buttonText?: string;
+  buttonText1?: string;
+  singleButtonText?: string;
+  onPressButton?: any;
+  onPressButton1?: any;
+  onPressSingleButton?: any;
 };
 
 const GoliveModal = ({
@@ -22,6 +24,8 @@ const GoliveModal = ({
   buttonText1,
   onPressButton,
   onPressButton1,
+  singleButtonText,
+  onPressSingleButton,
 }: Props) => {
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
@@ -33,22 +37,34 @@ const GoliveModal = ({
             <Text className={`tex-[17px] text-white`}>{modalHeading}</Text>
             <Text className={`text-[12px] leading-5 text-center text-white`}>{modalText}</Text>
 
-            <View className={`flex-row items-center justify-around w-full`}>
-              <Pressable
-                className={`bg-white rounded-[22px] w-[138px] py-[11px]`}
-                onPress={onPressButton}>
-                <Text className={`text-center text-black font-[700] text-[13px]`}>
-                  {buttonText}
-                </Text>
-              </Pressable>
-              <Pressable
-                className={`bg-[#FF0000] rounded-[22px] w-[138px] py-[11px]`}
-                onPress={onPressButton1}>
-                <Text className={`text-center text-white font-[700] text-[13px]`}>
-                  {buttonText1}
-                </Text>
-              </Pressable>
-            </View>
+            {singleButtonText ? (
+              <View className={`flex-row items-center w-full`}>
+                <Pressable
+                  className={`bg-[#30C04F] rounded-[22px] w-full py-[11px]`}
+                  onPress={onPressSingleButton}>
+                  <Text className={`text-center text-white font-[700] text-[13px]`}>
+                    {singleButtonText}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : (
+              <View className={`flex-row items-center justify-around w-full`}>
+                <Pressable
+                  className={`bg-white rounded-[22px] w-[130px] py-[11px]`}
+                  onPress={onPressButton}>
+                  <Text className={`text-center text-black font-[700] text-[13px]`}>
+                    {buttonText}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  className={`bg-[#30C04F] rounded-[22px] w-[130px] py-[11px]`}
+                  onPress={onPressButton1}>
+                  <Text className={`text-center text-white font-[700] text-[13px]`}>
+                    {buttonText1}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
           </View>
         </Animated.View>
       </View>

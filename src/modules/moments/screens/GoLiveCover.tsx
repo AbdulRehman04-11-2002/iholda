@@ -38,6 +38,7 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import mime from 'mime';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -80,7 +81,7 @@ async function hasPermission() {
 }
 
 const GoLiveCover = ({ route }: any) => {
-  const { liveTextValue } = route?.params;
+  const { liveTextValue, sellLive, menuID, menuId } = route?.params;
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
@@ -88,12 +89,13 @@ const GoLiveCover = ({ route }: any) => {
   const [isActive, setIsActive] = useState<boolean>(true);
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
-  const [postType, setPostType] = useState<PostTypes>('Video');
+  const [postType, setPostType] = useState<PostTypes>('Photo');
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { bottom } = useSafeAreaInsets();
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
-  const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
+  const { pickImage, pickedImage, pickingLoading, setPickedImage, captureImageFromCamera } =
+    usePickImageAndUpload();
   console.log('🚀 ~ GoLiveCover ~ pickImage:', pickImage);
   const format = useCameraFormat(device, [{ fps: 30 }]);
   const hasMicrophonePermission = useMemo(
@@ -169,17 +171,7 @@ const GoLiveCover = ({ route }: any) => {
   useEffect(() => {
     if (!pickedImage) return;
 
-    const isVideo = mime.getType(pickedImage.uri)?.toLowerCase()?.includes('video');
-
-    // dispatch(
-    //   addMoment({
-    //     type: !isVideo ? 'PHOTO' : 'VIDEO',
-    //     localUri: pickedImage.uri,
-    //     base64: pickedImage?.base64 || '',
-    //   })
-    // );
-
-    navigate('GoLive', { imageUri: pickedImage?.uri, liveTextValue });
+    navigate('GoLive', { imageUri: pickedImage?.uri, liveTextValue, sellLive, menuID, menuId });
 
     // handleProceed();
   }, [pickedImage, dispatch]);
@@ -196,7 +188,7 @@ const GoLiveCover = ({ route }: any) => {
   }, [cameraPermission, microphonePermission]);
 
   useEffect(() => {
-    setMediaType('VIDEO');
+    setMediaType('PHOTO');
 
     dispatch(resetState());
 
@@ -220,6 +212,25 @@ const GoLiveCover = ({ route }: any) => {
       subscription.remove();
     };
   }, []);
+  const takeShot = async cb => {
+    try {
+      console.log('Photo');
+      const photo = await cameraRef?.current?.takePhoto({});
+      if (!photo) {
+        setLoading(false);
+        return;
+      }
+      const base64 = await RNFS.readFile(photo.path, 'base64');
+      console.log(photo, 'photo');
+      if (cb) cb();
+      setPickedImage;
+
+      setLoading(false);
+    } catch (error) {
+      console.error('Error taking photo:', error);
+      setLoading(false);
+    }
+  };
 
   return (
     <SafeAreaView style={StyleSheet.absoluteFill}>
@@ -325,9 +336,9 @@ const GoLiveCover = ({ route }: any) => {
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
                 onPress={() => {
-                  if (postType === 'Photo') setLoading(true);
+                  // if (postType === 'Photo') setLoading(true);
                   if (postType === 'Photo' || postType === 'Video') {
-                    onPressRecordButton();
+                    captureImageFromCamera();
                   }
                 }}>
                 <View

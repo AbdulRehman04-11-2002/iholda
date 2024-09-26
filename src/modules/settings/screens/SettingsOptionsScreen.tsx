@@ -37,7 +37,7 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
           option="Local Creator"
           onPress={() =>
             navigation.navigate(
-              user.isLocalCreator !== 'verified' ? 'LocalCreatorScreen' : 'CreatorEarningSummary'
+              user?.isLocalCreator !== 'verified' ? 'LocalCreatorScreen' : 'CreatorEarningSummary'
             )
           }
         />

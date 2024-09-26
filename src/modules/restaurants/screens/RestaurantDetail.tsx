@@ -25,6 +25,8 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useQuery('currentUserProfile', Api.getUserProfile0);
   const restaurantData: Restaurant = route?.params?.item;
+  const businessLink: boolean = route?.params?.businessLink;
+  const businessUnLink: boolean = route?.params?.businessUnLink;
   const { singleUser = false } = route?.params;
   const { user } = useSelector(userSelector);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -63,8 +65,8 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     dispatch(showModal(modalInitialState));
   };
 
-  const lat = restaurantData.location?.coordinates[1];
-  const lng = restaurantData.location?.coordinates[0];
+  const lat = restaurantData?.location?.coordinates[1];
+  const lng = restaurantData?.location?.coordinates[0];
 
   const scheme = Platform.select({ ios: 'maps://0,0?q=', android: 'geo:0,0?q=' });
   const latLng = `${lat},${lng}`;
@@ -111,7 +113,13 @@ const RestaurentDetail = ({ route, navigation }: any) => {
 
   const RenderedComponent =
     [
-      <Overview data={restaurantData} key={0} singleUser={singleUser} />,
+      <Overview
+        data={restaurantData}
+        key={0}
+        singleUser={singleUser}
+        businessLink={businessLink}
+        businessUnLink={businessUnLink}
+      />,
       <Menu id={restaurantData._id} key={1} />,
       <Reviews id={restaurantData._id} key={2} />,
     ]?.[index] || [];

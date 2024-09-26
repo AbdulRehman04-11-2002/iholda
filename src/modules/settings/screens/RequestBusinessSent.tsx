@@ -1,13 +1,37 @@
 import { View, Text, ScrollView, Image, TouchableOpacity } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../components/BusinessCardModal';
+import socketService from '../../../services/Socket';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
-const RequestBusinessSent = ({ navigation }: any) => {
+const RequestBusinessSent = ({ navigation, route }: any) => {
   const isSmallScreen = height < 700;
-  const [businessCardModal, setBusinessCardModal] = React.useState(false);
+  const { response, item } = route?.params;
+  const { user } = useSelector(userSelector);
 
+  const acceptLinkBusiness = (businessData: any) => {
+    if (businessData?.data.status === 'accepted') {
+      navigation.navigate('BusinessRequestAcceptAndReject', {
+        isRejected: true,
+        item,
+      });
+    }
+  };
+  const rejectLinkBusiness = (businessData: any) => {
+    if (businessData?.data.status === 'rejected') {
+      navigation.navigate('BusinessRequestAcceptAndReject', {
+        isRejected: false,
+        item,
+      });
+    }
+  };
+  useEffect(() => {
+    socketService.on(`accept-link-business-${response?.data.sender}`, acceptLinkBusiness);
+    socketService.on(`reject-link-business-${response?.data.sender}`, rejectLinkBusiness);
+  }, []);
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-[20px] py-[20px]">
@@ -31,7 +55,7 @@ const RequestBusinessSent = ({ navigation }: any) => {
       </View>
       <View className="flex-1 items-center justify-end mb-[80.47px]">
         <TouchableOpacity
-          onPress={() => navigation.navigate('BusinessRequestAcceptAndReject')}
+          onPress={() => navigation.goBack()}
           className="rounded-[38px] border-[5px] border-[#389DD6] py-[12.27px] px-[50px] justify-center items-center">
           <Text className="text-[18.4px] tracking-[0.71px] text-black">Close</Text>
         </TouchableOpacity>

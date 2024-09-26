@@ -3,11 +3,14 @@ import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../components/BusinessCardModal';
+import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
+import { useDispatch } from 'react-redux';
 
-const BusinessRequestAcceptAndReject = ({ navigation }: any) => {
+const BusinessRequestAcceptAndReject = ({ navigation, route }: any) => {
   const isSmallScreen = height < 700;
   const [businessCardModal, setBusinessCardModal] = React.useState(false);
-  const [isRejected, setISRejected] = React.useState(true);
+  const { isRejected, item } = route?.params;
+  const dispatch = useDispatch();
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, backgroundColor: '#fff' }}>
@@ -46,13 +49,18 @@ const BusinessRequestAcceptAndReject = ({ navigation }: any) => {
       </View>
       <View className="py-[80px] items-center">
         {!isRejected ? (
-          <TouchableOpacity className="rounded-[38px] bg-[#000] py-[12.27px] px-[50px] justify-center items-center">
+          <TouchableOpacity
+            onPress={() => navigation.navigate('LinkedBusinesses')}
+            className="rounded-[38px] bg-[#000] py-[12.27px] px-[50px] justify-center items-center">
             <Text className="text-[18.4px] tracking-[0.71px] text-white">Close</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
             className="border-b-2 border-[#0066FF]"
-            onPress={() => navigation.navigate('LinkedBusinesses')}>
+            onPress={() => {
+              dispatch(setSelectedRestaurant(item));
+              navigation.navigate('RestaurentDetail', { item, businessUnLink: true });
+            }}>
             <Text className="text-[14.97px] font-bold leading-[28.5] text-[#0066FF]">
               View Business
             </Text>

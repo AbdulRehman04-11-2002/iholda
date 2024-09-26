@@ -1,13 +1,31 @@
 import { FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import BusinessImage from '../../../../assets/svg/BusinessImage.svg';
+import Api from '../../../services/Api';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
+import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
+import { useDispatch } from 'react-redux';
 
 const LinkedBusinesses = ({ navigation }: any) => {
-  const [data, setData] = React.useState(false);
+  const [businessDetails, setBusinessDetails] = React.useState<any>([]);
   const [isTrue, setIsTrue] = React.useState(true);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    getAllLinkedBusiness();
+  }, []);
+
+  const getAllLinkedBusiness = async () => {
+    try {
+      const response: any = await Api.getLinkedBusiness();
+      setBusinessDetails(response?.data);
+    } catch (error) {
+      console.log('🚀 ~ getAllLinkedBusiness ~ error:', error);
+    }
+  };
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>
       <View style={{ paddingHorizontal: 26, paddingVertical: 15.5 }}>
@@ -46,7 +64,7 @@ const LinkedBusinesses = ({ navigation }: any) => {
           </View>
         )}
         <View className="">
-          {!data ? (
+          {!businessDetails.length ? (
             <View className="items-center">
               <BusinessImage width={250} height={250} />
               <Text className="px-[50px] py-[34px] text-center leading-[16.9] font-Regular text-[13.27px] tracking-[0.21px] text-black">
@@ -55,32 +73,33 @@ const LinkedBusinesses = ({ navigation }: any) => {
             </View>
           ) : (
             <FlatList
-              data={[1, 2]}
+              data={businessDetails}
               keyExtractor={(_, index) => index.toLocaleString()}
               renderItem={({ item }) => {
                 return (
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate('BusinessProfile')}
-                    className="flex-row justify-between items-center mb-[23.33px]">
+                  <View className="flex-row justify-between items-center mb-[23.33px]">
                     <View className="flex-row items-center gap-[5.1px]">
                       <Image
                         className="rounded-[9.8px] w-[58.89px] h-[58.89px]"
-                        source={require('../../../../assets/images/business-avatar.png')}
+                        source={{ uri: getImageLink(item?.photos[0].mediaId) }}
                       />
                       <View>
                         <Text className=" font-semibold text-[16.33px] leading-[16.9] text-black opacity-[0.7]">
-                          London pub
+                          {item?.name}
                         </Text>
                         <Text className=" font-Regular text-[13.27px] leading-[16.9] tracking-[0.21px] text-black opacity-[0.7]">
-                          Location | Type
+                          {`${item?.address?.slice(0, 10)}...`} | {item?.businessType}
                         </Text>
                       </View>
                     </View>
-                    <TouchableOpacity onPress={() => navigation.navigate('BusinessProfile')}>
-                      {/* <Image source={require('../../../../assets/images/circle-plus.png')} /> */}
+                    <TouchableOpacity
+                      onPress={() => {
+                        dispatch(setSelectedRestaurant(item));
+                        navigation.navigate('RestaurentDetail', { item, businessUnLink: true });
+                      }}>
                       <Text>View</Text>
                     </TouchableOpacity>
-                  </TouchableOpacity>
+                  </View>
                 );
               }}
             />

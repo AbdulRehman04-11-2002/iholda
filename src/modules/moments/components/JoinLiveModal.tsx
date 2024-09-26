@@ -1,6 +1,11 @@
 import { Image, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { text } from '../../../theme/text';
+import Toast from 'react-native-toast-message';
+import { setChannelName, setStreamToken } from '../../../store/golive';
+import { useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
+
 
 type Props = {
   visible: boolean;
@@ -15,6 +20,8 @@ type Props = {
   singleButton?: any;
   singleButtonText?: string;
   singleButtononPress?: any;
+  image1:any;
+  image2:any
 };
 
 const JoinLiveModal = ({
@@ -30,6 +37,8 @@ const JoinLiveModal = ({
   singleButton,
   singleButtonText,
   singleButtononPress,
+  image1,
+  image2,
 }: Props) => {
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
@@ -42,11 +51,11 @@ const JoinLiveModal = ({
             <View className="flex-row items-center py-[32px]">
               <Image
                 className="w-[59px] h-[59px] rounded-full absolute -right-5"
-                source={require('../../../../assets/images/girl-image.png')}
+                source={{uri:image1}}
               />
               <Image
                 className="w-[59px] h-[59px] rounded-full relative -left-5"
-                source={require('../../../../assets/images/girl-imag-1.png')}
+                source={{uri:image2}}
               />
             </View>
             <View className="">
@@ -60,14 +69,14 @@ const JoinLiveModal = ({
               {!singleButton ? (
                 <>
                   <Pressable
-                    className={`bg-white rounded-[22px] w-[138px] py-[11px]`}
+                    className={`bg-white rounded-[22px] w-[130px] py-[11px]`}
                     onPress={onPressButton}>
                     <Text className={`text-center text-black font-[700] text-[13px]`}>
                       {buttonText}
                     </Text>
                   </Pressable>
                   <Pressable
-                    className={`bg-[#30C04F] rounded-[22px] w-[138px] py-[11px]`}
+                    className={`bg-[#30C04F] rounded-[22px] w-[130px] py-[11px]`}
                     onPress={onPressButton1}>
                     <Text className={`text-center text-white font-[700] text-[13px]`}>
                       {buttonText1}
@@ -92,3 +101,7 @@ const JoinLiveModal = ({
 };
 
 export default JoinLiveModal;
+function dispatch(arg0: { payload: any; type: "goLive/setChannelName"; }) {
+  throw new Error('Function not implemented.');
+}
+

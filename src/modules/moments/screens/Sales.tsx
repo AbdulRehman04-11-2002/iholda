@@ -7,9 +7,11 @@ import {
   Image,
   ScrollView,
 } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import Header from '../../../components/Header/Header';
 import CustomHeader from '../../../components/Header/CustomHeader';
+import { useSelector } from 'react-redux';
+import socketService from '../../../services/Socket';
 
 const buttonText = [
   {
@@ -33,6 +35,36 @@ const buttonText = [
 const Sales = ({ navigation }: any) => {
   const [isActiveText, setIsActiveText] = React.useState('Complete Orders');
   const [isSelectButton, setIsSelectButton] = React.useState('1');
+  const [timePeriod, setTimePeriod] = React.useState('Today');
+  const [salesData, setSalesData] = React.useState<any>({});
+  const { channelName, streamCreatedBy } = useSelector((state: any) => state.goLive);
+  console.log('🚀 ~ Sales ~ streamCreatedBy:', streamCreatedBy);
+
+  const getLiveSell = () => {
+    const liveSellData = {
+      channel: channelName,
+      orderType: isActiveText,
+      period: timePeriod,
+    };
+    console.log('🚀 ~ getLiveSell ~ liveSellData:', liveSellData);
+    socketService.emit(`get-live-sales`, liveSellData);
+  };
+
+  const listenLiveSell = (data: any) => {
+    setSalesData(data);
+  };
+
+  useEffect(() => {
+    socketService.on(`get-live-sales-${streamCreatedBy}`, listenLiveSell);
+
+    return () => {
+      socketService.removeListener(`get-live-sales-${streamCreatedBy}`, listenLiveSell);
+    };
+  }, []);
+
+  useEffect(() => {
+    getLiveSell();
+  }, [isActiveText, timePeriod]);
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="flex-1 bg-white">
@@ -80,11 +112,15 @@ const Sales = ({ navigation }: any) => {
                 className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center">
                 <View className="gap-[12px]">
                   <Text className="text-black text-[12px] font-Regular">Number of Sales</Text>
-                  <Text className="text-black text-[24px] font-Regular">568</Text>
+                  <Text className="text-black text-[24px] font-Regular">
+                    {salesData?.totalSales}
+                  </Text>
                 </View>
                 <View className="gap-[12px]">
                   <Text className="text-black text-[12px] font-Regular">Total Commission</Text>
-                  <Text className="text-black text-[24px] font-Regular">2000NGN</Text>
+                  <Text className="text-black text-[24px] font-Regular">
+                    {salesData?.totalCommission}NGN
+                  </Text>
                 </View>
               </View>
             ) : (
@@ -93,7 +129,9 @@ const Sales = ({ navigation }: any) => {
                 className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center">
                 <View className="gap-[12px]">
                   <Text className="text-black text-[12px] font-Regular">Total Commission</Text>
-                  <Text className="text-black text-[24px] font-Regular">12</Text>
+                  <Text className="text-black text-[24px] font-Regular">
+                    {salesData?.totalCommission}
+                  </Text>
                 </View>
               </View>
             )}
@@ -108,7 +146,10 @@ const Sales = ({ navigation }: any) => {
                 return (
                   <View className="mr-2">
                     <TouchableOpacity
-                      onPress={() => setIsSelectButton(item?.id)}
+                      onPress={() => {
+                        setIsSelectButton(item?.id);
+                        setTimePeriod(item?.text);
+                      }}
                       className={`${
                         item?.id === '4' ? 'px-[14.5px]' : 'px-[40px]'
                       } py-[12px] rounded-[62px] ${

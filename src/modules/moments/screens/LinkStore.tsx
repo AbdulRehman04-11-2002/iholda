@@ -1,8 +1,23 @@
 import { View, Text, TouchableOpacity, Image, FlatList } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
+import Api from '../../../services/Api';
 
-const LinkStore = ({ navigation }: any) => {
+const LinkStore = ({ navigation, route }: any) => {
+  const { linkedStore } = route?.params;
+  // const [linkedStore, setLinkedStore] = useState<any>([]);
+  // const getAllLinkedSTore = async () => {
+  //   try {
+  //     const response: any = await Api.getLinkedBusiness();
+  //     setLinkedStore(response?.data);
+  //   } catch (error) {
+  //     console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   getAllLinkedSTore();
+  // }, []);
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>
       <View style={{ paddingHorizontal: 26, paddingVertical: 15.5 }}>
@@ -17,7 +32,7 @@ const LinkStore = ({ navigation }: any) => {
       </View>
       <View className="py-[48.4px] px-[9.88px]">
         <FlatList
-          data={[1, 2]}
+          data={linkedStore}
           keyExtractor={(_, index) => index.toLocaleString()}
           renderItem={({ item }) => {
             return (
@@ -31,14 +46,19 @@ const LinkStore = ({ navigation }: any) => {
                   />
                   <View>
                     <Text className=" font-semibold text-[16.33px] leading-[16.9] text-black opacity-[0.7]">
-                      London pub
+                      {item?.name}
                     </Text>
                     <Text className=" font-Regular text-[13.27px] leading-[16.9] tracking-[0.21px] text-black opacity-[0.7]">
-                      Location | Type
+                      {item?.address?.slice(0, 10)} | {item?.businessType}
                     </Text>
                   </View>
                 </View>
-                <TouchableOpacity onPress={() => navigation.navigate('SelectItems')}>
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate('SelectItems', {
+                      menuID: item?._id,
+                    })
+                  }>
                   <Text className=" font-Regular text-[13.27px] leading-[16.9] tracking-[0.21px] text-black">
                     Select
                   </Text>

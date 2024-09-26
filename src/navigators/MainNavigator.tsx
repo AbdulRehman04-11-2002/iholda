@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { ActivityIndicator, View, Text } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { ActivityIndicator, View, Text, Linking, Alert } from 'react-native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
@@ -59,6 +59,8 @@ import ProductDetail from '../modules/restaurants/screens/ProductDetail';
 import MyCart from '../modules/restaurants/screens/MyCart';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
+import { setChannelName, setStreamRole, setStreamToken } from '../store/golive';
+
 const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
@@ -74,12 +76,14 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 export default function MainNavigator({ fcmToken, contactList }: any) {
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
+  const { user }: any = useSelector(userSelector);
   const dispatch = useDispatch();
   const { status } = userAppInit();
   const [activeTime, setActiveTime] = React.useState(storage.getNumber('activeTime') || 0);
   const [lastActiveDate, setLastActiveDate] = React.useState(
     storage.getString('lastActiveDate') || new Date().toISOString().split('T')[0]
   );
+
   const timerRef = React.useRef(null);
 
   const { refetch: refetchInfluenceApi } = useQuery(
@@ -101,6 +105,50 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
     Api.setToken(tokens.token);
   }, []);
 
+  React.useEffect(() => {
+    const checkInitialURL = async () => {
+      const initialURL = await Linking.getInitialURL();
+      if (initialURL) {
+        handleDeepLink(initialURL);
+      }
+    };
+    checkInitialURL();
+    // Handle the case when the app is already running and receives a deep link
+    const linkingListener = Linking.addEventListener('url', (event) => {
+      handleDeepLink(event.url);
+    });
+    return () => {
+      // Clean up the event listener when the component is unmounted
+      linkingListener.remove();
+    };
+  }, []);
+
+  const handleDeepLink = (url: string) => {
+    const extractedChannelName = getChannelNameFromUrl(url);
+    if (extractedChannelName) {  
+    dispatch(setChannelName(extractedChannelName));
+    dispatch(setIsDeepLink(true))
+    }
+  };
+  const getChannelNameFromUrl = (url:any) => {
+    try {
+        const queryString = url.split('?')[1];
+        if (!queryString) return null;
+        const params = queryString.split('&');
+        const paramsObj:any = {};
+
+        params.forEach((param :any)=> {
+            const [key, value] = param.split('=');
+            if (key && value) {
+                paramsObj[decodeURIComponent(key)] = decodeURIComponent(value);
+            }
+        });
+        return paramsObj['channelName'] || null;
+    } catch (error) {
+        console.error('Error parsing URL:', error);
+        return null; // Return null if there's an error
+    }
+};
   React.useEffect(() => {
     // Update ApiClass with the new token whenever it changes in the Redux store
     Api.setToken(tokens.token);
@@ -349,6 +397,11 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
         <MaintenanceModal />
       </NavigationContainer>
       <DeletePostModal />
+    
     </>
   );
 }
+function setIsDeepLink(arg0: boolean): any {
+  throw new Error('Function not implemented.');
+}
+

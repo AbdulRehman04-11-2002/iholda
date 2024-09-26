@@ -13,6 +13,9 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import SelectItemList from '../components/SelectItemList';
 import { AnyIfEmpty } from 'react-redux';
+import { useQuery } from 'react-query';
+import Api from '../../../services/Api';
+import { getImageLink } from '../helpers/imageHelpers';
 
 const foodData = [
   {
@@ -125,11 +128,20 @@ const foodData = [
   },
 ];
 
-const SelectItems = ({ navigation }: any) => {
+const SelectItems = ({ navigation, route }: any) => {
   const [globalClickCount, setGlobalClickCount] = useState<any>(0);
   const [itemClickNumbers, setItemClickNumbers] = useState<any>({});
   const [foodeItem, setFoodItem] = useState<any>([]);
+  const [menuId, setMenuID] = useState<any>([]);
+  const [searchText, setSearchText] = useState('');
 
+  const { menuID } = route?.params;
+
+  const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
+  const menus = data?.data?.cartpoMenus || [];
+  const filteredMenus = menus?.filter((item: any) =>
+    item?.name.toLowerCase().includes(searchText.toLowerCase())
+  );
   const handlePress = (itemId: any, item: any) => {
     setGlobalClickCount((prevCount: any) => prevCount + 1);
     setItemClickNumbers((prevNumbers: any) => {
@@ -138,10 +150,12 @@ const SelectItems = ({ navigation }: any) => {
       return newNumbers;
     });
     setFoodItem((prevItems: any) => [...prevItems, item]);
+    setMenuID((prevItems: any) => [...prevItems, item?._id]);
   };
 
   const handleRemove = (itemId: any) => {
-    setFoodItem((prevItems: any) => prevItems.filter((item: any) => item.id !== itemId));
+    setFoodItem((prevItems: any) => prevItems.filter((item: any) => item._id !== itemId));
+    setMenuID((prevItems: any) => prevItems.filter((item: any) => item !== itemId));
     setItemClickNumbers((prevNumbers: any) => {
       const newNumbers: any = { ...prevNumbers };
       delete newNumbers[itemId];
@@ -159,13 +173,15 @@ const SelectItems = ({ navigation }: any) => {
             </Text>
           }
         />
-        <View className="py-5 flex-row items-center">
+        <View className="py-[38px] flex-row items-center">
           <View className="absolute left-[18px] z-50">
             <AntDesign name="search1" color="#A6A6AA" size={18} />
           </View>
           <TextInput
             placeholder="Search Coffee.."
             placeholderTextColor="#CBCBD4"
+            value={searchText}
+            onChangeText={setSearchText}
             className="font-Regular w-full text-[#CBCBD4] text-[13.6] leading-[18.1] py-[14px] pl-[47px] pr-[18px] border border-[#CBCBD4] rounded-[56.24px] bg-[#F8F7FA]"
           />
         </View>
@@ -173,19 +189,25 @@ const SelectItems = ({ navigation }: any) => {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="px-[27px] flex-row flex-wrap justify-between">
-          {foodData.map(item => {
-            const clickNumber = itemClickNumbers[item.id];
-            return (
-              <View key={item.id} style={{ width: '30%', marginBottom: 10 }}>
-                <SelectItemList handlePress={handlePress} clickNumber={clickNumber} item={item} />
-              </View>
-            );
-          })}
+          {filteredMenus.length ? (
+            filteredMenus.map((item: any) => {
+              const clickNumber = itemClickNumbers[item.id];
+              return (
+                <View key={item.id} style={{ width: '30%', marginBottom: 10 }}>
+                  <SelectItemList handlePress={handlePress} clickNumber={clickNumber} item={item} />
+                </View>
+              );
+            })
+          ) : (
+            <View className="flex-1 justify-center items-center">
+              <Text className="text-black">No menus found.</Text>
+            </View>
+          )}
         </View>
       </ScrollView>
       {foodeItem?.length > 0 && (
         <View style={styles.selectedItemsContainer}>
-          <View className="bg-[#F2F2F2] p-[20px]">
+          <View className="bg-[#F2F2F2] p-[25px]">
             <FlatList
               data={foodeItem}
               keyExtractor={item => item?.id}
@@ -194,15 +216,16 @@ const SelectItems = ({ navigation }: any) => {
               renderItem={({ item, index }) => {
                 return (
                   <View className="mr-[11.33px]">
-                    <View className="bg-white w-[44px] rounded-[3.78px] mt-4">
+                    <View className="bg-white w-[44px] rounded-[3.78px] p-[0.94px] overflow-hidden">
                       <TouchableOpacity
-                        onPress={() => handleRemove(item?.id)}
-                        className="w-3 h-3 rounded-full absolute z-50 right-[-2px] top-[-3] justify-center items-center border border-black bg-gray-300">
+                        onPress={() => handleRemove(item?._id)}
+                        className="w-[8.66px] h-[8.66px] rounded-full absolute z-50 right-[1px] justify-center items-center border border-black">
                         <View className="w-[3.46px] bg-[#292D32] h-[1px]" />
                       </TouchableOpacity>
                       <Image
-                        source={item?.image}
-                        className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] w-10 h-8"
+                        // source={item?.image}
+                        source={{ uri: getImageLink(item?.photos[0]?.mediaId) }}
+                        className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
                       />
                       <View className="py-[4px] flex-row justify-between items-center">
                         <View className="gap-[1.89px] items-center">
@@ -229,6 +252,8 @@ const SelectItems = ({ navigation }: any) => {
                 navigation.navigate('GoliveCameraStart', {
                   sellLive: true,
                   foodeItem,
+                  menuId,
+                  menuID,
                 })
               }
               className="py-[12px] px-[60px] bg-white rounded-[20.21px]">

@@ -49,7 +49,7 @@ const HostModal = ({
                 source={require('../../../../assets/images/girl-imag-1.png')}
               />
             </View>
-            <View className="px-6">
+            <View className="px-4">
               <Text className={`text-[10px] leading-5 text-center text-white`}>{modalText}</Text>
               {modalText2 && (
                 <Text className={`text-[10px] leading-5 text-center text-white`}>{modalText2}</Text>
@@ -60,14 +60,14 @@ const HostModal = ({
               {!singleButton ? (
                 <>
                   <Pressable
-                    className={`bg-[#707070] rounded-[22px] w-[138px] py-[11px]`}
+                    className={`bg-[#707070] rounded-[22px] w-[130px] py-[11px]`}
                     onPress={onPressButton}>
                     <Text className={`text-center text-white font-[700] text-[13px]`}>
                       {buttonText}
                     </Text>
                   </Pressable>
                   <Pressable
-                    className={`bg-[#FF0000] rounded-[22px] w-[138px] py-[11px]`}
+                    className={`bg-[#FF0000] rounded-[22px] w-[130px] py-[11px]`}
                     onPress={onPressButton1}>
                     <Text className={`text-center text-white font-[700] text-[13px]`}>
                       {buttonText1}

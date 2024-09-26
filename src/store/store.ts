@@ -15,6 +15,7 @@ import progressSlice from './postProgress/progressSlice';
 import chatSlice from './chat/chatSlice';
 import chatProgressSlice from './chat/chatProgressSlice';
 import retaurantDatailSlice from './restaurant/retaurantDatailSlice';
+import goLiveSlice from './golive';
 
 export const store = configureStore({
   reducer: {
@@ -34,6 +35,7 @@ export const store = configureStore({
     progress: progressSlice,
     chat: chatSlice,
     chatProgress: chatProgressSlice,
+    goLive: goLiveSlice,
   },
 });
 

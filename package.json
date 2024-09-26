@@ -13,6 +13,7 @@
   "dependencies": {
     "@dr.pogodin/react-native-fs": "2.27.0",
     "@gorhom/bottom-sheet": "4.6.3",
+    "@makakwastaken/react-native-double-tap": "^1.0.3",
     "@miblanchard/react-native-slider": "2.6.0",
     "@react-native-camera-roll/camera-roll": "7.8.1",
     "@react-native-clipboard/clipboard": "^1.14.1",
@@ -46,6 +47,7 @@
     "react-native-circular-progress-indicator": "^4.4.2",
     "react-native-compressor": "^1.8.24",
     "react-native-contacts": "^7.0.8",
+    "react-native-controlled-mentions": "^3.0.0-alpha.3",
     "react-native-create-thumbnail": "^2.0.0",
     "react-native-document-picker": "^9.1.2",
     "react-native-drawer-layout": "^3.2.2",

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, Image, ActivityIndicator } from 'react-native';
 import Octicons from 'react-native-vector-icons/Octicons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Icons from '../../../components/Icons';
 
 interface StatusBarItemProps {
   status?: 'completed' | 'pending' | string;

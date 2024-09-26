@@ -3,6 +3,7 @@ import {
   ImageLibraryOptions,
   ImagePickerResponse,
   MediaType,
+  launchCamera,
   launchImageLibrary,
 } from 'react-native-image-picker';
 import { getImageFormatFromUrl } from '../utils/helpers';
@@ -49,12 +50,39 @@ const usePickImage = () => {
       setPickingLoading(false);
     }
   };
+  const captureImageFromCamera = () => {
+    const options = {
+      mediaType: 'photo',
+      includeBase64: true, // Include base64 for easy processing
+    };
+  
+    launchCamera(options, (response: ImagePickerResponse) => {
+      if (response.didCancel) {
+        console.log('User cancelled camera');
+      } else if (response.errorCode) {
+        console.log('Camera Error: ', response.errorMessage);
+      } else if (response?.assets) {
+        const source = response.assets[0];
+        const imageFormat = getImageFormatFromUrl(source.uri);
+  
+        setPickedImage({
+          base64: `data:image/${imageFormat};base64,${source.base64}`,
+          uri: source.uri ?? '',
+          format: imageFormat,
+          type: source.type,
+        });
+      }
+    });
+  };
+  
 
   return {
     pickImage,
     pickedImage,
     pickingLoading,
-  };
+    setPickedImage,
+    captureImageFromCamera
+   };
 };
 
 export default usePickImage;

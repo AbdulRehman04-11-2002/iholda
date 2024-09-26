@@ -44,7 +44,8 @@ export const useSelfieActions = (defaultVideoDuration = 5 * 60, device) => {
           type: 'PHOTO',
           localUri: photo.path,
           base64: `data:image/jpg;base64,${base64}`,
-        })
+        }
+      )
       );
       setLoading(false);
     } catch (error) {

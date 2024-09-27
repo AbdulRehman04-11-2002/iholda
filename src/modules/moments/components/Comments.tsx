@@ -26,7 +26,7 @@ const Comments = ({ item, commentsReply }: any) => {
           <Image
             className={`w-8 h-8 ${item?.slogan !== 'Liked the live' && 'rounded-full'}`}
             resizeMode="contain"
-            source={{ uri: getImageLink(item?.user.photo.mediaId) }}
+            source={{ uri: getImageLink(item?.user?.photo?.mediaId) }}
           />
           <View className="mt-3 justify-center gap-1">
             <View

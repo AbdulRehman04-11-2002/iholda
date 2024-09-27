@@ -111,8 +111,8 @@ const LiveScreen = ({ navigation, route }: any) => {
   const opacityAnim = useRef(new Animated.Value(1)).current; // Initial opacity
   const [emojiName, setEmojiName] = useState('');
   const [socketEmojiSource, setSocketEmojiSource] = useState<any>(null);
-  const [cowriesData, setCowriesData] = useState<any>(null)
-  const [hostId, setHostId] = useState<any>(null)
+  const [cowriesData, setCowriesData] = useState<any>(null);
+  const [hostId, setHostId] = useState<any>(null);
   const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
   const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
   const [isAnimating, setIsAnimating] = useState(false); // State to control visibility
@@ -166,7 +166,7 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   // Initialize the engine when starting the App
   useEffect(() => {
-    setupVideoSDKEngineAndJoin()
+    setupVideoSDKEngineAndJoin();
     return () => {
       agoraEngineRef.current?.leaveChannel();
       agoraEngineRef.current?.removeAllListeners();
@@ -281,13 +281,13 @@ const LiveScreen = ({ navigation, route }: any) => {
   const leave = async () => {
     try {
       if (isViewer) {
-      agoraEngineRef.current?.leaveChannel();
-      const response: any = await Api.leaveStram({ channelName });
-      console.log('🚀 ~ endStream ~ response1:', response);
-      if (response?.statusCode === 200) {
-        navigation.goBack();
-      }
-    } else if (mainHost && !isViewer) {
+        agoraEngineRef.current?.leaveChannel();
+        const response: any = await Api.leaveStram({ channelName });
+        console.log('🚀 ~ endStream ~ response1:', response);
+        if (response?.statusCode === 200) {
+          navigation.goBack();
+        }
+      } else if (mainHost && !isViewer) {
         agoraEngineRef.current?.leaveChannel();
         const response: any = await Api.leaveStram({ channelName });
         console.log('🚀 ~ endStream ~ response2:', response);
@@ -298,7 +298,6 @@ const LiveScreen = ({ navigation, route }: any) => {
           setIsJoined(false);
           showMessage('Left the channel');
           navigation.goBack();
-
         } else {
           agoraEngineRef.current?.leaveChannel();
           const response: any = await Api.leaveStram({ channelName });
@@ -387,14 +386,14 @@ const LiveScreen = ({ navigation, route }: any) => {
 
     setCowriesData((prevCowriesMap: any) => {
       const updatedCowriesMap = { ...prevCowriesMap };
-  
+
       if (cowries?.host && updatedCowriesMap[cowries.host] !== undefined) {
         updatedCowriesMap[cowries.host] = cowries.cowriesCount; // Update the cowries count for the host
       }
-  
-      console.log("Updated Cowries Map:", updatedCowriesMap);
-  
-      return updatedCowriesMap; 
+
+      console.log('Updated Cowries Map:', updatedCowriesMap);
+
+      return updatedCowriesMap;
     });
   };
 
@@ -407,8 +406,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       userId: user?._id,
       channel: channelName,
       gift,
-      hostId:hostId
-     
+      hostId: hostId,
     };
     console.log('🚀 ~ handleCowriesStream ~ socketData:', socketData);
     socketService.emit('cowries-stream', socketData);
@@ -422,28 +420,28 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleJoinStream = (data: any) => {
-    console.log('🚀 ~ handleJoinStream ~ data:', data,data?.users);
+    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.users);
     setDataFOrCohost(data);
-    let cowriesMap = {}; 
- 
+    let cowriesMap = {};
+
     if (data?.host?._id && data?.activities?.cowriesCount !== undefined) {
       cowriesMap[data.host._id] = data.activities.cowriesCount; // Add host's ID and cowries count
     }
     const cohosts = data?.cohost || []; // Handle case where cohost array is empty
-    cohosts.forEach((cohost:any) => {
+    cohosts.forEach((cohost: any) => {
       if (cohost?._id && cohost?.cowriesCount !== undefined) {
         cowriesMap[cohost._id] = cohost.cowriesCount; // Add cohost's ID and cowries count
       } else if (cohost?._id) {
         cowriesMap[cohost._id] = 0; // If cowries count is not available, set to 0
       }
     });
-    console.log("Cowries count mapping:", cowriesMap);
-    setHostId(data?.host?._id)
-    setCowriesData(cowriesMap)
+    console.log('Cowries count mapping:', cowriesMap);
+    setHostId(data?.host?._id);
+    setCowriesData(cowriesMap);
   };
 
   const handleLeaveStream = (data: any) => {
-    console.log('🚀 ~ handleLeaveStream ~ data:', data,isViewer);
+    console.log('🚀 ~ handleLeaveStream ~ data:', data, isViewer);
     setDataFOrCohost(data);
   };
 
@@ -511,38 +509,37 @@ const LiveScreen = ({ navigation, route }: any) => {
       translateYAnim.setValue(0);
       translateXAnim.setValue(0);
       opacityAnim.setValue(1);
-      setIsAnimating(false); 
+      setIsAnimating(false);
     });
   };
 
   const handleEndStream = (response: any) => {
-    console.log('🚀 ~ handleEndStream ~ data:', response,response.message);
+    console.log('🚀 ~ handleEndStream ~ data:', response, response.message);
 
     const { data, message, statusCode } = response;
     console.log('🚀 ~ handleEndStream ~ message:', message);
-   
-  if(message ==='Stream ended') {
-      agoraEngineRef.current?.leaveChannel();
-      navigation.goBack()
-    }
-  else if (message === "Stream left successfully" && data?.users?.includes(user?._id)) {
-    try {
+
+    if (message === 'Stream ended') {
       agoraEngineRef.current?.leaveChannel();
       navigation.goBack();
-    } catch (error) {
-      console.error("Error leaving the channel:", error);
-    }
-  } else{
+    } else if (message === 'Stream left successfully' && data?.users?.includes(user?._id)) {
+      try {
+        agoraEngineRef.current?.leaveChannel();
+        navigation.goBack();
+      } catch (error) {
+        console.error('Error leaving the channel:', error);
+      }
+    } else {
       agoraEngineRef.current?.leaveChannel();
-      navigation.goBack()
+      navigation.goBack();
     }
-  }
+  };
   const leaveStream = async () => {
     agoraEngineRef.current?.leaveChannel();
     const response: any = await Api.leaveStram({ channelName });
     console.log('🚀 ~ endStream ~ response:', response);
     if (response?.statusCode === 200) {
-    navigation.goBack();
+      navigation.goBack();
     }
   };
   useEffect(() => {
@@ -550,9 +547,9 @@ const LiveScreen = ({ navigation, route }: any) => {
       socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
     }
     socketService.on(`end-stream-${channelName}`, handleEndStream);
-    return () =>{
-      leaveStream()
-    }
+    return () => {
+      leaveStream();
+    };
   }, []);
 
   useEffect(() => {
@@ -662,8 +659,7 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   return (
     <>
-      <View
-        className="flex-1 bg-black h-full w-full">
+      <View className="flex-1 bg-black h-full w-full">
         {isJoined ? (
           <>
             {isViewer && remoteUids?.length !== 0 && selectedRemoteUser && (
@@ -705,12 +701,14 @@ const LiveScreen = ({ navigation, route }: any) => {
                       <>
                         <View>
                           <Image
-                            source={{ uri: getImageLink(item?.user.photo.mediaId) }}
+                            source={{ uri: getImageLink(item?.user?.photo?.mediaId) }}
                             className="w-[29.28px] h-[29.28px] rounded-full"
                           />
-                         { isViewer &&!followed&&<View className="absolute -bottom-2 left-[30%]">
-                            <PlusSvg />
-                          </View>}
+                          {isViewer && !followed && (
+                            <View className="absolute -bottom-2 left-[30%]">
+                              <PlusSvg />
+                            </View>
+                          )}
                         </View>
                         {/* User1 */}
                         <View className="flex-row items-center ml-1">
@@ -744,18 +742,20 @@ const LiveScreen = ({ navigation, route }: any) => {
 
               <View className="flex-row items-center gap-2">
                 <View className="flex-row items-center gap-1">
-                {[...dataForCohost?.users || [], ...dataForCohost?.cohost || []]
-                  .slice(0, 2)
-                  .map((item: any) => {
-                    console.log('item',dataForCohost)
-                    return (
-                      <Image
-                        key={item?._id} // Accessing _id directly from item
-                        source={{ uri: getImageLink(item?.user?.photo?.mediaId || item?.photo?.mediaId) }} // Accessing photo from item
-                        className="w-[25px] h-[25px] rounded-full"
-                      />
-                    );
-                  })}
+                  {[...(dataForCohost?.users || []), ...(dataForCohost?.cohost || [])]
+                    .slice(0, 2)
+                    .map((item: any) => {
+                      console.log('item', dataForCohost);
+                      return (
+                        <Image
+                          key={item?._id} // Accessing _id directly from item
+                          source={{
+                            uri: getImageLink(item?.user?.photo?.mediaId || item?.photo?.mediaId),
+                          }} // Accessing photo from item
+                          className="w-[25px] h-[25px] rounded-full"
+                        />
+                      );
+                    })}
                 </View>
                 <TouchableOpacity
                   onPress={() => {
@@ -763,7 +763,7 @@ const LiveScreen = ({ navigation, route }: any) => {
                   }}
                   className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]">
                   <Text className="text-white">
-                  {(dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0)}
+                    {(dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0)}
                   </Text>
                 </TouchableOpacity>
                 <Icons.CrossIcon
@@ -774,7 +774,7 @@ const LiveScreen = ({ navigation, route }: any) => {
                     } else if (!isViewer && mainHost) {
                       setIsGoLiveModal(true);
                     } else {
-                      leaveStream()
+                      leaveStream();
                     }
                   }}
                 />
@@ -790,7 +790,7 @@ const LiveScreen = ({ navigation, route }: any) => {
               <View className="flex-row items-center">
                 <CowriesSmall />
                 <Text className="text-white text-[12.88px] font-medium">
-                {cowriesData ? cowriesData[hostId] : 0}
+                  {cowriesData ? cowriesData[hostId] : 0}
                 </Text>
               </View>
             </View>
@@ -811,53 +811,63 @@ const LiveScreen = ({ navigation, route }: any) => {
                 </Animated.View>
               )}
               {/* add comment Messaeg ui  */}
-              {dataForCohost?.cohost?.length > 0 && 
-              (
-              <View className="w-full absolute top-0">
-                <ScrollView contentContainerStyle={{ alignItems: 'flex-end' }}>
-                  <FlatList
-                      data={[dataForCohost.host].concat(dataForCohost.cohost?.map((cohost:any) => cohost.user) || [])}
+              {dataForCohost?.cohost?.length > 0 && (
+                <View className="w-full absolute top-0">
+                  <ScrollView contentContainerStyle={{ alignItems: 'flex-end' }}>
+                    <FlatList
+                      data={[dataForCohost.host].concat(
+                        dataForCohost.cohost?.map((cohost: any) => cohost.user) || []
+                      )}
                       keyExtractor={item => item?._id}
-                    renderItem={({ item }) => {
-                      const joinedUser = agoraEngineRef.current?.getUserInfoByUserAccount(item?._id);
-                        console.log('userJoined',item?._id)
-                      const cowriesCount = cowriesData?cowriesData[item?._id] || 0 : 0;  // Default to 0 if ID not found
-                      return (
-                        <TouchableOpacity
-                          onPress={() => {
-                            setSelectedRemoteUser(joinedUser);
-                            setHostId(item?._id)
-                            console.log('userJoined.....',joinedUser,selectedRemoteUser,item?._id)                
-                          }}
-                          className={`w-[76.08px] z-40 mt-2 h-[118.4px] rounded-[4px] justify-center items-center border border-gray-300`}>
-                          {dataForCohost?.host?._id === user?._id && item?._id !== user?._id && (
+                      renderItem={({ item }) => {
+                        const joinedUser = agoraEngineRef.current?.getUserInfoByUserAccount(
+                          item?._id
+                        );
+                        console.log('userJoined', item?._id);
+                        const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0; // Default to 0 if ID not found
+                        return (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setSelectedRemoteUser(joinedUser);
+                              setHostId(item?._id);
+                              console.log(
+                                'userJoined.....',
+                                joinedUser,
+                                selectedRemoteUser,
+                                item?._id
+                              );
+                            }}
+                            className={`w-[76.08px] z-40 mt-2 h-[118.4px] rounded-[4px] justify-center items-center border border-gray-300`}>
+                            {dataForCohost?.host?._id === user?._id && item?._id !== user?._id && (
                               <TouchableOpacity
                                 onPress={() => {
                                   setRemoveGuest(true);
                                   setRemoveGuestId(item);
-                                  console.log('remove', item, removeGuestId);   
+                                  console.log('remove', item, removeGuestId);
                                 }}
                                 className="w-[15.64px] h-[15.64px] z-50 justify-center items-center absolute left-0 -top-1 border-[1.17px] border-[#292D32] bg-[#D9D9D9] rounded-full">
                                 <View className="w-[6.26px] border-[1.17px] border-[#292D32]" />
                               </TouchableOpacity>
-                            )} 
-                              <React.Fragment key={joinedUser?.uid}>
-                                <RtcSurfaceView canvas={{ uid: joinedUser?.uid }} className="h-full w-full" />
-                              </React.Fragment>
-                          <View className="flex-row items-center absolute bottom-1">
-                            <CowriesSmall />
-                            <Text className="text-white text-[10.39px] font-medium">
-                            {cowriesCount}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      );
-                    }}
-                  />
-                </ScrollView>
-              </View>
-             )
-              }
+                            )}
+                            <React.Fragment key={joinedUser?.uid}>
+                              <RtcSurfaceView
+                                canvas={{ uid: joinedUser?.uid }}
+                                className="h-full w-full"
+                              />
+                            </React.Fragment>
+                            <View className="flex-row items-center absolute bottom-1">
+                              <CowriesSmall />
+                              <Text className="text-white text-[10.39px] font-medium">
+                                {cowriesCount}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      }}
+                    />
+                  </ScrollView>
+                </View>
+              )}
               <View className="mb-4 h-[50%]">
                 {myAllActivityData && (
                   <FlatList
@@ -911,20 +921,20 @@ const LiveScreen = ({ navigation, route }: any) => {
                   />
                 </View>
               )}
-              {isAnimating &&
-              <View style={styles.containerImage}>
-                <Animated.View
-                  style={[
-                    styles.animatedImage,
-                    {
-                      transform: [{ translateY: translateYAnim }, { translateX: translateXAnim }],
-                      opacity: opacityAnim,
-                    },
-                  ]}>
-                  <Image source={socketEmojiSource} style={styles.staticImage} />
-                </Animated.View>
-              </View>
-              }
+              {isAnimating && (
+                <View style={styles.containerImage}>
+                  <Animated.View
+                    style={[
+                      styles.animatedImage,
+                      {
+                        transform: [{ translateY: translateYAnim }, { translateX: translateXAnim }],
+                        opacity: opacityAnim,
+                      },
+                    ]}>
+                    <Image source={socketEmojiSource} style={styles.staticImage} />
+                  </Animated.View>
+                </View>
+              )}
             </View>
           </View>
         </DoubleTap>
@@ -973,9 +983,9 @@ const LiveScreen = ({ navigation, route }: any) => {
                       switchCamera(!isCameraEnabled);
                     }}>
                     {isCameraEnabled ? (
-                       <FontAwesome name="video-camera" color="white" size={32} />
-                    ) : ( 
-                       <Video />
+                      <FontAwesome name="video-camera" color="white" size={32} />
+                    ) : (
+                      <Video />
                     )}
                   </TouchableOpacity>
                 ) : (
@@ -990,7 +1000,7 @@ const LiveScreen = ({ navigation, route }: any) => {
                     switchMic(!isMicEnabled);
                   }}>
                   {isMicEnabled ? (
-                  <Ionicons name="mic-circle-outline" color="white" size={35} />
+                    <Ionicons name="mic-circle-outline" color="white" size={35} />
                   ) : (
                     <Mic />
                   )}
@@ -1015,7 +1025,7 @@ const LiveScreen = ({ navigation, route }: any) => {
           visible={removeGuest}
           onClose={setRemoveGuest}
           modalHeading="Remove guest"
-          modalText = {`Are you sure you want to remove ${removeGuestId?.userName} from this Live broadcast?`}
+          modalText={`Are you sure you want to remove ${removeGuestId?.userName} from this Live broadcast?`}
           buttonText="Cancel"
           buttonText1="Remove"
           onPressButton={() => setRemoveGuest(false)}

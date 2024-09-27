@@ -569,7 +569,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                       <>
                         <View>
                           <Image
-                            source={{ uri: getImageLink(item?.user.photo.mediaId) }}
+                            source={{ uri: getImageLink(item?.user?.photo?.mediaId) }}
                             className="w-[29.28px] h-[29.28px] rounded-full"
                           />
                           <View className="absolute -bottom-2 left-[30%]">
@@ -619,7 +619,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                     return (
                       <Image
                         key={item?.user.id} // Add a unique key prop if possible
-                        source={{ uri: getImageLink(item?.user.photo.mediaId) }}
+                        source={{ uri: getImageLink(item?.user?.photo?.mediaId) }}
                         className="w-[25px] h-[25px] rounded-full"
                       />
                     );

@@ -77,7 +77,7 @@ export const SendRequestModal = ({
         className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-4 mt-4 items-center justify-between pr-4">
         <View className="flex-row items-center">
           <Image
-            source={{ uri: getImageLink(e?.photo.mediaId) }}
+            source={{ uri: getImageLink(e?.photo?.mediaId) }}
             className="h-[46px] w-[46px] rounded-full ml-2"
             resizeMode="cover"
           />

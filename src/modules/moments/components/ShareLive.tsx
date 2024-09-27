@@ -33,7 +33,7 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
 
   useEffect(() => {
     // Filter the user list based on the search text
-    const filteredList = userList.filter((user: { userName: string; }) =>
+    const filteredList = userList.filter((user: { userName: string }) =>
       user.userName.toLowerCase().includes(searchText.toLowerCase())
     );
     setFilteredUserList(filteredList);
@@ -49,12 +49,7 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
     }
   };
 
-  const renderItem = useCallback(
-    ({ item: e }: any) => (
-      <ShareBtn e={e}/>
-    ),
-    []
-  );
+  const renderItem = useCallback(({ item: e }: any) => <ShareBtn e={e} />, []);
 
   function generateDeepLink(channelName: any) {
     const baseUrl = 'https://iholdapp-2811f.web.app';
@@ -105,9 +100,7 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
           </View>
 
           {filteredUserList?.length === 0 ? (
-            <Text className="text-center text-[#000] font-medium mt-4">
-              No users found
-            </Text>
+            <Text className="text-center text-[#000] font-medium mt-4">No users found</Text>
           ) : (
             <FlatList
               data={filteredUserList}
@@ -151,38 +144,36 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
   );
 };
 
-
-const ShareBtn = ({e}:any) => {
+const ShareBtn = ({ e }: any) => {
   const { channelName } = useSelector((state: any) => state.goLive);
-  const [shared, setShared] = useState(false)
+  const [shared, setShared] = useState(false);
   const shareUserLive = async (id: string) => {
     try {
       const response: any = await Api.shareLive({ channelName, receiver: id });
-      setShared(true)
+      setShared(true);
       console.log('Live shared successfully:', response);
     } catch (error) {
       console.log('Error sharing live:', error);
     }
   };
   return (
-    <TouchableOpacity
-    className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-4 mt-4 items-center justify-between pr-2">
-    <View className="flex-row items-center">
-      <Image
-        source={{ uri: getImageLink(e?.photo.mediaId) }}
-        className="h-[46px] w-[46px] rounded-full ml-1"
-        resizeMode="cover"
-      />
-      <Text className="text-[#000] font-medium text-[18px] tracking-[0.2px] ml-4">
-        {e?.userName}
-      </Text>
-    </View>
-    <TouchableOpacity
-      disabled={shared}
-      className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
-      onPress={() => shareUserLive(e?._id)}>
-      <Text className="text-white text-[11.2px]">{shared? "Shared": "Share"}</Text>
+    <TouchableOpacity className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-4 mt-4 items-center justify-between pr-2">
+      <View className="flex-row items-center">
+        <Image
+          source={{ uri: getImageLink(e?.photo?.mediaId) }}
+          className="h-[46px] w-[46px] rounded-full ml-1"
+          resizeMode="cover"
+        />
+        <Text className="text-[#000] font-medium text-[18px] tracking-[0.2px] ml-4">
+          {e?.userName}
+        </Text>
+      </View>
+      <TouchableOpacity
+        disabled={shared}
+        className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
+        onPress={() => shareUserLive(e?._id)}>
+        <Text className="text-white text-[11.2px]">{shared ? 'Shared' : 'Share'}</Text>
+      </TouchableOpacity>
     </TouchableOpacity>
-  </TouchableOpacity>
-  )
-}
+  );
+};

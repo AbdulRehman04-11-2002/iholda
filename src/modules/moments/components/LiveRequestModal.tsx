@@ -47,7 +47,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
         className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-1 mt-4 items-center justify-between">
         <View className="flex-row items-center">
           <Image
-            source={{ uri: getImageLink(e?.photo.mediaId) }}
+            source={{ uri: getImageLink(e?.photo?.mediaId) }}
             className="h-[46px] w-[46px] rounded-full ml-2"
             resizeMode="cover"
           />

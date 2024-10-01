@@ -133,6 +133,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [followed, setFollowed] = useState<boolean>(false);
   const [allMenus, setAllMenus] = useState([]);
   const [hightlightMenu, setHightlightMenu] = useState([]);
+  const [cowriesData, setCowriesData] = useState<any>(null);
+  const [hostId, setHostId] = useState<any>(null);
   console.log('🚀 ~ SellLiveScreen ~ hightlightMenu:', hightlightMenu);
 
   // Initialize the engine when starting the App
@@ -257,23 +259,18 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   // Define the leave method called after clicking the leave channel button
   const leave = async () => {
     try {
-      // Call the leaveChannel method to leave the channel
-      // agoraEngineRef.current?.leaveChannel();
-
       if (isViewer) {
         agoraEngineRef.current?.leaveChannel();
         const response: any = await Api.leaveStram({ channelName });
-        console.log('🚀 ~ endStream ~ response:', response);
+        console.log('🚀 ~ endStream ~ response1:', response);
         if (response?.statusCode === 200) {
           navigation.goBack();
         }
-        console.log('Viewer leave the channel.');
-      } else if (isViewer && !isViewer) {
+      } else if (isSeller && !isViewer) {
         agoraEngineRef.current?.leaveChannel();
         const response: any = await Api.leaveStram({ channelName });
-        console.log('🚀 ~ endStream ~ response:', response);
+        console.log('🚀 ~ endStream ~ response2:', response);
         if (response?.statusCode === 200) {
-          socketService.emit('endstreamIO', channelName);
           const data: any = [];
           dispatch(setClearSendRequestList(data));
           setRemoteUids(0);
@@ -283,7 +280,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         } else {
           agoraEngineRef.current?.leaveChannel();
           const response: any = await Api.leaveStram({ channelName });
-          console.log('🚀 ~ endStream ~ response:', response);
+          console.log('🚀 ~ endStream ~ response3:', response);
           if (response?.statusCode === 200) {
             navigation.goBack();
           }
@@ -443,8 +440,47 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     setHightlightMenu(data);
   };
 
+  const handleJoinStream = (data: any) => {
+    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.users);
+    setDataFOrCohost(data);
+    let cowriesMap = {};
+
+    if (data?.host?._id && data?.activities?.cowriesCount !== undefined) {
+      cowriesMap[data.host._id] = data.activities.cowriesCount; // Add host's ID and cowries count
+    }
+    const cohosts = data?.cohost || []; // Handle case where cohost array is empty
+    cohosts.forEach((cohost: any) => {
+      if (cohost?._id && cohost?.cowriesCount !== undefined) {
+        cowriesMap[cohost._id] = cohost.cowriesCount; // Add cohost's ID and cowries count
+      } else if (cohost?._id) {
+        cowriesMap[cohost._id] = 0; // If cowries count is not available, set to 0
+      }
+    });
+    console.log('Cowries count mapping:', cowriesMap);
+    setHostId(data?.host?._id);
+    setCowriesData(cowriesMap);
+  };
+
+  const handleLeaveStream = (data: any) => {
+    console.log('🚀 ~ handleLeaveStream ~ data:', data, isViewer);
+    setDataFOrCohost(data);
+  };
+
+  const handleCowriesStream = (gift: any) => {
+    const socketData = {
+      userId: user?._id,
+      channel: channelName,
+      gift,
+      hostId: hostId,
+    };
+    console.log('🚀 ~ handleCowriesStream ~ socketData:', socketData);
+    socketService.emit('cowries-stream', socketData);
+  };
+
   useEffect(() => {
     // console.log('this useEffect is run');
+    socketService.on(`join-stream-${channelName}`, handleJoinStream);
+    socketService.on(`leave-stream-${channelName}`, handleLeaveStream);
     socketService.on(`get-comment-${channelName}`, handleMyNewComments);
     socketService.on(`get-activities-${channelName}`, handleActivities);
     socketService.on(`like-stream-${channelName}`, handleNewLikes);
@@ -457,7 +493,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     socketService.on(`highlight-menu-${channelName}`, listenHighlightMenu);
 
     return () => {
-      socketService.removeListener(`join-stream-${channelName}`, handleRequest);
+      socketService.removeListener(`join-stream-${channelName}`, handleJoinStream);
+      socketService.removeListener(`leave-stream-${channelName}`, handleLeaveStream);
+      // socketService.removeListener(`join-stream-${channelName}`, handleRequest);
       socketService.removeListener(`get-comment-${channelName}`, handleMyNewComments);
       socketService.removeListener(`like-stream-${channelName}`, handleNewLikes);
       socketService.removeListener(`cowries-stream-${channelName}`, handleNewCowriesStream);
@@ -612,14 +650,15 @@ const SellLiveScreen = ({ navigation, route }: any) => {
             </View>
             <View className="flex-row items-center gap-2">
               <View className="flex-row items-center gap-1">
-                {activityData?.activities
-                  ?.filter((item: any) => item?.type === 'join')
+                {[...(dataForCohost?.users || []), ...(dataForCohost?.cohost || [])]
                   ?.slice(0, 2)
                   ?.map((item: any) => {
                     return (
                       <Image
-                        key={item?.user.id} // Add a unique key prop if possible
-                        source={{ uri: getImageLink(item?.user?.photo?.mediaId) }}
+                        key={item?._id} // Add a unique key prop if possible
+                        source={{
+                          uri: getImageLink(item?.user?.photo?.mediaId || item?.photo?.mediaId),
+                        }}
                         className="w-[25px] h-[25px] rounded-full"
                       />
                     );
@@ -631,8 +670,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                 }}
                 className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]">
                 <Text className="text-white">
-                  {activityData?.activities?.filter?.((item: any) => item?.type === 'join')
-                    ?.length || 0}
+                  {(dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0)}
                 </Text>
               </TouchableOpacity>
               <Icons.CrossIcon
@@ -659,7 +697,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
             <View className="flex-row items-center">
               <CowriesSmall />
               <Text className="text-white text-[12.88px] font-medium">
-                {cowriesCount ? cowriesCount : 0}
+                {cowriesData ? cowriesData[hostId] : 0}
               </Text>
             </View>
           </View>
@@ -800,7 +838,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               </TouchableOpacity>
             )
           ) : (
-            <TouchableOpacity onPress={() => setIsVisibleSendFruit(true)}>
+            <TouchableOpacity onPress={() => handleCowriesStream('apple')}>
               <AppleWithBg />
             </TouchableOpacity>
           )}
@@ -863,6 +901,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       <SendFruit
         isVisibleSendFruit={isVisibleSendFruit}
         setIsVisibleSendFruit={setIsVisibleSendFruit}
+        cowriesValue={cowriesCount ? cowriesCount : 0}
+        handleCowriesStream={handleCowriesStream}
       />
     </ImageBackground>
   );

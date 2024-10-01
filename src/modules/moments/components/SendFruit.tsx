@@ -32,7 +32,7 @@ const SendFruit = ({
   const [isVisible, setIsVisible] = React.useState(false);
 
   const data = [
-    { id: 1, cowries: 10, fruitName: 'Apples' },
+    { id: 1, cowries: 10, fruitName: 'Apple' },
     { id: 2, cowries: 7, fruitName: 'Grapes' },
     { id: 3, cowries: 5, fruitName: 'Kiwi' },
     { id: 4, cowries: 3, fruitName: 'Almond' },
@@ -40,7 +40,7 @@ const SendFruit = ({
   ];
 
   const handleSetDefaultFruit = () => {
-    const appleItem: any = data.find(item => item.fruitName === 'Apples');
+    const appleItem: any = data.find(item => item.fruitName === 'Apple');
     console.log('🚀 ~ handleSetDefaultFruit ~ appleItem:', appleItem);
     if (appleItem) {
       setSelectedItem(appleItem.id);

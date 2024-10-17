@@ -17,14 +17,17 @@ const buttonText = [
   {
     id: '1',
     text: 'Today',
+    timePeriod: 'today',
   },
   {
     id: '2',
     text: 'This week',
+    timePeriod: 'this_week',
   },
   {
     id: '3',
     text: 'This month',
+    timePeriod: 'this_month',
   },
   {
     id: '4',
@@ -33,24 +36,35 @@ const buttonText = [
 ];
 
 const Sales = ({ navigation }: any) => {
-  const [isActiveText, setIsActiveText] = React.useState('Complete Orders');
+  const [isActiveText, setIsActiveText] = React.useState('completed');
   const [isSelectButton, setIsSelectButton] = React.useState('1');
-  const [timePeriod, setTimePeriod] = React.useState('Today');
+  const [timePeriod, setTimePeriod] = React.useState<any>('today');
+  const [alltimePeriod, setAllTimePeriod] = React.useState<any>(false);
+  console.log('🚀 ~ Sales ~ alltimePeriod:', alltimePeriod);
   const [salesData, setSalesData] = React.useState<any>({});
   const { channelName, streamCreatedBy } = useSelector((state: any) => state.goLive);
   console.log('🚀 ~ Sales ~ streamCreatedBy:', streamCreatedBy);
 
   const getLiveSell = () => {
-    const liveSellData = {
-      channel: channelName,
-      orderType: isActiveText,
-      period: timePeriod,
-    };
+    let liveSellData;
+    if (alltimePeriod) {
+      liveSellData = {
+        channel: channelName,
+        orderType: isActiveText,
+      };
+    } else {
+      liveSellData = {
+        channel: channelName,
+        orderType: 'New Order',
+        period: timePeriod,
+      };
+    }
     console.log('🚀 ~ getLiveSell ~ liveSellData:', liveSellData);
     socketService.emit(`get-live-sales`, liveSellData);
   };
 
   const listenLiveSell = (data: any) => {
+    console.log('🚀 ~ listenLiveSell ~ data:', data?.sales[0]);
     setSalesData(data);
   };
 
@@ -81,25 +95,25 @@ const Sales = ({ navigation }: any) => {
         <View className="px-[24px]">
           <View className="rounded-[6.25px] border border-[#F6F6F^] py-[12.5px] px-[6.25px] flex-row justify-between">
             <TouchableOpacity
-              onPress={() => setIsActiveText('Pending Orders')}
+              onPress={() => setIsActiveText('pending')}
               className={`${
-                isActiveText === 'Pending Orders' && 'bg-[#000]'
+                isActiveText === 'pending' && 'bg-[#000]'
               } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}>
               <Text
                 className={`font-medium text-[16.67px] text-[#A8A8A8] ${
-                  isActiveText === 'Pending Orders' && 'text-white'
+                  isActiveText === 'pending' && 'text-white'
                 }`}>
                 Pending Orders
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={() => setIsActiveText('Complete Orders')}
+              onPress={() => setIsActiveText('completed')}
               className={`${
-                isActiveText === 'Complete Orders' && 'bg-[#00B2EB]'
+                isActiveText === 'completed' && 'bg-[#00B2EB]'
               } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}>
               <Text
                 className={`font-medium text-[16.67px] text-[#A8A8A8] ${
-                  isActiveText === 'Complete Orders' && 'text-white'
+                  isActiveText === 'completed' && 'text-white'
                 }`}>
                 Complete Orders
               </Text>
@@ -148,7 +162,12 @@ const Sales = ({ navigation }: any) => {
                     <TouchableOpacity
                       onPress={() => {
                         setIsSelectButton(item?.id);
-                        setTimePeriod(item?.text);
+                        setTimePeriod(item?.timePeriod);
+                        if (item?.text === 'All') {
+                          setAllTimePeriod(true);
+                        } else {
+                          setAllTimePeriod(false);
+                        }
                       }}
                       className={`${
                         item?.id === '4' ? 'px-[14.5px]' : 'px-[40px]'
@@ -181,7 +200,7 @@ const Sales = ({ navigation }: any) => {
             </Text>
           </View>
           <FlatList
-            data={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+            data={salesData?.sales}
             keyExtractor={(_, index) => index.toLocaleString()}
             renderItem={({ item }) => {
               return (
@@ -192,13 +211,15 @@ const Sales = ({ navigation }: any) => {
                       className="w-[30px] h-[30px] rounded-[6.25px]"
                     />
                     <Text className="text-[#1F2937] text-[12.5px] font-Regular ml-[10.42px]">
-                      Egusi Soup and Akpu
+                      {item?.items[0]?.name}
                     </Text>
                   </View>
                   <Text className="text-[#1F2937] text-[14.59px] font-Regular ml-[10.42px]">
                     @jo*****
                   </Text>
-                  <Text className="text-[#1F2937] font-Regular ml-[10.42px]">20 Cowries</Text>
+                  <Text className="text-[#1F2937] font-Regular ml-[10.42px]">
+                    {item?.commission} Cowries
+                  </Text>
                 </View>
               );
             }}

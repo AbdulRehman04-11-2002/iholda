@@ -20,15 +20,15 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 const ResetPinScreen = () => {
   const { params } = useRoute<RouteProp<AuthStackParamList, 'ResetPin'>>();
   const { dispatch, reset } = useNavigation<NavigationProp<AuthStackParamList>>();
-  const [pin, setPin] = useState('');
-  const [rePin, setRePin] = useState('');
+  const [password, setPassword] = useState('');
+  const [rePassword, setRePassword] = useState('');
   const { mutate, isLoading, error } = useMutation(Api.resetPinCodeFromCode);
 
-  const disabledButton = !pin || !rePin || pin !== rePin;
+  const disabledButton = !password || !rePassword || password !== rePassword;
 
   const onConfirm = () => {
     mutate(
-      { pin: Number(pin), phoneNumber: params.phone },
+      { password: password },
       {
         onSuccess: () => {
           reset({
@@ -47,19 +47,15 @@ const ResetPinScreen = () => {
         {/* <KeyboardAvoidingView behavior="position"> */}
         <View style={{ gap: 50 }}>
           <View className="">
-            <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>Reset your pin</Text>
+            <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>Reset your password</Text>
             <Input
-              maxLength={4}
-              placeholder="Pin"
-              onChangeText={setPin}
-              keyboardType="number-pad"
+              placeholder="Password"
+              onChangeText={setPassword}
               customInputClass="text-white mb-7 py-5 text-18"
             />
             <Input
-              maxLength={4}
               placeholder="Re-enter"
-              onChangeText={setRePin}
-              keyboardType="number-pad"
+              onChangeText={setRePassword}
               customInputClass="text-white mb-7 py-5 text-18"
             />
           </View>

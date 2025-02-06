@@ -16,21 +16,11 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 
-export const filterContacts = (contacts: string[], phoneCode: string) => {
-  return contacts
-    .map(contact => {
-      let filteredContact = contact.replace(/\s|\+/g, ''); // Remove spaces and plus sign
-      if (filteredContact.startsWith('0')) {
-        filteredContact = phoneCode + filteredContact.substring(1); // Replace leading zero with phoneCode
-      }
-      return filteredContact;
-    })
-    .filter(contact => contact.length > 6 && /^\d+$/.test(contact));
-};
+
 
 export const useSignInActions = () => {
   const dispatch = useAppDispatch();
-  const [pin, setPin] = useState('');
+  const [password, setPassword] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const userInfo = useSelector(userSelector);
@@ -90,46 +80,41 @@ export const useSignInActions = () => {
       fcmToken = '1234567';
     }
     console.log('🚀 ~ onSignIn ~ fcmToken:', fcmToken);
-    let filteredContacts: any = [];
-    if (userInfo.contactList && userInfo.contactList.length > 0) {
-      filteredContacts = await filterContacts(userInfo.contactList, userInfo.phoneCode);
-    }
+   
     mutate(
       {
-        pin,
-        phone: userInfo.phone,
-        countryCode: userInfo.countryCode,
+        password,
+        email: userInfo.email,
+        countryCode:'+91',
         fcmToken: fcmToken,
-        contacts: filteredContacts,
       },
       {
         onSuccess: result => {
+          console.log(result)
           storage.set(
             'tokensAndQueryId',
             JSON.stringify({
-              accessToken: result.data.accessToken,
-              refreshToken: result.data.refreshToken,
+              accessToken: result.accessToken,
+              refreshToken: result.refreshToken,
             })
           );
-          Api.setToken(result.data.accessToken);
+          Api.setToken(result.accessToken);
           dispatch(
             setTokensAndQueryId({
-              accessToken: result?.data?.accessToken,
-              refreshToken: result?.data?.refreshToken,
+              accessToken: result?.accessToken,
+              refreshToken: result?.refreshToken,
             })
           );
           dispatch(
             setUserInfo({
               ...result.data.user,
-              plasticAgent: result.data?.plasticAgent,
             })
           );
           if (!result.data.isReferred) {
             navigate('EnterReferralCode', {
-              token: result?.data?.accessToken,
-              refreshToken: result?.data?.refreshToken,
+              token: result?.accessToken,
+              refreshToken: result?.refreshToken,
               user: result?.data?.user,
-              plasticAgent: result?.data?.plasticAgent,
             });
             return;
           }
@@ -150,15 +135,13 @@ export const useSignInActions = () => {
                 username: string;
               };
             };
-            const userImage = parsedUserInformation?.[2] as {
-              image: { id: string; image: string; uploaded_at: string };
-            };
+            
 
             Api.setToken(userData.accessToken);
             dispatch(
               setUserInfo({
-                phone: userInfo.phone,
-                userImage: userImage.image.image,
+                email: userInfo.email,
+                photo: userInfo.user?.photo,
                 query_id: userData.user.query_id,
                 username: userData.user.username,
                 accessToken: userData.accessToken,
@@ -170,17 +153,16 @@ export const useSignInActions = () => {
                 token: userData?.accessToken,
                 refreshToken: userData?.refreshToken,
                 user: userData?.user,
-                plasticAgent: userData?.plasticAgent,
               });
             } else {
               Alert.alert('Informing', 'Please try again.');
             }
           } else {
             const errorMessageObject = JSON.parse(err?.message);
-            const errorMessage = errorMessageObject?.message;
+            const errorMessage = errorMessageObject?.data?.message;
             setErrorText(
-              errorMessage.toLowerCase().includes('invalid')
-                ? 'Invalid Pin'
+              errorMessage.toLowerCase().includes('Invalid')
+                ? 'Invalid Password'
                 : errorMessage.toString()
             );
             setModalVisible(true);
@@ -196,12 +178,12 @@ export const useSignInActions = () => {
   const onPressConfirmOtpConfirmationModal = (param: any) => {
     if (!param) param = {};
     sendCodeMutation.mutate(
-      { phoneNumber: params.phone },
+      { email: params.email },
       {
         onSuccess: result => {
           setShowConfirmationModal(false);
           navigate('EnterOtp', {
-            phone: params.phone,
+            email: params.email,
             otp: result.data.otp,
             ...param,
           });
@@ -223,7 +205,7 @@ export const useSignInActions = () => {
             const updatedAt = errorData.updatedAt;
 
             navigate('EnterOtp', {
-              phone: params.phone,
+              email: params.email,
               updatedAt, // Pass updatedAt
               otp: errorData.otp,
               ...param,
@@ -238,11 +220,11 @@ export const useSignInActions = () => {
   };
 
   return {
-    pin,
+    password,
     error,
     reset,
     mutate,
-    setPin,
+    setPassword,
     navigate,
     onSignIn,
     isLoading,

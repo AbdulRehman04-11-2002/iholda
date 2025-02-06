@@ -9,42 +9,36 @@ import Api from '../../../services/Api';
 import { CountryCodeType } from '../../../types/AuthTypes';
 import { INITIAL_SELECTED_COUNTRY } from '../../../utils/fixtures';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-
 import { AuthStackParamList } from '../AuthStackNavigator';
 import CountriesModal from '../components/CountriesModal';
-import PhoneConfirmationModal from '../components/PhoneConfirmationModal';
+import EmailConfirmationModal from '../components/PhoneConfirmationModal';
 import PhoneInput from '../components/PhoneInput';
-import { setCountryCode } from '../../../store/auth/userSlice';
+import { setEmailData } from '../../../store/auth/userSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { height, verticalScale } from '../../../utils/helpers';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import Input from '../../../components/Input';
 
 const SignUpScreen = ({ route }: any) => {
-  const { countries } = useLoadCountries();
-  const [phoneNumber, setPhoneNumber] = useState(route?.params?.phoneNumber ?? '5468167196');
-  const [showCountriesModal, setShowCountriesModal] = useState(false);
   const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const [showPhoneConfirmationModal, setShowPhoneConfirmationModal] = useState(false);
-  const [selectedCountry, setSelectedCountry] = useState<CountryCodeType>(
-    route?.params?.selectedCountry ?? INITIAL_SELECTED_COUNTRY
-  );
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const isVisibleKeyboard = useKeyboardVisible();
   const isSelectScreen = route?.params?.isSelectScreen;
-
+  const [email, setEmail] = useState<string>(route?.params?.email ?? '')
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
-  const OTPSender = useMutation(Api.verifyPhoneBeforeRegister, {
+  const OTPSender = useMutation(Api.verifyEmailBeforeRegister, {
     onSuccess: () => {
       route?.params?.resetTimer();
       goBack();
     },
-    onError: err => {
+    onError: (err:any) => {
       if (err.message === 'cannot generate OTP within 10 minutes') {
         route?.params?.resetTimer();
         goBack();
@@ -57,21 +51,18 @@ const SignUpScreen = ({ route }: any) => {
     },
   });
 
-  const { isLoading, mutate } = useMutation(Api.verifyPhoneBeforeRegister, {
+  const { isLoading, mutate } = useMutation(Api.verifyEmailBeforeRegister, {
     onSuccess: data => {
+      console.log(data.navigateTo)
       if (data.navigateTo === 'ConfirmOtp') {
         navigate(data.navigateTo, {
-          numWithoutCountryCode: phoneNumber,
-          selectedCountry,
+          email:email
         });
         return;
       }
       if (data.navigateTo === 'SignIn') {
-        const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
         navigate('SignIn', {
-          phone: formattedPhone.substring(1, formattedPhone.length),
-          numWithoutCountryCode: phoneNumber,
-          selectedCountry,
+          email:email
         });
         return;
       }
@@ -81,9 +72,7 @@ const SignUpScreen = ({ route }: any) => {
         const updatedAt = error.data.updatedAt;
 
         navigate('ConfirmOtp', {
-          phone: `${selectedCountry.phone}${phoneNumber}`,
-          numWithoutCountryCode: phoneNumber,
-          selectedCountry,
+          email,
           updatedAt,
         });
       } else {
@@ -93,30 +82,14 @@ const SignUpScreen = ({ route }: any) => {
     },
   });
 
-  useEffect(() => {
-    if (selectedCountry !== INITIAL_SELECTED_COUNTRY && !route?.params?.phoneNumber) {
-      setPhoneNumber('');
-    }
-  }, [selectedCountry]);
 
   const onPressContinue = () => {
-    if (phoneNumber.length < 4) {
-      return;
-    }
     setShowPhoneConfirmationModal(false);
-
-    const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
-    const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
-
     dispatch(
-      setCountryCode({
-        countryCode: selectedCountry.countryCode,
-        phone: formattedPhoneWithoutPlus,
-        phoneCode: selectedCountry.phone,
-      })
+      setEmailData(email)
     );
     mutate({
-      phone: formattedPhone.substring(1, formattedPhone.length).toString(),
+      email: email,
     });
   };
 
@@ -135,14 +108,13 @@ const SignUpScreen = ({ route }: any) => {
             color: 'white',
             fontWeight: '600',
           }}>
-          Enter your{'\n'}Phone Number
+          Enter your{'\n'}Email
         </Text>
-        <PhoneInput
-          value={phoneNumber}
+        <Input 
+          onChangeText={(text)=>setEmail(text)}
+          placeholder='e.g example@mail.com'
+          value={email}
           editable={!isLoading}
-          onChangeText={setPhoneNumber}
-          selectedCountry={selectedCountry}
-          onPressCountryCode={() => setShowCountriesModal(true)}
         />
         <Button
           title={isSelectScreen ? 'Resend' : 'Continue'}
@@ -151,37 +123,23 @@ const SignUpScreen = ({ route }: any) => {
           isLoading={isSelectScreen ? OTPSender.isLoading : isLoading}
           onPress={() => {
             if (isSelectScreen) {
-              const formattedPhone = `${selectedCountry.phone}${phoneNumber}`;
-              const formattedPhoneWithoutPlus = formattedPhone.replace(/\+/g, '');
-
               dispatch(
-                setCountryCode({
-                  countryCode: selectedCountry.countryCode,
-                  phoneCode: selectedCountry.phone,
-                  phone: formattedPhoneWithoutPlus,
-                })
+                setEmailData(email)
               );
               OTPSender.mutate({
-                phone: formattedPhoneWithoutPlus,
+                email: email,
               });
 
               return;
             }
             setShowPhoneConfirmationModal(true);
           }}
-          disabled={isLoading || !phoneNumber || phoneNumber.length < 4}
-          customContainer={`self-center mt-10 ${phoneNumber.length < 4 && ' opacity-40'} `}
+          disabled={isLoading || !email}
+          customContainer={`self-center mt-10`}
         />
-        <CountriesModal
-          countries={countries}
-          visible={showCountriesModal}
-          onCloseModal={() => setShowCountriesModal(false)}
-          onPressCountry={value => setSelectedCountry(value)}
-        />
-        <PhoneConfirmationModal
-          phoneNumber={phoneNumber}
+        <EmailConfirmationModal
+          email={email}
           onPressYes={onPressContinue}
-          countryCode={selectedCountry.phone}
           visible={showPhoneConfirmationModal}
           onCloseModal={() => setShowPhoneConfirmationModal(false)}
         />

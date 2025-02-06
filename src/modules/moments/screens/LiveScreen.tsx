@@ -56,7 +56,7 @@ import RequestSentModal from '../components/RequestSentModal';
 import { useDispatch, useSelector } from 'react-redux';
 import socketService from '../../../services/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { DoubleTap } from '@makakwastaken/react-native-double-tap';
+// import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import CommentsActivity from '../components/CommentsActivity';
 import GiftActivity from '../components/GiftActivity';
 import { getImageLink } from '../helpers/imageHelpers';
@@ -685,13 +685,8 @@ const LiveScreen = ({ navigation, route }: any) => {
             )}
           </>
         ) : null}
-        <DoubleTap
-          doubleTap={() => {
-            console.log('double tap');
-            handleLike();
-          }}
-          delay={200}
-          style={{ flex: 1 }}>
+        
+         
           <View className="py-8 px-5 flex-1">
             <View className="flex-row items-center justify-between">
               <View className="min-w-[120px] h-[36] flex-row justify-between border border-white rounded-[29.49px] items-center px-1 bg-black">
@@ -937,7 +932,7 @@ const LiveScreen = ({ navigation, route }: any) => {
               )}
             </View>
           </View>
-        </DoubleTap>
+        
         <View className="flex-row px-5 pb-5 items-center justify-between bg-black z-50">
           {!inputFocus && (
             <TouchableOpacity

@@ -32,7 +32,7 @@ const OtpPhoneConfirmationModal = ({
         entering={SlideInDown}
         className="bg-white my-20 w-full rounded-2xl overflow-hidden px-7 py-7">
         <Text className={text({type: 'r18', class: 'text-center mb-7'})}>
-          An OTP will be sent to this number:{' '}
+          An OTP will be sent to this email:{' '}
           <Text className={text({class: 'font-Medium'})}>{phoneNumber}</Text>
         </Text>
         {errorText && (

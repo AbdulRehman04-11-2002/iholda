@@ -6,7 +6,7 @@ type UserRootState = Pick<RootState, 'user'>;
 
 export const userSelector = (state: UserRootState) => state.user;
 
-export const userPhoneSelector = (state: UserRootState) => state.user.phone;
+export const userEmailSelector = (state: UserRootState) => state.user.email;
 
 export const queryIdSelector = (state: UserRootState) => state.user.query_id;
 

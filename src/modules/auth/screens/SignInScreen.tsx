@@ -18,8 +18,8 @@ const SignInScreen = () => {
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
   const sendCodeMutation = useMutation(Api.sendCodeForForgotPin);
   const {
-    pin,
-    setPin,
+    password,
+    setPassword,
     onSignIn,
     isLoading,
     errorMessage,
@@ -43,18 +43,16 @@ const SignInScreen = () => {
           <Animated.Text
             className={text({ type: 'b44', class: 'text-white' })}
             style={animatedTextStyle}>
-            Enter your pin
+            Enter your password
           </Animated.Text>
         </View>
         <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
         <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={40}>
           <Input
-            value={pin}
-            maxLength={4}
+            value={password}
             returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-            onChangeText={setPin}
-            placeholder="1234"
-            keyboardType="number-pad"
+            onChangeText={setPassword}
+            placeholder="password"
             customInputClass="text-white py-5 text-18 text-center"
           />
           <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
@@ -63,27 +61,25 @@ const SignInScreen = () => {
             title="Login"
             onPress={onSignIn}
             isLoading={isLoading}
-            disabled={isLoading || pin.length !== 4}
+            disabled={isLoading }
           />
         </KeyboardAvoidingView>
         <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
         <Button
           type="ghost"
-          title="forgot pin?"
+          title="forgot password?"
           onPress={() => setShowConfirmationModal(true)}
           customTextClass={text({ type: 'r20', class: 'text-white mb-4' })}
         />
         <ErrorModal errorText={errorMessage} />
         <OtpPhoneConfirmationModal
-          phoneNumber={params.phone}
+          phoneNumber={params.email}
           visible={showConfirmationModal}
           errorText={sendCodeErrorMessage || ''}
           isLoading={sendCodeMutation.isLoading}
           onPressConfirm={() =>
             onPressConfirmOtpConfirmationModal({
-              numWithoutCountryCode: params.numWithoutCountryCode,
-              selectedCountry: params.selectedCountry,
-              method: 'whatsapp',
+            email:params.email
             })
           }
           onCloseModal={() => setShowConfirmationModal(false)}

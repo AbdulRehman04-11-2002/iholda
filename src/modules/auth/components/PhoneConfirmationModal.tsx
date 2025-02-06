@@ -6,17 +6,15 @@ import {text} from '../../../theme/text';
 
 type Props = {
   visible: boolean;
-  countryCode: string;
-  phoneNumber: string;
+  email: string;
   onCloseModal: () => void;
   onPressYes: () => void;
 };
 
-const PhoneConfirmationModal = ({
+const EmailConfirmationModal = ({
   visible,
   onPressYes,
-  countryCode,
-  phoneNumber,
+  email,
   onCloseModal,
 }: Props) => (
   <Modal
@@ -31,10 +29,10 @@ const PhoneConfirmationModal = ({
         entering={SlideInDown}
         className="bg-white my-20 w-full rounded-2xl overflow-hidden px-7 pt-4">
         <Text className={text({type: 'r20', isCenter: true, class: 'm-6'})}>
-          Is this Number correct?
+          Is this Email correct?
         </Text>
         <Text className={text({type: 'r32', isCenter: true})}>
-          {countryCode} {phoneNumber}
+          {email}
         </Text>
         <View className="flex-row justify-between mb-7 mt-10">
           <Button
@@ -55,4 +53,4 @@ const PhoneConfirmationModal = ({
   </Modal>
 );
 
-export default memo(PhoneConfirmationModal);
+export default memo(EmailConfirmationModal);

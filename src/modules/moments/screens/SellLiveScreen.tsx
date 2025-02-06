@@ -53,7 +53,7 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import socketService from '../../../services/Socket';
 import Api from '../../../services/Api';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
-import { DoubleTap } from '@makakwastaken/react-native-double-tap';
+// import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import { getImageLink } from '../helpers/imageHelpers';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import Crown from '../../../../assets/svg/crown.svg';
@@ -590,13 +590,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           <RtcSurfaceView canvas={{ uid: 0 }} style={styles.videoView} />
         </React.Fragment>
       )}
-      <DoubleTap
-        doubleTap={() => {
-          console.log('double tap');
-          handleLike();
-        }}
-        delay={200}
-        style={{ flex: 1 }}>
+      
         <View className="py-8 px-5 flex-1">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-4">
@@ -848,7 +842,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
             </TouchableOpacity>
           )}
         </View>
-      </DoubleTap>
+     
       <LiveRequest
         isVisibleLiveRequest={isVisibleLiveRequest}
         setIsVisibleLiveRequest={setIsVisibleLiveRequest}

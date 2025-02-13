@@ -12,14 +12,13 @@ import { getHitSlop, verticalScale } from '../../../utils/helpers';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { useSelector } from 'react-redux';
-import { userPhoneSelector } from '../../../store/auth/userSelectors';
+import { userEmailSelector} from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
 import { VerifyOTPMessage } from '../../../types/AuthTypes';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
-  const { goBack } = useNavigation();
-  const phone = useSelector(userPhoneSelector);
+  const email = useSelector(userEmailSelector);
   const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
 
   const updatedAt = new Date(route.params.updatedAt).getTime();
@@ -38,8 +37,8 @@ const ConfirmOtpScreen = ({ route }: any) => {
   const { error, isLoading, mutate } = useMutation(Api.verifyOtp, {
     onSuccess: result => {
       if (
-        result.message === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
-        result.message === VerifyOTPMessage.OTP_VERIFIED
+        result.msg === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
+        result.msg === VerifyOTPMessage.OTP_VERIFIED
       ) {
         navigate('UserAvatarAndUsernameUpdate');
       }
@@ -49,7 +48,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
     },
   });
 
-  const onPressContinue = () => mutate({ otp });
+  const onPressContinue = () => mutate({ otp, email });
   const errorMessage = (error as { message: string })?.message;
   const confirmMutationErrorMessage =
     errorMessage === 'OTP not found' ? 'Invalid OTP' : errorMessage;
@@ -68,7 +67,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
         contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
           <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm Whatsapp OTP code
+            Confirm  Email OTP code
           </Text>
           <View className="flex-row items-center">
             <Text
@@ -76,18 +75,8 @@ const ConfirmOtpScreen = ({ route }: any) => {
                 type: 'l13',
                 class: 'text-white opacity-80 mr-2',
               })}>
-              sent to {phone} via whatsapp
+              sent to {email} 
             </Text>
-            <Button
-              type="ghost"
-              title="Change"
-              onPress={goBack}
-              hitSlop={getHitSlop({ value: 15 })}
-              customTextClass={text({
-                type: 'm13',
-                class: 'underline text-white font-Medium',
-              })}
-            />
           </View>
         </View>
         <OTPInput onChangeOtp={setOtp} />
@@ -97,8 +86,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
             navigate('ChooseAuthMethod', {
               isSelectScreen: true,
               resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
-              phoneNumber: route?.params?.numWithoutCountryCode,
-              selectedCountry: route?.params?.selectedCountry,
+              email
             });
           }}
           disabled={remainingTime > 0}>

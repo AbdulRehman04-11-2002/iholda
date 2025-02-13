@@ -8,8 +8,8 @@ import {
   SignUpResponse,
   VerifyOTPMessage,
   VerifyOTPResponse,
-  VerifyPhoneBeforeRegisterMessage,
-  VerifyPhoneBeforeRegisterResponse,
+  VerifyEmailBeforeRegisterMessage,
+  VerifyEmailBeforeRegisterResponse,
 } from '../types/AuthTypes';
 import { CommunityRankItemType } from '../types/LeaderBoardTypes';
 import { GetMomentsResponseType, PostMomentsResponse } from '../types/MomentsTypes';
@@ -30,11 +30,13 @@ class ApiClass {
   externalApi;
   token = '';
   refreshToken = '';
-  BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--dev
-  // BASE_PART_URL = 'http://209.38.136.187:8000'; // <--prod
-  // baseUrl = 'http://ihold.yameenyousuf.com/api/'
-  // baseUrl = 'http://209.38.136.187:8000/api/'
-  baseUrl = `${this.BASE_PART_URL}/api/`;
+  // BASE_PART_URL = BASE_URL; // <--dev
+  // BASE_PART_URL = 'http://192.168.100.4:3017'; // <--dev
+  // BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--prod
+  // baseUrl = 'http://ihold.yameenyousuf.com/api/';
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com/api';
+  // baseUrl = 'http://209.38.136.187:8000/api/';
+  baseUrl = `${this.BASE_PART_URL}`;
 
   _otp = 0;
   _headers = {
@@ -78,82 +80,76 @@ class ApiClass {
     this.externalApi;
   };
 
-  verifyPhoneBeforeRegister = async ({
-    phone,
+  verifyEmailBeforeRegister = async ({
+    email,
   }: {
-    phone: string;
-    via?: string;
-  }): Promise<VerifyPhoneBeforeRegisterResponse> =>
+    email: string;
+  }): Promise<VerifyEmailBeforeRegisterResponse> =>
     await this.externalApi
-      .url('otp/register')
+      .url('/otp/generate')
       .post({
-        phone,
-        via: 'whatsapp',
+        email,
         role: 'user',
+        type: 'REGISTER'
       })
-      .json((result): VerifyPhoneBeforeRegisterResponse => {
+      .json((result): VerifyEmailBeforeRegisterResponse => {
         this._otp = result.data.otp;
-        console.log(phone);
         return {
-          ...result,
-          navigateTo:
-            result.message === VerifyPhoneBeforeRegisterMessage.OTP_GENERATED_SUCCESSFULLY &&
-            'ConfirmOtp',
+          message: result.msg,
+          data: result.data,
+          navigateTo: result.status === true ? 'ConfirmOtp' : undefined,
         };
       })
       .catch(err => {
-        console.log('🚀 ~ ApiClass ~ err:', err);
-        const error = JSON.parse(err.message);
-        if (error?.message === VerifyPhoneBeforeRegisterMessage.PHONE_NUMBER_IS_EXIST) {
+        const error = JSON.parse(err.message)
+        if (error?.status === false) {
           return {
             navigateTo: 'SignIn',
-            message: error?.message || '',
+            message: error.data.message,
           };
         }
-
         throw error;
       });
 
-  verifyOtp = async ({ otp }: { otp: string }) =>
+  verifyOtp = async ({ otp, email }: { otp: string, email:string}) =>
     await this.externalApi
-      .url('otp/verify')
-      .put({ otp })
+      .url('/otp/verify')
+      .put({ otp, type: 'REGISTER', email })
       .json((result: VerifyOTPResponse) => {
-        if (result.message === VerifyOTPMessage.OTP_NOT_FOUND) {
+        if (result.msg === VerifyOTPMessage.OTP_NOT_FOUND) {
           throw result;
         }
 
         return {
           ...result,
           navigateTo:
-            result.message === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED &&
+            result.msg === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED &&
             'UserAvatarAndUsernameUpdate',
         };
       })
       .catch(err => {
-        throw { message: JSON.parse(err.message)?.message };
+        throw { message: JSON.parse(err.message)?.data };
       });
 
   signIn = async ({
-    phone,
-    pin,
+    email,
+    password,
     countryCode,
     fcmToken,
     contacts,
   }: LoginParameters): Promise<SignInResponseType> =>
     await this.externalApi
-      .url('auth/login')
+      .url('/auth/login')
       .post({
-        phone: phone,
-        password: pin,
+        email: email,
+        password: password,
         fcmToken: fcmToken,
-        countryCode: countryCode,
         role: 'user',
         contacts: contacts,
       })
       .json((result: SignInResponseType) => {
-        this.token = result.data.accessToken;
-        this.refreshToken = result.data.refreshToken;
+        this.token = result.accessToken;
+        this.refreshToken = result.refreshToken;
         console.log(result, 'yuyuyi');
         return result;
       });
@@ -199,9 +195,11 @@ class ApiClass {
 
   updateUsername = async ({ username }: { username: string }): Promise<unknown> =>
     await this.externalApi
-      .url(`user/check-username/`)
+      .url(`/user/check-username`)
       .post({ username })
-      .json(result => result);
+      .json(result => result).catch(err => {
+        throw { message: JSON.parse(err.message)?.message };
+      });
 
   setPin = async ({ pin }: { pin: number }): Promise<{ status: number }> =>
     await this.externalApi
@@ -211,24 +209,20 @@ class ApiClass {
 
   authRegister = async ({
     userName,
-    phone,
-    dob,
+    email,
     password,
-    countryCode,
-    fcmToken,
-    contacts,
+    fcmToken
   }: any) => {
+    console.log(userName,email,password,fcmToken)
     try {
       return await this.externalApi
-        .url('auth/register')
+        .url('/auth/register')
         .post({
           userName,
-          phone,
-          password,
-          countryCode,
-          fcmToken,
-          contacts,
           role: 'user',
+          email,
+          password,
+          fcmToken
         })
         .json(result => {
           return result;
@@ -339,10 +333,10 @@ class ApiClass {
         return result;
       });
 
-  sendCodeForForgotPin = async ({ phoneNumber }: { phoneNumber: string }) =>
+  sendCodeForForgotPin = async ({ email }: { email: string }) =>
     await this.externalApi
-      .url('otp/generate')
-      .post({ phone: phoneNumber, role: 'user' })
+      .url('/otp/generate')
+      .post({ email: email, role: 'user', type: 'RESET' })
       .json(result => {
         console.log(result, 'eeeeeee');
         return result;
@@ -357,19 +351,22 @@ class ApiClass {
         return result;
       });
 
-  resetPinCodeConfirm = async ({ phoneNumber, code }: { phoneNumber: string; code: string }) =>
+  resetPinCodeConfirm = async ({ code, email }: {  code: string, email: string }) =>
     await this.externalApi
-      .url('otp/verify')
-      .put({ otp: code })
+      .url('/otp/verify')
+      .put({ otp: code, email, type: 'RESET' })
       .json(result => {
         console.log(result, 'cohewoihdoiehoid');
         return result;
+      }).catch(err => {
+        console.log(err)
+        throw { message: JSON.parse(err.message)?.data };
       });
 
-  resetPinCodeFromCode = async ({ phoneNumber, pin }: { phoneNumber: string; pin: number }) =>
+  resetPinCodeFromCode = async ({ password }: { password: string }) =>
     await this.externalApi
-      .url('auth/reset-password')
-      .put({ password: pin, confirmPassword: pin })
+      .url('/auth/reset-password')
+      .put({ password: password, confirmPassword: password })
       .json(result => {
         console.log(result, 'dddddddddddddd');
         return result;
@@ -827,7 +824,7 @@ class ApiClass {
 
   getWaitingNumber = async (accessToken: string): Promise<any> =>
     await this.externalApi
-      .url('auth/waiting-number')
+      .url('/auth/waiting-number')
       .headers({
         accessToken: accessToken,
       })
@@ -984,6 +981,45 @@ class ApiClass {
       posts: response.data.result.posts,
       nextPage: response.data.result.pagination.nextPage,
       hasNextPage: response.data.result.pagination.hasNextPage,
+    };
+  };
+
+  getCommunityVerification = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url(`user/community-verification`).get().json();
+    return {
+      statusCode: response.statusCode,
+      message: response.message,
+      data: response.data,
+    };
+  };
+
+  submitVerification = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url('user/submit-verification').post().json();
+    return response;
+  };
+
+  submitLocalCreatorVerification = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url('user/apply-for-creator').post().json();
+    return response;
+  };
+
+  verifySelfie = async ({
+    token,
+    formData,
+  }: {
+    token: string;
+    formData: FormData;
+  }): Promise<any> => {
+    const response = await this.externalApi.url('user/verify-selfie').post(formData).json();
+    return response;
+  };
+
+  getLocalCreator = async ({ token }: { token: string }): Promise<any> => {
+    const response: any = await this.externalApi.url(`user/local-creator`).get().json();
+    return {
+      statusCode: response.statusCode,
+      message: response.message,
+      data: response.data,
     };
   };
 
@@ -1461,6 +1497,233 @@ class ApiClass {
     } catch (error) {
       console.error(error);
       throw error; // Rethrow the error so it can be caught in handleHarvest
+    }
+  };
+
+  createGoLive = async ({
+    text,
+    visibility,
+    media,
+    streamType,
+    linkedShop,
+    menu,
+  }: {
+    text?: string;
+    visibility?: string;
+    media?: any;
+    streamType?: any;
+    linkedShop?: any;
+    menu?: any;
+  }) => {
+    console.log('golive run', text, visibility, media, streamType, linkedShop, menu);
+    try {
+      const url = `goLive/create`;
+      const response = await this.externalApi
+        .url(url)
+        .post({ text, visibility, media, streamType, linkedShop, menu })
+        .json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  agoraToken = async ({ channelName, role }: { channelName: string; role: string }) => {
+    console.log('agora token', channelName, role);
+    try {
+      const url = `goLive/get-agora-token`;
+      const response = await this.externalApi.url(url).post({ channelName, role }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  getLiveStream = async () => {
+    try {
+      const url = `goLive/get-live-streams`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  requestForCohost = async ({ channelName }: { channelName: string }) => {
+    console.log('requestForCohost', channelName);
+    try {
+      const url = `goLive/request-for-cohost`;
+      const response = await this.externalApi.url(url).post({ channelName }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  leaveStram = async ({ channelName }: { channelName: string }) => {
+    console.log('leaveStram', channelName);
+    try {
+      const url = `goLive/leave-stream`;
+      const response = await this.externalApi.url(url).post({ channelName }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  getPendingRequest = async ({ channelName }: { channelName: string }) => {
+    console.log('getMetLast7Days');
+    try {
+      const url = `goLive/get-pending-requests?channelName=${channelName}`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  createHashtag = async ({ name }: { name: string }) => {
+    try {
+      const url = `hashtag`;
+      const response = await this.externalApi.url(url).post({ name }).json();
+      console.log('🚀 ~ ApiClass ~ response:', response);
+      return response;
+    } catch (error) {
+      console.log('🚀 ~ ApiClass ~ error:', error);
+      throw error;
+    }
+  };
+
+  getHashTags = async ({ name }: { name: string }) => {
+    console.log('🚀 ~ ApiClass ~ getHashTags= ~ name:', name);
+    try {
+      const url = `hashtag/${name}`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  getAllHashtags = async () => {
+    try {
+      const url = `hashtag/`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  sendGift = async ({ postId, gift }: any) => {
+    try {
+      const url = `post/send-gift/${postId}`;
+      const response = await this.externalApi.url(url).put({ gift }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  shareLive = async ({ channelName, receiver }: any) => {
+    try {
+      const url = `goLive/share-live-stream`;
+      const response = await this.externalApi.url(url).post({ channelName, receiver }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  invitCoHost = async ({ channelName, receiver }: any) => {
+    try {
+      const url = `goLive/invite-cohost`;
+      const response = await this.externalApi.url(url).post({ channelName, receiver }).json();
+      console.log('🚀 ~ ApiClass ~ invitCoHost= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  acceptRequest = async ({ channelName, sender }: any) => {
+    try {
+      const url = `goLive/accept-request`;
+      const response = await this.externalApi.url(url).post({ channelName, sender }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  rejectRequest = async ({ channelName, sender }: any) => {
+    try {
+      const url = `goLive/reject-request`;
+      const response = await this.externalApi.url(url).post({ channelName, sender }).json();
+      console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  removeCoHost = async ({ channelName, cohostId }: { channelName: string; cohostId: any }) => {
+    try {
+      const url = `goLive/remove-cohost`;
+      const response = await this.externalApi.url(url).post({ channelName, cohostId }).json();
+
+      console.log('🚀 ~ ApiClass ~ removeCoHost ~ response:', response);
+      return response;
+    } catch (error) {
+      console.error('Error in removeCoHost:', error); // Log the error
+      throw error;
+    }
+  };
+
+  linkBusiness = async ({ businessId }: any) => {
+    try {
+      const url = `user/link-business/${businessId}`;
+      const response = await this.externalApi.url(url).put().json();
+      console.log('🚀 ~ ApiClass ~ linkBusiness= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  unlinkBusiness = async ({ userId, businessId }: any) => {
+    console.log('🚀 ~ ApiClass ~ unlinkBusiness= ~ userId, businessId:', userId, businessId);
+    try {
+      const url = `user/unlink-business`;
+      const response = await this.externalApi.url(url).put({ userId, businessId }).json();
+      console.log('🚀 ~ ApiClass ~ unlinkBusiness= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  };
+  getLinkedBusiness = async () => {
+    try {
+      const url = `user/linked-businesses`;
+      const response = await this.externalApi.url(url).get().json();
+      console.log('🚀 ~ ApiClass ~ getLinkedBusiness= ~ response:', response);
+      return response;
+    } catch (error) {
+      throw error;
     }
   };
 }

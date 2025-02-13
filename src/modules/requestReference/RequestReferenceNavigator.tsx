@@ -10,6 +10,11 @@ import { BasicVerificationTwoScreen } from './screens/BasicVerificationTwoScreen
 import { BasicVerificationThreeScreen } from './screens/BasicVerificationThreeScreen';
 import { AddReferenceScreen } from './screens/AddReferenceScreen';
 import { VerificationCompleteScreen } from './screens/VerficationCompleteScreen';
+import CommunityVerification from './screens/CommunityVerification';
+import SelfieTakenScreen from './screens/SelfieTakenScreen';
+import BasicVerificationSubmited from './screens/BasicVerificationSubmited';
+import MetPeople from './screens/MetPeople';
+import MomentsStackNavigator from '../moments/MomentsStackNavigator';
 
 export type RequestReferenceStackParamList = {
   Summary: undefined;
@@ -18,6 +23,11 @@ export type RequestReferenceStackParamList = {
   BasicVerificationThree: undefined;
   AddReference: undefined;
   VerificationComplete: undefined;
+  CommunityVerification: undefined;
+  SelfieTakenScreen: undefined;
+  BasicVerificationSubmited: undefined;
+  MetPeople: undefined;
+  MomentsStack: undefined;
 };
 
 const AcceptReferenceStack = createNativeStackNavigator<RequestReferenceStackParamList>();
@@ -62,6 +72,26 @@ export default function RequestReferenceStackNavigator() {
         options={commonOptions}
         name="VerificationComplete"
         component={VerificationCompleteScreen}
+      />
+      <AcceptReferenceStack.Screen
+        options={commonOptions}
+        name="CommunityVerification"
+        component={CommunityVerification}
+      />
+      <AcceptReferenceStack.Screen
+        options={commonOptions}
+        name="SelfieTakenScreen"
+        component={SelfieTakenScreen}
+      />
+      <AcceptReferenceStack.Screen
+        options={commonOptions}
+        name="BasicVerificationSubmited"
+        component={BasicVerificationSubmited}
+      />
+      <AcceptReferenceStack.Screen
+        options={commonOptions}
+        name="MomentsStack"
+        component={MomentsStackNavigator}
       />
     </AcceptReferenceStack.Navigator>
   );

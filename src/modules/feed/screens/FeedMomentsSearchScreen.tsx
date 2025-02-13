@@ -27,18 +27,23 @@ import SearchRestaurant from '../components/Search/SearchRestaurant';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useInfiniteQuery, useQueryClient } from 'react-query';
 import colors from '../../../theme/colors';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
   | { slug: 'restaurant'; name: 'Restaurant' }
-  | { slug: 'user'; name: 'People' };
+  | { slug: 'shopping'; name: 'Shopping' }
+  | { slug: 'user'; name: 'People' }
+  | { slug: 'live'; name: 'Live' };
 
 const categories: Categories[] = [
-  { slug: 'all', name: 'All' },
-  { slug: 'video', name: 'Videos' },
   { slug: 'user', name: 'People' },
+  { slug: 'video', name: 'Videos' },
+  { slug: 'live', name: 'Live' },
+  { slug: 'shopping', name: 'Shopping' },
   { slug: 'restaurant', name: 'Restaurant' },
+  { slug: 'all', name: 'All' },
 ];
 
 const shuffleArray = (array: any[]) => {
@@ -322,6 +327,10 @@ const FeedMomentsSearchScreen = () => {
         return data.pages.every(
           page => page.data.posts.length === 0 && page.data.metUsers.length === 0
         );
+      case 'live':
+        return data.pages.every(page => page?.data?.live?.length === 0);
+      case 'shopping':
+        return data.pages.every(page => page?.data?.shopping?.length === 0);
       default:
         return data.pages.every(
           page =>
@@ -337,7 +346,7 @@ const FeedMomentsSearchScreen = () => {
 
   return (
     <View className="bg-white flex-1">
-      <View className="px-4">
+      {/* <View className="px-4">
         <Header
           leftComponent={<Ionicons2 name="chevron-back-outline" size={30} />}
           onPressLeft={() => navigation.goBack()}
@@ -357,6 +366,28 @@ const FeedMomentsSearchScreen = () => {
             </View>
           }
         />
+      </View> */}
+
+      <View className="py-[24px] px-[27px] relative flex-row items-center">
+        <MaterialIcons
+          name="arrow-back-ios"
+          color="#000"
+          size={24}
+          onPress={() => navigation.navigate('SettingsStack')}
+        />
+        <View className="w-[90%] flex-row items-center">
+          <TextInput
+            value={searchTxt}
+            onChangeText={setSearchTxt}
+            placeholder="Restaurants"
+            style={{ color: 'black' }}
+            className="rounded-[45px] border border-[#CECECE] w-full text-[#0000006b] text-[14px] pl-[27px] py-[8px] pr-[15px]"
+            placeholderTextColor="#0000006b"
+          />
+          <TouchableOpacity className="absolute right-5">
+            <Icons.SearchIcon color="#979797" width="20" height="20" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View className="flex-row">
@@ -372,35 +403,25 @@ const FeedMomentsSearchScreen = () => {
                 setIsTabLoading(!data || isDataEmpty()); // Set loading state based on data
                 setSearchType(c);
               }}
-              className={
-                (searchType.slug === c.slug ? 'bg-[#ffde71] ' : 'border border-[#808080]') +
-                'flex-grow-0 py-1 px-4 rounded-[50px] mx-1'
-              }
-              style={
-                searchType.slug === c.slug
-                  ? {
-                      shadowColor: '#000',
-                      shadowOffset: {
-                        width: 0,
-                        height: 1,
-                      },
-                      shadowOpacity: 0.22,
-                      shadowRadius: 2.22,
-
-                      elevation: 3,
-                      marginLeft: index === 0 ? 30 : 12,
-                    }
-                  : {
-                      marginLeft: index === 0 ? 30 : 12,
-                    }
-              }>
-              <Text className={text({ type: 'm14', class: 'text-center font-Regular' })}>
+              className={`${
+                searchType.slug === c.slug && 'border-[#000] border-b-[2px]'
+              } px-[18px] py-[5px] flex-row items-center`}>
+              {c?.name.toLocaleLowerCase() === 'live' && (
+                <View className="h-[8px] w-[8px] rounded-full bg-[#F13F59] mr-[4px]" />
+              )}
+              <Text
+                className={`text-[14.72px]  ${
+                  searchType.slug === c.slug
+                    ? 'text-black font-bold'
+                    : 'text-[#767676] font-Regular'
+                }`}>
                 {c.name}
               </Text>
             </TouchableOpacity>
           )}
         />
       </View>
+      <View className="w-full h-[1px] bg-[#707070]" />
 
       <View style={{ height: 10 }} />
 
@@ -426,6 +447,10 @@ const FeedMomentsSearchScreen = () => {
                         return page.data.users || [];
                       } else if (searchType.slug === 'restaurant') {
                         return page.data.restaurants || [];
+                      } else if (searchType.slug === 'shopping') {
+                        return page?.data?.shopping || [];
+                      } else if (searchType.slug === 'live') {
+                        return page?.data?.live || [];
                       } else {
                         if (page.pageNumber === 1) {
                           return [

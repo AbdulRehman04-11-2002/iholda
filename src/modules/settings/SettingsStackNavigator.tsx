@@ -17,6 +17,23 @@ import { MobileMoneyScreen } from './screens/MobileMoneyScreen';
 import NameScreen from './screens/NameScreen';
 import UsernameScreen from './screens/UsernameScreen';
 import { AccountDeactivatedScreen } from './screens/AccountDeactivatedScreen';
+import LocalCreatorScreen from './screens/LocalCreatorScreen';
+import PaymentCompleted from './screens/PaymentCompleted';
+import CreatorEarningSummary from './screens/CreatorEarningSummary';
+import Earning from './screens/Earning';
+import EarningDetail from './screens/EarningDetail';
+import LinkedBusinesses from './screens/LinkedBusinesses';
+import BusinessProfile from './screens/BusinessProfile';
+import RequestBusinessSent from './screens/RequestBusinessSent';
+import BusinessRequestAcceptAndReject from './screens/BusinessRequestAcceptAndReject';
+import ScanDiscountCode from './screens/ScanDiscountCode';
+import StartFreeTrial from './screens/StartFreeTrial';
+import MetPeople from '../requestReference/screens/MetPeople';
+import SearchBusiness from './screens/SearchBusiness';
+import Balance from './screens/Balance';
+import GiftingBalance from './screens/GiftingBalance';
+import HistoryScreen from './screens/HistoryScreen';
+import BalanceCalculatorScreen from './screens/BalanceCalculatorScreen';
 
 export type SettingsStackParamList = {
   SettingsOption: undefined;
@@ -33,6 +50,22 @@ export type SettingsStackParamList = {
   Name: undefined;
   Username: undefined;
   AccountDeactivated: undefined;
+  LocalCreatorScreen: undefined;
+  PaymentCompleted: undefined;
+  CreatorEarningSummary: undefined;
+  Earning: undefined;
+  EarningDetail: undefined;
+  LinkedBusinesses: undefined;
+  BusinessProfile: undefined;
+  RequestBusinessSent: undefined;
+  BusinessRequestAcceptAndReject: undefined;
+  ScanDiscountCode: undefined;
+  StartFreeTrial: undefined;
+  SearchBusiness: undefined;
+  Balance: undefined;
+  GiftingBalance: undefined;
+  HistoryScreen: undefined;
+  BalanceCalculatorScreen: undefined;
 };
 
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
@@ -90,6 +123,79 @@ export default function SettingsStackNavigator() {
       />
       <SettingsStack.Screen options={commonOptions} name="Name" component={NameScreen} />
       <SettingsStack.Screen options={commonOptions} name="Username" component={UsernameScreen} />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="LocalCreatorScreen"
+        component={LocalCreatorScreen}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="PaymentCompleted"
+        component={PaymentCompleted}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="CreatorEarningSummary"
+        component={CreatorEarningSummary}
+      />
+      <SettingsStack.Screen options={commonOptions} name="Earning" component={Earning} />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="EarningDetail"
+        component={EarningDetail}
+      />
+
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="BusinessProfile"
+        component={BusinessProfile}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="RequestBusinessSent"
+        component={RequestBusinessSent}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="BusinessRequestAcceptAndReject"
+        component={BusinessRequestAcceptAndReject}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="ScanDiscountCode"
+        component={ScanDiscountCode}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="StartFreeTrial"
+        component={StartFreeTrial}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="LinkedBusinesses"
+        component={LinkedBusinesses}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="SearchBusiness"
+        component={SearchBusiness}
+      />
+      <SettingsStack.Screen options={commonOptions} name="Balance" component={Balance} />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="GiftingBalance"
+        component={GiftingBalance}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="HistoryScreen"
+        component={HistoryScreen}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="BalanceCalculatorScreen"
+        component={BalanceCalculatorScreen}
+      />
     </SettingsStack.Navigator>
   );
 }

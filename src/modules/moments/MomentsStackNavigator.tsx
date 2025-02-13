@@ -15,6 +15,19 @@ import MomentsUploadScreen from './screens/MomentsUploadScreen';
 import PostCameraScreen from './screens/PostCameraScreen';
 import PostPreviewScreen from './screens/PostPreviewScreen';
 import { MatchedUserType, MomentsMoodParams, PostScreenParams } from '../../types/MomentsTypes';
+import GoLive from './screens/GoLive';
+import LiveScreen from './screens/LiveScreen';
+import GoliveCameraStart from './screens/GoliveCameraStart';
+import GoLiveCover from './screens/GoLiveCover';
+import LinkStore from './screens/LinkStore';
+import SelectItems from './screens/SelectItems';
+import GoLiveCountDown from './screens/GoLiveCountDown';
+import Sales from './screens/Sales';
+import OrderDetails from './screens/OrderDetails';
+import DeliveryTo from './screens/DeliveryTo';
+import DeliveryAddress from './screens/DeliveryAddress';
+import PaymentMethod from './screens/PaymentMethod';
+import SellLiveScreen from './screens/SellLiveScreen';
 
 export type MomentsStackParamList = {
   PostCamera: undefined;
@@ -27,6 +40,19 @@ export type MomentsStackParamList = {
   MomentsSelfie: undefined | MatchedUserType;
   MomentsUpload: undefined | MatchedUserType;
   MomentDetails: undefined;
+  GoLive: any;
+  LiveScreen: undefined;
+  GoliveCameraStart: any;
+  GoLiveCover: any;
+  LinkStore: any;
+  SelectItems: any;
+  GoLiveCountDown: any;
+  Sales: any;
+  OrderDetails: any;
+  DeliveryTo: any;
+  DeliveryAddress: any;
+  PaymentMethod: any;
+  SellLiveScreen: any;
 };
 
 const MomentsStack = createNativeStackNavigator<MomentsStackParamList>();
@@ -89,6 +115,35 @@ export default function MomentsStackNavigator() {
         options={commonOptions}
         component={MomentsQuizScreen}
       />
+      <MomentsStack.Screen name="GoLive" options={commonOptions} component={GoLive} />
+      <MomentsStack.Screen name="LiveScreen" options={commonOptions} component={LiveScreen} />
+      <MomentsStack.Screen
+        name="SellLiveScreen"
+        options={commonOptions}
+        component={SellLiveScreen}
+      />
+      <MomentsStack.Screen
+        name="GoliveCameraStart"
+        options={commonOptions}
+        component={GoliveCameraStart}
+      />
+      <MomentsStack.Screen name="GoLiveCover" options={commonOptions} component={GoLiveCover} />
+      <MomentsStack.Screen name="LinkStore" options={commonOptions} component={LinkStore} />
+      <MomentsStack.Screen name="SelectItems" options={commonOptions} component={SelectItems} />
+      <MomentsStack.Screen
+        name="GoLiveCountDown"
+        options={commonOptions}
+        component={GoLiveCountDown}
+      />
+      <MomentsStack.Screen name="Sales" options={commonOptions} component={Sales} />
+      <MomentsStack.Screen name="OrderDetails" options={commonOptions} component={OrderDetails} />
+      <MomentsStack.Screen name="DeliveryTo" options={commonOptions} component={DeliveryTo} />
+      <MomentsStack.Screen
+        name="DeliveryAddress"
+        options={commonOptions}
+        component={DeliveryAddress}
+      />
+      <MomentsStack.Screen name="PaymentMethod" options={commonOptions} component={PaymentMethod} />
     </MomentsStack.Navigator>
   );
 }

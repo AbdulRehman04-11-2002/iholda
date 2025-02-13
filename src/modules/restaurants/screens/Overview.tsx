@@ -10,16 +10,53 @@ import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
+import BusinessCardModal from '../../settings/components/BusinessCardModal';
+import Api from '../../../services/Api';
 
 interface Props {
   data: Restaurant;
   singleUser: boolean;
+  businessLink: boolean;
+  businessUnLink: boolean;
 }
 
-const Overview = ({ data, singleUser = false }: Props) => {
+const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Props) => {
   const [discountNoticeVisible, setDiscountNoticeVisible] = useState(false);
+  const [isLinked, setIsLinked] = useState(false);
+  const [isUnlinked, setIsUnlinked] = useState(false);
+
   const { user } = useSelector(userSelector);
-  const { navigate }: any = useNavigation();
+  const { navigate, goBack }: any = useNavigation();
+
+  const item = data;
+  const linkedTheBusiness = async () => {
+    try {
+      const response: any = await Api.linkBusiness({ businessId: data?._id });
+      if (response?.statusCode === 200) {
+        navigate('RequestBusinessSent', {
+          response,
+          item,
+        });
+      }
+    } catch (error) {
+      console.log('🚀 ~ linkedTheBusiness ~ error:', error);
+    }
+  };
+
+  const unlinkedTheBusiness = async () => {
+    try {
+      const response: any = await Api.unlinkBusiness({
+        // userId: data?.merchant,
+        userId: user?._id ,
+        businessId: data?._id,
+      });
+      if (response?.statusCode === 200) {
+        goBack();
+      }
+    } catch (error) {
+      console.log('🚀 ~ unlinkedTheBusiness ~ error:', error);
+    }
+  };
 
   const discountNotice = () => (
     <Modal visible={discountNoticeVisible} transparent>
@@ -221,33 +258,92 @@ const Overview = ({ data, singleUser = false }: Props) => {
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-        <TouchableOpacity
-          onPress={() => {
-            if (singleUser) {
-              navigate('MomentsQrCode', {
-                restaurantData: data,
-                merchantId: data.merchant,
-              });
-            } else {
-              setDiscountNoticeVisible(true);
-            }
-          }}
-          style={{
-            backgroundColor: '#000',
-            height: 45,
-            borderRadius: 50,
-            justifyContent: 'center',
-            alignItems: 'center',
-            paddingHorizontal: 50,
-            flexDirection: 'row',
-            gap: 5,
-            elevation: 2,
-          }}>
-          <Text style={{ color: 'white' }}>Get discount code</Text>
-        </TouchableOpacity>
+        {!businessLink && !businessUnLink ? (
+          <TouchableOpacity
+            onPress={() => {
+              if (singleUser) {
+                navigate('MomentsQrCode', {
+                  restaurantData: data,
+                  merchantId: data.merchant,
+                });
+              } else {
+                setDiscountNoticeVisible(true);
+              }
+            }}
+            style={{
+              backgroundColor: '#000',
+              height: 45,
+              borderRadius: 50,
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingHorizontal: 50,
+              flexDirection: 'row',
+              gap: 5,
+              elevation: 2,
+            }}>
+            <Text style={{ color: 'white' }}>Get discount code</Text>
+          </TouchableOpacity>
+        ) : !businessUnLink ? (
+          <TouchableOpacity
+            onPress={() => setIsLinked(true)}
+            style={{
+              backgroundColor: '#000',
+              height: 45,
+              borderRadius: 50,
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingHorizontal: 50,
+              flexDirection: 'row',
+              gap: 5,
+              elevation: 2,
+            }}>
+            <Text style={{ color: 'white' }}>Link Businesse</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() => setIsUnlinked(true)}
+            style={{
+              backgroundColor: '#AD1717',
+              height: 45,
+              borderRadius: 50,
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingHorizontal: 50,
+              flexDirection: 'row',
+              gap: 5,
+              elevation: 2,
+            }}>
+            <Text style={{ color: 'white' }}>Unlink Businesse</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={{ height: 200 }} />
+
+      <BusinessCardModal
+        onpress2={() => setIsLinked(false)}
+        onpress={linkedTheBusiness}
+        visible={isLinked}
+        onClose={() => setIsLinked(false)}
+        title="Link Business"
+        desc="By linking this business to your profile, you get notifications concerning this business."
+        btnText1="CANCEL"
+        btnText2="LINK BUSINESS"
+      />
+
+      <BusinessCardModal
+        onpress2={() => setIsUnlinked(false)}
+        onpress={unlinkedTheBusiness}
+        visible={isUnlinked}
+        onClose={() => setIsUnlinked(false)}
+        title={'Unlink Business'}
+        desc={
+          'By Unlinking this business from your profile, you will not get notifications concerning this business.'
+        }
+        btnText1="CANCEL"
+        btnText2={'Unlink'}
+        btnColor="#AD1717"
+      />
     </ScrollView>
   );
 };

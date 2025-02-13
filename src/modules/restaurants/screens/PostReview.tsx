@@ -1,22 +1,14 @@
 import {
-  ImageBackground,
   Pressable,
   View,
   Image,
   Text,
-  ActivityIndicator,
   TouchableOpacity,
-  Keyboard,
   Alert,
   TouchableWithoutFeedback,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  NavigationProp,
-  StackActions,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
@@ -24,9 +16,6 @@ import mime from 'mime';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
 import CircularProgress from 'react-native-circular-progress-indicator';
-
-import PostPreviewSideActionBar from '../../moments/components/PostPreviewSideActionBar';
-import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   allMomentsSelector,
@@ -35,13 +24,10 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import Video, { ResizeMode } from 'react-native-video';
 import { resetState } from '../../../store/moments/momentsSlice';
-import { PostScreenParams } from '../../../types/MomentsTypes';
 import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
-import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
-import Toast from 'react-native-toast-message';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import { generateUniqueId } from '../../../utils/helpers';
 import RNFetchBlob from 'react-native-blob-util';
@@ -54,22 +40,11 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [postProgress, setPostProgress] = useState(0);
   const { token } = useSelector(tokensSelector);
-  //   console.log('~ isLoading:', isLoading);
-  // const [recording, setRecording] = useState<Audio.Recording | undefined>();
-  // const [isRecording, setIsRecording] = useState(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [selectedRating, setSelectedRating] = useState(4);
   const [selectedCategory, setSelectedCategory] = useState('service');
 
   const restaurantId = route?.params?.restaurantId;
-  const ref_input: any = useRef();
-  // const isKeyboardVisible = useKeyboardVisible();
-
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     setIsKeyboardVisible(keyboardVisible)
-  //   }, 100);
-  // },[keyboardVisible])
 
   const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
@@ -80,7 +55,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
 
-  const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
 
   async function postData(url = '', data: FormData) {
@@ -147,20 +121,11 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
           videoObject = {
             name: newVideoUri?.split('/')?.pop(),
-            // height: 1920,
-            // width: 1080,
             type: mime.getType(newVideoUri),
             uri: localPath,
           };
         }
       } else {
-        // const imgRes = await ImageCompresor.compress(mediaUri, {
-        //   progressDivider: 10,
-        //   downloadProgress: progress => {
-        //     console.log('downloadProgress: ', progress);
-        //   },
-        // });
-
         if (Platform.OS === 'android') {
           const imageUri = 'file://' + mediaUri;
 
@@ -293,24 +258,16 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           </View>
         )}
         <View style={{ flex: 1, width: '100%', zIndex: 9999 }}>
-          {/* {isLoading && (
-            <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
-              <ActivityIndicator size={'large'} color={'#FFF'} />
-            </View>
-          )} */}
           {isFocused ? (
             <View className="w-full h-full">
               {moments[0]?.type === 'VIDEO' ? (
                 <Video
                   repeat
-                  // isLooping
-                  // shouldPlay={true}
                   style={{ width: '100%', height: '100%' }}
                   resizeMode={ResizeMode.COVER}
                   // useNativeControls
                   source={{
                     uri: moments[0].localUri,
-                    // overrideFileExtensionAndroid: "mp4"
                   }}
                 />
               ) : moments[0]?.type === 'PHOTO' ? (
@@ -376,7 +333,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                       </TouchableOpacity>
                       <View className={'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'}>
                         <Input
-                          // ref=/{ref_input}
                           autoFocus
                           value={caption}
                           onChangeText={setCaption}
@@ -437,7 +393,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                     </View>
                   )}
                 </View>
-                {/* <PostPreviewSideActionBar onPressAudio={handleAudioPress} /> */}
               </View>
             </View>
           ) : null}
@@ -447,13 +402,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             className="flex-row w-full px-6 bg-black justify-center"
             style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
             <Pressable
-              // onPress={() => navigate('ReviewSuccess', { type: 'accept' })}
-              onPress={
-                // !caption.trim().length
-                //   ? () => Toast.show({ type: 'info', text1: 'Please write a review.' })
-                //   :
-                handlePostRestaurantReview
-              }
+              onPress={handlePostRestaurantReview}
               className="bg-white rounded-full px-8 h-12 items-center justify-center">
               <Text
                 className={themeText({

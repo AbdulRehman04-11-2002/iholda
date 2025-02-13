@@ -37,19 +37,13 @@ const UserAvatarAndUsernameUpdate = () => {
   const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
   const uploadImage = useMutation(Api.uploadImage, {});
-  const updateUsername = useMutation(Api.updateUsername, {});
+ 
   const isVisibleKeyboard = useKeyboardVisible();
   const { Spacing, customSizeAnimatedStyle } = useAnimatedComponentStyle({
     customSize: 176,
   });
 
-  const errorMessage = useMemo(
-    () =>
-      parseApiError(uploadImage.error) ||
-      parseApiError(updateUsername.error) ||
-      parseApiError(updateUsername.error, 'username'),
-    [uploadImage.error, updateUsername.error]
-  );
+  
 
   const onUsernameChange = (newUsername: string) => {
     if (!newUsername.startsWith('@')) {
@@ -58,32 +52,36 @@ const UserAvatarAndUsernameUpdate = () => {
       setUsername(newUsername);
     }
   };
+  const { error, isLoading, mutate } = useMutation(Api.updateUsername, {
+    
+    onSuccess: (res: any) => {
+      const cleanedUsername = username.replace('@', '');
+      console.log('🚀 ~ onContinue ~ res:', res);
+      if (res?.statusCode === 200) {
+        dispatch(
+        setUserImageAndUsername({
+          username: cleanedUsername,
+          image: pickedImage?.uri,
+        })
+      );
+
+      navigate('CreateUnlockPin');
+      }
+
+      
+    },
+    onError: (error:any) => {
+      
+    }
+  });
 
   const onContinue = async () => {
     // username
 
     const cleanedUsername = username.replace('@', '');
 
-    updateUsername.mutate(
+   mutate(
       { username: cleanedUsername },
-      {
-        onSuccess: (res: any) => {
-          console.log('🚀 ~ onContinue ~ res:', res);
-          if (res?.data.statusCode !== 200) {
-            throw new Error('This username is already taken.');
-            return;
-          }
-
-          dispatch(
-            setUserImageAndUsername({
-              username: cleanedUsername,
-              image: pickedImage?.uri,
-            })
-          );
-
-          navigate('CreateUnlockPin');
-        },
-      }
     );
 
     // await uploadImage
@@ -98,7 +96,9 @@ const UserAvatarAndUsernameUpdate = () => {
     //   })
     //   .catch(() => null);
   };
-
+  const errorMessage = (error as { message: string })?.message;
+  const confirmMutationErrorMessage =
+    errorMessage === '"username" length must be at least 5 characters long' ? '"username" length must be at least 5 characters long' : errorMessage;
   const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.base64;
   LayoutAnimation.easeInEaseOut();
 
@@ -173,14 +173,14 @@ const UserAvatarAndUsernameUpdate = () => {
             type="borderedSolid"
             extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
             disabled={isContinueButtonDisabled}
-            isLoading={updateUsername.isLoading || uploadImage.isLoading}
+            isLoading={isLoading || uploadImage.isLoading}
             customContainer={`self-center mt-4 ${isContinueButtonDisabled && 'opacity-50'}`}
           />
         </View>
         <View style={{ marginBottom: 0 }} />
         <Spacing />
       </ScrollView>
-      <ErrorModal errorText={errorMessage ? 'This username is already taken.' : undefined} />
+      <ErrorModal errorText={errorMessage ? confirmMutationErrorMessage : undefined} />
     </View>
   );
 };

@@ -4,27 +4,24 @@ import { User } from '../../types/AuthTypes';
 
 export type UserState = {
   user?: User;
-  phone: string;
   username?: string;
   userImage?: string;
   accessToken: string;
   refreshToken: string;
-  countryCode: string;
   fcmToken: string;
   contactList: string[];
-  phoneCode: string;
+  email: string
 };
 
 const initialState: UserState = {
-  phone: '',
+ 
   accessToken: '',
   refreshToken: '',
   userImage: '',
   username: '',
-  countryCode: '',
   fcmToken: '',
   contactList: [],
-  phoneCode: '',
+  email: ''
 };
 
 export const userSlice = createSlice({
@@ -52,19 +49,14 @@ export const userSlice = createSlice({
       return state;
     },
 
-    setCountryCode: (
-      state,
-      action: PayloadAction<{ countryCode: string; phone: string; phoneCode: string }>
-    ) => {
+    setEmailData: (state, action: PayloadAction<string>) => {
       state = {
         ...state,
-        countryCode: action.payload.countryCode,
-        phone: action.payload.phone,
-        phoneCode: action.payload.phoneCode,
-      };
-
-      return state;
+        email: action.payload
+      }
+      return state
     },
+
 
     setTokensAndQueryId: (
       state,
@@ -106,7 +98,7 @@ export const {
   setUserInfo,
   setUserImageAndUsername,
   setTokensAndQueryId,
-  setCountryCode,
+  setEmailData,
   setFcmToken,
   setContactList,
   resetToken,

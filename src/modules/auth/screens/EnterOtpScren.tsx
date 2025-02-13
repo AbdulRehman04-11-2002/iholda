@@ -11,13 +11,16 @@ import { getHitSlop, parseApiError } from '../../../utils/helpers';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';
+import { storage } from '../../../../App';
+import { useDispatch } from 'react-redux';
+import { setTokensAndQueryId } from '../../../store/auth/userSlice';
 
 const EnterOptScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
   const { goBack } = useNavigation();
   const { params } = useRoute<RouteProp<AuthStackParamList, 'EnterOtp'>>();
   const { navigate, setParams } = useAppNavigation<NavigationProp<AuthStackParamList>>();
-
+  const dispatch = useDispatch()
   const updatedAt = new Date(params.updatedAt).getTime();
   const currentTime = Date.now();
   const initialRemainingTime = updatedAt ? Math.max(600000 - (currentTime - updatedAt), 0) : 600000;
@@ -39,8 +42,24 @@ const EnterOptScreen = ({ route }: any) => {
 
   const { error, isLoading, mutate } = useMutation(Api.resetPinCodeConfirm, {
     onSuccess: result => {
-      if (result.message === 'OTP verified successfully') {
-        navigate('ResetPin', { phone: params.phone });
+      console.log(result)
+      if (result.msg === 'OTP verified successfully') {
+        storage.set(
+          'tokensAndQueryId',
+          JSON.stringify({
+            accessToken: result?.data?.token,
+            refreshToken: result?.data?.token,
+          })
+        );
+        
+        Api.setToken(result?.data?.token);
+        dispatch(
+          setTokensAndQueryId({
+            accessToken: result?.data?.token,
+            refreshToken: result?.data?.token,
+          })
+        );
+        navigate('ResetPin', { email: params.email });
       }
     },
   });
@@ -49,7 +68,7 @@ const EnterOptScreen = ({ route }: any) => {
     console.log(otp);
     mutate({
       code: otp,
-      phoneNumber: params.phone,
+      email: params.email
     });
   };
   let confirmMutationErrorMessage;
@@ -57,9 +76,8 @@ const EnterOptScreen = ({ route }: any) => {
     confirmMutationErrorMessage = 'Failed to verify OTP. Please try again';
     const errorMessage = (error as { message: string })?.message;
     try {
-      const parsedError = JSON.parse(errorMessage);
       confirmMutationErrorMessage =
-        parsedError.message === 'OTP not found' ? 'Invalid OTP' : parsedError.message;
+      errorMessage=== 'OTP not found' ? 'Invalid OTP' : errorMessage;
     } catch (e) {
       console.error('Failed to parse error message:', e);
       confirmMutationErrorMessage = 'Failed to verify OTP. Please try again';
@@ -81,7 +99,7 @@ const EnterOptScreen = ({ route }: any) => {
         contentContainerStyle={{ marginTop: verticalScale(120) }}>
         <View className="mb-20">
           <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm Whatsapp
+            Confirm Email
             {route?.params?.method === 'SMS' ? '\n' : ' '}OTP code
           </Text>
           <View className="flex-row items-center">
@@ -90,18 +108,9 @@ const EnterOptScreen = ({ route }: any) => {
                 type: 'l13',
                 class: 'text-white opacity-80 mr-2',
               })}>
-              sent to {params?.phone}
+              sent to {params?.email}
             </Text>
-            <Button
-              type="ghost"
-              title="Change"
-              onPress={goBack}
-              hitSlop={getHitSlop({ value: 15 })}
-              customTextClass={text({
-                type: 'm13',
-                class: 'underline text-white font-Medium',
-              })}
-            />
+            
           </View>
         </View>
         <OTPInput onChangeOtp={setOtp} />
@@ -112,8 +121,7 @@ const EnterOptScreen = ({ route }: any) => {
               isSelectScreen: true,
               setMethod,
               resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
-              phoneNumber: route?.params?.numWithoutCountryCode,
-              selectedCountry: route?.params?.selectedCountry,
+              email: params.email
             });
           }}
           disabled={remainingTime > 0}>

@@ -5,6 +5,7 @@ import { text } from '../../../theme/text';
 import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import MenuItem from './MenuItem';
 
 interface Props {
   id: string;
@@ -14,8 +15,9 @@ const Menu = ({ id }: Props) => {
   const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(id));
   const menus = data?.data?.cartpoMenus || [];
   return (
-    <ScrollView style={{ backgroundColor: '#fff', paddingTop: 20, paddingHorizontal: 10 }}>
-      {menus.length > 0 ? (
+    <View className="flex-1">
+      <ScrollView style={{ backgroundColor: '#fff', paddingTop: 20, paddingHorizontal: 18 }}>
+        {/* {menus.length > 0 ? (
         menus.map((item: any, i: number) => (
           <View
             key={item._id}
@@ -71,8 +73,15 @@ const Menu = ({ id }: Props) => {
             No menu items have been added by this restaurant yet.
           </Text>
         </View>
-      )}
-    </ScrollView>
+      )} */}
+        <View className="flex-row flex-wrap justify-between">
+          {menus.length > 0 &&
+            menus?.map((item: any) => {
+              return <MenuItem item={item} key={item?.id} />;
+            })}
+        </View>
+      </ScrollView>
+    </View>
   );
 };
 

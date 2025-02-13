@@ -8,6 +8,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -55,6 +58,7 @@ import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomMod
 import { useStopwatch } from '../../../hooks/useStopWatch';
 import { storage } from '../../../../App';
 import { saveNewPost } from '../../../store/uiSlice';
+import { getImageLink } from '../helpers/imageHelpers';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -69,8 +73,103 @@ const KeyboardAvoid = ({ children }: any) =>
     <View className="flex-1">{children}</View>
   );
 
+// const hashtags = [
+//   {
+//     id: '1',
+//     hashText: '#holda2021',
+//   },
+//   {
+//     id: '2',
+//     hashText: '#holda2022',
+//   },
+//   {
+//     id: '3',
+//     hashText: '#holda2023',
+//   },
+//   {
+//     id: '4',
+//     hashText: '#holda2024',
+//   },
+//   {
+//     id: '5',
+//     hashText: '#holda2025',
+//   },
+//   {
+//     id: '6',
+//     hashText: '#holda2026',
+//   },
+//   {
+//     id: '7',
+//     hashText: '#holda2027',
+//   },
+//   {
+//     id: '8',
+//     hashText: '#holda2028',
+//   },
+//   {
+//     id: '9',
+//     hashText: '#holda2029',
+//   },
+//   {
+//     id: '10',
+//     hashText: '#holda2030',
+//   },
+//   {
+//     id: '11',
+//     hashText: '#holda2031',
+//   },
+// ];
+
+const mention = [
+  {
+    id: '1',
+    mentionuser: 'username1',
+  },
+  {
+    id: '2',
+    mentionuser: 'username2',
+  },
+  {
+    id: '3',
+    mentionuser: 'username3',
+  },
+  {
+    id: '4',
+    mentionuser: 'username4',
+  },
+  {
+    id: '5',
+    mentionuser: 'username5',
+  },
+  {
+    id: '6',
+    mentionuser: 'username6',
+  },
+  {
+    id: '7',
+    mentionuser: 'username7',
+  },
+  {
+    id: '8',
+    mentionuser: 'username8',
+  },
+  {
+    id: '9',
+    mentionuser: 'username9',
+  },
+  {
+    id: '10',
+    mentionuser: 'username10',
+  },
+  {
+    id: '11',
+    mentionuser: 'username11',
+  },
+];
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
-  const [caption, setCaption] = useState('');
+  const [caption, setCaption] = useState(
+    'The content description goes..all the documentation at your startup helps your team operate more eff...'
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   // const [paused, setPaused] = useState(true);
@@ -78,15 +177,122 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [isRecording, setIsRecording] = useState(false);
   const [visibility, setVisiblity] = useState('Everyone');
   const [selectedUsers, setSelectedUsers] = useState([]);
+  const [hashTagOrMention, setHashTagOrMention] = useState('');
+  const [allHashtags, setAllHashtags] = useState<any>([]);
+  const [captionData, setCaptionData] = useState<any>([]);
+  console.log('🚀 ~ PostPreviewScreen ~ captionData:', captionData);
+  console.log('🚀 ~ PostPreviewScreen ~ hashTagOrMention:', hashTagOrMention);
+  const [textInputValue, setTextInputValue] = useState<any>(
+    'The content description goes..all the documentation at your startup helps your team operate more eff...'
+  );
+  // console.log('textinput,', textInputValue);
+
+  const [userList, setUserList] = useState<any>([]);
+  console.log('🚀 ~ PostPreviewScreen ~ userList:', userList);
+
+  const handleAddHashtag = (hashText: any) => {
+    setCaption((prev: any) => `${prev} #${hashText} `);
+  };
+
+  const handleAddMention = (username: any) => {
+    setCaption((prev: any) => `${prev} @${username}`);
+  };
+
+  const onChangeHashTag = async (inputText: any) => {
+    setCaption(inputText);
+
+    // Extract the last hashtag
+    const words = inputText.split(' ');
+    const lastWord = words[words.length - 1];
+    const secondLastWord = words[words.length - 2];
+
+    const hashtags = words
+      .filter((word: any) => word.startsWith('#'))
+      .map((word: any) => {
+        // Remove special characters at the end
+        return word.replace(/[^a-zA-Z0-9#]/g, '');
+      });
+
+    // Combine hashtags into a single string separated by spaces (or use an array if you prefer)
+    const combinedHashTags = hashtags.join(' ');
+
+    // Update the state with the combined hashtags
+    setCaptionData(combinedHashTags);
+
+    if (lastWord.startsWith('@') && endsWithSpecialCharacter(lastWord)) {
+      toggleListVisibility('mention');
+    }
+
+    if (lastWord.startsWith('#') && endsWithSpecialCharacter(lastWord)) {
+      console.log('🚀 ~ onChangeHashTag ~ lastWord:', lastWord);
+      toggleListVisibility('hashtag');
+      const name = lastWord.slice(1, -1);
+      console.log('🚀 ~ onChangeHashTag ~ sliceLastword:', name);
+      try {
+        const response: any = await Api.getHashTags({ name });
+        console.log('🚀 ~ onChangeHashTag ~ response:', response);
+      } catch (error: any) {
+        const parsedError = JSON.parse(error?.message || '');
+        const message = parsedError.message;
+        if (message === 'Hashtag not found') {
+          console.log('Hashtag not found');
+          const createResposne = await Api.createHashtag({ name });
+          console.log('🚀 ~ onChangeHashTag ~ createResposne:', createResposne);
+        }
+      }
+    } else if (secondLastWord.startsWith('#')) {
+      if (lastWord === ' ' || lastWord === '') {
+        toggleListVisibility('hashtag');
+
+        const name = secondLastWord.slice(1);
+        console.log('🚀 ~ onChangeHashTag ~ secondLastWord:', name);
+        try {
+          const response: any = await Api.getHashTags({ name });
+          console.log('🚀 ~ onChangeHashTag ~ response:', response);
+        } catch (error: any) {
+          const parsedError = JSON.parse(error?.message || '');
+          const message = parsedError.message;
+          if (message === 'Hashtag not found') {
+            console.log('Hashtag not found');
+            const createResposne = await Api.createHashtag({ name });
+            console.log('🚀 ~ onChangeHashTag ~ createResposne:', createResposne);
+          }
+        }
+      }
+    }
+  };
+
+  function endsWithSpecialCharacter(word: string) {
+    return /[^\w\s]$/.test(word);
+  }
+
+  const toggleListVisibility = (listType: any) => {
+    setHashTagOrMention(prev => (prev === listType ? '' : listType));
+  };
+
   // const { token } = useSelector(tokensSelector);
   const { reset: resetStopWatch, seconds, start, stop } = useStopwatch();
   const { user } = useSelector(userSelector);
-  console.log(JSON.stringify(user, null, 2));
+  // console.log(JSON.stringify(user, null, 2));
   const snapPoints = useMemo(() => ['25%'], []);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
 
   const [headers, setHeaders] = useState<Headers>();
+
+  useEffect(() => {
+    getAllFoolowers();
+  }, []);
+
+  const getAllFoolowers = async () => {
+    try {
+      const response: any = await Api.getFollowers(user?._id);
+      setUserList(response?.data.data);
+      console.log('🚀 ~ getAllFoolowers ~ response:', response?.data.data);
+    } catch (error) {
+      console.log('🚀 ~ getAllFoolowers ~ error:', error);
+    }
+  };
 
   const postsProgresses = useSelector(progressSelector);
   const { mutateAsync } = useMutation(Api.createPost);
@@ -698,6 +904,17 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
   }, [selectedUsers]);
   const source = useMemo(() => ({ uri: `file://${moments[0]?.localUri}` }), [moments]);
+
+  const getAllHashTags = async () => {
+    try {
+      toggleListVisibility('hashtag');
+      const response: any = await Api.getAllHashtags();
+      setAllHashtags(response?.data.data);
+      console.log('🚀 ~ getAllHashTags ~ response:', response);
+    } catch (error) {
+      console.log('🚀 ~ getAllHashTags ~ error:', error);
+    }
+  };
   return (
     <>
       <KeyboardAvoid>
@@ -750,7 +967,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                   <View className="px-6">
                     <Header showBackIcon backIconColor="white" />
                   </View>
-                  <View
+                  {/* <View
                     className="w-full px-6 absolute bottom-0"
                     style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
                     <PostPreviewSideActionBar
@@ -764,7 +981,109 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                       placeholderTextColor={'white'}
                       customInputClass="flex-1 bg-black rounded-[15px] py-4"
                     />
-                  </View>
+                  </View> */}
+                  <KeyboardAvoidingView
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                    style={{ flex: 1 }}>
+                    <View
+                      className="w-full px-[13px] absolute bottom-0"
+                      style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+                      <View
+                        className={`w-full ${
+                          hashTagOrMention ? 'h-[542px]' : 'min-h-[191px]'
+                        } rounded-[20px] bg-white py-[21px] px-[23px] flex-1`}>
+                        <TextInput
+                          className="bg-white text-black text-[15px] min-h-[63px]"
+                          multiline
+                          placeholderTextColor="#000"
+                          placeholder="Add your text...."
+                          value={caption}
+                          onChangeText={onChangeHashTag}
+                        />
+                        <View
+                          className={`flex-row items-center gap-[19px] justify-center ${
+                            !hashTagOrMention ? 'pt-[39px]' : 'pt-[59px]'
+                          }`}>
+                          <TouchableOpacity
+                            onPress={getAllHashTags}
+                            className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
+                              hashTagOrMention === 'hashtag' ? 'bg-[#000000]' : 'bg-[#585757]'
+                            } justify-center items-center`}>
+                            <Text className="text-[15px] text-white tracking-[-0.64px]">
+                              #hashtags
+                            </Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => toggleListVisibility('mention')}
+                            className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
+                              hashTagOrMention === 'mention' ? 'bg-[#000000]' : 'bg-[#585757]'
+                            } justify-center items-center`}>
+                            <Text className="text-[15px] text-white tracking-[-0.64px]">
+                              @mention
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                        <View className="pt-[26px] flex-1">
+                          {hashTagOrMention && <View className="bg-[#090808] h-[1px]" />}
+                          {hashTagOrMention === 'hashtag' && (
+                            <View className="pt-[18.5px] flex-1">
+                              <FlatList
+                                data={allHashtags}
+                                keyExtractor={item => item.id}
+                                showsVerticalScrollIndicator={false}
+                                renderItem={({ item }) => (
+                                  <TouchableOpacity
+                                    className="pb-[25px]"
+                                    onPress={() => handleAddHashtag(item?.name)}>
+                                    <Text className="text-[#090909] text-[15px]">
+                                      {`#${item?.name}`}
+                                    </Text>
+                                  </TouchableOpacity>
+                                )}
+                                contentContainerStyle={{ paddingBottom: 25 }}
+                              />
+                            </View>
+                          )}
+                          {hashTagOrMention === 'mention' && (
+                            <View className="pt-[18.5px] flex-1">
+                              <FlatList
+                                data={userList}
+                                keyExtractor={item => item.id}
+                                renderItem={({ item }) => (
+                                  <View className="pt-[19.79px]">
+                                    <View className="flex-row items-center justify-between">
+                                      <View className="flex-row items-center gap-[8.1px]">
+                                        <Image
+                                          source={{ uri: getImageLink(item?.photo?.mediaId) }}
+                                          className="h-[53.98px] w-[53.98px] rounded-full"
+                                        />
+                                        <View className="gap-[2.7px]">
+                                          <Text className="text-[#090909] text-[13.5px]">
+                                            {item?.userName}
+                                          </Text>
+                                          <Text className="text-[#090909] text-[10.8px]">
+                                            {`${item?.firstName}`}
+                                          </Text>
+                                        </View>
+                                      </View>
+                                      <TouchableOpacity
+                                        onPress={() => handleAddMention(item?.userName)}
+                                        className="w-[78.79px] h-[29.2px] border border-[#090909] rounded-full items-center justify-center">
+                                        <Text className="text-[#090909] text-[10.8px]">
+                                          @mention
+                                        </Text>
+                                      </TouchableOpacity>
+                                    </View>
+                                  </View>
+                                )}
+                                contentContainerStyle={{ paddingBottom: 25 }}
+                              />
+                            </View>
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  </KeyboardAvoidingView>
                 </View>
               </View>
             ) : null}

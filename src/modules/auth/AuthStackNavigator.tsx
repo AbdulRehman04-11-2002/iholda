@@ -18,16 +18,17 @@ import UserWaitListScreen from './screens/UserWaitListScreen';
 import PlasticStackNavigator from '../plastic/PlasticStackNavigator';
 import PrivacyPolicy from './screens/PrivacyPolicy';
 import ContactUs from './screens/ContactUs';
+import BasketScreen from './screens/BasketScreen';
 
 export type AuthStackParamList = {
   Welcome: undefined;
   SignUp: undefined;
   ConfirmOtp: any;
   UserWaitList: undefined;
-  SignIn: { phone: string; numWithoutCountryCode: any; selectedCountry: any };
+  SignIn: { email: string };
   CreateUnlockPin: undefined;
-  ResetPin: { phone: string };
-  EnterOtp: { phone: string; otp?: any };
+  ResetPin: { email: string };
+  EnterOtp: { email: string; otp?: any };
   EnterReferralCode: undefined;
   ReferralCodeSuccessful: { result: any };
   UserAvatarAndUsernameUpdate: undefined;
@@ -35,6 +36,7 @@ export type AuthStackParamList = {
   PrivacyPolicy: undefined;
   ContactUs: undefined;
   ChooseAuthMethod: any;
+  BasketScreen: undefined;
 };
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -55,6 +57,7 @@ export default function AuthStackNavigator() {
         name="Welcome"
         component={WelcomeScreen}
       /> */}
+      {/* <AuthStack.Screen options={commonOptions} name='BasketScreen' component={BasketScreen} /> */}
       <AuthStack.Screen options={commonOptions} name="SignUp" component={SignUpScreen} />
       <AuthStack.Screen options={commonOptions} name="ChooseAuthMethod" component={SignUpScreen} />
       <AuthStack.Screen options={commonOptions} name="PrivacyPolicy" component={PrivacyPolicy} />

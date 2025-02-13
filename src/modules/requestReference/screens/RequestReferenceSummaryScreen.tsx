@@ -8,6 +8,8 @@ import { useSelector } from 'react-redux';
 import Toast from 'react-native-toast-message';
 import { userSelector } from '../../../store/auth/userSelectors';
 import CustomHeader from '../../../components/Header/CustomHeader';
+import BusinessCardModal from '../../settings/components/BusinessCardModal';
+import { useState } from 'react';
 
 export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
   const userData: any = useSelector(userSelector)?.user;
@@ -17,6 +19,7 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
     referenceUsers && referenceUsers.every(user => user.status === 'rejected');
   const areAllUsersAccepted =
     referenceUsers && referenceUsers.every(user => user.status === 'accepted');
+  const [verificationModal, setVerificationModal] = useState(false);
 
   const handleToastShow = () => {
     if (areAllUsersAccepted) {
@@ -68,10 +71,33 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
             }
           }}
         />
-        <StatusBarItem title={'Community verification'} />
-        <StatusBarItem title={'ID verification'} />
-        <StatusBarItem title={'After 1 year anniversary assessment'} />
+        <StatusBarItem
+          title={'Community verification'}
+          status={userData.isCommunityVerified === 'verified' ? 'completed' : ''}
+          onPress={() => navigation.navigate('CommunityVerification')}
+        />
+        <StatusBarItem
+          onPress={() => setVerificationModal(true)}
+          lock={true}
+          lockTitle="80"
+          title={'ID verification'}
+        />
+        <StatusBarItem
+          onPress={() => setVerificationModal(true)}
+          lock={true}
+          lockTitle="100"
+          title={'After 1 year anniversary assessment'}
+        />
       </View>
+      <BusinessCardModal
+        onpress={() => setVerificationModal(false)}
+        visible={verificationModal}
+        onClose={() => setVerificationModal(false)}
+        title="Notice!"
+        desc="You need to complete community verification first."
+        btnText1="CLOSE"
+        isSingleBtn
+      />
     </ScrollView>
   );
 };

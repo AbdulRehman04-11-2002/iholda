@@ -3,9 +3,19 @@ import { SettingsHeader } from '../components/SettingsHeader';
 import { CustomSettingOption } from '../components/CustomSettingOption';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
+import React, { useState } from 'react';
+import BusinessCardModal from '../components/BusinessCardModal';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { useSelector } from 'react-redux';
 
 export const SettingsOptionScreen = ({ navigation }: any) => {
   const { logout, isLoading } = useUserProfileActions();
+  const { user } = useSelector(userSelector);
+  const [businessCardModal, setBusinessCardModal] = React.useState(false);
+  const onClickStrartTrial = () => {
+    navigation.navigate('StartFreeTrial');
+    setBusinessCardModal(false);
+  };
   return (
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
       <SettingsHeader />
@@ -23,6 +33,16 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
           option="Edit profile"
           onPress={() => navigation.navigate('EditProfile')}
         />
+        <CustomSettingOption
+          option="Local Creator"
+          onPress={() =>
+            navigation.navigate(
+              user?.isLocalCreator !== 'verified' ? 'LocalCreatorScreen' : 'CreatorEarningSummary'
+            )
+          }
+        />
+        <CustomSettingOption option="Balance" onPress={() => navigation.navigate('Balance')} />
+        <CustomSettingOption option="Link business" onPress={() => setBusinessCardModal(true)} />
         <CustomSettingOption option="Edit work profile" />
         <CustomSettingOption
           option="Link payment account"
@@ -56,6 +76,16 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
           <Text className="text-base text-red-600 font-semibold">Logout</Text>
         )}
       </Pressable>
+      <BusinessCardModal
+        onpress2={() => setBusinessCardModal(false)}
+        onpress={onClickStrartTrial}
+        visible={businessCardModal}
+        onClose={() => setBusinessCardModal(false)}
+        title="Notice!"
+        desc="You need to have a premium account to be able to link a business to your profile."
+        btnText1="CANCEL"
+        btnText2="SEE PLANS"
+      />
     </ScrollView>
   );
 };

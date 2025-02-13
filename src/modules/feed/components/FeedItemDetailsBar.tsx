@@ -191,6 +191,15 @@ const FeedItemDetailsBar = ({
                 })}>
                 {restaurantData?.name}
               </Text>
+              <Text
+                style={{ fontWeight: '700' }}
+                onPress={() => navigate('ProductDetail')}
+                className={text({
+                  type: 'r20',
+                  class: 'text-white text-[16px] underline ml-2',
+                })}>
+                Open Resturant
+              </Text>
             </View>
           </View>
           <View className="flex-row">

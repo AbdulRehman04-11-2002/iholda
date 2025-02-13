@@ -356,12 +356,12 @@ const CreateUnlockPinScreen = () => {
   const isVisibleKeyboard = useKeyboardVisible();
   console.log('🚀 ~ CreateUnlockPinScreen ~ isVisibleKeyboard:', isVisibleKeyboard);
   const { navigate }: any = useNavigation<NavigationProp<AuthStackParamList>>();
-  const [pin, setPin] = useState('');
-  const [rePin, setRePin] = useState('');
+  const [password, setPassword] = useState('');
+  const [rePassword, setRePassword] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const { mutate, isLoading, error } = useMutation(Api.authRegister);
-  const disabledButton = !pin || !rePin || pin !== rePin;
+  const disabledButton = !password || !rePassword || password !== rePassword;
   const userInfo = useSelector(userSelector);
   const [content, setContent] = useState('');
   const dispatch = useAppDispatch();
@@ -382,23 +382,19 @@ const CreateUnlockPinScreen = () => {
   };
 
   const onConfirm = async () => {
-    let filteredContacts: any = [];
-    if (userInfo.contactList && userInfo.contactList.length > 0) {
-      filteredContacts = await filterContacts(userInfo?.contactList, userInfo?.phoneCode);
-    }
+    
     mutate(
       {
-        password: pin.toString(),
+        email: userInfo.email,
+        password: password,
         userName: userInfo.username,
-        phone: userInfo.phone,
-        countryCode: userInfo.countryCode,
         fcmToken: userInfo?.fcmToken?.length > 0 ? userInfo.fcmToken : '1234567',
         contacts: filteredContacts,
       },
       {
         onSuccess: result => {
           console.log('🚀 ~ onConfirm ~ result:', result);
-          if (result?.statusCode === 200) {
+          if (result?.code === 200) {
             dispatch(setQrCode(result.data.user.userQrCode));
             dispatch(
               setTokensAndQueryId({
@@ -425,7 +421,7 @@ const CreateUnlockPinScreen = () => {
         onError: (data: any) => {
           console.log('🚀 ~ onConfirm ~ data:', data);
           const errorMessageObject = JSON.parse(data.message);
-          const errorMessage = errorMessageObject.message;
+          const errorMessage = errorMessageObject.msg;
           // console.log("🚀 ~ file: CreateUnlockPinScreen.tsx:59 ~ onConfirm ~ errorMessage:", errorMessage)
           // setErrorText(
           //   errorMessage.includes('invalid value')
@@ -434,10 +430,10 @@ const CreateUnlockPinScreen = () => {
           // );
           setErrorText(
             errorMessage.includes('usereName') ||
-              errorMessage.includes('userName_1') ||
-              errorMessage === '"userName" length must be at least 5 characters long'
-              ? 'Try a different Username.'
-              : 'Please choose a stronger password'
+              errorMessage.includes('ERROR_SERVER') ||
+              errorMessage === '"ERROR_SERVER'
+              ? errorMessageObject.msg
+              : errorMessageObject.data
           );
           setModalVisible(true);
         },
@@ -462,24 +458,20 @@ const CreateUnlockPinScreen = () => {
                 type: isVisibleKeyboard ? 'b32' : 'b44',
                 class: 'text-white mb-10',
               })}>
-              Create your unlock pin
+              Create your unlock password
             </Text>
             <Input
-              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-              maxLength={4}
-              placeholder="Pin"
-              onChangeText={setPin}
-              keyboardType="number-pad"
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined} 
+              placeholder="Password"
+              onChangeText={e => setPassword(e)}
               customInputClass="text-white mb-7 py-5 text-18"
             />
             <Input
               returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-              maxLength={4}
               placeholder="Re-enter"
               onChangeText={e => {
-                setRePin(e);
+                setRePassword(e);
               }}
-              keyboardType="number-pad"
               customInputClass="text-white py-5 text-18"
             />
           </View>

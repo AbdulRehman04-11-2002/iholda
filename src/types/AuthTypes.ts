@@ -74,11 +74,10 @@ export type LoginResponse = {
 };
 
 export type LoginParameters = {
-  pin: string;
-  phone: string;
+  password: string;
+  email: string;
   countryCode: string;
-  fcmToken: string;
-  contacts: string[];
+  fcmToken: string
 };
 
 export type CountryCodeType = {
@@ -114,41 +113,48 @@ export type SignUpResponse = {
 // NEW API
 export type AuthStackParamKeys = keyof AuthStackParamList;
 
-export type VerifyPhoneBeforeRegisterResponse = {
-  message: string;
+export type VerifyEmailBeforeRegisterResponse = {
+  message?: string;
   data?: {
-    otp: string;
+    email: string;
+    role: string;
+    otp: number;
+    type: string;
+    _id: string;
+    createdAt: string;
+    updatedAt: string;
   };
   navigateTo?: AuthStackParamKeys;
 };
 
-export enum VerifyPhoneBeforeRegisterMessage {
+export enum VerifyEmailBeforeRegisterMessage {
   OTP_GENERATED_SUCCESSFULLY = 'OTP generated successfully',
-  PHONE_NUMBER_IS_EXIST = 'phone number is already registered',
+  EMAIL_IS_EXIST = 'Email is already registered',
 }
 
 export enum VerifyOTPMessage {
-  OTP_VERIFIED = 'OTP verified successfully',
+  OTP_VERIFIED = 'OTP verified successfully. Proceed with registration.',
   OTP_VERIFIED_USER_NOT_REGISTERED = 'otp verified but user is not registered',
   OTP_NOT_FOUND = 'OTP not found',
 }
 
 export type VerifyOTPResponse = {
-  message: string;
+  msg: string;
   navigateTo?: AuthStackParamList;
 };
 
 export type SignInResponseType = {
-  message: string;
+  accessToken: string;
+  code: number;
   data: SignInResponseDataType;
+  msg: string;
+  refreshToken: string;
+  status: boolean;
 };
 
 export type SignInResponseDataType = {
   isReferred: boolean;
   user: User;
-  accessToken: string;
-  refreshToken: string;
-  plasticAgent: PlasticAgent;
 };
 
 export type PlasticAgent = {
@@ -171,57 +177,65 @@ export type PlasticAgent = {
 
 export type User = {
   _id: string;
-  userName: string;
-  firstName: string;
-  lastName: string;
-  phone: string;
-  dob: string;
-  gender: string;
-  metPeopleCount?: number;
-  photo: {
-    mediaType: string;
-    mediaId: string;
-  };
-  email: string;
-  role: string;
-  isActive: boolean;
-  plasticRescued: number;
-  bio: string;
-  bookmarkedCartpoShops: string[];
-  address: string;
-  fcmTokens: string[];
-  blockedUsers: string[];
-  online: boolean;
+  address: string | null;
   basicVerification: { isVerified: boolean } | null;
-  isPlasticAgent: boolean;
-  followers: string[];
-  invited_by: { user: { username: string } };
-  following: string[];
+  bio: string | null;
+  blockedUsers: string[];
+  bookmarkedCartpoShops: string[];
   bookmarks: string[];
-  userQrCode: string;
-  dateJoined: string;
-  lastLogin: string;
-  lastLogout: string;
-  isReferred: boolean;
-  referralCode: string;
+  countryCode: string;
+  cowries: number;
+  cp: number;
   createdAt: string;
-  updatedAt: string;
-  location: any;
-  __v: number;
-  metCount?: number;
-  invitedBy: User;
-  cp?: number;
-  lastCp?: number;
-  socialLinks?: { platform: string; link: null | string }[];
-  linkedPaymentAccounts?: {
-    number: string;
-    default: string;
-    confirmNumber: string;
-  }[];
-  plasticAgent: PlasticAgent;
+  dateJoined: string;
   deactivated: boolean;
-  influences: any;
-  appleCount: number;
+  email: string;
+  firstName: string | null;
+  followers: string[];
+  followersCount: number;
+  following: string[];
+  followingCount: number;
+  influences: number;
+  invitedBy: string | null;
+  isActive: boolean;
+  isCommunityVerified: string | null;
+  isDeleted: boolean;
+  isInviterRewarded: boolean;
+  isLocalCreator: string | null;
+  isReferred: boolean;
+  lastCp: number;
+  lastLogin: string;
+  lastLogout: string | null;
+  lastName: string | null;
+  linkedPaymentAccounts: Array<{
+    number?: string;
+    default?: string;
+    confirmNumber?: string;
+  }>;
+  location: {
+    type: string;
+    coordinates: number[];
+  };
+  metCount: number;
+  metPeopleCount: number;
+  online: boolean;
+  password: string;
+  pendingReward: number;
+  photo: string | undefined;
+  profileViews: string[];
+  referralCode: string;
+  rewardPaid: number;
+  role: string;
+  selfieUrl: string | null;
+  socialLinks: Array<{
+    platform: string;
+    link: string | null;
+  }>;
+  subscription: string;
+  updatedAt: string;
+  usd: number;
+  userName: string;
+  userQrCode: string;
 };
 
 export type LocationType = {

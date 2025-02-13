@@ -32,7 +32,7 @@ const UserWaitListScreen = ({ route }) => {
             }}>
             <Image
               source={{
-                uri: user.userImage ? user.userImage : getImageLink(user.user?.photo?.mediaId),
+                uri: user.userImage ? user.userImage : getImageLink(user.user?.photo),
               }}
               className="w-28 h-28 rounded-full self-center"
               style={{
@@ -57,15 +57,15 @@ const UserWaitListScreen = ({ route }) => {
                 className="flex-row"
                 onPress={() =>
                   copyToClipboard(
-                    user.username !== '' ? `@${user.username}` : `@${user.user.userName}`
+                    user.username !== '' ? `@${user.username}` : `@${user?.user?.userName}`
                   )
                 }>
                 <Text className={text({ type: 'b13', class: 'text-white mr-1' })}>
-                  {user.username !== '' && user.username.startsWith('@')
+                  {user.username !== '' && user?.username?.startsWith('@')
                     ? user.username
                     : user.username !== ''
                     ? `@${user.username}`
-                    : user.user.userName}
+                    : user?.user?.userName}
                 </Text>
                 <Icons.CopyIcon />
               </TouchableOpacity>

@@ -38,6 +38,7 @@ import {
   updateShareCount,
 } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
+import { ProductDetailsModal } from '../components/ProductDetailsModal.tsx';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
@@ -92,6 +93,7 @@ const FeedScreen = () => {
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [modalSelectedPost, setModalSelectedPost] = useState<any>(null);
+  const [productDetailsModalVisible, setProductDetailsModalVisible] = useState<boolean>(false);
   const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation(Api.bookMarkPost, {
     onSuccess: (response, variables) => {
       queryClient.setQueryData('feeds', oldData => {
@@ -147,6 +149,7 @@ const FeedScreen = () => {
 
   const handleBookmarkPost = postId => {
     if (isBookmarking) return;
+    console.log(postId, 'pupipewe');
     bookmarkPost({ postId });
   };
 
@@ -480,6 +483,7 @@ const FeedScreen = () => {
           )}
         />
       </View>
+      <ProductDetailsModal isVisible={productDetailsModalVisible} setIsVisible={setProductDetailsModalVisible}/>
     </>
   );
 };

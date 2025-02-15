@@ -14,8 +14,6 @@ import { MMKV } from 'react-native-mmkv';
 import messaging from '@react-native-firebase/messaging';
 import * as Sentry from '@sentry/react-native';
 import { notificationPermission } from './src/utils/permissions';
-import Contacts from 'react-native-contacts';
-import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 
 export const storage = new MMKV();
 LogBox.ignoreAllLogs(); // Ignore all log notifications
@@ -61,60 +59,6 @@ const App = () => {
   };
 
   useEffect(() => {
-    const requestContactPermission = async () => {
-      if (Platform.OS === 'android') {
-        try {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
-            {
-              title: 'Contacts Permission',
-              message: 'This app would like to view your contacts.',
-              buttonNeutral: 'Ask Me Later',
-              buttonNegative: 'Cancel',
-              buttonPositive: 'OK',
-            }
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-            console.log('Contact permission granted');
-            fetchContacts();
-          } else {
-            console.log('Contact permission denied');
-          }
-        } catch (err) {
-          console.warn(err);
-        }
-      } else if (Platform.OS === 'ios') {
-        try {
-          const result = await request(PERMISSIONS.IOS.CONTACTS);
-          console.log('Permission check result:', result);
-
-          if (result === RESULTS.GRANTED) {
-            console.log('Contact permission granted');
-            fetchContacts();
-          } else {
-            console.log('Contact permission denied');
-          }
-        } catch (error) {
-          console.error('Failed to request contact permission:', error);
-        }
-      }
-    };
-
-    const fetchContacts = async () => {
-      console.log('fetchContacts');
-      try {
-        const contacts = await Contacts.getAll();
-        const phoneNumbers = contacts.flatMap(contact =>
-          contact.phoneNumbers.map(phone => phone.number)
-        );
-        console.log('Filtered phone numbers:', phoneNumbers);
-        setContactList(phoneNumbers);
-      } catch (e) {
-        console.error('Error fetching contacts:', e);
-      }
-    };
-
-    requestContactPermission();
     notificationPermission();
     messaging().setBackgroundMessageHandler(async remoteMessage => {
       console.log('Message handled in the background!', remoteMessage);

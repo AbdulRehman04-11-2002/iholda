@@ -63,7 +63,6 @@ end
 target 'iHolda' do
   
   pod 'ffmpeg-kit-react-native', :subspecs => ['full-gpl'], :podspec => '../node_modules/ffmpeg-kit-react-native/ffmpeg-kit-react-native.podspec'
-  pod 'react-native-contacts', :path => '../node_modules/react-native-contacts'
   config = use_native_modules!
 
 

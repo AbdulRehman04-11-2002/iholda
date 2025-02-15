@@ -59,6 +59,7 @@ import { useStopwatch } from '../../../hooks/useStopWatch';
 import { storage } from '../../../../App';
 import { saveNewPost } from '../../../store/uiSlice';
 import { getImageLink } from '../helpers/imageHelpers';
+import { Dirs } from 'react-native-file-access';
 
 // let recording = new Audio.Recording();
 // let recording : Audio.Recording;
@@ -371,9 +372,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       mediaPath = mediaPath.replace('file://', '');
 
       const randomId = generateRandomId(4);
-      const outputPath =
-        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
-
+      const outputPath = Platform.OS === 'ios' ? `${Dirs.LibraryDir}/` : `${Dirs.CacheDir}/`;
       let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
       if (!isVideo) outputFilePath = outputFilePath.replace(/\.[^.]+$/, '.mp4');
 
@@ -439,8 +438,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       console.log('~ audioDuration:', audioDuration);
 
       const randomId = generateRandomId(4);
-      const outputPath =
-        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
+      const outputPath = Platform.OS === 'ios' ? `${Dirs.LibraryDir}/` : `${Dirs.CacheDir}/`;
 
       const outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
       const command = `-i ${mediaPath} -stream_loop -1 -i ${audioPath} -c:v copy -c:a aac -max_muxing_queue_size 9999 -shortest -fflags +shortest -max_interleave_delta 200M -map 0:v -map 1:a ${outputFilePath}`;
@@ -494,7 +492,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       mediaPath = mediaPath.replace('file://', '');
 
       const outputPath =
-        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `/storage/emulated/0/Download/`;
+        Platform.OS === 'ios' ? `${Dirs.LibraryDir}/` : `${Dirs.SDCardDir}/Download/`;
 
       const randomId = generateRandomId(4);
       let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;

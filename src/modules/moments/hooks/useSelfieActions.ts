@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { useCameraDevice, Camera, PhotoFile, VideoFile } from 'react-native-vision-camera';
-import * as RNFS from '@dr.pogodin/react-native-fs';
+// Replace RNFS with FileSystem from react-native-file-access
+import { FileSystem } from 'react-native-file-access';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import {
   addMoment,
@@ -36,7 +37,8 @@ export const useSelfieActions = (defaultVideoDuration = 5 * 60, device) => {
         setLoading(false);
         return;
       }
-      const base64 = await RNFS.readFile(photo.path, 'base64');
+      // Use FileSystem.readFile from react-native-file-access instead of RNFS.readFile
+      const base64 = await FileSystem.readFile(photo.path, 'base64');
       console.log(photo, 'photo');
       if (cb) cb();
       dispatch(
@@ -44,8 +46,7 @@ export const useSelfieActions = (defaultVideoDuration = 5 * 60, device) => {
           type: 'PHOTO',
           localUri: photo.path,
           base64: `data:image/jpg;base64,${base64}`,
-        }
-      )
+        })
       );
       setLoading(false);
     } catch (error) {

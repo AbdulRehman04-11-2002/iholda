@@ -38,7 +38,6 @@ import {
   updateProgress,
   updateProgressByScale,
 } from '../../../store/postProgress/progressSlice';
-import * as RNFS from '@dr.pogodin/react-native-fs';
 import { locationPermission } from '../../../utils/permissions';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { UploadItemI } from '../types';
@@ -53,6 +52,7 @@ import { MatchedUserType } from '../../../types/MomentsTypes';
 import { storage } from '../../../../App';
 import Screen from '../../../components/Screen';
 import { saveNewPost } from '../../../store/uiSlice';
+import { Dirs } from 'react-native-file-access';
 
 type LocationAddress = {
   country: any;
@@ -340,7 +340,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     for (const element of assets) {
       if (element.type === 'VIDEO') {
         const outputPath =
-          Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `/storage/emulated/0/Download/`;
+          Platform.OS === 'ios' ? `${Dirs.LibraryDir}/` : `${Dirs.SDCardDir}/Download/`;
         const randomId = generateUniqueId();
         const outputFilePath = `${outputPath}${randomId}${element.file?.split('/')?.pop()}`;
 

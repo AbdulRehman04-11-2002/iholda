@@ -9,7 +9,7 @@ import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
-import OtpPhoneConfirmationModal from '../components/OtpPhoneConfirmationModal';
+import OtpPhoneConfirmationModal from '../components/OtpEmailConfirmationModal';
 import { useSignInActions } from '../hooks/useSignInActions';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
@@ -61,7 +61,7 @@ const SignInScreen = () => {
             title="Login"
             onPress={onSignIn}
             isLoading={isLoading}
-            disabled={isLoading }
+            disabled={isLoading}
           />
         </KeyboardAvoidingView>
         <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
@@ -79,7 +79,7 @@ const SignInScreen = () => {
           isLoading={sendCodeMutation.isLoading}
           onPressConfirm={() =>
             onPressConfirmOtpConfirmationModal({
-            email:params.email
+              email: params.email,
             })
           }
           onCloseModal={() => setShowConfirmationModal(false)}

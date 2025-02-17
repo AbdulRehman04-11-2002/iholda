@@ -11,7 +11,7 @@ import { INITIAL_SELECTED_COUNTRY } from '../../../utils/fixtures';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import CountriesModal from '../components/CountriesModal';
-import EmailConfirmationModal from '../components/PhoneConfirmationModal';
+import EmailConfirmationModal from '../components/EmailConfirmationModal';
 import PhoneInput from '../components/PhoneInput';
 import { setEmailData } from '../../../store/auth/userSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
@@ -29,7 +29,7 @@ const SignUpScreen = ({ route }: any) => {
   const [errorText, setErrorText] = useState('');
   const isVisibleKeyboard = useKeyboardVisible();
   const isSelectScreen = route?.params?.isSelectScreen;
-  const [email, setEmail] = useState<string>(route?.params?.email ?? '')
+  const [email, setEmail] = useState<string>(route?.params?.email ?? '');
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
@@ -38,7 +38,7 @@ const SignUpScreen = ({ route }: any) => {
       route?.params?.resetTimer();
       goBack();
     },
-    onError: (err:any) => {
+    onError: (err: any) => {
       if (err.message === 'cannot generate OTP within 10 minutes') {
         route?.params?.resetTimer();
         goBack();
@@ -53,16 +53,16 @@ const SignUpScreen = ({ route }: any) => {
 
   const { isLoading, mutate } = useMutation(Api.verifyEmailBeforeRegister, {
     onSuccess: data => {
-      console.log(data.navigateTo)
+      console.log(data.navigateTo);
       if (data.navigateTo === 'ConfirmOtp') {
         navigate(data.navigateTo, {
-          email:email
+          email: email,
         });
         return;
       }
       if (data.navigateTo === 'SignIn') {
         navigate('SignIn', {
-          email:email
+          email: email,
         });
         return;
       }
@@ -82,12 +82,9 @@ const SignUpScreen = ({ route }: any) => {
     },
   });
 
-
   const onPressContinue = () => {
     setShowPhoneConfirmationModal(false);
-    dispatch(
-      setEmailData(email)
-    );
+    dispatch(setEmailData(email));
     mutate({
       email: email,
     });
@@ -110,9 +107,9 @@ const SignUpScreen = ({ route }: any) => {
           }}>
           Enter your{'\n'}Email
         </Text>
-        <Input 
-          onChangeText={(text)=>setEmail(text)}
-          placeholder='e.g example@mail.com'
+        <Input
+          onChangeText={text => setEmail(text)}
+          placeholder="e.g example@mail.com"
           value={email}
           editable={!isLoading}
         />
@@ -123,9 +120,7 @@ const SignUpScreen = ({ route }: any) => {
           isLoading={isSelectScreen ? OTPSender.isLoading : isLoading}
           onPress={() => {
             if (isSelectScreen) {
-              dispatch(
-                setEmailData(email)
-              );
+              dispatch(setEmailData(email));
               OTPSender.mutate({
                 email: email,
               });

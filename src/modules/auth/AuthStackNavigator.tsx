@@ -15,10 +15,8 @@ import SignInScreen from './screens/SignInScreen';
 import SignUpScreen from './screens/SignUpScreen';
 import UserAvatarAndUsernameUpdate from './screens/UserAvatarAndUsernameUpdate';
 import UserWaitListScreen from './screens/UserWaitListScreen';
-import PlasticStackNavigator from '../plastic/PlasticStackNavigator';
 import PrivacyPolicy from './screens/PrivacyPolicy';
 import ContactUs from './screens/ContactUs';
-import BasketScreen from './screens/BasketScreen';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -91,12 +89,6 @@ export default function AuthStackNavigator() {
       />
       <AuthStack.Screen options={commonOptions} name="EnterOtp" component={EnterOptScreen} />
       <AuthStack.Screen options={commonOptions} name="ResetPin" component={ResetPinScreen} />
-
-      <AuthStack.Screen
-        name="PlasticStack"
-        options={commonOptions}
-        component={PlasticStackNavigator}
-      />
     </AuthStack.Navigator>
   );
 }

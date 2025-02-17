@@ -3,8 +3,6 @@ import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-import JobDashboardStackNavigator from '../../modules/jobDashboard/JobDashboardStackNavigator';
-
 import CompletedJobDetailsScreen from './screens/CompletedJobDetailsScreen';
 import MainProfessionProfileScreen from './screens/MainProfessionProfile';
 import OtherUserProfileScreen from './screens/OtherUserProfileScreen';
@@ -17,15 +15,10 @@ import Meetups from './screens/Meetups';
 import Verification from './screens/Verification';
 import CommunityWork from './screens/CommunityWork';
 import Campaigns from './screens/Campaigns';
-import PlasticConfirmationScreen from '../plastic/screens/PlasticConfirmationScreen';
 
 export type ProfileStackParamList = {
   Profile: undefined;
   OtherUserProfile: undefined;
-  AgentPlasticStack: undefined;
-  JobDashboardStack: {
-    screen?: 'JobDashboard' | 'PostedJob';
-  };
   CompletedJobDetails: undefined;
   MainProfessionProfile: undefined;
   SideProfessionProfile: undefined;
@@ -35,7 +28,6 @@ export type ProfileStackParamList = {
   Verification: undefined;
   CommunityWork: undefined;
   Campaigns: undefined;
-  PlasticConfirmationScreen: undefined;
 };
 
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
@@ -74,20 +66,10 @@ export default function ProfileStackNavigator() {
       />
       <ProfileStack.Screen
         options={commonOptions}
-        name="JobDashboardStack"
-        component={JobDashboardStackNavigator}
-      />
-      <ProfileStack.Screen
-        options={commonOptions}
         name="SlideRecord"
         component={SlideRecordScreen}
       />
       <ProfileStack.Screen options={commonOptions} name="PlasticRescue" component={PlasticRescue} />
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="PlasticConfirmation"
-        component={PlasticConfirmationScreen}
-      />
       <ProfileStack.Screen options={commonOptions} name="Meetups" component={Meetups} />
       <ProfileStack.Screen options={commonOptions} name="Verification" component={Verification} />
       <ProfileStack.Screen options={commonOptions} name="CommunityWork" component={CommunityWork} />

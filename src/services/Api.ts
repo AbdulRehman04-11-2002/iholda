@@ -34,7 +34,7 @@ class ApiClass {
   // BASE_PART_URL = 'http://192.168.100.4:3017'; // <--dev
   // BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/';
-  BASE_PART_URL = 'http://ihold.yameenyousuf.com/api';
+  BASE_PART_URL = 'http://ihold.yameenyousuf.com/api/';
   // baseUrl = 'http://209.38.136.187:8000/api/';
   baseUrl = `${this.BASE_PART_URL}`;
 
@@ -86,7 +86,7 @@ class ApiClass {
     email: string;
   }): Promise<VerifyEmailBeforeRegisterResponse> =>
     await this.externalApi
-      .url('/otp/generate')
+      .url('otp/generate')
       .post({
         email,
         role: 'user',
@@ -113,7 +113,7 @@ class ApiClass {
 
   verifyOtp = async ({ otp, email }: { otp: string, email:string}) =>
     await this.externalApi
-      .url('/otp/verify')
+      .url('otp/verify')
       .put({ otp, type: 'REGISTER', email })
       .json((result: VerifyOTPResponse) => {
         if (result.msg === VerifyOTPMessage.OTP_NOT_FOUND) {
@@ -139,7 +139,7 @@ class ApiClass {
     contacts,
   }: LoginParameters): Promise<SignInResponseType> =>
     await this.externalApi
-      .url('/auth/login')
+      .url('auth/login')
       .post({
         email: email,
         password: password,
@@ -195,7 +195,7 @@ class ApiClass {
 
   updateUsername = async ({ username }: { username: string }): Promise<unknown> =>
     await this.externalApi
-      .url(`/user/check-username`)
+      .url(`user/check-username`)
       .post({ username })
       .json(result => result).catch(err => {
         throw { message: JSON.parse(err.message)?.message };
@@ -216,7 +216,7 @@ class ApiClass {
     console.log(userName,email,password,fcmToken)
     try {
       return await this.externalApi
-        .url('/auth/register')
+        .url('auth/register')
         .post({
           userName,
           role: 'user',
@@ -335,7 +335,7 @@ class ApiClass {
 
   sendCodeForForgotPin = async ({ email }: { email: string }) =>
     await this.externalApi
-      .url('/otp/generate')
+      .url('otp/generate')
       .post({ email: email, role: 'user', type: 'RESET' })
       .json(result => {
         console.log(result, 'eeeeeee');
@@ -353,7 +353,7 @@ class ApiClass {
 
   resetPinCodeConfirm = async ({ code, email }: {  code: string, email: string }) =>
     await this.externalApi
-      .url('/otp/verify')
+      .url('otp/verify')
       .put({ otp: code, email, type: 'RESET' })
       .json(result => {
         console.log(result, 'cohewoihdoiehoid');
@@ -365,7 +365,7 @@ class ApiClass {
 
   resetPinCodeFromCode = async ({ password }: { password: string }) =>
     await this.externalApi
-      .url('/auth/reset-password')
+      .url('auth/reset-password')
       .put({ password: password, confirmPassword: password })
       .json(result => {
         console.log(result, 'dddddddddddddd');
@@ -824,7 +824,7 @@ class ApiClass {
 
   getWaitingNumber = async (accessToken: string): Promise<any> =>
     await this.externalApi
-      .url('/auth/waiting-number')
+      .url('auth/waiting-number')
       .headers({
         accessToken: accessToken,
       })
@@ -977,6 +977,7 @@ class ApiClass {
       })
       .get()
       .json();
+      console.log(response, 'response')
     return {
       posts: response.data.result.posts,
       nextPage: response.data.result.pagination.nextPage,

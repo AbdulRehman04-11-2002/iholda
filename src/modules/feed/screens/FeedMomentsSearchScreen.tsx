@@ -119,13 +119,14 @@ const FeedMomentsSearchScreen = () => {
       Api.baseUrl +
       `met/all?type=${searchType.slug}&page=${pageParam}&limit=${limit}` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
+      console.log(url)
     const res = await getData(url, abortController.signal);
-
+    console.log(res)
     const isLastPage =
       res.data.posts.length === 0 &&
       res.data.restaurants.length === 0 &&
       res.data.users.length === 0;
-
+     
     return {
       data: res.data,
       nextPage: isLastPage ? undefined : pageParam + 1,

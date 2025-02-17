@@ -72,8 +72,11 @@ const FeedScreen = () => {
     'feeds',
     ({ pageParam = 1 }) => Api.getFeed({ pageParam, token }),
     {
+      
       getNextPageParam: (lastPage, pages) => {
+       
         return lastPage.hasNextPage ? lastPage.nextPage : undefined;
+      
       },
     }
   );

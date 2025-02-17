@@ -48,14 +48,14 @@ const Join2SaveModal = ({ visible, onClose }) => {
           </Text>
 
           {/* Circles */}
-          <View className="flex-row justify-center mb-6 space-x-2">
+          <View className="flex-row justify-center mb-6 gap-2">
             {[...Array(5)].map((_, index) => (
               <AddUser />
             ))}
           </View>
 
           {/* Start Button */}
-          <TouchableOpacity className="bg-black py-3 mx-12 px-6 rounded-full mb-4">
+          <TouchableOpacity className="bg-black py-3 mx-16 px-6 rounded-full mb-4">
             <Text className="text-white text-center font-semibold text-lg">
               Start Join2Save
             </Text>

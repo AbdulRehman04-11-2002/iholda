@@ -57,8 +57,9 @@ export default function AuthStackNavigator() {
         name="Welcome"
         component={WelcomeScreen}
       /> */}
-       {/* <AuthStack.Screen options={commonOptions} name="SavedScreen" component={SavedScreen} /> 
       <AuthStack.Screen options={commonOptions} name="ProductDetailScreen" component={ProductDetailScreen} />
+       <AuthStack.Screen options={commonOptions} name="SavedScreen" component={SavedScreen} /> 
+      
       <AuthStack.Screen options={commonOptions} name="CheckoutScreen" component={CheckoutScreen} />
       <AuthStack.Screen options={commonOptions} name="BuyRequestScreen" component={BuyRequestScreen} />
       <AuthStack.Screen options={commonOptions} name='BasketScreen' component={BasketScreen} />
@@ -66,7 +67,7 @@ export default function AuthStackNavigator() {
       <AuthStack.Screen options={commonOptions} name="Join2SaveScreen" component={Join2SaveScreen} />
       <AuthStack.Screen options={commonOptions} name="GiftScreen" component={GiftScreen} /> 
       <AuthStack.Screen options={commonOptions} name="PastOrderScreen" component={PastOrderScreen} />          
-      <AuthStack.Screen options={commonOptions} name="WishlistScreen" component={WishlistScreen} /> */}
+      <AuthStack.Screen options={commonOptions} name="WishlistScreen" component={WishlistScreen} />
       <AuthStack.Screen options={commonOptions} name="SignUp" component={SignUpScreen} />
       <AuthStack.Screen options={commonOptions} name="ChooseAuthMethod" component={SignUpScreen} />
       <AuthStack.Screen options={commonOptions} name="PrivacyPolicy" component={PrivacyPolicy} />

@@ -6,7 +6,11 @@ import {
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
 import { userAppInit } from '../hooks/useAppInit';
+import AgentPlasticStackNavigator from '../modules/agentPlastic/AgentPlasticNavigator';
 import AuthStackNavigator from '../modules/auth/AuthStackNavigator';
+import JobApplyingStackNavigator from '../modules/jobApplying/JobApplyingStackNavigator';
+import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackNavigator';
+import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import Api from '../services/Api';
@@ -21,6 +25,7 @@ import SettingsStackNavigator from '../modules/settings/SettingsStackNavigator';
 import WalletStackNavigator from '../modules/profile/WalletStackNavigator';
 import PlasticCollectionScreen from '../modules/activity/screens/PlasticCollectionScan';
 import ModifyConfirmPlastic from '../modules/activity/screens/ModifyOrConfirmPlastics';
+import AgentPlasticApprovedScreen from '../modules/agentPlastic/screens/AgentPlasticApprovedScreen';
 import FollowersScreen from '../modules/profile/screens/FollowersScreen';
 import RestaurentDetail from '../modules/restaurants/screens/RestaurantDetail';
 import AddReview from '../modules/restaurants/screens/AddReview';
@@ -109,7 +114,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
     };
     checkInitialURL();
     // Handle the case when the app is already running and receives a deep link
-    const linkingListener = Linking.addEventListener('url', event => {
+    const linkingListener = Linking.addEventListener('url', (event) => {
       handleDeepLink(event.url);
     });
     return () => {
@@ -120,30 +125,30 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
 
   const handleDeepLink = (url: string) => {
     const extractedChannelName = getChannelNameFromUrl(url);
-    if (extractedChannelName) {
-      dispatch(setChannelName(extractedChannelName));
-      dispatch(setIsDeepLink(true));
+    if (extractedChannelName) {  
+    dispatch(setChannelName(extractedChannelName));
+    dispatch(setIsDeepLink(true))
     }
   };
-  const getChannelNameFromUrl = (url: any) => {
+  const getChannelNameFromUrl = (url:any) => {
     try {
-      const queryString = url.split('?')[1];
-      if (!queryString) return null;
-      const params = queryString.split('&');
-      const paramsObj: any = {};
+        const queryString = url.split('?')[1];
+        if (!queryString) return null;
+        const params = queryString.split('&');
+        const paramsObj:any = {};
 
-      params.forEach((param: any) => {
-        const [key, value] = param.split('=');
-        if (key && value) {
-          paramsObj[decodeURIComponent(key)] = decodeURIComponent(value);
-        }
-      });
-      return paramsObj['channelName'] || null;
+        params.forEach((param :any)=> {
+            const [key, value] = param.split('=');
+            if (key && value) {
+                paramsObj[decodeURIComponent(key)] = decodeURIComponent(value);
+            }
+        });
+        return paramsObj['channelName'] || null;
     } catch (error) {
-      console.error('Error parsing URL:', error);
-      return null; // Return null if there's an error
+        console.error('Error parsing URL:', error);
+        return null; // Return null if there's an error
     }
-  };
+};
   React.useEffect(() => {
     // Update ApiClass with the new token whenever it changes in the Redux store
     Api.setToken(tokens.token);
@@ -232,14 +237,52 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             component={ModifyConfirmPlastic}
           />
           <MainStack.Screen
+            name="PlasticApproveScreen"
+            options={commonOptions}
+            component={AgentPlasticApprovedScreen}
+          />
+          <MainStack.Screen
             name="RestaurantSingleUserList"
             options={commonOptions}
             component={RestaurantSingleUserList}
+          />
+
+          {/* <MainStack.Screen
+          name="ActivityStack"
+          options={commonOptions}
+          component={ActivityStackNavigator}
+        /> */}
+          {/* <MainStack.Screen options={commonOptions} name="Plastic" component={PlasticScreen} /> */}
+          {/* 
+        <MainStack.Screen
+          name="PlasticStack"
+          options={commonOptions}
+          component={PlasticStackNavigator}
+        /> */}
+          <MainStack.Screen
+            name="AgentPlasticStack"
+            options={commonOptions}
+            component={AgentPlasticStackNavigator}
           />
           <MainStack.Screen
             name="LeaderBoardStack"
             options={commonOptions}
             component={LeaderBoardStackNavigator}
+          />
+          <MainStack.Screen
+            name="JobPostingStack"
+            options={commonOptions}
+            component={JobPostingStackNavigator}
+          />
+          <MainStack.Screen
+            name="JopApplyingStack"
+            options={commonOptions}
+            component={JobApplyingStackNavigator}
+          />
+          <MainStack.Screen
+            name="AssignedJobStack"
+            options={commonOptions}
+            component={AssignedJobStackNavigator}
           />
           <MainStack.Screen
             name="RequestReferenceStack"
@@ -354,9 +397,11 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
         <MaintenanceModal />
       </NavigationContainer>
       <DeletePostModal />
+    
     </>
   );
 }
 function setIsDeepLink(arg0: boolean): any {
   throw new Error('Function not implemented.');
 }
+

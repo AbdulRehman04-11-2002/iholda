@@ -1,4 +1,3 @@
-import './global.css';
 import 'react-native-gesture-handler';
 import { useEffect, useState } from 'react';
 import MainNavigator from './src/navigators/MainNavigator';
@@ -12,7 +11,7 @@ import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { MMKV } from 'react-native-mmkv';
-import messaging, { firebase } from '@react-native-firebase/messaging';
+import messaging from '@react-native-firebase/messaging';
 import * as Sentry from '@sentry/react-native';
 import { notificationPermission } from './src/utils/permissions';
 

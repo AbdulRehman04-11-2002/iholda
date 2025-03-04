@@ -1,6 +1,5 @@
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 const defaultConfig = getDefaultConfig(__dirname);
-const { withNativeWind } = require('nativewind/metro');
 const { assetExts, sourceExts } = defaultConfig.resolver;
 const {
   createSentryMetroSerializer,
@@ -24,5 +23,5 @@ const config = {
     customSerializer: createSentryMetroSerializer(),
   },
 };
-  
-module.exports = mergeConfig(getDefaultConfig(__dirname), withNativeWind(config, { input: './global.css' }));
+
+module.exports = mergeConfig(getDefaultConfig(__dirname), config);

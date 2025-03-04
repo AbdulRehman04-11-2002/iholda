@@ -12,12 +12,11 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import { FFmpegKit, FFmpegKitConfig } from 'ffmpeg-kit-react-native';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
-// Import directory constants and FileSystem functions per the documentation.
-import { Dirs, FileSystem } from 'react-native-file-access';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 
 interface Props {
   backdropDisappearsIndex?: number;
@@ -32,6 +31,24 @@ interface Props {
   openShareModal?: () => void;
   bookmarkPost: (postId: string) => void;
 }
+
+// export const convertExternalStorageUriToAbsolutePath = (uri: any) => {
+//   console.log('external');
+//   let dirToRead = uri.split('tree')[1];
+//   dirToRead = '/storage/emulated/0/Download';
+//   console.log(dirToRead);
+//   return decodeURIComponent(dirToRead);
+// };
+
+// export const convertInternalStoragePathToAbsolutePath = (uri: any) => {
+//   console.log('internal');
+//   let dirToRead = uri?.split('primary')[1];
+//   const InternalStoragePath = RNFS.ExternalStorageDirectoryPath;
+//   console.log(InternalStoragePath);
+//   dirToRead = InternalStoragePath + dirToRead.replace(/%3A/g, '%2F');
+//   console.log(dirToRead);
+//   return decodeURIComponent(dirToRead);
+// };
 
 export default function PostOptionsBottom({
   backdropDisappearsIndex = -1,
@@ -60,8 +77,6 @@ export default function PostOptionsBottom({
   } = post?.data || post?.bookmark || post?.bookmark?.post || post || {};
 
   const metId = met?._id || '';
-
-  // Create a backdrop component for the bottom sheet.
   const Backdrop = useCallback(
     (props: any) => (
       <BottomSheetBackdrop
@@ -78,22 +93,19 @@ export default function PostOptionsBottom({
     dispatch(showModal(modalInitialState));
   };
 
-  /**
-   * Downloads a watermark image from a URL.
-   * Uses FileSystem.fetch() with the path option to save the file.
-   */
   const downloadAndSaveWatermark = async (url: string) => {
     const filename = url.split('/').pop();
-    // Save to the app's document directory.
-    const localPath = `${Dirs.DocumentDir}/${filename}`;
-    const fileAlreadyExists = await FileSystem.exists(localPath);
-    if (fileAlreadyExists) {
+    const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
+    const exists = await RNFS.exists(localPath);
+    if (exists) {
       console.log('Watermark image already exists:', localPath);
       return localPath;
     }
     try {
-      // FileSystem.fetch downloads the resource and saves it at localPath.
-      await FileSystem.fetch(url, { path: localPath });
+      await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath,
+      }).promise;
       console.log('Watermark image downloaded:', localPath);
       return localPath;
     } catch (error) {
@@ -102,19 +114,20 @@ export default function PostOptionsBottom({
     }
   };
 
-  /**
-   * Downloads a font file from a URL.
-   */
   async function downloadAndSaveFontFile(url: string) {
     const filename = url.split('/').pop();
-    const localPath = `${Dirs.DocumentDir}/${filename}`;
-    const fileAlreadyExists = await FileSystem.exists(localPath);
-    if (fileAlreadyExists) {
+    const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
+
+    const exists = await RNFS.exists(localPath);
+    if (exists) {
       console.log('Font file already exists:', localPath);
       return localPath;
     }
     try {
-      await FileSystem.fetch(url, { path: localPath });
+      await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath,
+      }).promise;
       console.log('Font file downloaded:', localPath);
       return localPath;
     } catch (error) {
@@ -174,6 +187,9 @@ export default function PostOptionsBottom({
       if (!command) return;
       const res = await FFmpegKit.execute(command);
       console.log('🚀 ~ res:', res);
+      // if (outputMediaPath && Platform.OS === 'ios') {
+      //   await CameraRoll.saveAsset(outputMediaPath, { type });
+      // }
       console.log('Media processing successful:', outputMediaPath);
       return outputMediaPath;
     } catch (error) {
@@ -182,17 +198,23 @@ export default function PostOptionsBottom({
     }
   };
 
-  /**
-   * Processes media by downloading, applying a watermark, and saving the result.
-   */
   const processMedia = async () => {
     if (
       (post?.bookmark?.post?.media && post?.bookmark?.post?.media?.length > 0) ||
       (media && media.length > 0)
     ) {
-      // Optionally, request permissions if needed.
       // const req = await requestPermissions();
-      // if (!req) return;
+      // if(!req) return;s
+      // return
+
+      // const imageUrl = getImageLink(media[0].mediaId);
+      // console.log('🚀 ~ processMedia ~ imageUrl:', imageUrl);
+      // if (Platform.OS === 'ios') {
+      //   await CameraRoll.saveAsset(imageUrl,{
+      //     type: "photo"
+      //   });
+      //   return;
+      // }
 
       Toast.show({
         type: 'info',
@@ -201,6 +223,9 @@ export default function PostOptionsBottom({
       });
 
       const mediaToBeDownload = media;
+
+      //       console.log("🚀 ~ processMedia ~ RNFS.DocumentDirectoryPath:", RNFS.DocumentDirectoryPath)
+      // return;
 
       try {
         const apiResponse = await Api.downloadPost({ postId });
@@ -219,9 +244,6 @@ export default function PostOptionsBottom({
         const watermarkPath = await downloadAndSaveWatermark('https://i.ibb.co/fvTC1sb/icon3.png');
         console.log('🚀 ~ processMedia ~ watermarkPath:', watermarkPath);
 
-        // Use platform-appropriate output directories.
-        const outputDirectory = Platform.OS === 'ios' ? Dirs.DocumentDir : Dirs.SDCardDir;
-
         await Promise.all(
           mediaToBeDownload.map(async (mediaItem: any, index: number) => {
             try {
@@ -229,13 +251,14 @@ export default function PostOptionsBottom({
                 watermarkPath,
                 mediaItem,
                 fontPath,
-                outputDirectory
+                Platform.OS === 'ios'
+                  ? `${RNFS.LibraryDirectoryPath}/`
+                  : '/storage/emulated/0/Download/'
               );
               console.log(`Media processed successfully: ${outputMediaPath}`);
 
               if (Platform.OS === 'ios' && outputMediaPath) {
                 let localPath = outputMediaPath;
-                // Adjust iOS path if needed.
                 if (!localPath.includes('private')) {
                   localPath = localPath.replace('/var', '/private/var');
                 }
@@ -243,7 +266,22 @@ export default function PostOptionsBottom({
 
                 const res = await CameraRoll.saveAsset(localPath);
                 console.log('🚀 ~ media.map ~ res:', res);
+
+                // const options = {
+                //   title: 'Save Video',
+                //   message: 'Save this media to your gallery!',
+                //   url: `file://${localPath}`,
+                //   failOnCancel: false,
+                // };
+                // await Share.open(options);
               }
+
+              // if (localPath) {
+              //   const res = await CameraRoll.saveAsset(localPath, {
+              //     type: 'photo',
+              //   });
+              //   console.log('🚀 ~ media.map ~ res:', res);
+              // }
               Toast.show({
                 type: 'success',
                 text1: `Media ${index + 1} of ${media.length} downloaded successfully`,
@@ -358,13 +396,17 @@ export default function PostOptionsBottom({
       ref={sheetRef}
       index={-1}
       snapPoints={snapPoints}
+      // onChange={handleSheetChanges}
       handleIndicatorStyle={{ backgroundColor: 'black', height: 1.5, width: 80 }}
       style={{
         borderRadius: 25,
         overflow: 'hidden',
         zIndex: 9999999999,
       }}
-      enablePanDownToClose>
+      enablePanDownToClose
+      // index={0}
+      // snapPoints={snapPoints}
+    >
       <View style={styles.contentContainer}>
         {showDelete ? (
           <View className="items-center">
@@ -398,7 +440,7 @@ export default function PostOptionsBottom({
         </View>
         <View className="items-center">
           <TouchableOpacity
-            onPress={() => openShareModal && openShareModal()}
+            onPress={() => openShareModal()}
             className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
             <Feather name="share" color={'white'} size={20} />
           </TouchableOpacity>
@@ -425,6 +467,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
+    //     alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingHorizontal: 20,

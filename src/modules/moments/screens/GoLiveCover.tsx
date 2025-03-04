@@ -37,6 +37,8 @@ import { addMoment, resetState } from '../../../store/moments/momentsSlice';
 import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import mime from 'mime';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -218,6 +220,8 @@ const GoLiveCover = ({ route }: any) => {
         setLoading(false);
         return;
       }
+      const base64 = await RNFS.readFile(photo.path, 'base64');
+      console.log(photo, 'photo');
       if (cb) cb();
       setPickedImage;
 

@@ -9,7 +9,7 @@ import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
 const NameScreen = () => {
   const { handleNamePress } = useUserUpdateActions();
   const validationSchema = yup.object().shape({
-    name: yup
+    firstName: yup
       .string()
       .matches(/^[A-Za-z\s]+$/, 'Name is not valid (only letters are allowed)')
       .min(3, 'Name must be at least 3 characters')
@@ -21,7 +21,7 @@ const NameScreen = () => {
     <View style={{ flex: 1, paddingHorizontal: 20 }}>
       <CustomHeader showBackIcon centerComponent={<Text style={{ fontSize: 14 }}>Name</Text>} />
       <Formik
-        initialValues={{ name: '' }}
+        initialValues={{ firstName: '' }}
         validationSchema={validationSchema}
         onSubmit={handleNamePress}
         validateOnChange={false}>
@@ -36,7 +36,7 @@ const NameScreen = () => {
               <TextInput
                 style={{
                   borderWidth: 1,
-                  borderColor: errors.name && touched.name ? 'red' : 'gray',
+                  borderColor: errors.firstName && touched.firstName ? 'red' : 'gray',
                   paddingTop: 5,
                   paddingBottom: 15,
                   borderRadius: 10,
@@ -45,11 +45,11 @@ const NameScreen = () => {
                 }}
                 placeholder="add your name"
                 placeholderTextColor={'black'}
-                onChangeText={handleChange('name')}
-                onBlur={handleBlur('name')}
-                value={values.name}
+                onChangeText={handleChange('firstName')}
+                onBlur={handleBlur('firstName')}
+                value={values.firstName}
               />
-              {errors.name && touched.name && <Text style={{ color: 'red' }}>{errors.name}</Text>}
+              {errors.firstName && touched.firstName && <Text style={{ color: 'red' }}>{errors.firstName}</Text>}
             </View>
             <CustomReferenceButton
               customContainerClass="bg-black w-48 self-center"

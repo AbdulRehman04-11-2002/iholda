@@ -28,8 +28,7 @@ const OtpPhoneConfirmationModal = ({
     <View
       className=" flex-1 justify-center items-center px-4 overflow-hidden"
       style={{backgroundColor: 'rgba(0,0,0,0.5)'}}>
-      <Animated.View
-        entering={SlideInDown}
+      <View
         className="bg-white my-20 w-full rounded-2xl overflow-hidden px-7 py-7">
         <Text className={text({type: 'r18', class: 'text-center mb-7'})}>
           An OTP will be sent to this email:{' '}
@@ -61,7 +60,7 @@ const OtpPhoneConfirmationModal = ({
             customContainer="flex-1"
           />
         </View>
-      </Animated.View>
+      </View>
     </View>
   </Modal>
 );

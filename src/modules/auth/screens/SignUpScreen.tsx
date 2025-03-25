@@ -11,7 +11,7 @@ import { INITIAL_SELECTED_COUNTRY } from '../../../utils/fixtures';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import CountriesModal from '../components/CountriesModal';
-import EmailConfirmationModal from '../components/PhoneConfirmationModal';
+import EmailConfirmationModal from '../components/EmailConfirmationModal';
 import PhoneInput from '../components/PhoneInput';
 import { setEmailData } from '../../../store/auth/userSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';

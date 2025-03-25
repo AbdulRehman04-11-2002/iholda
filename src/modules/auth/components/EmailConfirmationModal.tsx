@@ -23,10 +23,9 @@ const EmailConfirmationModal = ({
     onRequestClose={onCloseModal}
     transparent>
     <View
-      className=" flex-1 justify-center items-center px-4 overflow-hidden"
+      className="flex-1 justify-center items-center px-4 overflow-hidden"
       style={{backgroundColor: 'rgba(0,0,0,0.5)'}}>
       <Animated.View
-        entering={SlideInDown}
         className="bg-white my-20 w-full rounded-2xl overflow-hidden px-7 pt-4">
         <Text className={text({type: 'r20', isCenter: true, class: 'm-6'})}>
           Is this Email correct?

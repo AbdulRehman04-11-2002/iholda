@@ -1,0 +1,253 @@
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { CartItem } from './shoppingslice';
+
+// Define types for address management
+export interface Address {
+  id: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  postalCode: string;
+  isDefault: boolean;
+  phoneNumber?: string;
+  label?: string; // e.g., "Home", "Work", etc.
+}
+
+export interface PickupLocation {
+  id: number;
+  name: string;
+  type: string;
+  location: string;
+  hours: string;
+  image: string;
+}
+
+export interface DeliveryInfo {
+  type: 'address' | 'pickup';
+  selectedAddressId?: string;
+  selectedPickupId?: number;
+  deliveryAddress: string; // Formatted address string for display
+  addressDetails?: Address; // Full address details
+  pickupDetails?: PickupLocation; // Full pickup details
+}
+
+// Define the type for checkout state
+interface CheckoutState {
+  directPurchaseItems: CartItem[];
+  selectedUserId: string | null;
+  delivery: DeliveryInfo;
+  paymentMethod: string;
+  deliveryFee: number;
+  discount: number;
+  discountCode: string;
+  isDirectPurchaseMode: boolean;
+  savedAddresses: Address[];
+  recentAddresses: Address[];
+}
+
+// Initial state
+const initialState: CheckoutState = {
+  directPurchaseItems: [],
+  selectedUserId: null,
+  delivery: {
+    type: 'address',
+    deliveryAddress: "",
+  },
+  paymentMethod: "",
+  deliveryFee: 0,
+  discount: 0,
+  discountCode: "",
+  isDirectPurchaseMode: false,
+  savedAddresses: [],
+  recentAddresses: [],
+};
+
+const checkoutSlice = createSlice({
+  name: 'checkout',
+  initialState,
+  reducers: {
+    setDirectPurchase: (state, action: PayloadAction<CartItem>) => {
+      // Clear existing direct purchase items and add the new one
+      state.directPurchaseItems = [action.payload];
+      state.isDirectPurchaseMode = true;
+    },
+    
+    updateDirectPurchaseQuantity: (state, action: PayloadAction<{
+      index: number,
+      quantity: number
+    }>) => {
+      const { index, quantity } = action.payload;
+      if (state.directPurchaseItems[index]) {
+        state.directPurchaseItems[index] = {
+          ...state.directPurchaseItems[index],
+          quantity
+        };
+      }
+    },
+    
+    removeDirectPurchaseItem: (state, action: PayloadAction<number>) => {
+      const index = action.payload;
+      state.directPurchaseItems = state.directPurchaseItems.filter((_, i) => i !== index);
+    },
+    
+    setSelectedUserId: (state, action: PayloadAction<string>) => {
+      state.selectedUserId = action.payload;
+    },
+    
+    // Enhanced delivery address actions
+    setDeliveryAddress: (state, action: PayloadAction<string>) => {
+      state.delivery.deliveryAddress = action.payload;
+      state.delivery.type = 'address';
+    },
+    
+    setDeliveryAddressDetails: (state, action: PayloadAction<Address>) => {
+      const address = action.payload;
+      state.delivery = {
+        type: 'address',
+        selectedAddressId: address.id,
+        deliveryAddress: `${address.addressLine1}, ${address.city} ${address.postalCode}`,
+        addressDetails: address
+      };
+      
+      // Add to recent addresses if not already there
+      const existingIndex = state.recentAddresses.findIndex(a => a.id === address.id);
+      if (existingIndex !== -1) {
+        // Move to top if already exists
+        const [existing] = state.recentAddresses.splice(existingIndex, 1);
+        state.recentAddresses.unshift(existing);
+      } else {
+        // Add to top if new
+        state.recentAddresses.unshift(address);
+        // Keep only the last 5 recent addresses
+        if (state.recentAddresses.length > 5) {
+          state.recentAddresses.pop();
+        }
+      }
+    },
+    
+    setPickupLocation: (state, action: PayloadAction<PickupLocation>) => {
+      const location = action.payload;
+      state.delivery = {
+        type: 'pickup',
+        selectedPickupId: location.id,
+        deliveryAddress: `Pickup: ${location.name}, ${location.location}`,
+        pickupDetails: location
+      };
+    },
+    
+    addSavedAddress: (state, action: PayloadAction<Address>) => {
+      const newAddress = action.payload;
+      
+      // If setting as default, update other addresses
+      if (newAddress.isDefault) {
+        state.savedAddresses = state.savedAddresses.map(address => ({
+          ...address,
+          isDefault: false
+        }));
+      }
+      
+      // Add the new address
+      state.savedAddresses.push(newAddress);
+    },
+    
+    updateSavedAddress: (state, action: PayloadAction<Address>) => {
+      const updatedAddress = action.payload;
+      const index = state.savedAddresses.findIndex(a => a.id === updatedAddress.id);
+      
+      if (index !== -1) {
+        // If setting as default, update other addresses
+        if (updatedAddress.isDefault) {
+          state.savedAddresses = state.savedAddresses.map(address => ({
+            ...address,
+            isDefault: address.id === updatedAddress.id
+          }));
+        } else {
+          state.savedAddresses[index] = updatedAddress;
+        }
+        
+        // Update recent addresses if the address is there
+        const recentIndex = state.recentAddresses.findIndex(a => a.id === updatedAddress.id);
+        if (recentIndex !== -1) {
+          state.recentAddresses[recentIndex] = updatedAddress;
+        }
+        
+        // Update current delivery if it's using this address
+        if (state.delivery.selectedAddressId === updatedAddress.id) {
+          state.delivery = {
+            ...state.delivery,
+            deliveryAddress: `${updatedAddress.addressLine1}, ${updatedAddress.city} ${updatedAddress.postalCode}`,
+            addressDetails: updatedAddress
+          };
+        }
+      }
+    },
+    
+    removeSavedAddress: (state, action: PayloadAction<string>) => {
+      const addressId = action.payload;
+      state.savedAddresses = state.savedAddresses.filter(a => a.id !== addressId);
+      state.recentAddresses = state.recentAddresses.filter(a => a.id !== addressId);
+      
+      // Clear current selection if it's the removed address
+      if (state.delivery.selectedAddressId === addressId) {
+        const defaultAddress = state.savedAddresses.find(a => a.isDefault);
+        if (defaultAddress) {
+          state.delivery = {
+            type: 'address',
+            selectedAddressId: defaultAddress.id,
+            deliveryAddress: `${defaultAddress.addressLine1}, ${defaultAddress.city} ${defaultAddress.postalCode}`,
+            addressDetails: defaultAddress
+          };
+        } else {
+          state.delivery = {
+            type: 'address',
+            deliveryAddress: ""
+          };
+        }
+      }
+    },
+    
+    setPaymentMethod: (state, action: PayloadAction<string>) => {
+      state.paymentMethod = action.payload;
+    },
+    
+    setDeliveryFee: (state, action: PayloadAction<number>) => {
+      state.deliveryFee = action.payload;
+    },
+    
+    applyDiscount: (state, action: PayloadAction<{
+      code: string,
+      amount: number
+    }>) => {
+      const { code, amount } = action.payload;
+      state.discountCode = code;
+      state.discount = amount;
+    },
+    
+    clearCheckout: (state) => {
+      state.directPurchaseItems = [];
+      state.discount = 0;
+      state.discountCode = "";
+      // Don't reset addresses or user selection
+    }
+  }
+});
+
+// Export actions and reducer
+export const {
+  setDirectPurchase,
+  updateDirectPurchaseQuantity,
+  removeDirectPurchaseItem,
+  setSelectedUserId,
+  setDeliveryAddress,
+  setDeliveryAddressDetails,
+  setPickupLocation,
+  addSavedAddress,
+  updateSavedAddress,
+  removeSavedAddress,
+  setPaymentMethod,
+  setDeliveryFee,
+  applyDiscount,
+  clearCheckout
+} = checkoutSlice.actions;
+
+export default checkoutSlice.reducer;

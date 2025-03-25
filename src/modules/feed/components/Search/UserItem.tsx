@@ -14,22 +14,34 @@ export default function UserItem({
   isFollowed,
   _id,
   index,
+  refetch,
 }: any) {
-  const followUnfollowUser = async (userId: string, followed: boolean, userIndex: number) => {
+  const followUnfollowUser = async (userId: string, isFollowed: boolean, index: number) => {
     try {
-      await Api.followUnFollowUseer(userId, followed);
-
-      // const userIndex = searchResult.findIndex((d: any) => d._id == userId);
-
-      const followers = followed
-        ? searchResult[userIndex].followers.filter((f: string) => f !== user?._id)
-        : [...searchResult[userIndex].followers, user?._id];
-
-      searchResult[userIndex] = { ...searchResult[userIndex], followers };
-
-      setSearchResult([...searchResult]);
+      console.log(userId, 'userId');
+      await Api.followUnFollowUseer(userId, isFollowed);
+  
+      // Create a deep copy of the search results array
+      const updatedResults = [...searchResult];
+      
+      // Find the user in the array
+      const userIndex = updatedResults.findIndex((d: any) => d._id === userId);
+      
+      if (userIndex !== -1) {
+        // Update the isFollowed state to reflect the new state
+        updatedResults[userIndex] = { 
+          ...updatedResults[userIndex], 
+          isFollowed: !isFollowed 
+        };
+        
+        // Update state with the modified array
+        setSearchResult(updatedResults);
+      }
+      
+      // If we need to refresh the data completely
+      refetch();
     } catch (error) {
-      // // console.log('🚀 ~ followUnfollowUser ~ error:', error);
+      console.log('🚀 ~ followUnfollowUser ~ error:', error);
     }
   };
   return (

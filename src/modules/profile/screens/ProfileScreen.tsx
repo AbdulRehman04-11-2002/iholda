@@ -13,7 +13,7 @@ import { selectUser, setUser } from '../../../store/userDataSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import Api from '../../../services/Api';
 import { useQuery } from 'react-query';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
 import {
@@ -23,6 +23,7 @@ import {
   updateChatAndMoveToTop,
 } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
+import { setUserInfo } from '../../../store/auth/userSlice';
 
 const selectChatPagination = state => ({
   currentPage: state.chat.chats.currentPage,
@@ -34,7 +35,8 @@ const selectMessagePagination = state => ({
   totalPages: state.chat.messages.totalPages,
 });
 
-const ProfileScreen = ({ route, navigation }: any) => {
+const ProfileScreen = ({ route}: any) => {
+  const navigation = useNavigation();
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
@@ -53,7 +55,8 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
 
   const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0);
-
+  console.log(user, 'this user')
+  console.log(data, 'userData')
   useEffect(() => {
     if (index === 3) {
       const fetchFunction = isRecordButtonVisible ? fetchMessages : fetchChats;
@@ -104,12 +107,12 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const getUpdatedUserData = async () => {
     await refetchUserData()
       .then(response => {
-        dispatch(
-          setUser({
-            ...response.data?.data.user,
-            plasticAgent: response.data?.data?.plasticAgent,
-          })
-        );
+        dispatch(setUserInfo({
+            ...response?.data?.data, // Make sure the whole user object is here
+            plasticAgent: response?.data?.plasticAgent,
+          
+        }));
+        dispatch(setUser(response?.data?.data));
       })
       .catch(err => console.log(err));
   };
@@ -127,7 +130,7 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
   };
-
+  
   const scrollHandler = useAnimatedScrollHandler(event => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
   });
@@ -141,16 +144,16 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const AgentRenderedComponent =
     [
       <Profile
-        description={data?.data.user?.bio ?? ''}
+        description={data?.data.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
-        followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
-        influence={data?.data.user?.influences ? data?.data.user?.influences : '0'}
+        followers={data?.data.followers ? data?.data.followers?.length.toString() : '0'}
+        influence={data?.data.influences ? data?.data.influences : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         key={0}
-        metsUserId={user?._id}
+        metsUserId={data?.data?._id}
         refreshing={refreshing}
       />,
-      <Community cp={data?.data.user?.cp ?? '0'} lastcp={data?.data.user?.lastCp} key={1} />,
+      <Community cp={data?.data.cp ?? '0'} lastcp={data?.data.lastCp} key={1} />,
       <Wallet key={2} />,
       <Slide key={3} />,
     ]?.[index] || [];
@@ -158,17 +161,17 @@ const ProfileScreen = ({ route, navigation }: any) => {
   const RenderedComponent =
     [
       <Profile
-        description={data?.data.user?.bio ?? ''}
+        description={data?.data.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
-        followers={data?.data.user?.followers ? data?.data.user?.followers?.length.toString() : '0'}
-        influence={data?.data.user?.influences ? data?.data.user?.influences : '0'}
+        followers={data?.data.followers ? data?.data.followers?.length.toString() : '0'}
+        influence={data?.data.influences ? data?.data.influences : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
-        metsUserId={user?._id}
+        metsUserId={data?.data?._id}
         key={0}
       />,
       <Community
-        cp={data?.data.user?.cp ?? '0'}
-        lastcp={data?.data.user?.lastCp}
+        cp={data?.data?.cp ?? '0'}
+        lastcp={data?.data?.lastCp}
         key={1}
         flatListRef={flatListRef}
       />,

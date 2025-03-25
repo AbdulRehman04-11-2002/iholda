@@ -150,37 +150,81 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   };
   const { mutateAsync } = useMutation(Api.createPost);
   const createPost = (filesData: any) => {
-    console.log(filesData.id, ';o;o;o;o');
+    console.log(filesData.id, 'filesData ID');
+    
+    // Handle errors
     if (filesData?.status === 400) {
       Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-    if (filesData?.status !== 200) {
+    
+    if (filesData?.status !== 200 && filesData?.statusCode !== 200) {
       Alert.alert('Error', 'Something went wrong.');
       dispatch(completeProgress({ id: filesData?.id }));
-      throw new Error('Post create error:' + filesData?.resData?.message);
       return;
     }
+    
+    // Prepare request object
     const reqObj: any = {
       visibility: 'Private',
       receiver: selectedUserId,
     };
-    reqObj['media'] = filesData?.resData.data?.data?.media;
-    reqObj['thumbnail'] = filesData?.resData.data?.data?.thumbnail;
-
-    console.log('🚀 ~ postData ~ reqObj:', reqObj);
-
+    
+    // Extract media IDs from response
+    let mediaId, thumbnailId;
+    
+    try {
+      const responseData = filesData.resData?.data;
+      if (responseData) {
+        // Handle video and thumbnail from response
+        if (responseData.data && responseData.data.video) {
+          mediaId = responseData.data.video;
+        } else if (responseData.data && responseData.data.media) {
+          mediaId = responseData.data.media;
+        }
+        
+        if (responseData.data && responseData.data.thumbnail) {
+          thumbnailId = responseData.data.thumbnail;
+        }
+      }
+    } catch (error) {
+      console.error('Error extracting media IDs:', error);
+    }
+    
+    // Add media and thumbnail to request
+    if (mediaId) {
+      reqObj['media'] = [{ mediaId: mediaId[0], mediaType: 'video/mp4' }];
+    }
+    
+    if (thumbnailId) {
+      reqObj['thumbnail'] = { mediaId: thumbnailId[0], mediaType: 'image/png' };
+    }
+  
+    console.log('Post request object:', reqObj);
+    
+    // Call API to create post
     mutateAsync(reqObj, {
       onSuccess: data => {
-        console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
+        console.log('Post created successfully:', data?.data?.post);
         dispatch(completeProgress({ id: filesData?.id }));
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Your video has been sent.',
+          visibilityTime: 2000,
+        });
       },
       onError: (err: any) => {
-        const errorMessageObject = JSON.parse(err?.message);
-        const errorMessage = errorMessageObject?.message;
-        Alert.alert('Error', errorMessage);
-        console.log(err, 'lklklk');
+        try {
+          console.log(err, 'post')
+          const errorMessageObject = JSON.parse(err?.message);
+          const errorMessage = errorMessageObject?.message || 'Failed to create post';
+          Alert.alert('Error', errorMessage);
+        } catch (parseError) {
+          Alert.alert('Error', 'Failed to create post');
+        }
+        dispatch(completeProgress({ id: filesData?.id }));
       },
     });
   };
@@ -195,10 +239,11 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       });
       return;
     }
-    let videoObject, thumbnailObject;
-
+    
+    // Generate tracking ID
     const id = generateUniqueId();
-
+  
+    // Add progress tracking
     dispatch(
       addPost({
         thumbnail: recordedVideo,
@@ -208,93 +253,86 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         userId: selectedUserId,
       })
     );
-
+  
+    // Navigate back
     navigation.goBack();
-    const result = await VideoCompressor.compress(
-      recordedVideo,
-      { compressionMethod: 'auto' },
-      cProgress => {
-        const progress = (cProgress * 100).toString();
-        let progressPercentage = parseInt(progress);
-        progressPercentage = progressPercentage - progressPercentage / 2;
-        dispatch(updateProgress({ id, progress: progressPercentage }));
-      }
-    );
-
-    let newVideoUri = result;
-
-    if (Platform.OS === 'android') {
-      videoObject = {
-        name: newVideoUri?.split('/')?.pop(),
-        // height: 1920,
-        // width: 1080,
-        type: mime.getType(newVideoUri),
-        uri: newVideoUri,
-      };
-    } else {
-      let localPath = newVideoUri;
-      if (!localPath.includes('private')) {
-        localPath = localPath.replace('/var', '/private/var');
-      }
-      localPath = localPath.replace('file://', '');
-
-      videoObject = {
-        name: newVideoUri?.split('/')?.pop(),
-        // height: 1920,
-        // width: 1080,
-        type: mime.getType(newVideoUri),
-        uri: localPath,
-      };
-    }
-
-    const thumbnailResult = await createThumbnail({
-      url: result,
-      timeStamp: 1000,
-    });
-
-    thumbnailObject = {
-      name: thumbnailResult.path?.split('/')?.pop(),
-      type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-      uri: thumbnailResult.path,
-    };
-    const media: any = videoObject;
-    const uploadData = [
-      {
-        name: 'media',
-        filename: media?.name,
-        type: media?.type,
-        data: RNFetchBlob.wrap(media?.uri),
-      },
-    ];
-    if (thumbnailObject?.uri) {
+    
+    try {
+      // Compress video first
+      const result = await VideoCompressor.compress(
+        recordedVideo,
+        { compressionMethod: 'auto' },
+        cProgress => {
+          const progress = (cProgress * 100).toString();
+          let progressPercentage = parseInt(progress);
+          progressPercentage = progressPercentage - progressPercentage / 2;
+          dispatch(updateProgress({ id, progress: progressPercentage }));
+        }
+      );
+  
+      let newVideoUri = result;
+      
+      // Create thumbnail
+      const thumbnailResult = await createThumbnail({
+        url: result,
+        timeStamp: 1000,
+      });
+  
+      // Prepare upload data array
+      const uploadData = [];
+      
+      // Add video
       uploadData.push({
-        name: 'thumbnail',
-        filename: thumbnailObject.name,
-        type: thumbnailObject.type,
-        data: RNFetchBlob.wrap(thumbnailObject.uri),
+        name: 'media',
+        filename: newVideoUri?.split('/')?.pop(),
+        type: mime.getType(newVideoUri),
+        data: RNFetchBlob.wrap(Platform.OS === 'ios' 
+          ? newVideoUri.replace('file://', '').replace('/var', '/private/var')
+          : newVideoUri),
+      });
+      
+      // Add thumbnail
+      if (thumbnailResult?.path) {
+        uploadData.push({
+          name: 'thumbnail',
+          filename: thumbnailResult.path?.split('/')?.pop(),
+          type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+          data: RNFetchBlob.wrap(thumbnailResult.path),
+        });
+      }
+  
+      // Call uploadFile function
+      uploadFile(
+        uploadData,
+        (d, rId) => {
+          console.log(d,'damn')
+          createPost({
+            status: d?.statusCode,
+            resData: d,
+            id: rId,
+          });
+        },
+        id,
+        (postId, progress) => {
+          dispatch(
+            updateProgress({
+              id: postId,
+              progress: progress,
+            })
+          );
+        },
+        token
+      );
+    } catch (error) {
+      console.error('Video upload error:', error);
+      dispatch(completeProgress({ id }));
+      Toast.show({
+        type: 'error',
+        text1: 'Upload failed',
+        text2: 'There was an error uploading your video.',
+        visibilityTime: 2000,
       });
     }
-
-    uploadFile(
-      uploadData,
-      (d, rId) => {
-        createPost({
-          status: d?.statusCode,
-          resData: d,
-          id: rId,
-        });
-      },
-      id,
-      (postId, progress) => {
-        dispatch(
-          updateProgress({
-            id: postId,
-            progress: progress <= 50 ? 50 : progress,
-          })
-        );
-      },
-      token
-    );
   };
 
   return (

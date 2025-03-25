@@ -71,9 +71,10 @@ export const SocialMediaScreen = () => {
     console.log(platform);
     let webURL;
     const isFullURL =
-      socialLink.startsWith('http') ||
-      socialLink.startsWith('https') ||
-      socialLink.startsWith('www');
+
+    socialLink &&  socialLink.startsWith('http') ||
+    socialLink &&  socialLink.startsWith('https') ||
+    socialLink &&  socialLink.startsWith('www');
 
     console.log('isFullURL', isFullURL);
 

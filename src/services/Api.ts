@@ -10,7 +10,9 @@ import {
   VerifyOTPResponse,
   VerifyEmailBeforeRegisterMessage,
   VerifyEmailBeforeRegisterResponse,
+  
 } from '../types/AuthTypes';
+import { BookmarkApiResponse, BookmarkResponse, ProductDetailApiResponse, ProductDetailResponse, RemoveWishlistApiResponse, RemoveWishlistResponse, WishlistApiResponse, WishlistResponse } from '../types/ProductTypes';
 import { CommunityRankItemType } from '../types/LeaderBoardTypes';
 import { GetMomentsResponseType, PostMomentsResponse } from '../types/MomentsTypes';
 import {
@@ -111,6 +113,159 @@ class ApiClass {
         throw error;
       });
 
+      getProductDetail = async (productId: string): Promise<ProductDetailApiResponse> => {
+        return await this.externalApi
+          .url(`products/${productId}`)
+          .get()
+          .json((result: ProductDetailResponse) => {
+            return {
+              product: result.data.product,
+              variants: result.data.variants,
+              message: result.msg,
+              wishlist: result.data.wishlist
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              return {
+                message: error.msg || 'Failed to fetch product details',
+                product: null,
+                variants: [],
+              };
+            }
+            throw error;
+          });
+      };  
+      addToWishList = async (productId: string): Promise<WishlistApiResponse> => {
+        return await this.externalApi
+          .url('wishlist')
+          .post({
+            product: productId
+          })
+          .json((result: WishlistResponse) => {
+            return {
+              message: result.msg,
+              wishlistItem: result.data,
+              status: result.status
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              return {
+                message: error.msg || 'Failed to add product to wishlist',
+                wishlistItem: null,
+                status: false
+              };
+            }
+            throw error;
+          });
+      };
+
+      removeFromWishList = async (wishlistItemId: string): Promise<RemoveWishlistApiResponse> => {
+        return await this.externalApi 
+          .url(`wishlist/remove-wish/${wishlistItemId}`)
+          .put()
+          .json((result: RemoveWishlistResponse) => {
+            return {
+              message: result.msg,
+              status: result.status
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              return {
+                message: error.msg || 'Failed to remove product from wishlist',
+                status: false
+              };
+            }
+            throw error;
+          });
+      };
+
+      
+      
+      placeOrder = async (orderData: any): Promise<any> => {
+        return await this.externalApi
+          .url('user/place-order')
+          .post(orderData)
+          .json((result: any) => {
+            return {
+              message: result.message,
+              status: result.statusCode,
+              orderData: result.data // Include order data for confirmation screen
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              return {
+                message: error.msg || 'Failed to place order',
+                status: false
+              };
+            }
+            throw error;
+          });
+      };
+
+      removeBookmark = async (bookmarkId: string): Promise<any> => {
+        return await this.externalApi
+          .url(`bookmark/${bookmarkId}`) // Use the bookmarkId in the URL path
+          .delete()                      // Simple DELETE request, no body needed
+          .json((result: any) => {
+            return {
+              message: result.msg,
+              status: result.status
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              return {
+                message: error.msg || 'Failed to remove bookmark',
+                status: false
+              };
+            }
+            throw error;
+          });
+      };
+
+      addToBookmark = async (entityId: string, entityType: string): Promise<BookmarkApiResponse> => {
+        return await this.externalApi
+          .url('bookmark')
+          .post({
+            entity: entityId,
+            entityType: entityType
+          })
+          .json((result: BookmarkResponse) => {
+            return {
+              message: result.msg,
+              bookmarkItem: result.data,
+              status: result.status
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              // Handle case where bookmark already exists
+              if (error.code === 400 && error.data === "Bookmark Already Exist") {
+                return {
+                  message: error.data,
+                  bookmarkItem: null,
+                  status: false
+                };
+              }
+              return {
+                message: error.msg || 'Failed to add bookmark',
+                bookmarkItem: null,
+                status: false
+              };
+            }
+            throw error;
+          });
+      };  
   verifyOtp = async ({ otp, email }: { otp: string, email:string}) =>
     await this.externalApi
       .url('otp/verify')
@@ -136,7 +291,7 @@ class ApiClass {
     password,
     countryCode,
     fcmToken,
-    contacts,
+  
   }: LoginParameters): Promise<SignInResponseType> =>
     await this.externalApi
       .url('auth/login')
@@ -145,7 +300,7 @@ class ApiClass {
         password: password,
         fcmToken: fcmToken,
         role: 'user',
-        contacts: contacts,
+       
       })
       .json((result: SignInResponseType) => {
         this.token = result.accessToken;
@@ -305,8 +460,8 @@ class ApiClass {
 
   followUnFollowUseer = async (user: string, followed: boolean) =>
     await this.externalApi
-      .url(followed ? 'user/unfollow' : 'user/follow')
-      .put({ followingUserId: user })
+      .url(followed ? 'social/unfollow-user' : 'social/follow-user')
+      .put({ following: user })
       .json(result => result);
 
   blockUnblockuser = async (user: string, followed: boolean) =>
@@ -792,10 +947,10 @@ class ApiClass {
 
   getUserFollowing = async (): Promise<any> =>
     await this.externalApi
-      .url('user/following')
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+      .url('social/following-list')
+      .headers({
+        accessToken: this.token
+      })
       .get()
       .json(result => result);
   getPostComments = async ({
@@ -962,7 +1117,23 @@ class ApiClass {
       .get()
       .json(result => result.data.data);
 
-  getFeed = async ({
+      uploadPhoto = async (formData: FormData): Promise<any> => {
+        try {
+          const headers = {
+            'Content-Type': 'multipart/form-data',
+            // Add any auth headers if needed
+          };
+          return await this.externalApi
+            .url('media/image')
+            .headers(headers)
+            .post(formData) // Pass the FormData directly
+            .json(result => result);
+        } catch (error) {
+          console.error('API uploadPhoto error:', error);
+          throw error;
+        }
+      };
+      getFeed = async ({
     pageParam = 1,
     token,
   }: {
@@ -977,11 +1148,11 @@ class ApiClass {
       })
       .get()
       .json();
-      console.log(response, 'response')
+      console.log(response.data.posts[1].media, 'response post')
     return {
-      posts: response.data.result.posts,
-      nextPage: response.data.result.pagination.nextPage,
-      hasNextPage: response.data.result.pagination.hasNextPage,
+      posts: response.data.posts,
+      nextPage: response.data.pagination.nextPage,
+      hasNextPage: response.data.pagination.hasNextPage,
     };
   };
 
@@ -1520,7 +1691,7 @@ class ApiClass {
     try {
       const url = `goLive/create`;
       const response = await this.externalApi
-        .url(url)
+        .url('goLive/create')
         .post({ text, visibility, media, streamType, linkedShop, menu })
         .json();
       console.log('🚀 ~ ApiClass ~ response:', response);

@@ -87,11 +87,10 @@ export const useSignInActions = () => {
         email: userInfo.email,
         countryCode:'+91',
         fcmToken: fcmToken,
-        contacts: filteredContacts,
       },
       {
         onSuccess: result => {
-          console.log(result)
+          console.log(result, 'outputresult')
           storage.set(
             'tokensAndQueryId',
             JSON.stringify({
@@ -106,6 +105,7 @@ export const useSignInActions = () => {
               refreshToken: result?.refreshToken,
             })
           );
+          console.log({...result.data.user}, 'result.data.user');
           dispatch(
             setUserInfo({
               ...result.data.user,
@@ -160,7 +160,8 @@ export const useSignInActions = () => {
             }
           } else {
             const errorMessageObject = JSON.parse(err?.message);
-            const errorMessage = errorMessageObject?.data?.message;
+            const errorMessage = errorMessageObject?.message || errorMessageObject.data.message;
+            console.log(errorMessage, 'errorMessage');
             setErrorText(
               errorMessage.toLowerCase().includes('Invalid')
                 ? 'Invalid Password'

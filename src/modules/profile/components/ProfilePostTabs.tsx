@@ -1,6 +1,7 @@
 import { PropsWithChildren } from 'react';
 import { Pressable, View } from 'react-native';
 import Icons from '../../../components/Icons';
+import ProfileWishlist from '../../../../assets/svg/ProfileWishlist';
 
 type Props = {
   index: number;
@@ -33,6 +34,9 @@ const ProfilePostTabs = ({ activeIndex, onPressTabItem }: Omit<Props, 'index'>) 
       <Icons.SmilingFacesIcon />
     </ItemContainer>
     <ItemContainer onPressTabItem={onPressTabItem} activeIndex={activeIndex} index={2}>
+      <ProfileWishlist />
+    </ItemContainer>
+    <ItemContainer onPressTabItem={onPressTabItem} activeIndex={activeIndex} index={3}>
       <Icons.BookMarkIconProfile />
     </ItemContainer>
   </View>

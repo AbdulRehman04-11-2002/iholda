@@ -20,7 +20,7 @@ const CustomErrorModal = ({
       <View className="flex-1 justify-center items-center px-7 bg-black-o-50">
         <Animated.View
           className="justify-center items-center p-4 bg-white rounded-xl py-8 w-full"
-          entering={SlideInDown}>
+         >
           <Text
             className={text({type: 'r20', class: 'mt-4 mb-7'})}
             style={{textAlign: 'center'}}>

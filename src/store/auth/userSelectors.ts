@@ -2,7 +2,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../../store/store';
 import { getMonthAndYear } from '../../utils/helpers';
 
-type UserRootState = Pick<RootState, 'user'>;
+export type UserRootState = Pick<RootState, 'user'>;
 
 export const userSelector = (state: UserRootState) => state.user;
 
@@ -21,15 +21,22 @@ export const usernameSelector = (state: UserRootState) => state.user.user?.userN
 
 export const profileImageSelector = createSelector(userSelector, user => user.user);
 
-export const userCommonInformationSelector = createSelector(userSelector, user => ({
-  id: user.user?._id,
-  phone: user.user?.phone || '',
-  avatar: user.user?.photo || null,
-  username: user.user?.userName || '',
-  fullName:
-    `${user.user?.firstName || ''} ${user.user?.lastName || ''}`.trim() ||
-    user.user?.userName ||
-    '',
-  invitedBy: user.user?.invited_by?.user?.username || 'anon',
-  joinedMonthAndYear: getMonthAndYear(user.user?.dateJoined || ''),
-}));
+export const userCommonInformationSelector = createSelector(
+  userSelector,
+  userData => {
+    console.log("Raw userData in selector:", userData); // Debug log
+    
+    // Handle both nested and non-nested structures
+    const user = userData.user || userData;
+    
+    return {
+      id: user?._id || '',
+      phone: user?.phone || '',
+      avatar: user?.photo || null,
+      username: user?.userName || '',
+      fullName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.userName || '',
+      invitedBy: user?.invitedBy?.user || null,
+      joinedMonthAndYear: user?.dateJoined ? getMonthAndYear(user.dateJoined) : '',
+    };
+  }
+);

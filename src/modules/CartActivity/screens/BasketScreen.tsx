@@ -1,0 +1,176 @@
+import React from "react";
+import { View, Text, TouchableOpacity, FlatList, Image, SafeAreaView, Alert } from "react-native";
+import { useSelector, useDispatch } from "react-redux";
+import AntIcon from 'react-native-vector-icons/AntDesign';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import { 
+  updateQuantity, 
+  toggleSelectItem, 
+  toggleSelectAll,
+} from "../../../store/shopping/shoppingslice";
+import type { RootState } from "../../../store/store";
+import { useNavigation } from "@react-navigation/native";
+import Api from "../../../services/Api";
+
+const BasketScreen = ({ }) => {
+  const dispatch = useDispatch();
+  const navigation: any = useNavigation();
+  const { items, totalAmount, totalQuantity, totalSelectedItems } = useSelector((state: RootState) => state.shoppingSlice);
+  const selectAll = items.length > 0 && items.every(item => item.selected);
+
+  const handleToggleSelectAll = () => {
+    dispatch(toggleSelectAll(!selectAll));
+  };
+          const handleBookmark = async (productId: any) => {
+            try {
+              // You'll need to import your API service here
+              // For example: import { apiService } from "../../../services/api";
+              const response = await Api.addToBookmark(productId, "product");
+              
+              if (response.status) {
+                // Bookmark was created successfully
+                Alert.alert("Success", "Item saved for later");
+              } else {
+                // Handle existing bookmark or other error
+                // If it's just an existing bookmark, we can show a milder message
+                if (response.message === "Bookmark Already Exist") {
+                  Alert.alert("Info", "This item is already saved");
+                } else {
+                  Alert.alert("Error", response.message || "Failed to save item for later");
+                }
+              }
+            } catch (error) {
+              console.error("Error saving bookmark:", error);
+              Alert.alert("Error", "Something went wrong. Please try again.");
+            }
+          };
+
+  const handleToggleSelectItem = (productId, variantId) => {
+    dispatch(toggleSelectItem({ productId, variantId }));
+  };
+
+  const handleUpdateQuantity = (productId, variantId, type) => {
+    const item = items.find(item => item._id === productId && item.variantId === variantId);
+    if (item) {
+      const newQuantity = type === "increase" 
+        ? item.quantity + 1 
+        : Math.max(0, item.quantity - 1);
+      
+      dispatch(updateQuantity({ productId, variantId, quantity: newQuantity }));
+    }
+  };
+
+ 
+
+  const handleCheckout = () => {
+    if (totalSelectedItems === 0) {
+      Alert.alert("No items selected", "Please select at least one item to proceed to checkout");
+      return;
+    }
+    
+    navigation.navigate("CheckoutScreen");
+  };
+
+  const renderItem = ({ item }) => (
+    <View className="flex-row items-center rounded-2xl p-3 border-b border-gray-200 bg-[#F4F4F4] mb-3">
+      {/* Selection Radio Button */}
+      <TouchableOpacity 
+        onPress={() => handleToggleSelectItem(item._id, item.variantId)} 
+        className="mr-4"
+      >
+        <View className={`w-6 h-6 rounded-full border border-gray-400 ${item.selected ? "bg-black" : "bg-white"}`} />
+      </TouchableOpacity>
+
+      {/* Product Image */}
+      <Image source={{ uri: item.image }} className="w-24 h-24 rounded-lg mr-4" />
+
+      {/* Product Info */}
+      <View className="flex-1">
+        <Text className="font-semibold ">{item.name}</Text>
+        <Text className="text-gray-500 text-xs">Price: {item.price} CFA</Text>
+        <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
+        <Text className="text-gray-500 text-xs mb-2">Color: {item.color}</Text>
+        
+        <View className="flex-row justify-between">
+          <View>
+            <Text className="text-green-600 text-xs mb-1">
+              {item.inStock ? "Still in stock" : "Out of stock"}
+            </Text>
+            <View className="p-1 px-2 rounded-full border-[1px] border-black self-start bg-white">
+              <TouchableOpacity onPress={() => handleBookmark(item.variantId)}>
+                <Text className="text-[black] text-xs ">Save for later</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View className="flex-row items-center mr-2">
+            <TouchableOpacity 
+              onPress={() => handleUpdateQuantity(item._id, item.variantId, "decrease")} 
+              className={`p-[4px] px-[6px] ${item.quantity > 1 ? 'bg-[#333333]' : 'bg-red-500'} rounded-full`}
+            >
+              {item.quantity > 1 ? 
+                <Icon name="minus" size={16} color={'white'}/> : 
+                <AntIcon name='close' size={16} color={'white'}/>
+              }
+            </TouchableOpacity>
+            <Text className="px-3">{item.quantity}</Text>
+            <TouchableOpacity 
+              onPress={() => handleUpdateQuantity(item._id, item.variantId, "increase")} 
+              className="p-[4px] px-[6px] bg-[#333333] rounded-full"
+            >
+              <Icon name="plus" size={16} color={'white'}/>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+
+  return (
+    <SafeAreaView className="flex-1 bg-white">
+      <View className="flex-1">
+        {/* Header with total items */}
+        <View className="p-4 border-b border-gray-200 flex-row justify-between items-center">
+          <Text className="text-xl font-bold">My Cart</Text>
+          <Text className="text-gray-600">{totalQuantity} items</Text>
+        </View>
+
+        {/* Select All Radio Button */}
+        <TouchableOpacity onPress={handleToggleSelectAll} className="flex-row items-center p-4">
+          <View className={`w-6 h-6 rounded-full border border-gray-400 mr-2 ${selectAll ? "bg-black" : "bg-white"}`} />
+          <Text className="text-lg font-bold">All</Text>
+        </TouchableOpacity>
+
+        {/* Cart Items */}
+        <FlatList
+          data={items}
+          keyExtractor={(item) => `${item._id}-${item.variantId}`}
+          renderItem={renderItem}
+          ListEmptyComponent={
+            <View className="p-8 items-center">
+              <Text className="text-lg text-gray-500">Your cart is empty</Text>
+            </View>
+          }
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
+        />
+      </View>
+
+      {/* Fixed Total and Checkout Button at Bottom */}
+      {items.length > 0 && (
+        <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-gray-600">Total selected ({totalSelectedItems} items)</Text>
+            <Text className="text-xl font-bold">{totalAmount.toLocaleString()}CFA</Text>
+          </View>
+          <TouchableOpacity 
+            onPress={handleCheckout}
+            className="bg-red-500 p-4 rounded-full"
+          >
+            <Text className="text-white text-center font-bold">Check out</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+};
+
+export default BasketScreen;

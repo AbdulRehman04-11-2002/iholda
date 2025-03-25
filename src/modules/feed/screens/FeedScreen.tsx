@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -67,6 +67,7 @@ const FeedScreen = () => {
   const { newPost } = useSelector(state => state.ui);
   const { token } = useSelector(tokensSelector);
   const { user } = useSelector(userSelector);
+  const hasInitiallyLoaded = useRef(false);
   const queryClient = useQueryClient();
   const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
     'feeds',
@@ -173,7 +174,7 @@ const FeedScreen = () => {
     if (isloading) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
-    console.log(postId, 'pipiipi');
+    
     mutate(
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
@@ -182,13 +183,16 @@ const FeedScreen = () => {
             type: 'success',
             text1: 'Post shared',
           });
+          // Update post data
           queryClient.setQueryData('feeds', oldData => {
-            if (!oldData) return;
+            if (!oldData) return oldData;
             const newData = { ...oldData };
+            // Find and update post in new posts
             const newPostIndex = newPost.findIndex(post => post._id === postId);
             if (newPostIndex !== -1) {
               newPost[newPostIndex].shareCount += 1;
             } else {
+              // Find and update post in existing pages
               newData.pages = newData.pages.map(page => {
                 const postIndex = page.posts.findIndex(post => post._id === postId);
                 if (postIndex !== -1) {
@@ -198,11 +202,17 @@ const FeedScreen = () => {
                 return page;
               });
             }
-
             return newData;
           });
           dispatch(updateShareCount(postId));
         },
+        onError(error) {
+          Toast.show({
+            type: 'error',
+            text1: 'Failed to share post',
+            text2: 'Please try again later',
+          });
+        }
       }
     );
   };
@@ -239,40 +249,26 @@ const FeedScreen = () => {
 
   const ITEM_HEIGHT = newHeight - (newHeight / 100) * 8;
 
-  const onRefresh = () => {
+  const onRefresh = async () => {
     setRefreshing(true);
-    queryClient.setQueryData('feeds', oldData => {
-      if (!oldData) return oldData;
-      const newData = { ...oldData };
-      newData.pages = newData.pages.map(page => {
-        return {
-          ...page,
-          posts: shuffleArray([...page.posts]),
-        };
+    try {
+      await refetch();
+      // Don't manually modify the query cache here
+    } catch (error) {
+      console.error('Refresh error:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to refresh feed',
+        text2: 'Please try again later',
       });
-      return newData;
-    });
-    setRefreshing(false);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   const onEndReached = () => {
-    if (hasNextPage) {
-      fetchNextPage().then(newData => {
-        if (newData) {
-          queryClient.setQueryData('feeds', oldData => {
-            if (!oldData) return oldData;
-            const newDataPages = newData.pages;
-            const updatedPages = oldData.pages.concat(newDataPages).map(page => ({
-              ...page,
-              posts: shuffleArray([...page.posts]),
-            }));
-            return {
-              ...oldData,
-              pages: updatedPages,
-            };
-          });
-        }
-      });
+    if (hasNextPage && !isLoading) {
+      fetchNextPage();
     }
   };
 
@@ -299,9 +295,10 @@ const FeedScreen = () => {
   }, [newPost, queryClient]);
 
   const renderItem = ({ item, index }: any) => {
+    if (!item) return null;
     const isMet = item.met;
     let users = [];
-
+  
     if (item?.met?._id && Array.isArray(item.met.metUsers)) {
       users = item.met.metUsers.map((u: any) => ({ user: u }));
     } else if (item.met && Array.isArray(item.metUsers)) {
@@ -317,10 +314,16 @@ const FeedScreen = () => {
     } else if (item?.user) {
       users = [{ user: item.user }];
     }
+    
     const itemMedia = isMet && item.met._id ? item?.met?.post?.media : item?.media;
     const quizzData = item?.userQuiz?.rawQuizData;
-
-    return !itemMedia && !item?.userQuiz ? null : (
+    
+    // Modified condition to handle product posts without media
+    const shouldRender = (itemMedia?.length > 0) || item?.userQuiz || item?.isJoinToSave || item?.product;
+    
+    if (!shouldRender) return null;
+    
+    return (
       <Pressable
         key={item._id}
         style={{
@@ -351,35 +354,44 @@ const FeedScreen = () => {
           setPostId={setPostId}
           usersData={users}
           users={users}
+          isProductPost={item?.isJoinToSave || !!item?.product}
         />
       </Pressable>
     );
   };
 
-  const getNewData = () => {
-    setIndex(undefined);
-    refetch().finally(() => {
-      setIndex(0);
+  const getNewData = useCallback(async () => {
+    if (isLoading || refreshing) return; // Prevent concurrent requests
+    
+    setRefreshing(true);
+    try {
+      await refetch();
       toTop();
+      setIndex(0);
+      await getUpdatedUserData();
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to refresh feed',
+        text2: 'Please try again later',
+      });
+    } finally {
       setRefreshing(false);
-    });
-    getUpdatedUserData();
-  };
+    }
+  }, [isLoading, refreshing, refetch]);
 
   useEffect(() => {
-    if (isFocused) {
+    if (isFocused && !hasInitiallyLoaded.current) {
       dispatch(setRecordButtonFalse());
       getNewData();
+      hasInitiallyLoaded.current = true;
     }
   }, [isFocused]);
 
   const feedData = useMemo(() => {
     const posts = data?.pages?.flatMap(page => page?.posts) ?? [];
-    if (!refreshing) {
-      return [...newPost, ...posts];
-    }
-    return getShuffledPosts(posts, newPost);
-  }, [data, newPost, refreshing]);
+    return [...newPost, ...posts];
+  }, [data, newPost]);
 
   return (
     <>

@@ -54,11 +54,11 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
         onPressTabItem={onPressTabItem(0)}
         isActive={activeIndex === 0}
       />
-      <ProfileTabItem
+      {/* <ProfileTabItem
         title="Community"
         isActive={activeIndex === 1}
         onPressTabItem={onPressTabItem(1)}
-      />
+      /> */}
       {/* {isAgent && (
       <ProfileTabItem
         title="Work"
@@ -66,7 +66,7 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
         onPressTabItem={onPressTabItem(2)}
       />
     )} */}
-      {isCurrentUser ? (
+      {/* {isCurrentUser ? (
         <ProfileTabItem
           title="Wallet"
           onPressTabItem={onPressTabItem(2)}
@@ -78,9 +78,9 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
           onPressTabItem={onPressTabItem(2)}
           isActive={activeIndex === 2}
         />
-      )}
+      )} */}
       <ProfileTabItem
-        title="Slide"
+        title="Messages"
         isActive={activeIndex === 3}
         onPressTabItem={onPressTabItem(3)}
         unreadCount={isCurrentUser && totalUnread}

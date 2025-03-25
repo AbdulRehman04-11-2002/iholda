@@ -127,6 +127,7 @@ export type VerifyEmailBeforeRegisterResponse = {
   navigateTo?: AuthStackParamKeys;
 };
 
+
 export enum VerifyEmailBeforeRegisterMessage {
   OTP_GENERATED_SUCCESSFULLY = 'OTP generated successfully',
   EMAIL_IS_EXIST = 'Email is already registered',

@@ -382,14 +382,13 @@ const CreateUnlockPinScreen = () => {
   };
 
   const onConfirm = async () => {
-    
+    console.log('pressed')
     mutate(
       {
         email: userInfo.email,
         password: password,
         userName: userInfo.username,
         fcmToken: userInfo?.fcmToken?.length > 0 ? userInfo.fcmToken : '1234567',
-        contacts: filteredContacts,
       },
       {
         onSuccess: result => {

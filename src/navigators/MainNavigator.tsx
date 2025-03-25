@@ -60,6 +60,14 @@ import MyCart from '../modules/restaurants/screens/MyCart';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 import { setChannelName, setStreamRole, setStreamToken } from '../store/golive';
+import ProductDetailScreen from '../modules/feed/screens/ProductDetailScreen';
+import { ShopActivity } from '../modules/CartActivity/ShopActivityStack';
+import CheckoutScreen from '../modules/CartActivity/screens/CheckoutScreen';
+import PaymentMethodScreen from '../modules/CartActivity/screens/PaymentSelectScreen';
+import FriendSelectScreen from '../modules/CartActivity/screens/FriendSelectScreen';
+import DeliverySelectScreen from '../modules/CartActivity/screens/DeliverySelectScreen';
+import DeliveryAddress from '../modules/CartActivity/screens/DeliveryAddress';
+import { SlideRecordScreen } from '../modules/profile/screens/SlideRecordScreen';
 
 const storage = new MMKV();
 
@@ -215,6 +223,18 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             options={commonOptions}
             component={BottomTabsNavigator}
           />
+          < MainStack.Screen
+                  options={commonOptions}
+                  name="SlideRecord"
+                  component={SlideRecordScreen}
+                />
+          <MainStack.Screen name="ProductDetailScreen" options={commonOptions} component={ProductDetailScreen} />
+          <MainStack.Screen name='ShopActivity' options={commonOptions} component={ShopActivity} />
+          <MainStack.Screen name="PaymentSelectScreen" options={commonOptions} component={PaymentMethodScreen} />
+          <MainStack.Screen name="CheckoutScreen" options={commonOptions} component={CheckoutScreen} />
+          <MainStack.Screen name="friend_pay" options={commonOptions} component={FriendSelectScreen} />
+          <MainStack.Screen name = "DeliverySelectScreen" options={commonOptions} component={DeliverySelectScreen} />
+          <MainStack.Screen name = "DeliveryAddressScreen" options={commonOptions} component={DeliveryAddress} />
           <MainStack.Screen
             name="MomentsStackNav"
             options={{ gestureEnabled: false, headerShown: false }}

@@ -1,21 +1,157 @@
-import { Image, Text, View, TouchableOpacity } from 'react-native';
-import BorderedText from '../../../modules/feed/components/BorderedText';
+import React from 'react';
+import { Image, Text, View, TouchableOpacity, Alert } from 'react-native';
+import { useNavigation } from '@react-navigation/native'; // Import navigation hook
 import { text } from '../../../theme/text';
 import { width } from '../../../utils/helpers';
-import { UserMoment } from '../types';
-import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { User } from '../../../types/AuthTypes';
+import Favourite from '../../../../assets/svg/Favourite';
 
 type Props = {
   sendData?: boolean;
   index: number;
   activeIndex: number;
   item: any;
-  onPress?: (val: any) => void;
   user: User | null;
+  userName?: string;
 };
 
-const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) => {
+const ProfilePostItem = ({ 
+  user, 
+  item, 
+  sendData, 
+  activeIndex, 
+  userName 
+}: Props) => {
+  const navigation = useNavigation(); // Use navigation hook
+
+  // Handle product detail navigation for wishlist
+  const handleProductDetailNavigation = (data: any) => {
+    console.log(userName , 'userName')
+    navigation.navigate('ProductDetailScreen', { 
+      item: data, 
+      initialVariant: data.variant,
+      Wishlist: data.Wishlist
+    });
+  };
+
+  // Wishlist specific rendering
+  if (activeIndex === 2) {
+    // Determine the product details
+    const productDetails = item?.product?.product || item?.product;
+    const productImage = productDetails?.image?.mediaId || '';
+    const productName = productDetails?.name || 'Wishlist Item';
+    const productPrice = item?.product?.price || 'N/A';
+
+    return (
+      <View>
+        {userName ? (
+          <Text 
+            className={text({ type: 'b16', class: 'px-4 pb-2 font-semibold text-gray-500' })}
+          >
+            @{userName}'s Wish list
+          </Text>
+        ) : <Text 
+        className={text({ type: 'b16', class: 'px-4 pb-2 font-semibold text-gray-500' })}
+      >
+        Wish list
+      </Text>}
+        <View
+          style={[
+            {
+              height: width / 2,
+              width: width,
+              paddingHorizontal: 4,
+              marginBottom: 10,
+            },
+          ]}
+        >
+          <View 
+            className="flex-row  bg-white rounded-lg shadow-md"
+            style={{ 
+              height: '100%', 
+              padding: 10,
+            }}
+          >
+            <View 
+              className="mr-4"
+              style={{ 
+                width: width / 2.5, 
+                height: '100%' 
+              }}
+            >
+              <Image
+                className="h-full w-full rounded-lg"
+                source={{
+                  uri: getImageLink(productImage),
+                }}
+                resizeMode="cover"
+              />
+            </View>
+            <View className="flex-1 mt-[7%]">
+              <Text 
+                numberOfLines={2} 
+                className={text({ type: 'b16', class: 'font-semibold mb-2' })}
+              >
+                {productName}
+              </Text>
+              <Text 
+                className={text({ type: 'b14', class: 'text-gray-600 mb-2' })}
+              >
+                Price: {productPrice} CFA
+              </Text>
+              <View className='flex-1 mb-4'>
+              <View className='flex-row justify-between items-center mt-auto'>
+                <View className='px-2 bg-[#FF04F2] rounded-full py-1.5'><Favourite height={18} width={18}/></View>
+              <TouchableOpacity 
+                onPress={() => {
+                  console.log('Wishlist Item Pressed:', item);
+                  
+                  const productVariant = item?.product;
+                  const productDetails = productVariant?.product;
+                  
+                  console.log('Product Variant:', productVariant);
+                  console.log('Product Details:', productDetails);
+                  
+                  if (!productDetails || !productVariant) {
+                    Alert.alert('Error', 'Unable to load product details');
+                    return;
+                  }
+                  
+                  handleProductDetailNavigation({
+                    _id: productDetails?._id,
+                    name: productDetails?.name,
+                    description: productDetails?.description,
+                    shop: productDetails?.shop,
+                    variant: {
+                      _id: productVariant?._id,
+                      color: productVariant?.color,
+                      size: productVariant?.size,
+                      price: productVariant?.price,
+                      stock: productVariant?.stock
+                    },
+                    Wishlist: userName ? true : false
+                  });
+                }}
+                className="px-4 "
+              >
+                <Text 
+                  className={text({ type: 'b12', class: 'text-black font-bold' })}
+                >
+                  View
+                </Text>
+              </TouchableOpacity>
+              </View>
+              </View>
+            </View>
+            
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  // Existing logic for other tabs
   const userQuiz = item?.post?.userQuiz ?? item?.userQuiz;
   const met = item?.post?.met ?? item?.met;
 
@@ -42,19 +178,23 @@ const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) 
   const itemMedia = isMet ? itemMediaLinks ?? [] : itemMediaLinks;
 
   const media = userQuiz ? [userQuiz?.recording ?? userQuiz.recording] : itemMedia;
-  const getOtheruser = () => {
-    return users?.find((e: any) => e._id !== user?._id);
+
+  // Handle navigation for other tabs
+  const handleNavigation = () => {
+    if (activeIndex === 3) {
+      // Navigate to FeedDetailView for moments tab
+      navigation.navigate('FeedDetailView', { 
+        item: {
+          users,
+          bookmark: sendData ? { ...item, post: item, users: users, media: media } : {},
+        }
+      });
+    }
   };
 
   return (
     <TouchableOpacity
-      onPress={() =>
-        onPress &&
-        onPress({
-          users,
-          bookmark: sendData ? { ...item, post: item, users: users, media: media } : {},
-        })
-      }
+      onPress={handleNavigation}
       style={[
         {
           height: width / 2.4,
@@ -81,10 +221,8 @@ const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) 
           }}
         />
       )}
-      {/* {} */}
       {metCount ? (
         <View className="absolute z-20 right-4 top-2 items-center justify-center">
-          {/* {metCount ? <BorderedText size={30}>{metCount}</BorderedText> : null} */}
           <Text
             style={{
               fontSize: 26,
@@ -100,7 +238,7 @@ const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) 
           </Text>
         </View>
       ) : null}
-      {activeIndex === 2 ? (
+      {activeIndex === 3 ? (
         <View className="absolute z-20 bottom-0 left-0 pl-2 py-2 w-full flex-row overflow-hidden items-center bg-black-o-20">
           <View className="flex-row items-center">
             <View className={`rounded-full border-2 border-saffron ${users[1] ? '' : 'mr-2'}`}>
@@ -141,18 +279,6 @@ const ProfilePostItem = ({ user, item, onPress, sendData, activeIndex }: Props) 
                 className="rounded-full h-6 w-6 "
               />
             </View>
-            {/* {users[1] ? (
-              <View className="overflow-hidden rounded-full border-2 border-green-500 right-2">
-                <View className="overflow-hidden rounded-full border-2 border-white ">
-                  <Image
-                    source={{
-                      uri: getImageLink(users[1]?.user?.photo?.mediaId ?? ''),
-                    }}
-                    className=" rounded-full h-6 w-6"
-                  />
-                </View>
-              </View>
-            ) : null} */}
           </View>
           <Text
             numberOfLines={1}

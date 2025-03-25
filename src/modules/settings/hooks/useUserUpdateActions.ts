@@ -45,8 +45,11 @@ export const useUserUpdateActions = () => {
   };
 
   const handleNamePress = async values => {
-    const trimmedName = values.name.trim();
-    await handleUpdateSetting({ name: trimmedName });
+    
+    const trimmedName = values.firstName.trim();
+    console.log("Values passed to handleNamePress:", values);
+    console.log("Trimmed firstName:", trimmedName); 
+    await handleUpdateSetting({ firstName: trimmedName });
     navigation.goBack();
   };
 
@@ -106,53 +109,56 @@ export const useUserUpdateActions = () => {
     username,
     location,
     address,
-    name,
+    firstName,
   }: any) => {
+    console.log(firstName, 'firstName');
     setLoading(true);
-    console.log('user linkks: ', userLinks);
-    console.log(userData.location, 'oioioio', address);
-    const formData = new FormData();
-    formData.append('firstName', name ? name : userData.firstName);
-    formData.append('lastName', userData.lastName);
-    if (userData.bio) formData.append('bio', userData.bio);
-    formData.append('address', address ? address : userData.address);
-    formData.append('userName', username ? username : userData.userName);
-    formData.append('location[type]', 'Point');
-    const longitude =
-      location?.longitude || location?.coordinates?.[0] || userData.location.coordinates[0];
-    const latitude =
-      location?.latitude || location?.coordinates?.[1] || userData.location.coordinates[1];
-    formData.append('location[coordinates][0]', longitude);
-    formData.append('location[coordinates][1]', latitude);
+    
+    // Create JSON data object instead of FormData
+    const requestData = {
+      firstName: firstName ? firstName : userData.firstName,
+      lastName: userData.lastName,
+      bio: userData.bio || undefined, // Only include if it exists
+      address: address ? address : userData.address,
+      username: username ? username : userData.userName,
+      location: {
+        type: "Point",
+        coordinates: [
+          location?.longitude || location?.coordinates?.[0] || userData.location.coordinates[0],
+          location?.latitude || location?.coordinates?.[1] || userData.location.coordinates[1]
+        ]
+      },
+      socialLinks: []
+    };
+    
+    // Handle social links
     const maxLinks = Math.max(userData.socialLinks.length, userLinks?.socialLinks?.length || 0);
     for (let i = 0; i < maxLinks; i++) {
-      formData.append(
-        `socialLinks[${i}][platform]`,
-        userLinks?.socialLinks?.[i]?.platform || userData.socialLinks[i]?.platform || ''
-      );
-      formData.append(
-        `socialLinks[${i}][link]`,
-        userLinks?.socialLinks?.[i]?.link || userData.socialLinks[i]?.link || ''
-      );
+      requestData.socialLinks.push({
+        platform: userLinks?.socialLinks?.[i]?.platform || userData.socialLinks[i]?.platform || '',
+        link: userLinks?.socialLinks?.[i]?.link || userData.socialLinks[i]?.link || ''
+      });
     }
-    {
-      image &&
-        formData.append('photo', {
-          uri: image,
-          name: 'photo.jpg',
-          type: 'image/jpeg',
-        });
-    }
+    
+    // Log the complete JSON request for debugging
+    console.log('Complete JSON request:', JSON.stringify(requestData, null, 2));
+    
     try {
+      // For image uploads, you'd need to handle separately or use a different approach
+      // as images can't be directly included in JSON
+      // This example focuses on sending the text data as JSON
       const response = await wretch(`${Api.baseUrl}user`)
-        .headers({ 'Content-Type': 'multipart/form-data', accessToken: token })
-        .put(formData)
+        .headers({ 
+          'Content-Type': 'application/json', 
+          accessToken: token 
+        })
+        .put(JSON.stringify(requestData))
         .json();
-
-      console.log('Link update res: ', response?.data.user);
+  
+      console.log('Update response:', response?.data.user);
       dispatch(
         setUserInfo({
-          ...response?.data.user,
+          ...response?.data,
           plasticAgent: response?.data?.plasticAgent,
         })
       );
@@ -161,8 +167,17 @@ export const useUserUpdateActions = () => {
         text1: 'Profile Updated Successfully',
       });
     } catch (error) {
-      const errorText = JSON.parse(error.message);
-      console.log('Err Message: ', errorText);
+      console.log('Original error:', error);
+      let errorText;
+      try {
+        errorText = JSON.parse(error.message);
+      } catch (parseError) {
+        console.log('Error parsing error message:', error.message);
+        errorText = { message: error.message };
+      }
+      console.log('Error details:', errorText);
+      
+      // Rest of your error handling code
       if (errorText.message === 'Username already exist') {
         Toast.show({
           type: 'error',
@@ -181,6 +196,7 @@ export const useUserUpdateActions = () => {
         Toast.show({
           type: 'error',
           text1: 'Unexpected error occurred',
+          text2: errorText.message
         });
       }
     } finally {

@@ -1,0 +1,447 @@
+import React, { useEffect, useState } from "react";
+import { 
+  View, 
+  Text, 
+  TouchableOpacity, 
+  Image, 
+  SafeAreaView, 
+  ScrollView,
+  TextInput,
+  Alert
+} from "react-native";
+import { useSelector, useDispatch } from "react-redux";
+import Icon from 'react-native-vector-icons/Feather';
+import AntIcon from 'react-native-vector-icons/AntDesign';
+import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
+import { updateQuantity, removeFromCart } from "../../../store/shopping/shoppingslice";
+import { 
+  updateDirectPurchaseQuantity, 
+  removeDirectPurchaseItem, 
+  setDirectPurchase,
+  setSelectedUserId,
+  setDeliveryAddress,
+  setPaymentMethod,
+  setDeliveryFee,
+  applyDiscount,
+
+} from "../../../store/shopping/checkoutslice";
+import type { RootState } from "../../../store/store";
+import { useNavigation } from "@react-navigation/native";
+import Api from "../../../services/Api";
+
+const CheckoutScreen = ({ route }) => {
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
+  
+  // Get state from Redux
+  const { items, totalAmount } = useSelector((state: RootState) => state.shoppingSlice);
+  const { 
+    directPurchaseItems, 
+    isDirectPurchaseMode,
+    selectedUserId, 
+    paymentMethod, 
+    deliveryFee, 
+    discount, 
+    discountCode,
+    delivery 
+  } = useSelector((state: RootState) => state.checkout);
+  
+  // Check if we're coming from product detail with direct purchase
+  const directPurchase = route.params?.directPurchase;
+  const directProduct = route.params?.product;
+  
+  // State for submitting order
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
+  
+  // Initialize direct purchase from route params if needed
+  useEffect(() => {
+    if (directPurchase && directProduct && directPurchaseItems.length === 0) {
+      dispatch(setDirectPurchase(directProduct));
+    }
+  }, [directPurchase, directProduct]);
+  
+  // Determine which items to show
+  const cartItems = items.filter(item => item.selected);
+  const productsToShow = isDirectPurchaseMode ? directPurchaseItems : cartItems;
+  console.log(productsToShow, 'productsToShow');
+  // Calculate subtotal
+  const subtotal = isDirectPurchaseMode 
+    ? directPurchaseItems.reduce((total, item) => total + (item.price * item.quantity), 0)
+    : totalAmount;
+  
+  // Calculate the final total
+  const finalTotal = subtotal + deliveryFee - discount;
+  
+  // Effect to get user ID from route params
+  useEffect(() => {
+    if (route.params?.selectedUserId) {
+      dispatch(setSelectedUserId(route.params.selectedUserId));
+    }
+  }, [route.params?.selectedUserId]);
+
+  // Effect to get delivery address from route params
+  useEffect(() => {
+    if (route.params?.deliveryAddress) {
+      dispatch(setDeliveryAddress(route.params.deliveryAddress));
+    }
+  }, [route.params?.deliveryAddress]);
+
+  // Effect to get payment method from route params
+  useEffect(() => {
+    if (route.params?.paymentMethod) {
+      dispatch(setPaymentMethod(route.params.paymentMethod));
+    }
+  }, [route.params?.paymentMethod]);
+
+  // Handle quantity updates for direct purchase items
+  const handleDirectQuantityUpdate = (index, action) => {
+    if (action === "increase") {
+      const currentQuantity = directPurchaseItems[index].quantity;
+      dispatch(updateDirectPurchaseQuantity({ index, quantity: currentQuantity + 1 }));
+    } else if (action === "decrease") {
+      const currentQuantity = directPurchaseItems[index].quantity;
+      
+      if (currentQuantity > 1) {
+        dispatch(updateDirectPurchaseQuantity({ index, quantity: currentQuantity - 1 }));
+      } else {
+        // If quantity would be 0, ask if user wants to remove
+        Alert.alert(
+          "Remove Item",
+          "Do you want to remove this item?",
+          [
+            { text: "Cancel", style: "cancel" },
+            { 
+              text: "Remove", 
+              style: "destructive", 
+              onPress: () => {
+                dispatch(removeDirectPurchaseItem(index));
+                if (directPurchaseItems.length <= 1) {
+                  // If all items removed, go back
+                  navigation.goBack();
+                }
+              } 
+            }
+          ]
+        );
+      }
+    }
+  };
+
+   const handleBookmark = async (productId: any) => {
+      try {
+        // You'll need to import your API service here
+        // For example: import { apiService } from "../../../services/api";
+        const response = await Api.addToBookmark(productId, "product");
+        
+        if (response.status) {
+          // Bookmark was created successfully
+          Alert.alert("Success", "Item saved for later");
+        } else {
+          // Handle existing bookmark or other error
+          // If it's just an existing bookmark, we can show a milder message
+          if (response.message === "Bookmark Already Exist") {
+            Alert.alert("Info", "This item is already saved");
+          } else {
+            Alert.alert("Error", response.message || "Failed to save item for later");
+          }
+        }
+      } catch (error) {
+        console.error("Error saving bookmark:", error);
+        Alert.alert("Error", "Something went wrong. Please try again.");
+      }
+    };
+
+  // Handle quantity updates for cart items
+  const handleCartQuantityUpdate = (productId, variantId, action) => {
+    const item = items.find(item => item._id === productId && item.variantId === variantId);
+    
+    if (item) {
+      if (action === "decrease" && item.quantity <= 1) {
+        // If quantity would be 0, ask if user wants to remove
+        Alert.alert(
+          "Remove Item",
+          "Do you want to remove this item?",
+          [
+            { text: "Cancel", style: "cancel" },
+            { 
+              text: "Remove", 
+              style: "destructive", 
+              onPress: () => {
+                dispatch(removeFromCart({ productId, variantId }));
+                // If this was the last item, go back
+                if (cartItems.length <= 1) {
+                  navigation.goBack();
+                }
+              } 
+            }
+          ]
+        );
+      } else {
+        const newQuantity = action === "increase" 
+          ? item.quantity + 1 
+          : Math.max(1, item.quantity - 1);
+        
+        dispatch(updateQuantity({ productId, variantId, quantity: newQuantity }));
+      }
+    }
+  };
+
+  const handleApplyDiscount = () => {
+    if (discountCodeInput.trim() !== "") {
+      // Here you would typically validate the discount code with an API
+      // For demo purposes, just apply a fixed discount
+      dispatch(applyDiscount({ code: discountCodeInput, amount: 500 }));
+    }
+  };
+
+  // Function to prepare order items format for API
+  const prepareOrderItems = () => {
+    return productsToShow.map(item => ({
+      itemId: item.variantId,
+      shopId: item.shopId,
+      quantity: String(item.quantity)
+    }));
+  };
+
+  // Handle Order Now button press
+  const handleOrderNow = async () => {
+    if (!selectedUserId) {
+      Alert.alert("Error", "Please select who to deliver to");
+      return;
+    }
+  
+    if (!delivery.deliveryAddress) {
+      Alert.alert("Error", "Please enter a delivery address");
+      return;
+    }
+  
+    try {
+      setIsSubmitting(true);
+      
+      const orderRequest = {
+        items: prepareOrderItems(),
+        paymentMethod: paymentMethod,
+        deliveryAddress: delivery.deliveryAddress,
+        deliveredTo: selectedUserId,
+      };
+      console.log(orderRequest, 'orderRequest')
+      const response = await Api.placeOrder(orderRequest);
+      
+      if (response.status) {
+        // Order was successful
+        Alert.alert(
+          "Success", 
+          response.message || "Your order has been placed successfully!",
+        );
+      } else {
+        console.log(response, 'responseData')
+        // API returned failure status
+        Alert.alert("Error", response.message || "There was a problem placing your order. Please try again.");
+      }
+    } catch (error) {
+      console.error("Order error:", error);
+      Alert.alert("Error", error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const renderProduct = (item, index) => (
+    <View key={`${item._id || index}-${item.variantId || index}`} className="flex-row items-center p-3 border-b border-gray-200 bg-[#F4F4F4] mb-3 rounded-2xl">
+      {/* Product Image */}
+      <Image source={{ uri: item.image }} className="w-20 h-20 rounded-lg mr-4" />
+      
+      {/* Product Info */}
+      <View className="flex-1">
+        <View className="flex-row justify-between items-start">
+          <Text className="font-semibold">{item.name}</Text>
+        </View>
+        <Text className="text-xs text-gray-500">Price:{(item.price * item.quantity).toLocaleString()}CFA</Text>
+        <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
+        <Text className="text-xs text-green-400 mt-4">Still in stock</Text>
+        {/* Quantity controls */}
+        <View className="flex-row justify-between items-center mt-1">
+            <TouchableOpacity onPress={()=> handleBookmark(item?.variantId)} className="p-1 px-2 rounded-full border-[1px] border-black self-start bg-white">
+                <View>
+                <Text className="text-[black] text-xs ">Save for later</Text>
+                </View>
+            </TouchableOpacity>
+        
+        <View className="flex-row items-center ">
+          <TouchableOpacity 
+            onPress={() => isDirectPurchaseMode 
+              ? handleDirectQuantityUpdate(index, "decrease") 
+              : handleCartQuantityUpdate(item._id, item.variantId, "decrease")} 
+            className={`p-[3px] px-[4px] ${item.quantity > 1 ? 'bg-[#333333]' : 'bg-red-500'} rounded-full`}
+          >
+            {item.quantity > 1 ? 
+              <FontAwesomeIcon name="minus" size={16} color={'white'}/> : 
+              <AntIcon name='close' size={16} color={'white'}/>
+            }
+          </TouchableOpacity>
+          <Text className="px-2">{item.quantity}</Text>
+          <TouchableOpacity 
+            onPress={() => isDirectPurchaseMode 
+              ? handleDirectQuantityUpdate(index, "increase") 
+              : handleCartQuantityUpdate(item._id, item.variantId, "increase")} 
+            className="p-[3px] px-[5px] bg-[#333333] rounded-full"
+          >
+            <FontAwesomeIcon name="plus" size={16} color={'white'}/>
+          </TouchableOpacity>
+        </View>
+        </View>
+      </View>
+    </View>
+  );
+
+  return (
+    <SafeAreaView className="flex-1 bg-white">
+      {/* Header */}
+      <View className="flex-row items-center p-4 border-b border-gray-200">
+        <TouchableOpacity onPress={() => navigation.goBack()} className="mr-4">
+          <Icon name="chevron-left" size={24} color="#000" />
+        </TouchableOpacity>
+        <Text className="text-xl font-bold self-center">Back</Text>
+        <Text className="text-xl font-bold self-center">Checkout</Text>
+      </View>
+
+      <ScrollView className="flex-1">
+        {/* Products */}
+        <View className="p-4">
+          {productsToShow.length > 0 ? (
+            productsToShow.map((item, index) => renderProduct(item, index))
+          ) : (
+            <View className="p-8 items-center">
+              <Text className="text-lg text-gray-500">No items to checkout</Text>
+            </View>
+          )}
+        </View>
+
+        {/* Only show the rest if we have products */}
+        {productsToShow.length > 0 && (
+          <>
+          <View className="p-4 border-t border-gray-200">
+              <Text className="font-semibold mb-3">Delivery method:</Text>
+              <View className="flex-row items-center justify-between mb-2">
+                <View className="flex-row items-center">
+                  <Text className="ml-2">Standard Delivery (1-3 days)</Text>
+                </View>
+                <RadioButton selected={deliveryFee === 0} onSelect={() => dispatch(setDeliveryFee(0))} />
+              </View>
+              <View className="flex-row items-center justify-between">
+                <View className="flex-row items-center">
+                  <Text className="ml-2">Express Delivery (Same day)</Text>
+                </View>
+                <RadioButton selected={deliveryFee === 1000} onSelect={() => dispatch(setDeliveryFee(1000))} />
+              </View>
+            </View>
+            {/* Delivery Address */}
+            <TouchableOpacity onPress={() => navigation.navigate('DeliverySelectScreen')} className="p-4 border-t border-gray-200">
+              <View className="flex-row justify-between items-center mb-2">
+                <Text className="font-semibold">Delivery to:</Text>
+                <View className="flex-row items-center">
+                  <Text className="text-blue-500">Select</Text>
+                  <Icon name="chevron-right" size={20} className="mt-[1px]"/>
+                </View>
+              </View>
+              <Text className="text-gray-600">{selectedUserId ? "Selected" : "Not selected"}</Text>
+            </TouchableOpacity>
+
+            {/* Delivery method options */}
+            <TouchableOpacity onPress={() => navigation.navigate('DeliveryAddressScreen')} className="p-4 border-t border-gray-200">
+              <View className="flex-row justify-between items-center mb-2">
+                <Text className="font-semibold">Delivery Address</Text>
+                <View className="flex-row items-center">
+                  <Text className="text-blue-500">Select</Text>
+                  <Icon name="chevron-right" size={20} className="mt-[1px]"/>
+                </View>
+              </View>
+              <Text className="text-gray-600">{delivery.deliveryAddress}</Text>
+            </TouchableOpacity>
+
+            {/* Payment Method */}
+            <TouchableOpacity onPress={() => navigation.navigate('PaymentSelectScreen')} className="p-4 border-t border-gray-200">
+              <View className="flex-row justify-between items-center mb-2">
+                <Text className="font-semibold">Payment method</Text>
+                <View className="flex-row items-center">
+                  <Text className="text-blue-500">Select</Text>
+                  <Icon name="chevron-right" size={20} className="mt-[1px]"/>
+                </View>
+              </View>
+              <Text className="text-gray-600">{ paymentMethod}</Text>
+            </TouchableOpacity>
+
+            {/* Discount Code */}
+            <View className="p-4 border-t border-gray-200">
+              <View className="flex-row justify-between">
+                <TextInput
+                  className="border border-gray-300 rounded-lg p-3 bg-gray-300 px-8 w-max"
+                  placeholderTextColor={'black'}
+                  placeholder="Discount code"
+                  value={discountCodeInput}
+                  onChangeText={setDiscountCodeInput}
+                />
+                <TouchableOpacity 
+                  onPress={handleApplyDiscount}
+                  className="bg-gray-600 rounded-lg justify-center items-center px-4"
+                >
+                  <Text className="text-white px-2">Apply</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Order Summary */}
+            <View className="p-4 border-t border-gray-200">
+              <Text className="font-semibold mb-3">Order Summary:</Text>
+              <View className="flex-row justify-between mb-2">
+                <Text className="text-gray-600">Subtotal</Text>
+                <Text>{subtotal.toLocaleString()} CFA</Text>
+              </View>
+              <View className="flex-row justify-between mb-2">
+                <Text className="text-gray-600">Delivery fee</Text>
+                <Text>{deliveryFee.toLocaleString()} CFA</Text>
+              </View>
+              {discount > 0 && (
+                <View className="flex-row justify-between mb-2">
+                  <Text className="text-gray-600">Discount</Text>
+                  <Text className="text-green-600">-{discount.toLocaleString()} CFA</Text>
+                </View>
+              )}
+              <View className="flex-row justify-between mt-2 pt-2 border-t border-gray-200">
+                <Text className="font-bold">Total</Text>
+                <Text className="font-bold text-lg">{finalTotal.toLocaleString()} CFA</Text>
+              </View>
+            </View>
+          </>
+        )}
+      </ScrollView>
+
+      {/* Order Button */}
+      {productsToShow.length > 0 && (
+        <View className="p-4 border-t border-gray-200">
+          <TouchableOpacity 
+            onPress={handleOrderNow}
+            className="bg-red-500 p-4 rounded-full"
+            disabled={isSubmitting}
+          >
+            <Text className="text-white text-center font-bold">
+              {isSubmitting ? "Processing..." : "Order now"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+};
+
+// Simple RadioButton component
+const RadioButton = ({ selected, onSelect }) => (
+  <TouchableOpacity onPress={onSelect}>
+    <View className={`w-5 h-5 rounded-full border-2 border-gray-400 justify-center items-center`}>
+      {selected && <View className="w-3 h-3 rounded-full bg-black" />}
+    </View>
+  </TouchableOpacity>
+);
+
+export default CheckoutScreen;

@@ -312,14 +312,175 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
 
-  const { startUpload, abortUpload } = useFileUpload<UploadItemI>({
-    url: `${Api.baseUrl}post/upload`,
-    field: 'media',
-    // Below options are optional
-    method: 'POST',
-    onProgress,
-    headers,
-  });
+  // Modify startUpload to accept an existing uploadId parameter
+  const startUpload = async (fileData, mediaType, uploadId) => {
+    console.log('startUpload function called with:', { fileData, mediaType, uploadId });
+    try {
+      // Use the passed uploadId instead of generating a new one
+      const trackingId = uploadId || generateUniqueId();
+      
+      // Only create progress tracking if not already created
+      if (!uploadId) {
+        dispatch(
+          addPost({
+            thumbnail: fileData.uri,
+            id: trackingId,
+            isCompleted: false,
+            progress: 0,
+          })
+        );
+      }
+      
+      // Update progress to show upload started
+      dispatch(
+        updateProgress({
+          id: trackingId,
+          progress: 10, // Starting progress
+        })
+      );
+      
+      // Create form data for the file
+      const formData = new FormData();
+      formData.append('file', {
+        uri: fileData.uri,
+        type: fileData.type,
+        name: fileData.name,
+      });
+      
+      // Determine the endpoint based on media type
+      let endpoint = '';
+      if (mediaType === 'image') {
+        endpoint = '/api/media/upload/images';
+      } else if (mediaType === 'video') {
+        endpoint = '/api/media/upload/videos';
+      } else if (mediaType === 'thumbnail') {
+        endpoint = '/api/media/upload/images'; // Thumbnails use the images endpoint
+      }
+      
+      // Make the API request
+      const response = await fetch(Api.baseUrl + endpoint, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Authorization': `Bearer ${storage.getString('accessToken')}`,
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      
+      const responseData = await response.json();
+      
+      if (responseData.code !== 200 && responseData.code !== undefined) {
+        // For errors, complete the progress with error flag
+        dispatch(completeProgress({ id: trackingId }));
+        return {
+          status: responseData.code || 500,
+          message: responseData.msg || 'Upload failed',
+          id: trackingId,
+          mediaType: mediaType
+        };
+      }
+      
+      // Update progress as upload completes - only if this is the final step
+      if (mediaType !== 'thumbnail') {
+        dispatch(
+          updateProgress({
+            id: trackingId,
+            progress: 100, // Complete the progress
+          })
+        );
+      } else {
+        // For thumbnail, we're in a multi-step process, so don't show 100% yet
+        dispatch(
+          updateProgress({
+            id: trackingId,
+            progress: 60,
+          })
+        );
+      }
+      
+      // Always return the same ID that was used for tracking
+      return {
+        status: responseData.code || 200,
+        data: responseData.data,
+        message: responseData.msg || 'Upload successful',
+        id: trackingId,
+        mediaType: mediaType
+      };
+      
+    } catch (error) {
+      console.error('Upload error:', error);
+      // Complete the progress to remove it on error
+      if (uploadId) {
+        dispatch(completeProgress({ id: uploadId }));
+      }
+      return {
+        status: 500,
+        message: 'Upload failed: ' + error.message,
+        error: error.message,
+        id: uploadId || generateUniqueId(),
+        mediaType: mediaType
+      };
+    }
+  };
+
+  const uploadVideoWithThumbnail = async (videoFile, thumbnailFile, trackingId) => {
+    try {
+      // First upload the video - using the same tracking ID for both steps
+      const videoResult = await startUpload(videoFile, 'video', trackingId);
+      
+      if (videoResult.status !== 200) {
+        // Handle error - complete the progress to remove it
+        dispatch(completeProgress({ id: trackingId }));
+        return videoResult; // Return early if video upload failed
+      }
+      
+      // Update progress to show video uploaded, thumbnail starting
+      dispatch(
+        updateProgress({
+          id: trackingId,
+          progress: 60, // Video done, now working on thumbnail
+        })
+      );
+      
+      // Then upload the thumbnail - using the same tracking ID
+      const thumbnailResult = await startUpload(thumbnailFile, 'thumbnail', trackingId);
+      
+      // If thumbnail upload fails, remove the progress indicator
+      if (thumbnailResult.status !== 200) {
+        dispatch(completeProgress({ id: trackingId }));
+      } else {
+        // Now we can show 100% completion since both uploads are done
+        dispatch(
+          updateProgress({
+            id: trackingId,
+            progress: 100,
+          })
+        );
+      }
+      
+      // Combine the results
+      return {
+        status: thumbnailResult.status === 200 ? 200 : thumbnailResult.status,
+        data: {
+          video: videoResult.data && videoResult.data[0],
+          thumbnail: thumbnailResult.data && thumbnailResult.data[0]
+        },
+        message: thumbnailResult.status === 200 ? 'Upload successful' : thumbnailResult.message,
+        id: trackingId
+      };
+    } catch (error) {
+      console.error('Combined upload error:', error);
+      // Complete the progress to remove it on error
+      dispatch(completeProgress({ id: trackingId }));
+      return {
+        status: 500,
+        message: 'Upload failed: ' + error.message,
+        error: error.message,
+        id: trackingId
+      };
+    }
+  };
+  
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
     const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;
@@ -538,104 +699,116 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
   };
 
-  const createPost = (filesData: any) => {
+  const createPost = (filesData) => {
     console.log('🚀 ~ createPost ~ filesData:', filesData);
+    
+    // Handle errors and inappropriate content
     if (filesData?.status === 400) {
       Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
+    
     if (filesData?.status !== 200) {
-      Alert.alert('Error', 'Something went wrong.');
+      const errorMessage = filesData?.message || 'Something went wrong.';
+      Alert.alert('Error', errorMessage);
       dispatch(completeProgress({ id: filesData?.id }));
-      throw new Error('Post create error:' + filesData?.resData?.message);
       return;
     }
-    console.log('🚀 ~ postData68 ~ filesData:', filesData?.resData.data?.data);
-
-    const reqObj: any = {
+    
+    // Extract media data
+    let mediaData = {};
+    try {
+      if (filesData.resData?.data?.data) {
+        mediaData = filesData.resData.data.data;
+      }
+    } catch (error) {
+      console.error('Error parsing media data:', error);
+      Alert.alert('Error', 'Failed to process media data');
+      dispatch(completeProgress({ id: filesData?.id }));
+      return;
+    }
+    
+    // Create the request object
+    const reqObj = {
       visibility: 'Public',
       hexCode: TEXT_POST_COLOR,
     };
-    if (postCaption) reqObj['subText'] = postCaption;
-    if (caption) reqObj['text'] = caption;
+    
+    if (postCaption) reqObj.subText = postCaption;
+    if (caption) reqObj.text = caption;
+    
+    // Handle private messages
     if (selectedUsers && selectedUsers.length > 0) {
-      reqObj['receiver'] = selectedUsers[0]._id;
-      reqObj['visibility'] = 'Private';
+      reqObj.receiver = selectedUsers[0]._id;
+      reqObj.visibility = 'Private';
     }
-    reqObj['media'] = filesData?.resData.data?.data?.media;
-    const videothumbnail = filesData?.resData.data?.data?.thumbnail;
-    if (videothumbnail) reqObj['thumbnail'] = videothumbnail;
-
-    if (filesData?.resData.data?.data?.audio)
-      reqObj['audio'] = filesData?.resData.data?.data?.audio;
-
-    console.log('🚀 ~ postData ~ reqObj:', reqObj);
-
+    
+    // Add media to request object
+    reqObj.media = [];
+    
+    // Add videos if present
+    if (mediaData.videos && mediaData.videos.length > 0) {
+      mediaData.videos.forEach(video => {
+        reqObj.media.push({
+          mediaId: typeof video === 'string' ? video : video,
+          mediaType: 'video/mp4'
+        });
+      });
+    }
+    
+    // Add images if present
+    if (mediaData.images && mediaData.images.length > 0) {
+      mediaData.images.forEach(image => {
+        reqObj.media.push({
+          mediaId: typeof image === 'string' ? image : image,
+          mediaType: 'image/jpeg'
+        });
+      });
+    }
+    
+    // Add thumbnail if present
+    if (mediaData.thumbnail) {
+      reqObj.thumbnail = typeof mediaData.thumbnail === 'string' 
+        ? mediaData.thumbnail 
+        : mediaData.thumbnail;
+    }
+    
+    // Add audio if present
+    if (mediaData.audio) {
+      reqObj.audio = mediaData.audio;
+    }
+    
+    console.log('Post creation request:', reqObj);
+    
+    // Only proceed if we have media
+    if (!reqObj.media || reqObj.media.length === 0) {
+      Alert.alert('Error', 'No media found for post');
+      dispatch(completeProgress({ id: filesData?.id }));
+      return;
+    }
+    
+    // Make the API call
     mutateAsync(reqObj, {
-      onSuccess: data => {
-        console.log('🚀 ~ postData70 ~ data:', JSON.stringify(data, null, 2));
-
-        const responseData = data.data.post;
-
-        const transformedPost = {
-          _id: responseData._id,
-          audio: responseData.audio,
-          bookMarkedUsers: responseData.bookMarkedUsers || [],
-          bookmarkCount: responseData.bookmarkCount || 0,
-          commentCount: responseData.comments?.length || 0,
-          commentedUsers: responseData.commentedUsers || [],
-          comments: responseData.comments || [],
-          compositeScore: null,
-          createdAt: responseData.createdAt,
-          downloadedBy: responseData.downloadedBy || [],
-          hexCode: responseData.hexCode,
-          isBookmarked: false,
-          isCommented: false,
-          isDeleted: responseData.isDeleted,
-          isLiked: false,
-          isUploaded: responseData.isUploaded,
-          likeCount: 0,
-          media: responseData.media,
-          mediaType: responseData.mediaType,
-          met: responseData.met,
-          metUsers: responseData.metUsers,
-          rating: responseData.rating,
-          reportedUsers: responseData.reportedUsers || [],
-          shareCount: responseData.shareCount || 0,
-          sharedBy: responseData.sharedBy,
-          sharedPost: responseData.sharedPost,
-          subText: responseData.subText,
-          taggedUsers: responseData.taggedUsers || [],
-          text: responseData.text,
-          thumbnail: responseData.thumbnail,
-          updatedAt: responseData.updatedAt,
-          user: {
-            _id: user._id,
-            userName: user.userName,
-            firstName: user.firstName,
-            lastName: user.lastName || 'null',
-            photo: user.photo,
-            location: {
-              type: 'Point',
-              coordinates: user.location?.coordinates || [],
-            },
-            deactivated: user.deactivated,
-            isDeleted: user.isDeleted,
-          },
-          userQuiz: responseData.userQuiz,
-          viewCount: responseData.viewCount,
-          visibility: responseData.visibility,
-        };
-
+      onSuccess: (data) => {
+        console.log('Post created successfully:', data);
         dispatch(completeProgress({ id: filesData?.id }));
-        dispatch(saveNewPost(transformedPost));
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Post created successfully',
+        });
       },
-      onError: (err: any) => {
-        const errorMessageObject = JSON.parse(err?.message);
-        const errorMessage = errorMessageObject?.message;
-        Alert.alert('Error', errorMessage);
-        console.log(err, 'lklklk');
+      onError: (err) => {
+        console.log(err, 'errs');
+        try {
+          const errorMessageObject = JSON.parse(err?.message);
+          const errorMessage = errorMessageObject?.message || 'Failed to create post';
+          Alert.alert('Error', errorMessage);
+        } catch (parseError) {
+          Alert.alert('Error', 'Failed to create post');
+        }
+        dispatch(completeProgress({ id: filesData?.id }));
       },
     });
   };
@@ -644,205 +817,146 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     try {
       if (isLoading) return;
       setIsLoading(true);
-
-      // let formdata = new FormData();
+    
       const mediaUri = moments[0]?.localUri;
-
-      let imageObject, videoObject, thumbnailObject;
-
-      const id = generateUniqueId();
-
-      let isVideo: any = false;
-
-      if (mediaUri) {
-        console.log('🚀 ~ mediaUri:', mediaUri);
-        isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
-        if (isVideo) {
-          // const result = await VideCompressor.compress(mediaUri, {}, cProgress =>
-          //   console.log('progressPercentage:', cProgress * 100)
-          // );
-          // const result = 'file://'+mediaUri;
-          dispatch(
-            addPost({
-              thumbnail: thumbnailObject?.uri
-                ? thumbnailObject?.uri
-                : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
-              id,
-              isCompleted: false,
-              progress: 0,
-            })
-          );
-
-          setIsLoading(false);
-          const tabName: any = 'BottomTabs';
-          reset({
-            index: 0,
-            routes: [{ name: tabName }],
-          });
-          const result = await compressVideo(mediaUri, id);
-          // console.log('🚀 ~ makePost ~ result:', result);
-          let newVideoUri = result ? 'file://' + result : mediaUri;
-          console.log('🚀 ~ newVideoUri:', newVideoUri);
-
-          if (Platform.OS === 'android') {
-            videoObject = {
-              name: newVideoUri?.split('/')?.pop(),
-              // height: 1920,
-              // width: 1080,
-              type: mime.getType(newVideoUri),
-              uri: newVideoUri,
-            };
-          } else {
-            let localPath = newVideoUri;
-            console.log('🚀 ~ localPath:', localPath);
-            if (!localPath.includes('private')) {
-              localPath = localPath.replace('/var', '/private/var');
-            }
-            localPath = localPath.replace('file://', '');
-
-            videoObject = {
-              name: newVideoUri?.split('/')?.pop(),
-              // height: 1920,
-              // width: 1080,
-              type: mime.getType(newVideoUri),
-              uri: localPath,
-            };
-          }
-
+      if (!mediaUri) {
+        setIsLoading(false);
+        return;
+      }
+    
+      // Determine if media is video or image
+      const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
+      const mediaType = isVideo ? 'video' : 'image';
+      
+      // Create a single tracking ID for the entire process
+      const trackingId = generateUniqueId();
+    
+      // Add post to state with thumbnail for UI update
+      dispatch(
+        addPost({
+          thumbnail: (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
+          id: trackingId,
+          isCompleted: false,
+          progress: 0,
+        })
+      );
+    
+      // Navigate to home screen
+      setIsLoading(false);
+      const tabName = 'BottomTabs';
+      reset({
+        index: 0,
+        routes: [{ name: tabName }],
+      });
+    
+      let uploadResult;
+      
+      if (isVideo) {
+        // Update progress to show compression started
+        dispatch(
+          updateProgress({
+            id: trackingId,
+            progress: 10,
+          })
+        );
+        
+        // Compress video
+        const compressedVideoPath = await compressVideo(mediaUri, trackingId);
+        
+        // If compression fails, handle the error
+        if (!compressedVideoPath) {
+          dispatch(completeProgress({ id: trackingId }));
+          Alert.alert('Error', 'Failed to compress video. Please try again.');
+          return;
+        }
+        
+        // Prepare video file object
+        const videoFile = {
+          uri: Platform.OS === 'android' 
+            ? 'file://' + compressedVideoPath 
+            : compressedVideoPath.replace('file://', ''),
+          name: compressedVideoPath.split('/').pop(),
+          type: mime.getType(compressedVideoPath) || 'video/mp4'
+        };
+    
+        try {
+          // Generate thumbnail
           const thumbnailResult = await createThumbnail({
-            url: newVideoUri,
+            url: Platform.OS === 'android' ? videoFile.uri : 'file://' + videoFile.uri,
             timeStamp: 1000,
           });
-          console.log('🚀 ~ thumbnailResult.path:', thumbnailResult?.path);
-
-          thumbnailObject = {
-            name: thumbnailResult.path?.split('/')?.pop(),
-            // height: 1920,
-            // width: 1080,
-            type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+      
+          // Prepare thumbnail file object
+          const thumbnailFile = {
             uri: thumbnailResult.path,
+            name: thumbnailResult.path.split('/').pop(),
+            type: mime.getType(thumbnailResult.path) || 'image/jpeg'
+          };
+      
+          // Upload both video and thumbnail with same tracking ID
+          uploadResult = await uploadVideoWithThumbnail(videoFile, thumbnailFile, trackingId);
+        } catch (error) {
+          console.error('Thumbnail creation error:', error);
+          dispatch(completeProgress({ id: trackingId }));
+          Alert.alert('Error', 'Failed to create video thumbnail');
+          return;
+        }
+      } else {
+        // For images, just use the standard upload
+        const fileObject = {
+          uri: (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
+          name: mediaUri.split('/').pop(),
+          type: mime.getType(mediaUri) || 'image/jpeg'
+        };
+        
+        uploadResult = await startUpload(fileObject, 'image', trackingId);
+      }
+    
+      // Check for upload errors
+      if (uploadResult.status !== 200) {
+        Alert.alert('Error', uploadResult.message || 'Failed to upload media');
+        dispatch(completeProgress({ id: trackingId }));
+        return;
+      }
+    
+      // Format the result for createPost
+      let formattedResult = {
+        status: uploadResult.status,
+        id: uploadResult.id,
+        message: uploadResult.message
+      };
+      
+      if (uploadResult.status === 200) {
+        let mediaData = {};
+        
+        if (isVideo) {
+          // For video, format with both video and thumbnail
+          mediaData = {
+            videos: [uploadResult.data.video],
+            thumbnail: uploadResult.data.thumbnail
           };
         } else {
-          dispatch(
-            addPost({
-              thumbnail: thumbnailObject?.uri
-                ? thumbnailObject?.uri
-                : (Platform.OS === 'ios' ? '' : 'file://') + mediaUri,
-              id,
-              isCompleted: false,
-              progress: 0,
-            })
-          );
-
-          setIsLoading(false);
-          const tabName: any = 'BottomTabs';
-          reset({
-            index: 0,
-            routes: [{ name: tabName }],
-          });
-          if (Platform.OS === 'android') {
-            const imageUri = 'file://' + mediaUri;
-
-            imageObject = {
-              name: mediaUri.split('/').pop(),
-              type: mime.getType(imageUri),
-              uri: imageUri,
-            };
-          } else {
-            let localPath = mediaUri;
-            if (!localPath.includes('private')) {
-              localPath = localPath.replace('/var', '/private/var');
-            }
-
-            imageObject = {
-              name: mediaUri.split('/').pop(),
-              type: mime.getType(mediaUri),
-              uri: localPath.replace('file://', ''),
-            };
-          }
+          // For image, just use the image data
+          mediaData = {
+            images: Array.isArray(uploadResult.data) ? uploadResult.data : [uploadResult.data]
+          };
         }
+        
+        formattedResult.resData = {
+          data: { data: mediaData },
+          message: 'Upload successful'
+        };
       }
-
-      console.log('🚀 ~ makePost ~ thumbnailObject:', thumbnailObject);
-
-      const media: any = imageObject?.uri ? imageObject : videoObject;
-      console.log('🚀 ~ makePost ~ media:', media);
-      const uploadData = [
-        {
-          name: 'media',
-          filename: media?.name,
-          type: media?.type,
-          data: media?.uri,
-          id,
-        },
-      ];
-
-      if (thumbnailObject?.uri) {
-        uploadData.push({
-          name: 'thumbnail',
-          filename: thumbnailObject.name,
-          type: thumbnailObject.type,
-          data: thumbnailObject.uri,
-          id,
-        });
-      }
-
-      const promises = uploadData.map((item, index) =>
-        startUpload(
-          {
-            name: item.filename,
-            type: item.type,
-            uri: item.data,
-            field: item.name,
-            progressId: item.id,
-            totalItems: uploadData.length,
-            itemIndex: index,
-          },
-          // @ts-ignore
-          item.name
-        )
-      );
-      // Use Promise.all instead if you want to throw an error from a timeout or error.
-      // As of October 2022 you have to polyfill allSettled in React Native.
-      const result = await Promise.allSettled(promises);
-
-      console.log('🚀 ~ makePost ~ result:', result);
-      const convertedObject = {};
-      let inappropriateContent = false;
-      let mainReqStatus = 'fulfilled';
-
-      let progressId = id;
-
-      result.forEach((item: any) => {
-        if (item?.status !== 'fulfilled') return (mainReqStatus = item?.status);
-        const fieldName = item.value?.item?.field;
-        progressId = item.value?.item?.progressId;
-
-        let responseBody = JSON.parse(item?.value?.responseBody);
-
-        if (responseBody?.statusCode === 400) inappropriateContent = true;
-        if (responseBody?.statusCode !== 200) return;
-
-        let uploadedMediaItem = responseBody?.data?.data[fieldName];
-        // if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
-
-        //@ts-ignore
-        convertedObject[fieldName] = uploadedMediaItem;
-      });
-      console.log('🚀 ~ makePost ~ convertedObject:', convertedObject);
-
-      createPost({
-        status: inappropriateContent
-          ? 400
-          : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
-          ? 200
-          : 404,
-        resData: { data: { data: { ...convertedObject } }, message: 'Something went wrong' },
-        id: progressId,
-      });
+      
+      // Call createPost with the formatted result
+      createPost(formattedResult);
+        
     } catch (error) {
-      console.log('🚀 ~ makePost ~ error:', error);
+      console.log('makePost error:', error);
       setIsLoading(false);
+      // Make sure to clean up any progress bar
+      dispatch(completeProgress({ id: error?.trackingId }));
+      Alert.alert('Error', 'Something went wrong. Please try again.');
     }
   };
 

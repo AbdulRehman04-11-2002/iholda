@@ -37,7 +37,6 @@ interface ProductDetail {
 const ProductDetailScreen = ({ route }: any) => {
   const { item, initialVariant, Wishlist } = route.params;
   const productId = item._id;
-  console.log(Wishlist, 'Wishlist')
    const navigation: any = useNavigation();
    const isMounted = React.useRef(true);
    const dispatch = useDispatch(); 
@@ -80,8 +79,6 @@ const ProductDetailScreen = ({ route }: any) => {
       Alert.alert('Please select a variant', 'You need to select color and size before ordering');
       return;
     }
-    console.log(productData, 'productData')
-    console.log(selectedVariant, 'selectedVariant')
     const productToOrder = {
       _id: productData?.product?._id,
       name: productData?.product?.name,
@@ -161,7 +158,42 @@ const ProductDetailScreen = ({ route }: any) => {
     return true; // Prevents default behavior
   };
 
-
+  const handleJoin2Save = async (productData: any, selectedVariant: any) => {
+    try {
+      // Check if a variant is selected
+      if (!selectedVariant) {
+        Alert.alert('Select Variant', 'Please select a color and size first');
+        return;
+      }
+  
+      // Call the Join 2 Save API
+      const response = await Api.getJoin2SaveForProduct(selectedVariant._id);
+  
+      // Check if the API call was successful
+      if (!response.status) {
+        Alert.alert('Error', response.message || 'Failed to fetch Join 2 Save information');
+        return;
+      }
+  
+      // Check if there are any existing Join 2 Save groups
+      const joinToSaveGroups = response.data.joinToSave;
+      const joinToSaveData = response.data;
+      if (joinToSaveGroups.length === 0) {
+        // No existing Join 2 Save groups, open the modal
+        setIsJoin2SaveModalVisible(true);
+      } else {
+        // Existing Join 2 Save group found, navigate to Join 2 Save Groups screen
+        navigation.navigate('Join2SaveGroupScreen', {
+          selectedVariant: selectedVariant,
+          shopId: productData?.product?.shop,
+          join2Save: joinToSaveData
+        });
+      }
+    } catch (error) {
+      console.error('Join 2 Save Error:', error);
+      Alert.alert('Error', 'An unexpected error occurred');
+    }
+  };
   // Query for seller products
   const { data: sellerProducts, isLoading: isSellerLoading } = useQuery(
     ['sellerProducts', productData?.product?.shop],
@@ -253,12 +285,10 @@ const ProductDetailScreen = ({ route }: any) => {
     }
     
     try {
-      console.log(productData, 'productData')
       // Check if current variant is in wishlist array
       const wishlistItem = productData?.wishlist?.find(
         item => item.product === selectedVariant._id
       );
-      console.log(wishlistItem, 'wishlist')
       
       const isInWishlist = !!wishlistItem;
       
@@ -413,7 +443,10 @@ const ProductDetailScreen = ({ route }: any) => {
               </View>
             </View>
           </View>
-
+          <TouchableOpacity onPress={()=>handleJoin2Save(productData, selectedVariant)} className='bg-[#035244] p-2 px-3 flex-row justify-between'>
+            <Text className='text-[#FFD000] font-bold'>Join2Save 50%</Text>
+            <AntIcon  name='caretright' size={15} color={'#FFD000'}/>
+          </TouchableOpacity>
           {/* Color Options */}
           <FlatList
             horizontal
@@ -559,6 +592,8 @@ const ProductDetailScreen = ({ route }: any) => {
         product={selectedProduct}
       />
       <Join2SaveModal 
+      productData={productData}
+      selectedVariant={selectedVariant}
       visible={isJoin2SaveModalVisible}
       onClose={() => setIsJoin2SaveModalVisible(false)} />
         

@@ -31,7 +31,7 @@ const VideoWithLoader = ({
   const [isVideoPaused, setIsVideoPaused] = useState(false);
 
   const isVideoLoaded = typeof isLoaded === 'undefined' ? notloading : isLoaded;
-
+  console.log(mediaId, 'video')
   // useEffect(())
 
   return (
@@ -64,7 +64,7 @@ const VideoWithLoader = ({
       ) : (
         <Video
           muted={muted}
-          source={{ uri: getVideoLink(mediaId) }}
+          source={{ uri: mediaId }}
           style={[
             {
               width: '100%',

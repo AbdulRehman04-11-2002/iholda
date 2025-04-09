@@ -6,10 +6,10 @@ import { User } from '../../types/AuthTypes';
 
 const ProfileAvatar = ({ user }: { user?: any }) => {
   // const user = useSelector(profileImageSelector);
-  const uri = user?.photo?.mediaId;
+  const uri = user?.photo;
 
   return user ? (
-    <Image source={{ uri: getImageLink(uri) }} className="w-7 h-7 rounded-full" />
+    <Image source={{ uri: uri }} className="w-7 h-7 rounded-full" />
   ) : null;
 };
 

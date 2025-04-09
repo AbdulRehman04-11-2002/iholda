@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   AppState,
   Image,
   Platform,
@@ -19,26 +20,22 @@ import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
-import {
-  Camera,
-  useCameraDevice,
-  useCameraFormat,
-  useCameraPermission,
-  useMicrophonePermission,
-} from 'react-native-vision-camera';
-import MeetupAndJobButtons from '../components/MeetupAndJobButtons';
-import PostCameraTabItem from '../components/PostCameraTabItem';
-import { MomentsStackParamList } from '../MomentsStackNavigator';
-import usePickImageAndUpload from '../../../hooks/usePickImage';
-import { useSelfieActions } from '../hooks/useSelfieActions';
-import { useDispatch, useSelector } from 'react-redux';
-import { allMomentsSelector } from '../../../store/moments/momentsSelectors';
-import { addMoment, resetState } from '../../../store/moments/momentsSlice';
-import { PostTypes } from '../../../types/MomentsTypes';
-import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import mime from 'mime';
-import * as RNFS from '@dr.pogodin/react-native-fs';
+import { useDispatch } from 'react-redux';
+import { resetState } from '../../../store/moments/momentsSlice';
+import { TEXT_POST_COLOR } from '../constants';
+import usePickImageAndUpload from '../../../hooks/usePickImage';
+
+// Import Camera components conditionally
+let Camera, useCameraDevice, useCameraPermission;
+try {
+  const VisionCamera = require('react-native-vision-camera');
+  Camera = VisionCamera.Camera;
+  useCameraDevice = VisionCamera.useCameraDevice;
+  useCameraPermission = VisionCamera.useCameraPermission;
+} catch (error) {
+  console.log('Error importing react-native-vision-camera:', error);
+}
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -80,54 +77,29 @@ async function hasPermission() {
   }
 }
 
-const GoLiveCover = ({ route }: any) => {
-  const { liveTextValue, sellLive, menuID, menuId } = route?.params;
-  const cameraPermission = useCameraPermission();
-  const microphonePermission = useMicrophonePermission();
-  const [cameraType, setCameraType] = useState<any>('back');
-  const [isInitialized, setIsInitialized] = useState<boolean>(false);
-  const [isActive, setIsActive] = useState<boolean>(true);
-  const [lastMedia, setLastMedia] = useState<string | null>(null);
+const GoLiveCover = ({ route }) => {
+  const navigation = useNavigation();
+  const { liveTextValue, sellLive, menuID, menuId } = route?.params || {};
+  const [cameraType, setCameraType] = useState('back');
+  const [isActive, setIsActive] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [lastMedia, setLastMedia] = useState(null);
   const [postTxt, setPostTxt] = useState('');
-  const [postType, setPostType] = useState<PostTypes>('Photo');
-  const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
+  const [postType, setPostType] = useState('Photo');
+  const [loading, setLoading] = useState(false);
+  const [errorCount, setErrorCount] = useState(0);
   const { bottom } = useSafeAreaInsets();
-  const moments = useSelector(allMomentsSelector);
-  const device = useCameraDevice(cameraType);
-  const { pickImage, pickedImage, pickingLoading, setPickedImage, captureImageFromCamera } =
-    usePickImageAndUpload();
-  console.log('🚀 ~ GoLiveCover ~ pickImage:', pickImage);
-  const format = useCameraFormat(device, [{ fps: 30 }]);
-  const hasMicrophonePermission = useMemo(
-    () => Camera.getMicrophonePermissionStatus() === 'granted',
-    []
-  );
-  const {
-    isRecording,
-    onPressRecordButton,
-    cameraRef,
-    loading,
-    setLoading,
-    setIsRecording,
-    setMediaType,
-    elapsedTime,
-  } = useSelfieActions(60, device);
-  const isRecordingRef = useRef(isRecording);
-  isRecordingRef.current = isRecording;
+  const cameraRef = useRef(null);
+  const { navigate } = useNavigation();
   const dispatch = useDispatch();
-  const renderCount = useRef(0);
+  
+  // Camera hooks (only use if available)
+  const cameraPermission = useCameraPermission ? useCameraPermission() : { hasPermission: false };
+  const device = useCameraDevice ? useCameraDevice(cameraType) : null;
+  
+  const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
 
-  const onFlipCameraPressed = useCallback(() => {
-    setIsActive(false);
-    setCameraType((prevType: string) => (prevType === 'front' ? 'back' : 'front'));
-  }, []);
-
-  useEffect(() => {
-    if (!isActive) {
-      setIsActive(true);
-    }
-  }, [isActive]);
-
+  // Get the last photo from gallery for the thumbnail
   const getLastMediaFromGallery = async () => {
     if (!(await hasPermission())) {
       return;
@@ -135,7 +107,7 @@ const GoLiveCover = ({ route }: any) => {
     try {
       const result = await CameraRoll.getPhotos({
         first: 1,
-        assetType: 'All',
+        assetType: 'Photos',
       });
 
       if (result.edges?.length > 0) {
@@ -147,142 +119,195 @@ const GoLiveCover = ({ route }: any) => {
     }
   };
 
-  //   const handleProceed = useCallback(() => {
-  //     if (postType === 'Text' && !postTxt?.length) return;
-  //     setTimeout(() => {
-  //       setLoading(false);
-  //       navigate('PostPreview', { postType, text: postTxt });
-  //     }, 100);
-  //   }, [navigate, postTxt, postType, setLoading]);
-
-  const formatTime = useCallback((time: number) => {
-    const newTime = 60 - time;
-    const minutes = Math.floor(newTime / 60);
-    const seconds = newTime % 60;
-    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-  }, []);
-
-  //   useEffect(() => {
-  //     if (!moments?.length || renderCount.current === 1) return;
-
-  //     handleProceed();
-  //   }, [moments, handleProceed]);
-
+  // Handle picked image navigation
   useEffect(() => {
     if (!pickedImage) return;
-
     navigate('GoLive', { imageUri: pickedImage?.uri, liveTextValue, sellLive, menuID, menuId });
+  }, [pickedImage, navigate, liveTextValue, sellLive, menuID, menuId]);
 
-    // handleProceed();
-  }, [pickedImage, dispatch]);
-
-  const getPermissions = useCallback(async () => {
-    if (!cameraPermission.hasPermission) {
-      await cameraPermission.requestPermission();
-    }
-    if (!microphonePermission.hasPermission) {
-      await microphonePermission.requestPermission();
-    }
-
-    getLastMediaFromGallery();
-  }, [cameraPermission, microphonePermission]);
-
+  // Initialize component
   useEffect(() => {
-    setMediaType('PHOTO');
-
-    dispatch(resetState());
-
-    getPermissions();
-
+    const setupComponent = async () => {
+      try {
+        // Request permissions
+        if (cameraPermission && !cameraPermission.hasPermission) {
+          await cameraPermission.requestPermission();
+        }
+        
+        // Get gallery images
+        await getLastMediaFromGallery();
+        
+        // Reset states
+        dispatch(resetState());
+      } catch (error) {
+        console.error("Setup error:", error);
+      }
+    };
+    
+    setupComponent();
+    
     return () => {
+      // Cleanup
+      setIsActive(false);
       dispatch(resetState());
     };
-  }, [getPermissions, dispatch, setMediaType]);
+  }, [cameraPermission, dispatch]);
 
+  // Handle camera initialization
+  useEffect(() => {
+    let timeout;
+    
+    // Only activate camera if device is available and we have permissions
+    if (device && cameraPermission?.hasPermission) {
+      // Delay camera activation
+      timeout = setTimeout(() => {
+        setIsActive(true);
+      }, 500);
+    }
+    
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
+  }, [device, cameraPermission?.hasPermission]);
+
+  // Handle app state changes
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
       if (nextAppState === 'background') {
         setIsActive(false);
-      } else if (nextAppState === 'active') {
-        setIsActive(true);
+      } else if (nextAppState === 'active' && device && cameraPermission?.hasPermission) {
+        // When returning to foreground, give a delay before activation
+        setTimeout(() => {
+          setIsActive(true);
+        }, 500);
       }
     });
 
     return () => {
       subscription.remove();
     };
-  }, []);
-  const takeShot = async cb => {
-    try {
-      console.log('Photo');
-      const photo = await cameraRef?.current?.takePhoto({});
-      if (!photo) {
-        setLoading(false);
-        return;
-      }
-      const base64 = await RNFS.readFile(photo.path, 'base64');
-      console.log(photo, 'photo');
-      if (cb) cb();
-      setPickedImage;
+  }, [device, cameraPermission?.hasPermission]);
 
-      setLoading(false);
+  // Flip camera with safety checks
+  const onFlipCameraPressed = useCallback(() => {
+    // Turn off camera first
+    setIsActive(false);
+    setCameraReady(false);
+    
+    // Wait before changing camera type
+    setTimeout(() => {
+      setCameraType(prevType => (prevType === 'front' ? 'back' : 'front'));
+    }, 300);
+  }, []);
+
+  // Take a photo function 
+  const takePhoto = async () => {
+    if (!cameraRef?.current || loading || !isActive || !cameraReady) {
+      // If camera isn't ready, fallback to image picker
+      if (!cameraReady) {
+        pickImage('photo');
+      }
+      return;
+    }
+    
+    try {
+      setLoading(true);
+      
+      const photo = await cameraRef.current.takePhoto({
+        flash: 'off',
+        enableShutterSound: false
+      });
+      
+      if (photo?.path) {
+        // Process the captured photo
+        const photoUri = `file://${photo.path}`;
+        navigate('GoLive', { imageUri: photoUri, liveTextValue, sellLive, menuID, menuId });
+      }
     } catch (error) {
       console.error('Error taking photo:', error);
+      // Fallback to image picker
+      pickImage('photo');
+    } finally {
       setLoading(false);
     }
   };
 
+  // Error handler for camera
+  const handleCameraError = useCallback((error) => {
+    console.log("Camera error caught in handler:", error);
+    setErrorCount(prev => prev + 1);
+    
+    // If multiple errors occur, disable camera and use fallback
+    if (errorCount > 2) {
+      setIsActive(false);
+      setCameraReady(false);
+      Alert.alert(
+        "Camera Issue",
+        "There's a problem with the camera. Please use the upload option instead.",
+        [{ text: "OK" }]
+      );
+    } else {
+      // Try to recover
+      setIsActive(false);
+      setTimeout(() => {
+        setIsActive(true);
+      }, 1000);
+    }
+  }, [errorCount]);
+
+  // Camera ready handler
+  const handleCameraInitialized = useCallback(() => {
+    setCameraReady(true);
+  }, []);
+
   return (
     <SafeAreaView style={StyleSheet.absoluteFill}>
-      <View className="flex-1  justify-between bg-black">
-        {device && isActive ? (
-          <SafeAreaView style={StyleSheet.absoluteFill}>
-            <Camera
-              device={device}
-              isActive={isActive}
-              video={true}
-              photo={true}
-              format={Platform.OS === 'ios' ? undefined : format}
-              onInitialized={() => setIsInitialized(true)}
-              ref={cameraRef}
-              audio={hasMicrophonePermission}
-              style={
-                isInitialized
-                  ? {
-                      width,
-                      height,
-                    }
-                  : StyleSheet.absoluteFill
-              }
-            />
-          </SafeAreaView>
+      <View className="flex-1 justify-between bg-black">
+        {Camera && device && isActive ? (
+          <Camera
+            ref={cameraRef}
+            style={StyleSheet.absoluteFill}
+            device={device}
+            isActive={isActive}
+            photo={true}
+            video={false}
+            audio={false}
+            onInitialized={handleCameraInitialized}
+            onError={handleCameraError}
+            enableZoomGesture={false}
+            orientation="portrait"
+          />
         ) : (
           <View className="items-center justify-center flex-1 mx-6" style={StyleSheet.absoluteFill}>
-            {isActive ? (
-              <Text className="text-center text-white text-[16px]">
-                Camera not available or permission not granted
-              </Text>
+            {device && !isActive ? (
+              <ActivityIndicator color={'#FF9134'} size={'large'} />
             ) : (
-              <ActivityIndicator color={'#FF9134'} size={'large'} animating={true} />
+              <Text className="text-center text-white text-[16px]">
+                {errorCount > 2 
+                  ? "Camera not available. Please use upload instead." 
+                  : "Initializing camera..."}
+              </Text>
             )}
           </View>
         )}
-        {loading && postType === 'Photo' ? (
+        
+        {loading && (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
             style={{ zIndex: 999999999999 }}>
             <ActivityIndicator color={'white'} />
             <Text className="text-white text-1 ml-2">Capturing</Text>
           </View>
-        ) : null}
+        )}
 
-        {pickingLoading ? (
+        {pickingLoading && (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
             style={{ zIndex: 999999999999 }}>
             <ActivityIndicator color={'white'} />
           </View>
-        ) : null}
+        )}
+        
         {postType === 'Text' && (
           <>
             <View
@@ -305,6 +330,7 @@ const GoLiveCover = ({ route }: any) => {
             />
           </>
         )}
+        
         <View
           className={`flex-1 justify-between px-6 py-6`}
           style={{ width: width, height: height, paddingBottom: bottom || 16 }}>
@@ -329,33 +355,26 @@ const GoLiveCover = ({ route }: any) => {
           />
           <View className="mb-12">
             <View className="flex-row justify-between items-center mt-9">
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => navigation.goBack()}>
                 <Text className={text({ type: 'm15', class: 'text-white mt-1.5' })}>Cancel</Text>
               </TouchableOpacity>
 
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
-                onPress={() => {
-                  // if (postType === 'Photo') setLoading(true);
-                  if (postType === 'Photo' || postType === 'Video') {
-                    captureImageFromCamera();
-                  }
-                }}>
+                onPress={takePhoto}
+                disabled={loading || !cameraReady}>
                 <View
-                  className={`${
-                    postType === 'Photo'
-                      ? 'bg-white border-[0px]'
-                      : `${isRecording ? 'bg-red-600' : 'bg-saffron'} border-[3px]`
-                  } w-16 rounded-[32px] h-16`}
+                  className={`bg-white border-[0px] w-16 rounded-[32px] h-16`}
                   style={{
-                    opacity: postType === 'Text' ? 0.5 : 1,
+                    opacity: loading || !cameraReady ? 0.5 : 1,
                     justifyContent: 'center',
                     alignItems: 'center',
                   }}>
-                  {loading && postType === 'Video' && <ActivityIndicator />}
+                  {loading && <ActivityIndicator />}
                 </View>
               </Pressable>
-              <TouchableOpacity onPress={() => pickImage('mixed')} className="items-center">
+              
+              <TouchableOpacity onPress={() => pickImage('photo')} className="items-center">
                 {lastMedia && (
                   <View
                     style={{

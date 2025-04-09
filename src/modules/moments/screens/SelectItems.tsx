@@ -138,7 +138,8 @@ const SelectItems = ({ navigation, route }: any) => {
   const { menuID } = route?.params;
 
   const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
-  const menus = data?.data?.cartpoMenus || [];
+  console.log('🚀 ~ SelectItems ~ data:', data?.data?.products);
+  const menus = data?.data?.products || [];
   const filteredMenus = menus?.filter((item: any) =>
     item?.name.toLowerCase().includes(searchText.toLowerCase())
   );

@@ -84,7 +84,7 @@ const PostCameraScreen = () => {
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
   const [isInitialized, setIsInitialized] = useState<boolean>(false);
-  const [isActive, setIsActive] = useState<boolean>(true);
+  const [isActive, setIsActive] = useState<boolean>(false); // Start as false to ensure proper initialization
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
@@ -93,11 +93,18 @@ const PostCameraScreen = () => {
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
-  const format = useCameraFormat(device, [{ fps: 30 }]);
+  
+  // Simplified camera format
+  const format = useCameraFormat(device, [
+    { videoResolution: { width: 1280, height: 720 } },
+    { fps: 30 }
+  ]);
+  
   const hasMicrophonePermission = useMemo(
-    () => Camera.getMicrophonePermissionStatus() === 'granted',
-    []
+    () => microphonePermission.hasPermission,
+    [microphonePermission.hasPermission]
   );
+  
   const {
     isRecording,
     onPressRecordButton,
@@ -108,21 +115,31 @@ const PostCameraScreen = () => {
     setMediaType,
     elapsedTime,
   } = useSelfieActions(60, device);
+  
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
   const renderCount = useRef(0);
 
+  // Improved camera flip handler with proper timing
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
-    setCameraType(prevType => (prevType === 'front' ? 'back' : 'front'));
+    
+    // Wait for camera to fully deactivate
+    setTimeout(() => {
+      setCameraType(prevType => (prevType === 'front' ? 'back' : 'front'));
+      // Give time for device to change before reactivating
+      setTimeout(() => setIsActive(true), 300);
+    }, 300);
   }, []);
 
+  // Handle device change
   useEffect(() => {
-    if (!isActive) {
-      setIsActive(true);
+    if (device?.id) {
+      // Small delay to ensure device is ready
+      setTimeout(() => setIsActive(true), 300);
     }
-  }, [isActive]);
+  }, [device?.id]);
 
   const getLastMediaFromGallery = async () => {
     if (!(await hasPermission())) {
@@ -191,24 +208,43 @@ const PostCameraScreen = () => {
     getLastMediaFromGallery();
   }, [cameraPermission, microphonePermission]);
 
+  // Improved initialization logic
   useEffect(() => {
-    setMediaType('VIDEO');
-
-    dispatch(resetState());
-
-    getPermissions();
-
+    const setupCamera = async () => {
+      setMediaType('VIDEO');
+      dispatch(resetState());
+      await getPermissions();
+      
+      // Only activate camera after permissions are confirmed
+      if (cameraPermission.hasPermission && microphonePermission.hasPermission) {
+        setTimeout(() => setIsActive(true), 300);
+      }
+    };
+    
+    setupCamera();
+    
     return () => {
+      setIsActive(false);
+      if (isRecordingRef.current && cameraRef.current) {
+        try {
+          cameraRef.current.stopRecording();
+        } catch (error) {
+          console.log('Error stopping recording on unmount:', error);
+        }
+      }
+      setIsActive(false);
       dispatch(resetState());
     };
-  }, [getPermissions, dispatch, setMediaType]);
+  }, [getPermissions, dispatch, setMediaType, cameraPermission.hasPermission, microphonePermission.hasPermission]);
 
+  // Handle app state changes
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
       if (nextAppState === 'background') {
         setIsActive(false);
       } else if (nextAppState === 'active') {
-        setIsActive(true);
+        // Small delay when coming back to foreground
+        setTimeout(() => setIsActive(true), 300);
       }
     });
 
@@ -217,52 +253,42 @@ const PostCameraScreen = () => {
     };
   }, []);
 
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      if (nextAppState === 'background') {
-        setIsActive(false);
-      } else if (nextAppState === 'active') {
-        setIsActive(true);
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, []);
+  // Handle post type changes
+  const handlePostTypeChange = useCallback((newType: PostTypes) => {
+    setIsActive(false);
+    setPostType(newType);
+    setMediaType(newType === 'Photo' ? 'PHOTO' : 'VIDEO');
+    
+    // Allow time for state to update before reactivating
+    setTimeout(() => setIsActive(true), 300);
+  }, [setMediaType]);
 
   return (
     <SafeAreaView style={StyleSheet.absoluteFill}>
-      <View className="flex-1  justify-between bg-black">
+      <View className="flex-1 justify-between bg-black">
         {device && isActive ? (
           <SafeAreaView style={StyleSheet.absoluteFill}>
             <Camera
               device={device}
               isActive={isActive}
-              video={true}
-              photo={true}
-              format={Platform.OS === 'ios' ? undefined : format}
+              video={postType === 'Video'}
+              photo={postType === 'Photo'}
+              format={format}
               onInitialized={() => setIsInitialized(true)}
+              onError={(error) => console.error("Camera error:", error)}
               ref={cameraRef}
               audio={hasMicrophonePermission}
-              style={
-                isInitialized
-                  ? {
-                      width,
-                      height,
-                    }
-                  : StyleSheet.absoluteFill
-              }
+              style={StyleSheet.absoluteFill}
             />
           </SafeAreaView>
         ) : (
           <View className="items-center justify-center flex-1 mx-6" style={StyleSheet.absoluteFill}>
-            {isActive ? (
+            {device ? (
+              <ActivityIndicator color={'#FF9134'} size={'large'} animating={true} />
+            ) : (
               <Text className="text-center text-white text-[16px]">
                 Camera not available or permission not granted
               </Text>
-            ) : (
-              <ActivityIndicator color={'#FF9134'} size={'large'} animating={true} />
             )}
           </View>
         )}
@@ -339,20 +365,12 @@ const PostCameraScreen = () => {
             ) : (
               <View className="flex-row self-center" style={{ paddingLeft: 55 }}>
                 <PostCameraTabItem
-                  onPress={() => {
-                    setIsActive(false);
-                    setPostType('Photo');
-                    setMediaType('PHOTO');
-                  }}
+                  onPress={() => handlePostTypeChange('Photo')}
                   isActive={postType === 'Photo'}>
                   Photo
                 </PostCameraTabItem>
                 <PostCameraTabItem
-                  onPress={() => {
-                    setIsActive(false);
-                    setPostType('Video');
-                    setMediaType('VIDEO');
-                  }}
+                  onPress={() => handlePostTypeChange('Video')}
                   isActive={postType === 'Video'}>
                   Video
                 </PostCameraTabItem>

@@ -12,7 +12,7 @@ import {
   VerifyEmailBeforeRegisterResponse,
   
 } from '../types/AuthTypes';
-import { BookmarkApiResponse, BookmarkResponse, ProductDetailApiResponse, ProductDetailResponse, RemoveWishlistApiResponse, RemoveWishlistResponse, WishlistApiResponse, WishlistResponse } from '../types/ProductTypes';
+import { BookmarkApiResponse, BookmarkResponse, Join2SaveApiResponse, Join2SaveResponse, ProductDetailApiResponse, ProductDetailResponse, RemoveWishlistApiResponse, RemoveWishlistResponse, WishlistApiResponse, WishlistResponse } from '../types/ProductTypes';
 import { CommunityRankItemType } from '../types/LeaderBoardTypes';
 import { GetMomentsResponseType, PostMomentsResponse } from '../types/MomentsTypes';
 import {
@@ -137,6 +137,47 @@ class ApiClass {
             throw error;
           });
       };  
+
+      getJoin2SaveForProduct = async (variantId: string): Promise<Join2SaveApiResponse> => {
+        return await this.externalApi
+          .url(`join-to-save?productId=${variantId}`)
+          .get()
+          .json((result: Join2SaveResponse) => {
+            return {
+              status: result.status,
+              message: result.msg,
+              data: {
+                joinToSave: result.data.joinToSave || [],
+                pagination: result.data.pagination
+              }
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              return {
+                status: false,
+                message: error.msg || 'Failed to fetch Join 2 Save information',
+                data: {
+                  joinToSave: [],
+                  pagination: {
+                    totalItems: 0,
+                    perPage: 10,
+                    currentPage: 1,
+                    totalPages: 1,
+                    pagingCounter: 1,
+                    hasPrevPage: false,
+                    hasNextPage: false,
+                    prevPage: null,
+                    nextPage: null
+                  }
+                }
+              };
+            }
+            throw error;
+          });
+      };
+      
       addToWishList = async (productId: string): Promise<WishlistApiResponse> => {
         return await this.externalApi
           .url('wishlist')
@@ -160,6 +201,40 @@ class ApiClass {
               };
             }
             throw error;
+          });
+      };
+      createJoin2Save = async (productId: string, shopId: string): Promise<any> => {
+        return await this.externalApi
+          .url('join-to-save/')
+          .post({
+            shop: shopId,
+            product: productId
+          })
+          .json((result: any) => {
+            return {
+              message: result.msg,
+              join2SaveGroup: result.data,
+              status: result.status
+            };
+          })
+          .catch(err => {
+            try {
+              const error = JSON.parse(err.message);
+              if (error?.status === false) {
+                return {
+                  message: error.msg || 'Failed to create Join2Save group',
+                  join2SaveGroup: null,
+                  status: false
+                };
+              }
+              throw error;
+            } catch {
+              return {
+                message: 'An unexpected error occurred',
+                join2SaveGroup: null,
+                status: false
+              };
+            }
           });
       };
 
@@ -322,6 +397,7 @@ class ApiClass {
 
         return result;
       });
+      
 
   resetPasswordToken = async ({ phone }: { phone: string }) => {
     try {
@@ -363,17 +439,17 @@ class ApiClass {
       .json(result => result);
 
   authRegister = async ({
-    userName,
+    username,
     email,
     password,
     fcmToken
   }: any) => {
-    console.log(userName,email,password,fcmToken)
+    console.log(username,email,password,fcmToken)
     try {
       return await this.externalApi
         .url('auth/register')
         .post({
-          userName,
+          username,
           role: 'user',
           email,
           password,
@@ -1283,7 +1359,7 @@ class ApiClass {
       .json(result => result);
   getRestaurantMenu = async (id: string): Promise<{ data: any }> =>
     await this.externalApi
-      .url(`cartpo/shop/menu/${id}`)
+      .url(`products/all-products-from-seller/${id}`)
       // .headers({
       //   ...this._getAuthorization(this.token),
       // })
@@ -1414,14 +1490,22 @@ class ApiClass {
   //     })
   //     .put(reqBody)
   //     .json(result => result);
-  likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
+  likeUnlikePost = async (reqBody: { entity: string, entityType: string }): Promise<any> =>
     await this.externalApi
-      .url('post/boost-like/' + reqBody.postId)
+      .url('like')
       // .headers({
       //   ...this._getAuthorization(this.token),
       // })
       .put(reqBody)
       .json(result => result);
+      UnlikePost = async (reqBody: {  entity: string, entityType: string }): Promise<any> =>
+        await this.externalApi
+          .url('like')
+          // .headers({
+          //   ...this._getAuthorization(this.token),
+          // })
+          .delete(reqBody)
+          .json(result => result);
 
   getPlasticRescued = async (userId: any, page = 1, limit = 10) => {
     try {

@@ -237,7 +237,7 @@ const FeedScreen = () => {
       .then(response => {
         dispatch(
           setUser({
-            ...response.data?.data.user,
+            ...response.data?.data,
             plasticAgent: response.data?.data?.plasticAgent,
           })
         );
@@ -294,23 +294,25 @@ const FeedScreen = () => {
     }
   }, [newPost, queryClient]);
 
-  const renderItem = ({ item, index }: any) => {
+  const renderItem = ({ item, index }) => {
     if (!item) return null;
+    
     const isMet = item.met;
     let users = [];
   
+    // Process user data
     if (item?.met?._id && Array.isArray(item.met.metUsers)) {
-      users = item.met.metUsers.map((u: any) => ({ user: u }));
+      users = item.met.metUsers.map((u) => ({ user: u }));
     } else if (item.met && Array.isArray(item.metUsers)) {
-      users = item.metUsers.map((u: any) => ({ user: u }));
+      users = item.metUsers.map((u) => ({ user: u }));
     } else if (
       item?.userQuiz &&
       Array.isArray(item.userQuiz.users) &&
       typeof item.userQuiz.users[0] !== 'string'
     ) {
-      users = item.userQuiz.users.map((u: any) => ({ user: u }));
+      users = item.userQuiz.users.map((u) => ({ user: u }));
     } else if (Array.isArray(item?.users)) {
-      users = item.users.map((u: any) => ({ user: u }));
+      users = item.users.map((u) => ({ user: u }));
     } else if (item?.user) {
       users = [{ user: item.user }];
     }
@@ -318,11 +320,10 @@ const FeedScreen = () => {
     const itemMedia = isMet && item.met._id ? item?.met?.post?.media : item?.media;
     const quizzData = item?.userQuiz?.rawQuizData;
     
-    // Modified condition to handle product posts without media
-    const shouldRender = (itemMedia?.length > 0) || item?.userQuiz || item?.isJoinToSave || item?.product;
+    // Always render posts with media, product posts, and join2save posts
+    const shouldRender = true; // We'll handle visibility inside the FeedItem component
     
     if (!shouldRender) return null;
-    
     return (
       <Pressable
         key={item._id}
@@ -341,8 +342,8 @@ const FeedScreen = () => {
           id={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
           index={index}
           isMet={isMet}
-          loggedInUser={userData?.data.user}
-          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia}
+          loggedInUser={userData?.data}
+          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia || []}
           metCount={item?.met?.metCount}
           onPressLike={() => refetch()}
           onPressPostOpts={openPostSheet}

@@ -68,7 +68,7 @@ const FeedItemActionBar = ({
       <Icons.ShareIcon />
       <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{shares}</Text>
     </TouchableOpacity>
-    {rating && (
+    { (
       <TouchableOpacity className="mb-7" onPress={onPressBookmark} hitSlop={getHitSlop({})}>
         <Icons.BookmarkIcon fill={bookmarked ? '#30b7ff' : 'white'} />
         <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{bookmarks}</Text>

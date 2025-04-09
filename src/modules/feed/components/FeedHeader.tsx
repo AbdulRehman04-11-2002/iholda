@@ -52,7 +52,7 @@ const FeedHeader = () => {
           <>
             <View>
               <TouchableOpacity
-                onPress={() => navigate('Plastic')}
+                onPress={() => navigate('')}
                 className="justify-start items-start self-start ">
                 <Icons.PlasticLineIcon />
               </TouchableOpacity>
@@ -108,7 +108,7 @@ const FeedHeader = () => {
             </View>
             <View className="">
               <Pressable
-                onPress={() => navigate('LeaderBoardStack')}
+                onPress={() => navigate('ShopActivity')}
                 // onPress={playSound}
                 // onPress={() => navigate('RestaurentDetail')}
                 className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center">

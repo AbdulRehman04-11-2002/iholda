@@ -29,6 +29,7 @@ export const useUserUpdateActions = () => {
 
     if (!result.didCancel && result.assets) {
       const imageUri = result.assets[0].uri;
+      console.log(imageUri, 'imageUri');
       handleUpdateSetting({ image: imageUri });
     }
   };
@@ -111,7 +112,7 @@ export const useUserUpdateActions = () => {
     address,
     firstName,
   }: any) => {
-    console.log(firstName, 'firstName');
+    console.log(username, 'username');
     setLoading(true);
     
     // Create JSON data object instead of FormData
@@ -120,7 +121,8 @@ export const useUserUpdateActions = () => {
       lastName: userData.lastName,
       bio: userData.bio || undefined, // Only include if it exists
       address: address ? address : userData.address,
-      username: username ? username : userData.userName,
+      userName: username ? username : userData.username,
+      photo: image ? image : userData.photo,
       location: {
         type: "Point",
         coordinates: [

@@ -2,8 +2,10 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import Icon from 'react-native-vector-icons/Entypo';
 import AddUser from '../../../../assets/svg/AddUser.svg';
-const Join2SaveModal = ({ visible, onClose }) => {
-
+import { useNavigation } from '@react-navigation/native';
+const Join2SaveModal = ({ visible, onClose, productData, selectedVariant }) => {
+const navigation = useNavigation();
+console.log(selectedVariant, 'join2save');
   return (
     <Modal
       animationType="slide"
@@ -55,7 +57,9 @@ const Join2SaveModal = ({ visible, onClose }) => {
           </View>
 
           {/* Start Button */}
-          <TouchableOpacity className="bg-black py-3 mx-16 px-6 rounded-full mb-4">
+          <TouchableOpacity onPress={()=>{navigation.navigate('Join2SaveCartScreen',{productData,selectedVariant});
+            onClose();
+          }} className="bg-black py-3 mx-16 px-6 rounded-full mb-4">
             <Text className="text-white text-center font-semibold text-lg">
               Start Join2Save
             </Text>

@@ -98,7 +98,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
             {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>
-        {__DEV__ && (
+        {  (
           <Text
             className={text({
               type: 'm13',

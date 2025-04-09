@@ -22,7 +22,7 @@ export const SettingsHeader = () => {
       </View>
       <CustomProfileAvatar
         userName={userData.userName}
-        photo={userData.photo && getImageLink(userData.photo.mediaId)}
+        photo={userData.photo}
         size={100}
         extraStyles={{ borderWidth: 5, borderColor: 'white' }}
       />

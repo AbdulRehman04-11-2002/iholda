@@ -30,6 +30,7 @@ const LiveTitleModal = ({ visible, setIsVisible, liveTextValue, setLiveTextValue
           entering={SlideInDown}>
           <View className="border border-gray-300 h-full rounded-xl">
             <TextInput
+              className='text-black'
               placeholder="Type here!"
               multiline
               value={liveTextValue}

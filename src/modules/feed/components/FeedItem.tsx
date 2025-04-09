@@ -73,6 +73,7 @@ interface Props {
   usersData: any;
   username?: string | any;
   users?: any;
+  isProductPost?: boolean;
 }
 
 let timer: any = null;
@@ -113,6 +114,7 @@ const FeedItem = ({
   usersData,
   username,
   users,
+  isProductPost
 }: Props) => {
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
@@ -120,8 +122,8 @@ const FeedItem = ({
   const { text: caption = '', shareCount: shares = 0, subText = '' } = post ? post : {};
   const userId1 = usersData?.[0]?.user?._id || usersData?.user?._id;
   const userId2 = usersData?.[1]?.user?._id || '';
-  const username1 = '@' + usersData?.[0]?.user?.userName;
-  const username2 = usersData?.[1] ? '@' + users?.[1]?.user.userName : '';
+  const username1 = '@' + usersData?.[0]?.user?.username;
+  const username2 = usersData?.[1] ? '@' + users?.[1]?.user.username : '';
   const userpic1 = usersData?.[0]?.user?.photo || usersData?.photo;
   const userpic2 = usersData?.[1]?.user?.photo || '';
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
@@ -149,7 +151,7 @@ const FeedItem = ({
 
   const { mutate: bookmark } = useMutation(Api.bookMarkPost);
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
-
+  const { mutate: unLikePost } = useMutation(Api.UnlikePost);
   const countAllComments = (comments: Comment[]): number => {
     let count = 0;
 
@@ -179,6 +181,7 @@ const FeedItem = ({
 
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
 
+  console.log(usersData, 'feeduserdata')
   useEffect(() => {
     if (user) {
       setLiked(data?.isLiked);
@@ -190,7 +193,7 @@ const FeedItem = ({
     await audioRecorderPlayer?.startPlayer(getAudioLink(audio));
     setIsAudioPlaying(true);
   };
-
+  console.log(data, 'feeddata')
   const pauseAudio = async () => {
     try {
       if (!sound.current) return;
@@ -299,6 +302,12 @@ const FeedItem = ({
 
   return (
     <>
+   
+{isProductPost && (
+  <View className="absolute bottom-16 left-4 z-10 bg-green-600 rounded-lg px-2 py-1">
+    <Text className="text-white font-bold">Join2save 50% with me</Text>
+  </View>
+)}
       <View style={{ width: '100%', height: '100%' }}>
         {canGoBack && username !== undefined && (
           <MomentCameraHeader
@@ -371,7 +380,7 @@ const FeedItem = ({
                           height: Dimensions.get('screen').height,
                         }}
                         source={{
-                          uri: getImageLink(item.mediaId),
+                          uri: item.mediaId,
                         }}
                       />
                     )}
@@ -435,12 +444,22 @@ const FeedItem = ({
             });
           }}
           onPressLike={() => {
-            setLikesCount(prev => (liked ? prev - 1 : prev + 1));
-            setLiked(prev => !prev);
-            likePost(
-              { postId: id },
+         
+           !liked ? likePost(
+              { entity: id, entityType: 'post' },
               {
                 onSuccess() {
+                  console.log('Success');
+                  setLikesCount(prev => prev + 1);
+                  setLiked(prev => !prev);
+                },
+              }
+            ) : unLikePost(
+              { entity: id, entityType: 'post' },
+              {
+                onSuccess() {
+                  setLikesCount(prev => prev - 1);
+                  setLiked(prev => !prev);
                   console.log('Success');
                 },
               }

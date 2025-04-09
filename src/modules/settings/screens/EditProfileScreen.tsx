@@ -25,6 +25,7 @@ export const EditProfileScreen = ({ navigation }: any) => {
     cityCountry,
     isLoading,
   } = useUserUpdateActions();
+  console.log(userData, 'userData');
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
@@ -34,7 +35,7 @@ export const EditProfileScreen = ({ navigation }: any) => {
           <TouchableOpacity className="mt-8 mb-2" onPress={pickImage}>
             <CustomProfileAvatar
               photo={
-                userData?.photo && userData?.photo?.mediaId && getImageLink(userData.photo.mediaId)
+                userData?.photo
               }
               userName={userData.userName}
               size={85}

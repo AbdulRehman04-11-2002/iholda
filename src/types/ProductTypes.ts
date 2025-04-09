@@ -103,4 +103,46 @@ interface ProductVariant {
     status: boolean;
   }
 
+ export interface Join2SaveResponse {
+    code: number;
+    status: boolean;
+    msg: string;
+    data: {
+      joinToSave: Join2SaveGroup[];
+      pagination: Pagination;
+    };
+  }
+  
+  export interface Join2SaveGroup {
+    _id: string;
+    creator: string;
+    users: string[];
+    product: string;
+    post: string;
+    createdAt: string;
+    updatedAt: string;
+    __v: number;
+  }
+  
+  export interface Pagination {
+    totalItems: number;
+    perPage: number;
+    currentPage: number;
+    totalPages: number;
+    pagingCounter: number;
+    hasPrevPage: boolean;
+    hasNextPage: boolean;
+    prevPage: null | number;
+    nextPage: null | number;
+  }
+  
+  export interface Join2SaveApiResponse {
+    status: boolean;
+    message: string;
+    data: {
+      joinToSave: Join2SaveGroup[];
+      pagination: Pagination;
+    };
+  }
+
   

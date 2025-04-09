@@ -1,16 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
-  LayoutAnimation,
   Platform,
   Pressable,
   ScrollView,
   Text,
   View,
 } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { NavigationProp } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
@@ -19,13 +17,13 @@ import Input from '../../../components/Input';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
-import usePickImageAndUpload from '../../../hooks/usePickImage';
+import usePickImage from '../../../hooks/usePickImage';
 import { useMutation } from 'react-query';
 import Api from '../../../services/Api';
 import { setUserImageAndUsername } from '../../../store/auth/userSlice';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
-import { parseApiError, units } from '../../../utils/helpers';
+import { units } from '../../../utils/helpers';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
@@ -34,16 +32,15 @@ import Header from '../../../components/Header/Header';
 const UserAvatarAndUsernameUpdate = () => {
   const dispatch = useAppDispatch();
   const [username, setUsername] = useState('');
+  const [imagePickerError, setImagePickerError] = useState<string | null>(null);
   const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
-  const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
+  const { pickImage, pickedImage, pickingLoading } = usePickImage();
   const uploadImage = useMutation(Api.uploadImage, {});
  
   const isVisibleKeyboard = useKeyboardVisible();
-  const { Spacing, customSizeAnimatedStyle } = useAnimatedComponentStyle({
+  const { Spacing } = useAnimatedComponentStyle({
     customSize: 176,
   });
-
-  
 
   const onUsernameChange = (newUsername: string) => {
     if (!newUsername.startsWith('@')) {
@@ -52,110 +49,126 @@ const UserAvatarAndUsernameUpdate = () => {
       setUsername(newUsername);
     }
   };
+  
   const { error, isLoading, mutate } = useMutation(Api.updateUsername, {
-    
     onSuccess: (res: any) => {
       const cleanedUsername = username.replace('@', '');
+      console.log(cleanedUsername)
       console.log('🚀 ~ onContinue ~ res:', res);
-      if (res?.statusCode === 200) {
+      if (res?.status) {
         dispatch(
-        setUserImageAndUsername({
-          username: cleanedUsername,
-          image: pickedImage?.uri,
-        })
-      );
+          setUserImageAndUsername({
+            username: cleanedUsername,
+            image: pickedImage?.uri,
+          })
+        );
 
-      navigate('CreateUnlockPin');
+        navigate('CreateUnlockPin');
       }
-
-      
     },
-    onError: (error:any) => {
-      
+    onError: (error: any) => {
+      // Error handling
     }
   });
 
   const onContinue = async () => {
-    // username
-
     const cleanedUsername = username.replace('@', '');
-
-   mutate(
-      { username: cleanedUsername },
-    );
-
-    // await uploadImage
-    //   .mutateAsync({ image: pickedImage })
-    //   .then(async () => {
-    //     await updateUsername
-    //       .mutateAsync({ username })
-    //       .then(() => {
-    //         navigate('CreateUnlockPin');
-    //       })
-    //       .catch(() => null);
-    //   })
-    //   .catch(() => null);
+    mutate({ username: cleanedUsername });
   };
+
+  const handlePickImage = async () => {
+    try {
+      setImagePickerError(null);
+      await pickImage();
+    } catch (error) {
+      console.log('Image picker error:', error);
+      setImagePickerError('Failed to pick image. Please try again.');
+    }
+  };
+
   const errorMessage = (error as { message: string })?.message;
   const confirmMutationErrorMessage =
-    errorMessage === '"username" length must be at least 5 characters long' ? '"username" length must be at least 5 characters long' : errorMessage;
+    errorMessage === '"username" length must be at least 5 characters long' 
+      ? '"username" length must be at least 5 characters long' 
+      : errorMessage;
+  
   const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.base64;
-  LayoutAnimation.easeInEaseOut();
-
+  
   return (
-    <View className="flex-1 bg-blue justify-center px-7" style={{ justifyContent: 'center' }}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <View style={{ marginBottom: 40 }}>
-          <Header showBackIcon backIconColor="white" />
-        </View>
-        <View className="w-full">
-          <View>
-            <Text
-              className={text({
-                type: 'b20',
-                class: 'text-center mb-6 text-white',
-              })}>
+    <KeyboardAvoidingView 
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      style={{ flex: 1 }}
+    >
+      <View style={{ flex: 1, backgroundColor: colors.blue, paddingHorizontal: 28 }}>
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+          <View style={{ marginBottom: 40 }}>
+            <Header showBackIcon backIconColor="white" />
+          </View>
+          
+          <View style={{ width: '100%' }}>
+            <Text style={[{ textAlign: 'center', marginBottom: 24, color: 'white' }, text({ type: 'b20' })]}>
               Profile picture
             </Text>
+            
             <Pressable
-              onPress={() => pickImage()}
+              onPress={handlePickImage}
               style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}>
-              <Animated.View
-                className="border-4 border-dustGray rounded-full overflow-hidden bg-altoGray  w-44 h-44 self-center justify-center items-center"
-                style={customSizeAnimatedStyle}>
+              <View
+                style={{
+                  borderWidth: 4,
+                  borderColor: colors.dustGray,
+                  borderRadius: 88,
+                  overflow: 'hidden',
+                  backgroundColor: colors.altoGray,
+                  width: 176,
+                  height: 176,
+                  alignSelf: 'center',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
                 {!pickedImage?.base64 && (
-                  <Animated.View
-                    style={customSizeAnimatedStyle}
-                    className={isVisibleKeyboard ? 'p-4' : 'p-10'}>
-                    <Icons.AvatarEditIcon width={'100%'} height={'100%'} />
-                  </Animated.View>
+                  <View style={{ padding: isVisibleKeyboard ? 16 : 40 }}>
+                    <Icons.AvatarEditIcon  />
+                  </View>
                 )}
+                
                 {pickingLoading && (
-                  <ActivityIndicator
-                    size={'large'}
-                    color={'white'}
-                    className="absolute z-10 bg-black-o-40 w-44 h-44"
+                  <View
+                    style={{
+                      position: 'absolute',
+                      zIndex: 10,
+                      width: '100%',
+                      height: '100%',
+                      backgroundColor: 'rgba(0,0,0,0.4)',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <ActivityIndicator size={'large'} color={'white'} />
+                  </View>
+                )}
+                
+                {pickedImage?.base64 && (
+                  <Image
+                    style={{ width: '100%', height: '100%' }}
+                    resizeMode="cover"
+                    source={{ uri: pickedImage.uri }}
                   />
                 )}
-                {pickedImage?.base64 && (
-                  <Animated.View style={customSizeAnimatedStyle}>
-                    <Image
-                      className="w-full h-full"
-                      resizeMode="contain"
-                      source={{ uri: pickedImage.uri }}
-                    />
-                  </Animated.View>
-                )}
-              </Animated.View>
+              </View>
             </Pressable>
+            
+            {imagePickerError && (
+              <Text style={{ color: 'red', textAlign: 'center', marginTop: 8 }}>
+                {imagePickerError}
+              </Text>
+            )}
           </View>
+          
           <Spacing />
+          
           <View>
-            <Text
-              className={text({
-                type: 'l20',
-                class: 'text-white text-center mb-4',
-              })}>
+            <Text style={[{ textAlign: 'center', marginBottom: 16, color: 'white' }, text({ type: 'l20' })]}>
               Username
             </Text>
             <Input
@@ -166,7 +179,9 @@ const UserAvatarAndUsernameUpdate = () => {
               placeholderTextColor={colors['white-o-60']}
             />
           </View>
+          
           <View style={{ marginBottom: isVisibleKeyboard ? units.vh * 5 : 80 }} />
+          
           <Button
             title="Continue"
             onPress={onContinue}
@@ -174,14 +189,16 @@ const UserAvatarAndUsernameUpdate = () => {
             extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
             disabled={isContinueButtonDisabled}
             isLoading={isLoading || uploadImage.isLoading}
-            customContainer={`self-center mt-4 ${isContinueButtonDisabled && 'opacity-50'}`}
+            customContainer={`self-center mt-4 ${isContinueButtonDisabled ? 'opacity-50' : ''}`}
           />
-        </View>
-        <View style={{ marginBottom: 0 }} />
-        <Spacing />
-      </ScrollView>
-      <ErrorModal errorText={errorMessage ? confirmMutationErrorMessage : undefined} />
-    </View>
+          
+          <View style={{ marginBottom: 40 }} />
+          <Spacing />
+        </ScrollView>
+        
+        <ErrorModal errorText={errorMessage ? confirmMutationErrorMessage : undefined} />
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 

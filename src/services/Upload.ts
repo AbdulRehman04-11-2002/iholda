@@ -79,21 +79,28 @@ const failNotifProgress = async () => {
 
 
 export const uploadFile = async (
-  data:any[],
-  onSuccess:(response: any, id: string) => void,
-  id:string,
-  onProgress:(response: any, id: string) => void,
-  token:string
+  data: any[],
+  onSuccess: (response: any, id: string) => void,
+  id: string,
+  onProgress: (response: any, id: string) => void,
+  token: string
 ) => {
   try {
     // First determine what we're uploading
     const videoItem = data.find(item => item.name === 'media');
     const thumbnailItem = data.find(item => item.name === 'thumbnail');
-    const filePath = videoItem.data.replace('ReactNativeBlobUtil-file://', '');
-    console.log(data, 'uploadData')
-    // Upload video first
+    const photoItem = data.find(item => item.name === 'photo');
+    
+    // Check if this is a video upload or photo upload
+    const isVideoUpload = !!videoItem;
+    const isPhotoUpload = !!photoItem;
+    
+    console.log(data, 'uploadData');
+    
+    // Upload video if it exists
     let videoResponse = null;
-    if (videoItem) {
+    if (isVideoUpload) {
+      const filePath = videoItem.data.replace('ReactNativeBlobUtil-file://', '');
       const videoUploadUrl = `${Api.baseUrl}media/video`;
       console.log(`Uploading video to ${videoUploadUrl}`);
       
@@ -111,11 +118,12 @@ export const uploadFile = async (
             type: videoItem.type,
             data: RNFetchBlob.wrap(filePath), // Properly format the file data
           },
-        ] // Send only the video file
+        ]
       )
       .uploadProgress((written, total) => {
-        // Calculate progress percentage (max 50% for video upload)
-        const progress = Math.min(((written / total) * 50), 49);
+        // Calculate progress percentage (max 50% for video upload if thumbnail exists)
+        const maxProgress = thumbnailItem ? 50 : 100;
+        const progress = Math.min(((written / total) * maxProgress), maxProgress - 1);
         const progressPercentage = Math.floor(progress);
         
         console.log(`Video upload progress: ${progressPercentage}%`);
@@ -130,11 +138,10 @@ export const uploadFile = async (
       }
     }
     
-    // Then upload thumbnail if it exists
-    console.log(thumbnailItem, 'thumbnailItem');
-    const thumbnailPath = thumbnailItem.data.replace('ReactNativeBlobUtil-file://', '');
+    // Upload thumbnail if it exists (only for videos)
     let thumbnailResponse = null;
     if (thumbnailItem) {
+      const thumbnailPath = thumbnailItem.data.replace('ReactNativeBlobUtil-file://', '');
       const thumbnailUploadUrl = `${Api.baseUrl}media/image`;
       console.log(`Uploading thumbnail to ${thumbnailUploadUrl}`);
       
@@ -147,12 +154,12 @@ export const uploadFile = async (
         },
         [
           {
-            name: 'images', // Match the key from Postman (videos for video upload)
+            name: 'images', // Match the key from Postman
             filename: thumbnailItem.filename,
             type: thumbnailItem.type,
-            data: RNFetchBlob.wrap(thumbnailPath), // Properly format the file data
+            data: RNFetchBlob.wrap(thumbnailPath),
           },
-        ]  // Send only the thumbnail file
+        ]
       )
       .uploadProgress((written, total) => {
         // Calculate progress percentage (50-99% for thumbnail upload)
@@ -171,13 +178,53 @@ export const uploadFile = async (
       }
     }
     
-    // Combine responses
+    // Upload photo if it exists (for photo posts)
+    let photoResponse = null;
+    if (isPhotoUpload) {
+      const photoPath = photoItem.data.replace('ReactNativeBlobUtil-file://', '');
+      const photoUploadUrl = `${Api.baseUrl}media/image`;
+      console.log(`Uploading photo to ${photoUploadUrl}`);
+      
+      const photoUploadResponse = await RNFetchBlob.fetch(
+        'POST',
+        photoUploadUrl,
+        {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data',
+        },
+        [
+          {
+            name: 'images', // Match the key from Postman (images for photo upload)
+            filename: photoItem.filename,
+            type: photoItem.type,
+            data: RNFetchBlob.wrap(photoPath),
+          },
+        ]
+      )
+      .uploadProgress((written, total) => {
+        const progress = Math.min(((written / total) * 100), 99);
+        const progressPercentage = Math.floor(progress);
+        
+        console.log(`Photo upload progress: ${progressPercentage}%`);
+        onProgress(id, progressPercentage);
+      });
+      
+      photoResponse = JSON.parse(photoUploadResponse.data);
+      console.log('Photo upload response:', photoResponse);
+      
+      if (photoResponse.status !== true) {
+        throw new Error(photoResponse.message || 'Photo upload failed');
+      }
+    }
+    
+    // Combine responses based on what was uploaded
     const combinedResponse = {
       statusCode: 200,
       data: {
         data: {
-          video: videoResponse?.data,
-          thumbnail: thumbnailResponse?.data
+          video: videoResponse?.data || null,
+          thumbnail: thumbnailResponse?.data || null,
+          photo: photoResponse?.data || null
         }
       }
     };
@@ -186,7 +233,7 @@ export const uploadFile = async (
     onProgress(id, 100);
     
     // Call success callback
-    console.log(combinedResponse, 'combinedResponse')
+    console.log(combinedResponse, 'combinedResponse');
     onSuccess(combinedResponse, id);
     
     return combinedResponse;

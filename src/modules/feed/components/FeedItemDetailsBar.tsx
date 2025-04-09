@@ -17,18 +17,12 @@ type FeedItemDetailsBarProps = {
   paddingBottom?: number;
   restaurantData?: any;
   userFirst: {
-    avatar: {
-      mediaId: string;
-      mediaType: string;
-    } | null;
+    avatar: string;
     username: string;
     emotion?: string;
   };
   userSecond: {
-    avatar: {
-      mediaId: string;
-      mediaType: string;
-    } | null;
+    avatar: string;
     username: string;
     emotion?: string;
   };
@@ -141,7 +135,7 @@ const FeedItemDetailsBar = ({
               }}
               className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center">
               <Image
-                source={{ uri: getImageLink(userFirst?.avatar?.mediaId) }}
+                source={{ uri: userFirst?.avatar }}
                 className="w-11 h-11 rounded-full"
               />
               {isMe(userId1) || isFollowed ? null : isUser1AlreadyFollowed ? null : (
@@ -163,7 +157,7 @@ const FeedItemDetailsBar = ({
                 }}
                 className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400">
                 <Image
-                  source={{ uri: getImageLink(userSecond?.avatar?.mediaId) }}
+                  source={{ uri: userSecond?.avatar }}
                   className="w-11 h-11 rounded-full"
                 />
                 {isMe(userId2) || isFollowed2 ? null : isUser2AlreadyFollowed ? null : (
@@ -191,7 +185,7 @@ const FeedItemDetailsBar = ({
                 })}>
                 {restaurantData?.name}
               </Text>
-              <Text
+              {/* <Text
                 style={{ fontWeight: '700' }}
                 onPress={() => navigate('ProductDetail')}
                 className={text({
@@ -199,7 +193,7 @@ const FeedItemDetailsBar = ({
                   class: 'text-white text-[16px] underline ml-2',
                 })}>
                 Open Resturant
-              </Text>
+              </Text> */}
             </View>
           </View>
           <View className="flex-row">

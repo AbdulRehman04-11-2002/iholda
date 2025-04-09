@@ -382,12 +382,12 @@ const CreateUnlockPinScreen = () => {
   };
 
   const onConfirm = async () => {
-    console.log('pressed')
+    console.log(userInfo)
     mutate(
       {
+        username: userInfo.username,
         email: userInfo.email,
         password: password,
-        userName: userInfo.username,
         fcmToken: userInfo?.fcmToken?.length > 0 ? userInfo.fcmToken : '1234567',
       },
       {
@@ -420,7 +420,7 @@ const CreateUnlockPinScreen = () => {
         onError: (data: any) => {
           console.log('🚀 ~ onConfirm ~ data:', data);
           const errorMessageObject = JSON.parse(data.message);
-          const errorMessage = errorMessageObject.msg;
+          const errorMessage = errorMessageObject.message;
           // console.log("🚀 ~ file: CreateUnlockPinScreen.tsx:59 ~ onConfirm ~ errorMessage:", errorMessage)
           // setErrorText(
           //   errorMessage.includes('invalid value')
@@ -431,8 +431,8 @@ const CreateUnlockPinScreen = () => {
             errorMessage.includes('usereName') ||
               errorMessage.includes('ERROR_SERVER') ||
               errorMessage === '"ERROR_SERVER'
-              ? errorMessageObject.msg
-              : errorMessageObject.data
+              ? errorMessageObject.message
+              : errorMessageObject.message
           );
           setModalVisible(true);
         },

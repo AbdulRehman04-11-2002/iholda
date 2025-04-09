@@ -68,6 +68,9 @@ import FriendSelectScreen from '../modules/CartActivity/screens/FriendSelectScre
 import DeliverySelectScreen from '../modules/CartActivity/screens/DeliverySelectScreen';
 import DeliveryAddress from '../modules/CartActivity/screens/DeliveryAddress';
 import { SlideRecordScreen } from '../modules/profile/screens/SlideRecordScreen';
+import Join2SaveCartScreen from '../modules/CartActivity/screens/Join2SaveCartScreen';
+import Join2SaveGroupScreen from '../modules/CartActivity/screens/Join2savegroup';
+import CoBuyersScreen from '../modules/CartActivity/screens/CoBuyersScreen';
 
 const storage = new MMKV();
 
@@ -208,6 +211,8 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
       </View>
     );
   }
+
+  
   // initialRouteName={status === 'SUCCESS' ? 'BottomTabs' : 'Auth'}>
   return (
     <>
@@ -215,7 +220,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
         <MainStack.Navigator
           screenOptions={commonScreenOptions}
           initialRouteName={
-            status === 'SUCCESS' && userData.user?.isReferred ? 'BottomTabs' : 'Auth'
+            status === 'SUCCESS' && userData.accessToken ? 'BottomTabs' : 'Auth'
           }>
           <MainStack.Screen options={commonOptions} name="Auth" component={AuthStackNavigator} />
           <MainStack.Screen
@@ -235,6 +240,9 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
           <MainStack.Screen name="friend_pay" options={commonOptions} component={FriendSelectScreen} />
           <MainStack.Screen name = "DeliverySelectScreen" options={commonOptions} component={DeliverySelectScreen} />
           <MainStack.Screen name = "DeliveryAddressScreen" options={commonOptions} component={DeliveryAddress} />
+          <MainStack.Screen name= "Join2SaveCartScreen" options={commonOptions} component={Join2SaveCartScreen} />
+          <MainStack.Screen name= "Join2SaveGroupScreen" options={commonOptions} component={Join2SaveGroupScreen} />
+          <MainStack.Screen name= "CoBuyersScreen" options={commonOptions} component={CoBuyersScreen} />
           <MainStack.Screen
             name="MomentsStackNav"
             options={{ gestureEnabled: false, headerShown: false }}

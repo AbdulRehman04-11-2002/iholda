@@ -79,14 +79,16 @@ const MomentsQrScanScreen = () => {
   const { mutate, isLoading } = useMutation(Api.postMeetup, {
     onError: async (error: any) => {
       setIsErrror(true);
-      console.log('🚀 ~ onError: ~ error:', error);
+      console.log('🚀 ~ onError: ~ meetuperror:', error);
 
       let errorMessage = 'An unknown error occurred';
 
       try {
+        console.log(error?.message, 'errorMessageerrorMessageerrorMessageerrorMessage');
         // Attempt to parse the error as JSON
         const errorObject = JSON.parse(error?.message || '');
         errorMessage = errorObject?.message || errorMessage;
+        console.log(errorMessage, 'errorMessageerrorMessageerrorMessageerrorMessage');
       } catch (parseError) {
         // Handle parsing error if necessary
         console.error('Error parsing JSON:', parseError);
@@ -138,21 +140,21 @@ const MomentsQrScanScreen = () => {
   const onSuccessMet = (data: any) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
     if (!data) return Alert.alert('Error', 'Invalid QR Code');
-    if (data.data.user._id === user._id) {
+    if (data?.data?.qrUser?._id === user?._id) {
       setIsErrror(false);
       return Alert.alert('Error', 'Please scan a different QR Code');
     }
-    if (!data.data.metBefore) {
+    if (!data?.data?.isMetBefore) {
       navigate('MomentsMatch', {
         id: 12343,
-        user: data.data.user,
+        user: data?.data?.qrUser,
         location_name: 'No Location',
         user_profile_image: {
           id: 4545345,
-          image: data.data.user.photo.mediaId,
-          uploaded_at: data.data.user.updatedAt,
+          image: data?.data?.qrUser?.photo,
+          uploaded_at: data?.data?.qrUser?.updatedAt,
         },
-        metBefore: data.data.metBefore,
+        metBefore: data?.data?.isMetBefore,
       });
       return;
     }
@@ -161,8 +163,8 @@ const MomentsQrScanScreen = () => {
       setMatchedUser({
         meetupId: 123,
         id: 12343,
-        user: data.data.user,
-        metBefore: data.data.metBefore,
+        user: data?.data?.qrUser,
+        metBefore: data?.data?.isMetBefore,
         location_name: 'No Location',
         user_profile_image: {
           id: 123,
@@ -173,13 +175,13 @@ const MomentsQrScanScreen = () => {
     );
     navigate('MomentsSelfie', {
       id: 12343,
-      user: data.data.user,
-      metBefore: data.data.metBefore,
+      user: data?.data?.qrUser,
+      metBefore: data?.data?.isMetBefore,
       location_name: 'No Location',
       user_profile_image: {
         id: 4545345,
-        image: data.data.user.photo.mediaId,
-        uploaded_at: data.data.user.updatedAt,
+        image: data?.data?.qrUser?.photo,
+        uploaded_at: ddata?.data?.qrUser?.updatedAt,
       },
     });
   };

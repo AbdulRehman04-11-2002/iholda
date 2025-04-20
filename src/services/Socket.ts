@@ -1,15 +1,18 @@
 import { DefaultEventsMap } from '@socket.io/component-emitter';
 import io, { Socket } from 'socket.io-client';
+
 import Api from './Api';
 
-const SOCKET_URL = `${Api.BASE_PART_URL}`;
+console.log(Api.token, 'Token')
+const SOCKET_URL = `http://ihold.yameenyousuf.com`;
 
 class WSService {
   socket: Socket<DefaultEventsMap, DefaultEventsMap> | null = null;
 
-  initializeSocket = async () => {
+  initializeSocket = async (token:string) => {
     try {
-      this.socket = io(SOCKET_URL);
+      console.log(token,'urlToken')
+      this.socket = io(`${SOCKET_URL}?token=${token}`);
 
       this.socket.on('connect', () => {
         console.log('=== socket connected ====');

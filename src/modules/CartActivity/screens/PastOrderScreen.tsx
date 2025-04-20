@@ -4,6 +4,7 @@ import { useQuery } from 'react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import Api from '../../../services/Api';
+import { useNavigation } from '@react-navigation/native';
 
 // Function to fetch past orders
 const fetchPastOrders = async () => {
@@ -20,7 +21,7 @@ const fetchPastOrders = async () => {
   } catch (error) {
     console.error('Error fetching past orders:', error);
     throw error;
-  }
+}
 };
 
 const PastOrderItem = ({ item }) => {
@@ -34,6 +35,14 @@ const PastOrderItem = ({ item }) => {
     });
   };
 
+  const navigation = useNavigation();
+  const handleViewPress = (orderId) => {
+    console.log(orderId, 'orderId')
+    navigation.navigate('MomentsStackNav', {
+      screen: 'OrderDetails',
+      params: { orderId },
+    });
+  };
   return (
     <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start">
       <Image 
@@ -52,7 +61,7 @@ const PastOrderItem = ({ item }) => {
             Date: {formatDate(item.createdAt)}
           </Text>
           <View className='flex-row '>
-            <TouchableOpacity className="py-2 px-3 bg-[#000000] rounded-full">
+            <TouchableOpacity onPress={()=>handleViewPress(item?._id)} className="py-2 px-3 bg-[#000000] rounded-full">
               <Text className='text-white text-[10px]'>Review Order</Text>
             </TouchableOpacity>
             <TouchableOpacity>
@@ -66,6 +75,7 @@ const PastOrderItem = ({ item }) => {
 };
 
 export default function PastOrderScreen() {
+  
   const { data: orders, isLoading, isError, refetch } = useQuery(
     'pastOrders', 
     fetchPastOrders,

@@ -36,7 +36,8 @@ export const parseApiError = (error: { message: string } | unknown, field?: stri
 
   try {
     const parsedMessage = JSON.parse(error.message);
-    errorText = parsedMessage.details || parsedMessage.detail || (field && parsedMessage[field]);
+    console.log(parsedMessage, 'parsedMessage')
+    errorText = parsedMessage.message || parsedMessage.detail || (field && parsedMessage[field]);
   } catch {
     errorText = 'Try again';
   }

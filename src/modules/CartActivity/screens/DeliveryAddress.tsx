@@ -170,7 +170,7 @@ const DeliveryAddressScreen = () => {
         
         {/* New Address Section */}
         <View className="p-4">
-          <Text className="text-sm text-gray-500 mb-2">Add New Address</Text>
+          <Text className="text-sm text-gray-500 mb-2">1) Input address</Text>
           
           <View className="mb-3">
             <Text className="mb-1 text-sm font-medium">Address line 1</Text>
@@ -182,17 +182,7 @@ const DeliveryAddressScreen = () => {
               placeholder="Street address"
             />
           </View>
-          
-          <View className="mb-3">
-            <Text className="mb-1 text-sm font-medium">Address line 2 (Optional)</Text>
-            <TextInput
-              placeholderTextColor={'gray'}
-              className="border border-gray-300 rounded-md p-3 text-base text-black"
-              value={addressLine2}
-              onChangeText={setAddressLine2}
-              placeholder="Apartment, suite, etc."
-            />
-          </View>
+        
           
           <View className="mb-3">
             <Text className="mb-1 text-sm font-medium">Postal code</Text>
@@ -217,7 +207,7 @@ const DeliveryAddressScreen = () => {
           </View>
           
           <View className="mb-3">
-            <Text className="mb-1 text-sm font-medium">Phone number</Text>
+            <Text className="mb-1 text-sm font-medium">Confirm phone number</Text>
             <TextInput
               placeholderTextColor={'gray'}
               className="border border-gray-300 rounded-md p-3 text-base text-black"
@@ -228,7 +218,7 @@ const DeliveryAddressScreen = () => {
             />
           </View>
           
-          <View className="mb-6 flex-row items-center">
+          {/* <View className="mb-6 flex-row items-center">
             <TouchableOpacity 
               onPress={() => setIsDefault(!isDefault)}
               className="flex-row items-center"
@@ -238,7 +228,7 @@ const DeliveryAddressScreen = () => {
               </View>
               <Text>Set as default address</Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
           
           <View className="items-center mb-4">
             <Text className="text-lg font-medium">Or</Text>

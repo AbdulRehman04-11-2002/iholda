@@ -84,6 +84,7 @@ const FeedItemDetailsBar = ({
   const isMe = (id: string) => id === user?._id;
   // const isUser1AlreadyFollowed = users[0]?.user?.followers?.includes(user?._id);
   // const isUser2AlreadyFollowed = users[1]?.user?.followers?.includes(user?._id);
+  console.log(users, 'user')
   const isUser1AlreadyFollowed = user?.following?.includes(userId1);
 
   const isUser2AlreadyFollowed = user?.following?.includes(userId2);

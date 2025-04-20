@@ -206,9 +206,10 @@ const FeedMomentsSearchScreen = () => {
     }
   }, [data, searchType]);
 
+
   const renderItem = (item: any, index: number) => {
     if (!item) return null;
-    
+  
     // Improved type detection
     const isUser = item?._id && (
       item.firstName !== undefined || 
@@ -476,7 +477,7 @@ const FeedMomentsSearchScreen = () => {
           name="arrow-back-ios"
           color="#000"
           size={24}
-          onPress={() => navigation.navigate('SettingsStack')}
+          onPress={() => navigation.navigate('FeedStack')}
         />
         <View className="w-[85%] flex-row items-center">
           <TextInput

@@ -38,6 +38,7 @@ type Props = {
   navigation: any;
   flatListRef: any;
   otherUserProfile?: any;
+  isFollowed: boolean;
 };
 
 const ProfileHeader = ({
@@ -56,6 +57,7 @@ const ProfileHeader = ({
   navigation,
   flatListRef,
   otherUserProfile,
+  isFollowed,
 }: Props) => {
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
@@ -86,14 +88,14 @@ const ProfileHeader = ({
         style={{ marginLeft: index > 0 ? -16 : 0 }}>
         <Image
           source={{
-            uri: getImageLink(referenceUser?.user?.photo?.mediaId),
+            uri: referenceUser?.user?.photo?.mediaId,
           }}
           className="w-8 h-8 rounded-full"
         />
       </TouchableOpacity>
     ));
   };
-
+  console.log(avatar, 'hederThumbnail');
   return (
     <>
       <Animated.View
@@ -102,7 +104,7 @@ const ProfileHeader = ({
         <View className="absolute w-full h-full">
           <Image
             className="w-full h-full bg-black"
-            source={{ uri: getImageLink(hederThumbnail) }}
+            source={{ uri: hederThumbnail }}
           />
 
           <View
@@ -163,6 +165,7 @@ const ProfileHeader = ({
         </View>
         {!user?.deactivated && (
           <ScrolledHeaderRight
+            isFollowed={isFollowed}
             user={user}
             activeY={activeY}
             top={top}
@@ -181,6 +184,7 @@ const ProfileHeader = ({
           username={username}
           otherUser={user}
           isCurrentUser={isCurrentUser}
+          isFollowed={isFollowed}
         />
         <Animated.View style={animatedTabsStyle}>
           <ProfileTabs

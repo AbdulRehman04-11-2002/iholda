@@ -12,7 +12,7 @@ export const Slide = ({ otherProfile, username }: any) => {
   const [reelsId, setReelsId] = useState<string | undefined>();
   const { chats } = useSelector((state: any) => state.chat);
   const { user } = useSelector(userSelector);
-
+  console.log(chats, 'userChats');
   const handlePress = (itemId: string, selectedUserData: any) => {
     dispatch(setReelSelectedUserId(selectedUserData));
     setReelsId(itemId);
@@ -21,6 +21,7 @@ export const Slide = ({ otherProfile, username }: any) => {
   };
 
   const getContact = (chat: any) => {
+    console.log(chat, 'chatMessages');
     if (chat.sender._id === user._id) {
       return chat.receiver;
     } else {
@@ -39,10 +40,10 @@ export const Slide = ({ otherProfile, username }: any) => {
             <ChatContact
               key={index}
               unreadMessages={chat.unreadMessages}
-              time={chat?.chat?.updatedAt}
+              time={chat?.createdAt}
               receiver={contact}
-              itemId={chat._id}
-              onPress={() => handlePress(chat._id, contact)}
+              itemId={chat?._id}
+              onPress={() => handlePress(chat?._id, contact)}
             />
           );
         })

@@ -204,6 +204,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     // Extract the last hashtag
     const words = inputText.split(' ');
+    console.log(words, 'words');
     const lastWord = words[words.length - 1];
     const secondLastWord = words[words.length - 2];
 
@@ -213,7 +214,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         // Remove special characters at the end
         return word.replace(/[^a-zA-Z0-9#]/g, '');
       });
-
+   
     // Combine hashtags into a single string separated by spaces (or use an array if you prefer)
     const combinedHashTags = hashtags.join(' ');
 
@@ -231,7 +232,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       console.log('🚀 ~ onChangeHashTag ~ sliceLastword:', name);
       try {
         const response: any = await Api.getHashTags({ name });
-        console.log('🚀 ~ onChangeHashTag ~ response:', response);
+        console.log('🚀 ~ onChangeHashTag ~ response:', response?.data?.data?.data);
       } catch (error: any) {
         const parsedError = JSON.parse(error?.message || '');
         const message = parsedError.message;
@@ -787,6 +788,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       // Determine if media is video or image
       const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
       console.log(isVideo, 'isVideo')
+      
       // Add post to state with thumbnail for UI update
       dispatch(
         addPost({
@@ -807,23 +809,31 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   
       try {
         if (isVideo) {
-          // Compress video first
+          // Initialize progress at 5% to show activity has started
+          dispatch(updateProgress({ id: trackingId, progress: 5 }));
+          
+          // Compress video first (progress range: 5-40%)
           const result = await VideoCompressor.compress(
             mediaUri,
             { compressionMethod: 'auto' },
             (cProgress) => {
-              const progress = (cProgress * 100).toString();
-              let progressPercentage = parseInt(progress);
-              progressPercentage = progressPercentage - progressPercentage / 2;
+              // Scale compression progress to be 5-40% of total progress
+              // Make sure we never exceed 40%
+              const progressPercentage = Math.min(40, 5 + Math.round(cProgress * 35));
               dispatch(updateProgress({ id: trackingId, progress: progressPercentage }));
             }
           );
   
-          // Create thumbnail
+          // Update progress to show compression is complete (40%)
+          dispatch(updateProgress({ id: trackingId, progress: 40 }));
+  
+          // Create thumbnail (progress moves to 45%)
           const thumbnailResult = await createThumbnail({
             url: result,
             timeStamp: 1000,
           });
+          
+          dispatch(updateProgress({ id: trackingId, progress: 45 }));
   
           // Prepare upload data array
           const uploadData = [];
@@ -848,7 +858,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             });
           }
   
-          // Call uploadFile function
+          // Call uploadFile function with modified progress callback for continuous progress
           uploadFile(
             uploadData,
             (data, responseId) => {
@@ -860,17 +870,20 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             },
             trackingId,
             (postId, progress) => {
+              // Scale the upload progress to be between 45-100%
+              // Ensure we cap at 100 to prevent values going too high
+              const scaledProgress = Math.min(100, 45 + Math.round(progress * 55));
               dispatch(
                 updateProgress({
                   id: postId,
-                  progress: progress,
+                  progress: scaledProgress,
                 })
               );
             },
             storage.getString('accessToken')
           );
         } else {
-          // For image posts
+          // For image posts - simpler process
           const uploadData = [];
           
           // Add image
@@ -895,10 +908,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             },
             trackingId,
             (postId, progress) => {
+              // Ensure progress never exceeds 100
+              const cappedProgress = Math.min(100, progress);
               dispatch(
                 updateProgress({
                   id: postId,
-                  progress: progress,
+                  progress: cappedProgress,
                 })
               );
             },
@@ -921,7 +936,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       Alert.alert('Error', 'Something went wrong. Please try again.');
     }
   };
-
   const startRecording = async () => {
     // resetStopWatch();
     start();
@@ -985,7 +999,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     try {
       toggleListVisibility('hashtag');
       const response: any = await Api.getAllHashtags();
-      setAllHashtags(response?.data.data);
+      setAllHashtags(response?.data?.data?.data);
       console.log('🚀 ~ getAllHashTags ~ response:', response);
     } catch (error) {
       console.log('🚀 ~ getAllHashTags ~ error:', error);

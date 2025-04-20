@@ -217,8 +217,8 @@ const LiveScreen = ({ navigation, route }: any) => {
       // Initialize the engine
       const agoraEngineRes = agoraEngine.initialize({
         appId: appId,
-      });
-
+      }); 
+      console.log("Agora engine initialization result:", agoraEngineRes);
       join(token);
 
       return;
@@ -291,7 +291,7 @@ const LiveScreen = ({ navigation, route }: any) => {
         agoraEngineRef.current?.leaveChannel();
         const response: any = await Api.leaveStram({ channelName });
         console.log('🚀 ~ endStream ~ response2:', response);
-        if (response?.statusCode === 200) {
+        if (response?.status) {
           const data: any = [];
           dispatch(setClearSendRequestList(data));
           setRemoteUids(0);
@@ -452,6 +452,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       role: 'publisher',
     };
     const response: any = await Api.agoraToken(payload);
+    console.log(response, 'agoraResponse')
     setIsJoined(false);
     setIsViewer(false);
     setSelectedRemoteUser(null);
@@ -1100,7 +1101,7 @@ export default LiveScreen;
 
 const getPermission = async () => {
   if (Platform.OS === 'android') {
-    await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.RECORD_AUDIO]);
+    await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,  PermissionsAndroid.PERMISSIONS.CAMERA]);
   }
 };
 

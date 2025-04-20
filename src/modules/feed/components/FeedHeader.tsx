@@ -18,8 +18,14 @@ import CircularProgress from 'react-native-circular-progress-indicator';
 import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
+import Bag from '../../../../assets/svg/Bag.svg';
+interface FeedHeaderProps {
+  refetch: () => void;
+  setSearchQuery: (query: string) => void;
+  searchQuery: string;
+}
 
-const FeedHeader = () => {
+const FeedHeader = ({refetch, setSearchQuery, searchQuery}: FeedHeaderProps) => {
   const { top } = useSafeAreaInsets();
   const { navigate }: any = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const dispatch = useDispatch();
@@ -52,8 +58,8 @@ const FeedHeader = () => {
           <>
             <View>
               <TouchableOpacity
-                onPress={() => navigate('')}
-                className="justify-start items-start self-start ">
+                onPress={() => navigate('BrowseCatalogScreen')}
+                className="justify-start items-center self-start">
                 <Icons.PlasticLineIcon />
               </TouchableOpacity>
               <View className="gap-1 pt-2">
@@ -95,7 +101,10 @@ const FeedHeader = () => {
                           valueSuffixStyle={{ fontSize: 11 }}
                           progressValueStyle={{ fontWeight: '500' }}
                           onAnimationComplete={() => {
-                            // alert('callback');
+                            if (e.progress >= 100) {
+                              refetch(); // Refresh the feed data
+                              // Or dispatch an action to update the post status
+                            }
                           }}
                         />
                       </View>
@@ -103,16 +112,18 @@ const FeedHeader = () => {
                 )}
               </View>
             </View>
-            <View className="justify-start pt-4 flex-1 items-center ">
-              <Text className={text({ type: 'r15', class: 'text-white' })}>Feed</Text>
+            <View className=" justify-start pt-4 flex-1 items-center ">
+              <View className='flex-row gap-4'>
+              <TouchableOpacity onPress={()=> setSearchQuery('following')}><Text  className={text({ type: 'r16', class: `${searchQuery === "following" ? 'text-white' : 'text-gray-300'} font-bold` })}>following</Text></TouchableOpacity>
+              <TouchableOpacity onPress={()=> setSearchQuery('')} ><Text className={text({ type: 'r16', class: `${searchQuery === "" ? 'text-white' : 'text-gray-300'} font-bold` })}>For you</Text></TouchableOpacity></View>
             </View>
             <View className="">
               <Pressable
                 onPress={() => navigate('ShopActivity')}
                 // onPress={playSound}
                 // onPress={() => navigate('RestaurentDetail')}
-                className="w-11 h-11 rounded-full bg-black-o-30 justify-center items-center">
-                <Icons.LeaderBoardIcon color={'white'} />
+                className="w-11 h-11 rounded-full bg-black-o-30 justify-start items-center">
+                <Bag />
               </Pressable>
             </View>
           </>

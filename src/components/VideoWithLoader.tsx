@@ -33,6 +33,7 @@ const VideoWithLoader = ({
   const isVideoLoaded = typeof isLoaded === 'undefined' ? notloading : isLoaded;
   console.log(mediaId, 'video')
   // useEffect(())
+  console.log(imageThumbnail, 'imageThumbnail')
 
   return (
     <View

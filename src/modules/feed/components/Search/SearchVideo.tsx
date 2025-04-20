@@ -47,7 +47,7 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
         {postMedia[0]?.mediaType?.includes('video') ? (
           <Image
             source={{
-              uri: getImageLink(post?.thumbnail?.mediaId),
+              uri: post?.thumbnail?.mediaId,
             }}
             resizeMode="cover"
             className="w-[100%] h-[240px]"
@@ -55,7 +55,7 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
         ) : (
           <Image
             source={{
-              uri: getImageLink(postMedia[0]?.mediaId),
+              uri:postMedia[0]?.mediaId,
             }}
             resizeMode="cover"
             className="w-[100%] h-[240px]"

@@ -14,7 +14,7 @@ import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
 function isValidURL(str: string): boolean {
   if (!str) return false;
   if (
-    /^(http(s):\/\/.)[-a-zA-Z0-9@:%.\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%\+.~#?&//=]*)$/g.test(
+    /^(https?:\/\/)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/i.test(
       str
     )
   ) {
@@ -111,7 +111,7 @@ export const SocialMediaScreen = () => {
   };
 
   const handleLinkAccount = async index => {
-    const link = linkInput[index]?.toLowerCase();
+    const link = linkInput[index];
     if (!isValidURL(link)) {
       setInputError(prevErrors => {
         const newErrors = [...prevErrors];
@@ -155,6 +155,7 @@ export const SocialMediaScreen = () => {
     const updatedSocialLinks = userData.socialLinks.map(link =>
       link.platform === platform ? { ...link, link: '' } : link
     );
+    console.log(updatedSocialLinks, 'updatedLinks')
     console.log(updatedSocialLinks);
     const updatedUserData = {
       ...userData,

@@ -169,19 +169,21 @@ const ProfilePostItem = ({
     ? quizUsers
     : item?.users
     ? item?.users
-    : [{ user: item.user }];
+    : [{ user: item?.user }];
 
   const otherUser = users.find((e: any) => e?.user?._id !== user?._id);
 
   const itemMediaLinks = item?.media ?? item?.post?.media;
 
-  const itemMedia = isMet ? itemMediaLinks ?? [] : itemMediaLinks;
 
-  const media = userQuiz ? [userQuiz?.recording ?? userQuiz.recording] : itemMedia;
+  const media = item?.entityDetails?.media ?? item?.media; 
+  console.log(item)
+  console.log(media,'item')
+ console.log(item?.thumbnail?.mediaId,'thumbnail')
 
   // Handle navigation for other tabs
   const handleNavigation = () => {
-    if (activeIndex === 3) {
+    if (activeIndex === 3 || activeIndex === 0) {
       // Navigate to FeedDetailView for moments tab
       navigation.navigate('FeedDetailView', { 
         item: {
@@ -210,14 +212,14 @@ const ProfilePostItem = ({
         <Image
           className="h-full w-full"
           source={{
-            uri: getImageLink(media[0]?.mediaId),
+            uri: media[0]?.mediaId,
           }}
         />
       ) : (
         <Image
           className="h-full w-full"
           source={{
-            uri: getImageLink(item?.thumbnail?.mediaId),
+            uri:item?.thumbnail?.mediaId || item?.entityDetails?.thumbnail?.mediaId 
           }}
         />
       )}
@@ -245,7 +247,7 @@ const ProfilePostItem = ({
               <View className="rounded-full border-2 border-white">
                 <Image
                   source={{
-                    uri: getImageLink(users[0]?.user.photo?.mediaId ?? ''),
+                    uri: users[0].user?.[0]?.photo ?? '',
                   }}
                   className="rounded-full h-6 w-6 "
                 />
@@ -256,7 +258,7 @@ const ProfilePostItem = ({
                 <View className="overflow-hidden rounded-full border-2 border-white ">
                   <Image
                     source={{
-                      uri: getImageLink(users[1]?.user?.photo?.mediaId ?? ''),
+                      uri:users[1]?.user?.[0]?.photo ?? '',
                     }}
                     className=" rounded-full h-6 w-6"
                   />
@@ -265,7 +267,7 @@ const ProfilePostItem = ({
             ) : null}
           </View>
           <Text numberOfLines={1} className={text({ type: 'b10', class: 'w-1/2 text-white' })}>
-            {users[1] ? `with ${users[1]?.user?.userName}` : users[0]?.user?.userName}
+            {users[1] ? `with ${users[1]?.user?.[0].userName}` : users[0].user?.[0]?.userName}
           </Text>
         </View>
       ) : activeIndex !== 0 ? (
@@ -274,7 +276,7 @@ const ProfilePostItem = ({
             <View className="rounded-full border-[1px] border-white mr-1">
               <Image
                 source={{
-                  uri: getImageLink(otherUser?.user.photo?.mediaId ?? ''),
+                  uri: otherUser?.user.photo ?? '',
                 }}
                 className="rounded-full h-6 w-6 "
               />

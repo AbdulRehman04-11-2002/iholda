@@ -33,7 +33,8 @@ const FollowersScreen = ({ route, navigation }: any) => {
   const otherUsername = route.params?.userName;
   const dispatch = useDispatch();
   const isMe = (id: string) => id === user?._id;
-
+console.log(user, 'user');
+console.log(otherUserId, 'otherUserId');
   async function getData() {
     setIsLoading(true);
     try {
@@ -42,7 +43,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
       else if (tabIndex === 1) res = await Api.getMets(otherUserId);
       else res = await Api.getSuggestions();
       // console.log('🚀 ~ file: FollowersScreen.tsx:15 ~ getData ~ res:', res);
-      setData(res?.data?.data);
+      setData(res?.data?.users);
       setDummyData(res?.data?.data);
     } finally {
       setIsLoading(false);
@@ -151,7 +152,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
           data={data}
           keyExtractor={key => key._id}
           renderItem={({ item }) => {
-            const isFollowed = item?.followers.includes(user?._id);
+            const isFollowed = item?.followers?.includes(user?._id);
 
             if (!item.userName) return null;
             return (

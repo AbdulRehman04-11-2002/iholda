@@ -21,11 +21,13 @@ export const fetchMessages = createAsyncThunk(
   async ({ userId, page }, { rejectWithValue }) => {
     try {
       const response = await Api.getReelMessages({ userId, page });
+      console.log(response, 'messsageResponse');
       if (!response || !response.data) {
         return rejectWithValue('No data found');
       }
       return response.data;
     } catch (error) {
+      console.log(error, 'messageError');
       return rejectWithValue(error.message);
     }
   }

@@ -8,7 +8,7 @@ import Api from '../../../services/Api';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
-
+import Toast from 'react-native-toast-message';
 
 const WishlistScreen = () => {
   const navigation = useNavigation();
@@ -82,6 +82,10 @@ const WishlistScreen = () => {
       },
       quantity: 1,
     }));
+    Toast.show({
+                  type: 'success',
+                  text1: 'Item added to cart',
+                });
     
   };
 

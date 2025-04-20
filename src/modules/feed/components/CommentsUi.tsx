@@ -27,14 +27,54 @@ import Api from '../../../services/Api';
 import socketService from '../../../services/Socket';
 import { useKeyboard } from '../../../hooks/useKeyboard';
 
+// Updated Comment type to match new API response
+type CommentResponse = {
+  _id: string;
+  user: {
+    userName: string;
+    firstName: string | null;
+    lastName: string | null;
+    photo: any | null;
+  };
+  text: string;
+  likeDetails: {
+    totalLikes: number;
+    isLiked: boolean;
+  };
+  createdAt?: string;
+  updatedAt?: string;
+  repliesCount: number;
+  parent?: string;
+  nestedComments?: CommentResponse[];
+};
+
+// Internal format for comments
+type NormalizedComment = {
+  _id: string;
+  user: {
+    _id?: string;
+    userName: string;
+    photo: any;
+  };
+  text: string;
+  likes: string[];
+  likesCount: number;
+  isLiked: boolean;
+  createdAt: string;
+  updatedAt: string;
+  repliesCount: number;
+  parent?: string;
+  nestedComments: NormalizedComment[];
+};
+
 type Props = {
   visible: boolean;
   setVisible: (value: boolean) => void;
   useTabHeight?: boolean;
   likes: number;
-  comments: Comment[] | null;
+  comments: CommentResponse[] | null;
   postId: string;
-  data: Comment[];
+  data: NormalizedComment[];
   setData: any;
   commentsCount: number;
 };
@@ -82,6 +122,42 @@ function getTimeDifference(dateString: string) {
   }
 }
 
+const countTotalComments = (comments: NormalizedComment[]): number => {
+  return comments.reduce((total, comment) => {
+    // Count this comment
+    let commentCount = 1;
+    
+    // Add all nested comments
+    if (comment.nestedComments && comment.nestedComments.length > 0) {
+      commentCount += countTotalComments(comment.nestedComments);
+    }
+    
+    return total + commentCount;
+  }, 0);
+};
+
+
+// Helper to convert API response format to internal format
+const normalizeComment = (comment: CommentResponse): NormalizedComment => {
+  return {
+    _id: comment._id,
+    user: {
+      _id: '', // User ID is not included in the response
+      userName: comment.user.userName,
+      photo: comment.user.photo,
+    },
+    text: comment.text,
+    likes: [], // We don't have actual like IDs in the new response
+    likesCount: comment.likeDetails?.totalLikes || 0,
+    isLiked: comment.likeDetails?.isLiked || false,
+    createdAt: comment.createdAt || new Date().toISOString(),
+    updatedAt: comment.updatedAt || new Date().toISOString(),
+    repliesCount: comment.repliesCount || 0,
+    parent: comment.parent,
+    nestedComments: comment.nestedComments ? comment.nestedComments.map(normalizeComment) : [],
+  };
+};
+
 const Commentsui = ({
   visible,
   setVisible,
@@ -93,100 +169,74 @@ const Commentsui = ({
   setData,
   commentsCount,
 }: Props) => {
-  // console.log('🚀 ~ postID:', postID);
   const onClose = () => setVisible(false);
-  const [selectedComment, setSelectedComment] = useState<Comment | null>(null);
+  const [selectedComment, setSelectedComment] = useState<NormalizedComment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
   const [visibleReplies, setVisibleReplies] = useState({});
-  // const [data, setData] = useState<Comment[]>([]);
   const [inp, setInp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
+  const user = useSelector(userSelector);
+  const inpRef = useRef<TextInput>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const keyboard = useKeyboard();
+
+  // Add comment mutation
   const { mutate: addComment } = useMutation(Api.addComment);
-  const { mutate: likeComment } = useMutation(Api.likeComment);
+  
+  // Like comment mutation
+  const { mutate: likeCommentMutation } = useMutation(Api.likeComment);
+  const { mutate: unlikeCommentMutation } = useMutation(Api.unlikeComment);
+  
+  // Fetch nested comments mutation
   const { mutate: fetchComment } = useMutation(Api.getPostComments, {
-    onSuccess: (fetchedComments, variables) => {
-      const nestedFetchedComments = nestComments(fetchedComments.data.data);
+    onSuccess: (response, variables) => {
+      // Extract comments from response data
+      const fetchedComments = response.data.data;
+      
+      // Normalize the fetched comments
+      const normalizedComments = fetchedComments.map(normalizeComment);
+      
+      // Update the data with nested comments
       const updatedData = data.map(comment => {
         if (comment._id === variables.parentId) {
           return {
             ...comment,
-            nestedComments: [...nestedFetchedComments],
-            repliedCount: 0,
+            nestedComments: normalizedComments,
+            repliesCount: 0, // Reset reply count as we've loaded all replies
           };
         }
         return comment;
       });
+      
       setData(updatedData);
       setVisibleReplies(prev => ({ ...prev, [variables.parentId]: true }));
     },
   });
-  const keyboard = useKeyboard();
 
-  const user = useSelector(userSelector);
-  const inpRef = useRef<TextInput>(null);
-  const scrollViewRef = useRef<ScrollView>(null);
-
-  function nestComments(comments) {
-    const commentMap = {};
-    comments.forEach(comment => {
-      comment.nestedComments = []; // Initialize nestedComments array
-      commentMap[comment._id] = comment;
-    });
-    const rootComments = [];
-    comments.forEach(comment => {
-      if (comment.parent) {
-        const parent = commentMap[comment.parent];
-        if (parent) {
-          parent.nestedComments.push(comment);
-        } else {
-          rootComments.push(comment);
-        }
-      } else {
-        rootComments.push(comment);
-      }
-    });
-    return rootComments;
-  }
-
+  // Initialize data from comments prop
   useEffect(() => {
     if (comments) {
-      const nestedComments = nestComments(comments);
-      setData(nestedComments.reverse());
+      const normalizedComments = comments.map(normalizeComment);
+      setData(normalizedComments.reverse());
     }
   }, [comments]);
 
+  // Update a comment in the data tree
   const updateComment = (
-    commentList: Comment[],
+    commentList: NormalizedComment[],
     commentId: string,
-    isLiked?: boolean,
-    addedComments?: Comment[]
-  ): Comment[] => {
+    updateFn: (comment: NormalizedComment) => NormalizedComment
+  ): NormalizedComment[] => {
     return commentList.map(comment => {
       if (comment._id === commentId) {
-        let updatedComment = { ...comment };
-        if (typeof isLiked !== 'undefined') {
-          if (isLiked) {
-            updatedComment.likes = comment.likes.filter(id => id !== user.user?._id);
-          } else {
-            updatedComment.likes = [...comment.likes, user.user?._id];
-          }
-        }
-        if (addedComments) {
-          if (Array.isArray(addedComments)) {
-            updatedComment.nestedComments = [...(comment.nestedComments || []), ...addedComments];
-          } else {
-            updatedComment.nestedComments = [...(comment.nestedComments || []), addedComments];
-          }
-          updatedComment.repliesCount = (updatedComment.repliesCount || 0) + addedComments.length;
-        }
-
-        return updatedComment;
+        return updateFn(comment);
       }
+      
       if (comment.nestedComments && comment.nestedComments.length > 0) {
         return {
           ...comment,
-          nestedComments: updateComment(comment.nestedComments, commentId, isLiked, addedComments),
+          nestedComments: updateComment(comment.nestedComments, commentId, updateFn),
         };
       }
 
@@ -194,6 +244,7 @@ const Commentsui = ({
     });
   };
 
+  // Handle adding a new comment
   const handleAddComment = () => {
     if (isLoading || !inp) return;
     setIsLoading(true);
@@ -203,41 +254,55 @@ const Commentsui = ({
       text: inp,
       parent: selectedComment ? selectedComment._id : undefined,
     };
+    
     addComment(commentReqBody, {
-      onSuccess: createdCommentData => {
-        const commentData: Comment = {
-          _id: createdCommentData.data._id,
-          createdAt: new Date().toString(),
+      onSuccess: response => {
+        const createdComment = response.data.comment;
+        
+        // Create normalized comment from response
+        const normalizedComment: NormalizedComment = {
+          _id: createdComment._id,
+          createdAt: createdComment.createdAt,
+          updatedAt: createdComment.updatedAt,
           likes: [],
+          likesCount: 0,
+          isLiked: false,
           nestedComments: [],
-          post: postID,
-          text: inp,
-          updatedAt: new Date().toString(),
+          repliesCount: 0,
+          post: createdComment.post,
+          text: createdComment.text,
           user: {
             _id: user.user?._id ?? '',
-            photo: {
-              mediaId: user.user?.photo?.mediaId ?? '',
-              mediaType: 'photo',
-            },
+            photo: user.user?.photo,
             userName: user.user?.userName ?? '',
           },
-          parent: commentReqBody.parent,
+          parent: createdComment.parent,
         };
 
         if (selectedComment) {
-          const updatedCommentsData = updateComment(data, selectedComment._id, undefined, [
-            commentData,
-          ]);
+          // Add comment as a reply to selected comment
+          const updatedCommentsData = updateComment(
+            data, 
+            selectedComment._id,
+            comment => ({
+              ...comment,
+              nestedComments: [...comment.nestedComments, normalizedComment],
+              repliesCount: comment.repliesCount + 1
+            })
+          );
+          
           setData(updatedCommentsData);
-          setVisibleReplies(prev => ({ ...prev, [selectedComment._id]: true })); // Update visibility
+          setVisibleReplies(prev => ({ ...prev, [selectedComment._id]: true }));
         } else {
-          setData(prevData => [...prevData, commentData]);
+          // Add comment to the root level
+          setData(prevData => [...prevData, normalizedComment]);
           scrollViewRef.current?.scrollTo({
             x: 0,
             y: _scrollToBottomY,
             animated: true,
           });
         }
+        
         setInp('');
         setSelectedComment(null);
         setIsLoading(false);
@@ -249,26 +314,61 @@ const Commentsui = ({
     });
   };
 
+  // Handle viewing more replies for a comment
   const handleViewMore = parentId => {
     fetchComment({ postId: postID, parentId });
-    setVisibleReplies(prev => ({ ...prev, [parentId]: true })); // Ensure visibility is updated
   };
 
-  const handleLikecomment = (el: Comment, isLiked: boolean) => {
-    const updatedCommentsData = updateComment(data, el._id, isLiked);
+  // Handle liking a comment
+  const handleLikeComment = (comment: NormalizedComment) => {
+    // Update UI optimistically
+    const updatedCommentsData = updateComment(
+      data, 
+      comment._id,
+      c => ({
+        ...c,
+        isLiked: !c.isLiked,
+        likesCount: c.isLiked ? c.likesCount - 1 : c.likesCount + 1
+      })
+    );
+    
     setData(updatedCommentsData);
-
-    likeComment(el._id);
+  
+    // Call the appropriate API based on current like status
+    if (!comment.isLiked) {
+      likeCommentMutation(comment._id, {
+        onSuccess() {
+          console.log('Comment liked successfully');
+        },
+        onError(error) {
+          console.error('Error liking comment:', error);
+          // Revert UI change on error
+          setData(data);
+        }
+      });
+    } else {
+      unlikeCommentMutation(comment._id, {
+        onSuccess() {
+          console.log('Comment unliked successfully');
+        },
+        onError(error) {
+          console.error('Error unliking comment:', error);
+          // Revert UI change on error
+          setData(data);
+        }
+      });
+    }
   };
 
-  const comment = (
-    item: Comment,
+  // Render a comment
+  const renderComment = (
+    item: NormalizedComment,
     showHorizontalDottedLine = false,
     moreNestedReplys = true,
     notShowVerticalLine = false
   ) => {
     const isReply = !item?.parent;
-    const liked = item.likes.includes(user.user?._id);
+    
     return (
       <View key={item._id} className="flex-row mb-4 mr-4">
         <View style={{ marginRight: 10, alignItems: 'center' }}>
@@ -282,7 +382,7 @@ const Commentsui = ({
             : null}
           <Image
             source={{
-              uri: getImageLink(item.user.photo?.mediaId ?? ''),
+              uri: item.user.photo ?? '',
             }}
             resizeMode="cover"
             style={{ width: 34, height: 34, borderRadius: 50 }}
@@ -304,11 +404,15 @@ const Commentsui = ({
           <View className="flex-row mt-2 items-center" style={{ marginBottom: isReply ? 15 : 0 }}>
             <TouchableOpacity
               className="flex-row items-center"
-              onPress={() => handleLikecomment(item, liked)}>
-              <Ionicons name={!liked ? 'heart-outline' : 'heart'} color={'#dd191d'} size={16} />
+              onPress={() => handleLikeComment(item)}>
+              <Ionicons 
+                name={item.isLiked ? 'heart' : 'heart-outline'} 
+                color={'#dd191d'} 
+                size={16} 
+              />
               <Text className={themeText({ type: 'r16', class: 'font-Bold text-black' })}>
                 {' '}
-                {item.likes.length}
+                {item.likesCount}
               </Text>
             </TouchableOpacity>
             {isReply && (
@@ -324,7 +428,7 @@ const Commentsui = ({
             )}
           </View>
           <View className={!moreNestedReplys ? 'left-[-45px]' : ''}>
-            {item.nestedComments.map(subItem => comment(subItem, true, false, true))}
+            {item.nestedComments.map(subItem => renderComment(subItem, true, false, true))}
           </View>
           {item.repliesCount > 0 && !visibleReplies[item._id] && (
             <TouchableOpacity
@@ -341,10 +445,6 @@ const Commentsui = ({
     );
   };
 
-  useEffect(() => {
-    if (comments) setData(comments?.reverse());
-  }, [comments]);
-
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
       <TouchableWithoutFeedback onPress={onClose}>
@@ -355,15 +455,11 @@ const Commentsui = ({
             bottom: 0,
             left: 0,
             right: 0,
-            // backgroundColor: 'rgba(0,0,0,0.5)',
           }}
         />
       </TouchableWithoutFeedback>
       <View
-        // onPress={onClose}
-        className="flex-1 "
-        // onPres
-
+        className="flex-1"
         style={{
           marginBottom:
             Platform.OS === 'android'
@@ -377,12 +473,7 @@ const Commentsui = ({
               : tabBarHeight - 16,
         }}>
         <TouchableWithoutFeedback onPress={onClose}>
-          <View
-            style={{
-              flex: 1,
-              // backgroundColor: 'rgba(0,0,0,0.5)',
-            }}
-          />
+          <View style={{ flex: 1 }} />
         </TouchableWithoutFeedback>
 
         <Animated.View className="p-4 bg-white mb-2 w-full rounded" entering={SlideInDown}>
@@ -415,11 +506,9 @@ const Commentsui = ({
             onContentSizeChange={(_, contentHeight) => set_scrollToBottomY(contentHeight)}
             keyboardShouldPersistTaps={'always'}
             style={{ maxHeight: 350 }}>
-            {data.map(item => {
-              return comment(item);
-            })}
+            {data.map(item => renderComment(item))}
           </ScrollView>
-          <View className="mt-5 ">
+          <View className="mt-5">
             {selectedComment ? (
               <View className="bg-[#efefef] flex-row w-full py-2 px-3 items-center mb-2 rounded">
                 <Image
@@ -447,7 +536,7 @@ const Commentsui = ({
             <View className="flex-row items-center">
               <Image
                 source={{
-                  uri: getImageLink(user.user?.photo?.mediaId),
+                  uri: user?.user?.photo,
                 }}
                 resizeMode="cover"
                 style={{

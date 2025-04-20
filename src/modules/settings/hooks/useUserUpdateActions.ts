@@ -10,10 +10,10 @@ import Geolocation from 'react-native-geolocation-service';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { locationPermission } from '../../../utils/permissions';
 import { setUserInfo } from '../../../store/auth/userSlice';
-
+import {  setUser } from '../../../store/userDataSlice';
 export const useUserUpdateActions = () => {
   const userInfo = useSelector(userSelector);
-  const userData = userInfo?.user;
+  const userData = userInfo.user;
   const [cityCountry, setCityCountry] = useState(userData.address);
   const navigation = useNavigation();
   const { token } = useSelector(tokensSelector);
@@ -114,14 +114,14 @@ export const useUserUpdateActions = () => {
   }: any) => {
     console.log(username, 'username');
     setLoading(true);
-    
+    console.log(userLinks, 'userLinks');  
     // Create JSON data object instead of FormData
     const requestData = {
       firstName: firstName ? firstName : userData.firstName,
       lastName: userData.lastName,
       bio: userData.bio || undefined, // Only include if it exists
       address: address ? address : userData.address,
-      userName: username ? username : userData.username,
+      userName: username ? username : userData.userName,
       photo: image ? image : userData.photo,
       location: {
         type: "Point",
@@ -135,13 +135,23 @@ export const useUserUpdateActions = () => {
     
     // Handle social links
     const maxLinks = Math.max(userData.socialLinks.length, userLinks?.socialLinks?.length || 0);
-    for (let i = 0; i < maxLinks; i++) {
-      requestData.socialLinks.push({
-        platform: userLinks?.socialLinks?.[i]?.platform || userData.socialLinks[i]?.platform || '',
-        link: userLinks?.socialLinks?.[i]?.link || userData.socialLinks[i]?.link || ''
-      });
-    }
-    
+for (let i = 0; i < maxLinks; i++) {
+  // Check if this index exists in userLinks
+  if (userLinks?.socialLinks?.[i] !== undefined) {
+    // Use userLinks values regardless of whether they're empty
+    requestData.socialLinks.push({
+      platform: userLinks.socialLinks[i].platform || '',
+      link: userLinks.socialLinks[i].link || ''
+    });
+  } else {
+    // Fall back to userData only if the index doesn't exist in userLinks
+    requestData.socialLinks.push({
+      platform: userData.socialLinks[i]?.platform || '',
+      link: userData.socialLinks[i]?.link || ''
+    });
+  }
+}
+    console.log(requestData.socialLinks, 'maxLinks')
     // Log the complete JSON request for debugging
     console.log('Complete JSON request:', JSON.stringify(requestData, null, 2));
     
@@ -157,11 +167,15 @@ export const useUserUpdateActions = () => {
         .put(JSON.stringify(requestData))
         .json();
   
-      console.log('Update response:', response?.data.user);
+      console.log('Update response:', response?.data);
       dispatch(
         setUserInfo({
           ...response?.data,
-          plasticAgent: response?.data?.plasticAgent,
+        })
+      );
+      dispatch(
+        setUser({
+          ...response?.data,
         })
       );
       Toast.show({

@@ -71,6 +71,7 @@ import { SlideRecordScreen } from '../modules/profile/screens/SlideRecordScreen'
 import Join2SaveCartScreen from '../modules/CartActivity/screens/Join2SaveCartScreen';
 import Join2SaveGroupScreen from '../modules/CartActivity/screens/Join2savegroup';
 import CoBuyersScreen from '../modules/CartActivity/screens/CoBuyersScreen';
+import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogScreen';
 
 const storage = new MMKV();
 
@@ -112,7 +113,8 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
   );
 
   React.useEffect(() => {
-    socketService.initializeSocket();
+    console.log(tokens.token, 'tokens.token');
+    socketService.initializeSocket(tokens.token);
     Api.setToken(tokens.token);
   }, []);
 
@@ -243,6 +245,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
           <MainStack.Screen name= "Join2SaveCartScreen" options={commonOptions} component={Join2SaveCartScreen} />
           <MainStack.Screen name= "Join2SaveGroupScreen" options={commonOptions} component={Join2SaveGroupScreen} />
           <MainStack.Screen name= "CoBuyersScreen" options={commonOptions} component={CoBuyersScreen} />
+          <MainStack.Screen name="BrowseCatalogScreen" options={commonOptions} component={BrowseCatalogScreen} />
           <MainStack.Screen
             name="MomentsStackNav"
             options={{ gestureEnabled: false, headerShown: false }}

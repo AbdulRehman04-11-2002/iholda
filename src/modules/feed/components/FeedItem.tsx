@@ -122,8 +122,8 @@ const FeedItem = ({
   const { text: caption = '', shareCount: shares = 0, subText = '' } = post ? post : {};
   const userId1 = usersData?.[0]?.user?._id || usersData?.user?._id;
   const userId2 = usersData?.[1]?.user?._id || '';
-  const username1 = '@' + usersData?.[0]?.user?.username;
-  const username2 = usersData?.[1] ? '@' + users?.[1]?.user.username : '';
+  const username1 = '@' + usersData?.[0]?.user?.userName;
+  const username2 = usersData?.[1] ? '@' + users?.[1]?.user.userName : '';
   const userpic1 = usersData?.[0]?.user?.photo || usersData?.photo;
   const userpic2 = usersData?.[1]?.user?.photo || '';
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
@@ -133,8 +133,9 @@ const FeedItem = ({
   const showCrossIcon = !showOnlyPost;
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.isLiked || false);
-  const [bookmarked, setBookmarked] = useState(data.isBookmarked || false);
-  const [bookmarkCount, setBookmarkCount] = useState(data?.bookmarkCount || 0);
+  console.log(data?.bookmarkDetails, 'data');
+  const [bookmarked, setBookmarked] = useState(data?.isBookmarked || data?.bookmarkDetails?.isBookmarked || false);
+  const [bookmarkCount, setBookmarkCount] = useState(data?.bookmarkCount || data?.entityDetails?.bookmarkCount || 0);
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
@@ -148,23 +149,30 @@ const FeedItem = ({
   const [AppleCount, setAppleCount] = useState(0);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
-
   const { mutate: bookmark } = useMutation(Api.bookMarkPost);
+  const { mutate: unBookmark } = useMutation(Api.unBookmark);
   const { mutate: likePost } = useMutation(Api.likeUnlikePost);
   const { mutate: unLikePost } = useMutation(Api.UnlikePost);
-  const countAllComments = (comments: Comment[]): number => {
-    let count = 0;
 
-    const countNestedComments = (commentList: Comment[]) => {
-      commentList.forEach(comment => {
-        count++;
-        if (comment.repliesCount > 0) {
-          count += comment.repliesCount;
-        }
-      });
-    };
-    countNestedComments(comments);
-    return count;
+  console.log(data?.bookmarkCount, 'bookmarkCount');
+  console.log(data?.isBookmarked, 'isBookmarked');
+  console.log(data, 'postData');
+  const countAllComments = (comments: NormalizedComment[]): number => {
+    return comments.reduce((total, comment) => {
+      // Count this comment
+      let commentCount = 1;
+      
+      // If nested comments are loaded, count them recursively
+      if (comment.nestedComments && comment.nestedComments.length > 0) {
+        commentCount += countAllComments(comment.nestedComments);
+      } 
+      // If nested comments aren't loaded yet, use the repliesCount property
+      else if (comment.repliesCount > 0) {
+        commentCount += comment.repliesCount;
+      }
+      
+      return total + commentCount;
+    }, 0);
   };
 
   const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
@@ -180,12 +188,10 @@ const FeedItem = ({
   isFocusedRef.current = isFocused;
 
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
-
-  console.log(usersData, 'feeduserdata')
   useEffect(() => {
     if (user) {
-      setLiked(data?.isLiked);
-      setLikesCount(data?.likeCount || 0);
+      setLiked(data?.likeDetails?.isLiked);
+      setLikesCount(data?.likeDetails?.totalLikes || 0);
     }
   }, [data?.likes, user]);
 
@@ -193,7 +199,6 @@ const FeedItem = ({
     await audioRecorderPlayer?.startPlayer(getAudioLink(audio));
     setIsAudioPlaying(true);
   };
-  console.log(data, 'feeddata')
   const pauseAudio = async () => {
     try {
       if (!sound.current) return;
@@ -299,7 +304,7 @@ const FeedItem = ({
       }
     }
   };
-
+  console.log(liked, 'likedPost');
   return (
     <>
    
@@ -390,7 +395,7 @@ const FeedItem = ({
             />
           </View>
         )}
-
+ 
         <Commentsui
           postId={postId}
           likes={likesCount}
@@ -444,23 +449,23 @@ const FeedItem = ({
             });
           }}
           onPressLike={() => {
-         
+           
            !liked ? likePost(
               { entity: id, entityType: 'post' },
               {
                 onSuccess() {
                   console.log('Success');
                   setLikesCount(prev => prev + 1);
-                  setLiked(prev => !prev);
+                  setLiked(true);
                 },
               }
             ) : unLikePost(
               { entity: id, entityType: 'post' },
               {
-                onSuccess() {
+                onSuccess(data) {
                   setLikesCount(prev => prev - 1);
-                  setLiked(prev => !prev);
-                  console.log('Success');
+                  setLiked(false);
+                  console.log('unlikedata', data);
                 },
               }
             );
@@ -470,19 +475,33 @@ const FeedItem = ({
           }}
           onPressComment={() => setCommentModal(prev => !prev)}
           onPressBookmark={() =>
-            bookmark(
-              { postId: id },
+          !bookmarked ?  bookmark(
+              { entity: id, entityType: 'post' },
               {
-                onSuccess: () => {
+                onSuccess: (data) => {
+                  console.log(data, 'bookmarked');
                   dispatch(updateBookmarkCount(id));
-                  setBookmarkCount(prev => (bookmarked ? prev - 1 : prev + 1));
+                  setBookmarkCount(prev => (prev + 1));
                   setBookmarked(prev => !prev);
                 },
                 onError: error => {
                   console.error('Bookmark error:', error);
                 },
               }
-            )
+            ) : unBookmark(
+              { entity: id, entityType: 'post' },
+              {
+              onSuccess: (data) => {
+                console.log(data, 'unbookmarked');
+                dispatch(updateBookmarkCount(id));
+                setBookmarkCount(prev => ( prev - 1 ));
+                setBookmarked(prev => !prev);
+              },
+              onError: error => {
+                console.error('Bookmark error:', error);
+              },
+            }  
+              )
           }
           onPressApple={sendGiftData}
         />

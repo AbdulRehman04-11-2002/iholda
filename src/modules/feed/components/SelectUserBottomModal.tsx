@@ -47,7 +47,7 @@ export const SelectUserBottomModal = ({
   } = useQuery('getUserFollowing', Api.getUserFollowing, {
     enabled: false,
   });
-
+  
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
     useInfiniteQuery(
       ['searchUsers', debouncedSearchText],
@@ -62,9 +62,10 @@ export const SelectUserBottomModal = ({
         enabled: isVisible,
       }
     );
+    console.log(followingData?.data?.users, 'followingData')
   const userData =
     debouncedSearchText === ''
-      ? followingData?.data?.data
+      ? followingData?.data?.users
       : data?.pages.flatMap(page => page.data) ?? [];
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -135,15 +136,15 @@ export const SelectUserBottomModal = ({
             />
           </View>
           <Image
-            source={{ uri: getImageLink(e?.photo?.mediaId) }}
+            source={{ uri: e?.photo }}
             className="h-10 w-10 rounded-full ml-2"
             resizeMode="cover"
           />
           <Text className="text-[#494949] font-medium ml-4">{e?.userName}</Text>
         </View>
-        {user?.following.includes(e?._id) && (
+        {/* {user?.following.includes(e?._id) && (
           <Text className="bg-[#e8e9e8] py-1 px-2 text-[11px] rounded text-black">Following</Text>
-        )}
+        )} */}
       </TouchableOpacity>
     ),
     [selectedUsers]

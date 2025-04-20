@@ -13,17 +13,20 @@ import {
   BackHandler
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
-import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
+import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { useSelector, useDispatch } from 'react-redux';
 import { useInfiniteQuery } from 'react-query';
 import Api from '../../../services/Api';
-import { setSelectedUserId } from '../../../store/shopping/checkoutslice';
+import { setSelectedUserId,setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { RootState } from '../../../store/store';
 
 const DeliverySelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
+  const {user} = useSelector(userSelector)
   const savedSelectedUserId = useSelector((state:RootState) => state.checkout.selectedUserId);
-  const [localSelectedUserId, setLocalSelectedUserId] = useState(savedSelectedUserId || id);
+  const savedSelectedUser = useSelector((state:RootState) => state.checkout.selectedUser);
+  const [localSelectedUserId, setLocalSelectedUserId] = useState(savedSelectedUserId || user?._id);
+  const [localSelectedUser, setLocalSelectedUser] = useState(savedSelectedUser || user);
   const [searchQuery, setSearchQuery] = useState('');
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -40,7 +43,7 @@ const DeliverySelectScreen = () => {
     });
     return { ...(await response.json()), status: response.status };
   }
-
+  console.log(user?._id, 'ownId')
   // Fetch following users data using useInfiniteQuery
   const {
     data,
@@ -74,6 +77,7 @@ const DeliverySelectScreen = () => {
       const handleBackPress = () => {
         // Save selected user to Redux before navigating back
         dispatch(setSelectedUserId(localSelectedUserId));
+        dispatch(setSelectedUser(localSelectedUser))
         navigation.navigate('CheckoutScreen');
         return true; // Prevents default back behavior
       };
@@ -89,13 +93,15 @@ const DeliverySelectScreen = () => {
   );
 
   // Handle selecting a user
-  const handleSelectUser = (userId) => {
-    setLocalSelectedUserId(userId);
+  const handleSelectUser = (user) => {
+    setLocalSelectedUserId(user._id);
+    setLocalSelectedUser(user)
   };
 
   // Handle confirming selection
   const handleConfirmSelection = () => {
     dispatch(setSelectedUserId(localSelectedUserId));
+    dispatch(setSelectedUser(localSelectedUser));
     navigation.navigate('CheckoutScreen');
   };
 
@@ -147,7 +153,7 @@ const DeliverySelectScreen = () => {
   const renderUserItem = ({ item }) => (
     <TouchableOpacity 
       className="flex-row items-center justify-between px-4 py-2"
-      onPress={() => handleSelectUser(item._id)}
+      onPress={() => handleSelectUser(item)}
     >
       <View className="flex-row items-center">
         <Image 

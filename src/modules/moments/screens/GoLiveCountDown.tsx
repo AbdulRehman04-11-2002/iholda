@@ -4,7 +4,7 @@ import { text } from '../../../theme/text';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 
 const GoLiveCountDown = ({ navigation, route }: any) => {
-  const { sellLive = null } = route?.params || {};
+  const { sellLive = null, menuID } = route?.params || {};
   const images = [
     {
       id: 1,
@@ -28,7 +28,7 @@ const GoLiveCountDown = ({ navigation, route }: any) => {
         if (prevIndex === images.length - 1) {
           clearInterval(timer);
           sellLive
-            ? navigation.navigate('SellLiveScreen')
+            ? navigation.navigate('SellLiveScreen', {menuID})
             : navigation.navigate('LiveScreen', { mainHost: true });
 
           return prevIndex;

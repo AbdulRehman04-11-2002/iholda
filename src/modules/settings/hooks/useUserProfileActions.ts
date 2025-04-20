@@ -20,14 +20,15 @@ export const useUserProfileActions = () => {
 
   const handleSubmit = async (values: any) => {
     const { oldPassword, newPassword, confirmPassword } = values;
+    console.log(oldPassword, newPassword, confirmPassword, 'passwords')
     try {
       const result = await Api.changePassword({
-        oldPassword: parseInt(oldPassword),
-        newPassword: parseInt(newPassword),
-        confirmPassword: parseInt(confirmPassword),
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
       });
       console.log('🚀 ~ handleSubmit ~ result:', result);
-      if (result.message === 'Password updated successfully') {
+      if (result?.status) {
         Toast.show({
           type: 'success',
           text1: 'Password changed successfully',

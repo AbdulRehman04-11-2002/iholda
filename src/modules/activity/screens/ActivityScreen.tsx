@@ -166,6 +166,7 @@ const ActivityScreen = () => {
   const getAllLiveStream = async () => {
     try {
       const response: any = await Api.getLiveStream();
+      console.log(response, 'response of live')
       setLiveStreamData(response?.data.data);
     } catch (error) {
       console.log('🚀 ~ getAllLiveStream ~ error:', error);
@@ -557,12 +558,104 @@ export default ActivityScreen;
 
 const Orders = () => {
   const navigation: any = useNavigation();
-
   const [selectedDate, setSelectedDate] = useState('');
-  console.log('🚀 ~ Orders ~ selectedDate:', selectedDate);
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filteredOrders, setFilteredOrders] = useState([]);
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => ['45%', '50%'], []);
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  useEffect(() => {
+    if (selectedDate) {
+      filterOrdersByDate(selectedDate);
+    } else {
+      setFilteredOrders(orders);
+    }
+  }, [selectedDate, orders]);
+
+  useEffect(() => {
+    if (selectedDate) {
+      filterOrdersByDate(selectedDate);
+    } else {
+      setFilteredOrders(orders);
+    }
+  }, [selectedDate, orders]);
+
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      const fetchPastOrders = async () => {
+        try {
+          const response = await fetch(Api.baseUrl + 'user/orders', {
+            method: 'GET',
+            headers: {
+              ...Api._getAuthorization(),
+            },
+          });
+          
+          const data = await response.json();
+          return data.data; // Assuming the orders are in data.data array
+        } catch (error) {
+          console.error('Error fetching past orders:', error);
+          throw error;
+        }
+      };
+      
+      const data = await fetchPastOrders();
+      setOrders(data);
+      setFilteredOrders(data);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filterOrdersByDate = (date) => {
+    const filtered = orders.filter(order => {
+      const orderDate = new Date(order.createdAt);
+      const formattedOrderDate = `${orderDate.getFullYear()}-${String(orderDate.getMonth() + 1).padStart(2, '0')}-${String(orderDate.getDate()).padStart(2, '0')}`;
+      return formattedOrderDate === date;
+    });
+    setFilteredOrders(filtered);
+  };
+
+  const getTimeDifference = (dateString) => {
+    const currentDate = new Date();
+    const providedDate = new Date(dateString);
+
+    let timeDifferenceInSeconds = Math.floor(
+      (currentDate.getTime() - providedDate.getTime()) / 1000
+    );
+
+    if (timeDifferenceInSeconds < 0) {
+      timeDifferenceInSeconds = Math.abs(timeDifferenceInSeconds);
+    }
+
+    if (timeDifferenceInSeconds < 60) {
+      return `${timeDifferenceInSeconds}s`;
+    } else if (timeDifferenceInSeconds < 3600) {
+      const minutes = Math.floor(timeDifferenceInSeconds / 60);
+      return `${minutes}m`;
+    } else if (timeDifferenceInSeconds < 86400) {
+      const hours = Math.floor(timeDifferenceInSeconds / 3600);
+      return `${hours}H`;
+    } else if (timeDifferenceInSeconds < 2592000) {
+      const days = Math.floor(timeDifferenceInSeconds / 86400);
+      return `${days}D`;
+    } else if (timeDifferenceInSeconds < 31536000) {
+      const months = Math.floor(timeDifferenceInSeconds / 2592000);
+      return `${months}M`;
+    } else {
+      const years = Math.floor(timeDifferenceInSeconds / 31536000);
+      return `${years}Y`;
+    }
+  };
 
   const handleOpenBottomSheet = useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -577,42 +670,112 @@ const Orders = () => {
     handleCloseBottomSheet();
   };
 
-  const handleViewPress = () => {
+  const handleViewPress = (orderId) => {
+    console.log(orderId, 'orderId')
     navigation.navigate('MomentsStackNav', {
       screen: 'OrderDetails',
-      // params: { isViewer: true },
+      params: { orderId },
     });
   };
-  const renderItem = () => {
-    return (
-      <View className="flex-row justify-between items-center content-center py-2 my-3">
-        <View className="flex-row items-center content-center">
+
+  const getOrderIcon = (orderType) => {
+    switch (orderType) {
+      case 'Gift Order':
+        return (
+          <View className="bg-[#333333] rounded-full w-10 h-10 justify-center items-center content-center">
+            <Icons.GiftIcon color="#FFFFFF" size={20} />
+          </View>
+        );
+      case 'Wish Granted':
+        return (
+          <View className="bg-[#FFC107] rounded-full w-10 h-10 justify-center items-center content-center">
+            <Icons.StarIcon color="#FFFFFF" size={20} />
+          </View>
+        );
+      case 'Join2Save':
+        return (
+          <View className="bg-[#9C27B0] rounded-full w-10 h-10 justify-center items-center content-center">
+            <Text className="text-white text-28 font-bold">J</Text>
+          </View>
+        );
+      default:
+        return (
           <View className="bg-[#30C04F] rounded-full w-10 h-10 justify-center items-center content-center">
             <Text className="text-white text-28 font-bold">D</Text>
           </View>
+        );
+    }
+  };
+
+  const getOrderTypeFromStatus = (order) => {
+    // Determine order type based on the data
+    // This is an example - modify according to your actual data structure
+    if (order.items && order.items.some(item => item.isGift)) {
+      return 'Gift Order';
+    } else if (order.orderStatus === 'Wish Granted') {
+      return 'Wish Granted';
+    } else if (order.orderType === 'join2save') {
+      return 'Join2Save';
+    } else {
+      return 'Regular Order';
+    }
+  };
+
+  const renderItem = ({ item }) => {
+    const orderType = getOrderTypeFromStatus(item);
+    const timeAgo = getTimeDifference(item.createdAt);
+    
+    return (
+      <View className="flex-row justify-between items-center content-center py-2 my-3">
+        <View className="flex-row items-center content-center">
+          {getOrderIcon(orderType)}
           <View className="ml-2">
-            <Text className="text-[#5d5d5d] text-20 font-semibold">Order #0023</Text>
+            <Text className="text-[#5d5d5d] text-20 font-semibold">
+              {orderType === 'Gift Order' ? 'Gift Order 🎁' : 
+               orderType === 'Wish Granted' ? 'Wish Granted ⭐' : 
+               orderType === 'Join2Save' ? 'Join2Save' : null
+              //  `Order #${item.orderNumber.toString().padStart(4, '0')}`
+  }                        
+            </Text>
             <Text className="text-[#5d5d5d] text-10">
-              Your order has been placed<Text className="text-[#FD0000]"> 3H</Text>
+              Your order has been placed
+              <Text className="text-[#FD0000]"> {timeAgo}</Text>
             </Text>
           </View>
         </View>
 
         <View>
-          <TouchableOpacity onPress={handleViewPress} className="bg-[#30C04F] px-6 py-2 rounded">
+          <TouchableOpacity 
+            onPress={() => handleViewPress(item._id)} 
+            className="bg-[#30C04F] px-6 py-2 rounded"
+          >
             <Text className="text-white">View</Text>
           </TouchableOpacity>
         </View>
       </View>
     );
   };
+
+  const formatDate = () => {
+    if (!selectedDate) {
+      return 'Today';
+    }
+    
+    const date = new Date(selectedDate);
+    return date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric',
+      year: 'numeric'
+    });
+  };
+
   return (
     <BottomSheetModalProvider>
       <View>
         <View className="flex-row justify-between items-center content-center my-3">
-          <Text className="mt-2">Today</Text>
+          <Text className="mt-2">{formatDate()}</Text>
           <View className="flex-row justify-between items-center content-center">
-            <Text className="text-[#B5B5B5]">24 june</Text>
+            <Text className="text-[#B5B5B5]">{!selectedDate ? 'select date' : selectedDate}</Text>
             <TouchableOpacity
               onPress={handleOpenBottomSheet}
               style={{ backgroundColor: '#389DD6', padding: 4, marginLeft: 5, borderRadius: 4 }}>
@@ -620,11 +783,25 @@ const Orders = () => {
             </TouchableOpacity>
           </View>
         </View>
-        <FlatList
-          keyExtractor={(_, index) => index.toString()}
-          data={[1, 2, 3, 4]}
-          renderItem={renderItem}
-        />
+        
+        {loading ? (
+          <ActivityIndicator color="#30C04F" size="large" style={{ marginTop: 20 }} />
+        ) : filteredOrders.length === 0 ? (
+          <View className="items-center justify-center py-8">
+            <Text className="text-[#5d5d5d] text-16">No orders found for this date</Text>
+          </View>
+        ) : (
+          <FlatList
+            keyExtractor={(item) => item._id}
+            data={filteredOrders}
+            renderItem={renderItem}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl refreshing={loading} onRefresh={fetchOrders} />
+            }
+          />
+        )}
+        
         <BottomSheetModal
           ref={bottomSheetModalRef}
           snapPoints={snapPoints}

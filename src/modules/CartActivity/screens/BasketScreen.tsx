@@ -68,11 +68,12 @@ const BasketScreen = ({ }) => {
       return;
     }
     
-    navigation.navigate("CheckoutScreen");
+    navigation.navigate("CheckoutScreen"  );
   };
 
-  const renderItem = ({ item }) => (
-    <View className="flex-row items-center rounded-2xl p-3 border-b border-gray-200 bg-[#F4F4F4] mb-3">
+  const renderItem = ({ item }) => {
+    return(
+    <View className="flex-row items-center rounded-2xl py-2 px-4 border-b border-gray-200 bg-[#F4F4F4] mb-3">
       {/* Selection Radio Button */}
       <TouchableOpacity 
         onPress={() => handleToggleSelectItem(item._id, item.variantId)} 
@@ -98,7 +99,7 @@ const BasketScreen = ({ }) => {
             </Text>
             <View className="p-1 px-2 rounded-full border-[1px] border-black self-start bg-white">
               <TouchableOpacity onPress={() => handleBookmark(item.variantId)}>
-                <Text className="text-[black] text-xs ">Save for later</Text>
+                <Text className="text-[black] text-xs">Save for later</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -123,7 +124,7 @@ const BasketScreen = ({ }) => {
         </View>
       </View>
     </View>
-  );
+)};
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -150,7 +151,7 @@ const BasketScreen = ({ }) => {
               <Text className="text-lg text-gray-500">Your cart is empty</Text>
             </View>
           }
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
+          contentContainerStyle={{ paddingHorizontal: 0, paddingBottom: 120 }}
         />
       </View>
 

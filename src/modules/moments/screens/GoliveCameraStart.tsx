@@ -18,6 +18,8 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
+import socketService from '../../../services/Socket';
+// import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import {
   Camera,
   useCameraDevice,
@@ -44,7 +46,8 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import Api from '../../../services/Api';
-import { setChannelName, setStreamCreatedBy, setStreamToken } from '../../../store/golive';
+import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -98,7 +101,9 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const [postTxt, setPostTxt] = useState('');
   const [isLiveText, setIsLiveText] = useState(false);
   const [activeButton, setActiveButton] = useState('');
+  console.log('🚀 ~ GoliveCameraStart ~ activeButton:', activeButton);
   const [liveTextValue, setLiveTextValue] = useState('Hi, I am going live now. Join me!');
+  console.log('🚀 ~ GoliveCameraStart ~ liveTextValue:', liveTextValue);
   const [postType, setPostType] = useState<PostTypes>('Video');
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { bottom } = useSafeAreaInsets();
@@ -109,12 +114,11 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const format = useCameraFormat(device, [{ fps: 30 }]);
   const [linkedStore, setLinkedStore] = useState<any>([]);
   const [activeSellLiveButton, setActiveSellLiveButton] = useState(false);
-
+  const { user }: any = useSelector(userSelector);
   const hasMicrophonePermission = useMemo(
-    () => microphonePermission.hasPermission,
-    [microphonePermission.hasPermission]
+    () => Camera.getMicrophonePermissionStatus() === 'granted',
+    []
   );
-  
   const {
     isRecording,
     onPressRecordButton,
@@ -125,7 +129,6 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     setMediaType,
     elapsedTime,
   } = useSelfieActions(60, device);
-  
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
@@ -133,22 +136,14 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
 
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
-    
-    // Wait for camera to fully deactivate
-    setTimeout(() => {
-      setCameraType(prevType => (prevType === 'front' ? 'back' : 'front'));
-      // Give time for device to change before reactivating
-      setTimeout(() => setIsActive(true), 300);
-    }, 300);
+    setCameraType((prevType: string) => (prevType === 'front' ? 'back' : 'front'));
   }, []);
 
-  // Handle device change
   useEffect(() => {
-    if (device?.id) {
-      // Small delay to ensure device is ready
-      setTimeout(() => setIsActive(true), 300);
+    if (!isActive) {
+      setIsActive(true);
     }
-  }, [device?.id]);
+  }, [isActive]);
 
   const getLastMediaFromGallery = async () => {
     if (!(await hasPermission())) {
@@ -217,43 +212,23 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     getLastMediaFromGallery();
   }, [cameraPermission, microphonePermission]);
 
-  // Improved initialization logic
   useEffect(() => {
-    const setupCamera = async () => {
-      setMediaType('VIDEO');
-      dispatch(resetState());
-      await getPermissions();
-      
-      // Only activate camera after permissions are confirmed
-      if (cameraPermission.hasPermission && microphonePermission.hasPermission) {
-        setTimeout(() => setIsActive(true), 300);
-      }
-    };
-    
-    setupCamera();
-    
-    return () => {
-      setIsActive(false);
-      if (isRecordingRef.current && cameraRef.current) {
-        try {
-          cameraRef.current.stopRecording();
-        } catch (error) {
-          console.log('Error stopping recording on unmount:', error);
-        }
-      }
-      setIsActive(false);
-      dispatch(resetState());
-    };
-  }, [getPermissions, dispatch, setMediaType, cameraPermission.hasPermission, microphonePermission.hasPermission]);
+    setMediaType('VIDEO');
 
-  // Handle app state changes
+    dispatch(resetState());
+
+    getPermissions();
+
+    return () => {
+      dispatch(resetState());
+    };
+  }, [getPermissions, dispatch, setMediaType]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
       if (nextAppState === 'background') {
         setIsActive(false);
       } else if (nextAppState === 'active') {
-        // Small delay when coming back to foreground
-        setTimeout(() => setIsActive(true), 300);
+        setIsActive(true);
       }
     });
 
@@ -269,9 +244,11 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       media: [],
     };
     const response: any = await Api.createGoLive(data);
+    console.log('🚀 ~ CreatGoLive ~ response:', response?.data?.channelName);
+    console.log('🚀 ~response:', response?.data?.channelName)
     if (response?.statusCode) {
-      dispatch(setChannelName(response?.data?.stream?.channelName));
-      dispatch(setStreamToken(response?.data?.stream?.streamToken));
+      dispatch(setChannelName(response?.data?.channelName));
+      dispatch(setStreamToken(response?.data?.streamToken));
 
       navigation.navigate('GoLiveCountDown', { mainHost: true });
     }
@@ -286,14 +263,18 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       linkedShop: menuID,
       menu: menuId,
     };
+    console.log('🚀 ~ CreatSellLive ~ data:', data);
     const response: any = await Api.createGoLive(data);
-    if (response?.statusCode) {
-      dispatch(setChannelName(response?.data?.stream?.channelName));
-      dispatch(setStreamToken(response?.data?.stream?.streamToken));
-      dispatch(setStreamCreatedBy(response?.data?.stream?.createdBy));
-
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+    if (response?.status) {
+      dispatch(setChannelName(response?.data?.channelName));
+      dispatch(setStreamToken(response?.data?.streamToken));
+      dispatch(setStreamCreatedBy(response?.data?.createdBy));
+      dispatch(setStreamId(response?.data?._id));
+      socketService.emit(`create-stream`,{stream:response?.data?.streamToken, userId:user?._id, channel:response?.data?.channelName});
       navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
     }
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
   };
 
   const getAllLinkedSTore = async () => {
@@ -307,49 +288,21 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     } catch (error) {
       console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
       if (error) {
-        setActiveSellLiveButton(true);
+        
       }
     }
   };
-  
   return (
     <View className="flex-1 bg-black">
-      {/* Camera View - This is the new component we're adding */}
-      {device && isActive ? (
-        <Camera
-          style={StyleSheet.absoluteFill}
-          device={device}
-          isActive={isActive}
-          video={true}
-          format={format}
-          onInitialized={() => setIsInitialized(true)}
-          ref={cameraRef}
-          audio={hasMicrophonePermission}
-        />
-      ) : (
-        <View className="items-center justify-center flex-1 mx-6" style={StyleSheet.absoluteFill}>
-          {device ? (
-            <ActivityIndicator color={'#FF9134'} size={'large'} animating={true} />
-          ) : (
-            <Text className="text-center text-white text-[16px]">
-              Camera not available or permission not granted
-            </Text>
-          )}
-        </View>
-      )}
-      
-      {/* UI Overlay */}
       <View className="py-8 px-5 flex-1">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icons.ArrowLeftIcon color={'#fff'} />
           </TouchableOpacity>
+          {/* <View /> */}
           <Text className={`${text({ type: 'm18' })} text-white`}>Live</Text>
-          <TouchableOpacity onPress={onFlipCameraPressed}>
-            <AntDesign style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />
-          </TouchableOpacity>
+          <AntDesign style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />
         </View>
-        
         <View className="items-center justify-end flex-1 mb-10">
           <View className="flex-row items-center justify-between w-full">
             <TouchableOpacity
@@ -392,7 +345,6 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             </View>
           </View>
         </View>
-        
         <View className="items-center justify-end mb-10">
           {!sellLive && !activeSellLiveButton ? (
             <TouchableOpacity
@@ -403,7 +355,10 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              onPress={CreatSellLive}
+              onPress={() => {
+                // navigate('GoLiveCountDown', { foodeItem })
+                CreatSellLive();
+              }}
               className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center">
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
@@ -421,6 +376,8 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             <View className="h-[15px] w-[2px] bg-white" />
             <TouchableOpacity
               onPress={() => {
+                // setIsVisibleSellLiveModal(true);
+                // setCreatorModal(true);
                 setActiveButton('Sell');
                 getAllLinkedSTore();
               }}>
@@ -430,7 +387,6 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             </TouchableOpacity>
           </View>
         </View>
-        
         <LiveTitleModal
           visible={isLiveText}
           setIsVisible={setIsLiveText}

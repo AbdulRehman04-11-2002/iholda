@@ -38,6 +38,22 @@ const GoLive = ({ navigation, route }: any) => {
   const device = devices;
   const dispatch = useDispatch();
 
+  const getAllLinkedSTore = async () => {
+      try {
+        const response: any = await Api.getLinkedBusiness();
+        if (response?.data.length) {
+          navigation.navigate('LinkStore', {
+            linkedStore: response?.data,
+          });
+        }
+      } catch (error) {
+        console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
+        if (error) {
+          console.log(error, 'linkError')
+        }
+      }
+    };
+
   const CreatGoLive = async () => {
     const data = {
       text: liveTextValue,
@@ -45,12 +61,14 @@ const GoLive = ({ navigation, route }: any) => {
       media: [{ mediaType: 'image/jpeg', mediaId: imageUri }],
     };
     const response: any = await Api.createGoLive(data);
-    if (response?.statusCode) {
-      dispatch(setChannelName(response?.data?.stream?.channelName));
-      dispatch(setStreamToken(response?.data?.stream?.streamToken));
+    console.log('🚀 ~ CreatGoLive ~ data:', data);
+    console.log('🚀 ~ CreatGoLive ~ response:', response);
+    if (response?.status) {
+      dispatch(setChannelName(response?.data?.channelName));
+      dispatch(setStreamToken(response?.data?.streamToken));
       navigation.navigate('GoLiveCountDown');
     }
-    console.log('🚀 ~ CreatGoLive ~ response:', response);
+    
   };
 
   React.useEffect(() => {
@@ -97,10 +115,10 @@ const GoLive = ({ navigation, route }: any) => {
     console.log('🚀 ~ CreatSellLive ~ data:', data);
     const response: any = await Api.createGoLive(data);
     console.log('🚀 ~ CreatGoLive ~ response:', response);
-    if (response?.statusCode) {
-      dispatch(setChannelName(response?.data?.stream?.channelName));
-      dispatch(setStreamToken(response?.data?.stream?.streamToken));
-      dispatch(setStreamCreatedBy(response?.data?.stream?.createdBy));
+    if (response?.status) {
+      dispatch(setChannelName(response?.data?.channelName));
+      dispatch(setStreamToken(response?.data?.streamToken));
+      dispatch(setStreamCreatedBy(response?.data?.createdBy));
 
       navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
     }
@@ -184,7 +202,7 @@ const GoLive = ({ navigation, route }: any) => {
         button2={true}
         onpress={() => {
           setCreatorModal(false);
-          navigation.navigate('LinkStore');
+          getAllLinkedSTore();
         }}
         onpress2={() => setCreatorModal(false)}
       />

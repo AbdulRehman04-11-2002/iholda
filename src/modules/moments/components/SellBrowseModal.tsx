@@ -1,49 +1,75 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, Image, FlatList } from 'react-native';
+import { Text, TouchableOpacity, View, Image, FlatList, ActivityIndicator } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
-import Api from '../../../services/Api';
-import { useInfiniteQuery, useQuery } from 'react-query';
-import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import { sW } from '../../../utils/helpers';
 import { SelectItemModal } from './SelectItemModal';
+import Modal from 'react-native-modal';
 
 interface Props {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  menus: any;
+  menus: any[];
   menuID: string;
 }
 
 export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID }: Props) => {
-  // console.log('🚀 ~ SellBrowseModal ~ menus:', menus);
   const [searchText, setSearchText] = useState('');
-  console.log('🚀 ~ SellBrowseModal ~ searchText:', searchText);
   const [selectItemModal, setSelectItemModal] = useState(false);
   const SPACING = 20;
   const ItemWidth = sW / 2 - SPACING * 1.5;
 
+  // Filter menus based on search text
   const filteredMenus = menus?.filter((item: any) =>
     item?.name.toLowerCase().includes(searchText.toLowerCase())
   );
 
+  // Get placeholder image based on item name
+  const getPlaceholderImage = (name) => {
+    // You can customize this logic to return different placeholder images
+    // based on product categories or names
+    const placeholders = {
+      'mobile': 'https://placehold.co/200x200/gray/white?text=Mobile',
+      'jeans': 'https://placehold.co/200x200/blue/white?text=Jeans',
+      'shirt': 'https://placehold.co/200x200/green/white?text=Shirt',
+    };
+    
+    return placeholders[name.toLowerCase()] || 'https://placehold.co/200x200/gray/white?text=Product';
+  };
+
+  // Get price from variants (use the first variant's price)
+  const getItemPrice = (item) => {
+    if (item?.variants && item.variants.length > 0) {
+      const variant = Array.isArray(item.variants[0]) ? item.variants[0][0] : item.variants[0];
+      return variant?.price ? `$${variant.price.toFixed(2)}` : 'Price not available';
+    }
+    return 'Price not available';
+  };
+
+  // Get stock availability
+  const getStockStatus = (item) => {
+    if (item?.variants && item.variants.length > 0) {
+      const variant = Array.isArray(item.variants[0]) ? item.variants[0][0] : item.variants[0];
+      return variant?.stock > 0 ? `In Stock (${variant.stock})` : 'Out of Stock';
+    }
+    return 'Stock unknown';
+  };
+
   const renderItem = useCallback(
-    ({ item: e }: any) => (
+    ({ item }) => (
       <TouchableOpacity
         style={{
           width: ItemWidth,
         }}
         className="rounded-[15px] border-2 border-[#0000001a]">
         <Image
-          source={{ uri: getImageLink(e?.photos[0]?.mediaId) }}
+          // Use a placeholder image since photos array doesn't exist in your data
+          source={{ uri: item?.photos?.[0]?.mediaId 
+            ? getImageLink(item.photos[0].mediaId) 
+            : getPlaceholderImage(item.name) 
+          }}
           style={{ height: ItemWidth, width: ItemWidth, borderRadius: 15 }}
           resizeMode="cover"
         />
@@ -57,10 +83,13 @@ export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID }: Prop
             alignItems: 'center',
             paddingVertical: SPACING / 2,
           }}>
-          <View>
-            <Text className="text-black font-[200] text-[10px]">{e?.name}</Text>
+          <View style={{ width: '100%' }}>
+            <Text className="text-black font-[200] text-[12px]">{item?.name}</Text>
             <Text style={{ color: '#000', fontWeight: 'bold', marginTop: SPACING / 2 }}>
-              {e?.price}
+              {getItemPrice(item)}
+            </Text>
+            <Text style={{ color: item?.variants?.[0]?.stock > 0 ? 'green' : 'red', fontSize: 10 }}>
+              {getStockStatus(item)}
             </Text>
           </View>
         </View>
@@ -98,30 +127,24 @@ export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID }: Prop
               value={searchText}
               onChangeText={setSearchText}
               placeholderTextColor={colors['black-o-30']}
-              placeholder="Search Coffee"
+              placeholder="Search Items"
               customInputClass="text-black py-2"
             />
           </View>
           {!filteredMenus?.length ? (
             <View className="items-center">
-              <Text className="text-black">No menus found.</Text>
+              <Text className="text-black">No items found.</Text>
             </View>
           ) : (
             <FlatList
               data={filteredMenus}
               numColumns={2}
               showsVerticalScrollIndicator={false}
-              keyExtractor={(_, index) => index.toLocaleString()}
+              keyExtractor={(item) => item._id}
               renderItem={renderItem}
-              //   onEndReached={() => hasNextPage && fetchNextPage()}
               onEndReachedThreshold={0.7}
               contentContainerStyle={{ paddingBottom: 130, gap: SPACING / 2 }}
-              columnWrapperStyle={{ gap: SPACING / 2 }} // Add this line
-              //   ListFooterComponent={() =>
-              //     isFetchingNextPage ? (
-              //       <ActivityIndicator size="small" color="black" style={{ marginVertical: 16 }} />
-              //     ) : null
-              //   }
+              columnWrapperStyle={{ gap: SPACING / 2 }}
             />
           )}
         </View>

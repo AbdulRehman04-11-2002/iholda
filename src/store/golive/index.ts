@@ -3,6 +3,7 @@ import { createSlice } from '@reduxjs/toolkit';
 const initialState = {
   channelName: null,
   streamToken: null,
+  streamId: null,
   streamCreatedBy: null,
   streamRole: null,
   isDeepLink: null,
@@ -18,6 +19,11 @@ export const goLiveSlice = createSlice({
       console.log('🚀 ~ action channel:', action.payload);
       state.channelName = action.payload;
     },
+
+    setStreamId: (state, action) => {
+      state.streamId = action.payload;
+    },
+
     setStreamToken: (state, action) => {
       console.log('🚀 ~ action strem:', action.payload);
       state.streamToken = action.payload;
@@ -57,6 +63,7 @@ export const {
   setUserList,
   setStreamRole,
   setStreamCreatedBy,
+  setStreamId,
 } = goLiveSlice.actions;
 
 export default goLiveSlice.reducer;

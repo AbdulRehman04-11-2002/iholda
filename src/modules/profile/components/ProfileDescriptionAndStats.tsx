@@ -65,7 +65,7 @@ const ProfileDescriptionAndStats = ({
         <StatsItem
           onPress={() => null}
           title={formatFollowersInfluence(influence)}
-          subTitle={'Influence'}
+          subTitle={'CP'}
         />
       </View>
     </>

@@ -18,7 +18,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const matchedUser = route?.params;
 
-  const profilePhoto = data?.data.user.photo.mediaId;
+  const profilePhoto = data?.data.user.photo;
 
   return (
     <View className="flex-1 bg-black px-7">
@@ -39,7 +39,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
         <View className="flex-row self-center mb-20">
           <View className="overflow-hidden border-white rounded-3xl border-4  -rotate-30 ">
             <Image
-              source={{ uri: getImageLink(profilePhoto) }}
+              source={{ uri: profilePhoto }}
               className="w-28 h-28"
               resizeMode="cover"
             />
@@ -47,7 +47,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
           <View className="overflow-hidden border-white  rounded-3xl border-4   -left-8 top-2 rotate-30">
             <Image
               source={{
-                uri: getImageLink(matchedUser?.user_profile_image.image),
+                uri: matchedUser?.user_profile_image.image,
               }}
               className="w-28 h-28"
               resizeMode="cover"

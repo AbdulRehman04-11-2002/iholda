@@ -12,121 +12,9 @@ import React, { useState } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import SelectItemList from '../components/SelectItemList';
-import { AnyIfEmpty } from 'react-redux';
 import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
 import { getImageLink } from '../helpers/imageHelpers';
-
-const foodData = [
-  {
-    id: '1',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '2',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '3',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '4',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '5',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '6',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '7',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '8',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '9',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '10',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '11',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '12',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '13',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '14',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '15',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '16',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '17',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-  {
-    id: '18',
-    image: require('../../../../assets/images/food-icon.png'),
-    name: 'Item name here',
-    price: '1500cfa',
-  },
-];
 
 const SelectItems = ({ navigation, route }: any) => {
   const [globalClickCount, setGlobalClickCount] = useState<any>(0);
@@ -139,10 +27,15 @@ const SelectItems = ({ navigation, route }: any) => {
 
   const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
   console.log('🚀 ~ SelectItems ~ data:', data?.data?.products);
-  const menus = data?.data?.products || [];
-  const filteredMenus = menus?.filter((item: any) =>
+  
+  // Use products array from API response
+  const products = data?.data?.products || [];
+  
+  // Filter products based on search text
+  const filteredProducts = products?.filter((item: any) =>
     item?.name.toLowerCase().includes(searchText.toLowerCase())
   );
+
   const handlePress = (itemId: any, item: any) => {
     setGlobalClickCount((prevCount: any) => prevCount + 1);
     setItemClickNumbers((prevNumbers: any) => {
@@ -163,6 +56,10 @@ const SelectItems = ({ navigation, route }: any) => {
       return newNumbers;
     });
   };
+
+  // Create default placeholder image for products without photos
+  const defaultImage = require('../../../../assets/images/food-icon.png');
+
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>
       <View style={{ paddingHorizontal: 26, paddingTop: 15 }}>
@@ -179,7 +76,7 @@ const SelectItems = ({ navigation, route }: any) => {
             <AntDesign name="search1" color="#A6A6AA" size={18} />
           </View>
           <TextInput
-            placeholder="Search Coffee.."
+            placeholder="Search items..."
             placeholderTextColor="#CBCBD4"
             value={searchText}
             onChangeText={setSearchText}
@@ -190,28 +87,42 @@ const SelectItems = ({ navigation, route }: any) => {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="px-[27px] flex-row flex-wrap justify-between">
-          {filteredMenus.length ? (
-            filteredMenus.map((item: any) => {
-              const clickNumber = itemClickNumbers[item.id];
+          {filteredProducts.length ? (
+            filteredProducts.map((item: any) => {
+              const clickNumber = itemClickNumbers[item._id];
+              // Prepare the item with necessary properties for SelectItemList
+              const preparedItem = {
+                ...item,
+                id: item._id, // Ensure id is available for key prop
+                price: item.variants && item.variants[0]?.price 
+                  && `${item.variants[0].price}`,
+                photos: [] // Initialize empty photos array if not present
+              };
+              
               return (
-                <View key={item.id} style={{ width: '30%', marginBottom: 10 }}>
-                  <SelectItemList handlePress={handlePress} clickNumber={clickNumber} item={item} />
+                <View key={item._id} style={{ width: '30%', marginBottom: 10 }}>
+                  <SelectItemList 
+                    handlePress={handlePress} 
+                    clickNumber={clickNumber} 
+                    item={preparedItem} 
+                  />
                 </View>
               );
             })
           ) : (
             <View className="flex-1 justify-center items-center">
-              <Text className="text-black">No menus found.</Text>
+              <Text className="text-black">No products found.</Text>
             </View>
           )}
         </View>
       </ScrollView>
+      
       {foodeItem?.length > 0 && (
         <View style={styles.selectedItemsContainer}>
           <View className="bg-[#F2F2F2] p-[25px]">
             <FlatList
               data={foodeItem}
-              keyExtractor={item => item?.id}
+              keyExtractor={item => item?._id}
               horizontal
               showsHorizontalScrollIndicator={false}
               renderItem={({ item, index }) => {
@@ -223,11 +134,20 @@ const SelectItems = ({ navigation, route }: any) => {
                         className="w-[8.66px] h-[8.66px] rounded-full absolute z-50 right-[1px] justify-center items-center border border-black">
                         <View className="w-[3.46px] bg-[#292D32] h-[1px]" />
                       </TouchableOpacity>
-                      <Image
-                        // source={item?.image}
-                        source={{ uri: getImageLink(item?.photos[0]?.mediaId) }}
-                        className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
-                      />
+                      
+                      {/* Handle the case where photos might not exist */}
+                      {item?.photos && item?.photos[0] ? (
+                        <Image
+                          source={{ uri: item?.photos[0]}}
+                          className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
+                        />
+                      ) : (
+                        <Image
+                          source={defaultImage}
+                          className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
+                        />
+                      )}
+                      
                       <View className="py-[4px] flex-row justify-between items-center">
                         <View className="gap-[1.89px] items-center">
                           <Text className="font-Regular text-[3.78px] text-[#A3A3A3]">

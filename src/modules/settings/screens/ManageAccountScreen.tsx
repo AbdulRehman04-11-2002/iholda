@@ -15,7 +15,7 @@ export const ManageAccountScreen = ({navigation}: any) => {
       />
       <View>
         <CustomSettingOption
-          option="Change pin"
+          option="Change password"
           extraContainerStyles={{borderBottomWidth: 0}}
           onPress={() => navigation.navigate('ChangePin')}
         />

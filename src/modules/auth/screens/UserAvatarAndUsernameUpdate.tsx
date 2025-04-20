@@ -68,6 +68,9 @@ const UserAvatarAndUsernameUpdate = () => {
     },
     onError: (error: any) => {
       // Error handling
+      const cleanedUsername = username.replace('@', '');
+      console.log(cleanedUsername, 'username')
+      console.log('Error updating username:', error);
     }
   });
 
@@ -86,7 +89,7 @@ const UserAvatarAndUsernameUpdate = () => {
     }
   };
 
-  const errorMessage = (error as { message: string })?.message;
+  const errorMessage = (error as { message: string })?.message?.message || (error as { message: string })?.message;
   const confirmMutationErrorMessage =
     errorMessage === '"username" length must be at least 5 characters long' 
       ? '"username" length must be at least 5 characters long' 

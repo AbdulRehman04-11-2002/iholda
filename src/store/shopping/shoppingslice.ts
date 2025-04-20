@@ -22,6 +22,7 @@ export interface CartItem {
   color: string;
   variantId?: string;
   inStock?: boolean;
+  isWishlist?: boolean; 
 }
 
 // Define the state type
@@ -90,6 +91,14 @@ const cartSlice = createSlice({
       
       // Update totals
       updateTotals(state);
+    },
+
+    //remove all from cart
+    removeAllFromCart: (state) => {
+      state.items = [];
+      state.totalAmount = 0;
+      state.totalQuantity = 0;
+      state.totalSelectedItems = 0;
     },
     
     updateQuantity: (state, action: PayloadAction<{ 
@@ -167,6 +176,7 @@ function updateTotals(state: CartState) {
 export const { 
   addToCart, 
   removeFromCart, 
+  removeAllFromCart,
   updateQuantity, 
   toggleSelectItem, 
   toggleSelectAll,

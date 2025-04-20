@@ -228,112 +228,117 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       },
     });
   };
-  const uploadVideo = async () => {
-    if (isLoading) return;
-    if (ongoingUpload) {
-      Toast.show({
-        type: 'error',
-        text1: 'An upload is already in progress.',
-        text2: 'Please wait until it completes before trying again.',
-        visibilityTime: 2000,
-      });
-      return;
-    }
-    
-    // Generate tracking ID
-    const id = generateUniqueId();
+  // In the uploadVideo function, modify the progress handling
+
+const uploadVideo = async () => {
+  if (isLoading) return;
+  if (ongoingUpload) {
+    Toast.show({
+      type: 'error',
+      text1: 'An upload is already in progress.',
+      text2: 'Please wait until it completes before trying again.',
+      visibilityTime: 2000,
+    });
+    return;
+  }
   
-    // Add progress tracking
-    dispatch(
-      addPost({
-        thumbnail: recordedVideo,
-        id: id,
-        isCompleted: false,
-        progress: 0,
-        userId: selectedUserId,
-      })
-    );
+  // Generate tracking ID
+  const id = generateUniqueId();
+
+  // Add progress tracking
+  dispatch(
+    addPost({
+      thumbnail: recordedVideo,
+      id: id,
+      isCompleted: false,
+      progress: 0,
+      userId: selectedUserId,
+    })
+  );
+
+  // Navigate back
+  navigation.goBack();
   
-    // Navigate back
-    navigation.goBack();
-    
-    try {
-      // Compress video first
-      const result = await VideoCompressor.compress(
-        recordedVideo,
-        { compressionMethod: 'auto' },
-        cProgress => {
-          const progress = (cProgress * 100).toString();
-          let progressPercentage = parseInt(progress);
-          progressPercentage = progressPercentage - progressPercentage / 2;
-          dispatch(updateProgress({ id, progress: progressPercentage }));
-        }
-      );
-  
-      let newVideoUri = result;
-      
-      // Create thumbnail
-      const thumbnailResult = await createThumbnail({
-        url: result,
-        timeStamp: 1000,
-      });
-  
-      // Prepare upload data array
-      const uploadData = [];
-      
-      // Add video
-      uploadData.push({
-        name: 'media',
-        filename: newVideoUri?.split('/')?.pop(),
-        type: mime.getType(newVideoUri),
-        data: RNFetchBlob.wrap(Platform.OS === 'ios' 
-          ? newVideoUri.replace('file://', '').replace('/var', '/private/var')
-          : newVideoUri),
-      });
-      
-      // Add thumbnail
-      if (thumbnailResult?.path) {
-        uploadData.push({
-          name: 'thumbnail',
-          filename: thumbnailResult.path?.split('/')?.pop(),
-          type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-          data: RNFetchBlob.wrap(thumbnailResult.path),
-        });
+  try {
+    // Compress video first
+    const result = await VideoCompressor.compress(
+      recordedVideo,
+      { compressionMethod: 'auto' },
+      cProgress => {
+        // Compression takes first 40% of the total progress
+        const progress = Math.min(40, (cProgress * 40));
+        dispatch(updateProgress({ id, progress }));
       }
-  
-      // Call uploadFile function
-      uploadFile(
-        uploadData,
-        (d, rId) => {
-          console.log(d,'damn')
-          createPost({
-            status: d?.statusCode,
-            resData: d,
-            id: rId,
-          });
-        },
-        id,
-        (postId, progress) => {
-          dispatch(
-            updateProgress({
-              id: postId,
-              progress: progress,
-            })
-          );
-        },
-        token
-      );
-    } catch (error) {
-      console.error('Video upload error:', error);
-      dispatch(completeProgress({ id }));
-      Toast.show({
-        type: 'error',
-        text1: 'Upload failed',
-        text2: 'There was an error uploading your video.',
-        visibilityTime: 2000,
+    );
+
+    let newVideoUri = result;
+    
+    // Create thumbnail
+    const thumbnailResult = await createThumbnail({
+      url: result,
+      timeStamp: 1000,
+    });
+    
+    // Update progress after thumbnail creation (45%)
+    dispatch(updateProgress({ id, progress: 45 }));
+
+    // Prepare upload data array
+    const uploadData = [];
+    
+    // Add video
+    uploadData.push({
+      name: 'media',
+      filename: newVideoUri?.split('/')?.pop(),
+      type: mime.getType(newVideoUri),
+      data: RNFetchBlob.wrap(Platform.OS === 'ios' 
+        ? newVideoUri.replace('file://', '').replace('/var', '/private/var')
+        : newVideoUri),
+    });
+    
+    // Add thumbnail
+    if (thumbnailResult?.path) {
+      uploadData.push({
+        name: 'thumbnail',
+        filename: thumbnailResult.path?.split('/')?.pop(),
+        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+        data: RNFetchBlob.wrap(thumbnailResult.path),
       });
     }
-  };
+
+    // Call uploadFile function with modified progress handler
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        createPost({
+          status: d?.statusCode,
+          resData: d,
+          id: rId,
+        });
+      },
+      id,
+      (postId, uploadProgress) => {
+        // Network upload takes remaining 55% of the total progress
+        const totalProgress = 45 + (uploadProgress * 0.55);
+        dispatch(
+          updateProgress({
+            id: postId,
+            progress: totalProgress,
+          })
+        );
+      },
+      token
+    );
+  } catch (error) {
+    console.error('Video upload error:', error);
+    dispatch(completeProgress({ id }));
+    Toast.show({
+      type: 'error',
+      text1: 'Upload failed',
+      text2: 'There was an error uploading your video.',
+      visibilityTime: 2000,
+    });
+  }
+};
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'black' }}>

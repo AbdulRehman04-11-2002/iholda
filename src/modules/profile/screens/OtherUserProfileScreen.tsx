@@ -27,6 +27,7 @@ import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import CustomHeader from '../../../components/Header/CustomHeader';
 
+
 const OtherUserProfileScreen = () => {
   const navigation = useNavigation();
   const { isRecordButtonVisible, otherUserProfileId } = useSelector(state => ({
@@ -55,8 +56,9 @@ const OtherUserProfileScreen = () => {
       }
       if (response.status !== 200) return;
       const data = await response.json();
+      console.log(data?.data?.user, 'Otherdata');
       setData(data);
-      dispatch(setReelSelectedUserId(data.data));
+      dispatch(setReelSelectedUserId(data?.data?.user));
     } catch (error) {
       console.log('🚀 ~ getUser ~ error:', error);
     }
@@ -96,10 +98,10 @@ const OtherUserProfileScreen = () => {
 
   const { navigate }: any = useNavigation();
   console.log(data, 'data');
-  const invitedBy = data?.data.invitedBy;
-  const username = data?.data?.userName;
-  const avatar = data?.data?.photo?.mediaId;
-  const dateString: any = data?.data?.dateJoined;
+  const invitedBy = data?.data?.user?.invitedBy;
+  const username = data?.data?.user?.userName;
+  const avatar = data?.data?.user?.photo;
+  const dateString: any = data?.data?.user?.dateJoined;
   const date = new Date(dateString);
   const formattedDate = date.toLocaleString('default', {
     month: 'long',
@@ -113,7 +115,7 @@ const OtherUserProfileScreen = () => {
   }, [dispatch, isRecordButtonVisible, otherUserProfileId]);
 
   const onPressTabItem = (value: number) => () => {
-    if (!data?.data?.deactivated) {
+    if (!data?.data?.user?.deactivated) {
       setIndex(value);
     }
   };
@@ -122,7 +124,9 @@ const OtherUserProfileScreen = () => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
   });
 
-  const RenderedComponent = data?.data?.deactivated
+  console.log(data?.data, 'data?.data');
+
+  const RenderedComponent = data?.data?.user?.deactivated
     ? [
         <View key="deactivated" className="flex-1 items-center justify-center mt-28">
           <Icon name="account-cancel" size={55} color="gray" />
@@ -135,28 +139,28 @@ const OtherUserProfileScreen = () => {
         <Profile
           otherUser={true}
           userName={username}
-          description={data?.data?.bio ?? ''}
+          description={data?.data?.user?.bio ?? ''}
           onPressMet={(data: any) => navigate('FeedDetailView', { item: data })}
           followers={
-            data?.data?.followers ? data?.data?.followers?.length.toString() : '0'
+            data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
           }
-          influence={data?.data?.influences ? data?.data?.influences : '0'}
+          influence={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
           metPeople={
-            data?.data?.metPeopleCount ? data?.data?.metPeopleCount?.toString() : '0'
+            data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
           }
           key={0}
           metsUserId={otherUserProfileId}
         />,
         <Community
-          otherUser={data?.data}
-          cp={data?.data?.cp}
-          lastcp={data?.data?.lastCp}
+          otherUser={data?.data?.user}
+          cp={data?.data?.user?.cp}
+          lastcp={data?.data?.user?.lastCp}
           key={1}
         />,
         <Shared
-          userId={data?.data?._id ?? ''}
-          userName={data?.data?.userName ?? ''}
-          otherUserAvatar={data?.data?.photo?.mediaId}
+          userId={data?.data?.user?._id ?? ''}
+          userName={data?.data?.user?.userName ?? ''}
+          otherUserAvatar={data?.data?.user?.photo?.mediaId}
           loginUserId={user?._id ?? ''}
           key={2}
         />,
@@ -164,14 +168,14 @@ const OtherUserProfileScreen = () => {
       ]?.[index] || null;
 
   const onRightFling = ({ nativeEvent }: any) => {
-    if (nativeEvent.state === State.ACTIVE && !data?.data?.deactivated) {
+    if (nativeEvent.state === State.ACTIVE && !data?.data?.user?.deactivated) {
       dispatch(setRecordButtonFalse());
       setIndex(prevIndex => Math.max(prevIndex - 1, 0));
     }
   };
 
   const onLeftFling = ({ nativeEvent }: any) => {
-    if (nativeEvent.state === State.ACTIVE && !data?.data?.deactivated) {
+    if (nativeEvent.state === State.ACTIVE && !data?.data?.user?.deactivated) {
       dispatch(setRecordButtonFalse());
       setIndex(prevIndex => Math.min(prevIndex + 1, 3));
     }
@@ -207,7 +211,7 @@ const OtherUserProfileScreen = () => {
                   flatListRef={flatListRef}
                   navigation={navigation}
                   navigate={navigation.push}
-                  user={data?.data}
+                  user={data?.data?.user}
                   top={top}
                   avatar={avatar ?? ''}
                   activeY={activeY}
@@ -220,6 +224,7 @@ const OtherUserProfileScreen = () => {
                   monthAndYear={joinedMonthAndYear}
                   onPressTabItem={onPressTabItem}
                   otherUserProfile={true}
+                  isFollowed={data?.data?.isFollowing}
                 />
               }
             />

@@ -4,6 +4,7 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { format, parseISO } from 'date-fns';
 
 export const ChatContact = ({ receiver, onPress, itemId, time, unreadMessages }) => {
+  console.log(receiver, 'receiver');
   const formattedTime = time ? format(parseISO(time), 'p') : 'N/A';
   return (
     <TouchableOpacity

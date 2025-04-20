@@ -9,18 +9,21 @@ import { useUserProfileActions } from '../hooks/useUserProfileActions';
 
 const validationSchema = Yup.object().shape({
   oldPassword: Yup.string()
-    .required('Current pin is required')
-    .matches(/^\d{4}$/, 'Invalid Current Pin'),
+    .required('Current password is required')
+    .min(5, 'Password must be at least 8 characters'),
   newPassword: Yup.string()
-    .required('New pin is required')
-    .test('not-same', 'New pin cannot be same as the current pin', function (value) {
+    .required('New password is required')
+    .min(5, 'Password must be at least 8 characters')
+    .matches(
+      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/,
+      'Password must contain at least one letter, one number and one special character'
+    )
+    .test('not-same', 'New password cannot be same as the current password', function (value) {
       return value !== this.parent.oldPassword;
-    })
-    .notOneOf(['0000', '9999'], 'New pin cannot be 0000 or 9999')
-    .matches(/^\d{4}$/, 'Invalid New pin'),
+    }),
   confirmPassword: Yup.string()
-    .required('Confirm pin is required')
-    .oneOf([Yup.ref('newPassword')], "Confirm pin doesn't match"),
+    .required('Confirm password is required')
+    .oneOf([Yup.ref('newPassword')], "Confirm password doesn't match"),
 });
 
 export const ChangePinScreen = () => {
@@ -44,7 +47,7 @@ export const ChangePinScreen = () => {
                 marginTop: 2,
                 color: 'gray',
               }}>
-              Change pin
+              Change password
             </Text>
           }
         />
@@ -56,34 +59,31 @@ export const ChangePinScreen = () => {
           {({ handleChange, handleSubmit, values, errors }) => (
             <View className="my-12 mx-4">
               <CustomSettingsInput
-                label="Enter current pin"
-                placeholder="Enter Number Here"
+                label="Enter current password"
+                placeholder="Enter Password Here"
                 field="oldPassword"
-                handleChange={handleChange('oldPassword')}
-                keyboardType={'numeric'}
+                handleChange={handleChange('oldPassword')}             
                 value={values.oldPassword}
                 error={errors.oldPassword}
-                maxLength={4}
+              
               />
               <CustomSettingsInput
-                label="New pin"
-                placeholder="Enter Number Here"
+                label="New password"
+                placeholder="Enter Password Here"
                 field="newPassword"
-                handleChange={handleChange('newPassword')}
-                keyboardType={'numeric'}
+                handleChange={handleChange('newPassword')}      
                 value={values.newPassword}
                 error={errors.newPassword}
-                maxLength={4}
+                
               />
               <CustomSettingsInput
-                label="Confirm pin"
-                placeholder="Enter Number Here"
+                label="Confirm password"
+                placeholder="Enter Password Here"
                 field="confirmPassword"
                 handleChange={handleChange('confirmPassword')}
-                keyboardType={'numeric'}
                 value={values.confirmPassword}
                 error={errors.confirmPassword}
-                maxLength={4}
+            
               />
               <View
                 style={{

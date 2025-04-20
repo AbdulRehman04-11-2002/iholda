@@ -5,6 +5,7 @@ import { CartItem } from './shoppingslice';
 export interface Address {
   id: string;
   addressLine1: string;
+ 
   addressLine2?: string;
   city: string;
   postalCode: string;
@@ -33,8 +34,10 @@ export interface DeliveryInfo {
 
 // Define the type for checkout state
 interface CheckoutState {
+  friendId?: string | null;
   directPurchaseItems: CartItem[];
   selectedUserId: string | null;
+  selectedUser: any | null;
   delivery: DeliveryInfo;
   paymentMethod: string;
   deliveryFee: number;
@@ -48,7 +51,9 @@ interface CheckoutState {
 // Initial state
 const initialState: CheckoutState = {
   directPurchaseItems: [],
+  selectedUser:null,
   selectedUserId: null,
+  friendId: null,
   delivery: {
     type: 'address',
     deliveryAddress: "",
@@ -92,6 +97,14 @@ const checkoutSlice = createSlice({
     
     setSelectedUserId: (state, action: PayloadAction<string>) => {
       state.selectedUserId = action.payload;
+    },
+
+    setFriendId: (state, action: PayloadAction<string | null>) => {
+      state.friendId = action.payload;
+    },
+
+    setSelectedUser: (state, action: PayloadAction<any | null>) => {
+      state.selectedUser = action.payload;
     },
     
     // Enhanced delivery address actions
@@ -222,6 +235,12 @@ const checkoutSlice = createSlice({
       state.discountCode = code;
       state.discount = amount;
     },
+
+    removeDiscount: (state) => {
+      state.discount = 0;
+      state.discountCode = "";
+      // Reset the discount code and amount
+    },
     
     clearCheckout: (state) => {
       state.directPurchaseItems = [];
@@ -247,7 +266,10 @@ export const {
   setPaymentMethod,
   setDeliveryFee,
   applyDiscount,
-  clearCheckout
+  clearCheckout,
+  removeDiscount,
+  setSelectedUser,
+  setFriendId
 } = checkoutSlice.actions;
 
 export default checkoutSlice.reducer;

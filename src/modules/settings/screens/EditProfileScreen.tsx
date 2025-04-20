@@ -25,8 +25,7 @@ export const EditProfileScreen = ({ navigation }: any) => {
     cityCountry,
     isLoading,
   } = useUserUpdateActions();
-  console.log(userData, 'userData');
-
+  console.log(userData?.socialLinks, 'userData?.socialLinks');
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="flex-1 px-6">
@@ -57,25 +56,26 @@ export const EditProfileScreen = ({ navigation }: any) => {
             />
             <View>
               <CustomEditProfileOption
-                option="User name"
-                rightComponentTitle={`@${userData.userName ? userData.userName : 'N/A'}`}
-                onPress={() => navigation.navigate('Username')}
+              option="User name"
+              rightComponentTitle={`@${userData.userName ? userData.userName : 'N/A'}`}
+              onPress={() => navigation.navigate('Username')}
               />
               <CustomEditProfileOption
-                option="Name"
-                rightComponentTitle={userData.firstName ? userData.firstName : `N/A`}
-                onPress={() => navigation.navigate('Name')}
+              option="Name"
+              rightComponentTitle={userData.firstName ? userData.firstName : `N/A`}
+              onPress={() => navigation.navigate('Name')}
               />
               <CustomEditProfileOption
-                option="Location"
-                rightComponentTitle={cityCountry ? cityCountry : userData.address || 'none'}
-                onPress={handleLocationPress}
+              option="Location"
+              rightComponentTitle={cityCountry ? cityCountry : userData.address || 'none'}
+              onPress={handleLocationPress}
               />
-
               <CustomEditProfileOption
-                option="Links"
-                rightComponentTitle="none"
-                onPress={() => navigation.navigate('SocialMedia')}
+              option="Links"
+              rightComponentTitle={
+                userData?.socialLinks?.some(link => link.link) ? 'Edit' : 'None'
+              }
+              onPress={() => navigation.navigate('SocialMedia')}
               />
             </View>
           </View>

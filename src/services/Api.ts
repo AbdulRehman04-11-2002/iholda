@@ -1,6 +1,7 @@
 /* eslint-disable prettier/prettier */
 import { QUIZ_ID } from '../modules/moments/constants';
 import { UserMoment } from '../modules/profile/types';
+import axios from 'axios';
 import {
   LoginParameters,
   LoginResponse,
@@ -112,6 +113,33 @@ class ApiClass {
         }
         throw error;
       });
+      toggleFriendOrderStatus = async ({
+        orderId,
+        status
+      }: {
+        orderId: string;
+        status: 'accepted' | 'rejected';
+      }): Promise<any> =>
+        await this.externalApi
+          .url('user/toggle-friend-order')
+          .put({
+            orderId,
+            status
+          })
+          .json((result): any => {
+            return {
+              message: result.message,
+              data: result.data,
+              success: result.statusCode === 200
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            return {
+              success: false,
+              message: error?.message || 'An error occurred',
+            };
+          });
 
       getProductDetail = async (productId: string): Promise<ProductDetailApiResponse> => {
         return await this.externalApi
@@ -285,26 +313,62 @@ class ApiClass {
           });
       };
 
+      // In your API service file (e.g., services/Api.ts)
+
+getOrderDetails = async (orderId: string): Promise<any> => {
+  return await this.externalApi
+    .url(`user/get-order/${orderId}`)
+    .get()
+    .json((result: any) => {
+      return {
+        message: result.message,
+        status: result.statusCode,
+        orderData: result.data.order // Extract order data from response
+      };
+    })
+    .catch(err => {
+      let error;
+      try {
+        error = JSON.parse(err.message);
+      } catch (e) {
+        error = { status: false, msg: 'Failed to parse error' };
+      }
+      
+      if (error?.status === false) {
+        return {
+          message: error.msg || 'Failed to fetch order details',
+          status: false
+        };
+      }
+      throw error;
+    });
+};
+
       removeBookmark = async (bookmarkId: string): Promise<any> => {
-        return await this.externalApi
-          .url(`bookmark/${bookmarkId}`) // Use the bookmarkId in the URL path
-          .delete()                      // Simple DELETE request, no body needed
-          .json((result: any) => {
+        // Make sure we have the current token
+        const authToken = this.token;
+        
+        return axios.delete(`${this.baseUrl}bookmark`, {
+          data: {entity: bookmarkId, entityType: 'product'},
+          headers: {
+            'Content-Type': 'application/json',
+            accessToken: authToken,
+          }
+        }).then(response => {
+          return {
+            message: response.data.msg,
+            status: response.data.status
+          };
+        }).catch(err => {
+          const error = err.response?.data || JSON.parse(err.message);
+          if (error?.status === false) {
             return {
-              message: result.msg,
-              status: result.status
+              message: error.msg || 'Failed to remove bookmark',
+              status: false
             };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              return {
-                message: error.msg || 'Failed to remove bookmark',
-                status: false
-              };
-            }
-            throw error;
-          });
+          }
+          throw error;
+        });
       };
 
       addToBookmark = async (entityId: string, entityType: string): Promise<BookmarkApiResponse> => {
@@ -427,9 +491,9 @@ class ApiClass {
   updateUsername = async ({ username }: { username: string }): Promise<unknown> =>
     await this.externalApi
       .url(`user/check-username`)
-      .post({ username })
+      .post({ userName:username })
       .json(result => result).catch(err => {
-        throw { message: JSON.parse(err.message)?.message };
+        throw { message: JSON.parse(err.message)?.data || JSON.parse(err.message)?.message };
       });
 
   setPin = async ({ pin }: { pin: number }): Promise<{ status: number }> =>
@@ -449,7 +513,7 @@ class ApiClass {
       return await this.externalApi
         .url('auth/register')
         .post({
-          username,
+          userName:username,
           role: 'user',
           email,
           password,
@@ -850,8 +914,8 @@ class ApiClass {
     confirmPassword: string;
   }): Promise<unknown> =>
     await this.externalApi
-      .url('user/change-password')
-      .post({
+      .url('auth/change-password')
+      .put({
         oldPassword: oldPassword,
         newPassword: newPassword,
         confirmPassword: confirmPassword,
@@ -1036,9 +1100,9 @@ class ApiClass {
     postId: string;
     parentId?: string;
   }): Promise<CommentsResponseData> => {
-    let url = `post/comments/${postId}`;
+    let url = `comments/${postId}`;
     if (parentId) {
-      url = `post/comments/${postId}?parent=${parentId}`;
+      url = `comments/${postId}?parent=${parentId}`;
     }
 
     return await this.externalApi
@@ -1095,9 +1159,9 @@ class ApiClass {
   postMeetup = async ({ queryId }: { queryId: string }): Promise<PostMomentsResponse> =>
     await this.externalApi
       .url(`user/qr?q=${queryId}`)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+      .headers({
+        ...this._getAuthorization(),
+      })
       .get()
       .json(result => result);
   // .catch(err => err);
@@ -1212,11 +1276,16 @@ class ApiClass {
       getFeed = async ({
     pageParam = 1,
     token,
+    feedType = ''
   }: {
     pageParam?: number;
     token: string;
+    feedType?: string;
   }): Promise<any> => {
-    console.log(token, ';l;l;l');
+    let url = `post/?page=${pageParam}`;
+    if (feedType) {
+      url += `&FeedType=${feedType}`;
+    }
     const response: any = await this.externalApi
       .url(`post/?page=${pageParam}`)
       .headers({
@@ -1334,7 +1403,7 @@ class ApiClass {
       });
   getFollowers = async (userId?: string): Promise<{ data: any }> =>
     await this.externalApi
-      .url(`user/followers${userId ? `?userId=${userId}` : ''}`)
+      .url(`social/followers-list${userId ? `?userId=${userId}` : ''}`)
       // .headers({
       //   ...this._getAuthorization(this.token),
       // })
@@ -1447,10 +1516,10 @@ class ApiClass {
       // })
       .post(reqBody)
       .json(result => result);
-  bookMarkPost = async (reqBody: { postId: string }): Promise<any> => {
+  bookMarkPost = async (reqBody: { entity: string, entityType: string }): Promise<any> => {
     try {
       const result = await this.externalApi
-        .url('user/bookmark/' + reqBody.postId)
+        .url('bookmark/')
         // .headers({
         //   ...this._getAuthorization(this.token),
         // })
@@ -1465,7 +1534,7 @@ class ApiClass {
   };
   addComment = async (reqBody: CommentReqBody): Promise<any> =>
     await this.externalApi
-      .url('post/add-comment')
+      .url('comments')
       // .headers({
       //   ...this._getAuthorization(this.token),
       // })
@@ -1474,14 +1543,7 @@ class ApiClass {
         console.log(result, 'comment');
         return result;
       });
-  likeComment = async (commentId: string): Promise<any> =>
-    await this.externalApi
-      .url(`post/comment/toggle-like/${commentId}`)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
-      .put({})
-      .json(result => result);
+
   // likeUnlikePost = async (reqBody: { postId: string }): Promise<any> =>
   //   await this.externalApi
   //     .url('post/like/' + reqBody.postId)
@@ -1498,14 +1560,57 @@ class ApiClass {
       // })
       .put(reqBody)
       .json(result => result);
-      UnlikePost = async (reqBody: {  entity: string, entityType: string }): Promise<any> =>
+      // Fix for the wretch implementation
+      UnlikePost = async (reqBody: { entity: string, entityType: string }) => {
+        // Make sure we have the current token
+        const auhttoken = this.token;
+        
+        
+        return axios.delete(`${this.baseUrl}like`, {
+          data: reqBody, // This is how you send a body with DELETE in axios
+          headers: {
+            'Content-Type': 'application/json',
+            // Use the proper Authorization format - likely Bearer token
+            
+              accessToken: auhttoken,
+          
+          }
+        }).then(response => response.data);
+      }
+      likeComment = async (commentId: string): Promise<any> =>
         await this.externalApi
           .url('like')
-          // .headers({
-          //   ...this._getAuthorization(this.token),
-          // })
-          .delete(reqBody)
+          .put({ entity: commentId, entityType: 'comment' })
           .json(result => result);
+      
+      unlikeComment = async (commentId: string): Promise<any> => {
+        const authToken = this.token;
+        
+        return axios.delete(`${this.baseUrl}like`, {
+          data: { entity: commentId, entityType: 'comment' },
+          headers: {
+            'Content-Type': 'application/json',
+            accessToken: authToken,
+          }
+        }).then(response => response.data);
+      }
+
+      unBookmark = async (reqBody: { entity: string, entityType: string }) => {
+        // Make sure we have the current token
+        const auhttoken = this.token;
+        
+        
+        return axios.delete(`${this.baseUrl}bookmark`, {
+          data: reqBody, // This is how you send a body with DELETE in axios
+          headers: {
+            'Content-Type': 'application/json',
+            // Use the proper Authorization format - likely Bearer token
+            
+              accessToken: auhttoken,
+          
+          }
+        }).then(response => response.data);
+      }
 
   getPlasticRescued = async (userId: any, page = 1, limit = 10) => {
     try {
@@ -1824,12 +1929,13 @@ class ApiClass {
     }
   };
 
+
   leaveStram = async ({ channelName }: { channelName: string }) => {
     console.log('leaveStram', channelName);
     try {
       const url = `goLive/leave-stream`;
       const response = await this.externalApi.url(url).post({ channelName }).json();
-      console.log('🚀 ~ ApiClass ~ response:', response);
+      console.log('🚀 ~ ApiClassleave ~ response:', response);
       return response;
     } catch (error) {
       console.log('🚀 ~ ApiClass ~ error:', error);
@@ -1875,7 +1981,7 @@ class ApiClass {
 
   getAllHashtags = async () => {
     try {
-      const url = `hashtag/`;
+      const url = `hashtag`;
       const response = await this.externalApi.url(url).get().json();
       console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
       return response;

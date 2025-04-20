@@ -37,6 +37,7 @@ export const userCommonInformationSelector = createSelector(
       fullName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.userName || '',
       invitedBy: user?.invitedBy?.user || null,
       joinedMonthAndYear: user?.dateJoined ? getMonthAndYear(user.dateJoined) : '',
+      accessToken: userData?.accessToken || ''
     };
   }
 );

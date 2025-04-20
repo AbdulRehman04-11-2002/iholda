@@ -39,7 +39,7 @@ import {
 } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { ProductDetailsModal } from '../components/ProductDetailsModal.tsx';
-
+import { setUserInfo } from '../../../store/auth/userSlice';
 const FIVE_MINUTES = 5 * 60 * 1000;
 
 const shuffleArray = (array: any[]) => {
@@ -61,6 +61,7 @@ const FeedScreen = () => {
   const [currentIndex, setIndex] = useState<any>(0);
   const [refreshing, setRefreshing] = useState(false);
   const [showDelete, setShowDelete] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
   const [postId, setPostID] = useState('');
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
   const { navigate }: any = useNavigation();
@@ -70,14 +71,11 @@ const FeedScreen = () => {
   const hasInitiallyLoaded = useRef(false);
   const queryClient = useQueryClient();
   const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
-    'feeds',
-    ({ pageParam = 1 }) => Api.getFeed({ pageParam, token }),
+    ['feeds', searchQuery],
+    ({ pageParam = 1 }) => Api.getFeed({ pageParam, token, feedType: searchQuery }),
     {
-      
       getNextPageParam: (lastPage, pages) => {
-       
         return lastPage.hasNextPage ? lastPage.nextPage : undefined;
-      
       },
     }
   );
@@ -174,7 +172,7 @@ const FeedScreen = () => {
     if (isloading) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
-    
+    console.log(postId, selectedUsers[0]?._id, 'reqobject');
     mutate(
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
@@ -207,6 +205,7 @@ const FeedScreen = () => {
           dispatch(updateShareCount(postId));
         },
         onError(error) {
+          console.log(error, 'share error')
           Toast.show({
             type: 'error',
             text1: 'Failed to share post',
@@ -235,12 +234,13 @@ const FeedScreen = () => {
   const getUpdatedUserData = async () => {
     await refetchUserData()
       .then(response => {
-        dispatch(
-          setUser({
-            ...response.data?.data,
-            plasticAgent: response.data?.data?.plasticAgent,
-          })
-        );
+        console.log(response , 'userResponse')
+       dispatch(setUserInfo({
+                   ...response?.data?.data?.user, // Make sure the whole user object is here
+                   plasticAgent: response?.data?.plasticAgent,
+                 
+}));
+               dispatch(setUser(response?.data?.data));
       })
       .catch(err => console.log(err));
   };
@@ -283,8 +283,10 @@ const FeedScreen = () => {
     return [...recentPosts, ...shuffledPosts];
   };
 
+  
   useEffect(() => {
     if (newPost.length > 0) {
+      console.log(newPost, 'newPost');
       queryClient.setQueryData('feeds', oldData => {
         if (!oldData) return;
         const newData = { ...oldData };
@@ -318,6 +320,7 @@ const FeedScreen = () => {
     }
     
     const itemMedia = isMet && item.met._id ? item?.met?.post?.media : item?.media;
+    console.log(itemMedia, 'itemMedia');
     const quizzData = item?.userQuiz?.rawQuizData;
     
     // Always render posts with media, product posts, and join2save posts
@@ -342,7 +345,7 @@ const FeedScreen = () => {
           id={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
           index={index}
           isMet={isMet}
-          loggedInUser={userData?.data}
+          loggedInUser={userData?.data?.user}
           media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia || []}
           metCount={item?.met?.metCount}
           onPressLike={() => refetch()}
@@ -369,7 +372,7 @@ const FeedScreen = () => {
       await refetch();
       toTop();
       setIndex(0);
-      await getUpdatedUserData();
+      
     } catch (error) {
       Toast.show({
         type: 'error',
@@ -380,6 +383,11 @@ const FeedScreen = () => {
       setRefreshing(false);
     }
   }, [isLoading, refreshing, refetch]);
+  useEffect(() => {
+    if(isFocused) {
+     getUpdatedUserData();
+    }
+  }, [isFocused]);
 
   useEffect(() => {
     if (isFocused && !hasInitiallyLoaded.current) {
@@ -391,12 +399,12 @@ const FeedScreen = () => {
 
   const feedData = useMemo(() => {
     const posts = data?.pages?.flatMap(page => page?.posts) ?? [];
-    return [...newPost, ...posts];
+    return [...posts];
   }, [data, newPost]);
 
   return (
     <>
-      <FeedHeader />
+      <FeedHeader refetch={refetch} setSearchQuery={setSearchQuery} searchQuery={searchQuery}/>
       {isLoading ||
         (refreshing && Platform.OS === 'ios' ? (
           <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">

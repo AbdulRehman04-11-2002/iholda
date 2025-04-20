@@ -392,7 +392,7 @@ const CreateUnlockPinScreen = () => {
       },
       {
         onSuccess: result => {
-          console.log('🚀 ~ onConfirm ~ result:', result);
+          console.log('', result, '🚀 ~ onConfirm ~ result:');
           if (result?.code === 200) {
             dispatch(setQrCode(result.data.user.userQrCode));
             dispatch(

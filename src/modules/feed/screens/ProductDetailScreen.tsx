@@ -15,6 +15,7 @@ import {useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
+import Toast from 'react-native-toast-message';
 interface Variant {
   _id: string;
   color: string;
@@ -88,7 +89,8 @@ const ProductDetailScreen = ({ route }: any) => {
       quantity: quantity,
       size: selectedVariant.size,
       color: selectedVariant.color,
-      variantId: selectedVariant._id
+      variantId: selectedVariant._id,
+      ...(Wishlist && { isWishlist: Wishlist }) // Add Wishlist property if applicable
     };
     
     // Dispatch the action to set direct purchase mode and product
@@ -121,7 +123,10 @@ const ProductDetailScreen = ({ route }: any) => {
       variant: selectedVariant,
       quantity: quantity
     }));
-    
+     Toast.show({
+              type: 'success',
+              text1: 'Item added to cart',
+            });
     // Show success feedback
     setAddToCartSuccess(true);
     setTimeout(() => setAddToCartSuccess(false), 2000);

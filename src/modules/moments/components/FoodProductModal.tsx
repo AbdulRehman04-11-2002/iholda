@@ -64,13 +64,13 @@ const FoodProductModal = ({
                     <View className="w-[47%] p-[15.33px] rounded-[4.64px] border border-[#6E6E6E] items-center">
                       <Text className="text-[#6E6E6E] text-[10.31px]">Stock</Text>
                       <View className="px-[23px] mt-[15.32px] py-[11px] w-full border border-[#6E6E6E] rounded-[6.5px] items-center">
-                        <Text className="text-[11.49px] text-[#6E6E6E]">{item?.stock}</Text>
+                        <Text className="text-[11.49px] text-[#6E6E6E]">{item?.variants[0]?.stock}</Text>
                       </View>
                     </View>
                     <View className="w-[47%] p-[15.33px] rounded-[4.64px] border border-[#6E6E6E] items-center">
                       <Text className="text-[#6E6E6E] text-[10.31px]">Price</Text>
                       <View className="px-[23px] mt-[15.32px] py-[11px] w-full border border-[#6E6E6E] rounded-[6.5px] items-center">
-                        <Text className="text-[11.49px] text-[#6E6E6E]">{item?.price}</Text>
+                        <Text className="text-[11.49px] text-[#6E6E6E]">{item?.variants[0]?.price}</Text>
                       </View>
                     </View>
                   </View>

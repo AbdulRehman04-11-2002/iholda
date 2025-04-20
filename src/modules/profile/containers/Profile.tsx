@@ -22,22 +22,34 @@ interface Props {
   onPressProductDetail?: any;
 }
 
-const fetchPosts = async (metsUserId: string) => {
-  const response = await fetch(`${Api.baseUrl}post/user/${metsUserId}`, {
+const fetchPosts = async ({ pageParam = 1, queryKey }: any) => {
+  const metsUserId = queryKey[1];
+  console.log(metsUserId, 'metsUserId');
+  const response = await fetch(`${Api.baseUrl}post/user/${metsUserId}?page=${pageParam}`, {
     method: 'GET',
     headers: { ...Api._getAuthorization() },
   });
   const data = await response.json();
-  return data?.data?.result?.posts.filter((post: any) => !post.met);
+  console.log(data, 'userPostdata');
+  const filteredPosts = data?.data?.posts.filter((post: any) => !post.met);
+  return {
+    data: filteredPosts,
+    nextPage: data.data.pagination.hasNextPage ? pageParam + 1 : undefined,
+  };
 };
 
-const fetchMoments = async (metsUserId: string) => {
-  const response = await fetch(`${Api.baseUrl}met?userId=${metsUserId}`, {
+const fetchMoments = async ({ pageParam = 1, queryKey }: any) => {
+  const metsUserId = queryKey[1];
+  const response = await fetch(`${Api.baseUrl}met?userId=${metsUserId}&page=${pageParam}`, {
     method: 'GET',
     headers: { ...Api._getAuthorization() },
   });
   const data = await response.json();
-  return data?.data?.data;
+  console.log(data, 'momentsData');
+  return {
+    data: data?.data?.data,
+    nextPage: data.data.pagination.hasNextPage ? pageParam + 1 : undefined,
+  };
 };
 
 const fetchWishlist = async ({ pageParam = 1, queryKey }: any) => {
@@ -45,8 +57,8 @@ const fetchWishlist = async ({ pageParam = 1, queryKey }: any) => {
   console.log(metsUserId, 'metsUserId');
   const response = await fetch(
     metsUserId 
-      ? `${Api.baseUrl}wishlist/?user=${metsUserId}` 
-      : `${Api.baseUrl}wishlist/`, 
+      ? `${Api.baseUrl}wishlist/?user=${metsUserId}&page=${pageParam}` 
+      : `${Api.baseUrl}wishlist/?page=${pageParam}`, 
     {
       method: 'GET',
       headers: { ...Api._getAuthorization() },
@@ -60,13 +72,14 @@ const fetchWishlist = async ({ pageParam = 1, queryKey }: any) => {
 };
 
 const fetchBookmarks = async ({ pageParam = 1 }) => {
-  const response = await fetch(`${Api.baseUrl}user/bookmarks?page=${pageParam}`, {
+  const response = await fetch(`${Api.baseUrl}bookmark/?entityType=post&page=${pageParam}`, {
     method: 'GET',
     headers: { ...Api._getAuthorization() },
   });
   const data = await response.json();
+  console.log(data, 'bookmarkData');
   return {
-    data: data?.data?.posts,
+    data: data?.data?.bookmark,
     nextPage: data.data.pagination.hasNextPage ? pageParam + 1 : undefined,
   };
 };
@@ -88,10 +101,13 @@ const Profile = ({
   const isFocused = useIsFocused();
 
   const {
-    data: posts,
+    data: postsData,
     isLoading: loadingPosts,
+    fetchNextPage: fetchNextPostsPage,
+    hasNextPage: hasNextPostsPage,
     refetch: refetchPosts,
-  } = useQuery(['posts', metsUserId], () => fetchPosts(metsUserId), {
+  } = useInfiniteQuery(['posts', metsUserId], fetchPosts, {
+    getNextPageParam: (lastPage) => lastPage.nextPage,
     enabled: activeIndex === 0,
     onSuccess: data => {
       if (JSON.stringify(data) !== JSON.stringify(previousData)) {
@@ -101,10 +117,13 @@ const Profile = ({
   });
 
   const {
-    data: moments,
+    data: momentsData,
     isLoading: loadingMoments,
+    fetchNextPage: fetchNextMomentsPage,
+    hasNextPage: hasNextMomentsPage,
     refetch: refetchMoments,
-  } = useQuery(['moments', metsUserId], () => fetchMoments(metsUserId), {
+  } = useInfiniteQuery(['moments', metsUserId], fetchMoments, {
+    getNextPageParam: (lastPage) => lastPage.nextPage,
     enabled: activeIndex === 1,
     onSuccess: data => {
       if (JSON.stringify(data) !== JSON.stringify(previousData)) {
@@ -155,9 +174,9 @@ const Profile = ({
   }, [isFocused]);
 
   useEffect(() => {
-    if (activeIndex === 0 && JSON.stringify(posts) !== JSON.stringify(previousData)) {
+    if (activeIndex === 0 && JSON.stringify(postsData) !== JSON.stringify(previousData)) {
       refetchPosts();
-    } else if (activeIndex === 1 && JSON.stringify(moments) !== JSON.stringify(previousData)) {
+    } else if (activeIndex === 1 && JSON.stringify(momentsData) !== JSON.stringify(previousData)) {
       refetchMoments();
     } else if (activeIndex === 2 && JSON.stringify(wishlistData) !== JSON.stringify(previousData)) {
       refetchWishlist();
@@ -203,37 +222,45 @@ const Profile = ({
   };
 
   const handlePressTabItem = (index: number) => {
-   
     setActiveIndex(index);
   };
 
   // Flatten the infinite query data
   const flattenData = (data: any) => {
-    return data?.pages.flatMap((page: any) => page.data) || [];
+    if (!data || !data.pages) return [];
+    return data.pages.flatMap((page: any) => page.data || []);
   };
 
-  const data = 
-    activeIndex === 0 ? posts : 
-    activeIndex === 1 ? moments : 
+  // Get the appropriate data based on active tab
+  const displayData = 
+    activeIndex === 0 ? flattenData(postsData) : 
+    activeIndex === 1 ? flattenData(momentsData) : 
     activeIndex === 2 ? flattenData(wishlistData) : 
     flattenData(bookmarksData);
 
+  // Determine which fetch next page function to use based on active tab
+  const handleLoadMore = () => {
+    if (activeIndex === 0 && hasNextPostsPage) {
+      fetchNextPostsPage();
+    } else if (activeIndex === 1 && hasNextMomentsPage) {
+      fetchNextMomentsPage();
+    } else if (activeIndex === 2 && hasNextWishlistPage) {
+      fetchNextWishlistPage();
+    } else if (activeIndex === 3 && hasNextBookmarksPage) {
+      fetchNextBookmarksPage();
+    }
+  };
+
   return (
     <Animated.FlatList
-    key={activeIndex === 2 ? 'single-column' : 'three-columns'}
+      key={activeIndex === 2 ? 'single-column' : 'three-columns'}
       numColumns={activeIndex === 2 ? 1 : 3}
       windowSize={3}
       initialNumToRender={5}
       maxToRenderPerBatch={5}
       className={'flex-1 z-40 bg-white'}
-      data={data}
-      onEndReached={() => {
-        if (activeIndex === 2 && hasNextWishlistPage) {
-          fetchNextWishlistPage();
-        } else if (activeIndex === 3 && hasNextBookmarksPage) {
-          fetchNextBookmarksPage();
-        }
-      }}
+      data={displayData}
+      onEndReached={handleLoadMore}
       onEndReachedThreshold={0.5}
       ListHeaderComponent={
         <>
@@ -257,7 +284,7 @@ const Profile = ({
           sendData={activeIndex === 0 || activeIndex === 3}
           user={!otherUser ? user : { _id: metsUserId }}
           onPress={onPressMet}
-          item={activeIndex === 2 ? item : item}
+          item={item}
           index={index}
           userName={activeIndex === 2 ? userName : undefined}
           onPressProductDetail={onPressProductDetail}

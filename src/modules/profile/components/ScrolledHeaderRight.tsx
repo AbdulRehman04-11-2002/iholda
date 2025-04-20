@@ -22,9 +22,10 @@ type Props = {
   isCurrentUser: boolean;
   activeY: SharedValue<number>;
   user: any;
+  isFollowed: boolean;
 };
 
-const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: Props) => {
+const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isFollowed }: Props) => {
   const navigation: any = useNavigation();
   const loggedInUser = useSelector(userSelector);
   const tokenSelector = useSelector(tokensSelector);
@@ -38,7 +39,7 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser }: P
   // );
   const [logginUserCData, setLogginUserCData] = useState<SignInResponseType | undefined>();
   const [followed, setFollowed] = useState<boolean>(
-    otherUser?.followers?.includes(loggedInUser.user?._id)
+    isFollowed
   );
   // console.log('otherUser', otherUser);
 

@@ -3,14 +3,14 @@ import React from 'react';
 import { FlatList, Image, Text, TextInput, TouchableOpacity, View, ViewStyle } from 'react-native';
 
 interface User {
-  username: string;
+  userName: string;
   imageUri: string;
   following: boolean;
 }
 
 interface Props {
   users: User[];
-  onFollow: (username: string) => void;
+  onFollow: (userName: string) => void;
   selected?: boolean;
   style?: ViewStyle;
 }
@@ -45,7 +45,7 @@ const ShareUserList = ({ users, onFollow, selected, style }: Props) => {
           ) : null}
         </View>
         <Image source={{ uri: item.imageUri }} className="w-10 h-10 rounded-full" />
-        <Text className="ml-3 text-base font-bold text-[#565657]">{item.username}</Text>
+        <Text className="ml-3 text-base font-bold text-[#565657]">{item.userName}</Text>
       </View>
     </TouchableOpacity>
   );

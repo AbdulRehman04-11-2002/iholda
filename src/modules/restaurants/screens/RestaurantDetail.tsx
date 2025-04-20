@@ -129,52 +129,27 @@ const RestaurentDetail = ({ route, navigation }: any) => {
       id: '1',
       name: 'whatsapp',
       color: '#0AC332',
-    },
+      displayName: 'Whatsapp',
+    },    
     {
       id: '1',
       name: 'instagram',
       color: '#FF000F',
+      displayName: 'Instagram',
     },
     {
       id: '1',
       name: 'snapchat',
       color: '#D8C305',
+      displayName: 'Snapchat',
     },
     {
       id: '1',
       name: 'facebook-square',
       color: '#0468E5',
+      displayName: 'Facebook',
     },
-    {
-      id: '1',
-      name: 'whatsapp',
-      color: '#0AC332',
-    },
-    {
-      id: '1',
-      name: 'instagram',
-      color: '#FF000F',
-    },
-    {
-      id: '1',
-      name: 'snapchat',
-      color: '#D8C305',
-    },
-    {
-      id: '1',
-      name: 'facebook-square',
-      color: '#0468E5',
-    },
-    {
-      id: '1',
-      name: 'facebook-square',
-      color: '#0468E5',
-    },
-    {
-      id: '1',
-      name: 'facebook-square',
-      color: '#0468E5',
-    },
+    
   ];
 
   return (
@@ -277,7 +252,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
                     <TouchableOpacity className="ml-[15px] mt-[24px] items-center ">
                       <FontAwesome name={item.name} color={item.color} size={40} />
                       <Text className="text-[12px] font-Regular leading-[23] text-black">
-                        Whatsapp
+                        {item?.displayName}
                       </Text>
                     </TouchableOpacity>
                   );

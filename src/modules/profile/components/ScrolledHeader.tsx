@@ -20,6 +20,7 @@ type Props = {
   showSettings?: boolean;
   scrollToTop: any;
   otherUser: any;
+  isFollowed: boolean;
 };
 
 const ScrolledHeader = ({
@@ -31,12 +32,14 @@ const ScrolledHeader = ({
   showSettings = true,
   scrollToTop,
   otherUser,
+  isFollowed
 }: Props) => {
+  console.log(otherUser, 'otherUser');
   const navigation: any = useNavigation();
   const route = useRoute();
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
   const { user } = useSelector(userSelector);
-  const [followed, setFollowed] = useState<boolean>(otherUser?.followers?.includes(user?._id));
+  const [followed, setFollowed] = useState<boolean>(isFollowed);
   const [otherUserData, setOtherUserData] = useState<any>(otherUser);
   const headerHeight = units.vh * 8;
   const animatedStyle = useAnimatedStyle(() => ({
@@ -49,7 +52,7 @@ const ScrolledHeader = ({
 
   useEffect(() => {
     if (selectedUserData?._id) {
-      setFollowed(selectedUserData?.followers?.includes(user?._id));
+      setFollowed(isFollowed);
       setOtherUserData(selectedUserData);
     }
   }, [selectedUserData]);
@@ -79,7 +82,7 @@ const ScrolledHeader = ({
           <Image
             className="h-10 w-10 rounded-full"
             source={{
-              uri: getImageLink(isRecordButtonVisible ? selectedUserData?.photo?.mediaId : avatar),
+              uri:isRecordButtonVisible ? selectedUserData?.photo : avatar,
             }}
           />
         )}

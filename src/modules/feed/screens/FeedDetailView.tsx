@@ -236,14 +236,22 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
   const renderItem = (item: any, index: number) => {
     if (!item) return;
+
+    console.log(item?.entityDetails?.media, 'item?.entityDetails?.media');
+    console.log(item?.post?.media, 'item?.post?.media');
     const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
     const createdBy = item?.met?.createdBy ? item?.met?.createdBy : item?.createdBy;
     const postID = isMet === item?._id ? item?.post?._id : item?._id;
     const quizzData = item?.userQuiz?.rawQuizData;
-    const users = item.users.map((u: any) => ({ user: u.user }));
-    const itemMedia = item?.post?.media ?? [];
+    const users = item.users.map((u: any) => {
+      // If u.user is an array, take the first element, otherwise use the object directly
+      const userObj = Array.isArray(u.user) ? u.user[0] : u.user;
+      return { user: userObj };
+    });
+    const itemMedia = item?.post?.media ? item?.post?.media : item?.entityDetails?.media ? item?.entityDetails?.media : [];
     const metCount = index + 1;
-    const post = item?.post;
+    const post = item?.post?.entityDetails ? item?.post?.entityDetails : item?.post
+    console.log(item?.post, 'postiii')
     return (
       <View
         style={{
@@ -329,7 +337,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
                           resizeMode={ResizeMode.COVER}
                           style={{ width: '100%', height: '100%' }}
                           source={{
-                            uri: getVideoLink(item?.post?.media[0]?.mediaId),
+                            uri: item?.post?.media[0]?.mediaId,
                           }}
                         />
                       ) : (
@@ -338,7 +346,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
                           // className="h-full w-full"
                           className="w-full h-full absolute"
                           source={{
-                            uri: getImageLink(item?.post?.media[0]?.mediaId),
+                            uri: item?.post?.media[0]?.mediaId,
                           }}
                         />
                       )}

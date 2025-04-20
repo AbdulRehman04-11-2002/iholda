@@ -7,7 +7,7 @@ import Api from '../../../services/Api';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
-
+import Toast from 'react-native-toast-message';
 const SavedScreen = () => {
   const navigation = useNavigation();
   const abortController = new AbortController();
@@ -55,10 +55,8 @@ const SavedScreen = () => {
   // Function to handle remove bookmark
   const removeTheBookmark = async (bookmarkId) => {
     try {
-      const result = await Api.removeBookmark({
-        entity: bookmarkId,
-        entityType: 'product'
-      });
+      const result = await Api.removeBookmark(bookmarkId);
+      console.log(result,bookmarkId, 'result')
       if (result.status) {
         // Successfully removed bookmark
         refetch();
@@ -94,6 +92,10 @@ const SavedScreen = () => {
       },
       quantity: 1,
     }));
+    Toast.show({
+                      type: 'success',
+                      text1: 'Item added to cart',
+                    });
   };
 
   // Handle loading state
@@ -157,7 +159,7 @@ const SavedScreen = () => {
           <View className="flex-row items-center justify-between mt-2">
             <TouchableOpacity 
               className="py-1 px-3 bg-[#000000] rounded-full"
-              onPress={() => removeTheBookmark(item._id)}
+              onPress={() => removeTheBookmark(item?.entity)}
             >
               <Icon name="bookmark" color="white" size={16} />
             </TouchableOpacity>

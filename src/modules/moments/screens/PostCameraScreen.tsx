@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import * as Permissions from 'react-native-permissions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
@@ -80,6 +80,7 @@ async function hasPermission() {
 }
 
 const PostCameraScreen = () => {
+  const isFocused = useIsFocused(); // Add this to track screen focus
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
   const [cameraType, setCameraType] = useState<any>('back');
@@ -121,6 +122,32 @@ const PostCameraScreen = () => {
   const dispatch = useDispatch();
   const renderCount = useRef(0);
 
+  // Handle camera activation based on screen focus
+  useEffect(() => {
+    // When screen gains focus, activate camera (with delay for transition)
+    if (isFocused && cameraPermission.hasPermission && microphonePermission.hasPermission) {
+      setTimeout(() => setIsActive(true), 300);
+    } else {
+      // When screen loses focus, deactivate camera immediately
+      setIsActive(false);
+      
+      // If recording, stop it when navigating away
+      if (isRecordingRef.current && cameraRef.current) {
+        try {
+          cameraRef.current.stopRecording();
+          setIsRecording(false);
+        } catch (error) {
+          console.log('Error stopping recording on focus change:', error);
+        }
+      }
+    }
+
+    return () => {
+      // Clean up when this effect runs again or component unmounts
+      setIsActive(false);
+    };
+  }, [isFocused, cameraPermission.hasPermission, microphonePermission.hasPermission, setIsRecording]);
+
   // Improved camera flip handler with proper timing
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
@@ -135,11 +162,11 @@ const PostCameraScreen = () => {
 
   // Handle device change
   useEffect(() => {
-    if (device?.id) {
+    if (device?.id && isFocused) {
       // Small delay to ensure device is ready
       setTimeout(() => setIsActive(true), 300);
     }
-  }, [device?.id]);
+  }, [device?.id, isFocused]);
 
   const getLastMediaFromGallery = async () => {
     if (!(await hasPermission())) {
@@ -162,6 +189,10 @@ const PostCameraScreen = () => {
 
   const handleProceed = useCallback(() => {
     if (postType === 'Text' && !postTxt?.length) return;
+    
+    // Ensure camera is deactivated before navigation
+    setIsActive(false);
+    
     setTimeout(() => {
       setLoading(false);
       navigate('PostPreview', { postType, text: postTxt });
@@ -214,36 +245,48 @@ const PostCameraScreen = () => {
       setMediaType('VIDEO');
       dispatch(resetState());
       await getPermissions();
-      
-      // Only activate camera after permissions are confirmed
-      if (cameraPermission.hasPermission && microphonePermission.hasPermission) {
-        setTimeout(() => setIsActive(true), 300);
-      }
     };
     
     setupCamera();
     
+    // Comprehensive cleanup function
     return () => {
+      // Ensure camera is deactivated
       setIsActive(false);
+      
+      // Stop recording if active
       if (isRecordingRef.current && cameraRef.current) {
         try {
           cameraRef.current.stopRecording();
+          setIsRecording(false);
         } catch (error) {
           console.log('Error stopping recording on unmount:', error);
         }
       }
-      setIsActive(false);
+      
+      // Reset state
       dispatch(resetState());
     };
-  }, [getPermissions, dispatch, setMediaType, cameraPermission.hasPermission, microphonePermission.hasPermission]);
+  }, [getPermissions, dispatch, setMediaType, setIsRecording]);
 
   // Handle app state changes
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
-      if (nextAppState === 'background') {
+      if (nextAppState === 'background' || nextAppState === 'inactive') {
+        // Deactivate camera when app goes to background
         setIsActive(false);
-      } else if (nextAppState === 'active') {
-        // Small delay when coming back to foreground
+        
+        // Stop recording if active
+        if (isRecordingRef.current && cameraRef.current) {
+          try {
+            cameraRef.current.stopRecording();
+            setIsRecording(false);
+          } catch (error) {
+            console.log('Error stopping recording on app state change:', error);
+          }
+        }
+      } else if (nextAppState === 'active' && isFocused) {
+        // Only reactivate if screen is focused
         setTimeout(() => setIsActive(true), 300);
       }
     });
@@ -251,7 +294,7 @@ const PostCameraScreen = () => {
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [isFocused, setIsRecording]);
 
   // Handle post type changes
   const handlePostTypeChange = useCallback((newType: PostTypes) => {

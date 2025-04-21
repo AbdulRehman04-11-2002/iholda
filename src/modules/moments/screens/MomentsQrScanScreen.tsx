@@ -65,11 +65,49 @@ const MomentsQrScanScreen = () => {
   console.log('🚀 ~ MomentsQrScanScreen ~ errorMessage:', errorMessages);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { handleLocationPress } = useUserUpdateActions();
+
+  // Request camera permission when component mounts
   useEffect(() => {
     if (!hasPermission) {
       requestPermission();
     }
   }, []);
+
+  // Handle camera activation based on screen focus
+  useEffect(() => {
+    // Only activate camera when screen is focused
+    setIsActive(isFocused);
+    
+    if (isFocused) {
+      setIsErrror(false);
+      dispatch(resetState());
+    } else {
+      // Explicitly deactivate camera when screen is not focused
+      setIsActive(false);
+    }
+
+    // Clean up function to ensure camera is closed when unmounting
+    return () => {
+      setIsActive(false);
+    };
+  }, [isFocused, dispatch]);
+
+  // Handle app state changes (background, active)
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'background' || nextAppState === 'inactive') {
+        // Ensure camera is disabled when app goes to background
+        setIsActive(false);
+      } else if (nextAppState === 'active' && isFocused) {
+        // Only reactivate if the screen is also focused
+        setIsActive(true);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [isFocused]);
 
   const closeModal = () => {
     dispatch(showModal(modalInitialState));
@@ -100,8 +138,6 @@ const MomentsQrScanScreen = () => {
 
       setErrorModal(true);
       setErrorMessages(errorMessage);
-      // Display the error message in an alert
-      // Alert.alert('Error', errorMessage, [{ text: 'Ok', onPress: () => setIsErrror(false) }]);
     },
     onSuccess: data => onSuccessMet(data),
   });
@@ -181,7 +217,7 @@ const MomentsQrScanScreen = () => {
       user_profile_image: {
         id: 4545345,
         image: data?.data?.qrUser?.photo,
-        uploaded_at: ddata?.data?.qrUser?.updatedAt,
+        uploaded_at: data?.data?.qrUser?.updatedAt, // Fixed typo: was 'ddata'
       },
     });
   };
@@ -191,10 +227,10 @@ const MomentsQrScanScreen = () => {
     if (isLoading) return;
     const value = codes[0]?.value;
     if (value == null) return;
-    console.log('gettinig value------------', value);
+    console.log('getting value------------', value);
     setIsErrror(true);
     mutate({ queryId: value });
-  }, []);
+  }, [isLoading, mutate]);
 
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13'],
@@ -202,28 +238,6 @@ const MomentsQrScanScreen = () => {
       onBarCodeScanned(data);
     }, 1000),
   });
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      if (nextAppState === 'background') {
-        setIsActive(false);
-      } else if (nextAppState === 'active') {
-        setIsActive(true);
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isFocused) {
-      setIsActive(true);
-      setIsErrror(false);
-      dispatch(resetState());
-    }
-  }, [isFocused]);
 
   return (
     <>
@@ -233,7 +247,6 @@ const MomentsQrScanScreen = () => {
             showBackIcon
             backIconColor="white"
             rightComponent={<Icons.QrCodeIcon />}
-            // onInitialized={() => console.log('Camera is ready!')}
             onPressRight={() => navigate('MomentsQrCode')}
           />
           <View

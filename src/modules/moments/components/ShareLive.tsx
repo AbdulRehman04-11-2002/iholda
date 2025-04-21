@@ -42,8 +42,8 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
   const getAllFollowers = async () => {
     try {
       const response: any = await Api.getFollowers(user?._id);
-      setUserList(response?.data.data);
-      setFilteredUserList(response?.data.data); // Set initially to the full list
+      setUserList(response?.data?.users);
+      setFilteredUserList(response?.data?.users); // Set initially to the full list
     } catch (error) {
       console.log('Error fetching followers:', error);
     }

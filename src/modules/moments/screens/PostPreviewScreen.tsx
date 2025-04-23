@@ -232,7 +232,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       console.log('🚀 ~ onChangeHashTag ~ sliceLastword:', name);
       try {
         const response: any = await Api.getHashTags({ name });
-        console.log('🚀 ~ onChangeHashTag ~ response:', response?.data?.data?.data);
+        console.log('🚀 ~ onChangeHashTag ~ response:', response);
+        if(!response?.data?.data ) {
+          console.log('Hashtag not found');
+          const createResposne = await Api.createHashtag({ name });
+          console.log('🚀 ~ onChangeHashTag ~ createResposne:', createResposne);
+        }
       } catch (error: any) {
         const parsedError = JSON.parse(error?.message || '');
         const message = parsedError.message;

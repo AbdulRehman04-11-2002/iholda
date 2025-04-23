@@ -122,7 +122,7 @@ export const useUserUpdateActions = () => {
       bio: userData.bio || undefined, // Only include if it exists
       address: address ? address : userData.address,
       userName: username ? username : userData.userName,
-      photo: image ? image : userData.photo,
+      photo: image ? image : userData.photo ? userData?.photo : '',
       location: {
         type: "Point",
         coordinates: [

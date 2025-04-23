@@ -64,7 +64,7 @@ console.log(otherUserId, 'otherUserId');
   const followUnfollowUser = async (userId: string, followed: boolean) => {
     try {
       const res = await Api.followUnFollowUseer(userId, followed);
-      // console.log("🚀 ~ file: FollowersScreen.tsx:45 ~ followUnfollowUser ~ res:", res)
+      console.log("🚀 ~ file: FollowersScreen.tsx:45 ~ followUnfollowUser ~ res:", res)
 
       const userIndex = data.findIndex((d: any) => d._id == userId);
 
@@ -155,6 +155,7 @@ console.log(otherUserId, 'otherUserId');
             const isFollowed = item?.followers?.includes(user?._id);
 
             if (!item.userName) return null;
+            console.log(item, 'item');
             return (
               <TouchableOpacity
                 onPress={() => {
@@ -167,8 +168,8 @@ console.log(otherUserId, 'otherUserId');
                 className="p-2 flex-row items-center px-4">
                 <Image
                   source={{
-                    uri: item?.photo?.mediaId
-                      ? getImageLink(item?.photo?.mediaId)
+                    uri: item?.photo
+                      ? item?.photo
                       : 'https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.bsn.eu%2Fuser-icon-image-placeholder%2F&psig=AOvVaw3CU3e9gk1WGti5wlvQgzWM&ust=1702178296302000&source=images&cd=vfe&opi=89978449&ved=0CBIQjRxqFwoTCPjImMKygYMDFQAAAAAdAAAAABAD',
                   }}
                   resizeMode="cover"
@@ -187,16 +188,16 @@ console.log(otherUserId, 'otherUserId');
                 <View>
                   {item?._id === user?._id ? null : (
                     <TouchableOpacity
-                      onPress={() => followUnfollowUser(item?._id, isFollowed)}
+                      onPress={() => followUnfollowUser(item?._id, item?.isFollowed)}
                       // onPress={() => followUnfollowUser("656571028ac948743d233af7", true)}
-                      className={isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
+                      className={item?.isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
                       style={{
                         paddingVertical: 5,
                         paddingHorizontal: 15,
                         borderRadius: 5,
                       }}>
                       <Text style={{ fontSize: 13 }}>
-                        {isFollowed
+                        {item?.isFollowed
                           ? 'Following'
                           : item?.following?.includes(user?._id)
                           ? 'Follow back'

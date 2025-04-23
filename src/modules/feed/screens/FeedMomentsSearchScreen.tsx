@@ -168,7 +168,7 @@ const FeedMomentsSearchScreen = () => {
   }, [debouncedSearchTerm, searchType]);
 
   useEffect(() => {
-    if (isFocused && searchType.slug === 'restaurant') {
+    if (isFocused) {
       refetch();
     }
   }, [isFocused]);

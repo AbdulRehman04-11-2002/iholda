@@ -389,6 +389,7 @@ const CreateUnlockPinScreen = () => {
         email: userInfo.email,
         password: password,
         fcmToken: userInfo?.fcmToken?.length > 0 ? userInfo.fcmToken : '1234567',
+        photo: userInfo?.userImage
       },
       {
         onSuccess: result => {
@@ -397,21 +398,21 @@ const CreateUnlockPinScreen = () => {
             dispatch(setQrCode(result.data.user.userQrCode));
             dispatch(
               setTokensAndQueryId({
-                accessToken: result?.data?.accessToken,
-                refreshToken: result?.data?.refreshToken,
+                accessToken: result?.accessToken,
+                refreshToken: result?.refreshToken,
               })
             );
             storage.set(
               'tokensAndQueryId',
               JSON.stringify({
-                accessToken: result.data.accessToken,
-                refreshToken: result.data.refreshToken,
+                accessToken: result.accessToken,
+                refreshToken: result.refreshToken,
               })
             );
-            Api.setToken(result?.data?.accessToken);
+            Api.setToken(result?.accessToken);
             navigate('EnterReferralCode', {
-              token: result?.data?.accessToken,
-              refreshToken: result?.data?.refreshToken,
+              token: result?.accessToken,
+              refreshToken: result?.refreshToken,
               user: result?.data?.user,
               plasticAgent: result?.data?.plasticAgent,
             });
@@ -420,7 +421,8 @@ const CreateUnlockPinScreen = () => {
         onError: (data: any) => {
           console.log('🚀 ~ onConfirm ~ data:', data);
           const errorMessageObject = JSON.parse(data.message);
-          const errorMessage = errorMessageObject.message;
+          const errorMessage = errorMessageObject.message || errorMessageObject?.data;
+          console.log(errorMessage, 'errorMessage');
           // console.log("🚀 ~ file: CreateUnlockPinScreen.tsx:59 ~ onConfirm ~ errorMessage:", errorMessage)
           // setErrorText(
           //   errorMessage.includes('invalid value')
@@ -432,7 +434,9 @@ const CreateUnlockPinScreen = () => {
               errorMessage.includes('ERROR_SERVER') ||
               errorMessage === '"ERROR_SERVER'
               ? errorMessageObject.message
-              : errorMessageObject.message
+              : errorMessageObject.message ||
+              errorMessage === 'Account already registered' &&
+              errorMessage
           );
           setModalVisible(true);
         },

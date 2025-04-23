@@ -100,7 +100,7 @@ const OrderDetails = ({ navigation, route }: any) => {
         <View className="flex-row items-center content-center justify-start mt-3">
           <Text className='text-[#6B6E82] text-16'>{orderData?.items?.length || 0} Items</Text>
           <View className="border-l h-[100%] border-[#CACCDA] mx-3" />
-          <Text className='text-black font-bold'>{orderData?.amount} {orderData?.currencyUnit}</Text>
+          <Text className='text-black font-bold'>{orderData?.amount?.toFixed(2)} {orderData?.currencyUnit}</Text>
         </View>
 
         {orderData?.items?.map((item, idx) => (

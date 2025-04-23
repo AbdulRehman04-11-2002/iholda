@@ -166,7 +166,7 @@ const ActivityScreen = () => {
   const getAllLiveStream = async () => {
     try {
       const response: any = await Api.getLiveStream();
-      console.log(response, 'response of live')
+      console.log(response?.data.data, 'response of live')
       setLiveStreamData(response?.data.data);
     } catch (error) {
       console.log('🚀 ~ getAllLiveStream ~ error:', error);
@@ -786,7 +786,7 @@ const Orders = () => {
         
         {loading ? (
           <ActivityIndicator color="#30C04F" size="large" style={{ marginTop: 20 }} />
-        ) : filteredOrders.length === 0 ? (
+        ) : filteredOrders?.length === 0 ? (
           <View className="items-center justify-center py-8">
             <Text className="text-[#5d5d5d] text-16">No orders found for this date</Text>
           </View>

@@ -1,17 +1,22 @@
 import { Image, ScrollView, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
+import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
 
 const ReferralCodeSuccessfulScreen = ({ route }: any) => {
   const userData = route.params?.result?.data;
-
+  console.log(userData, 'userData');
   const { navigate }: any = useNavigation();
   const userImage = useSelector(userSelector);
-
+   const {
+      // dispatch: dispatchNavigation,
+      // goBack,
+      reset,
+    } = useNavigation<NavigationProp<MomentsStackParamList>>();
   return (
     <View className="flex-1 bg-blue justify-evenly px-7">
       <ScrollView className="flex-1" contentContainerStyle={{ flex: 1 }}>
@@ -30,7 +35,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                   source={{
                     uri: userImage.userImage
                       ? userImage.userImage
-                      : getImageLink(userImage.user?.photo?.mediaId),
+                      : userImage.user?.photo,
                   }}
                   className="w-28 h-28"
                 />
@@ -38,7 +43,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
               <View className="overflow-hidden border-white  rounded-3xl border-4   -left-8 top-2 rotate-30">
                 <Image
                   source={{
-                    uri: getImageLink(userData?.referralUser?.photo?.mediaId),
+                    uri: userData?.photo,
                   }}
                   className="w-28 h-28"
                 />
@@ -51,13 +56,13 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                 class: 'text-black-o-80 text-center',
                 type: 'r12',
               })}>
-              @{userData?.referralUser?.userName} invited you so you both will receive
+              @{userData?.userName} invited you so you both will receive
             </Text>
             <View className="mt-7 flex-row items-center">
               <View className="overflow-hidden rounded-full border-4 border-white">
                 <Image
                   source={{
-                    uri: getImageLink(userData?.referralUser?.photo?.mediaId),
+                    uri: userData?.photo,
                   }}
                   className="w-14 h-14 "
                 />
@@ -99,7 +104,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                   source={{
                     uri: userImage.userImage
                       ? userImage.userImage
-                      : getImageLink(userImage.user?.photo?.mediaId),
+                      : userImage.user?.photo,
                   }}
                   className="w-14 h-14"
                 />
@@ -111,14 +116,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
             customContainer="self-center"
             type="borderedSolid"
             extraStyles={{ borderWidth: 5, borderColor: 'white', width: 180 }}
-            onPress={() =>
-              navigate('PlasticStack', {
-                screen: 'Plastic',
-                params: {
-                  shouldNotLoggedIn: true,
-                },
-              })
-            }
+            onPress={() => reset({ index: 0, routes: [{ name: 'BottomTabs' }] })}
           />
         </View>
       </ScrollView>

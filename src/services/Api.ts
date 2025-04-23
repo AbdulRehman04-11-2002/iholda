@@ -506,7 +506,8 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     username,
     email,
     password,
-    fcmToken
+    fcmToken,
+    photo
   }: any) => {
     console.log(username,email,password,fcmToken)
     try {
@@ -517,7 +518,8 @@ getOrderDetails = async (orderId: string): Promise<any> => {
           role: 'user',
           email,
           password,
-          fcmToken
+          fcmToken,
+          photo
         })
         .json(result => {
           return result;

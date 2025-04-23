@@ -156,7 +156,7 @@ export const ReferralScreen = ({ navigation }) => {
             {invitedInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={index}
-                avatar={invitee?.photo && getImageLink(invitee?.photo.mediaId)}
+                avatar={invitee?.photo && invitee?.photo}
                 userId={invitee?._id}
                 name={invitee?.userName}
               />
@@ -177,7 +177,7 @@ export const ReferralScreen = ({ navigation }) => {
             {pendingInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={index}
-                avatar={invitee?.photo && getImageLink(invitee?.photo.mediaId)}
+                avatar={invitee?.photo && invitee?.photo}
                 userId={invitee?._id}
                 name={invitee?.userName}
               />

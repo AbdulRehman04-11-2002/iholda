@@ -77,6 +77,7 @@ export const useSignInActions = () => {
     try {
       fcmToken = await messaging().getToken();
     } catch (err) {
+      console.log(err, 'onSignIn error');
       fcmToken = '1234567';
     }
     console.log('🚀 ~ onSignIn ~ fcmToken:', fcmToken);

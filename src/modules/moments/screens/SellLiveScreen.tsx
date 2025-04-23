@@ -270,7 +270,7 @@ const GOLIVE_ACTIONS = {
       
       // Start video preview for broadcasters
       if (!isViewer) {
-        agoraEngine.startPreview();
+        agoraEngine.startPreview(1);
         console.log("Started local preview");
       }
       

@@ -64,17 +64,7 @@ console.log(otherUserId, 'otherUserId');
   const followUnfollowUser = async (userId: string, followed: boolean) => {
     try {
       const res = await Api.followUnFollowUseer(userId, followed);
-      console.log("🚀 ~ file: FollowersScreen.tsx:45 ~ followUnfollowUser ~ res:", res)
-
-      const userIndex = data.findIndex((d: any) => d._id == userId);
-
-      const followers = followed
-        ? data[userIndex].followers.filter((f: string) => f !== user?._id)
-        : [...data[userIndex].followers, user?._id];
-
-      data[userIndex] = { ...data[userIndex], followers };
-
-      setData([...data]);
+      getData();
     } catch (error) {
       // console.log('🚀 ~ followUnfollowUser ~ error:', error);
     }
@@ -188,7 +178,9 @@ console.log(otherUserId, 'otherUserId');
                 <View>
                   {item?._id === user?._id ? null : (
                     <TouchableOpacity
-                      onPress={() => followUnfollowUser(item?._id, item?.isFollowed)}
+                      onPress={() => {
+                      followUnfollowUser(item?._id, item?.isFollowed);
+                      }}
                       // onPress={() => followUnfollowUser("656571028ac948743d233af7", true)}
                       className={item?.isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
                       style={{

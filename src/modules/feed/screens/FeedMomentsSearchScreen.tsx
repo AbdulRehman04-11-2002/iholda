@@ -32,7 +32,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {SearchShopping} from '../components/Search/SearchShopping';
 import ProductModal from '../components/Search/ProductModal';
 import Icon from 'react-native-vector-icons/SimpleLineIcons';
-
+import ProductCategories from '../components/ProductCategories';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -85,7 +85,7 @@ const FeedMomentsSearchScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const isFocused = useIsFocused();
-
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const isMe = (id: string) => id === user?._id;
 
   function makePairs(arr: any) {
@@ -113,6 +113,12 @@ const FeedMomentsSearchScreen = () => {
     return { ...(await response.json()), status: response.status };
   }
 
+  const handleCategorySelect = (categoryId:string) => {
+    setSelectedCategoryId(categoryId);
+    // Reset data when changing category
+    queryClient.invalidateQueries(['searchResults', searchType, debouncedSearchTerm, selectedCategoryId]);
+  };
+
   const fetchSearchResults = async ({ pageParam = 1 }) => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -122,11 +128,14 @@ const FeedMomentsSearchScreen = () => {
 
     const limit = searchTxt ? 10 : searchType.slug === 'user' ? 30 : 10;
 
-    const url =
+    let url =
       Api.baseUrl +
       `met/all?type=${searchType.slug}&page=${pageParam}&limit=${limit}` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     
+      if (searchType.slug === 'shopping' && selectedCategoryId) {
+        url += `&productCategory=${selectedCategoryId}`;
+      }
     try {
       const res = await getData(url, abortController.signal);
       console.log("Full API response:", JSON.stringify(res));
@@ -154,7 +163,7 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useInfiniteQuery(['searchResults', searchType, debouncedSearchTerm], fetchSearchResults, {
+    useInfiniteQuery(['searchResults', searchType, debouncedSearchTerm, selectedCategoryId], fetchSearchResults, {
       getNextPageParam: lastPage => {
         return lastPage.nextPage ?? false;
       },
@@ -529,7 +538,12 @@ const FeedMomentsSearchScreen = () => {
         />
       </View>
       <View className="w-full h-[1px] bg-[#707070]" />
-
+      {searchType.slug === 'shopping' && (
+  <ProductCategories 
+    onSelectCategory={handleCategorySelect}
+    selectedCategoryId={selectedCategoryId}
+  />
+)}
       <View style={{ height: 10 }} />
 
       <View>

@@ -1284,18 +1284,19 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     token: string;
     feedType?: string;
   }): Promise<any> => {
-    let url = `post/?page=${pageParam}`;
+    let url = `post?page=${pageParam}`;
     if (feedType) {
-      url += `&FeedType=${feedType}`;
+      url += `&feedType=${feedType}`;
     }
+    console.log(url, 'feedUrl')
     const response: any = await this.externalApi
-      .url(`post/?page=${pageParam}`)
+      .url(`post/?page=${pageParam}&feedType=${feedType}`)
       .headers({
         accessToken: token,
       })
       .get()
       .json();
-      console.log(response.data.posts[1].media, 'response post')
+    
     return {
       posts: response.data.posts,
       nextPage: response.data.pagination.nextPage,

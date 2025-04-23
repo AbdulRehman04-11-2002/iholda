@@ -34,6 +34,7 @@ type FeedItemDetailsBarProps = {
   userId2: string;
   users: any;
   loggedInUser: any;
+  isOtherUserFollowed: boolean;
 };
 
 const StarRating = ({ rating }: any) => {
@@ -65,6 +66,7 @@ const FeedItemDetailsBar = ({
   rating,
   restaurantData,
   loggedInUser: user,
+  isOtherUserFollowed
 }: FeedItemDetailsBarProps) => {
   const [isFollowed, setIsFollowed] = useState(false);
   const [isFollowed2, setIsFollowed2] = useState(false);
@@ -85,9 +87,9 @@ const FeedItemDetailsBar = ({
   // const isUser1AlreadyFollowed = users[0]?.user?.followers?.includes(user?._id);
   // const isUser2AlreadyFollowed = users[1]?.user?.followers?.includes(user?._id);
   console.log(users, 'user')
-  const isUser1AlreadyFollowed = user?.following?.includes(userId1);
+  const isUser1AlreadyFollowed = isOtherUserFollowed;
 
-  const isUser2AlreadyFollowed = user?.following?.includes(userId2);
+  const isUser2AlreadyFollowed = isOtherUserFollowed;
 
   const renderTextWithBoldHashtags = (captiontext: string) => {
     if (!captiontext) return '';

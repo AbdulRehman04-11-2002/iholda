@@ -429,6 +429,7 @@ const FeedItem = ({
           }}
           subText={subText}
           caption={caption}
+          isOtherUserFollowed={data?.isFollowed}
         />
         <FeedItemActionBar
           liked={liked}

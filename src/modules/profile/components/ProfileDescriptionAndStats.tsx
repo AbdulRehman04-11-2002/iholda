@@ -45,6 +45,7 @@ const ProfileDescriptionAndStats = ({
   userName,
 }: Props) => {
   const navigation: any = useNavigation();
+  console.log(userId, 'userId');
   return (
     <>
       {description ? (

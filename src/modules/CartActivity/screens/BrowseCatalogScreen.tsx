@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, Image, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -16,7 +16,19 @@ const BrowseCatalogScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const abortController = new AbortController();
-  const [searchQuery, setSearchQuery] = React.useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Debounce implementation
+  useEffect(() => {
+    const debounceTimeout = setTimeout(() => {
+      setSearchQuery(searchInput);
+    }, 500); // 500ms delay
+
+    return () => {
+      clearTimeout(debounceTimeout);
+    };
+  }, [searchInput]);
 
   // Function to fetch data from API
   async function getData(url = '', signal) {
@@ -60,7 +72,6 @@ const BrowseCatalogScreen = () => {
 
   // Handle adding to cart
   const handleAddToCart = (item) => {
-    // Get the first variant or use a default if none exists
     const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
     if (variant) {
       dispatch(addToCart({
@@ -98,38 +109,65 @@ const BrowseCatalogScreen = () => {
 
   // Handle search input
   const handleSearch = (text) => {
-    setSearchQuery(text);
-    // Debounce implementation can be added here if needed
+    setSearchInput(text);
   };
+
+  // Clear search with debounce reset
+  const clearSearch = useCallback(() => {
+    setSearchInput('');
+    setSearchQuery('');
+  }, []);
 
   // Render product item for the FlatList
   const renderItem = ({ item }) => (
     <ProductCard item={item} onAddToCart={() => handleAddToCart(item)} />
   );
 
-  // Handle loading state
-  if (isLoading && !isFetchingNextPage) {
+  // Render loading component for products section
+  const renderProductsLoading = () => {
     return (
-      <View className="flex-1 justify-center items-center bg-gray-100">
+      <View className="flex-1 justify-center items-center py-10">
         <ActivityIndicator size="large" color="#006400" />
+        <Text className="mt-2 text-gray-500">Loading products...</Text>
       </View>
     );
-  }
+  };
 
-  // Handle error state
-  if (isError) {
+  // Render error component for products section
+  const renderProductsError = () => {
     return (
-      <View className="flex-1 justify-center items-center bg-gray-100">
-        <Text className="text-red-500">Failed to load products</Text>
+      <View className="flex-1 justify-center items-center py-10">
+        <Text className="text-red-500 mb-2">Failed to load products</Text>
         <TouchableOpacity 
-          className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
+          className="px-4 py-2 bg-gray-200 rounded-full"
           onPress={() => refetch()}
         >
           <Text>Retry</Text>
         </TouchableOpacity>
       </View>
     );
-  }
+  };
+
+  // Render empty list component
+  const renderEmptyList = () => {
+    if (isLoading && !isFetchingNextPage) {
+      return renderProductsLoading();
+    }
+    
+    return (
+      <View className="flex-1 justify-center items-center p-4">
+        <Text className="text-gray-500 text-lg">No products found</Text>
+        {searchQuery ? (
+          <TouchableOpacity 
+            className="mt-2 px-4 py-2 bg-gray-200 rounded-full"
+            onPress={clearSearch}
+          >
+            <Text>Clear Search</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    );
+  };
 
   return (
     <View className="flex-1 bg-gray-100">
@@ -152,44 +190,50 @@ const BrowseCatalogScreen = () => {
             placeholder="Search products..."
             className="ml-2 flex-1 text-gray-800"
             placeholderTextColor="gray"
-            value={searchQuery}
+            value={searchInput}
             onChangeText={handleSearch}
           />
+          {searchInput.length > 0 && (
+            <TouchableOpacity onPress={clearSearch}>
+              <Ionicons name="close-circle" size={20} color="gray" />
+            </TouchableOpacity>
+          )}
         </View>
+        {isLoading && searchQuery !== '' && (
+          <Text className="text-xs text-gray-500 mt-1 ml-2">Searching...</Text>
+        )}
       </View>
 
       {/* Product Grid */}
-      <FlatList
-        data={products}
-        renderItem={renderItem}
-        keyExtractor={(item) => item._id}
-        numColumns={2}
-        columnWrapperStyle={{ justifyContent: 'space-between', paddingHorizontal: 16 }}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
-        onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage) {
-            fetchNextPage();
+      {isError ? (
+        renderProductsError()
+      ) : (
+        <FlatList
+          data={products}
+          renderItem={renderItem}
+          keyExtractor={(item) => item._id}
+          numColumns={2}
+          columnWrapperStyle={{ justifyContent: 'space-between', paddingHorizontal: 16 }}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 20, flexGrow: 1 }}
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage) {
+              fetchNextPage();
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <View className="py-4 items-center">
+                <ActivityIndicator size="small" color="#006400" />
+              </View>
+            ) : null
           }
-        }}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={
-          isFetchingNextPage ? (
-            <View className="py-4 items-center">
-              <ActivityIndicator size="small" color="#006400" />
-            </View>
-          ) : null
-        }
-        refreshing={isLoading}
-        onRefresh={refetch}
-        ListEmptyComponent={
-          !isLoading && (
-            <View className="flex-1 justify-center items-center p-4">
-              <Text className="text-gray-500 text-lg">No products found</Text>
-            </View>
-          )
-        }
-      />
+          refreshing={isLoading && !isFetchingNextPage && searchQuery === ''}
+          onRefresh={refetch}
+          ListEmptyComponent={renderEmptyList}
+        />
+      )}
     </View>
   );
 };
@@ -205,9 +249,6 @@ const ProductCard = ({ item, onAddToCart }) => {
       previousScreen: 'BrowseCatalogScreen' 
     });
   };
-
-  // Get placeholder image index based on item ID to have variety
-  
 
   const imageUri = item.image || `https://picsum.photos/id/200/300`;
   const price = variant ? variant.price : '0';

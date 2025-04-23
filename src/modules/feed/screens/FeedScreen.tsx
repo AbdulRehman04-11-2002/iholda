@@ -133,7 +133,7 @@ const FeedScreen = () => {
       });
     },
   });
-
+  console.log(data, 'feedData');
   const openPostSheet = (
     postID: string,
     id1: any,

@@ -98,7 +98,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [browseItemsModalVisible, setBrowseItemsModalVisible] = useState(false);
   const [isBrowseModal, setIsBrowseModal] = useState(false);
   const [ProductDetailsModalVisible, setProductDetailsModalVisible] = useState(false);
-
+  const [localUid, setLocalUid] = useState(uid); // Local user UID
   const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
 
   // const { isViewer }: any = params || {};
@@ -155,7 +155,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   UPDATE_ORDER_STATUS: 'update-order-status',
   CANCEL_ORDER: 'cancel-order',
   COWRIES_STREAM: 'cowries-stream',
-  GENERATE_TOKEN: 'generate-streamToken'
+  GENERATE_TOKEN: 'generate-streamToken',
+  GET_AGORA_TOKEN: 'get-agora-token',
 };
 
 // GOLIVE_ACTIONS constants for activity types
@@ -190,99 +191,105 @@ const GOLIVE_ACTIONS = {
   }, [isJoined]);
 
   const setupVideoSDKEngineAndJoin = async (token?: any) => {
+    console.log(token, 'AgoraToken')
     await setupVideoSDKEngine(token);
-    setTimeout(() => {
-      setupVideoSDKEngine(token);
-    }, 10000);
+    
   };
 
-  const setupVideoSDKEngine = async (token?: any) => {
-    console.log('Starting SDK setup, isViewer:', isViewer);
+  const setupVideoSDKEngine = async (token?: string) => {
+    console.log('🚀 Setting up Agora SDK...');
+    console.log('App ID:', appId);
+    console.log('Channel Name:', channelName);
+    console.log('User ID:', user?._id);
+    console.log('Stream Token:', token || streamToken);
+  
     try {
-      // Cleanup existing engine
+      // 1. Cleanup old engine if exists
       if (agoraEngineRef.current) {
-        agoraEngineRef.current.leaveChannel();
+        await agoraEngineRef.current.leaveChannel();
         agoraEngineRef.current.removeAllListeners();
         agoraEngineRef.current = undefined;
       }
-      
-      // Check permissions
+  
+      // 2. Ask for permissions (Android)
       if (Platform.OS === 'android') {
         const permissionGranted = await getPermission();
         if (!permissionGranted) {
-          console.error('Required permissions not granted');
+          console.error('❌ Permissions not granted. Exiting Agora setup.');
           return;
         }
       }
-      
-      // Create and initialize engine
-      agoraEngineRef.current = createAgoraRtcEngine();
-
-      const agoraEngine = agoraEngineRef.current;
-      
-      console.log('Agora engine created:', !!agoraEngineRef.current);
-
-      await agoraEngine.initialize({
-        appId: appId,
-      });
   
-      // Enable video with proper configuration
-      agoraEngine.enableVideo();
-      console.log('Video enabled');
-      agoraEngine.setVideoEncoderConfiguration({
-        dimensions: {
-          width: 640,  // More moderate size
-          height: 360,
-        },
-        frameRate: 15, // Lower for more stable connection
-        bitrate: 800,  // Adjust based on network conditions
+      // 3. Create engine
+      const engine = createAgoraRtcEngine();
+      agoraEngineRef.current = engine;
+  
+      // 4. Initialize
+      await engine.initialize({ appId });
+      console.log('✅ Agora initialized successfully');
+  
+      // 5. Enable video
+      await engine.enableVideo();
+      console.log('✅ Video enabled');
+  
+      // 6. Set video encoder config
+      await engine.setVideoEncoderConfiguration({
+        dimensions: { width: 640, height: 360 },
+        frameRate: 15,
+        bitrate: 800,
         orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
       });
-      
-      // Register event handlers
-      agoraEngine.registerEventHandler({
+  
+      // 7. Set render mode
+      await engine.setLocalRenderMode(1, 1); // Fit and mirror
+  
+      // 8. Register event handlers
+      engine.registerEventHandler({
         onJoinChannelSuccess: (connection, elapsed) => {
-          console.log(`Successfully joined channel: ${connection.channelId}, elapsed: ${elapsed}ms`);
+          console.log('🎉 Joined channel:', connection.channelId, 'LocalUid:', connection.localUid);
+          setLocalUid(connection.localUid);
           setIsJoined(true);
         },
         onUserJoined: (connection, remoteUid, elapsed) => {
-          console.log(`Remote user joined: ${remoteUid}, elapsed: ${elapsed}ms`);
-          handleUserJoin(remoteUid);
+          console.log('👤 Remote user joined:', remoteUid);
+          setSelectedRemoteUser(remoteUid);
         },
         onUserOffline: (connection, remoteUid, reason) => {
-          console.log(`Remote user left: ${remoteUid}, reason: ${reason}`);
-          setRemoteUids(prevUids => prevUids.filter(uid => uid !== remoteUid));
-        },
-        // Video frame events
-        onFirstLocalVideoFrame: (width, height, elapsed) => {
-          console.log(`First local video frame rendered: ${width}x${height}, elapsed: ${elapsed}ms`);
-        },
-        onFirstRemoteVideoFrame: (uid, width, height, elapsed) => {
-          console.log(`First remote video frame rendered for user ${uid}: ${width}x${height}, elapsed: ${elapsed}ms`);
-        },
-        onRemoteVideoStateChanged: (uid, state, reason, elapsed) => {
-          console.log(`Remote video state changed for user ${uid}: state=${state}, reason=${reason}`);
+          console.log('👋 Remote user left:', remoteUid);
+          setRemoteUids((prev: number[]) => prev.filter(uid => uid !== remoteUid));
         },
         onError: (err, msg) => {
-          console.error(`Agora error: code=${err}, message=${msg}`);
-        }
+          console.error(`❗ Agora error: code=${err}, message=${msg}`);
+        },
       });
-      
-      // Start video preview for broadcasters
-      if (!isViewer) {
-        agoraEngine.startPreview(1);
-        console.log("Started local preview");
-      }
-      
-      // Join channel
-      console.log(`Joining channel ${channelName} with token: ${token?.substring(0, 10)}...`);
-      await join(token);
   
-      return;
-    } catch (e) {
-      console.error('Error setting up Agora SDK:', e);
+      // 9. Start preview if broadcaster
+      if (!isViewer) {
+        await engine.startPreview();
+        console.log('🎥 Started local preview');
+        await engine.switchCamera(); // Ensure front camera
+        console.log('📸 Switched to front camera');
+      }
+  
+      // 10. Set channel profile and role
+      await engine.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
+      await engine.setClientRole(isViewer ? ClientRoleType.ClientRoleAudience : ClientRoleType.ClientRoleBroadcaster);
+  
+      // 11. Join channel
+      const agoraToken = token || streamToken;
+      if (!agoraToken) {
+        console.error('❌ Missing token! Cannot join channel.');
+        return;
+      }
+  
+      await engine.joinChannelWithUserAccount(agoraToken, channelName, user._id);
+      console.log('🚀 Sent joinChannel request successfully.');
+  
+    } catch (error) {
+      console.error('❌ Agora SDK setup failed:', error);
     }
   };
+  
 
   const handleUserJoin = (uid: any) => {
     const joinedUser = agoraEngineRef.current?.getUserInfoByUid(uid);
@@ -341,25 +348,23 @@ const GOLIVE_ACTIONS = {
   // Define the leave method called after clicking the leave channel button
   const leave = async () => {
     try {
-      // Emit leave stream event
-      socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
-        userId: user?._id,
-        channel: channelName
-      });
-      
-      // Leave Agora channel
-      agoraEngineRef.current?.leaveChannel();
-      
-      // API call to update stream status
-      const response: any = await Api.leaveStram({ channelName });
-      console.log('🚀 ~ leave ~ response:', response);
-      
-      if (response?.statusCode === 200) {
         // If this is the host, end the stream
         if (!isViewer && isSeller) {
-          socketService.emit(GOLIVE_SOCKETS_EVENTS.END_STREAM, {
+          console.log('endstreamsocketEmit')
+          socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
+            userId: user?._id,
             channel: channelName
           });
+
+          if(isViewer){
+            socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
+              userId: user?._id,
+              channel: channelName
+            });
+            
+          }
+
+          agoraEngineRef.current?.leaveChannel();
           
           // Clear send request list in Redux
           const data: any = [];
@@ -373,7 +378,7 @@ const GOLIVE_ACTIONS = {
         
         // Navigate back
         navigation.goBack();
-      }
+      
     } catch (e) {
       console.log('Error leaving stream:', e);
       // Fallback - try to leave again in case of error
@@ -382,13 +387,13 @@ const GOLIVE_ACTIONS = {
     }
   };
 
-  const displayAllMenu = () => {
-    socketService.emit('display-menu', { 
-      channel: channelName,
-      page: 1,
-      limit: 10
-    });
-  };
+  // const displayAllMenu = () => {
+  //   socketService.emit('display-menu', { 
+  //     channel: channelName,
+  //     page: 1,
+  //     limit: 10
+  //   });
+  // };
   
 
   // Display message
@@ -433,7 +438,7 @@ const GOLIVE_ACTIONS = {
  
 
   useEffect(() => {
-    displayAllMenu();
+    // displayAllMenu();
   }, []);
 
   // const handleUserToken = async (data: any) => {
@@ -464,12 +469,12 @@ const GOLIVE_ACTIONS = {
   // };
 
   
-  useEffect(() => {
-    if (isViewer) {
-      // socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
-    }
-    socketService.on(`endstreamIO-${channelName}`, handleEndStream);
-  }, []);
+  // useEffect(() => {
+  //   if (isViewer) {
+  //     // socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
+  //   }
+  //   socketService.on(`endstreamIO-${channelName}`, handleEndStream);
+  // }, []);
 
   
 
@@ -562,25 +567,50 @@ const GOLIVE_ACTIONS = {
   // Improved implementations of existing handlers
   
   // Handle stream creation
-  const handleCreateStream = async(data) => {
-    console.log('🚀 ~ handleCreateStream ~ data:', data);
-    const payload = {
-      channelName,
-      role: 'publisher',
-    };
-    const response: any = await Api.agoraToken(payload);
-    console.log(response, 'agora')
-    dispatch(setStreamToken(response?.data));
-    setupVideoSDKEngineAndJoin(response?.data);
-    // Update UI to reflect stream creation status
-    if (data?.type === 'create') {
-      // Stream successfully created
-      setIsJoined(true);
-    }
-  };
+  // const handleCreateStream = async(data) => {
+  //   console.log('🚀 ~ handleCreateStream ~ data:', data);
+  //   const payload = {
+  //     channelName,
+  //     role: 'publisher',
+  //   };
+  //   const response: any = await Api.agoraToken(payload);
+  //   console.log(response, 'agora')
+  //   dispatch(setStreamToken(response?.data));
+  //   setupVideoSDKEngineAndJoin(response?.data);
+  //   // Update UI to reflect stream creation status
+  //   if (data?.type === 'create') {
+  //     // Stream successfully created
+  //     setActivityData([...activityData,response?.data]);
+  //     setIsJoined(true);
+  //   }
+  // };
 
-  const handleEndStream = () => {
-    console.log('🚀 ~ handleEndStream ~ Stream ended');
+ const handleAgoraToken = (data: any) => {
+  console.log(streamToken, channelName, 'stream')
+    console.log('🚀 ~ handleAgoraToken ~ data:', data);
+    if (data?.token) {
+      setIsJoined(true);
+      console.log(data?.token, 'Agoratoken')
+      setupVideoSDKEngineAndJoin(data?.token)
+      dispatch(setStreamToken(data?.token));
+      socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
+        userId: user?._id,
+        channel: channelName
+      });
+      
+      // Request initial activities data
+      socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
+        channel: channelName
+      });
+      
+      // Request menu display
+      socketService.emit('display-menu', { channel: channelName });
+    } else {
+      console.error('No token received');
+    }
+  }
+  const handleEndStream = (data:any) => {
+    console.log('🚀 ~ handleEndStream ~ Stream ended, ', data);
     
     // Clean up resources
     agoraEngineRef.current?.leaveChannel();
@@ -596,12 +626,23 @@ const GOLIVE_ACTIONS = {
     // handleUserToken(user)
     console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user);
     setDataFOrCohost(data);
+
+    if(isViewer){
+      setIsJoined(true);
+      setupVideoSDKEngineAndJoin(streamToken)
+      socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
+        channel: channelName
+      });
+      
+      // Request menu display
+      socketService.emit('display-menu', { channel: channelName });
+    }
     let cowriesMap = {};
 
-    if (data?.host?._id && data?.activities?.cowriesCount !== undefined) {
-      cowriesMap[data.host._id] = data.activities.cowriesCount; // Add host's ID and cowries count
+    if (data?.createdBy && data?.cowriesCount !== 0) {
+      cowriesMap[data?.createdBy] = data.cowriesCount; // Add host's ID and cowries count
     }
-    const cohosts = data?.cohost || []; // Handle case where cohost array is empty
+    const cohosts = data?.coHosts || []; // Handle case where cohost array is empty
     cohosts.forEach((cohost: any) => {
       if (cohost?._id && cohost?.cowriesCount !== undefined) {
         cowriesMap[cohost._id] = cohost.cowriesCount; // Add cohost's ID and cowries count
@@ -610,12 +651,22 @@ const GOLIVE_ACTIONS = {
       }
     });
     console.log('Cowries count mapping:', cowriesMap);
-    setHostId(data?.host?._id);
+    setHostId(data?.createdBy);
     setCowriesData(cowriesMap);
+   
   };
 
   const handleLeaveStream = (data: any) => {
-    console.log('🚀 ~ handleLeaveStream ~ data:', data, isViewer);
+
+    console.log(data, 'handleleaveStream')
+    // Clean up resources
+    agoraEngineRef.current?.leaveChannel();
+    
+    // Show a message to users
+    showMessage('Stream has ended');
+    
+    // Navigate back
+    navigation.goBack();
     setDataFOrCohost(data);
   };
 
@@ -636,8 +687,9 @@ const GOLIVE_ACTIONS = {
   console.log(user?._id, 'UserId')
   const setupSocketListeners = () => {
     // Stream creation and management events
-    socketService.on(GOLIVE_SOCKETS_EVENTS.CREATE_STREAM, handleCreateStream);
+   
     socketService.on(`${GOLIVE_SOCKETS_EVENTS.JOIN_STREAM}`, handleJoinStream);
+    socketService.on(`${GOLIVE_SOCKETS_EVENTS.GET_AGORA_TOKEN}`, handleAgoraToken);
     socketService.on(`${GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM}`, handleLeaveStream);
     socketService.on(`${GOLIVE_SOCKETS_EVENTS.END_STREAM}`, handleEndStream);
     
@@ -668,10 +720,10 @@ const GOLIVE_ACTIONS = {
   // Cleanup all socket listeners
   const cleanupSocketListeners = () => {
     // Stream creation and management events
-    socketService.removeListener(GOLIVE_SOCKETS_EVENTS.CREATE_STREAM, handleCreateStream);
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.JOIN_STREAM}-${channelName}`, handleJoinStream);
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM}-${channelName}`, handleLeaveStream);
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.END_STREAM}-${channelName}`, handleEndStream);
+    
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.JOIN_STREAM}`, handleJoinStream);
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM}`, handleLeaveStream);
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.END_STREAM}`, handleEndStream);
     
     // Stream interaction events
     socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}-${channelName}`, handleNewLikes);
@@ -701,34 +753,19 @@ const GOLIVE_ACTIONS = {
     // Initial socket connection for the stream
     const initializeSocketConnection = () => {
       console.log('Initializing socket connection for channel:', channelName);
-      console.log(user, 'userOject')
-      socketService.initializeSocket(accessToken)
+
       // socketService.initializeSocket(user?.accessToken)
       // If user is creator of the stream, emit create-stream event
       if (!isViewer && isSeller) {
-        console.log(user, 'userObject')
-        console.log(streamId, user?._id, channelName, 'createStreamPayload')
-        console.log(accessToken, 'accessTokenuse')
-        socketService.emit(GOLIVE_SOCKETS_EVENTS.CREATE_STREAM, {
-          stream: '67febfc293056322511583d9',
-          userId: '679fd58503ace02c804d5e4e',
-          channel: '8f2f794e-a09c-4b15-bc56-48be2f33165f'
-        });
+        socketService.emit(GOLIVE_SOCKETS_EVENTS.GET_AGORA_TOKEN, {channelName, role: 'publisher', userId: user?._id});
+      }
+
+      if(isViewer){
+        socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {channel:channelName, userId: user?._id});
       }
       
       // Join stream regardless of user role
-      socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
-        userId: user?._id,
-        channel: channelName
-      });
-      
-      // Request initial activities data
-      socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
-        channel: channelName
-      });
-      
-      // Request menu display
-      socketService.emit('display-menu', { channel: channelName });
+     
     };
     
     initializeSocketConnection();
@@ -736,10 +773,15 @@ const GOLIVE_ACTIONS = {
     // Cleanup function
     return () => {
       // Emit leave-stream when component unmounts
-      socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
-        userId: user?._id,
-        channel: channelName
-      });
+     
+      if(!isViewer && isSeller){
+        console.log(isSeller, 'isSeller')
+        socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
+          channelName: channelName,
+          userId: user?._id
+        });
+      }
+      
       
       // Clean up all listeners
       cleanupSocketListeners();
@@ -850,6 +892,7 @@ const GOLIVE_ACTIONS = {
             <View className="flex-row items-center gap-4">
               <View className="min-w-[120px] h-[36] flex-row justify-between border border-white rounded-[29.49px] items-center px-1 bg-black">
                 {activityData?.activities?.map((item: any) => {
+                  console.log(item, 'ActivityData');
                   return (
                     item?.type === 'create' && (
                       <>

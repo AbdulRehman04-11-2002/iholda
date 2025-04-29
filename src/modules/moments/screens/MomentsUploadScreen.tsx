@@ -73,6 +73,7 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
     requestLocationPermission().then(() => {
       getLocation().then(coords => {
         Api.getRestaurents(coords).then(res => {
+          console.log(res?.data, 'cartpoShops');
           setMoments(res.data.cartpoShops);
           setIsLoading(false);
         });
@@ -105,13 +106,13 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
       <View className="flex-row self-center mb-2 mt-4">
         <View className="overflow-hidden border-white rounded-2xl border-4  -rotate-30 ">
           <Image
-            source={{ uri: getImageLink(data?.data.user.photo.mediaId) }}
+            source={{ uri: data?.data?.user.photo }}
             className="w-16 h-16"
           />
         </View>
         <View className="overflow-hidden border-white  rounded-2xl border-4 -left-8 top-2 rotate-30">
           <Image
-            source={{ uri: getImageLink(matchedUser?.user_profile_image.image) }}
+            source={{ uri: matchedUser?.user_profile_image.image }}
             className="w-16 h-16"
           />
         </View>
@@ -143,7 +144,7 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
                 <Image
                   resizeMode="cover"
                   className="w-full h-full"
-                  source={{ uri: getImageLink(item?.coverImage?.mediaId) }}
+                  source={{ uri: item?.coverImage?.mediaId }}
                 />
               </View>
               <View className="flex-row justify-between px-2">

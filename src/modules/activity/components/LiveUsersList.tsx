@@ -1,16 +1,15 @@
 import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useState } from 'react';
+import React from 'react';
 import { text } from '../../../theme/text';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
 
 interface ownProps {
   onpress: any;
   data: any;
+  onEndReached: () => void;
+  isFetching: boolean;
 }
 
-const LiveUsersList = ({ onpress, data }: ownProps) => {
+const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) => {
   const renderItem: React.FC<{ item: any }> = ({ item }) => {
     return (
       <View style={{ height: 130, paddingRight: 3, marginTop: 5, marginBottom: 8 }}>
@@ -31,21 +30,19 @@ const LiveUsersList = ({ onpress, data }: ownProps) => {
           </Text>
         </View>
 
-        {/* Image and Touchable in isolated View to prevent stretching */}
         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
           <TouchableOpacity
             onPress={() => onpress(item?.channelName)}
             className="rounded-full border-[3px] border-red-600">
             <View className="rounded-full border-[2px] border-white justify-center items-center">
               <Image
-                source={{ uri: getImageLink(item?.createdBy?.photo?.mediaId) }}
+                source={{ uri: item?.createdBy?.photo }}
                 className="w-12 h-12 rounded-full"
               />
             </View>
           </TouchableOpacity>
         </View>
 
-        {/* Username below the image */}
         <Text
           className={text({ type: 'r10', class: 'pt-1 mr-1.5 ' })}
           style={{ textAlign: 'center' }}>
@@ -59,10 +56,13 @@ const LiveUsersList = ({ onpress, data }: ownProps) => {
     <FlatList
       horizontal
       data={data}
-      keyExtractor={n => n._id}
+      keyExtractor={(n) => n._id}
       renderItem={renderItem}
       style={styles.container}
       showsHorizontalScrollIndicator={false}
+      onEndReachedThreshold={0.5}
+      onEndReached={onEndReached}
+      ListFooterComponent={isFetching ? <Text style={{ paddingHorizontal: 10 }}>Loading...</Text> : null}
     />
   );
 };
@@ -74,10 +74,4 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     paddingVertical: 10,
   },
-  avatar: {
-    height: 50,
-    width: 50,
-    borderRadius: 100,
-  },
-  username: {},
 });

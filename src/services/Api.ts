@@ -1898,7 +1898,11 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     console.log('agora token', channelName, role);
     try {
       const url = `goLive/get-agora-token`;
-      const response = await this.externalApi.url(url).post({ channelName, role }).json();
+      //pass acess token in header 
+      const headers = {
+        accessToken: this.token,
+      };
+      const response = await this.externalApi.url(url).headers(headers).post({ channelName, role }).json();
       console.log('🚀 ~ ApiClass ~ response:', response);
       return response;
     } catch (error) {

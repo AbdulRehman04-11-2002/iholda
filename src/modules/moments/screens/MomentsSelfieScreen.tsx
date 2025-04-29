@@ -53,7 +53,9 @@ import { MatchedUserType } from '../../../types/MomentsTypes';
 import { storage } from '../../../../App';
 import Screen from '../../../components/Screen';
 import { saveNewPost } from '../../../store/uiSlice';
-
+import { uploadFile } from '../../../services/Upload';
+import { Video as VideoCompressor } from 'react-native-compressor';
+import RNFetchBlob from 'react-native-blob-util';
 type LocationAddress = {
   country: any;
   city: any;
@@ -98,14 +100,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   } = useSelfieActions(60, device);
   const { mutateAsync } = useMutation(Api.postMoments);
 
-  const { startUpload, abortUpload } = useFileUpload<UploadItemI>({
-    url: `${Api.baseUrl}post/upload`,
-    field: 'media',
-    method: 'POST',
-    onProgress,
-    headers,
-  });
-
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
     const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;
     dispatch(
@@ -140,7 +134,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     }
 
     if (isFocused && selectedMoment && selectedMoment.type === 'VIDEO')
-      videoRef.current?.playAsync();
+      videoRef?.current?.playAsync();
   }, [isFocused]);
 
   const requestLocationPermission = async () => {
@@ -196,6 +190,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     }
 
     const reqobj: any = {
+
       post: {
         visibility: 'Public',
         media: filesData?.resData.data?.data?.media,
@@ -208,13 +203,14 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         coordinates: [l?.longitude, l?.latitude],
       },
     };
-
+    console.log(filesData?.resData.data, 'filesData?.resData.data');
     if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
     const videothumbnail = filesData?.resData.data?.data?.thumbnail;
     if (videothumbnail) reqobj.post['thumbnail'] = videothumbnail;
-
+    console.log(reqobj, 'reqobj');
     mutateAsync(reqobj, {
       onSuccess: data => {
+        console.log('🚀 ~ postData ~ data:', data);
         const responseData = data.data.met;
         const metUsers = responseData?.metUsers || [];
 
@@ -331,165 +327,119 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
-
-    const assets = Object.freeze(postMomentsParams.moments);
-    const compressedAssets: any[] = [];
-
+  
+    const assets = postMomentsParams.moments;
+    if (!assets || assets.length === 0) return setIsLoading(false);
+  
     const id = generateUniqueId();
-
-    for (const element of assets) {
-      if (element.type === 'VIDEO') {
-        const outputPath =
-          Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `/storage/emulated/0/Download/`;
-        const randomId = generateUniqueId();
-        const outputFilePath = `${outputPath}${randomId}${element.file?.split('/')?.pop()}`;
-
-        try {
-          console.log('Compressing video:', element.file);
-          const compressedFilePath = await compressVideo(element.file, outputFilePath);
-          if (compressedFilePath) {
-            const videoObject = {
-              name: compressedFilePath?.split('/')?.pop(),
-              type: mime.getType(compressedFilePath),
-              uri: compressedFilePath.startsWith('file://')
-                ? compressedFilePath
-                : 'file://' + compressedFilePath,
-            };
-            compressedAssets.push(videoObject);
-          }
-        } catch (error) {
-          console.error('Error compressing video:', error);
-          setIsLoading(false);
-          return;
-        }
-      } else if (element.type === 'PHOTO') {
-        let imageObject;
-
-        if (Platform.OS === 'android') {
-          const imageUri = 'file://' + element.file;
-          imageObject = {
-            name: element.file.split('/').pop(),
-            type: mime.getType(imageUri),
-            uri: imageUri,
-          };
-        } else {
-          let localPath = element.file;
-          if (!localPath.includes('private')) {
-            localPath = localPath.replace('/var', '/private/var');
-          }
-
-          imageObject = {
-            name: element.file.split('/').pop(),
-            type: mime.getType(element.file),
-            uri: localPath.replace('file://', ''),
-          };
-        }
-        compressedAssets.push(imageObject);
-      }
-    }
-
-    const uploadData: any[] = [];
-
-    compressedAssets.forEach((e: any) => {
-      uploadData.push({
-        name: 'media',
-        filename: e.name,
-        data: e.uri,
-        type: e.type,
-        id,
-      });
-    });
-
-    console.log('Compressed assets prepared for upload:', uploadData);
-
-    const thumbnail = await getVideoThumbnail(compressedAssets);
-    if (thumbnail) {
-      uploadData.push({
-        name: 'thumbnail',
-        filename: thumbnail.path?.split('/')?.pop(),
-        type: 'image/jpeg',
-        data: thumbnail.path.startsWith('file://') ? thumbnail.path : 'file://' + thumbnail.path,
-        id,
-      });
-    }
-
+    const media = assets[0]; // Assuming only one media for now
+    const mediaUri = media.file;
+  
+    const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
+    let uploadData: any[] = [];
+  
     dispatch(
       addPost({
-        thumbnail: thumbnail?.path ? thumbnail.path : uploadData[0]?.data,
+        thumbnail: 'file://' + mediaUri,
         id,
         isCompleted: false,
         progress: 0,
       })
     );
+  
     setIsLoading(false);
     reset({
       index: 0,
       routes: [{ name: 'MomentsUpload', params: matchedUser }],
     });
     dispatch(resetState());
-
-    const promises = uploadData.map((item, index) =>
-      startUpload({
-        name: item.filename,
-        type: item.type,
-        uri: item.data,
-        field: item.name,
-        progressId: item.id,
-        totalItems: uploadData.length,
-        itemIndex: index,
-      })
-    );
-    // Use Promise.all instead if you want to throw an error from a timeout or error.
-    // As of October 2022 you have to polyfill allSettled in React Native.
-    const result = await Promise.allSettled(promises);
-
-    console.log('Upload result:', result);
-
-    const convertedObject: any = {};
-    let inappropriateContent = false;
-    let mainReqStatus = 'fulfilled';
-
-    let progressId = id;
-
-    result.forEach((item: any) => {
-      if (item?.status !== 'fulfilled') {
-        mainReqStatus = item?.status;
-        return;
+  
+    try {
+      let resultUri = mediaUri;
+  
+      if (isVideo) {
+        dispatch(updateProgress({ id, progress: 5 }));
+  
+        resultUri = await VideoCompressor.compress(
+          mediaUri,
+          { compressionMethod: 'auto' },
+          progress => {
+            const scaledProgress = Math.min(40, 5 + Math.round(progress * 35));
+            dispatch(updateProgress({ id, progress: scaledProgress }));
+          }
+        );
+  
+        dispatch(updateProgress({ id, progress: 40 }));
+  
+        const thumbnail = await createThumbnail({
+          url: resultUri,
+          timeStamp: 1000,
+        });
+  
+        dispatch(updateProgress({ id, progress: 45 }));
+  
+        uploadData = [
+          {
+            name: 'media',
+            filename: resultUri.split('/').pop(),
+            type: mime.getType(resultUri),
+            data: RNFetchBlob.wrap(resultUri),
+          },
+          {
+            name: 'thumbnail',
+            filename: thumbnail.path?.split('/')?.pop(),
+            type: mime.getType(thumbnail.path) || 'image/jpeg',
+            data: RNFetchBlob.wrap(thumbnail.path),
+          },
+        ];
+      } else {
+        uploadData = [
+          {
+            name: 'photo',
+            filename: mediaUri.split('/').pop(),
+            type: mime.getType(mediaUri) || 'image/jpeg',
+            data: RNFetchBlob.wrap(
+              Platform.OS === 'ios'
+                ? mediaUri.replace('file://', '').replace('/var', '/private/var')
+                : mediaUri
+            ),
+          },
+        ];
       }
-      const fieldName = item.value?.item?.field;
-      progressId = item.value?.item?.progressId;
-
-      let responseBody = JSON.parse(item?.value?.responseBody);
-
-      if (responseBody?.statusCode === 400) inappropriateContent = true;
-      if (responseBody?.statusCode !== 200) return;
-
-      let uploadedMediaItem = responseBody?.data?.data?.media;
-      if (fieldName !== 'media') uploadedMediaItem = uploadedMediaItem[0];
-
-      if (convertedObject.hasOwnProperty(fieldName)) {
-        convertedObject[fieldName] = [...convertedObject[fieldName], ...uploadedMediaItem];
-        return;
-      }
-      convertedObject[fieldName] = uploadedMediaItem;
-    });
-
-    console.log('Converted object for create met:', convertedObject);
-
-    handleCreateMet(
-      {
-        status: inappropriateContent
-          ? 400
-          : Object.values(convertedObject)?.length && mainReqStatus === 'fulfilled'
-          ? 200
-          : 404,
-        resData: { data: { data: { ...convertedObject } } },
-        id: progressId,
-      },
-      adrs,
-      l
-    );
+  
+      uploadFile(
+        uploadData,
+        (data, responseId) => {
+          handleCreateMet(
+            {
+              status: data?.statusCode,
+              resData: data,
+              id: responseId,
+            },
+            adrs,
+            l
+          );
+        },
+        id,
+        (progressId, uploadProgress:any) => {
+          const scaledProgress = isVideo
+            ? Math.min(100, 45 + Math.round(uploadProgress * 55))
+            : Math.min(100, uploadProgress);
+          dispatch(updateProgress({ id: progressId, progress: scaledProgress }));
+        },
+        user?.accessToken
+      );
+    } catch (err) {
+      console.error('Upload error:', err);
+      dispatch(completeProgress({ id }));
+      Toast.show({
+        type: 'error',
+        text1: 'Upload failed',
+        text2: 'There was an error uploading your media.',
+      });
+    }
   };
+  
 
   const goToMomentsUpload = async () => {
     if (isLoading) return;

@@ -17,7 +17,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
   const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const matchedUser = route?.params;
-
+  console.log(matchedUser?.user_profile_image?.image, 'matchedUser');
   const profilePhoto = data?.data.user.photo;
 
   return (
@@ -47,7 +47,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
           <View className="overflow-hidden border-white  rounded-3xl border-4   -left-8 top-2 rotate-30">
             <Image
               source={{
-                uri: matchedUser?.user_profile_image.image,
+                uri: matchedUser?.user_profile_image?.image,
               }}
               className="w-28 h-28"
               resizeMode="cover"

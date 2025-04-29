@@ -153,7 +153,7 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   useEffect(() => {
     const otherUser = otherUserId();
-    if (otherUser && user?.followers) {
+    if (otherUser && user?.followersCount) {
       const isFollowed =
         user.followers.find((followerId: string) => followerId === otherUser) !== undefined;
       setFollowed(isFollowed);
@@ -166,7 +166,6 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   // Initialize the engine when starting the App
   useEffect(() => {
-    setupVideoSDKEngineAndJoin();
     return () => {
       agoraEngineRef.current?.leaveChannel();
       agoraEngineRef.current?.removeAllListeners();
@@ -181,51 +180,95 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   const setupVideoSDKEngineAndJoin = async (token?: any) => {
     await setupVideoSDKEngine(token);
-    setTimeout(() => {
-      setupVideoSDKEngine(token);
-    }, 10000);
   };
 
   const setupVideoSDKEngine = async (token?: any) => {
-    try {
-      // Create RtcEngine after checking and obtaining device permissions
-      if (Platform.OS === 'android') {
-        await getPermission();
+      console.log('Starting SDK setup, isViewer:', isViewer);
+      try {
+        // Cleanup existing engine
+        if (agoraEngineRef.current) {
+          agoraEngineRef.current.leaveChannel();
+          agoraEngineRef.current.removeAllListeners();
+          agoraEngineRef.current = undefined;
+        }
+        
+        // Check permissions
+        if (Platform.OS === 'android') {
+          const permissionGranted = await getPermission();
+          if (!permissionGranted) {
+            console.error('Required permissions not granted');
+            return;
+          }
+        }
+        
+        // Create and initialize engine
+        agoraEngineRef.current = createAgoraRtcEngine();
+  
+        const agoraEngine = agoraEngineRef.current;
+        
+        console.log('Agora engine created:', !!agoraEngineRef.current);
+  
+        await agoraEngine.initialize({
+          appId: appId,
+        });
+    
+        // Enable video with proper configuration
+        agoraEngine.enableVideo();
+        console.log('Video enabled');
+        agoraEngine.setVideoEncoderConfiguration({
+          dimensions: {
+            width: 640,  // More moderate size
+            height: 360,
+          },
+          frameRate: 15, // Lower for more stable connection
+          bitrate: 800,  // Adjust based on network conditions
+          orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
+        });
+        
+        // Register event handlers
+        agoraEngine.registerEventHandler({
+          onJoinChannelSuccess: (connection, elapsed) => {
+            console.log(`Successfully joined channel: ${connection.channelId}, elapsed: ${elapsed}ms`);
+            setIsJoined(true);
+          },
+          onUserJoined: (connection, remoteUid, elapsed) => {
+            console.log(`Remote user joined: ${remoteUid}, elapsed: ${elapsed}ms`);
+            handleUserJoin(remoteUid);
+          },
+          onUserOffline: (connection, remoteUid, reason) => {
+            console.log(`Remote user left: ${remoteUid}, reason: ${reason}`);
+            setRemoteUids(prevUids => prevUids.filter(uid => uid !== remoteUid));
+          },
+          // Video frame events
+          onFirstLocalVideoFrame: (width, height, elapsed) => {
+            console.log(`First local video frame rendered: ${width}x${height}, elapsed: ${elapsed}ms`);
+          },
+          onFirstRemoteVideoFrame: (uid, width, height, elapsed) => {
+            console.log(`First remote video frame rendered for user ${uid}: ${width}x${height}, elapsed: ${elapsed}ms`);
+          },
+          onRemoteVideoStateChanged: (uid, state, reason, elapsed) => {
+            console.log(`Remote video state changed for user ${uid}: state=${state}, reason=${reason}`);
+          },
+          onError: (err, msg) => {
+            console.error(`Agora error: code=${err}, message=${msg}`);
+          }
+        });
+        
+        // Start video preview for broadcasters
+        if (!isViewer) {
+          agoraEngine.startPreview(1);
+          console.log("Started local preview");
+        }
+        
+        // Join channel
+        console.log(`Joining channel ${channelName} with token: ${token?.substring(0, 10)}...`);
+        await join(token);
+    
+        return;
+      } catch (e) {
+        console.error('Error setting up Agora SDK:', e);
       }
-      agoraEngineRef.current = createAgoraRtcEngine();
-      const agoraEngine = agoraEngineRef.current;
-
-      //enable video
-      agoraEngine.enableVideo();
-      agoraEngineRef.current?.startPreview();
-
-      // Register event callbacks
-      agoraEngine.registerEventHandler({
-        onJoinChannelSuccess: () => {
-          showMessage('Successfully joined the channel: ' + channelName);
-          setIsJoined(true);
-        },
-        onUserJoined: async (_connection, Uid) => {
-          showMessage('Remote user ' + Uid + ' has joined');
-          handleUserJoin(Uid);
-        },
-        onUserOffline: (_connection, Uid) => {
-          showMessage('Remote user ' + Uid + ' has left the channel');
-          setRemoteUids(0);
-        },
-      });
-      // Initialize the engine
-      const agoraEngineRes = agoraEngine.initialize({
-        appId: appId,
-      }); 
-      console.log("Agora engine initialization result:", agoraEngineRes);
-      join(token);
-
-      return;
-    } catch (e) {
-      console.log(e);
-    }
-  };
+    };
 
   const handleUserJoin = (uid: any) => {
     const joinedUser = agoraEngineRef.current?.getUserInfoByUid(uid);
@@ -373,6 +416,7 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleActivities = (activity: any) => {
+    console.log('🚀 ~ handleActivities ~ activity:', activity);
     setActivityData(activity);
   };
 
@@ -420,14 +464,22 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleJoinStream = (data: any) => {
-    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.users);
+    socketService.emit('get-activities', { channel: channelName });
+    console.log(data, 'joinStreamData');
+    // handleUserToken(user)
+    setIsJoined(true);
+    setSelectedRemoteUser(null);
+   
+    setupVideoSDKEngineAndJoin(streamToken);
+   
+    
     setDataFOrCohost(data);
     let cowriesMap = {};
 
-    if (data?.host?._id && data?.activities?.cowriesCount !== undefined) {
-      cowriesMap[data.host._id] = data.activities.cowriesCount; // Add host's ID and cowries count
+    if (data?.createdBy && data?.cowriesCount !== 0) {
+      cowriesMap[data?.createdBy] = data.cowriesCount; // Add host's ID and cowries count
     }
-    const cohosts = data?.cohost || []; // Handle case where cohost array is empty
+    const cohosts = data?.coHosts || []; // Handle case where cohost array is empty
     cohosts.forEach((cohost: any) => {
       if (cohost?._id && cohost?.cowriesCount !== undefined) {
         cowriesMap[cohost._id] = cohost.cowriesCount; // Add cohost's ID and cowries count
@@ -436,8 +488,9 @@ const LiveScreen = ({ navigation, route }: any) => {
       }
     });
     console.log('Cowries count mapping:', cowriesMap);
-    setHostId(data?.host?._id);
+    setHostId(data?.createdBy);
     setCowriesData(cowriesMap);
+   
   };
 
   const handleLeaveStream = (data: any) => {
@@ -545,9 +598,11 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
   useEffect(() => {
     if (isViewer) {
-      socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
+      socketService.emit(`join-stream`, {
+        userId: user?._id,
+        channel: channelName,
+      });
     }
-    socketService.on(`end-stream-${channelName}`, handleEndStream);
     return () => {
       leaveStream();
     };
@@ -555,10 +610,10 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   useEffect(() => {
     // console.log('this useEffect is run');
-    socketService.on(`join-stream-${channelName}`, handleJoinStream);
+    socketService.on(`join-stream`, handleJoinStream);
     socketService.on(`leave-stream-${channelName}`, handleLeaveStream);
     socketService.on(`get-comment-${channelName}`, handleMyNewComments);
-    socketService.on(`get-activities-${channelName}`, handleActivities);
+    socketService.on(`get-activities`, handleActivities);
     socketService.on(`like-stream-${channelName}`, handleNewLikes);
     socketService.on(`cowries-stream-${channelName}`, handleNewCowriesStream);
     socketService.on(`invite-for-cohost-${user?._id}`, handleInviteCohost);
@@ -566,7 +621,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     socketService.on(`emoji-stream-${channelName}`, handleEmoji);
 
     return () => {
-      socketService.removeListener(`join-stream-${channelName}`, handleJoinStream);
+      socketService.removeListener(`join-stream`, handleJoinStream);
       socketService.removeListener(`leave-stream-${channelName}`, handleLeaveStream);
       socketService.removeListener(`get-comment-${channelName}`, handleMyNewComments);
       socketService.removeListener(`like-stream-${channelName}`, handleNewLikes);
@@ -1101,8 +1156,15 @@ export default LiveScreen;
 
 const getPermission = async () => {
   if (Platform.OS === 'android') {
-    await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,  PermissionsAndroid.PERMISSIONS.CAMERA]);
+    const granted = await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.RECORD_AUDIO, PermissionsAndroid.PERMISSIONS.CAMERA]);
+    console.log('Camera permission:', granted[PermissionsAndroid.PERMISSIONS.CAMERA]);
+    console.log('Audio permission:', granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO]);
+    return (
+      granted[PermissionsAndroid.PERMISSIONS.CAMERA] === 'granted' &&
+      granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === 'granted'
+    );
   }
+  return true;
 };
 
 const styles = StyleSheet.create({

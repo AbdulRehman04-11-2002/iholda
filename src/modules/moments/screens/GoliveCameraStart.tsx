@@ -47,7 +47,7 @@ import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import Api from '../../../services/Api';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -115,6 +115,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const [linkedStore, setLinkedStore] = useState<any>([]);
   const [activeSellLiveButton, setActiveSellLiveButton] = useState(false);
   const { user }: any = useSelector(userSelector);
+  const {token}: any = useSelector(tokensSelector);
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
     []
@@ -186,6 +187,27 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   }, [moments, handleProceed]);
 
   useEffect(() => {
+   socketService.on('create-stream', (data: any) => {
+      console.log('🚀 ~ GoliveCameraStart ~ data:', data);
+       //   dispatch(setChannelName(response?.data?.channelName));
+    //   dispatch(setStreamToken(response?.data?.streamToken));
+    //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
+    //   dispatch(setStreamId(response?.data?._id));
+      if (data?.golive?.channelName) {
+        setLoading(false);
+        dispatch(setChannelName(data?.golive?.channelName));
+        dispatch(setStreamToken(data?.golive?.streamToken));
+        dispatch(setStreamCreatedBy(data?.golive?.createdBy));
+        dispatch(setStreamId(data?.golive?._id));
+        navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+      }
+      else{
+        console.log('setUpError')
+      }
+    });
+  }, []);
+
+  useEffect(() => {
     if (!pickedImage) return;
 
     const isVideo = mime.getType(pickedImage.uri)?.toLowerCase()?.includes('video');
@@ -246,10 +268,10 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     const response: any = await Api.createGoLive(data);
     console.log('🚀 ~ CreatGoLive ~ response:', response?.data?.channelName);
     console.log('🚀 ~response:', response?.data?.channelName)
-    if (response?.statusCode) {
+    if (response?.status) {
       dispatch(setChannelName(response?.data?.channelName));
       dispatch(setStreamToken(response?.data?.streamToken));
-
+      dispatch(setStreamId(response?.data?._id));
       navigation.navigate('GoLiveCountDown', { mainHost: true });
     }
   };
@@ -262,19 +284,21 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       streamType: 'sell',
       linkedShop: menuID,
       menu: menuId,
+      userId: user?._id
     };
-    console.log('🚀 ~ CreatSellLive ~ data:', data);
-    const response: any = await Api.createGoLive(data);
-    console.log('🚀 ~ CreatGoLive ~ response:', response);
-    if (response?.status) {
-      dispatch(setChannelName(response?.data?.channelName));
-      dispatch(setStreamToken(response?.data?.streamToken));
-      dispatch(setStreamCreatedBy(response?.data?.createdBy));
-      dispatch(setStreamId(response?.data?._id));
-      socketService.emit(`create-stream`,{stream:response?.data?.streamToken, userId:user?._id, channel:response?.data?.channelName});
-      navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
-    }
-    console.log('🚀 ~ CreatGoLive ~ response:', response);
+   
+    console.log(data, 'data')
+   
+    socketService.emit('create-stream', {text: liveTextValue, streamType: 'sell', linkedShop: menuID, menu: menuId, userId: user?._id, visibility: 'Public', media: [{mediaType: 'image/jpeg', mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg'}]});
+
+ 
+    //   dispatch(setChannelName(response?.data?.channelName));
+    //   dispatch(setStreamToken(response?.data?.streamToken));
+    //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
+    //   dispatch(setStreamId(response?.data?._id));
+    //   navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+    
+    // console.log('🚀 ~ CreatGoLive ~ response:', response);
   };
 
   const getAllLinkedSTore = async () => {

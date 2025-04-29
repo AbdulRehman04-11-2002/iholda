@@ -72,6 +72,8 @@ import Join2SaveCartScreen from '../modules/CartActivity/screens/Join2SaveCartSc
 import Join2SaveGroupScreen from '../modules/CartActivity/screens/Join2savegroup';
 import CoBuyersScreen from '../modules/CartActivity/screens/CoBuyersScreen';
 import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogScreen';
+import { useEffect } from 'react';
+import SellLiveScreen from '../modules/moments/screens/SellLiveScreen';
 
 const storage = new MMKV();
 
@@ -86,6 +88,7 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 };
 
 export default function MainNavigator({ fcmToken, contactList }: any) {
+  const [forceRender, setForceRender] = React.useState(0);
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
   const { user }: any = useSelector(userSelector);
@@ -112,11 +115,16 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
     }
   );
 
-  React.useEffect(() => {
-    console.log(tokens.token, 'tokens.token');
-    socketService.initializeSocket(tokens.token);
-    Api.setToken(tokens.token);
-  }, []);
+  useEffect(() => {
+    if (!tokens.token) {
+      console.log('No token found, forcing rerender...');
+      setForceRender(prev => prev + 1);
+    } else {
+      console.log(tokens.token, 'urlToken');
+      socketService.initializeSocket(tokens.token);
+      Api.setToken(tokens.token);
+    }
+  }, [tokens.token]);
 
   React.useEffect(() => {
     const checkInitialURL = async () => {
@@ -218,7 +226,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
   // initialRouteName={status === 'SUCCESS' ? 'BottomTabs' : 'Auth'}>
   return (
     <>
-      <NavigationContainer>
+      <NavigationContainer key={forceRender}>
         <MainStack.Navigator
           screenOptions={commonScreenOptions}
           initialRouteName={
@@ -246,6 +254,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
           <MainStack.Screen name= "Join2SaveGroupScreen" options={commonOptions} component={Join2SaveGroupScreen} />
           <MainStack.Screen name= "CoBuyersScreen" options={commonOptions} component={CoBuyersScreen} />
           <MainStack.Screen name="BrowseCatalogScreen" options={commonOptions} component={BrowseCatalogScreen} />
+          <MainStack.Screen name='SellLiveScreen' options={commonOptions} component={SellLiveScreen}/>
           <MainStack.Screen
             name="MomentsStackNav"
             options={{ gestureEnabled: false, headerShown: false }}

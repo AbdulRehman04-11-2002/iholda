@@ -36,6 +36,7 @@ import { setChannelName, setStreamRole, setStreamToken } from '../../../store/go
 import Toast from 'react-native-toast-message';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
 
+
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
 
@@ -45,7 +46,9 @@ const ActivityScreen = () => {
   const [selectedTab, setSelectedTab] = useState(TABS[0]);
   const [isJoinLiveModal, setIsJoinLiveModal] = useState(false);
   const [liveStreamData, setLiveStreamData] = useState([]);
-
+  const [livePage, setLivePage] = useState(1);
+  const [isFetchingLive, setIsFetchingLive] = useState(false);
+  const [liveHasNextPage, setLiveHasNextPage] = useState(true);
   const navigation: any = useNavigation();
   const userData = useSelector(selectUser);
   const { streamRole } = useSelector((state: any) => state.goLive);
@@ -126,56 +129,103 @@ const ActivityScreen = () => {
   };
 
   useEffect(() => {
-    if (isFocused) {
+   
       socketService.emit('getNotificationsCount', { userId: user?._id });
       refetch();
-    }
-  }, [isFocused]);
+   
+  }, []);
 
+ 
+
+  useEffect(() => {
+
+    socketService.emit('get-live-streams', {userId:user?._id, page:livePage, limit:10});
+    socketService.on('get-live-streams', handleLiveStreams);
+
+    
+    const handleAgoraToken = (response: any) => {
+      console.log('Received agora token:', response);
+
+      if(response?.token){
+      dispatch(setStreamToken(response?.token));
+  
+      navigation.navigate('SellLiveScreen', {
+       isViewer: true  
+      });
+  
+      
+      socketService.removeListener('get-agora-token', handleAgoraToken);
+      }
+      // Remove listener after first use
+      
+    };
+  
+    socketService.on('get-agora-token', handleAgoraToken);
+  
+    return () => {
+      socketService.removeAllListener('get-agora-token');
+    };
+  }, []);
+  
+  const handleLiveStreams = (data) => {
+    console.log(data, 'handleLive')
+    if (data?.data?.length) {
+      setLiveStreamData(prev => [...prev, ...data.data]);
+      setLivePage(prev => prev + 1);
+      if (data.data.length < 10) {
+        setLiveHasNextPage(false); // No more pages
+      }
+    } else {
+      setLiveHasNextPage(false); // No more pages
+    }
+
+    setIsFetchingLive(false);
+
+    // IMPORTANT: remove this listener after handling once
+   
+  };
   const isViewerLive = async (channelName: string, role: string = 'subscriber') => {
     console.log('channelNamechannelName', channelName);
+    dispatch(setChannelName(channelName))
     const data = {
       channelName,
       role: role,
-    };
-    try {
-      const response: any = await Api.agoraToken(data);
-      if (response?.statusCode === 200) {
-        dispatch(setChannelName(channelName));
-        dispatch(setStreamToken(response?.data?.token));
-        navigation.navigate('MomentsStackNav', {
-          screen: 'LiveScreen',
-          params: { isViewer: role === 'subscriber' ? true : false },
-        });
-      }
-      socketService.emit('get-activities', { channel: channelName });
-      console.log('🚀 ~ isViewerLive ~ response:', response, response?.data?.token);
-    } catch (error) {
-      console.log('🚀 ~ isViewerLive ~ error:', error);
-      let errorMessage = 'Something went wrong, try again.';
-      const errorObject = JSON.parse(error?.message || '');
-      errorMessage = errorObject?.message || errorMessage;
-      Toast.show({
-        type: 'error',
-        text1: errorMessage,
-      });
-      return;
-    }
+      userId: user?._id,
+    };  
+   
+     
+      socketService.emit('get-agora-token', data);
+
+      
+      
   };
 
-  const getAllLiveStream = async () => {
-    try {
-      const response: any = await Api.getLiveStream();
-      console.log(response?.data.data, 'response of live')
-      setLiveStreamData(response?.data.data);
-    } catch (error) {
-      console.log('🚀 ~ getAllLiveStream ~ error:', error);
+  const getAllLiveStream = async (pageToFetch = 1) => {
+   
+    
+    if (isFetchingLive || !liveHasNextPage) return;
+  
+    setIsFetchingLive(true);
+  
+   
+  
+    
+   
+   
+  };
+  
+  
+  const handleLoadMoreLives = () => {
+    if (!isFetchingLive && liveHasNextPage) {
+      getAllLiveStream(livePage);
     }
   };
 
   useEffect(() => {
+   console.log('useEffect Called')
     getAllLiveStream();
-  }, []);
+    
+  }, [liveStreamData]);
   return (
     <View className="flex-1 bg-white px-6">
       <Text />
@@ -216,7 +266,12 @@ const ActivityScreen = () => {
       </View>
       {selectedTab === TABS[0] ? (
         <>
-          <LiveUsersList onpress={isViewerLive} data={liveStreamData} />
+          <LiveUsersList
+  onpress={isViewerLive}
+  data={liveStreamData}
+  onEndReached={handleLoadMoreLives}
+  isFetching={isFetchingLive}
+/>
           {!data?.pages[0]?.data?.length ? (
             <View
               style={{

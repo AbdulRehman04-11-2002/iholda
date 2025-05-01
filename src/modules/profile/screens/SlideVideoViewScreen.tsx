@@ -39,13 +39,17 @@ export const SlideViewScreen = ({ route, navigation }) => {
   }, [isAudioPlaying]);
 
   const startPlayback = async () => {
-    await audioRecorderPlayer.startPlayer(getAudioLink(audio.mediaId));
-    audioRecorderPlayer.addPlayBackListener(e => {
-      if (e.currentPosition === e.duration) {
-        stopAudio();
-      }
-    });
-    setIsAudioPlaying(true);
+    console.log(audio, 'audio')
+    const audioUri = getAudioLink(audio.mediaId);
+    if (audioUri) {
+      await audioRecorderPlayer.startPlayer(audioUri);
+      audioRecorderPlayer.addPlayBackListener(e => {
+        if (e.currentPosition === e.duration) {
+          stopAudio();
+        }
+      });
+      setIsAudioPlaying(true);
+    }
   };
 
   const stopAudio = async () => {
@@ -108,7 +112,19 @@ export const SlideViewScreen = ({ route, navigation }) => {
   const senderId = videoDetails?.sender?._id;
 
   const renderMedia = ({ item }) => {
-    if (item.mediaType.startsWith('video')) {
+    console.log('itemShow', item);
+  
+    // Ensure item is not null/undefined and has a mediaId
+    if (!item || typeof item.mediaId !== 'string' || !item.mediaId.trim()) {
+      console.warn('Skipping invalid media item:', item);
+      return null;
+    }
+  
+    if (item.mediaType?.startsWith('video')) {
+      const videoUri = item.mediaId.startsWith('http') 
+        ? item.mediaId 
+        : getVideoLink(item.mediaId);
+  
       return (
         <>
           {videoLoading && (
@@ -121,10 +137,10 @@ export const SlideViewScreen = ({ route, navigation }) => {
             </View>
           )}
           <Video
-            source={{ uri: getVideoLink(item.mediaId) }}
+            source={{ uri: videoUri }}
             style={{ width, height }}
             resizeMode={ResizeMode.COVER}
-            repeat={true}
+            repeat
             paused={false}
             muted={audio ? true : false}
             onLoadStart={() => setVideoLoading(true)}
@@ -132,16 +148,27 @@ export const SlideViewScreen = ({ route, navigation }) => {
           />
         </>
       );
-    } else {
-      return (
-        <Image
-          source={{ uri: getImageLink(item.mediaId) }}
-          style={{ width, height }}
-          resizeMode={'cover'}
-        />
-      );
     }
+  
+    // Image fallback
+    const imageUri = item.mediaId.startsWith('http')
+      ? item.mediaId
+      : getImageLink(item.mediaId);
+  
+    if (!imageUri) {
+      console.warn('Invalid image URI, skipping item:', item);
+      return null;
+    }
+  
+    return (
+      <Image
+        source={{ uri: imageUri }}
+        style={{ width, height }}
+        resizeMode="cover"
+      />
+    );
   };
+  
 
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
     if (viewableItems.length > 0) {
@@ -162,7 +189,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
         </View>
       </View>
       <FlatList
-        data={videoDetails?.post?.media}
+        data={Array.isArray(videoDetails?.post?.media) ? videoDetails?.post?.media : []}
         renderItem={renderMedia}
         keyExtractor={(item, index) => index.toString()}
         horizontal

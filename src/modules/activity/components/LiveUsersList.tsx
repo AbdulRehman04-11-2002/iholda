@@ -32,7 +32,7 @@ const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) =>
 
         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
           <TouchableOpacity
-            onPress={() => onpress(item?.channelName)}
+            onPress={() => onpress(item?.channelName, item?.streamToken)}
             className="rounded-full border-[3px] border-red-600">
             <View className="rounded-full border-[2px] border-white justify-center items-center">
               <Image

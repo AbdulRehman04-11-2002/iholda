@@ -147,10 +147,11 @@ const ActivityScreen = () => {
       console.log('Received agora token:', response);
 
       if(response?.token){
-      dispatch(setStreamToken(response?.token));
+     
   
       navigation.navigate('SellLiveScreen', {
-       isViewer: true  
+       isViewer: true,  
+       tokenOfAgora: response?.token
       });
   
       
@@ -184,8 +185,9 @@ const ActivityScreen = () => {
     // IMPORTANT: remove this listener after handling once
    
   };
-  const isViewerLive = async (channelName: string, role: string = 'subscriber') => {
-    console.log('channelNamechannelName', channelName);
+  const isViewerLive = async (channelName: string, streamToken: string,  role: string = 'subscriber') => {
+    console.log('channelNamechannelName', channelName, streamToken);
+    dispatch(setStreamToken(streamToken))
     dispatch(setChannelName(channelName))
     const data = {
       channelName,

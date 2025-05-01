@@ -44,12 +44,12 @@ const SelectItems = ({ navigation, route }: any) => {
       return newNumbers;
     });
     setFoodItem((prevItems: any) => [...prevItems, item]);
-    setMenuID((prevItems: any) => [...prevItems, item?._id]);
+    setMenuID((prevItems: any) => [...prevItems, {product:item?._id}]);
   };
 
   const handleRemove = (itemId: any) => {
     setFoodItem((prevItems: any) => prevItems.filter((item: any) => item._id !== itemId));
-    setMenuID((prevItems: any) => prevItems.filter((item: any) => item !== itemId));
+    setMenuID((prevItems: any) => prevItems.filter((item: any) => item.product !== itemId));
     setItemClickNumbers((prevNumbers: any) => {
       const newNumbers: any = { ...prevNumbers };
       delete newNumbers[itemId];

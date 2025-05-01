@@ -11,7 +11,7 @@ export const ChatContact = ({ receiver, onPress, itemId, time, unreadMessages })
       className="bg-[#f7f6f7] rounded-lg pl-4 py-3 justify-between flex-row items-center pr-3 my-1"
       onPress={() => onPress(itemId, receiver)}>
       <View className="flex-row items-center">
-        <CustomProfileAvatar photo={getImageLink(receiver?.photo?.mediaId)} size={45} />
+        <CustomProfileAvatar photo={receiver?.photo} size={45} />
         <Text className="mx-2 font-bold text-black">{receiver?.userName}</Text>
       </View>
       <View>

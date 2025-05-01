@@ -188,12 +188,45 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
+    console.log(filesData?.resData.data?.data, 'formedia')
+    const getMeida = () => {
+      // For video files
+      if (filesData?.resData.data?.data?.video && filesData.resData.data.data.video.length > 0) {
+        return filesData.resData.data.data.video.map((videoUrl) => {
+          return {
+            mediaType: 'video/mp4',
+            mediaId: videoUrl
+          }
+        });
+      }
+      // For photo files
+      else if (filesData?.resData.data?.data?.photo && filesData.resData.data.data.photo.length > 0) {
+        return filesData.resData.data.data.photo.map((photoUrl) => {
+          return {
+            mediaType: 'image/jpeg',
+            mediaId: photoUrl
+          }
+        });
+      }
+      // Fallback to thumbnail if available
+      else if (filesData?.resData.data?.data?.thumbnail && filesData.resData.data.data.thumbnail.length > 0) {
+        return filesData.resData.data.data.thumbnail.map((thumbnailUrl) => {
+          return {
+            mediaType: 'image/jpeg',
+            mediaId: thumbnailUrl
+          }
+        });
+      }
+      // Return empty array if no media found
+      return [];
+    }
+
 
     const reqobj: any = {
-
+      
       post: {
         visibility: 'Public',
-        media: filesData?.resData.data?.data?.media,
+        media: getMeida(),
       },
       users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
       metBefore: matchedUser.metBefore,
@@ -205,8 +238,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     };
     console.log(filesData?.resData.data, 'filesData?.resData.data');
     if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
-    const videothumbnail = filesData?.resData.data?.data?.thumbnail;
-    if (videothumbnail) reqobj.post['thumbnail'] = videothumbnail;
+    const videothumbnail = filesData?.resData.data?.data?.thumbnail[0];
+    if (videothumbnail) reqobj.post['thumbnail'] = {mediaType:'image/jpeg',mediaId:videothumbnail};
     console.log(reqobj, 'reqobj');
     mutateAsync(reqobj, {
       onSuccess: data => {

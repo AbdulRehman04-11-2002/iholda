@@ -280,16 +280,16 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     const data = {
       text: liveTextValue,
       visibility: 'Public',
-      media: [{ mediaType: 'image/jpeg', mediaId: '1bc0cda3-cee3-44b2-63ab-d84d24f4e200' }],
+      media: [{ mediaType: 'image/jpeg', mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg' }],
       streamType: 'sell',
       linkedShop: menuID,
       menu: menuId,
       userId: user?._id
     };
    
-    console.log(data, 'data')
+    console.log(data, 'Streamdata')
    
-    socketService.emit('create-stream', {text: liveTextValue, streamType: 'sell', linkedShop: menuID, menu: menuId, userId: user?._id, visibility: 'Public', media: [{mediaType: 'image/jpeg', mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg'}]});
+    socketService.emit('create-stream', data);
 
  
     //   dispatch(setChannelName(response?.data?.channelName));

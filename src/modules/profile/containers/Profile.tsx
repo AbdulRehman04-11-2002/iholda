@@ -12,14 +12,15 @@ import { useIsFocused } from '@react-navigation/native';
 
 interface Props {
   followers: string;
-  influence: string;
+  cp: string;
   metPeople: string;
   onPressMet?: any;
   metsUserId?: string;
   userName?: string;
   description: string;
-  otherUser?: boolean;
+  otherUser?: any;
   onPressProductDetail?: any;
+  lastcp?: string
 }
 
 const fetchPosts = async ({ pageParam = 1, queryKey }: any) => {
@@ -87,13 +88,14 @@ const fetchBookmarks = async ({ pageParam = 1 }) => {
 const Profile = ({
   followers = '100k',
   metPeople = '19 people',
-  influence = '0',
+  cp = '0',
   metsUserId,
   onPressMet,
   userName,
   description,
   otherUser,
-  onPressProductDetail
+  onPressProductDetail,
+  lastcp
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [previousData, setPreviousData] = useState<any>(null);
@@ -265,13 +267,15 @@ const Profile = ({
       ListHeaderComponent={
         <>
           <ProfileDescriptionAndStats
+            otherUser={otherUser}
             userName={userName}
             userId={metsUserId}
             followers={followers}
-            influence={influence}
+            cp={cp}
             metPeople={metPeople}
             activeIndex={activeIndex}
             description={description}
+            lastcp={lastcp}
           />
           <View className="border-[0.5px] border-black-o-10" />
           <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={handlePressTabItem} />

@@ -71,6 +71,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   }, [loggedInUserData?._id, selectedUserData?._id]);
 
   const renderMessageItem = useCallback(({ item }) => {
+    console.log(item, 'itemToshow')
     const isReceiver = item?.sender?._id === selectedUserData?._id;
     const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
     const formattedDate = item?.post?.updatedAt
@@ -85,7 +86,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
             <View className="h-full w-full">
               <Image
                 source={{
-                  uri: getImageLink(item?.post?.thumbnail?.mediaId),
+                  uri: item?.post?.thumbnail?.mediaId,
                 }}
                 className="w-full rounded-t-md h-full bg-black"
               />
@@ -104,7 +105,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
             </View>
           ) : (
             <Image
-              source={{ uri: getImageLink(item?.post?.media[0]?.mediaId) }}
+              source={{ uri: item?.post?.media[0]?.mediaId }}
               className="w-full rounded-t-md h-full bg-black"
             />
           )}

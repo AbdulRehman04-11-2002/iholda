@@ -137,33 +137,34 @@ const OtherUserProfileScreen = () => {
       ]
     : [
         <Profile
-          otherUser={true}
+          otherUser={data?.data?.user}
           userName={username}
           description={data?.data?.user?.bio ?? ''}
           onPressMet={(data: any) => navigate('FeedDetailView', { item: data })}
           followers={
             data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
           }
-          influence={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
+          cp={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
           metPeople={
             data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
           }
           key={0}
           metsUserId={otherUserProfileId}
+          lastcp={data?.data?.user?.lastCp ? data?.data?.user?.lastCp : '0'}
         />,
         <Community
           otherUser={data?.data?.user}
-          cp={data?.data?.user?.cp}
+          cp={data?.data?.user?.cp}  
           lastcp={data?.data?.user?.lastCp}
           key={1}
         />,
-        <Shared
-          userId={data?.data?.user?._id ?? ''}
-          userName={data?.data?.user?.userName ?? ''}
-          otherUserAvatar={data?.data?.user?.photo?.mediaId}
-          loginUserId={user?._id ?? ''}
-          key={2}
-        />,
+        // <Shared
+        //   userId={data?.data?.user?._id ?? ''}
+        //   userName={data?.data?.user?.userName ?? ''}
+        //   otherUserAvatar={data?.data?.user?.photo?.mediaId}
+        //   loginUserId={user?._id ?? ''}
+        //   key={2}
+        // />,
         <Slide key={3} otherProfile={true} username={username} />,
       ]?.[index] || null;
 

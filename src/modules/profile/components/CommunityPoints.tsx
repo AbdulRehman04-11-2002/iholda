@@ -60,11 +60,11 @@ const CommunityPoints = ({
         </View>
       </View>
     </View>
-    {heading && (
+    {/* {heading && (
       <Text className={`mt-2 text-[#707171] text-[14px] text-center w-full ${extraHeadingClass}`}>
         Community Points
       </Text>
-    )}
+    )} */}
   </View>
 );
 

@@ -85,6 +85,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
   const foodeItem = route?.params?.foodeItem;
   const menuID = route?.params?.menuID;
+  const tokenOfAgora = route?.params?.tokenOfAgora
   const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
   const menus = data?.data?.products || [];
 
@@ -101,13 +102,12 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [localUid, setLocalUid] = useState(uid); // Local user UID
   const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
 
-  // const { isViewer }: any = params || {};
+  // const { isViewer }: any = params || {};activ
   const isSeller = true; //route params
-  const [isViewer, setIsViewer] = useState(params?.isViewer);
+  const [isViewer, setIsViewer] = useState(route?.params?.isViewer);
   //agora states
   const agoraEngineRef = useRef<IRtcEngine>(); // IRtcEngine instance
-  const [isJoined, setIsJoined] = useState(false); // Whether the local user has joined the channel
-  const [remoteUid, setRemoteUid] = useState(0); // Remote user UID
+  const [isJoined, setIsJoined] = useState(false); // Whether the local user has joined the channel// Remote user UID
   const [remoteUids, setRemoteUids] = useState<any>([]); // Remote user UID
   const [selectedRemoteUser, setSelectedRemoteUser] = useState<any>();
   const [message, setMessage] = useState(''); // User prompt message
@@ -137,6 +137,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [hightlightMenu, setHightlightMenu] = useState([]);
   const [cowriesData, setCowriesData] = useState<any>(null);
   const [hostId, setHostId] = useState<any>(null);
+  const [showMenu, setShowMenu] = useState<any>(null)
+  const [isCameraReady, setIsCameraReady] = useState(false);
+  // Added state to track remote user connection
+  const [remoteUserConnected, setRemoteUserConnected] = useState(false);
   console.log('🚀 ~ SellLiveScreen ~ hightlightMenu:', hightlightMenu);
 
   const GOLIVE_SOCKETS_EVENTS = {
@@ -196,12 +200,27 @@ const GOLIVE_ACTIONS = {
     
   };
 
+  const getPermission = async () => {
+    if (Platform.OS === 'android') {
+      const granted = await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.RECORD_AUDIO, PermissionsAndroid.PERMISSIONS.CAMERA]);
+      console.log('Camera permission:', granted[PermissionsAndroid.PERMISSIONS.CAMERA]);
+      console.log('Audio permission:', granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO]);
+      return (
+        granted[PermissionsAndroid.PERMISSIONS.CAMERA] === 'granted' &&
+        granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === 'granted'
+      );
+    }
+    return true;
+  };
+
   const setupVideoSDKEngine = async (token?: string) => {
-    console.log('🚀 Setting up Agora SDK...');
-    console.log('App ID:', appId);
-    console.log('Channel Name:', channelName);
-    console.log('User ID:', user?._id);
-    console.log('Stream Token:', token || streamToken);
+    if (Platform.OS === 'android') {
+      const permissionGranted = await getPermission();
+      if (!permissionGranted) {
+        console.error('❌ Permissions not granted. Exiting Agora setup.');
+        return;
+      }
+    }
   
     try {
       // 1. Cleanup old engine if exists
@@ -210,80 +229,119 @@ const GOLIVE_ACTIONS = {
         agoraEngineRef.current.removeAllListeners();
         agoraEngineRef.current = undefined;
       }
-  
-      // 2. Ask for permissions (Android)
-      if (Platform.OS === 'android') {
-        const permissionGranted = await getPermission();
-        if (!permissionGranted) {
-          console.error('❌ Permissions not granted. Exiting Agora setup.');
-          return;
-        }
-      }
-  
-      // 3. Create engine
+      
+      // 2. Create engine
       const engine = createAgoraRtcEngine();
       agoraEngineRef.current = engine;
   
-      // 4. Initialize
+      // 3. Initialize
       await engine.initialize({ appId });
       console.log('✅ Agora initialized successfully');
   
-      // 5. Enable video
+      // 4. Enable video
       await engine.enableVideo();
       console.log('✅ Video enabled');
+
+      // 5. Set channel profile BEFORE setting client role
+      await engine.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
+      console.log('✅ Channel profile set to LiveBroadcasting');
+      
+      // 6. Set client role based on viewer status
+      const role = isViewer ? 
+        ClientRoleType.ClientRoleAudience : 
+        ClientRoleType.ClientRoleBroadcaster;
+      await engine.setClientRole(role);
+      console.log(`✅ Client role set to ${isViewer ? 'Audience' : 'Broadcaster'}`);
   
-      // 6. Set video encoder config
+      // 7. Set video encoder config
       await engine.setVideoEncoderConfiguration({
         dimensions: { width: 640, height: 360 },
         frameRate: 15,
         bitrate: 800,
         orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
       });
+      console.log('✅ Video encoder configured');
+
+      // 8. Set render mode and mirror mode
+     engine.setLocalRenderMode(1, 1); // FIT mode with mirror
+      console.log('✅ Local render mode set');
+    
+    const agoraToken = token;
+
+    engine.joinChannelWithUserAccount(agoraToken, channelName, user._id);
   
-      // 7. Set render mode
-      await engine.setLocalRenderMode(1, 1); // Fit and mirror
-  
-      // 8. Register event handlers
+      // 9. Register event handlers
       engine.registerEventHandler({
         onJoinChannelSuccess: (connection, elapsed) => {
           console.log('🎉 Joined channel:', connection.channelId, 'LocalUid:', connection.localUid);
           setLocalUid(connection.localUid);
           setIsJoined(true);
+          if (!isViewer) {
+            console.log('✅ Broadcaster joined successfully');
+            setIsCameraReady(true);
+          }
         },
         onUserJoined: (connection, remoteUid, elapsed) => {
           console.log('👤 Remote user joined:', remoteUid);
-          setSelectedRemoteUser(remoteUid);
+          setRemoteUids((prev) => {
+            if (prev.includes(remoteUid)) return prev;
+            return [...prev, remoteUid];
+          });
+          console.log(isViewer, 'IsViewer')
+          if (isViewer) {
+            console.log('✅ Setting selected remote user to:', remoteUid);
+            setSelectedRemoteUser(remoteUid);
+            setRemoteUserConnected(true);
+          }
         },
         onUserOffline: (connection, remoteUid, reason) => {
           console.log('👋 Remote user left:', remoteUid);
-          setRemoteUids((prev: number[]) => prev.filter(uid => uid !== remoteUid));
+          setRemoteUids((prev) => prev.filter((uid) => uid !== remoteUid));
+          if (selectedRemoteUser === remoteUid) {
+            setSelectedRemoteUser(null);
+            setRemoteUserConnected(false);
+          }
         },
         onError: (err, msg) => {
           console.error(`❗ Agora error: code=${err}, message=${msg}`);
         },
+        // Add camera state handlers
+        onLocalVideoStateChanged: (source, state, error) => {
+          console.log(`Local video state changed: ${state}, error: ${error}`);
+          if (state === 2) { // CAPTURING
+            setIsCameraReady(true);
+          } else if (state === 0) { // STOPPED
+            setIsCameraReady(false);
+          }
+        },
+        onRemoteVideoStateChanged: (uid, state, reason, elapsed) => {
+          console.log(`Remote video state changed for ${uid}: state=${state}, reason=${reason}`);
+          if (state === 2) { // DECODING
+            if (isViewer && !selectedRemoteUser) {
+              setSelectedRemoteUser(uid);
+            }
+            setRemoteUserConnected(true);
+          }
+        }
       });
   
-      // 9. Start preview if broadcaster
+      // 10. Start preview if broadcaster
       if (!isViewer) {
         await engine.startPreview();
         console.log('🎥 Started local preview');
         await engine.switchCamera(); // Ensure front camera
         console.log('📸 Switched to front camera');
+        setIsCameraReady(true);
       }
   
-      // 10. Set channel profile and role
-      await engine.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
-      await engine.setClientRole(isViewer ? ClientRoleType.ClientRoleAudience : ClientRoleType.ClientRoleBroadcaster);
-  
-      // 11. Join channel
-      const agoraToken = token || streamToken;
+      
       if (!agoraToken) {
         console.error('❌ Missing token! Cannot join channel.');
         return;
       }
-  
-      await engine.joinChannelWithUserAccount(agoraToken, channelName, user._id);
-      console.log('🚀 Sent joinChannel request successfully.');
+      console.log(agoraToken, channelName, user._id, 'Joining Channel no')
+   
+      console.log('🚀 Sent joinChannel request with token:', agoraToken);
   
     } catch (error) {
       console.error('❌ Agora SDK setup failed:', error);
@@ -291,60 +349,7 @@ const GOLIVE_ACTIONS = {
   };
   
 
-  const handleUserJoin = (uid: any) => {
-    const joinedUser = agoraEngineRef.current?.getUserInfoByUid(uid);
-    // Proceed only if `joinedUser` is valid and the user's ID is not the same as the current user's ID
-    if (joinedUser && user?._id !== joinedUser?.userAccount) {
-      // Check if the joined user's UID is already in `remoteUids`
-      setRemoteUids((prev: any) => {
-        // If `joinedUser.userAccount` already exists in `remoteUids`, return the previous state
-        if (!prev) return;
-        const isAlreadyAdded = prev?.some((uid: any) => uid.userAccount === joinedUser.userAccount);
-        if (isAlreadyAdded) {
-          return prev;
-        }
-
-        // Otherwise, add the new joined user
-        return [...prev, joinedUser];
-      });
-
-      // If no remote user is selected, set `selectedRemoteUser` to the joined user
-      if (!selectedRemoteUser && isViewer && !skip.current) {
-        console.log('🚀🚀🚀 ~ onUserJoined: ~ joinedUser:', joinedUser, skip);
-        setSelectedRemoteUser(joinedUser);
-      }
-    }
-  };
-
-  // Define the join method called after clicking the join channel button
-  const join = async (token?: any) => {
-    try {
-      console.log('Join function called, token available:', !!token, 'streamToken available:', !!streamToken);
-      console.log('Channel name:', channelName, 'User ID:', user?._id);
-      // Set the channel profile type to live broadcasting
-      agoraEngineRef.current?.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
-      
-      // Set client role based on whether user is viewer or broadcaster
-      if (isViewer) {
-        agoraEngineRef.current?.setClientRole(ClientRoleType.ClientRoleAudience);
-        console.log("Setting client role as audience");
-      } else {
-        agoraEngineRef.current?.setClientRole(ClientRoleType.ClientRoleBroadcaster);
-        console.log("Setting client role as broadcaster");
-      }
-      
-      // Join channel with user account
-      const res = agoraEngineRef.current?.joinChannelWithUserAccount(
-        token || streamToken,
-        channelName,
-        user?._id
-      );
-      
-      console.log('Join channel result:', res);
-    } catch (e) {
-      console.error('Error joining channel:', e);
-    }
-  };
+  
   // Define the leave method called after clicking the leave channel button
   const leave = async () => {
     try {
@@ -441,32 +446,7 @@ const GOLIVE_ACTIONS = {
     // displayAllMenu();
   }, []);
 
-  // const handleUserToken = async (data: any) => {
-  //   console.log(data, 'userToken')
-  //   console.log('🚀 ~ handleUserToken ~ data:', isViewer, user?._id);
-  //   const payload = {
-  //     channelName,
-  //     role: 'publisher',
-  //   };
-  //   const response: any = await Api.agoraToken(payload);
-  //   console.log(response, 'agoraResponse')
-  //   setIsJoined(false);
-  //   setIsViewer(false);
-  //   setSelectedRemoteUser(null);
-  //   agoraEngineRef.current?.leaveChannel();
-  //   agoraEngineRef.current?.removeAllListeners();
-  //   agoraEngineRef.current?.unregisterEventHandler({
-  //     onJoinChannelSuccess: () => {}, // Or provide your custom logic
-  //     onUserJoined: () => {},
-  //     onUserOffline: () => {},
-  //     // ... other event handlers you want to unregister
-  //   });
-  //   skip.current = true;
-    
-  //   setupVideoSDKEngineAndJoin(response?.data);
-  //   console.log('🚀 ~ handleUserToken ~ response:', response);
-  //   //
-  // };
+
 
   
   // useEffect(() => {
@@ -511,6 +491,7 @@ const GOLIVE_ACTIONS = {
   };
 
   const getAllMenu = (data: any) => {
+    console.log(data, 'menuData')
    console.log(data?.menuItems?.products?.variants)
     setAllMenus(data?.menuItems?.products);
   };
@@ -592,7 +573,6 @@ const GOLIVE_ACTIONS = {
       setIsJoined(true);
       console.log(data?.token, 'Agoratoken')
       setupVideoSDKEngineAndJoin(data?.token)
-      dispatch(setStreamToken(data?.token));
       socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
         userId: user?._id,
         channel: channelName
@@ -624,12 +604,12 @@ const GOLIVE_ACTIONS = {
 
   const handleJoinStream = (data: any) => {
     // handleUserToken(user)
-    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user);
+    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
     setDataFOrCohost(data);
-
+    
     if(isViewer){
       setIsJoined(true);
-      setupVideoSDKEngineAndJoin(streamToken)
+      setupVideoSDKEngineAndJoin(tokenOfAgora)
       socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
         channel: channelName
       });
@@ -707,7 +687,7 @@ const GOLIVE_ACTIONS = {
     // socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
     
     // Menu management events
-    socketService.on(`display-menu-${channelName}`, getAllMenu);
+    socketService.on(`display-menu`, getAllMenu);
     socketService.on(`remove-menu-${channelName}`, listenRemoveMenu);
     socketService.on(`add-menu-${channelName}`, listenAddMenu);
     socketService.on(`highlight-menu-${channelName}`, listenHighlightMenu);
@@ -739,7 +719,7 @@ const GOLIVE_ACTIONS = {
     // socketService.removeListener(`generate-streamToken-${user?._id}`, handleUserToken);
     
     // Menu management events
-    socketService.removeListener(`display-menu-${channelName}`, getAllMenu);
+    socketService.removeListener(`display-menu`, getAllMenu);
     socketService.removeListener(`remove-menu-${channelName}`, listenRemoveMenu);
     socketService.removeListener(`add-menu-${channelName}`, listenAddMenu);
     socketService.removeListener(`highlight-menu-${channelName}`, listenHighlightMenu);
@@ -871,20 +851,26 @@ const GOLIVE_ACTIONS = {
       className="flex-1 bg-black h-full w-full"
       style={isBackground ? { backgroundColor: isBackground } : { backgroundColor: 'transparent' }}
       source={isBackground && require('../../../../assets/images/user-join.png')}>
-  {!isViewer && (
+  {!isViewer && isCameraReady && (
   <RtcSurfaceView 
-    canvas={{ uid: 0 }} 
+    canvas={{ 
+      uid: 0,  // 0 represents local user
+      renderMode: 1, // RENDER_MODE_FIT
+      mirrorMode: 1  // MIRROR_MODE_ENABLED for front camera
+    }} 
     style={{...styles.videoView, zIndex: 0}}
-    renderMode={1} // Add this for RENDER_MODE_FIT
-    mirror={true}  // Add this for front camera
   />
 )}
 
-{isViewer && selectedRemoteUser && (
+{/* Viewer View (Remote Broadcaster) */}
+{isViewer && selectedRemoteUser && remoteUserConnected && (
   <RtcSurfaceView 
-    canvas={{ uid: selectedRemoteUser.uid }} 
+    canvas={{ 
+      uid: typeof selectedRemoteUser === 'object' ? selectedRemoteUser.uid : selectedRemoteUser,
+      renderMode: 1, // RENDER_MODE_FIT
+      mirrorMode: 0  // MIRROR_MODE_DISABLED for remote users
+    }} 
     style={{...styles.videoView, zIndex: 0}}
-    renderMode={1} // Add this for RENDER_MODE_FIT
   />
 )}
         <View className="py-8 px-5 flex-1">
@@ -1201,18 +1187,7 @@ const GOLIVE_ACTIONS = {
 
 export default SellLiveScreen;
 
-const getPermission = async () => {
-  if (Platform.OS === 'android') {
-    const granted = await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.RECORD_AUDIO, PermissionsAndroid.PERMISSIONS.CAMERA]);
-    console.log('Camera permission:', granted[PermissionsAndroid.PERMISSIONS.CAMERA]);
-    console.log('Audio permission:', granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO]);
-    return (
-      granted[PermissionsAndroid.PERMISSIONS.CAMERA] === 'granted' &&
-      granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === 'granted'
-    );
-  }
-  return true;
-};
+
 
 const styles = StyleSheet.create({
   videoView: { width: sW, height: sH, position: 'absolute' },
@@ -1270,6 +1245,7 @@ const ProductsVerticalList = ({
 
   //render functions
   const renderItem = ({ item, index, isDiplay = false }: any) => {
+    console.log(item,'Itemishighlight')
     return (
       <TouchableOpacity
         key={index}

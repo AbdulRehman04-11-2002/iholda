@@ -151,7 +151,8 @@ const ProfileScreen = ({ route}: any) => {
         description={data?.data.user?.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
         followers={data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'}
-        influence={data?.data?.user?.influences ? data?.data?.user?.influences : '0'}
+        cp={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
+        lastcp={data?.data?.user?.lastCp ? data?.data?.user?.lastCp : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         key={0}
         metsUserId={data?.data?.user?._id}
@@ -168,8 +169,9 @@ const ProfileScreen = ({ route}: any) => {
         description={data?.data.user?.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
         followers={data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'}
-        influence={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
+        cp={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
+        lastcp={data?.data?.user?.lastCp ? data?.data?.user?.lastCp : '0'}
         metsUserId={data?.data?.user?._id}
         key={0}
       />,

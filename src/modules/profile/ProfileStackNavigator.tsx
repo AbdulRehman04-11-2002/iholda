@@ -18,6 +18,7 @@ import Verification from './screens/Verification';
 import CommunityWork from './screens/CommunityWork';
 import Campaigns from './screens/Campaigns';
 import PlasticConfirmationScreen from '../plastic/screens/PlasticConfirmationScreen';
+import Community from './containers/Community';
 
 export type ProfileStackParamList = {
   Profile: undefined;
@@ -36,6 +37,7 @@ export type ProfileStackParamList = {
   CommunityWork: undefined;
   Campaigns: undefined;
   PlasticConfirmationScreen: undefined;
+  Community: undefined;
 };
 
 const ProfileStack = createNativeStackNavigator<ProfileStackParamList>();
@@ -92,6 +94,7 @@ export default function ProfileStackNavigator() {
       <ProfileStack.Screen options={commonOptions} name="Verification" component={Verification} />
       <ProfileStack.Screen options={commonOptions} name="CommunityWork" component={CommunityWork} />
       <ProfileStack.Screen options={commonOptions} name="Campaigns" component={Campaigns} />
+      <ProfileStack.Screen options={commonOptions} name="Community" component={Community} />
     </ProfileStack.Navigator>
   );
 }

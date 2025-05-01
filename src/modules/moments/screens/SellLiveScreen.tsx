@@ -252,7 +252,7 @@ const GOLIVE_ACTIONS = {
         ClientRoleType.ClientRoleBroadcaster;
       await engine.setClientRole(role);
       console.log(`✅ Client role set to ${isViewer ? 'Audience' : 'Broadcaster'}`);
-  
+      
       // 7. Set video encoder config
       await engine.setVideoEncoderConfiguration({
         dimensions: { width: 640, height: 360 },
@@ -267,7 +267,7 @@ const GOLIVE_ACTIONS = {
       console.log('✅ Local render mode set');
     
     const agoraToken = token;
-
+    console.log(agoraToken, 'agoraToken')
     engine.joinChannelWithUserAccount(agoraToken, channelName, user._id);
   
       // 9. Register event handlers

@@ -310,12 +310,17 @@ const GOLIVE_ACTIONS = {
     }
   };
 
-  const join = async (token?: any) => {
+  const join = async (token) => {
     try {
+      if (!agoraEngineRef.current) {
+        console.error('Agora engine not initialized');
+        return;
+      }
+      
       console.log('Attempting to join channel:', channelName, 'with token:', token ? 'Yes' : 'No');
       
       // Set the channel profile type
-      agoraEngineRef.current?.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
+      agoraEngineRef.current.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
       
       // Set client role based on isViewer
       const roleType = isViewer 
@@ -324,8 +329,8 @@ const GOLIVE_ACTIONS = {
       
       console.log('Joining as:', isViewer ? 'Audience' : 'Broadcaster');
       
-      // Join the channel
-      const res = agoraEngineRef.current?.joinChannelWithUserAccount(
+      // Join the channel with explicit error handling
+      const res = agoraEngineRef.current.joinChannelWithUserAccount(
         token,
         channelName,
         user?._id,
@@ -337,8 +342,11 @@ const GOLIVE_ACTIONS = {
       );
       
       console.log('Join channel result:', res);
+      if (res !== 0) {
+        console.error('Failed to join channel with error code:', res);
+      }
     } catch (e) {
-      console.log('Error joining channel:', e);
+      console.error('Error joining channel:', e);
     }
   };
   

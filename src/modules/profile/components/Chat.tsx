@@ -5,10 +5,10 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
+  StyleSheet,
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/Socket';
@@ -71,7 +71,6 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   }, [loggedInUserData?._id, selectedUserData?._id]);
 
   const renderMessageItem = useCallback(({ item }) => {
-    console.log(item, 'itemToshow')
     const isReceiver = item?.sender?._id === selectedUserData?._id;
     const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
     const formattedDate = item?.post?.updatedAt
@@ -122,16 +121,16 @@ const Chat = React.memo(({ reelId, userName }: any) => {
     );
   }, [navigation, selectedUserData?._id]);
 
-  // Render progress indicators in a fixed position container
+  // Fixed progress indicator with proper dimensions and positioning
   const renderProgressIndicators = useMemo(() => {
     if (!isUploading) return null;
     
     return (
-      <View className="absolute bottom-4 right-4 z-10">
+      <View style={styles.progressContainer}>
         {activeProgress.map((e: progressState) => (
           <View
             key={e.id}
-            className="bg-gray-300 justify-center items-center rounded-lg w-[45%] h-48 p-2">
+            style={styles.progressItem}>
             <CircularProgress
               value={e.progress}
               inActiveStrokeColor={'#ffff'}
@@ -152,27 +151,78 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   }, [isUploading, activeProgress]);
 
   return (
-    <View className="flex-1 relative">
-      {isLoading ? (
-        <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
-      ) : reversedMessages.length > 0 ? (
-        reversedMessages.map((el: any, i: any) => (
-          <View className="w-full h-48 my-8" key={i}>
-            {renderMessageItem({ item: el, index: i })}
+    <View style={styles.container}>
+      <View style={styles.messagesContainer}>
+        {isLoading ? (
+          <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
+        ) : reversedMessages.length > 0 ? (
+          reversedMessages.map((el: any, i: any) => (
+            <View className="w-full h-48 my-8" key={i}>
+              {renderMessageItem({ item: el, index: i })}
+            </View>
+          ))
+        ) : (
+          <View className="flex-1 items-center justify-center">
+            <Text className="mt-[40%] text-xs text-[#656464]">
+              You and {userName ? userName : 'User2'} haven't shared anything yet.
+            </Text>
           </View>
-        ))
-      ) : (
-        <View className="flex-1 items-center justify-center">
-          <Text className="mt-[40%] text-xs text-[#656464]">
-            You and {userName ? userName : 'User2'} haven't shared anything yet.
-          </Text>
+        )}
+      </View>
+      
+      {/* Progress indicator section at bottom */}
+      {isUploading && (
+        <View style={styles.progressSection}>
+          {activeProgress.map((e: progressState) => (
+            <View key={e.id} style={styles.progressItem}>
+              <CircularProgress
+                value={e.progress}
+                inActiveStrokeColor={'#ffff'}
+                inActiveStrokeOpacity={1}
+                progressValueColor={'#fff'}
+                valueSuffix={'%'}
+                activeStrokeWidth={2}
+                inActiveStrokeWidth={2}
+                radius={20}
+                progressValueFontSize={11}
+                valueSuffixStyle={{ fontSize: 11 }}
+                progressValueStyle={{ fontWeight: '500' }}
+              />
+            </View>
+          ))}
         </View>
       )}
-      
-      {/* Fixed position progress indicator */}
-      {renderProgressIndicators}
     </View>
   );
+});
+
+// Use StyleSheet instead of className for critical positioning elements
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    flexDirection: 'column',
+  },
+  messagesContainer: {
+    flex: 1,
+  },
+  progressSection: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#e2e2e2',
+    backgroundColor: '#f9f9f9',
+  },
+  progressItem: {
+    backgroundColor: 'rgba(128, 128, 128, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    width: 80,
+    height: 80,
+    padding: 8,
+    marginHorizontal: 5,
+  },
 });
 
 export default Chat;

@@ -37,15 +37,15 @@ const Join2SaveCartScreen = ({route, navigation}) => {
     }
   
     try {
+      console.log(selectedVariant._id, productData?.product?.shop, 'params')
       const response = await Api.createJoin2Save(selectedVariant._id, productData?.product?.shop);
       console.log(response, 'responseData');
   
       // Add safer navigation with optional chaining and fallback
       if (response.status && response.join2SaveGroup) {
         Alert.alert('Success', response.message);
-        navigation.navigate('Join2SaveGroups', {
-          joinToSaveId: response.join2SaveGroup._id, // Use join2SaveGroup instead of data
-          productId: selectedVariant?._id
+        navigation.navigate('Join2SaveGroupScreen', { 
+          selectedVariant: selectedVariant?._id
         });
       } else {
         Alert.alert('Error', response.message || 'Failed to start Join2Save');

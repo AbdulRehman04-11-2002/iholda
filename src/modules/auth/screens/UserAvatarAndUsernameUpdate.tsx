@@ -33,10 +33,10 @@ const UserAvatarAndUsernameUpdate = () => {
   const dispatch = useAppDispatch();
   const [username, setUsername] = useState('');
   const [imagePickerError, setImagePickerError] = useState<string | null>(null);
+  const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const { pickImage, pickedImage, pickingLoading } = usePickImage();
-  const uploadImage = useMutation(Api.uploadImage, {});
- 
+  
   const isVisibleKeyboard = useKeyboardVisible();
   const { Spacing } = useAnimatedComponentStyle({
     customSize: 176,
@@ -50,16 +50,42 @@ const UserAvatarAndUsernameUpdate = () => {
     }
   };
   
-  const { error, isLoading, mutate } = useMutation(Api.updateUsername, {
+  // Upload image mutation using the Api service
+  const uploadImage = useMutation(
+    async () => {
+      if (!pickedImage?.base64) {
+        throw new Error('No image selected');
+      }
+      
+      // Use the Api service to upload the image
+      return await Api.uploadImage({
+        uri: pickedImage.uri,
+      });
+    },
+    {
+      onSuccess: (cloudinaryUrl) => {
+        setUploadedImageUrl(cloudinaryUrl);
+      },
+      onError: (error) => {
+        console.error('Error uploading image:', error);
+        setImagePickerError('Failed to upload image. Please try again.');
+      }
+    }
+  );
+  
+  // Username update mutation
+  const usernameUpdate = useMutation(Api.updateUsername, {
     onSuccess: (res: any) => {
       const cleanedUsername = username.replace('@', '');
-      console.log(cleanedUsername)
-      console.log('🚀 ~ onContinue ~ res:', res);
+      console.log('Updated username:', cleanedUsername);
+      console.log('Response:', res);
+      
       if (res?.status) {
+        // Use the Cloudinary URL instead of the local image URI
         dispatch(
           setUserImageAndUsername({
             username: cleanedUsername,
-            image: pickedImage?.uri,
+            image: uploadedImageUrl,
           })
         );
 
@@ -67,16 +93,23 @@ const UserAvatarAndUsernameUpdate = () => {
       }
     },
     onError: (error: any) => {
-      // Error handling
       const cleanedUsername = username.replace('@', '');
-      console.log(cleanedUsername, 'username')
+      console.log(cleanedUsername, 'username');
       console.log('Error updating username:', error);
     }
   });
 
   const onContinue = async () => {
-    const cleanedUsername = username.replace('@', '');
-    mutate({ username: cleanedUsername });
+    try {
+      // First upload the image
+      await uploadImage.mutateAsync();
+      
+      // After successful image upload, update the username
+      const cleanedUsername = username.replace('@', '');
+      usernameUpdate.mutate({ username: cleanedUsername });
+    } catch (error) {
+      console.error('Error in onContinue:', error);
+    }
   };
 
   const handlePickImage = async () => {
@@ -89,13 +122,16 @@ const UserAvatarAndUsernameUpdate = () => {
     }
   };
 
-  const errorMessage = (error as { message: string })?.message?.message || (error as { message: string })?.message;
+  const errorMessage = (usernameUpdate.error as { message: string })?.message?.message || 
+                      (usernameUpdate.error as { message: string })?.message;
+  
   const confirmMutationErrorMessage =
     errorMessage === '"username" length must be at least 5 characters long' 
       ? '"username" length must be at least 5 characters long' 
       : errorMessage;
   
   const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.base64;
+  const isLoading = uploadImage.isLoading || usernameUpdate.isLoading;
   
   return (
     <KeyboardAvoidingView 
@@ -135,7 +171,7 @@ const UserAvatarAndUsernameUpdate = () => {
                   </View>
                 )}
                 
-                {pickingLoading && (
+                {(pickingLoading || uploadImage.isLoading) && (
                   <View
                     style={{
                       position: 'absolute',
@@ -191,7 +227,7 @@ const UserAvatarAndUsernameUpdate = () => {
             type="borderedSolid"
             extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
             disabled={isContinueButtonDisabled}
-            isLoading={isLoading || uploadImage.isLoading}
+            isLoading={isLoading}
             customContainer={`self-center mt-4 ${isContinueButtonDisabled ? 'opacity-50' : ''}`}
           />
           

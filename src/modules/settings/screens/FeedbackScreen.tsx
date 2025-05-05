@@ -1,13 +1,31 @@
+import React, { useState } from 'react';
 import Header from '../../../components/Header/Header';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
-import { View, Text, TextInput, ScrollView } from 'react-native';
+import { View, Text, TextInput, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { height } from '../../../utils/helpers';
 import { moderateScale } from '../../../utils/helpers';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
 
 export const FeedbackScreen = () => {
   const { handleDeleteAccount } = useUserProfileActions();
+  const [feedback, setFeedback] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  
   const isSmallScreen = height < 700;
+  
+  const onDeleteAccount = async () => {
+    setIsLoading(true);
+    setErrorMessage('');
+    
+    const result = await handleDeleteAccount(feedback);
+    setIsLoading(false);
+    
+    if (!result.success) {
+      setErrorMessage(result?.error?.data || 'Failed to delete account. Please try again.');
+    }
+  };
+  
   return (
     <ScrollView className="px-6" contentContainerStyle={{ flexGrow: 1 }}>
       <Header
@@ -29,16 +47,28 @@ export const FeedbackScreen = () => {
               color: 'black',
               fontSize: moderateScale(22),
             }}
+            value={feedback}
+            onChangeText={setFeedback}
             multiline
           />
+          
+          {errorMessage ? (
+            <Text className="text-red-600 text-center mt-2">{errorMessage}</Text>
+          ) : null}
         </View>
+        
         <View className="items-center">
           <CustomReferenceButton
-            title="Delete account"
+            title={isLoading ? "Processing..." : "Delete account"}
             customContainerClass={'border-0 bg-red-600 w-4/5'}
             customTextClass={'text-white font-normal'}
-            onPress={handleDeleteAccount}
+            onPress={onDeleteAccount}
+            disabled={isLoading}
           />
+          
+          {isLoading && (
+            <ActivityIndicator size="small" color="#FF0000" style={{ marginTop: 10 }} />
+          )}
         </View>
       </View>
     </ScrollView>

@@ -130,10 +130,9 @@ export const useRequestReferenceAction = () => {
         const verificationResult = await Api.basicVerification(
           verificationData,
         );
-
+        console.log(verificationResult, 'verificationResult');
         if (
-          verificationResult.message ===
-          'Basic verification updated successfully'
+          verificationResult.status 
         ) {
           navigation.navigate('VerificationComplete');
           dispatch(setUserInfo(updatedUserData));

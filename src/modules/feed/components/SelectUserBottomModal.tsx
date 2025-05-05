@@ -160,7 +160,7 @@ export const SelectUserBottomModal = ({
       <View style={styles.modalContainer}>
         <View style={styles.contentContainer}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => setIsVisible(false)}>
+            <TouchableOpacity onPress={() => {setIsVisible(false); setSelectedUsers([])}}>
               <AntDesign name="close" size={20} color="black" />
             </TouchableOpacity>
             <Text style={styles.title}>Select user</Text>

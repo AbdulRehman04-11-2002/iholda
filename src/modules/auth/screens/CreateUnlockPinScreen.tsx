@@ -468,10 +468,12 @@ const CreateUnlockPinScreen = () => {
               placeholder="Password"
               onChangeText={e => setPassword(e)}
               customInputClass="text-white mb-7 py-5 text-18"
+              secureTextEntry={true}
             />
             <Input
               returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
               placeholder="Re-enter"
+              secureTextEntry={true}
               onChangeText={e => {
                 setRePassword(e);
               }}

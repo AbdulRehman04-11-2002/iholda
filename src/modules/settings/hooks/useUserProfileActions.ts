@@ -67,17 +67,37 @@ export const useUserProfileActions = () => {
     });
   };
 
-  const handleDeleteAccount = async () => {
-    const result = await Api.deleteAccount();
-    dispatch(clearUser());
-    dispatch(setInvitees({}));
-    dispatch(resetToken());
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: 'Auth' }],
-      })
-    );
+  const handleDeleteAccount = async (feedback = '') => {
+    try {
+      // Call the API to delete account
+      const response = await Api.deleteAccount();
+      
+      if (response.success) {
+        // Clear user data from Redux store
+        dispatch(clearUserData());
+        
+        // Navigate to signup or login screen
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Auth' }], // Adjust the screen name based on your navigation structure
+        });
+        
+        return { success: true };
+      } else {
+        // Return the error from API
+        console.log("Delete account failed:", response.error);
+        return { 
+          success: false, 
+          error: response.error || 'Failed to delete account. Please try again.' 
+        };
+      }
+    } catch (error) {
+      console.log("Error in handleDeleteAccount:", error);
+      return { 
+        success: false, 
+        error: error.message || 'An unexpected error occurred. Please try again.'
+      };
+    }
   };
 
   const logout = async () => {

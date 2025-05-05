@@ -182,17 +182,19 @@ const ProductDetailScreen = ({ route }: any) => {
   
       // Check if there are any existing Join 2 Save groups
       const joinToSaveGroups = response.data.joinToSave;
-      const joinToSaveData = response.data;
+      
+        console.log(productData?.product?.shop, 'Product')
+    
       if (joinToSaveGroups.length === 0) {
         // No existing Join 2 Save groups, open the modal
         setIsJoin2SaveModalVisible(true);
       } else {
-        // Existing Join 2 Save group found, navigate to Join 2 Save Groups screen
+       
         navigation.navigate('Join2SaveGroupScreen', {
-          selectedVariant: selectedVariant,
-          shopId: productData?.product?.shop,
-          join2Save: joinToSaveData
+          selectedVariant: selectedVariant?._id,
+          shopId: productData?.product?.shop
         });
+        return
       }
     } catch (error) {
       console.error('Join 2 Save Error:', error);

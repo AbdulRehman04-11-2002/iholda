@@ -52,11 +52,13 @@ const ResetPinScreen = () => {
               placeholder="Password"
               onChangeText={setPassword}
               customInputClass="text-white mb-7 py-5 text-18"
+              secureTextEntry={true}
             />
             <Input
               placeholder="Re-enter"
               onChangeText={setRePassword}
               customInputClass="text-white mb-7 py-5 text-18"
+              secureTextEntry={true}
             />
           </View>
           <Button

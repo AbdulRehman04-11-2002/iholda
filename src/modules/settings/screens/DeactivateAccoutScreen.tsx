@@ -20,6 +20,7 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
   const [visible, setVisible] = useState(false);
   const dispatch = useDispatch();
   const { mutateAsync, isLoading } = useMutation(Api.deactivateAccount);
+  const {mutate} = useMutation(Api.deleteAccount)
   const radioButtons = useMemo(
     () => [
       {

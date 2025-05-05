@@ -125,29 +125,39 @@ const FeedMomentsSearchScreen = () => {
     }
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
-
+  
     const limit = searchTxt ? 10 : searchType.slug === 'user' ? 30 : 10;
-
+  
     let url =
       Api.baseUrl +
       `met/all?type=${searchType.slug}&page=${pageParam}&limit=${limit}` +
       (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
     
-      if (searchType.slug === 'shopping' && selectedCategoryId) {
-        url += `&productCategory=${selectedCategoryId}`;
-      }
+    if (searchType.slug === 'shopping' && selectedCategoryId) {
+      url += `&productCategory=${selectedCategoryId}`;
+    }
+    
     try {
       const res = await getData(url, abortController.signal);
-      console.log("Full API response:", JSON.stringify(res));
       
       // Make sure we're accessing the correct data path
       const responseData = res.data || {};
       
+      // Validate each data array to ensure it's either a valid array or an empty array
+      responseData.users = Array.isArray(responseData.users) ? responseData.users : [];
+      responseData.restaurants = Array.isArray(responseData.restaurants) ? responseData.restaurants : [];
+      responseData.posts = Array.isArray(responseData.posts) ? responseData.posts : [];
+      responseData.shopping = Array.isArray(responseData.shopping) ? responseData.shopping : [];
+      responseData.metUsers = Array.isArray(responseData.metUsers) ? responseData.metUsers : [];
+      responseData.live = Array.isArray(responseData.live) ? responseData.live : [];
+      
       const isLastPage =
-        (responseData.users?.length === 0 || !responseData.users) &&
-        (responseData.restaurants?.length === 0 || !responseData.restaurants) &&
-        (responseData.posts?.length === 0 || !responseData.posts) &&
-        (responseData.shopping?.length === 0 || !responseData.shopping);
+        responseData.users.length === 0 &&
+        responseData.restaurants.length === 0 &&
+        responseData.posts.length === 0 &&
+        responseData.shopping.length === 0 &&
+        responseData.metUsers.length === 0 &&
+        responseData.live.length === 0;
          
       return {
         data: responseData,
@@ -186,11 +196,12 @@ const FeedMomentsSearchScreen = () => {
     if (data) {
       setInitialLoading(false);
     }
+    
     if (searchType.slug === 'all' && data?.pages) {
+      // Extract all data items from response
       const allData = data.pages.flatMap(page => {
         if (!page || !page.data) return [];
         
-        // Collect all data types
         const users = page.data.users || [];
         const metUsers = page.data.metUsers || [];
         const posts = page.data.posts || [];
@@ -198,19 +209,29 @@ const FeedMomentsSearchScreen = () => {
         const shopping = page.data.shopping || [];
         
         return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
-      });
-
-      // Extract users - either by userName or by checking if they have firstName/lastName
+      }).filter(item => item != null);
+      
+      // Apply user detection criteria consistently
       const users = allData.filter(item => 
-        item && (item.userName || (item.firstName && !item.post && !item.merchant))
+        item && 
+        item._id && 
+        (item.userName !== undefined || item.firstName !== undefined) && 
+        !item.post && 
+        !item.merchant && 
+        !item.brand &&
+        !item.categoryDetails && 
+        item.metPeopleCount !== undefined
       ).slice(0, 5);
       
-      // Non-users are everything else
+      // Extract non-user content
       const nonUsers = allData.filter(item => 
-        item && !users.includes(item)
+        item && 
+        !users.some(user => user._id === item._id)
       );
-
+  
+      // Set state with consistent data organization
       setTopUsers(users);
+      // Only shuffle on initial load, not during refresh
       setShuffledData(nonUsers);
     }
   }, [data, searchType]);
@@ -219,23 +240,29 @@ const FeedMomentsSearchScreen = () => {
   const renderItem = (item: any, index: number) => {
     if (!item) return null;
   
-    // Improved type detection
-    const isUser = item?._id && (
-      item.firstName !== undefined || 
-      item.userName !== undefined || 
-      item.metPeopleCount !== undefined
-    ) && !item.post && !item.merchant && !item.brand;
+    // Better type detection with more specific checks
+    const isUser = item && 
+      item._id && 
+      (item.userName !== undefined || item.firstName !== undefined) && 
+      !item.post && 
+      !item.merchant && 
+      !item.brand &&
+      !item.categoryDetails && // Ensure shopping items don't get categorized as users
+      !item.text; // Ensure posts don't get categorized as users
     
-    const isRestaurant = item?.merchant || item?.name && item?.averageRating;
+    const isRestaurant = item && 
+      (item.merchant || (item.name && item.averageRating !== undefined));
     
-    // Use isFollowed directly if available, otherwise fall back to checking followers array
-    const isFollowed = isUser ? 
-      item?.isFollowed === true : 
-      false;
+    const isShopping = item && 
+      item._id && 
+      item.category && 
+      (item.categoryDetails || item.brand);
     
-      const isShopping = item?._id && item?.category && item?.name && item?.categoryDetails;
-    
-    // If it's a shopping item, render the shopping component
+    const isPost = item && 
+      (item.post || item.text || item.media || 
+       (item.user && (item.visibility !== undefined || item.likeCount !== undefined)));
+  
+    // If it's a shopping item
     if (isShopping) {
       return (
         <SearchShopping
@@ -251,65 +278,74 @@ const FeedMomentsSearchScreen = () => {
       );
     }
     
-    // Handle post data
-    const post = item?.post ? item?.post : item;
-    if (item?.user && !post.users) {
-      post['users'] = [item?.user];
-    }
-    post['metTitle'] = item?.metTitle ? item?.metTitle : item?.text;
-
-    const postMedia = post?.media;
-    const postUsers = item?.post ? item?.users : [item?.user];
+    // Better post data handling
+    let post = null;
+    let postUsers = null;
     
-    // Generate a display name for users if userName is not available
+    if (isPost) {
+      post = item.post ? item.post : item;
+      if (item.user && !post.users) {
+        post.users = [item.user];
+      }
+      post.metTitle = item.metTitle ? item.metTitle : item.text;
+      postUsers = item.post ? item.users : [item.user];
+    }
+    
+    // Generate a clean display name for users
     const displayName = isUser ? 
       (item.userName || `${item.firstName || ''} ${item.lastName || ''}`.trim()) : 
       '';
     
-    if (isUser && !displayName && !isRestaurant) return null;
+    if (isUser && !displayName) return null;
     
-    return isRestaurant ? (
-      <SearchRestaurant
-        name={item.name}
-        averageRating={item?.averageRating}
-        likeCount={item?.likeCount}
-        mediaId={item?.coverImage?.mediaId}
-        onPress={() => {
-          dispatch(setSelectedRestaurant(item));
-          navigation.navigate('RestaurentDetail', { item });
-        }}
-        index={index}
-      />
-    ) : isUser ? (
-      isMe(item?._id ?? '') ? null : (
+    // Return appropriate component based on entity type
+    if (isRestaurant) {
+      return (
+        <SearchRestaurant
+          name={item.name}
+          averageRating={item.averageRating}
+          likeCount={item.likeCount}
+          mediaId={item.coverImage?.mediaId}
+          onPress={() => {
+            dispatch(setSelectedRestaurant(item));
+            navigation.navigate('RestaurentDetail', { item });
+          }}
+          index={index}
+        />
+      );
+    } else if (isUser) {
+      // Skip rendering current user
+      return isMe(item._id) ? null : (
         <UserItem
           onPress={() => {
-            const isCurrentUser = isMe(item?._id ?? '');
-            if (!isCurrentUser) {
-              dispatch(setOtherUserProfileId(item?._id));
-            }
-            navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+            dispatch(setOtherUserProfileId(item._id));
+            navigate('OtherUserProfileMain');
           }}
-          mediaId={item?.photo?.mediaId}
-          metPeopleCount={item?.metPeopleCount || 0}
+          mediaId={item.photo?.mediaId}
+          metPeopleCount={item.metPeopleCount || 0}
           userName={displayName}
-          _id={item?._id}
-          isFollowed={isFollowed}
+          _id={item._id}
+          isFollowed={item.isFollowed === true}
           index={index}
           user={user}
           refetch={refetch}
           searchResult={data ? data.pages.flatMap(page => page.data.users || []) : []}
           setSearchResult={refetch}
         />
-      )
-    ) : index === 0 && searchType.slug === categories[0].slug ? null : (
-      <SearchVideo
-        postMedia={postMedia}
-        postUsers={postUsers}
-        post={post}
-        navigation={navigation}
-      />
-    );
+      );
+    } else if (isPost) {
+      // Post data handled here
+      return (
+        <SearchVideo
+          postMedia={post.media}
+          postUsers={postUsers}
+          post={post}
+          navigation={navigation}
+        />
+      );
+    }
+    
+    return null;
   };
 
   const renderEmptyComponent = () => {
@@ -334,32 +370,54 @@ const FeedMomentsSearchScreen = () => {
     return <Text className="text-center text-base text-black">{message}</Text>;
   };
 
-  const onRefresh = () => {
-    if (searchType.slug === 'all') {
-      setRefreshing(true);
-      const newShuffledData = shuffleArray([...shuffledData]);
-      setShuffledData(newShuffledData);
-
-      // Update the query cache with shuffled data
-      queryClient.setQueryData(['searchResults', searchType, debouncedSearchTerm], oldData => {
-        if (!oldData) return oldData;
-        return {
-          ...oldData,
-          pages: oldData.pages.map(page => ({
-            ...page,
-            data: {
-              ...page.data,
-              posts: newShuffledData.filter(item => item.post),
-              restaurants: newShuffledData.filter(item => item.merchant),
-              users: topUsers,
-            },
-          })),
-        };
-      });
-
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      // Don't clear existing data to prevent UI jumps
+      // Only refetch data
+      const result = await refetch();
+      
+      if (searchType.slug === 'all' && result.data?.pages) {
+        // Process the refreshed data with the same logic as initial load
+        const allData = result.data.pages.flatMap(page => {
+          if (!page || !page.data) return [];
+          
+          const users = page.data.users || [];
+          const metUsers = page.data.metUsers || [];
+          const posts = page.data.posts || [];
+          const restaurants = page.data.restaurants || [];
+          const shopping = page.data.shopping || [];
+          
+          return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
+        }).filter(item => item != null);
+        
+        // Use the exact same criteria for user detection
+        const users = allData.filter(item => 
+          item && 
+          item._id && 
+          (item.userName !== undefined || item.firstName !== undefined) && 
+          !item.post && 
+          !item.merchant && 
+          !item.brand &&
+          !item.categoryDetails && 
+          item.metPeopleCount !== undefined
+        ).slice(0, 5);
+        
+        // Extract non-user content with the same criteria as initial load
+        const nonUsers = allData.filter(item => 
+          item && 
+          !users.some(user => user._id === item._id)
+        );
+        
+        // Maintain the same data structure and order after refresh
+        setTopUsers(users);
+        // Don't shuffle again to maintain visual consistency
+        setShuffledData(nonUsers);
+      }
+    } catch (error) {
+      console.error("Error refreshing data:", error);
+    } finally {
       setRefreshing(false);
-    } else {
-      refetch();
     }
   };
 
@@ -367,33 +425,54 @@ const FeedMomentsSearchScreen = () => {
     if (hasNextPage) {
       fetchNextPage().then(newData => {
         if (searchType.slug === 'all' && newData) {
-          const newNonUsers = newData.pages.flatMap(page => {
+          // Process only new pages to avoid re-processing existing data
+          const newPages = newData.pages.slice(-1);
+          
+          const newAllData = newPages.flatMap(page => {
             if (!page || !page.data) return [];
-            return [
-              ...(page.data.metUsers || []),
-              ...(page.data.posts || []),
-              ...(page.data.restaurants || []),
-              ...(page.data.shopping || []),
-            ];
-          });
-
-          const updatedShuffledData = shuffleArray([...shuffledData, ...newNonUsers]);
-          setShuffledData(updatedShuffledData);
-
-          // Update the query cache with the updated shuffled data
-          queryClient.setQueryData(['searchResults', searchType, debouncedSearchTerm], oldData => {
-            return {
-              ...oldData,
-              pages: oldData.pages.concat(newData.pages).map(page => ({
-                ...page,
-                data: {
-                  ...page.data,
-                  posts: updatedShuffledData.filter(item => item.post),
-                  restaurants: updatedShuffledData.filter(item => item.merchant),
-                  users: topUsers,
-                },
-              })),
-            };
+            
+            const users = page.data.users || [];
+            const metUsers = page.data.metUsers || [];
+            const posts = page.data.posts || [];
+            const restaurants = page.data.restaurants || [];
+            const shopping = page.data.shopping || [];
+            
+            return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
+          }).filter(item => item != null);
+          
+          // Apply the same user detection criteria
+          const newUsers = newAllData.filter(item => 
+            item && 
+            item._id && 
+            (item.userName !== undefined || item.firstName !== undefined) && 
+            !item.post && 
+            !item.merchant && 
+            !item.brand &&
+            !item.categoryDetails && 
+            item.metPeopleCount !== undefined
+          );
+          
+          // Extract non-user content using the same criteria
+          const newNonUsers = newAllData.filter(item => 
+            item && 
+            !newUsers.some(user => user._id === item._id) &&
+            !topUsers.some(user => user._id === item._id)
+          );
+  
+          // Update state while maintaining separation between users and content
+          if (newUsers.length > 0) {
+            setTopUsers(prevUsers => {
+              // Only add new users not already in topUsers
+              const uniqueNewUsers = newUsers.filter(
+                newUser => !prevUsers.some(existingUser => existingUser._id === newUser._id)
+              );
+              return [...prevUsers, ...uniqueNewUsers].slice(0, 10); // Limit to reasonable number
+            });
+          }
+  
+          // Append new content without reshuffling
+          setShuffledData(prevData => {
+            return [...prevData, ...newNonUsers];
           });
         }
       });
@@ -432,42 +511,37 @@ const FeedMomentsSearchScreen = () => {
   const getDataForCurrentTab = () => {
     if (!data || !data.pages) return [];
     
+    // Function to normalize and validate data items
+    const normalizeData = (items) => {
+      if (!items || !Array.isArray(items)) return [];
+      return items.filter(item => item != null);
+    };
+    
+    // Handle data based on selected tab
     if (searchType.slug === 'all') {
-      return [...topUsers, ...makePairs(shuffledData)];
+      // For 'all' tab, ensure we maintain the separation between users and content
+      const validUsers = [...topUsers].filter(user => user);
+      
+      // For content, use shuffledData directly without re-shuffling
+      const validContent = shuffledData.filter(item => item);
+      
+      // First return all users individually, then return paired content
+      // This maintains the structure where users are shown at the top, followed by other content
+      return [...validUsers, ...makePairs(validContent)];
     } else if (searchType.slug === 'user') {
-      return data.pages.flatMap(page => page.data?.users || []) || [];
+      return normalizeData(data.pages.flatMap(page => page.data?.users || []));
     } else if (searchType.slug === 'shopping') {
-      return makePairs(data.pages.flatMap(page => page.data?.shopping || []) || []);
+      return makePairs(normalizeData(data.pages.flatMap(page => page.data?.shopping || [])));
+    } else if (searchType.slug === 'video') {
+      const posts = normalizeData(data.pages.flatMap(page => page.data?.posts || []));
+      const metUsers = normalizeData(data.pages.flatMap(page => page.data?.metUsers || []));
+      return makePairs([...posts, ...metUsers]);
+    } else if (searchType.slug === 'restaurant') {
+      return makePairs(normalizeData(data.pages.flatMap(page => page.data?.restaurants || [])));
+    } else if (searchType.slug === 'live') {
+      return makePairs(normalizeData(data.pages.flatMap(page => page.data?.live || [])));
     } else {
-      return makePairs(
-        data.pages.flatMap(page => {
-          if (!page || !page.data) return [];
-          if (searchType.slug === 'video') {
-            return [...(page.data.posts || []), ...(page.data.metUsers || [])];
-          } else if (searchType.slug === 'restaurant') {
-            return page.data.restaurants || [];
-          } else if (searchType.slug === 'live') {
-            return page.data.live || [];
-          } else {
-            if (page.pageNumber === 1) {
-              return [
-                ...(page.data.users || []),
-                ...(page.data.metUsers || []),
-                ...(page.data.posts || []),
-                ...(page.data.restaurants || []),
-                ...(page.data.shopping || []),
-              ];
-            } else {
-              return [
-                ...(page.data.metUsers || []),
-                ...(page.data.posts || []),
-                ...(page.data.restaurants || []),
-                ...(page.data.shopping || []),
-              ];
-            }
-          }
-        }) || []
-      );
+      return [];
     }
   };
 

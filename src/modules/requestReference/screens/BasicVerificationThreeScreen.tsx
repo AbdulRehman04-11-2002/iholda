@@ -19,7 +19,7 @@ export const BasicVerificationThreeScreen = () => {
     useRequestReferenceAction();
   const dispatch = useDispatch();
   const {user} = useSelector(userSelector);
-  console.log(user?.cp);
+  console.log(user?.cp, 'UserCp');
   const isSmallScreen = height < 700;
   const referenceUsers = useSelector(
     (state: any) => state.userReference.referenceUsers,

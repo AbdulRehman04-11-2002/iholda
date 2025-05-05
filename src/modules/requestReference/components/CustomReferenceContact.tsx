@@ -12,7 +12,7 @@ export const CustomReferenceContact = ({data}: any) => {
   const route = useRoute();
   const navigation = useNavigation();
   const index = route.params?.index;
-
+ 
   const handleSelect = () => {
     console.log(index, data);
     updateReference(data, index);
@@ -23,7 +23,7 @@ export const CustomReferenceContact = ({data}: any) => {
     <View className="flex-row items-center justify-between my-2.5">
       <View className="flex-row items-center">
         <CustomProfileAvatar
-          photo={getImageLink(photo?.mediaId)}
+          photo={data?.photo}
           size={60}
           userName={userName}
         />

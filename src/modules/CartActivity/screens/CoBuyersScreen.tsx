@@ -3,7 +3,7 @@ import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Sha
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import Api from '../../../services/Api'; // Adjust the path as needed
+import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 
@@ -11,12 +11,12 @@ import { userCommonInformationSelector } from '../../../store/auth/userSelectors
 interface UserDetail {
   _id: string;
   photo: string | null;
-  username: string;
+  userName: string;
 }
 
 interface Product {
   _id: string;
-  product: any; // This could be more specific based on your actual data
+  product: any;
   color: string;
   size: string;
   price: number;
@@ -30,7 +30,7 @@ interface JoinToSaveGroup {
   _id: string;
   creator: string;
   users: string[];
-  product: Product;
+  productDetails: Product;
   post: string;
   createdAt: string;
   updatedAt: string;
@@ -72,7 +72,6 @@ const CoBuyerScreen = () => {
   });
   const [endDate, setEndDate] = useState<Date | null>(null);
 
-  // Function to get join2save details
   const getJoin2SaveDetails = async (joinToSaveId: string): Promise<Join2SaveApiResponse> => {
     return await Api.externalApi
       .url(`join-to-save/get-join-to-save-details/${joinToSaveId}`)
@@ -89,7 +88,6 @@ const CoBuyerScreen = () => {
       });
   };
 
-  // Fetch join2save details using the groupId
   useEffect(() => {
     const fetchGroupDetails = async () => {
       try {
@@ -99,7 +97,6 @@ const CoBuyerScreen = () => {
         if (response.status && response.data && response.data.joinToSave && response.data.joinToSave.length > 0) {
           setGroupData(response.data.joinToSave[0]);
           
-          // Calculate end date (7 days from creation)
           if (response.data.joinToSave[0].createdAt) {
             const startDate = new Date(response.data.joinToSave[0].createdAt);
             const expiryDate = new Date(startDate);
@@ -122,7 +119,6 @@ const CoBuyerScreen = () => {
     }
   }, [groupId]);
 
-  // Calculate remaining time
   const calculateTimeLeft = (endDate: Date): TimeLeft => {
     const now = new Date();
     const difference = endDate.getTime() - now.getTime();
@@ -140,14 +136,11 @@ const CoBuyerScreen = () => {
     };
   };
 
-  // Set up countdown timer
   useEffect(() => {
     if (!endDate) return;
     
-    // Initial calculation
     setTimeLeft(calculateTimeLeft(endDate));
     
-    // Update every second
     const timer = setInterval(() => {
       const updatedTimeLeft = calculateTimeLeft(endDate);
       setTimeLeft(updatedTimeLeft);
@@ -157,7 +150,6 @@ const CoBuyerScreen = () => {
       }
     }, 1000);
     
-    // Cleanup on unmount
     return () => clearInterval(timer);
   }, [endDate]);
 
@@ -169,8 +161,6 @@ const CoBuyerScreen = () => {
     try {
       const result = await RNShare.share({
         message: 'Join our shopping group to save! Use this link to join our Join2Save group.',
-        // You would normally have a deep link here that would take users directly to the group
-        // url: `yourapp://join2save/${groupId}`
       });
     } catch (error) {
       Alert.alert('Error', 'Failed to share group');
@@ -192,7 +182,6 @@ const CoBuyerScreen = () => {
           onPress: async () => {
             try {
               setLoading(true);
-              // Call the API to leave/cancel join2save
               const response = await Api.externalApi
                 .url(`join-to-save/leave-joinToSave/${groupId}`)
                 .post()
@@ -216,8 +205,9 @@ const CoBuyerScreen = () => {
     );
   };
 
-  const formatNumber = (num: number): string => {
-    return num < 10 ? `0${num}` : `${num}`;
+  const formatTimeLeft = (): string => {
+    if (!timeLeft || timeLeft.expired) return "Expired";
+    return `${timeLeft.days}d : ${timeLeft.hours}h : ${timeLeft.minutes}m`;
   };
 
   if (loading) {
@@ -242,133 +232,121 @@ const CoBuyerScreen = () => {
     );
   }
 
-  // Calculate placeholders for remaining slots
-  const totalSlots = 5; // Assuming 5 slots per group
+  const totalSlots = 5;
   const currentUsers = groupData.userDetails || [];
   const remainingSlots = Math.max(0, totalSlots - currentUsers.length);
   const placeholderCount = remainingSlots;
 
-  // Get product information
-  const product = groupData.product || {};
-  const productName = product.product?.name || 'Product';
+  const product = groupData.productDetails || {};
+  const productName = product?.product[0]?.name || 'Product';
   const regularPrice = product.price || 0;
-  const join2SavePrice = regularPrice / 2; // Assuming Join2Save price is half off
+  const join2SavePrice = regularPrice / 2;
+
   return (
     <SafeAreaView className="flex-1 bg-white">
       {/* Header */}
       <View className="flex-row items-center p-4 border-b border-gray-200">
-        <TouchableOpacity className="mr-4" onPress={handleGoBack}>
+        <TouchableOpacity onPress={handleGoBack}>
           <View className="flex-row items-center">
             <Icon name="chevron-left" size={24} color="black" />
             <Text>Back</Text>
           </View>
         </TouchableOpacity>
-        <Text className="text-lg font-bold">Join2Save</Text>
+        <Text className="text-lg font-bold mx-auto">Join2save</Text>
       </View>
 
       <ScrollView>
-        {/* Co-Buyers List */}
+        {/* Co-buyers Section */}
         <View className="px-4 py-2">
-            <View className='flex-row justify-between'>
-          <Text className="text-gray-600 pl-2">Co-buyers {currentUsers.length}/{totalSlots}</Text>
-          <Text className="text-gray-600 pr-2">Paid</Text>
+          <View className="flex-row justify-between mb-2 px-4">
+            <Text className="text-gray-600 ">Co-buyers {currentUsers.length}/{totalSlots}</Text>
+            <Text className="text-gray-600">Paid</Text>
           </View>
+          
+          {/* User list */}
           {currentUsers.map((user) => (
-            <View key={user._id} className="flex-row items-center my-2">
+            <View key={user._id} className="flex-row items-center bg-gray-100 p-3 mb-2 rounded-lg">
               <Image 
                 source={{ uri: user.photo || 'https://i.pravatar.cc/150?img=1' }} 
                 className="w-10 h-10 rounded-full mr-3" 
               />
-              <Text className="flex-1">
-                {user._id === currentUserId ? 'You' : `@${user.username}`}
+              <Text className="flex-1 font-medium">
+                {user._id === currentUserId ? 'You' : `@${user.userName}`}
               </Text>
-              <Text className="font-bold">{join2SavePrice.toFixed(2)} CFA</Text>
+              <Text className="font-bold">{join2SavePrice.toFixed(0)}CFA</Text>
             </View>
           ))}
-        </View>
-
-        {/* Placeholder for additional co-buyers */}
-        <View className="px-4">
+          
+          {/* Placeholder slots */}
           {Array.from({ length: placeholderCount }).map((_, index) => (
-            <View key={index} className="flex-row my-2">
+            <View key={`placeholder-${index}`} className="flex-row items-center bg-gray-100 p-3 mb-2 rounded-lg">
               <View className="w-10 h-10 bg-gray-200 rounded-full mr-3" />
               <View className="flex-1">
                 <View className="h-4 bg-gray-200 w-1/2 rounded" />
               </View>
+              <View className="h-4 bg-gray-200 w-16 rounded" />
             </View>
           ))}
         </View>
 
-        <View className="px-4 pt-4 py-3">
-        <Text className="text-gray-600 pr-2">Item price</Text>
+        {/* Item price */}
+        <View className="px-6 pt-4 mb-1">
+          <Text className="text-gray-600">Item price</Text>
         </View>
-        {/* Item Details */}
-        <View className="bg-green-100 p-4 mx-4 rounded-md">
-          <View className="flex-row justify-between">
-            <Text>{productName}</Text>
-            <Text className="font-bold">{regularPrice.toFixed(2)} CFA</Text>
+        
+        {/* Product details */}
+        <View className="mx-4 mb-4">
+          <View className="flex-row items-center bg-green-100 px-4 py-2 rounded-lg">
+            <Image 
+              source={{ uri: product.product?.image || 'https://via.placeholder.com/60' }} 
+              className="w-12 h-12 mr-3 rounded" 
+            />
+            <Text className="flex-1">{productName || 'Black Shoes'}</Text>
+            <Text className="font-bold">{regularPrice.toFixed(0)}CFA</Text>
           </View>
         </View>
 
-        {/* Join2Save Price */}
-        <View className="bg-red-100 p-4">
-          <View className="flex-row justify-between items-center">
-            <Text>Join2Save price</Text>
-            <Text className="font-bold text-lg">{join2SavePrice.toFixed(2)} CFA</Text>
+          <View className='h-1 bg-gray-100 my-1'/>
+        {/* Join2Save price */}
+        
+          <View className="flex-row justify-between items-center px-6 my-1">
+            <Text>Join2save price</Text>
+            <View className='flex-row justify-center items-center'>
+            <Text className="font-bold text-[#FF0000]">{join2SavePrice.toFixed(0)}CFA</Text>
+            <Image source={require('../../../../assets/images/lock.jpg')}/>
+            </View>
+            
           </View>
-          <Text className="text-red-600">
+          <View className="bg-red-100 items-center justify-center h-6 my-2">
+          <Text className="text-black ">
             {remainingSlots > 0 
               ? `${remainingSlots} more ${remainingSlots === 1 ? 'person' : 'people'} left to get join2save price` 
               : 'Group is full! Join2Save price unlocked!'}
           </Text>
         </View>
 
-        {/* Improved Timer */}
-        <View className="p-4 border-t border-gray-200">
-          {timeLeft.expired ? (
-            <Text className="text-center text-red-600 font-bold">Expired</Text>
-          ) : (
-            <View>
-              <Text className="text-center text-gray-600 mb-2">Time Remaining:</Text>
-              <View className="flex-row justify-center items-center">
-                <View className="items-center mx-2">
-                  <Text className="text-2xl font-bold">{formatNumber(timeLeft.days)}</Text>
-                  <Text className="text-xs text-gray-500">DAYS</Text>
-                </View>
-                <Text className="text-xl font-bold">:</Text>
-                <View className="items-center mx-2">
-                  <Text className="text-2xl font-bold">{formatNumber(timeLeft.hours)}</Text>
-                  <Text className="text-xs text-gray-500">HOURS</Text>
-                </View>
-                <Text className="text-xl font-bold">:</Text>
-                <View className="items-center mx-2">
-                  <Text className="text-2xl font-bold">{formatNumber(timeLeft.minutes)}</Text>
-                  <Text className="text-xs text-gray-500">MINS</Text>
-                </View>
-                <Text className="text-xl font-bold">:</Text>
-                <View className="items-center mx-2">
-                  <Text className="text-2xl font-bold">{formatNumber(timeLeft.seconds)}</Text>
-                  <Text className="text-xs text-gray-500">SECS</Text>
-                </View>
-              </View>
-            </View>
-          )}
+        {/* Time left */}
+        <View className="px-6 ">
+          <View className="flex-row justify-between items-center">
+            <Text className="text-gray-600">Time left</Text>
+            <Text className="font-semibold">{formatTimeLeft()}</Text>
+          </View>
         </View>
       </ScrollView>
           
       {/* Action Buttons */}
-      <View className="flex-row p-4">
+      <View className="flex-row p-4 px-8 mb-4">
         <TouchableOpacity 
-          className="flex-1 mr-2 p-3 border border-black rounded-full"
+          className="flex-1 mr-2 p-2 border border-gray-100 rounded-full"
           onPress={handleCancel}
         >
-          <Text className="text-center text-black font-bold">{groupData?.creator === currentUserId ? 'Cancel Join2Save' : 'Leave Join2Save'}</Text>
+          <Text className="text-center text-black font-bold">Cancel Join2Save</Text>
         </TouchableOpacity>
         <TouchableOpacity 
-          className="flex-1 ml-2 p-3 bg-black rounded-full"
+          className="flex-1 ml-2 p-2 bg-black rounded-full"
           onPress={handleShareGroup}
         >
-          <Text className="text-center text-white">Share</Text>
+          <Text className="text-center text-white font-bold">Share</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

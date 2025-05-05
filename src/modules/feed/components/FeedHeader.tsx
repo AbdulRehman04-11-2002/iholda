@@ -114,7 +114,7 @@ const FeedHeader = ({refetch, setSearchQuery, searchQuery}: FeedHeaderProps) => 
             </View>
             <View className=" justify-start pt-4 flex-1 items-center ">
               <View className='flex-row gap-4'>
-              <TouchableOpacity onPress={()=> setSearchQuery('following')}><Text  className={text({ type: 'r16', class: `${searchQuery === "following" ? 'text-white' : 'text-gray-300'} font-bold` })}>following</Text></TouchableOpacity>
+              <TouchableOpacity onPress={()=> setSearchQuery('following')}><Text  className={text({ type: 'r16', class: `${searchQuery === "following" ? 'text-white' : 'text-gray-300'} font-bold` })}>Following</Text></TouchableOpacity>
               <TouchableOpacity onPress={()=> setSearchQuery('')} ><Text className={text({ type: 'r16', class: `${searchQuery === "" ? 'text-white' : 'text-gray-300'} font-bold` })}>For you</Text></TouchableOpacity></View>
             </View>
             <View className="">

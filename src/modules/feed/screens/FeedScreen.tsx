@@ -203,6 +203,8 @@ const FeedScreen = () => {
             return newData;
           });
           dispatch(updateShareCount(postId));
+          // Missing line here - need to reset selectedUsers state
+          setSelectedUsers([])
         },
         onError(error) {
           console.log(error, 'share error')
@@ -252,8 +254,20 @@ const FeedScreen = () => {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
+      // Reset query data before refetching to ensure we get fresh data
+      queryClient.resetQueries(['feeds', searchQuery]);
+      
+      // Refetch data
       await refetch();
-      // Don't manually modify the query cache here
+      
+      // Scroll to top after refresh completes
+      toTop();
+      
+      // Reset current index to show first item
+      setIndex(0);
+      
+      // Update user data while we're at it
+      getUpdatedUserData();
     } catch (error) {
       console.error('Refresh error:', error);
       Toast.show({
@@ -436,6 +450,14 @@ const FeedScreen = () => {
           </View>
         ) : (
           <FlatList
+          refreshControl={
+            <RefreshControl 
+              refreshing={refreshing} 
+              onRefresh={onRefresh}
+              colors={[colors.saffron]} // For Android
+              tintColor={colors.saffron} // For iOS
+            />
+          }
             ref={flatListRef}
             data={selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedData}
             className="bg-black"

@@ -265,7 +265,32 @@ class ApiClass {
             }
           });
       };
-
+      joinToSaveGroup = async (joinToSaveId: string, shopId: string): Promise<any> => {
+        return await this.externalApi
+          .url('join-to-save/join')
+          .post({
+            joinToSaveId: joinToSaveId,
+            shop: shopId
+          })
+          .json((result: any) => {
+            return {
+              message: result.msg,
+              joinToSaveItem: result.data,
+              status: result.status
+            };
+          })
+          .catch(err => {
+            const error = JSON.parse(err.message);
+            if (error?.status === false) {
+              return {
+                message: error.msg || 'Failed to join the group',
+                joinToSaveItem: null,
+                status: false
+              };
+            }
+            throw error;
+          });
+      };
       removeFromWishList = async (wishlistItemId: string): Promise<RemoveWishlistApiResponse> => {
         return await this.externalApi 
           .url(`wishlist/remove-wish/${wishlistItemId}`)
@@ -479,14 +504,39 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       .post({ otp })
       .json((result: LoginResponse) => result);
 
-  uploadImage = async ({ image }: { image: string }): Promise<unknown> =>
-    await this.externalApi
-      .url(`userprofiles/${this.queryId}/images/`)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
-      .post({ image })
-      .json(result => result);
+      uploadImage = async (imageData) => {
+        try {
+          // Create FormData for the image upload
+          const formData = new FormData();
+          formData.append('images', {
+            uri: imageData.uri,
+            type: 'image/jpeg',
+            name: 'profile_image.jpg',
+          });
+          
+          // Make the API request to upload the image
+          const response = await fetch(`${this.baseUrl}media/image`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'multipart/form-data',
+              
+            },
+            body: formData,
+          });
+          
+          const result = await response.json();
+          
+          if (!result.status || result.code !== 200) {
+            throw new Error(result.msg || 'Failed to upload image');
+          }
+          
+          // Return the cloudinary URL from the response
+          return result.data[0];
+        } catch (error) {
+          console.error('Error in uploadImage:', error);
+          throw error;
+        }
+      }
 
   updateUsername = async ({ username }: { username: string }): Promise<unknown> =>
     await this.externalApi
@@ -927,15 +977,40 @@ getOrderDetails = async (orderId: string): Promise<any> => {
         return result;
       });
 
-  deleteAccount = async () => {
-    await this.externalApi
-      .url('user/remove-account')
-      .delete()
-      .json(result => {
-        console.log(result);
-        return result;
-      });
+ deleteAccount = async () => {
+    try {
+      const result = await this.externalApi
+        .url('user/remove-account')
+        .headers({
+          ...this._getAuthorization(),
+        })
+        .delete()
+        .json();
+      
+      console.log(result);
+      return { success: true, data: result };
+    } catch (err) {
+      console.log(err, 'error');
+      // Parse the error correctly
+      let errorMessage = 'Something went wrong';
+      
+      if (err.response) {
+        try {
+          // Try to parse the error response
+          const errorData = JSON.parse(err.response);
+          errorMessage = errorData.msg || errorData.message || errorMessage;
+        } catch (parseError) {
+          // If error response is not valid JSON
+          errorMessage = err.message || errorMessage;
+        }
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+      
+      return { success: false, error: errorMessage };
+    }
   };
+
   // for met
   deletePost = async (id: string) => {
     await this.externalApi
@@ -1477,9 +1552,10 @@ getOrderDetails = async (orderId: string): Promise<any> => {
 
   fetchNotifications = async (pageParam = 1) => {
     const response = await this.externalApi
-      .url(`user/notifications?page=${pageParam}`)
+      .url(`notifications?page=${pageParam}`)
       .get()
       .json(data => {
+        console.log(data, 'notificationData')
         return {
           data: data.data.data,
           nextPage: data.data.pagination?.nextPage ?? null,

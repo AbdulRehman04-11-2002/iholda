@@ -11,6 +11,8 @@ import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { locationPermission } from '../../../utils/permissions';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import {  setUser } from '../../../store/userDataSlice';
+import { useMutation } from 'react-query';
+
 export const useUserUpdateActions = () => {
   const userInfo = useSelector(userSelector);
   const userData = userInfo.user;
@@ -20,17 +22,53 @@ export const useUserUpdateActions = () => {
   const [isLoading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
+  const uploadImage = useMutation(
+    async (imageUri) => {
+      if (!imageUri) {
+        throw new Error('No image selected');
+      }
+      
+      // Use the Api service to upload the image
+      return await Api.uploadImage({
+        uri: imageUri,
+      });
+    },
+    {
+      onSuccess: (cloudinaryUrl) => {
+        console.log('Image uploaded successfully:', cloudinaryUrl);
+        handleUpdateSetting({ image: cloudinaryUrl });
+      },
+      onError: (error) => {
+        console.error('Error uploading image:', error);
+       
+      }
+    }
+  );
+  
+  // Enhanced pick image function
   const pickImage = async () => {
-    const result = await launchImageLibrary({
-      mediaType: 'photo',
-      includeBase64: false,
-      quality: 1,
-    });
-
-    if (!result.didCancel && result.assets) {
-      const imageUri = result.assets[0].uri;
-      console.log(imageUri, 'imageUri');
-      handleUpdateSetting({ image: imageUri });
+    try {
+      
+      
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        includeBase64: false,
+        quality: 1,
+      });
+  
+      if (!result.didCancel && result.assets) {
+        const imageUri = result.assets[0].uri;
+        console.log(imageUri, 'imageUri');
+        
+        // Upload the image instead of directly passing the URI
+        await uploadImage.mutateAsync(imageUri);
+      } else {
+     
+      }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      
+    
     }
   };
 

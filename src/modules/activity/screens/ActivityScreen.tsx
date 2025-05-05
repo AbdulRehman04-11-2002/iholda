@@ -135,43 +135,42 @@ const ActivityScreen = () => {
    
   }, []);
 
+  
+
  
 
   useEffect(() => {
-
-    socketService.emit('get-live-streams', {userId:user?._id, page:livePage, limit:10});
-    socketService.on('get-live-streams', handleLiveStreams);
-
+    // Only fetch initial data when component mounts or comes into focus
+    if (isFocused) {
+      // Reset state when refocusing
+      setLiveStreamData([]);
+      setLivePage(1);
+      setLiveHasNextPage(true);
+      setIsFetchingLive(false);
+      
+      // Initial fetch
+      socketService.emit('get-live-streams', {userId: user?._id, page: 1, limit: 10});
+      
+      // Set up event listener
+      socketService.on('get-live-streams', handleLiveStreams);
+    }
     
-    const handleAgoraToken = (response: any) => {
-      console.log('Received agora token:', response);
-
-      if(response?.token){
-     
-  
-      navigation.navigate('SellLiveScreen', {
-       isViewer: true,  
-       tokenOfAgora: response?.token
-      });
-  
-      
-      socketService.removeListener('get-agora-token', handleAgoraToken);
-      }
-      // Remove listener after first use
-      
-    };
-  
-    socketService.on('get-agora-token', handleAgoraToken);
-  
+    // Clean up function
     return () => {
-      socketService.removeAllListener('get-agora-token');
+      socketService.removeListener('get-live-streams', handleLiveStreams);
     };
-  }, []);
+  }, [isFocused, user?._id]);
   
-  const handleLiveStreams = (data) => {
+  const handleLiveStreams = useCallback((data) => {
     console.log(data, 'handleLive')
     if (data?.data?.length) {
-      setLiveStreamData(prev => [...prev, ...data.data]);
+      setLiveStreamData(prev => {
+        // Create a new array to avoid duplicate entries
+        const existingIds = new Set(prev.map(item => item._id));
+        const newItems = data.data.filter(item => !existingIds.has(item._id));
+        return [...prev, ...newItems];
+      });
+      
       setLivePage(prev => prev + 1);
       if (data.data.length < 10) {
         setLiveHasNextPage(false); // No more pages
@@ -179,55 +178,55 @@ const ActivityScreen = () => {
     } else {
       setLiveHasNextPage(false); // No more pages
     }
-
+  
     setIsFetchingLive(false);
-
-    // IMPORTANT: remove this listener after handling once
-   
-  };
-  const isViewerLive = async (channelName: string, streamToken: string,  role: string = 'subscriber') => {
-    console.log('channelNamechannelName', channelName, streamToken);
-    dispatch(setStreamToken(streamToken))
-    dispatch(setChannelName(channelName))
+  }, []);
+  const isViewerLive = async (channelName, streamToken = null, role = 'subscriber') => {
+    if (!channelName) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Invalid channel information',
+      });
+      return;
+    }
+    
+    console.log('Connecting to channel:', channelName);
+    
+    // Update redux state
+    if (streamToken) dispatch(setStreamToken(streamToken));
+    dispatch(setChannelName(channelName));
+    dispatch(setStreamRole(role));
+    
     const data = {
       channelName,
       role: role,
-      userId: user?._id,
-    };  
-   
-     
-      socketService.emit('get-agora-token', data);
+    };
 
-      
-      
+    const response = await Api.agoraToken(data)
+    console.log(response, 'AGoraResponse')
+    navigation.navigate('SellLiveScreen', {
+      isViewer: true,  
+      tokenOfAgora: response?.data?.token
+     });
+    
+    // Emit socket event to get token
   };
 
-  const getAllLiveStream = async (pageToFetch = 1) => {
-   
-    
-    if (isFetchingLive || !liveHasNextPage) return;
-  
-    setIsFetchingLive(true);
-  
-   
-  
-    
-   
-   
-  };
-  
-  
-  const handleLoadMoreLives = () => {
+  const handleLoadMoreLives = useCallback(() => {
     if (!isFetchingLive && liveHasNextPage) {
-      getAllLiveStream(livePage);
+      setIsFetchingLive(true);
+      socketService.emit('get-live-streams', {userId: user?._id, page: livePage, limit: 10});
     }
-  };
-
-  useEffect(() => {
-   console.log('useEffect Called')
-    getAllLiveStream();
-    
-  }, [liveStreamData]);
+  }, [isFetchingLive, liveHasNextPage, livePage, user?._id]);
+  
+  // Fix 4: Remove the problematic useEffect that was causing issues
+  // Delete or comment out this useEffect:
+  
+  
+  
+ 
+  
   return (
     <View className="flex-1 bg-white px-6">
       <Text />

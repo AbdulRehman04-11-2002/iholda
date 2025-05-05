@@ -54,6 +54,7 @@ const SignInScreen = () => {
             onChangeText={setPassword}
             placeholder="password"
             customInputClass="text-white py-5 text-18 text-center"
+            secureTextEntry={true}
           />
           <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
           <Button

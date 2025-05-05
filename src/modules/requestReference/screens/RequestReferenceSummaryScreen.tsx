@@ -37,7 +37,7 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
       });
     }
   };
-
+console.log(userData.basicVerification, 'BasicVerify')
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-6">

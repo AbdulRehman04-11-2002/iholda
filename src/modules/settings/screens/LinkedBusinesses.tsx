@@ -76,12 +76,13 @@ const LinkedBusinesses = ({ navigation }: any) => {
               data={businessDetails}
               keyExtractor={(_, index) => index.toLocaleString()}
               renderItem={({ item }) => {
+                console.log(item?.photos[0], 'Item.photos[0]')
                 return (
                   <View className="flex-row justify-between items-center mb-[23.33px]">
                     <View className="flex-row items-center gap-[5.1px]">
                       <Image
                         className="rounded-[9.8px] w-[58.89px] h-[58.89px]"
-                        source={{ uri: getImageLink(item?.photos[0].mediaId) }}
+                        source={{ uri: item?.photos[0]}}
                       />
                       <View>
                         <Text className=" font-semibold text-[16.33px] leading-[16.9] text-black opacity-[0.7]">

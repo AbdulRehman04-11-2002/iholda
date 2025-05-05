@@ -173,23 +173,31 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   const handleCreateMet = async (filesData: any, adrs: LocationAddress, l: any) => {
+    // Early validation
     if (!matchedUser || !user?.user?._id) {
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-
+  
+    // Error handling for inappropriate content
     if (filesData?.status === 400) {
       Alert.alert('Error', 'Unable to upload, your met contains inappropriate content.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
+    
+    // General error handling
     if (filesData?.status !== 200) {
       Alert.alert('Error', 'Something went wrong.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-    console.log(filesData?.resData.data?.data, 'formedia')
-    const getMeida = () => {
+  
+    // Update progress to 98% during API call preparation
+    dispatch(updateProgress({ id: filesData?.id, progress: 98 }));
+    
+    // Helper function to get media data
+    const getMedia = () => {
       // For video files
       if (filesData?.resData.data?.data?.video && filesData.resData.data.data.video.length > 0) {
         return filesData.resData.data.data.video.map((videoUrl) => {
@@ -219,14 +227,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       }
       // Return empty array if no media found
       return [];
-    }
-
-
+    };
+  
     const reqobj: any = {
-      
       post: {
         visibility: 'Public',
-        media: getMeida(),
+        media: getMedia(),
       },
       users: [{ user: user.user?._id }, { user: matchedUser?.user._id }],
       metBefore: matchedUser.metBefore,
@@ -236,92 +242,99 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         coordinates: [l?.longitude, l?.latitude],
       },
     };
-    console.log(filesData?.resData.data, 'filesData?.resData.data');
+    
     if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
-    const videothumbnail = filesData?.resData.data?.data?.thumbnail[0];
-    if (videothumbnail) reqobj.post['thumbnail'] = {mediaType:'image/jpeg',mediaId:videothumbnail};
-    console.log(reqobj, 'reqobj');
-    mutateAsync(reqobj, {
-      onSuccess: data => {
-        console.log('🚀 ~ postData ~ data:', data);
-        const responseData = data.data.met;
-        const metUsers = responseData?.metUsers || [];
-
-        const createdByUser = metUsers.find(user => user._id === responseData?.createdBy) || {};
-
-        const formattedData = {
-          _id: responseData?.post?._id,
-          user: {
-            _id: createdByUser?._id,
-            userName: createdByUser?.userName,
-            firstName: createdByUser?.firstName,
-            lastName: createdByUser?.lastName || 'null',
-            photo: createdByUser?.photo,
-            location: {
-              type: 'Point',
-              coordinates: responseData?.location?.coordinates || [],
-            },
-            isDeleted: createdByUser?.isDeleted,
-            deactivated: createdByUser?.deactivated,
+    
+    const videothumbnail = filesData?.resData.data?.data?.thumbnail?.[0];
+    if (videothumbnail) reqobj.post['thumbnail'] = {mediaType:'image/jpeg', mediaId:videothumbnail};
+    
+    // Update progress to 99% before API call
+    dispatch(updateProgress({ id: filesData?.id, progress: 99 }));
+  
+    try {
+      const response = await mutateAsync(reqobj);
+      const responseData = response.data.met;
+      const metUsers = responseData?.metUsers || [];
+      const createdByUser = metUsers.find(user => user._id === responseData?.createdBy) || {};
+  
+      const formattedData = {
+        _id: responseData?.post?._id,
+        user: {
+          _id: createdByUser?._id,
+          userName: createdByUser?.userName,
+          firstName: createdByUser?.firstName,
+          lastName: createdByUser?.lastName || 'null',
+          photo: createdByUser?.photo,
+          location: {
+            type: 'Point',
+            coordinates: responseData?.location?.coordinates || [],
           },
-          text: responseData?.post?.text,
-          subText: responseData?.post?.subText,
-          media: responseData?.post?.media,
-          mediaType: responseData?.post?.mediaType,
-          audio: responseData?.post?.audio,
-          thumbnail: responseData?.post?.thumbnail,
-          visibility: responseData?.post?.visibility,
-          hexCode: responseData?.post?.hexCode,
-          sharedPost: responseData?.post?.sharedPost,
-          sharedBy: responseData?.post?.sharedBy,
-          shareCount: responseData?.post?.shareCount,
-          bookMarkedUsers: responseData?.post?.bookMarkedUsers,
-          bookmarkCount: responseData?.post?.bookmarkCount,
-          comments: responseData?.post?.comments,
-          commentedUsers: responseData?.post?.commentedUsers,
-          downloadedBy: responseData?.post?.downloadedBy,
-          taggedUsers: responseData?.post?.taggedUsers,
-          userQuiz: responseData?.post?.userQuiz,
-          met: responseData?.post?.met,
-          metUsers: metUsers.map(user => ({
-            _id: user?._id,
-            userName: user?.userName,
-            firstName: user?.firstName,
-            lastName: user?.lastName || 'null',
-            photo: user?.photo,
-            metCount: user?.metCount,
-            metPeopleCount: user?.metPeopleCount,
-            isDeleted: user?.isDeleted,
-            createdAt: user?.createdAt,
-            deactivated: user?.deactivated,
-          })),
-          rating: responseData?.post?.rating,
-          reportedUsers: responseData?.post?.reportedUsers,
-          isUploaded: responseData?.post?.isUploaded,
-          isDeleted: responseData?.post?.isDeleted,
-          viewCount: responseData?.post?.viewCount,
-          createdAt: responseData?.createdAt,
-          updatedAt: responseData?.updatedAt,
-          isLiked: false,
-          isBookmarked: false,
-          isCommented: false,
-          compositeScore: null,
-          likeCount: 0,
-          commentCount: 0,
-        };
-
-        console.log('🚀 ~ postData70 ~ data:', JSON.stringify(formattedData, null, 2));
-
-        dispatch(completeProgress({ id: filesData?.id }));
-        dispatch(saveNewPost(formattedData));
-      },
-      onError: (err: any) => {
+          isDeleted: createdByUser?.isDeleted,
+          deactivated: createdByUser?.deactivated,
+        },
+        text: responseData?.post?.text,
+        subText: responseData?.post?.subText,
+        media: responseData?.post?.media,
+        mediaType: responseData?.post?.mediaType,
+        audio: responseData?.post?.audio,
+        thumbnail: responseData?.post?.thumbnail,
+        visibility: responseData?.post?.visibility,
+        hexCode: responseData?.post?.hexCode,
+        sharedPost: responseData?.post?.sharedPost,
+        sharedBy: responseData?.post?.sharedBy,
+        shareCount: responseData?.post?.shareCount,
+        bookMarkedUsers: responseData?.post?.bookMarkedUsers,
+        bookmarkCount: responseData?.post?.bookmarkCount,
+        comments: responseData?.post?.comments,
+        commentedUsers: responseData?.post?.commentedUsers,
+        downloadedBy: responseData?.post?.downloadedBy,
+        taggedUsers: responseData?.post?.taggedUsers,
+        userQuiz: responseData?.post?.userQuiz,
+        met: responseData?.post?.met,
+        metUsers: metUsers.map(user => ({
+          _id: user?._id,
+          userName: user?.userName,
+          firstName: user?.firstName,
+          lastName: user?.lastName || 'null',
+          photo: user?.photo,
+          metCount: user?.metCount,
+          metPeopleCount: user?.metPeopleCount,
+          isDeleted: user?.isDeleted,
+          createdAt: user?.createdAt,
+          deactivated: user?.deactivated,
+        })),
+        rating: responseData?.post?.rating,
+        reportedUsers: responseData?.post?.reportedUsers,
+        isUploaded: responseData?.post?.isUploaded,
+        isDeleted: responseData?.post?.isDeleted,
+        viewCount: responseData?.post?.viewCount,
+        createdAt: responseData?.createdAt,
+        updatedAt: responseData?.updatedAt,
+        isLiked: false,
+        isBookmarked: false,
+        isCommented: false,
+        compositeScore: null,
+        likeCount: 0,
+        commentCount: 0,
+      };
+  
+      // Finally complete progress after everything is done
+      dispatch(completeProgress({ id: filesData?.id }));
+      dispatch(saveNewPost(formattedData));
+      
+    } catch (err: any) {
+      let errorMessage = 'Something went wrong';
+      
+      try {
         const errorMessageObject = JSON.parse(err?.message);
-        const errorMessage = errorMessageObject?.message;
-        Alert.alert('Error', errorMessage);
-        dispatch(completeProgress({ id: filesData?.id }));
-      },
-    });
+        errorMessage = errorMessageObject?.message || errorMessage;
+      } catch (parseErr) {
+        console.error('Error parsing error message:', parseErr);
+      }
+      
+      Alert.alert('Error', errorMessage);
+      dispatch(completeProgress({ id: filesData?.id }));
+    }
   };
 
   async function getVideoThumbnail(arrayOfObjects: any[]) {
@@ -443,21 +456,50 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       uploadFile(
         uploadData,
         (data, responseId) => {
-          handleCreateMet(
-            {
-              status: data?.statusCode,
-              resData: data,
-              id: responseId,
-            },
-            adrs,
-            l
-          );
+          try {
+            // Process the upload response before marking as complete
+            if (data?.statusCode && data?.statusCode !== 200) {
+              // Handle error response
+              console.error('Upload failed with status:', data?.statusCode);
+              dispatch(completeProgress({ id: responseId || id }));
+              Toast.show({
+                type: 'error',
+                text1: 'Upload failed',
+                text2: 'Server returned an error.',
+              });
+              return;
+            }
+            
+            // Only update progress to 100 if we're sure handleCreateMet will be called
+            dispatch(updateProgress({ id: responseId || id, progress: 95 }));
+            
+            // Now call handleCreateMet which will handle completion
+            handleCreateMet(
+              {
+                status: data?.statusCode,
+                resData: data,
+                id: responseId || id,
+              },
+              adrs,
+              l
+            );
+          } catch (error) {
+            console.error('Error processing upload response:', error);
+            dispatch(completeProgress({ id: responseId || id }));
+            Toast.show({
+              type: 'error',
+              text1: 'Upload processing failed',
+              text2: 'There was an error processing your upload.',
+            });
+          }
         },
         id,
-        (progressId, uploadProgress:any) => {
+        (progressId, uploadProgress) => {
+          // Only update progress up to 90% during upload
+          // This leaves room for the final processing
           const scaledProgress = isVideo
-            ? Math.min(100, 45 + Math.round(uploadProgress * 55))
-            : Math.min(100, uploadProgress);
+            ? Math.min(90, 45 + Math.round(uploadProgress * 45))
+            : Math.min(90, Math.round(uploadProgress * 90));
           dispatch(updateProgress({ id: progressId, progress: scaledProgress }));
         },
         user?.accessToken

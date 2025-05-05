@@ -31,7 +31,9 @@ import type { RootState } from "../../../store/store";
 import { useNavigation } from "@react-navigation/native";
 import Api from "../../../services/Api";
 import Toast from "react-native-toast-message";
-
+import SuccessModal from "../components/SuccessOrderModal";
+import RequiredInfoModal from "../components/RequiredInfoModal";
+import MessageModal from "../components/MessageModal";
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -53,7 +55,10 @@ const CheckoutScreen = ({ route }) => {
   // Check if we're coming from product detail with direct purchase
   const directPurchase = route.params?.directPurchase;
   const directProduct = route.params?.product;
-  
+  const [visible, setVisible] = useState(false)
+  const [requiredInfoModal, showRequiredInfoModal] = useState(false)
+  const [messageModal, showMessageModal] = useState(false)
+  const [messageModalNo, setMessageModalNo] = useState (1)
   // State for submitting order
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
@@ -232,18 +237,23 @@ const CheckoutScreen = ({ route }) => {
   // Handle Order Now button press
   const handleOrderNow = async () => {
     if (!selectedUserId) {
-      Toast.show({
-        type: 'error',
-        text1: 'Please select who to deliver to',
-      });
+     showRequiredInfoModal(true)
       return;
     }
   
     if (!delivery.deliveryAddress) {
-      Toast.show({
-        type: 'error',
-        text1: 'Please enter a delivery address',
-      });
+      showRequiredInfoModal(true)
+      return;
+    }
+
+    if (!paymentMethod) {
+      showRequiredInfoModal(true)
+      return;
+    }
+
+    if (paymentMethod === 'friend_pay' && messageModalNo < 2) {
+      showMessageModal(true)
+      setMessageModalNo(1)
       return;
     }
   
@@ -264,24 +274,23 @@ const CheckoutScreen = ({ route }) => {
       
       if (response.status) {
         // Order was successful
-        Toast.show({
-          type: 'success',
-          text1:  response.message || "Your order has been placed successfully!",
-        });
+
+        setVisible(true)
+        
         // Clear cart and direct purchase items
-        if (isDirectPurchaseMode) {
-            //this is logic of removing direct purchase items from cart
-            // removeDirectPurchaseItem: (state, action: PayloadAction<number>) => {
-            //     const index = action.payload;
-            //     state.directPurchaseItems = state.directPurchaseItems.filter((_, i) => i !== index);
-            //   },
-          // clear all direct purchase
-          productsToShow.forEach((item,index) => {
-          dispatch(removeDirectPurchaseItem(index));
-          });
-        }else{
-          dispatch(removeAllFromCart());
-        }
+        // if (isDirectPurchaseMode) {
+        //     //this is logic of removing direct purchase items from cart
+        //     // removeDirectPurchaseItem: (state, action: PayloadAction<number>) => {
+        //     //     const index = action.payload;
+        //     //     state.directPurchaseItems = state.directPurchaseItems.filter((_, i) => i !== index);
+        //     //   },
+        //   // clear all direct purchase
+        //   productsToShow.forEach((item,index) => {
+        //   dispatch(removeDirectPurchaseItem(index));
+        //   });
+        // }else{
+        //   dispatch(removeAllFromCart());
+        // }
         // removeFromCart: (state, action: PayloadAction<{ productId: string, variantId: string }>) => {
             //   const { productId, variantId } = action.payload;
             //   state.items = state.items.filter(
@@ -293,7 +302,7 @@ const CheckoutScreen = ({ route }) => {
             // },
          // Clear cart items
        
-        navigation.navigate("FeedStack");
+       
       } else {
         console.log(response, 'responseData')
         // API returned failure status
@@ -306,6 +315,19 @@ const CheckoutScreen = ({ route }) => {
       setIsSubmitting(false);
     }
   };
+
+  const onCLose = () =>{
+    setVisible(false)
+    navigation.navigate("FeedStack");
+  }
+
+  const requiredModalClose = () => {
+    showRequiredInfoModal(false)
+  }
+
+  const messageModalClose = () => {
+    showMessageModal(false)
+  }
 
   const renderProduct = (item, index) => (
     <View key={`${item._id || index}-${item.variantId || index}`} className="flex-row items-center p-3 border-b border-gray-200 bg-[#F4F4F4] mb-3 rounded-2xl">
@@ -357,6 +379,9 @@ const CheckoutScreen = ({ route }) => {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
+      <SuccessModal visible={visible} onClose={onCLose}/>
+      <RequiredInfoModal visible={requiredInfoModal} onClose={requiredModalClose}/>
+      <MessageModal visible={messageModal} onClose={messageModalClose} setMessageModalNo={setMessageModalNo}/>
       {/* Header */}
       <View className="flex-row items-center p-4 border-b border-gray-200">
   {/* Left side - Back with icon */}
@@ -417,7 +442,7 @@ const CheckoutScreen = ({ route }) => {
                   <Icon name="chevron-right" size={20} className="mt-[1px]"/>
                 </View>
               </View>
-              <Text className="text-gray-600">{selectedUser?.fullname ? selectedUser?.fullname : "Not selected"}</Text>
+              <Text className="text-gray-600">{selectedUser?.userName ? selectedUser?.userName : "Not selected"}</Text>
             </TouchableOpacity>
 
             {/* Delivery method options */}

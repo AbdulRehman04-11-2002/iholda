@@ -1970,7 +1970,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     }
   };
 
-  agoraToken = async ({ channelName, role }: { channelName: string; role: string }) => {
+  agoraToken = async ({ channelName, role, userId }: { channelName: string; role: string; userId: string }) => {
     console.log('agora token', channelName, role);
     try {
       const url = `goLive/get-agora-token`;
@@ -1978,7 +1978,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       const headers = {
         accessToken: this.token,
       };
-      const response = await this.externalApi.url(url).headers(headers).post({ channelName, role }).json();
+      const response = await this.externalApi.url(url).headers(headers).post({ channelName, role, userId }).json();
       console.log('🚀 ~ ApiClass ~ response:', response);
       return response;
     } catch (error) {

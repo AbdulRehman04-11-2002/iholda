@@ -201,6 +201,7 @@ const ActivityScreen = () => {
     const data = {
       channelName,
       role: role,
+      userId:user?._id
     };
 
     const response = await Api.agoraToken(data)

@@ -151,7 +151,77 @@ const ProfilePostItem = ({
     );
   }
 
-  // Existing logic for other tabs
+  // For Bookmarks (activeIndex === 3)
+  if (activeIndex === 3) {
+    // Get entityDetails which contains the post and user data
+    const entityDetails = item?.entityDetails || {};
+    const bookmarkMedia = entityDetails?.media || [];
+    const thumbnail = entityDetails?.thumbnail?.mediaId || null;
+    
+    // Get user from entityDetails
+    const postUser = entityDetails?.user || {};
+
+    return (
+      <TouchableOpacity
+        onPress={() => {
+          // Navigate to FeedDetailView for bookmarks
+          navigation.navigate('FeedDetailView', { 
+            item: {
+              users: [{ user: postUser }],
+              bookmark: { ...item, post: entityDetails, users: [{ user: postUser }], media: bookmarkMedia }
+            }
+          });
+        }}
+        style={[
+          {
+            height: width / 2.4,
+            width: width / 3,
+            marginRight: 2,
+            marginBottom: 2,
+            overflow: 'hidden',
+          },
+        ]}>
+        {!bookmarkMedia || !bookmarkMedia[0] ? (
+          <View className="h-full w-full bg-gray-300" />
+        ) : bookmarkMedia[0]?.mediaType?.includes('image') ? (
+          <Image
+            className="h-full w-full"
+            source={{
+              uri: bookmarkMedia[0]?.mediaId,
+            }}
+          />
+        ) : (
+          <Image
+            className="h-full w-full"
+            source={{
+              uri: thumbnail
+            }}
+          />
+        )}
+        
+        {/* User info at bottom of bookmark item */}
+        <View className="absolute z-20 bottom-0 left-0 pl-2 py-2 w-full flex-row overflow-hidden items-center bg-black-o-20">
+          <View className="flex-row items-center">
+            <View className="rounded-full border-2 border-saffron mr-2">
+              <View className="rounded-full border-2 border-white">
+                <Image
+                  source={{
+                    uri: postUser?.photo || '',
+                  }}
+                  className="rounded-full h-6 w-6"
+                />
+              </View>
+            </View>
+          </View>
+          <Text numberOfLines={1} className={text({ type: 'b10', class: 'w-1/2 text-white' })}>
+            {postUser?.userName || 'User'}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  }
+
+  // Existing logic for other tabs (activeIndex === 0 or other values)
   const userQuiz = item?.post?.userQuiz ?? item?.userQuiz;
   const met = item?.post?.met ?? item?.met;
 
@@ -169,21 +239,15 @@ const ProfilePostItem = ({
     ? quizUsers
     : item?.users
     ? item?.users
-    : [{ user: item?.user }];
+    : [{ user: item?.user || item?.entityDetails?.user }];
 
   const otherUser = users.find((e: any) => e?.user?._id !== user?._id);
 
-  const itemMediaLinks = item?.media ?? item?.post?.media;
-
-
   const media = item?.entityDetails?.media ?? item?.media; 
-  console.log(item)
-  console.log(media,'item')
- console.log(item?.thumbnail?.mediaId,'thumbnail')
-
-  // Handle navigation for other tabs
+  
+  // Handle navigation for moments tab
   const handleNavigation = () => {
-    if (activeIndex === 3 || activeIndex === 0) {
+    if (activeIndex === 0) {
       // Navigate to FeedDetailView for moments tab
       navigation.navigate('FeedDetailView', { 
         item: {
@@ -219,7 +283,7 @@ const ProfilePostItem = ({
         <Image
           className="h-full w-full"
           source={{
-            uri:item?.thumbnail?.mediaId || item?.entityDetails?.thumbnail?.mediaId 
+            uri: item?.thumbnail?.mediaId || item?.entityDetails?.thumbnail?.mediaId 
           }}
         />
       )}
@@ -240,37 +304,7 @@ const ProfilePostItem = ({
           </Text>
         </View>
       ) : null}
-      {activeIndex === 3 ? (
-        <View className="absolute z-20 bottom-0 left-0 pl-2 py-2 w-full flex-row overflow-hidden items-center bg-black-o-20">
-          <View className="flex-row items-center">
-            <View className={`rounded-full border-2 border-saffron ${users[1] ? '' : 'mr-2'}`}>
-              <View className="rounded-full border-2 border-white">
-                <Image
-                  source={{
-                    uri: users[0].user?.[0]?.photo ?? '',
-                  }}
-                  className="rounded-full h-6 w-6 "
-                />
-              </View>
-            </View>
-            {users[1] ? (
-              <View className="overflow-hidden rounded-full border-2 border-green-500 right-2">
-                <View className="overflow-hidden rounded-full border-2 border-white ">
-                  <Image
-                    source={{
-                      uri:users[1]?.user?.[0]?.photo ?? '',
-                    }}
-                    className=" rounded-full h-6 w-6"
-                  />
-                </View>
-              </View>
-            ) : null}
-          </View>
-          <Text numberOfLines={1} className={text({ type: 'b10', class: 'w-1/2 text-white' })}>
-            {users[1] ? `with ${users[1]?.user?.[0].userName}` : users[0].user?.[0]?.userName}
-          </Text>
-        </View>
-      ) : activeIndex !== 0 ? (
+      {activeIndex !== 0 && activeIndex !== 3 ? (
         <View className="absolute z-20 bottom-0 right-0 pl-2 py-2 w-full flex-row overflow-hidden items-center justify-end mr-2">
           <View className="flex-row">
             <View className="rounded-full border-[1px] border-white mr-1">

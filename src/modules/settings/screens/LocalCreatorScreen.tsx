@@ -36,7 +36,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
       }
     }
   };
-
+  console.log(data, 'basicData')
   const { metCount, cp, localReviewCount, followersCount }:any = data ? data.data : {};
 
   return (
@@ -57,6 +57,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
           status={user?.isCommunityVerified !== 'verified' ? '' : 'completed'}
           crossIcon={true}
           title={'Community verification'}
+          onPress={()=>navigation.navigate('CommunityVerification')}
         />
         <StatusBarItem
           spacing={5}
@@ -76,6 +77,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
           subTextColor={metCount >= 10 ? 'black' : '#FF0000'}
           subText={`${metCount}/10`}
           title={'Meet people'}
+          onPress={() => navigation.navigate('MomentsStack')}
         />
         <StatusBarItem
           spacing={5}
@@ -133,9 +135,11 @@ const LocalCreatorScreen = ({ navigation }: any) => {
         onpress={() => setCommunityPoints(false)}
         visible={communityPoints}
         onClose={() => setCommunityPoints(false)}
-        onpress2={() => setCommunityPoints(false)}
+        onpress2={() => {setCommunityPoints(false);
+          navigation.navigate('Community');
+        }}
         title="Notice!"
-        desc="You do not have the requi#FF0000 community points of 400"
+        desc="You do not have the required community points of 400"
         btnText1="Cancel"
         btnText2="Earn community points"
       />

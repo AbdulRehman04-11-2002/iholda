@@ -32,19 +32,36 @@ const FollowersScreen = ({ route, navigation }: any) => {
   const otherUserId = route.params?.userId;
   const otherUsername = route.params?.userName;
   const dispatch = useDispatch();
+  
+  // Determine which user ID to use for API calls
+  const targetUserId = otherUserId || user?._id;
   const isMe = (id: string) => id === user?._id;
-console.log(user, 'user');
-console.log(otherUserId, 'otherUserId');
+
   async function getData() {
     setIsLoading(true);
     try {
       let res;
-      if (tabIndex === 0) res = await Api.getFollowers(otherUserId);
-      else if (tabIndex === 1) res = await Api.getMets(otherUserId);
-      else res = await Api.getSuggestions();
-      // console.log('🚀 ~ file: FollowersScreen.tsx:15 ~ getData ~ res:', res);
-      setData(res?.data?.users);
-      setDummyData(res?.data?.data);
+      if (tabIndex === 0) {
+        // For Followers tab, always use the target user ID
+        res = await Api.getFollowers(targetUserId);
+        setData(res?.data?.users || []);
+        setDummyData(res?.data?.users || []);
+      } else if (tabIndex === 1) {
+        // For Met tab, always use the target user ID
+        res = await Api.getMets(targetUserId);
+        console.log(res, 'MetsRes')
+        // Make sure we're using the correct data structure from the API response
+        setData(res?.data?.users || res?.data?.data || []);
+        setDummyData(res?.data?.users || res?.data?.data || []);
+      } else {
+        // Suggestions tab
+        res = await Api.getSuggestions();
+        // Make sure we're using the correct data structure from the API response
+        setData(res?.data?.users || res?.data?.data || []);
+        setDummyData(res?.data?.users || res?.data?.data || []);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
     } finally {
       setIsLoading(false);
     }
@@ -57,36 +74,30 @@ console.log(otherUserId, 'otherUserId');
     }
 
     const query = q.toLowerCase();
-    const filteredData = dumyData.filter(d => d.userName?.toLowerCase().includes(query));
+    const filteredData = dumyData.filter(d => {
+      // Make sure we're checking a valid username property
+      const username = d.userName || d.username || '';
+      return username.toLowerCase().includes(query);
+    });
 
     setData(filteredData);
   };
+  
   const followUnfollowUser = async (userId: string, followed: boolean) => {
     try {
       const res = await Api.followUnFollowUseer(userId, followed);
       getData();
     } catch (error) {
-      // console.log('🚀 ~ followUnfollowUser ~ error:', error);
+      console.error('Error following/unfollowing user:', error);
     }
   };
 
-  // useEffect(() => {
-  //   const backAction = () => {
-  //     if (navigation.canGoBack()) {
-  //       navigation.goBack();
-  //       return true;
-  //     }
-  //     return false;
-  //   };
-
-  //   const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-
-  //   return () => backHandler.remove();
-  // }, [navigation]);
-
+  // Reset data when tab changes or user changes
   useEffect(() => {
+    setData([]);
+    setDummyData([]);
     getData();
-  }, [tabIndex]);
+  }, [tabIndex, targetUserId]);
 
   return (
     <View className="bg-white flex-1">
@@ -127,7 +138,6 @@ console.log(otherUserId, 'otherUserId');
             textAlign: 'right',
             paddingRight: 50,
           }}
-          // value={searchTxt}
           onChangeText={search}
           placeholderTextColor={colors['black-o-30']}
           placeholder="search"
@@ -140,27 +150,31 @@ console.log(otherUserId, 'otherUserId');
       ) : (
         <FlatList
           data={data}
-          keyExtractor={key => key._id}
+          keyExtractor={item => item?._id || Math.random().toString()}
           renderItem={({ item }) => {
-            const isFollowed = item?.followers?.includes(user?._id);
-
-            if (!item.userName) return null;
-            console.log(item, 'item');
+            // Handle different possible field names across different API responses
+            const userName = item?.userName || item?.username || '';
+            const firstName = item?.firstName || item?.first_name || item?.name || '';
+            const photo = item?.photo || item?.profilePic || item?.avatar || '';
+            const userId = item?._id || item?.userId || '';
+            const isFollowed = item?.isFollowed || (item?.followers && item?.followers.includes(user?._id));
+            const isFollowingMe = item?.following && item?.following.includes(user?._id);
+            
+            if (!userName) return null;
+            
             return (
               <TouchableOpacity
                 onPress={() => {
-                  const isCurrentUser = isMe(item?._id ?? '');
+                  const isCurrentUser = isMe(userId);
                   if (!isCurrentUser) {
-                    dispatch(setOtherUserProfileId(item?._id));
+                    dispatch(setOtherUserProfileId(userId));
                   }
                   navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
                 }}
                 className="p-2 flex-row items-center px-4">
                 <Image
                   source={{
-                    uri: item?.photo
-                      ? item?.photo
-                      : 'https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.bsn.eu%2Fuser-icon-image-placeholder%2F&psig=AOvVaw3CU3e9gk1WGti5wlvQgzWM&ust=1702178296302000&source=images&cd=vfe&opi=89978449&ved=0CBIQjRxqFwoTCPjImMKygYMDFQAAAAAdAAAAABAD',
+                    uri: photo || 'https://www.bsn.eu/wp-content/uploads/2016/12/user-icon-image-placeholder.jpg',
                   }}
                   resizeMode="cover"
                   style={{
@@ -172,26 +186,25 @@ console.log(otherUserId, 'otherUserId');
                   }}
                 />
                 <View style={{ flex: 1 }}>
-                  <Text className="font-semibold">{item.userName}</Text>
-                  <Text className="text-gray-500">{item?.firstName}</Text>
+                  <Text className="font-semibold">{userName}</Text>
+                  <Text className="text-gray-500">{firstName}</Text>
                 </View>
                 <View>
-                  {item?._id === user?._id ? null : (
+                  {userId === user?._id ? null : (
                     <TouchableOpacity
                       onPress={() => {
-                      followUnfollowUser(item?._id, item?.isFollowed);
+                        followUnfollowUser(userId, isFollowed);
                       }}
-                      // onPress={() => followUnfollowUser("656571028ac948743d233af7", true)}
-                      className={item?.isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
+                      className={isFollowed ? 'bg-[#eeeeee]' : 'bg-[#52c3ff]'}
                       style={{
                         paddingVertical: 5,
                         paddingHorizontal: 15,
                         borderRadius: 5,
                       }}>
                       <Text style={{ fontSize: 13 }}>
-                        {item?.isFollowed
+                        {isFollowed
                           ? 'Following'
-                          : item?.following?.includes(user?._id)
+                          : isFollowingMe
                           ? 'Follow back'
                           : 'Follow'}
                       </Text>
@@ -202,62 +215,12 @@ console.log(otherUserId, 'otherUserId');
             );
           }}
           ListEmptyComponent={() => (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 16, color: 'black', flex: 1 }}>No users found</Text>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: 50 }}>
+              <Text style={{ fontSize: 16, color: 'black' }}>No users found</Text>
             </View>
           )}
         />
       )}
-      {/* <View className="p-2 flex-row items-center px-4">
-        <Image
-          source={{
-            uri: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?cs=srgb&dl=pexels-simon-robben-614810.jpg&fm=jpg',
-          }}
-          resizeMode="cover"
-          style={{ width: 40, height: 40, borderRadius: 50, marginHorizontal: 10 }}
-        />
-        <View style={{ flex: 1 }}>
-          <Text className="font-semibold">bauga</Text>
-          <Text className="text-gray-500">Full name here</Text>
-        </View>
-        <View>
-          <TouchableOpacity
-            className="bg-[#52c3ff]"
-            style={{ paddingVertical: 5, paddingHorizontal: 15, borderRadius: 5 }}>
-            <Text style={{ fontSize: 13 }}>Follow</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <View className="p-2 flex-row items-center px-4">
-        <Image
-          source={{
-            uri: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?cs=srgb&dl=pexels-simon-robben-614810.jpg&fm=jpg',
-          }}
-          resizeMode="cover"
-          style={{ width: 40, height: 40, borderRadius: 50, marginHorizontal: 10 }}
-        />
-        <View style={{ flex: 1 }}>
-          <Text className="font-semibold">bauga</Text>
-          <Text className="text-gray-500">Full name here</Text>
-        </View>
-        <View>
-          <TouchableOpacity
-            className="bg-[#52c3ff]"
-            style={{ paddingVertical: 5, paddingHorizontal: 15, borderRadius: 5 }}>
-            <Text style={{ fontSize: 13 }}>Follow</Text>
-          </TouchableOpacity>
-        </View>
-      </View> */}
-
-      {/* <FlatList
-        data={data}
-        renderItem={({ item, index }) => (
-         
-        )}
-      /> */}
-
-      {/* {tabIndex === 1 && <Meetups />}
-      {tabIndex === 2 && <TeamUp />} */}
     </View>
   );
 };

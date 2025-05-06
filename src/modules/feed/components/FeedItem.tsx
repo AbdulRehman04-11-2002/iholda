@@ -450,23 +450,13 @@ const FeedItem = ({
             });
           }}
           onPressLike={() => {
-           
-           !liked ? likePost(
+            setLikesCount(prev => (liked ? prev - 1 : prev + 1));
+            setLiked(prev => !prev);
+            likePost(
               { entity: id, entityType: 'post' },
               {
                 onSuccess() {
                   console.log('Success');
-                  setLikesCount(prev => prev + 1);
-                  setLiked(true);
-                },
-              }
-            ) : unLikePost(
-              { entity: id, entityType: 'post' },
-              {
-                onSuccess(data) {
-                  setLikesCount(prev => prev - 1);
-                  setLiked(false);
-                  console.log('unlikedata', data);
                 },
               }
             );

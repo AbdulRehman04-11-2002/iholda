@@ -1490,9 +1490,9 @@ getOrderDetails = async (orderId: string): Promise<any> => {
   getMets = async (userId?: string): Promise<{ data: any }> =>
     await this.externalApi
       .url(`met/users${userId ? `?userId=${userId}` : ''}`)
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+      .headers({
+         ...this._getAuthorization(),
+       })
       .get()
       .json(result => result);
 
@@ -1515,17 +1515,17 @@ getOrderDetails = async (orderId: string): Promise<any> => {
   getMets0 = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('met/users')
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+       .headers({
+         ...this._getAuthorization(),
+       })
       .get()
       .json(result => result);
   getSuggestions = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('user/suggestions')
-      // .headers({
-      //   ...this._getAuthorization(this.token),
-      // })
+       .headers({
+         ...this._getAuthorization(),
+       })
       .get()
       .json(result => result);
 
@@ -1633,11 +1633,11 @@ getOrderDetails = async (orderId: string): Promise<any> => {
   //     .json(result => result);
   likeUnlikePost = async (reqBody: { entity: string, entityType: string }): Promise<any> =>
     await this.externalApi
-      .url('like')
+      .url(`post/boost-like/${reqBody.entity}`)
       // .headers({
       //   ...this._getAuthorization(this.token),
       // })
-      .put(reqBody)
+      .put()
       .json(result => result);
       // Fix for the wretch implementation
       UnlikePost = async (reqBody: { entity: string, entityType: string }) => {

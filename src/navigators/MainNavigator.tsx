@@ -74,6 +74,7 @@ import CoBuyersScreen from '../modules/CartActivity/screens/CoBuyersScreen';
 import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogScreen';
 import { useEffect } from 'react';
 import SellLiveScreen from '../modules/moments/screens/SellLiveScreen';
+import CommunityVerification from '../modules/requestReference/screens/CommunityVerification';
 
 const storage = new MMKV();
 
@@ -382,6 +383,10 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             name="OtherUserProfileMain"
             component={OtherUserProfileScreen}
           />
+          <MainStack.Screen
+          options={commonOptions}
+          name='CommunityVerification'
+          component={CommunityVerification} />
           <MainStack.Screen
             options={commonOptions}
             name="SlideVideoView"

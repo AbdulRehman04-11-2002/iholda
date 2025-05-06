@@ -65,7 +65,7 @@ export const ChangePinScreen = () => {
                 handleChange={handleChange('oldPassword')}             
                 value={values.oldPassword}
                 error={errors.oldPassword}
-              
+                secureTextEntry={true}
               />
               <CustomSettingsInput
                 label="New password"
@@ -74,7 +74,7 @@ export const ChangePinScreen = () => {
                 handleChange={handleChange('newPassword')}      
                 value={values.newPassword}
                 error={errors.newPassword}
-                
+                secureTextEntry={true}
               />
               <CustomSettingsInput
                 label="Confirm password"
@@ -83,7 +83,7 @@ export const ChangePinScreen = () => {
                 handleChange={handleChange('confirmPassword')}
                 value={values.confirmPassword}
                 error={errors.confirmPassword}
-            
+                secureTextEntry={true}
               />
               <View
                 style={{

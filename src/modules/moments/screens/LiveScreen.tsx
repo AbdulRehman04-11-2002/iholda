@@ -229,6 +229,7 @@ const LiveScreen = ({ navigation, route }: any) => {
         agoraEngine.registerEventHandler({
           onJoinChannelSuccess: (connection, elapsed) => {
             console.log(`Successfully joined channel: ${connection.channelId}, elapsed: ${elapsed}ms`);
+            
             setIsJoined(true);
           },
           onUserJoined: (connection, remoteUid, elapsed) => {

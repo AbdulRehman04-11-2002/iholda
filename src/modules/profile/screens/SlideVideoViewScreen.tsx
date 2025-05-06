@@ -40,15 +40,18 @@ export const SlideViewScreen = ({ route, navigation }) => {
 
   const startPlayback = async () => {
     console.log(audio, 'audio')
-    const audioUri = getAudioLink(audio.mediaId);
-    if (audioUri) {
-      await audioRecorderPlayer.startPlayer(audioUri);
-      audioRecorderPlayer.addPlayBackListener(e => {
-        if (e.currentPosition === e.duration) {
-          stopAudio();
-        }
-      });
-      setIsAudioPlaying(true);
+    // Only attempt to play audio if it exists and has a mediaId
+    if (audio && audio.mediaId) {
+      const audioUri = getAudioLink(audio.mediaId);
+      if (audioUri) {
+        await audioRecorderPlayer.startPlayer(audioUri);
+        audioRecorderPlayer.addPlayBackListener(e => {
+          if (e.currentPosition === e.duration) {
+            stopAudio();
+          }
+        });
+        setIsAudioPlaying(true);
+      }
     }
   };
 
@@ -69,10 +72,10 @@ export const SlideViewScreen = ({ route, navigation }) => {
   }, [audio]);
 
   const userFirst = {
-    avatar: {
+    avatar: videoDetails?.sender?.photo?.mediaId ? {
       mediaId: videoDetails?.sender?.photo?.mediaId,
       mediaType: videoDetails?.sender?.photo?.mediaType,
-    },
+    } : null,
     username: videoDetails?.sender?.userName,
   };
 
@@ -111,22 +114,36 @@ export const SlideViewScreen = ({ route, navigation }) => {
   const text = videoDetails?.post?.text;
   const senderId = videoDetails?.sender?._id;
 
-  const renderMedia = ({ item }) => {
-    console.log('itemShow', item);
-  
-    // Ensure item is not null/undefined and has a mediaId
-    if (!item || typeof item.mediaId !== 'string' || !item.mediaId.trim()) {
-      console.warn('Skipping invalid media item:', item);
+  const renderMedia = ({ item, index }) => {
+    // Add additional logging for debugging
+    console.log('Rendering media item:', index, item);
+    
+    // Early return if item is invalid
+    if (!item || typeof item !== 'object') {
+      console.warn('Invalid media item at index', index);
       return null;
     }
   
-    if (item.mediaType?.startsWith('video')) {
-      const videoUri = item.mediaId.startsWith('http') 
-        ? item.mediaId 
-        : getVideoLink(item.mediaId);
+    // Handle video media type
+    if (item.mediaType && item.mediaType.startsWith('video') && item.mediaId) {
+      let videoUri;
+      
+      try {
+        videoUri = item.mediaId.startsWith('http') 
+          ? item.mediaId 
+          : getVideoLink(item.mediaId);
+      } catch (error) {
+        console.error('Error processing video URI:', error);
+        return null;
+      }
+      
+      if (!videoUri) {
+        console.warn('Invalid video URI for item:', item);
+        return null;
+      }
   
       return (
-        <>
+        <View style={{ width, height, backgroundColor: 'black' }}>
           {videoLoading && (
             <View
               style={[
@@ -145,30 +162,53 @@ export const SlideViewScreen = ({ route, navigation }) => {
             muted={audio ? true : false}
             onLoadStart={() => setVideoLoading(true)}
             onLoad={() => setVideoLoading(false)}
+            onError={(e) => {
+              console.error('Video loading error:', e);
+              setVideoLoading(false);
+            }}
           />
-        </>
+        </View>
       );
     }
+    
+    // Handle image media type
+    if (item.mediaId) {
+      let imageUri;
+      
+      try {
+        imageUri = item.mediaId.startsWith('http')
+          ? item.mediaId
+          : getImageLink(item.mediaId);
+      } catch (error) {
+        console.error('Error processing image URI:', error);
+        return null;
+      }
+      
+      if (!imageUri) {
+        console.warn('Invalid image URI for item:', item);
+        return null;
+      }
   
-    // Image fallback
-    const imageUri = item.mediaId.startsWith('http')
-      ? item.mediaId
-      : getImageLink(item.mediaId);
-  
-    if (!imageUri) {
-      console.warn('Invalid image URI, skipping item:', item);
-      return null;
+      return (
+        <View style={{ width, height, backgroundColor: 'black' }}>
+          <Image
+            source={{ uri: imageUri }}
+            style={{ width, height }}
+            resizeMode="cover"
+            onError={(e) => console.error('Image loading error:', e.nativeEvent.error)}
+          />
+        </View>
+      );
     }
-  
+    
+    // Fallback for invalid items
+    console.warn('Media item has no valid mediaId:', item);
     return (
-      <Image
-        source={{ uri: imageUri }}
-        style={{ width, height }}
-        resizeMode="cover"
-      />
+      <View style={{ width, height, backgroundColor: 'black', justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ color: 'white' }}>Media not available</Text>
+      </View>
     );
   };
-  
 
   const onViewableItemsChanged = useRef(({ viewableItems }) => {
     if (viewableItems.length > 0) {
@@ -180,24 +220,32 @@ export const SlideViewScreen = ({ route, navigation }) => {
     itemVisiblePercentThreshold: 50,
   };
 
+  // Handle the case where media might be undefined or empty
+  const mediaItems = Array.isArray(videoDetails?.post?.media) ? videoDetails.post.media : [];
+
   return (
     <View className="flex-1 bg-black">
       <View className="mx-4 my-5">
         <Header showBackIcon backIconColor="#FFFFFF" />
         <View className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]">
-          <FeedItemIndex indexCount={videoDetails?.post?.media.length} activeIndex={activeIndex} />
+          <FeedItemIndex indexCount={mediaItems.length} activeIndex={activeIndex} />
         </View>
       </View>
       <FlatList
-        data={Array.isArray(videoDetails?.post?.media) ? videoDetails?.post?.media : []}
+        data={mediaItems}
         renderItem={renderMedia}
-        keyExtractor={(item, index) => index.toString()}
+        keyExtractor={(item, index) => `media-item-${index}`}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         style={StyleSheet.absoluteFill}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
+        ListEmptyComponent={() => (
+          <View style={{ width, height, backgroundColor: 'black', justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ color: 'white' }}>No media available</Text>
+          </View>
+        )}
       />
       <FeedItemDetailsBar
         userFirst={userFirst}

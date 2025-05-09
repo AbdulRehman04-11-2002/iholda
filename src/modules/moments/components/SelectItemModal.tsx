@@ -29,6 +29,7 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
 
   const { data, isLoading } = useQuery(['restaurantMenu', menuID], () => Api.getRestaurantMenu(menuID));
   console.log(menuID, 'menuUd')
+  console.log(data, 'menuKelie')
   const menus = data?.data?.products || [];
   console.log(menus, 'selectProducts')
   // Get placeholder image based on item name
@@ -77,6 +78,7 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   );
 
   const addMenu = () => {
+    console.log(selectedItemIds, 'aDDEd')
     const menuData = {
       channel: channelName,
       menuId: selectedItemIds, // Use the array of selected IDs

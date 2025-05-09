@@ -48,6 +48,7 @@ import CreatorErrorModal from '../components/CreatorErrorModal';
 import Api from '../../../services/Api';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import Toast from 'react-native-toast-message';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -186,26 +187,41 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     handleProceed();
   }, [moments, handleProceed]);
 
+  console.log(menuID, 'menuIdPassed')
   useEffect(() => {
-   socketService.on('create-stream', (data: any) => {
+    socketService.on('create-stream', (data: any) => {
       console.log('🚀 ~ GoliveCameraStart ~ data:', data);
-       //   dispatch(setChannelName(response?.data?.channelName));
-    //   dispatch(setStreamToken(response?.data?.streamToken));
-    //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
-    //   dispatch(setStreamId(response?.data?._id));
+      
       if (data?.golive?.channelName) {
         setLoading(false);
         dispatch(setChannelName(data?.golive?.channelName));
         dispatch(setStreamToken(data?.golive?.streamToken));
         dispatch(setStreamCreatedBy(data?.golive?.createdBy));
         dispatch(setStreamId(data?.golive?._id));
-        navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+        
+        // Log the menuID value right before navigation
+        console.log('menuID before navigation:', menuID);
+        
+        if(data?.golive?.streamType === 'sell'){ 
+          // Pass menuID explicitly with consistent naming
+          navigation.navigate('GoLiveCountDown', { 
+            sellLive: true, 
+            menuID: menuID 
+          });
+        }
+        else {
+          // Pass menuID explicitly with consistent naming
+          navigation.navigate('GoLiveCountDown', { 
+            sellLive: false,
+            menuID: menuID 
+          });
+        }
       }
       else{
-        console.log('setUpError')
+        console.log('setUpError');
       }
     });
-  }, []);
+  }, [menuID, navigation]);
 
   useEffect(() => {
     if (!pickedImage) return;
@@ -260,20 +276,22 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   }, []);
 
   const CreatGoLive = async () => {
+    if(activeButton === ''){
+      Toast.show({
+        type: 'error',
+        text1: 'Please select type of live casual or sell',
+        visibilityTime: 3000,
+      });
+      return;
+    }
     const data = {
       text: liveTextValue,
       visibility: 'Public',
-      media: [],
+      media: [{ mediaType: 'image/jpeg', mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg' }],
+      userId: user?._id,
     };
-    const response: any = await Api.createGoLive(data);
-    console.log('🚀 ~ CreatGoLive ~ response:', response?.data?.channelName);
-    console.log('🚀 ~response:', response?.data?.channelName)
-    if (response?.status) {
-      dispatch(setChannelName(response?.data?.channelName));
-      dispatch(setStreamToken(response?.data?.streamToken));
-      dispatch(setStreamId(response?.data?._id));
-      navigation.navigate('GoLiveCountDown', { mainHost: true });
-    }
+    console.log(data, 'createstreamm')
+    socketService.emit('create-stream', data);
   };
 
   const CreatSellLive = async () => {
@@ -309,12 +327,27 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           linkedStore: response?.data,
         });
       }
-    } catch (error) {
-      console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
-      if (error) {
-        
-      }
-    }
+    } catch (error: any) {
+            console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
+          
+            let errorMessage = 'Something went wrong';
+          
+            try {
+              const parsedError = JSON.parse(error.message);
+              errorMessage = parsedError.message || errorMessage;
+            } catch (parseError) {
+              // fallback if error.message isn't a JSON string
+              errorMessage = error.message || errorMessage;
+            }
+            setActiveButton('')
+            Toast.show({
+              type: 'error',
+              text1: errorMessage,
+             
+              
+              visibilityTime: 3000,
+            });
+          }
   };
   return (
     <View className="flex-1 bg-black">

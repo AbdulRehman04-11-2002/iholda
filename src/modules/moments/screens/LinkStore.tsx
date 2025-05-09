@@ -35,6 +35,7 @@ const LinkStore = ({ navigation, route }: any) => {
           data={linkedStore}
           keyExtractor={(_, index) => index.toLocaleString()}
           renderItem={({ item }) => {
+            console.log(item?._id, 'Itemof')
             return (
               <View
                 // onPress={() => navigation.navigate('BusinessProfile')}

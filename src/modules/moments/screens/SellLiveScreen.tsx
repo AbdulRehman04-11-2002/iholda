@@ -18,7 +18,7 @@ import LiveRequest from '../components/LiveRequestModal';
 import { ViewRanking } from '../components/ViewRanking';
 import { ShareLive } from '../components/ShareLive';
 import GoliveModal from '../components/GoliveModal';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 // Import components for obtaining Android device permissions
 import { PermissionsAndroid, Platform } from 'react-native';
 // Import Agora SDK
@@ -30,7 +30,7 @@ import {
   AudienceLatencyLevelType,
   RtcSurfaceView,
 } from 'react-native-agora';
-import { appId, SPACING, uid } from '../../../utils/constants';
+import { appId, channelName, SPACING, uid } from '../../../utils/constants';
 import { sH, sW } from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Comments from '../components/Comments';
@@ -38,7 +38,7 @@ import FoodProductModal from '../components/FoodProductModal';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import SwipeButton from '../../../components/SwipeButton';
 import { BrowseItems } from '../components/BrowseItems';
-import { ProductDetailsModal } from '../components/ProductDetailsModal/ProductDetailsModal';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import SendFruit from '../components/SendFruit';
 import { CommentsBubble, ShopIcon } from '../../../../assets';
 import Share from '../../../../assets/svg/Share.svg';
@@ -64,6 +64,7 @@ import CommentsActivity from '../components/CommentsActivity';
 import GiftActivity from '../components/GiftActivity';
 import { SellBrowseModal } from '../components/SellBrowseModal';
 import { useQuery } from 'react-query';
+import Toast from 'react-native-toast-message';
 
 let joinLiveUsers = [
   {
@@ -86,6 +87,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
   const foodeItem = route?.params?.foodeItem;
   const menuID = route?.params?.menuID;
+  console.log(menuID, 'routeId')
   const tokenOfAgora = route?.params?.tokenOfAgora;
   const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
   const menus = data?.data?.products || [];
@@ -102,7 +104,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [ProductDetailsModalVisible, setProductDetailsModalVisible] = useState(false);
   const [localUid, setLocalUid] = useState(uid); // Local user UID
   const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
-
   // const { isViewer }: any = params || {};activ
   const isSeller = true; //route params
   const [isViewer, setIsViewer] = useState(route?.params?.isViewer);
@@ -143,6 +144,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [hostId, setHostId] = useState<any>(null);
   const [showMenu, setShowMenu] = useState<any>(null);
   const [isCameraReady, setIsCameraReady] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [highlightMenuId, setHighlightMenuId] = useState<string | null>(null);
+  const [highlightedItem, setHighlightedItem] = useState<any>(null);
+  const [isMicEnabled, setisMicEnabled] = useState(false);
   // Added state to track remote user connection
   const [remoteUserConnected, setRemoteUserConnected] = useState(false);
   console.log('🚀 ~ SellLiveScreen ~ hightlightMenu:', hightlightMenu);
@@ -186,10 +191,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     //     }, 3000);
     // }
     return () => {
-      if (agoraEngineRef?.current && isJoinedRef.current) {
-        agoraEngineRef.current.leaveChannel();
-        agoraEngineRef.current.removeAllListeners();
-      }
+     
     };
   }, []);
 
@@ -247,7 +249,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         showMessage('Successfully joined the channel: ' + channelName);
         // Enable video
         agoraEngine.enableVideo();
-
+        agoraEngineRef.current?.muteLocalAudioStream(false);
         // Configure video encoder
         agoraEngine.setVideoEncoderConfiguration({
           dimensions: { width: 640, height: 360 },
@@ -316,10 +318,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       console.log('Error setting up Agora:', e);
     }
   };
-  useEffect(() => {
-    console.log(isJoined, 'Joined');
-    console.log(isViewer, 'forViewer');
-  }, [isJoined]);
+
   const handleUserJoin = (uid: any) => {
     const joinedUser = agoraEngineRef.current?.getUserInfoByUid(uid);
     // Proceed only if `joinedUser` is valid and the user's ID is not the same as the current user's ID
@@ -383,11 +382,12 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   // Define the leave method called after clicking the leave channel button
   const leave = async () => {
+    console.log('leaveEntered')
     try {
       // If this is the host, end the stream
       socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
         userId: user?._id,
-        channel: channelName,
+        channelName: channelName,
       });
 
       agoraEngineRef.current?.leaveChannel();
@@ -411,18 +411,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     }
   };
 
-  // const displayAllMenu = () => {
-  //   socketService.emit('display-menu', {
-  //     channel: channelName,
-  //     page: 1,
-  //     limit: 10
-  //   });
-  // };
-
   // Display message
   function showMessage(msg: string) {
     setMessage(msg);
   }
+
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -473,6 +466,18 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     // console.log('🚀 ~ handleMyNewComments ~ newComment:', newComment);
     setMyAllActivityData((prev: any) => [...prev, newComment]);
   };
+
+  useEffect(() => {
+    // This effect will run whenever highlightMenuId or allMenus changes
+    if (highlightMenuId && allMenus && allMenus.length > 0) {
+      const highlightedItem = allMenus.find(menu => menu._id === highlightMenuId);
+      setHighlightedItem(highlightedItem || null);
+    } else {
+      setHighlightedItem(null);
+    }
+  }, [highlightMenuId, allMenus]);
+
+  
 
   const handleActivities = (activity: any) => {
     console.log('🚀 ~ handleActivities ~ activity:', activity);
@@ -538,13 +543,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     console.log('🚀 ~ listenAddMenu ~ data:', data);
     setAllMenus(data?.menu?.products);
   };
-  const listenHighlightMenu = (data: any) => {
+  const listenHighlightMenu = (data) => {
     console.log('🚀 ~ listenHighlightMenu ~ data:', data);
-    // setHightlightMenu(data);
+    if (data?.menu) {
+      setHighlightMenuId(data.menu);
+    }
   };
 
   const handleOrderStatusUpdate = data => {
     console.log('🚀 ~ handleOrderStatusUpdate ~ data:', data);
+    setHighlightMenuId(data?.menu)
     // Implementation to update UI based on order status changes
     // Could show a toast notification or update an orders list
   };
@@ -765,14 +773,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     return () => {
       // Emit leave-stream when component unmounts
 
-      if (!isViewer && isSeller) {
-        console.log(isSeller, 'isSeller');
-        socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
-          channelName: channelName,
-          userId: user?._id,
-        });
+      if (agoraEngineRef?.current && isJoinedRef.current) {
+        leave()
+        agoraEngineRef.current.removeAllListeners();
       }
-
+        
       // Clean up all listeners
       cleanupSocketListeners();
     };
@@ -855,6 +860,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     } catch (error) {
       console.log('🚀 ~ followUnfollowUser ~ error:', error);
     }
+  };
+  const switchMic = async (state: any) => {
+    agoraEngineRef.current?.muteLocalAudioStream(state);
+    setisMicEnabled(state);
   };
   return (
     <ImageBackground
@@ -1013,6 +1022,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               isSeller={isSeller}
               btnText={isViewer ? 'Items' : 'Inventory'}
               highlightMenu={hightlightMenu}
+              isViewer= {isViewer}
+              navigation={navigation}
+              highlightedItem={highlightedItem}
+              chanelName= {channelName}
             />
           )}
           {/* add comment Messaeg ui  */}
@@ -1082,7 +1095,17 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           <SwipeButton
             onToggle={(state: boolean) => {
               //consider only true and neglect false
-              if (!!state) setProductDetailsModalVisible(state);
+              if (!!state){
+                highlightMenuId ?  navigation.navigate('ProductDetailsModal',{productId:highlightMenuId, channelName}) :
+
+                Toast.show({
+                  type: 'error',
+                  text1 : "No Item is displaying"
+                })
+
+              }
+                
+                
             }}
           />
         ) : (
@@ -1123,8 +1146,14 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
         {!isViewer ? (
           !inputFocus && (
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Mic />
+            <TouchableOpacity onPress={() => {
+                                switchMic(!isMicEnabled);
+                              }}>
+                              {isMicEnabled ? (
+                                <Ionicons name="mic-circle-outline" color="white" size={35} />
+                              ) : (
+                                <Mic />
+                              )}
             </TouchableOpacity>
           )
         ) : (
@@ -1167,7 +1196,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         onPressButton={() => setIsGoLiveModal(false)}
         onPressButton1={() => {
           leave();
-          navigation.goBack();
         }}
       />
       <FoodProductModal
@@ -1184,10 +1212,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         isVisible={isBrowseModal}
         setIsVisible={setIsBrowseModal}
       />
-      <ProductDetailsModal
-        isVisible={ProductDetailsModalVisible}
-        setIsVisible={setProductDetailsModalVisible}
-      />
+      
       <SendFruit
         isVisibleSendFruit={isVisibleSendFruit}
         setIsVisibleSendFruit={setIsVisibleSendFruit}
@@ -1244,7 +1269,11 @@ const ProductsVerticalList = ({
   foodItem,
   setIsFoodProductModal,
   btnText,
-  highlightMenu,
+  highlightMenuId,
+  highlightedItem,
+  isViewer,
+  navigation,
+  chanelName
 }: any) => {
   const [isCollapsed, setIsCollapsed] = useState(true);
   const COMPONENT_WIDTH = SCREEN_WIDTH * (1 / 3) - SPACING;
@@ -1256,12 +1285,16 @@ const ProductsVerticalList = ({
 
   //render functions
   const renderItem = ({ item, index, isDiplay = false }: any) => {
-    console.log(item, 'Itemishighlight');
     return (
       <TouchableOpacity
         key={index}
-        onPress={() => setIsFoodProductModal(true)}
-        // onPress={() => setIsFoodProductModal(true)}
+        onPress={() => {
+          if (isViewer) {
+            navigation.navigate('ProductDetailsModal', {productId: item?._id, channelName:chanelName})
+          } else {
+            setIsFoodProductModal(true);
+          }
+        }}
         style={{
           ...styles.itemContainer,
           ...(isDiplay && { borderWidth: 4, borderColor: '#00A423', marginBottom: 5 }),
@@ -1274,7 +1307,6 @@ const ProductsVerticalList = ({
 
   return (
     <>
-      {/* {foodItem && ( */}
       <View
         style={{
           position: 'absolute',
@@ -1320,7 +1352,7 @@ const ProductsVerticalList = ({
           keyExtractor={item => item._id}
           renderItem={renderItem}
         />
-        {isCollapsed && (
+        {isCollapsed && highlightedItem && (
           <View
             style={{
               paddingTop: SPACING / 2,
@@ -1332,7 +1364,6 @@ const ProductsVerticalList = ({
               borderTopColor: '#fff',
               borderBottomColor: '#fff',
               marginBottom: SPACING,
-              // height: '30%'
             }}>
             <Text
               style={{
@@ -1348,11 +1379,10 @@ const ProductsVerticalList = ({
               }}>
               Displaying
             </Text>
-            {renderItem({ item: highlightMenu, index: 0, isDiplay: true })}
+            {renderItem({ item: highlightedItem, index: 0, isDiplay: true })}
           </View>
         )}
       </View>
-      {/* )} */}
     </>
   );
 };

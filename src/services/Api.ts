@@ -1552,7 +1552,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
 
   fetchNotifications = async (pageParam = 1) => {
     const response = await this.externalApi
-      .url(`notifications?page=${pageParam}`)
+      .url(`notification?page=${pageParam}`)
       .get()
       .json(data => {
         console.log(data, 'notificationData')
@@ -2054,7 +2054,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     console.log('🚀 ~ ApiClass ~ getHashTags= ~ name:', name);
     try {
       const url = `hashtag/${name}`;
-      const response = await this.externalApi.url(url).get().json();
+      const response = await this.externalApi.url(url).headers(this._getAuthorization()).get().json();
       console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
       return response;
     } catch (error) {

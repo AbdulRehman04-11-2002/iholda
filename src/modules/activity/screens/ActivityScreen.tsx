@@ -111,13 +111,14 @@ const ActivityScreen = () => {
   };
 
   const handlePress = (notification: any, treeId?: any) => {
+    console.log(notification, 'showTheF')
     dispatch(selectNotification(notification));
     if (treeId) {
       navigation.navigate('AcceptReferenceStack', {
         screen: 'ConfirmReference',
         params: { treeId, notification },
       });
-    } else if (notification.title === 'Reference check') {
+    } else if (notification.type === 'Reference-Check') {
       //TODO UNCOMMENT
       navigation.navigate('AcceptReferenceStack');
     }
@@ -181,7 +182,7 @@ const ActivityScreen = () => {
   
     setIsFetchingLive(false);
   }, []);
-  const isViewerLive = async (channelName, streamToken = null, role = 'subscriber') => {
+  const isViewerLive = async (channelName, streamToken = null, streamType,  role = 'subscriber') => {
     if (!channelName) {
       Toast.show({
         type: 'error',
@@ -206,10 +207,19 @@ const ActivityScreen = () => {
 
     const response = await Api.agoraToken(data)
     console.log(response, 'AGoraResponse')
-    navigation.navigate('SellLiveScreen', {
-      isViewer: true,  
-      tokenOfAgora: response?.data?.token
-     });
+    console.log(streamType, 'Streamtype')
+    if(streamType === 'sell'){
+      navigation.navigate('SellLiveScreen', {
+        isViewer: true,  
+        tokenOfAgora: response?.data?.token
+       });
+    } else {
+      navigation.navigate('LiveScreen', {
+        isViewer: true,  
+        tokenOfAgora: response?.data?.token
+       });
+    }
+    
     
     // Emit socket event to get token
   };
@@ -304,8 +314,8 @@ const ActivityScreen = () => {
                 return item.type === 'Met' ? (
                   <SharedMomentActivity
                     avatars={{
-                      user1: getImageLink(item?.met?.users[0]?.user?.photo?.mediaId),
-                      user2: getImageLink(item?.met?.users[1]?.user?.photo?.mediaId),
+                      user1: item?.met?.users[0]?.user?.photo,
+                      user2: item?.met?.users[1]?.user?.photo,
                     }}
                     onPress={() =>
                       navigation.navigate('SlideVideoView', {
@@ -315,7 +325,7 @@ const ActivityScreen = () => {
                     }
                     momentThumbnail={
                       item.post?.mediaType === 'image'
-                        ? getImageLink(item.post?.media[0]?.mediaId)
+                        ? item.post?.media[0]?.mediaId
                         : ''
                     }
                     title={item.title}
@@ -330,13 +340,13 @@ const ActivityScreen = () => {
                     lastUserUsername=""
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
-                    user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
-                    user2Photo={getImageLink(userData?.photo?.mediaId)}
+                    user1Photo={item?.sender?.photo}
+                    user2Photo={userData?.photo}
                     onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                     onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                     momentThumbnail={
                       item?.post?.mediaType?.includes('image')
-                        ? getImageLink(item?.post?.media?.[0]?.mediaId)
+                        ? item?.post?.media?.[0]?.mediaId
                         : ''
                     }
                     onPress={() => handlePress(item)}
@@ -347,7 +357,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -365,11 +375,11 @@ const ActivityScreen = () => {
                     }
                     postThumbnail={
                       item?.post?.mediaType?.includes('image')
-                        ? getImageLink(item?.post?.media?.[0]?.mediaId)
+                        ? item?.post?.media?.[0]?.mediaId
                         : ''
                     }
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -387,11 +397,11 @@ const ActivityScreen = () => {
                     }
                     postThumbnail={
                       item?.post?.mediaType?.includes('image')
-                        ? getImageLink(item?.post?.media[0]?.mediaId)
+                        ? item?.post?.media[0]?.mediaId
                         : ''
                     }
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -408,7 +418,7 @@ const ActivityScreen = () => {
                     }
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -423,7 +433,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -432,8 +442,8 @@ const ActivityScreen = () => {
                   <MultipleUsersActivity
                     onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
                     time={getTimeDifference(item.createdAt)}
-                    user1Photo={getImageLink(item?.met?.users[0]?.user?.photo?.mediaId)}
-                    user2Photo={getImageLink(item?.met?.users[1]?.user?.photo?.mediaId)}
+                    user1Photo={item?.met?.users[0]?.user?.photo}
+                    user2Photo={item?.met?.users[1]?.user?.photo}
                     onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
                     onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
                     title={item.title}
@@ -441,7 +451,7 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     momentThumbnail={
                       item?.post?.mediaType?.includes('image')
-                        ? getImageLink(item?.post?.media?.[0]?.mediaId)
+                        ? item?.post?.media?.[0]?.mediaId
                         : ''
                     }
                   />
@@ -451,8 +461,8 @@ const ActivityScreen = () => {
                     lastUserUsername=""
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
-                    user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
-                    user2Photo={getImageLink(userData?.photo?.mediaId)}
+                    user1Photo={item?.sender?.photo}
+                    user2Photo={userData?.photo}
                     onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                     onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                     extraContainerClass="bg-[#f0f0f0]"
@@ -465,7 +475,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.receiver?.photo?.mediaId),
+                      user1: item?.receiver?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.receiver?._id)}
@@ -477,7 +487,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -489,13 +499,13 @@ const ActivityScreen = () => {
                     lastUserUsername=""
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
-                    user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
-                    user2Photo={getImageLink(userData?.photo?.mediaId)}
+                    user1Photo={item?.sender?.photo}
+                    user2Photo={userData?.photo}
                     onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                     onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                     momentThumbnail={
                       item?.post?.mediaType?.includes('image')
-                        ? getImageLink(item?.post?.media?.[0]?.mediaId)
+                        ? item?.post?.media?.[0]?.mediaId
                         : ''
                     }
                     onPress={() =>
@@ -511,8 +521,8 @@ const ActivityScreen = () => {
                     lastUserUsername=""
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
-                    user1Photo={getImageLink(item?.sender?.photo?.mediaId)}
-                    user2Photo={getImageLink(userData?.photo?.mediaId)}
+                    user1Photo={item?.sender?.photo}
+                    user2Photo={userData?.photo}
                     onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                     onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                     extraContainerClass="bg-[#ddfbe9]"
@@ -525,7 +535,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.restaurant?.coverImage?.mediaId),
+                      user1: item?.restaurant?.coverImage?.mediaId,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() =>
@@ -541,7 +551,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -553,7 +563,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -565,7 +575,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: getImageLink(item?.sender?.photo?.mediaId),
+                      user1: item?.sender?.photo,
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
@@ -594,8 +604,8 @@ const ActivityScreen = () => {
         visible={isJoinLiveModal}
         onClose={() => setIsJoinLiveModal(false)}
         modalHeading="Join Live"
-        image1={getImageLink(streamRole?.sender?.photo?.mediaId)}
-        image2={getImageLink(streamRole?.receiver?.photo?.mediaId)}
+        image1={streamRole?.sender?.photo}
+        image2={streamRole?.receiver?.photo}
         modalText={`@${streamRole?.body}`}
         modalText2="Your followers will be notified that you are going live"
         buttonText="Reject"

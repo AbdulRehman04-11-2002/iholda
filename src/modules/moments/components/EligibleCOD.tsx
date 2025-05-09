@@ -17,7 +17,7 @@ const EligibleCOD = ({ modalVisible, setModalVisible }:any) => {
         backgroundColor: 'rgba(0, 0, 0, 0.5)'}}>
         <View className="w-[90%] bg-white rounded-2xl px-7 py-6 items-center shadow-lg">
           <Text className="text-base mb-2.5 font-normal text-[#6E6E6E] text-center">
-            You do not have the required community points (500CP) to enable cash on delivery.
+           Only Cash on Delivery is Available
           </Text>
           <Smiley width={120} height={120} />
           <TouchableOpacity

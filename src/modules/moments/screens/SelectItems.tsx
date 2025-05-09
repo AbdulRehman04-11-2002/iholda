@@ -24,7 +24,7 @@ const SelectItems = ({ navigation, route }: any) => {
   const [searchText, setSearchText] = useState('');
 
   const { menuID } = route?.params;
-
+  console.log(menuID, 'selectItt')
   const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
   console.log('🚀 ~ SelectItems ~ data:', data?.data?.products);
   

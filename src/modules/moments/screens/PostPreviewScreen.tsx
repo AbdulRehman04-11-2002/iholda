@@ -199,70 +199,66 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     setCaption((prev: any) => `${prev} @${username}`);
   };
 
-  const onChangeHashTag = async (inputText: any) => {
+  const onChangeHashTag = async (inputText) => {
     setCaption(inputText);
-
-    // Extract the last hashtag
-    const words = inputText.split(' ');
-    console.log(words, 'words');
+  
+    // Split the input text into words
+    const words = inputText.split(/\s+/);  // Split by any whitespace (space or newline)
     const lastWord = words[words.length - 1];
-    const secondLastWord = words[words.length - 2];
-
+    const previousWord = words[words.length - 2];
+    
+    // Extract all hashtags from text for tracking
     const hashtags = words
-      .filter((word: any) => word.startsWith('#'))
-      .map((word: any) => {
-        // Remove special characters at the end
-        return word.replace(/[^a-zA-Z0-9#]/g, '');
-      });
-   
-    // Combine hashtags into a single string separated by spaces (or use an array if you prefer)
-    const combinedHashTags = hashtags.join(' ');
-
-    // Update the state with the combined hashtags
-    setCaptionData(combinedHashTags);
-
-    if (lastWord.startsWith('@') && endsWithSpecialCharacter(lastWord)) {
+      .filter((word) => word.startsWith('#') && word.length > 1)
+      .map((word) => word.replace(/[^a-zA-Z0-9#]/g, ''));
+    
+    setCaptionData(hashtags.join(' '));
+  
+    // Handle mentions logic (keeping your existing logic)
+    if (lastWord.startsWith('@') && lastWord.length > 1) {
       toggleListVisibility('mention');
     }
-
-    if (lastWord.startsWith('#') && endsWithSpecialCharacter(lastWord)) {
-      console.log('🚀 ~ onChangeHashTag ~ lastWord:', lastWord);
+  
+    // Hashtag handling:
+    // Case 1: User is currently typing a hashtag
+    if (lastWord.startsWith('#') && lastWord.length > 1) {
       toggleListVisibility('hashtag');
-      const name = lastWord.slice(1, -1);
-      console.log('🚀 ~ onChangeHashTag ~ sliceLastword:', name);
-      try {
-        const response: any = await Api.getHashTags({ name });
-        console.log('🚀 ~ onChangeHashTag ~ response:', response);
-        if(!response?.data?.data ) {
-          console.log('Hashtag not found');
-          const createResposne = await Api.createHashtag({ name });
-          console.log('🚀 ~ onChangeHashTag ~ createResposne:', createResposne);
-        }
-      } catch (error: any) {
-        const parsedError = JSON.parse(error?.message || '');
-        const message = parsedError.message;
-        if (message === 'Hashtag not found') {
-          console.log('Hashtag not found');
-          const createResposne = await Api.createHashtag({ name });
-          console.log('🚀 ~ onChangeHashTag ~ createResposne:', createResposne);
-        }
-      }
-    } else if (secondLastWord.startsWith('#')) {
-      if (lastWord === ' ' || lastWord === '') {
+      // Don't make API call yet as they're still typing
+    } 
+    // Case 2: User just completed a hashtag (added space/newline after it)
+    else if (previousWord && previousWord.startsWith('#') && previousWord.length > 1 && 
+             (lastWord === '' || !lastWord.startsWith('#'))) {
+      // Process the completed hashtag
+      const tagName = previousWord.slice(1).replace(/[^a-zA-Z0-9]/g, '');
+      
+      if (tagName) {
         toggleListVisibility('hashtag');
-
-        const name = secondLastWord.slice(1);
-        console.log('🚀 ~ onChangeHashTag ~ secondLastWord:', name);
         try {
-          const response: any = await Api.getHashTags({ name });
-          console.log('🚀 ~ onChangeHashTag ~ response:', response);
-        } catch (error: any) {
-          const parsedError = JSON.parse(error?.message || '');
-          const message = parsedError.message;
-          if (message === 'Hashtag not found') {
-            console.log('Hashtag not found');
-            const createResposne = await Api.createHashtag({ name });
-            console.log('🚀 ~ onChangeHashTag ~ createResposne:', createResposne);
+          console.log('Processing completed hashtag:', tagName);
+          const response = await Api.getHashTags({ name: tagName });
+          console.log('Hashtag API response:', response);
+          
+          // If hashtag doesn't exist, create it
+          if (!response?.data?.data) {
+            console.log('Hashtag not found, creating new one');
+            const createResponse = await Api.createHashtag({ name: tagName });
+            console.log('Create hashtag response:', createResponse);
+          }
+        } catch (error) {
+          console.log('Error in hashtag API:', error);
+          try {
+            const parsedError = JSON.parse(error?.message || '{}');
+            const message = parsedError.data || parsedError.data;
+            
+            if (message === 'Hashtag not found') {
+              console.log('Creating new hashtag after error');
+              const createResponse = await Api.createHashtag({ name: tagName });
+              const response: any = await Api.getAllHashtags();
+              setAllHashtags(response?.data?.data?.data);
+              console.log('Create hashtag response:', createResponse);
+            }
+          } catch (parseError) {
+            console.log('Error parsing API response:', parseError);
           }
         }
       }

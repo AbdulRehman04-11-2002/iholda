@@ -8,23 +8,63 @@ import {
   TouchableOpacity,
   View
 } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import AntDesign from 'react-native-vector-icons/AntDesign'
 import { sW } from '../../../utils/helpers';
 import { SPACING } from '../../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
 import PillBtn from '../components/PillBtn';
 
-const DeliveryAddress = () => {
-  const navigation:any= useNavigation();
+const DeliveryAddress = ({ route }) => {
+  const navigation = useNavigation();
   const [selectedId, setSelectedId] = useState(null);
+  const {productId} = route?.params
+  // State for managing all address fields
+  const [addressData, setAddressData] = useState({
+    addressLine1: '',
+    postalCode: '',
+    townCity: '',
+    phoneNumber: ''
+  });
 
-  const handleCardPress = (id:any) => {
+  // Check if we have existing address data for editing
+  useEffect(() => {
+    if (route?.params?.existingAddress) {
+      setAddressData(route.params.existingAddress);
+    }
+  }, [route?.params?.existingAddress]);
+
+  // Handle changes to any address field
+  const handleAddressChange = (field, value) => {
+    setAddressData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  // Handle confirmation button press
+  const handleConfirm = () => {
+    // Validate required fields
+    if (!addressData.addressLine1.trim()) {
+      // You could add actual validation alerts here
+      console.warn('Address line is required');
+      return;
+    }
+
+    // Pass the address data back to the previous screen
+    navigation.navigate('ProductDetailsModal', {
+      deliveryAddress: addressData,
+      // Preserve any other params that were passed in
+      ...(route.params || {})
+    });
+  };
+
+  const handleCardPress = (id) => {
     setSelectedId(id);
   };
 
-  const renderItem = ({ item }:any) => {
-    const id = item; // Assuming item is the id, change this if item structure is different
+  const renderItem = ({ item }) => {
+    const id = item;
     const w = sW / 2 - SPACING;
     const isSelected = selectedId === id;
     return (
@@ -91,11 +131,31 @@ const DeliveryAddress = () => {
       <View className="border-b-2 border-gray-200"></View>
       <ScrollView>
         <Text className="text-[#aeaeae] ml-4 mt-4 font-Thin">{'1). Input address'}</Text>
-        <PaymentInput heading="Address line 1" placeholder="2 abc street " />
-        <PaymentInput heading="Postal code" placeholder="input" />
-        <PaymentInput heading="Town/City" placeholder="input" />
-        <PaymentInput heading="Confirm phone number" placeholder="+44 767497998" />
-        <Text className="text-[#595959] ml-4 mt-4 font-bold self-center">Or</Text>
+        <PaymentInput 
+          heading="Address line 1" 
+          placeholder="2 abc street" 
+          value={addressData.addressLine1}
+          onChangeText={(text) => handleAddressChange('addressLine1', text)}
+        />
+        <PaymentInput 
+          heading="Postal code" 
+          placeholder="input" 
+          value={addressData.postalCode}
+          onChangeText={(text) => handleAddressChange('postalCode', text)}
+        />
+        <PaymentInput 
+          heading="Town/City" 
+          placeholder="input" 
+          value={addressData.townCity}
+          onChangeText={(text) => handleAddressChange('townCity', text)}
+        />
+        <PaymentInput 
+          heading="Confirm phone number" 
+          placeholder="+44 767497998" 
+          value={addressData.phoneNumber}
+          onChangeText={(text) => handleAddressChange('phoneNumber', text)}
+        />
+        {/* <Text className="text-[#595959] ml-4 mt-4 font-bold self-center">Or</Text>
         <Text className="text-[#aeaeae] ml-4 mt-4 font-Thin">
           {'2). Select a Pickup location '}
         </Text>
@@ -113,12 +173,13 @@ const DeliveryAddress = () => {
             alignItems: 'center',
           }}
           columnWrapperStyle={{ gap: SPACING / 2 }}
-        />
+        /> */}
       </ScrollView>
       <PillBtn
         lbl={'Confirm'}
         bg={'#5f5f5f'}
         tClr={'#fff'}
+        onPress={handleConfirm}
         style={{
           width: sW - SPACING * 2,
           paddingHorizontal: SPACING,
@@ -133,12 +194,14 @@ const DeliveryAddress = () => {
 
 export default DeliveryAddress;
 
-const PaymentInput = ({ heading, placeholder }:any) => {
+const PaymentInput = ({ heading, placeholder, value, onChangeText }) => {
   return (
     <View>
       <Text className="text-black ml-4 mt-4">{heading}</Text>
       <TextInput
         placeholder={placeholder}
+        value={value}
+        onChangeText={onChangeText}
         className="text-base text-black m-4 px-4 h-10 rounded-lg"
         style={{ borderWidth: 1, borderColor: '#aeaeae' }}
         placeholderTextColor="#aeaeae"

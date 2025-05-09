@@ -10,7 +10,7 @@ import {
   PermissionsAndroid,
   Platform,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
@@ -19,7 +19,9 @@ import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import Api from '../../../services/Api';
 import { useDispatch } from 'react-redux';
-import { setChannelName, setStreamCreatedBy, setStreamToken } from '../../../store/golive';
+import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
+import Toast from 'react-native-toast-message';
+import socketService from '../../../services/Socket';
 
 const GoLive = ({ navigation, route }: any) => {
   console.log('🚀 ~ GoLive ~ route:', route.params);
@@ -37,6 +39,33 @@ const GoLive = ({ navigation, route }: any) => {
   const devices = useCameraDevice(rotateCamera);
   const device = devices;
   const dispatch = useDispatch();
+   useEffect(() => {
+     socketService.on('create-stream', (data: any) => {
+        console.log('🚀 ~ GoliveCameraStart ~ data:', data);
+         //   dispatch(setChannelName(response?.data?.channelName));
+      //   dispatch(setStreamToken(response?.data?.streamToken));
+      //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
+      //   dispatch(setStreamId(response?.data?._id));
+      console.log(data?.golive, 'Golivedata')
+        if (data?.golive?.channelName) {
+         
+          dispatch(setChannelName(data?.golive?.channelName));
+          dispatch(setStreamToken(data?.golive?.streamToken));
+          dispatch(setStreamCreatedBy(data?.golive?.createdBy));
+          dispatch(setStreamId(data?.golive?._id));
+          if(data?.golive?.streamType === 'sell'){
+            navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+          }
+          else {
+            navigation.navigate('GoLiveCountDown', { menuID });
+          }
+          
+        }
+        else{
+          console.log('setUpError')
+        }
+      });
+    }, []);
 
   const getAllLinkedSTore = async () => {
       try {
@@ -46,28 +75,46 @@ const GoLive = ({ navigation, route }: any) => {
             linkedStore: response?.data,
           });
         }
-      } catch (error) {
+      } catch (error: any) {
         console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
-        if (error) {
-          console.log(error, 'linkError')
+      
+        let errorMessage = 'Something went wrong';
+      
+        try {
+          const parsedError = JSON.parse(error.message);
+          errorMessage = parsedError.message || errorMessage;
+        } catch (parseError) {
+          // fallback if error.message isn't a JSON string
+          errorMessage = error.message || errorMessage;
         }
+      
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: errorMessage,
+          position: 'bottom',
+          visibilityTime: 3000,
+        });
       }
+      
     };
 
   const CreatGoLive = async () => {
+     if(activeButton === ''){
+          Toast.show({
+            type: 'error',
+            text1: 'Please select type of live casual or sell',
+            visibilityTime: 3000,
+          });
+          return;
+        }
     const data = {
       text: liveTextValue,
       visibility: 'Public',
       media: [{ mediaType: 'image/jpeg', mediaId: imageUri }],
     };
-    const response: any = await Api.createGoLive(data);
-    console.log('🚀 ~ CreatGoLive ~ data:', data);
-    console.log('🚀 ~ CreatGoLive ~ response:', response);
-    if (response?.status) {
-      dispatch(setChannelName(response?.data?.channelName));
-      dispatch(setStreamToken(response?.data?.streamToken));
-      navigation.navigate('GoLiveCountDown');
-    }
+
+    socketService.emit('create-stream', data);
     
   };
 
@@ -113,16 +160,8 @@ const GoLive = ({ navigation, route }: any) => {
       menu: menuId,
     };
     console.log('🚀 ~ CreatSellLive ~ data:', data);
-    const response: any = await Api.createGoLive(data);
-    console.log('🚀 ~ CreatGoLive ~ response:', response);
-    if (response?.status) {
-      dispatch(setChannelName(response?.data?.channelName));
-      dispatch(setStreamToken(response?.data?.streamToken));
-      dispatch(setStreamCreatedBy(response?.data?.createdBy));
+    socketService.emit('create-stream', data);
 
-      navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
-    }
-    console.log('🚀 ~ CreatGoLive ~ response:', response);
   };
 
   return (

@@ -66,7 +66,7 @@ import CheckoutScreen from '../modules/CartActivity/screens/CheckoutScreen';
 import PaymentMethodScreen from '../modules/CartActivity/screens/PaymentSelectScreen';
 import FriendSelectScreen from '../modules/CartActivity/screens/FriendSelectScreen';
 import DeliverySelectScreen from '../modules/CartActivity/screens/DeliverySelectScreen';
-import DeliveryAddress from '../modules/CartActivity/screens/DeliveryAddress';
+import DeliveryAddressScreen from '../modules/CartActivity/screens/DeliveryAddress';
 import { SlideRecordScreen } from '../modules/profile/screens/SlideRecordScreen';
 import Join2SaveCartScreen from '../modules/CartActivity/screens/Join2SaveCartScreen';
 import Join2SaveGroupScreen from '../modules/CartActivity/screens/Join2savegroup';
@@ -75,6 +75,13 @@ import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogSc
 import { useEffect } from 'react';
 import SellLiveScreen from '../modules/moments/screens/SellLiveScreen';
 import CommunityVerification from '../modules/requestReference/screens/CommunityVerification';
+import GoliveCameraStart from '../modules/moments/screens/GoliveCameraStart';
+import GoLive from '../modules/moments/screens/GoLive';
+import LiveScreen from '../modules/moments/screens/LiveScreen';
+import DeliveryTo from '../modules/moments/screens/DeliveryTo';
+import { ProductDetailsModal } from '../modules/moments/components/ProductDetailsModal/ProductDetailsModal';
+import DeliveryAddress from '../modules/moments/screens/DeliveryAddress';
+import PaymentMethod from '../modules/moments/screens/PaymentMethod';
 
 const storage = new MMKV();
 
@@ -250,12 +257,17 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
           <MainStack.Screen name="CheckoutScreen" options={commonOptions} component={CheckoutScreen} />
           <MainStack.Screen name="friend_pay" options={commonOptions} component={FriendSelectScreen} />
           <MainStack.Screen name = "DeliverySelectScreen" options={commonOptions} component={DeliverySelectScreen} />
-          <MainStack.Screen name = "DeliveryAddressScreen" options={commonOptions} component={DeliveryAddress} />
+          <MainStack.Screen name = "DeliveryAddressScreen" options={commonOptions} component={DeliveryAddressScreen} />
           <MainStack.Screen name= "Join2SaveCartScreen" options={commonOptions} component={Join2SaveCartScreen} />
           <MainStack.Screen name= "Join2SaveGroupScreen" options={commonOptions} component={Join2SaveGroupScreen} />
           <MainStack.Screen name= "CoBuyersScreen" options={commonOptions} component={CoBuyersScreen} />
           <MainStack.Screen name="BrowseCatalogScreen" options={commonOptions} component={BrowseCatalogScreen} />
-          <MainStack.Screen name='SellLiveScreen' options={commonOptions} component={SellLiveScreen}/>
+          <MainStack.Screen name='SellLiveScreen' options={commonOptions} component={SellLiveScreen} />
+          <MainStack.Screen name='LiveScreen' options={commonOptions} component={LiveScreen} />
+          <MainStack.Screen name='DeliveryTo' options={commonOptions} component={DeliveryTo} />
+          <MainStack.Screen name='ProductDetailsModal' options={commonOptions} component={ProductDetailsModal} />
+          <MainStack.Screen name='DeliveryAddress' options={commonOptions} component={DeliveryAddress}  />
+          <MainStack.Screen name='PaymentMethod' options={commonOptions} component={PaymentMethod} />
           <MainStack.Screen
             name="MomentsStackNav"
             options={{ gestureEnabled: false, headerShown: false }}

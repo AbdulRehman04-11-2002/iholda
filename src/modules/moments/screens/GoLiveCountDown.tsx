@@ -4,7 +4,12 @@ import { text } from '../../../theme/text';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 
 const GoLiveCountDown = ({ navigation, route }: any) => {
-  const { sellLive = null, menuID } = route?.params || {};
+  // Extract menuID from route.params with fallback 
+  const { sellLive = false, menuID = null } = route.params || {};
+  
+  // Log the received menuID for debugging
+  console.log('GoLiveCountDown received menuID:', menuID);
+
   const images = [
     {
       id: 1,
@@ -23,14 +28,20 @@ const GoLiveCountDown = ({ navigation, route }: any) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
+    console.log('menuID in countdown useEffect:', menuID);
+    
     const timer = setInterval(() => {
       setCurrentIndex(prevIndex => {
         if (prevIndex === images.length - 1) {
           clearInterval(timer);
-          sellLive
-            ? navigation.navigate('SellLiveScreen', {menuID})
-            : navigation.navigate('LiveScreen', { mainHost: true });
-
+          
+          // Pass menuID when navigating forward
+          if (sellLive) {
+            navigation.navigate('SellLiveScreen', { menuID: menuID });
+          } else {
+            navigation.navigate('LiveScreen', { mainHost: true });
+          }
+          
           return prevIndex;
         }
         return prevIndex + 1;
@@ -38,7 +49,7 @@ const GoLiveCountDown = ({ navigation, route }: any) => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [menuID, navigation, sellLive, images.length]);
 
   return (
     <View style={styles.container}>

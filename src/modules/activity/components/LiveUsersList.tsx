@@ -11,6 +11,7 @@ interface ownProps {
 
 const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) => {
   const renderItem: React.FC<{ item: any }> = ({ item }) => {
+  
     return (
       <View style={{ height: 130, paddingRight: 3, marginTop: 5, marginBottom: 8 }}>
         <View
@@ -32,7 +33,7 @@ const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) =>
 
         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
           <TouchableOpacity
-            onPress={() => onpress(item?.channelName, item?.streamToken)}
+            onPress={() => onpress(item?.channelName, item?.streamToken, item?.streamType)}
             className="rounded-full border-[3px] border-red-600">
             <View className="rounded-full border-[2px] border-white justify-center items-center">
               <Image

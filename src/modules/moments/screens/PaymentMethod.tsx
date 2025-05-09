@@ -15,7 +15,8 @@ import { useNavigation } from '@react-navigation/native';
 import PillBtn from '../components/PillBtn';
 import EligibleCOD from '../components/EligibleCOD';
 
-const PaymentMethod = () => {
+const PaymentMethod = ({route}) => {
+  const {productId} = route?.params
   const navigation: any = useNavigation();
   const PAYMENT_METHODS = [
     'Visa/Mastercard (Stripe)',
@@ -28,11 +29,13 @@ const PaymentMethod = () => {
   const [modalVisible, setModalVisible] = useState(false);
 
   const handleSelection = (method: string) => {
-    if (method === 'Cash on Delivery' && communityPoints < 500) {
-      setModalVisible(true);
-    } else {
+    if(method === 'Cash on Delivery'){
       setSelectedMethod(method);
     }
+      else{
+        setModalVisible(true)
+      }
+    
   };
 
   const Btn = ({ lbl }: any) => {
@@ -77,6 +80,7 @@ const PaymentMethod = () => {
           </View>
         </ScrollView>
         <PillBtn
+        onPress={()=> navigation.navigate('ProductDetailsModal', {productId, selectedMethod})}
           lbl={'Add payment method'}
           bg={'#03A9F4'}
           tClr={'#fff'}

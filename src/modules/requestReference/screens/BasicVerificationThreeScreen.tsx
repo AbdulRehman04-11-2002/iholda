@@ -76,7 +76,7 @@ export const BasicVerificationThreeScreen = () => {
               {referenceUsers.length > 0 ? (
                 <CustomProfileAvatar
                   userName={referenceUsers[0]?.userName}
-                  photo={getImageLink(referenceUsers[0]?.photo?.mediaId)}
+                  photo={referenceUsers[0]?.photo}
                   size={110}
                 />
               ) : (
@@ -110,7 +110,7 @@ export const BasicVerificationThreeScreen = () => {
               {referenceUsers.length > 1 ? (
                 <CustomProfileAvatar
                   userName={referenceUsers[1]?.userName}
-                  photo={getImageLink(referenceUsers[1]?.photo?.mediaId)}
+                  photo={referenceUsers[1]?.photo}
                   size={110}
                 />
               ) : (

@@ -289,6 +289,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       visibility: 'Public',
       media: [{ mediaType: 'image/jpeg', mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg' }],
       userId: user?._id,
+      streamType: 'casual',
     };
     console.log(data, 'createstreamm')
     socketService.emit('create-stream', data);

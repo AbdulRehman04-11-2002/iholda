@@ -22,6 +22,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import Icons from '../../../components/Icons';
 import { setSendRequestList, setUserList } from '../../../store/golive';
+import socketService from '../../../services/Socket';
 
 interface Props {
   isVisible: boolean;
@@ -39,45 +40,64 @@ export const SendRequestModal = ({
   const [searchText, setSearchText] = useState('');
   const [isJoinLiveModal, setIsJoinLiveModal] = useState(false);
   const [sendInvite, setSendInvite] = useState(false);
-  console.log('🚀 ~ SendRequestModal ~ sendInvite:', sendInvite);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { channelName } = useSelector((state: any) => state.goLive);
-
-  const [sentStatus, setSentStatus] = useState<number[]>([]); // Array to track sent status for each item
+  
+  // CORRECTION: Explicitly type the state and initialize it
+  const [receiverName, setReceiver] = useState<string | undefined>(undefined);
+  
+  const [sentStatus, setSentStatus] = useState<number[]>([]); 
   const { user } = useSelector(userSelector);
   const { sendRequestList } = useSelector((state: any) => state.goLive);
   const { userList } = useSelector((state: any) => state.goLive);
   const dispatch = useDispatch();
 
-  const invitCohost = async (receiver: any) => {
+  const invitCohost = async (receiver: string) => {
+    // CORRECTION: Directly set the receiver as a string
+    setReceiver(receiver);
+    
     try {
-      const response: any = await Api.invitCoHost({ channelName, receiver });
-      console.log('🚀 ~ invitCohost ~ response:', response);
-      if (response?.statusCode === 200) {
-        const updatedUserList = userList?.map((user: any) => {
-          return user?._id === receiver ? { ...user, isInvited: true } : user;
-        });
-        dispatch(setUserList(updatedUserList));
-      }
-      dispatch(setSendRequestList(receiver));
+      socketService.emit('invite-cohost', {
+        channelName: channelName,
+        userId: user?._id,
+        receiver: receiver
+      });
     } catch (error) {
       console.log('🚀 ~ invitCohost ~ error:', error);
     }
   };
 
+  const handleInviteCohost = (response: any) => {
+    console.log('Receiver Name:', receiverName);
+    console.log('Response:', response);
+    
+    if (response && receiverName) {
+      const updatedUserList = userList?.map((user: any) => {
+        return user?._id === receiverName ? { ...user, isInvited: true } : user;
+      });
+      
+      dispatch(setUserList(updatedUserList));
+      dispatch(setSendRequestList(receiverName));
+    }
+  };
+
   useEffect(() => {
-    const idExists = userList.some((user: any) => sendRequestList.includes(user._id));
-    console.log('🚀 ~ useEffect ~ idExists:', idExists);
-    setSendInvite(idExists);
-  }, []);
+    // Add event listener for socket
+    socketService.on('invite-cohost', handleInviteCohost);
+    
+    // Cleanup listener on component unmount
+    return () => {
+      socketService.removeListener('invite-cohost', handleInviteCohost);
+    };
+  }, [receiverName]); // Add receiverName to dependency array
+
   const renderItem = useCallback(
     ({ item: e, index }: any) => (
       <TouchableOpacity
-        // onPress={() => onPressItem(e)}
         className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-4 mt-4 items-center justify-between pr-4">
         <View className="flex-row items-center">
           <Image
-            source={{ uri: getImageLink(e?.photo?.mediaId) }}
+            source={{ uri: e?.photo }}
             className="h-[46px] w-[46px] rounded-full ml-2"
             resizeMode="cover"
           />
@@ -147,13 +167,7 @@ export const SendRequestModal = ({
             data={userList}
             keyExtractor={(_, index) => index.toLocaleString()}
             renderItem={renderItem}
-            //   onEndReached={() => hasNextPage && fetchNextPage()}
             onEndReachedThreshold={0.7}
-            //   ListFooterComponent={() =>
-            //     isFetchingNextPage ? (
-            //       <ActivityIndicator size="small" color="black" style={{ marginVertical: 16 }} />
-            //     ) : null
-            //   }
           />
         </View>
       </View>

@@ -6,25 +6,45 @@ import { SendRequestModal } from './SendRequestModal';
 import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { getImageLink } from '../helpers/imageHelpers';
+import socketService from '../../../services/Socket';
+import { userSelector } from '../../../store/auth/userSelectors';
 const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => {
   const [isVisible, setIsVisible] = React.useState(false);
   const [isLiveRequest, setIsLiveRequest] = React.useState(false);
   const [pendingRequest, setPendingRequest] = React.useState<any>([]);
-
+  const { user }: any = useSelector(userSelector);
   const { channelName } = useSelector((state: any) => state.goLive);
+
+  useEffect(()=> {
+    socketService.on('get-pending-requests', handlePendingRequests)
+  },[])
+
+  const handlePendingRequests = (data:any) => {
+      console.log(data?.pendingRequests, 'pendingReqss')
+    if (data?.pendingRequests?.length > 0) {
+        setPendingRequest(data?.pendingRequests || []);
+        setIsLiveRequest(true);
+      } else {
+        setIsLiveRequest(false);
+      }
+  }
 
   const acceptRequestUser = async (id: string) => {
     const sender = id;
+    
     try {
-      const response = await Api.acceptRequest({ channelName, sender });
-      console.log('🚀 ~ acceptRequestUser ~ response:', response);
-      // Remove the accepted request from state
-      setPendingRequest((prevState: any[]) =>
-        prevState.filter((request: any) => request._id !== sender)
-      );
-    } catch (error) {
-      console.log('🚀 ~ acceptRequestUser ~ error:', error);
-    }
+    
+    socketService.emit('accept-request', {
+      channelName: channelName,
+      sender: sender,
+      userId: user?.id
+    })
+     setPendingRequest((prevState: any[]) =>
+             prevState.filter((request: any) => request._id !== sender)
+          );
+     } catch (error) {
+       console.log('🚀 ~ acceptRequestUser ~ error:', error);
+     }
   };
   const rejectRequestUser = async (id: string) => {
     const sender = id;
@@ -47,7 +67,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
         className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-1 mt-4 items-center justify-between">
         <View className="flex-row items-center">
           <Image
-            source={{ uri: getImageLink(e?.photo?.mediaId) }}
+            source={{ uri: e?.photo }}
             className="h-[46px] w-[46px] rounded-full ml-2"
             resizeMode="cover"
           />
@@ -78,14 +98,14 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
 
   const getAllPendingRequest = async () => {
     try {
-      const response: any = await Api.getPendingRequest({ channelName });
+      // const response: any = await Api.getPendingRequest({ channelName });
+
+      socketService.emit('get-pending-requests', {
+        channelName: channelName,
+        userId: user?._id
+      })
       // console.log('🚀 ~ getAllPendingRequest ~ response:', response?.data?.pendingRequests);
-      if (response?.data.pendingRequests.length > 0) {
-        setPendingRequest(response?.data?.pendingRequests || []);
-        setIsLiveRequest(true);
-      } else {
-        setIsLiveRequest(false);
-      }
+      
     } catch (error) {
       // console.log('🚀 ~ getAllPendingRequest ~ error:', error);
     }

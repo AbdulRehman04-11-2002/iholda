@@ -80,9 +80,10 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   const addMenu = () => {
     console.log(selectedItemIds, 'aDDEd')
     const menuData = {
-      channel: channelName,
+      channelName: channelName,
       menuId: selectedItemIds, // Use the array of selected IDs
     };
+    console.log(menuData, 'AddmenuData')
     socketService.emit(`add-menu`, menuData);
     setIsVisible(false);
     SellBrowseModals(false);

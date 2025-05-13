@@ -249,7 +249,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         showMessage('Successfully joined the channel: ' + channelName);
         // Enable video
         agoraEngine.enableVideo();
-        agoraEngineRef.current?.muteLocalAudioStream(false);
+        agoraEngineRef.current?.muteLocalAudioStream(true);
         // Configure video encoder
         agoraEngine.setVideoEncoderConfiguration({
           dimensions: { width: 640, height: 360 },
@@ -469,10 +469,15 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   useEffect(() => {
     // This effect will run whenever highlightMenuId or allMenus changes
+    const menuAlreadyHighlighted = allMenus.find(menu => menu?.isHighlighted)
     if (highlightMenuId && allMenus && allMenus.length > 0) {
       const highlightedItem = allMenus.find(menu => menu._id === highlightMenuId);
       setHighlightedItem(highlightedItem || null);
-    } else {
+    } else if (menuAlreadyHighlighted) {
+      const highlightedItem = allMenus.find(menu => menu?.isHighlighted);
+      setHighlightedItem(highlightedItem);
+    }
+    else{
       setHighlightedItem(null);
     }
   }, [highlightMenuId, allMenus]);
@@ -494,7 +499,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     // console.log('🚀 ~ handleCowriesStream ~ cowries:', cowries);
     setCowriesCount(cowries?.cowriesCount);
     setMyAllActivityData((prev: any) => [...prev, cowries]);
-    // console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries?.cowriesCount);
+     console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
   };
 
   const handleInviteCohost = (data: any) => {
@@ -507,6 +512,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const getAllMenu = (data: any) => {
     console.log(data, 'menuData');
+    console.log(data?.menuItems?.products, 'MenuItem')
     console.log(data?.menuItems?.products?.variants);
     setAllMenus(data?.menuItems?.products);
   };
@@ -546,7 +552,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const listenHighlightMenu = (data) => {
     console.log('🚀 ~ listenHighlightMenu ~ data:', data);
     if (data?.menu) {
-      setHighlightMenuId(data.menu);
+      setHighlightMenuId(data?.menu?._id);
     }
   };
 
@@ -1147,7 +1153,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         {!isViewer ? (
           !inputFocus && (
             <TouchableOpacity onPress={() => {
-                                switchMic(!isMicEnabled);
+                                switchMic(isMicEnabled);
                               }}>
                               {isMicEnabled ? (
                                 <Ionicons name="mic-circle-outline" color="white" size={35} />

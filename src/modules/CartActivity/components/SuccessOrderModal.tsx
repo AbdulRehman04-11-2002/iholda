@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal, View, Text, Image, TouchableOpacity } from 'react-native';
 import ShopifyBag from '../../../../assets/svg/ShopifyBag';
 
-export default function SuccessModal({ visible, onClose }) {
+export default function SuccessModal({ visible, onClose, user }) {
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View className="flex-1 justify-center items-center bg-black/50">
@@ -11,7 +11,7 @@ export default function SuccessModal({ visible, onClose }) {
             Successful order
           </Text>
           <Text className="text-gray-600 text-center mb-8 text-xs">
-            Yay, Oche!{'\n'}
+            Yay, {user?.user?.userName}!{'\n'}
             Your order has been been successfully placed
           </Text>
           <View className='mb-8'>

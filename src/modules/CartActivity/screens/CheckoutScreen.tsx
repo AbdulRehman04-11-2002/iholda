@@ -34,6 +34,7 @@ import Toast from "react-native-toast-message";
 import SuccessModal from "../components/SuccessOrderModal";
 import RequiredInfoModal from "../components/RequiredInfoModal";
 import MessageModal from "../components/MessageModal";
+import { userSelector } from "../../../store/auth/userSelectors";
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -62,7 +63,7 @@ const CheckoutScreen = ({ route }) => {
   // State for submitting order
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
-  
+  const user = useSelector(userSelector)
   // Initialize direct purchase from route params if needed
   useEffect(() => {
     if (directPurchase && directProduct && directPurchaseItems.length === 0) {
@@ -379,7 +380,7 @@ const CheckoutScreen = ({ route }) => {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <SuccessModal visible={visible} onClose={onCLose}/>
+      <SuccessModal visible={visible} onClose={onCLose} user={user}/>
       <RequiredInfoModal visible={requiredInfoModal} onClose={requiredModalClose}/>
       <MessageModal visible={messageModal} onClose={messageModalClose} setMessageModalNo={setMessageModalNo}/>
       {/* Header */}

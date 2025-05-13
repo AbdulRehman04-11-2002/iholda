@@ -8,6 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
+
 const SavedScreen = () => {
   const navigation = useNavigation();
   const abortController = new AbortController();
@@ -56,7 +57,7 @@ const SavedScreen = () => {
   const removeTheBookmark = async (bookmarkId) => {
     try {
       const result = await Api.removeBookmark(bookmarkId);
-      console.log(result,bookmarkId, 'result')
+      console.log(result, bookmarkId, 'result');
       if (result.status) {
         // Successfully removed bookmark
         refetch();
@@ -69,18 +70,17 @@ const SavedScreen = () => {
     }
   };
 
-  console.log(data, 'apidata')
-
   // Function to add item to cart
   const handleAddToCart = (item) => {
     const productDetails = item.entityDetails;
     const product = item?.productDetails;
-    console.log(productDetails, 'productDetails');
     dispatch(addToCart({
       product: {
         _id: productDetails.product, // Main product ID
         name: product?.name || "Product", // May need additional API data
-        image: productDetails.image || 'https://picsum.photos/200',
+        image: Array.isArray(productDetails.image) && productDetails.image.length > 0 
+          ? productDetails.image[0] 
+          : 'https://picsum.photos/200',
         shopId: productDetails.shop,
       },
       variant: {
@@ -93,9 +93,9 @@ const SavedScreen = () => {
       quantity: 1,
     }));
     Toast.show({
-                      type: 'success',
-                      text1: 'Item added to cart',
-                    });
+      type: 'success',
+      text1: 'Item added to cart',
+    });
   };
 
   // Handle loading state
@@ -124,7 +124,7 @@ const SavedScreen = () => {
 
   // Flatten all pages data
   const bookmarkItems = data?.pages.flatMap(page => page.data) || [];
-  console.log(bookmarkItems, 'bookmarkItems');
+  
   // Handle empty bookmarks
   if (bookmarkItems.length === 0) {
     return (
@@ -134,16 +134,35 @@ const SavedScreen = () => {
     );
   }
 
+  // Helper function to get a valid image URI
+  const getImageUri = (imageData) => {
+    // Check if imageData is an array and has items
+    if (Array.isArray(imageData) && imageData.length > 0) {
+      return { uri: imageData[0] };
+    }
+    // Check if imageData is a string
+    else if (typeof imageData === 'string' && imageData) {
+      return { uri: imageData };
+    }
+    // Default fallback image
+    return { uri: 'https://picsum.photos/200' };
+  };
+
   // Render a bookmark item
   const renderBookmarkItem = ({ item }) => {
     const productDetails = item?.entityDetails;
-    const productName = item?.productDetails?.name
-    console.log(productDetails, 'productDetails');
+    const productName = item?.productDetails?.name;
+    
+    // Safety check for productDetails - prevent app crash if data is malformed
+    if (!productDetails) {
+      return null;
+    }
+
     return (
       <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
         <Image 
           resizeMode="cover" 
-          source={{ uri: productDetails?.image || 'https://picsum.photos/200' }} 
+          source={getImageUri(productDetails?.image)}
           className="w-36 h-36 rounded-lg"
         />
         <View className="flex-1 px-3 py-3">
@@ -151,7 +170,11 @@ const SavedScreen = () => {
             {productName || "Product Name"}
           </Text>
           <Text className="text-gray-500">Price: {productDetails?.price || '0'} CFA</Text>
-          <Text className="text-gray-500">Size: {productDetails?.size?.[0] || 'N/A'}</Text>
+          <Text className="text-gray-500">
+            Size: {Array.isArray(productDetails?.size) && productDetails.size.length > 0 
+              ? productDetails.size[0] 
+              : (productDetails?.size || 'N/A')}
+          </Text>
           <Text className="text-green-600 font-medium text-xs mt-1">
             {productDetails?.stock > 0 ? 'Still in stock' : 'Out of stock'}
           </Text>

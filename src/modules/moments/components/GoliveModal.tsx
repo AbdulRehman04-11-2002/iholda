@@ -39,13 +39,13 @@ const GoliveModal = ({
 
             {singleButtonText ? (
               <View className={`flex-row items-center w-full`}>
-                <Pressable
+                <TouchableOpacity
                   className={`bg-[#30C04F] rounded-[22px] w-full py-[11px]`}
                   onPress={onPressSingleButton}>
                   <Text className={`text-center text-white font-[700] text-[13px]`}>
                     {singleButtonText}
                   </Text>
-                </Pressable>
+                </TouchableOpacity>
               </View>
             ) : (
               <View className={`flex-row items-center justify-around w-full`}>

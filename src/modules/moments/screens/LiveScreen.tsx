@@ -37,7 +37,6 @@ import Comments from '../components/Comments';
 import FoodProductModal from '../components/FoodProductModal';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { BrowseItems } from '../components/BrowseItems';
-import { ProductDetailsModal } from '../components/ProductDetailsModal/ProductDetailsModal';
 import SendFruit from '../components/SendFruit';
 import { ShopIcon } from '../../../../assets';
 import Share from '../../../../assets/svg/Share.svg';
@@ -79,7 +78,6 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [isLiveShare, setIsLiveShare] = React.useState(false);
   const [isGoLiveModal, setIsGoLiveModal] = React.useState(false);
   const [browseItemsModalVisible, setBrowseItemsModalVisible] = useState(false);
-  const [ProductDetailsModalVisible, setProductDetailsModalVisible] = useState(false);
   // const [first, setfirst] = useState(second)
   const tokenOfAgora = route?.params?.tokenOfAgora;
   const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
@@ -150,8 +148,9 @@ const LiveScreen = ({ navigation, route }: any) => {
   const getAllFoolowers = async () => {
     try {
       const response: any = await Api.getFollowers(user?._id);
-      if (response?.data?.data) {
-        const updatedData = response.data.data.map((item: any) => {
+      console.log(response, 'userFollowerssss')
+      if (response?.data?.users) {
+        const updatedData = response.data.users.map((item: any) => {
           // console.log('🚀 ~ response?.data.data.map ~ item:', item);
           return {
             ...item,
@@ -170,7 +169,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     const otherUser = otherUserId();
     if (otherUser && user?.followersCount) {
       const isFollowed =
-        user.followers.find((followerId: string) => followerId === otherUser) !== undefined;
+        user?.followers?.find((followerId: string) => followerId === otherUser) !== undefined;
       setFollowed(isFollowed);
     }
   }, [activityData]);
@@ -433,11 +432,13 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   const callRequestForCohost = async () => {
     try {
-      const response: any = await Api.requestForCohost({ channelName });
-      if (response?.statusCode === 200) {
-        setRequestSentModal(true);
-        setJoinLiveModal(false);
-      }
+      console.log('callingcohost')
+      // const response: any = await Api.requestForCohost({ channelName });
+      socketService.emit('request-for-cohost', {
+        channelName:channelName,
+        userId: user?._id
+      })
+      
     } catch (error) {
       console.log('🚀 ~ callRequestForCohost ~ error:', error);
     }
@@ -493,6 +494,10 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
   const handleRequest = (data: any) => {
     console.log('🚀 ~ handleInviteCohost ~ data:', data);
+    if (data) {
+        setRequestSentModal(true);
+        setJoinLiveModal(false);
+    }
   };
 
   const handleJoinStream = async (data: any) => {
@@ -635,6 +640,15 @@ const LiveScreen = ({ navigation, route }: any) => {
   //   }
   // };
 
+  const handleAcceptRequest = (data:any) => {
+   if(data){
+    socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
+      channelName: channelName,
+      userId: user?._id
+    })
+   }
+     
+  }
 
   
   useEffect(() => {
@@ -685,7 +699,8 @@ const LiveScreen = ({ navigation, route }: any) => {
 
     // Co-host and request events
     socketService.on(`invite-for-cohost-${user?._id}`, handleInviteCohost);
-    socketService.on(`request-for-cohost-${user?._id}`, handleRequest);
+    socketService.on(`request-for-cohost`, handleRequest);
+    socketService.on('accept-request', handleAcceptRequest)
     // socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
 
     // Menu management events
@@ -718,7 +733,7 @@ const LiveScreen = ({ navigation, route }: any) => {
 
     // Co-host and request events
     socketService.removeListener(`invite-for-cohost-${user?._id}`, handleInviteCohost);
-    socketService.removeListener(`request-for-cohost-${user?._id}`, handleRequest);
+    socketService.removeListener(`request-for-cohost`, handleRequest);
     // socketService.removeListener(`generate-streamToken-${user?._id}`, handleUserToken);
 
     // Menu management events
@@ -1216,10 +1231,7 @@ const LiveScreen = ({ navigation, route }: any) => {
           isVisible={browseItemsModalVisible}
           setIsVisible={setBrowseItemsModalVisible}
         />
-        <ProductDetailsModal
-          isVisible={ProductDetailsModalVisible}
-          setIsVisible={setProductDetailsModalVisible}
-        />
+        
         <SendFruit
           isVisibleSendFruit={isVisibleSendFruit}
           setIsVisibleSendFruit={setIsVisibleSendFruit}

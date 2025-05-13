@@ -71,10 +71,10 @@ export const useUserProfileActions = () => {
     try {
       // Call the API to delete account
       const response = await Api.deleteAccount();
-      
+      console.log(response, 'Responsedelete account');
       if (response.success) {
         // Clear user data from Redux store
-        dispatch(clearUserData());
+       
         
         // Navigate to signup or login screen
         navigation.reset({

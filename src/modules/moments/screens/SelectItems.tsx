@@ -14,19 +14,16 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import SelectItemList from '../components/SelectItemList';
 import { useQuery } from 'react-query';
 import Api from '../../../services/Api';
-import { getImageLink } from '../helpers/imageHelpers';
 
 const SelectItems = ({ navigation, route }: any) => {
   const [globalClickCount, setGlobalClickCount] = useState<any>(0);
   const [itemClickNumbers, setItemClickNumbers] = useState<any>({});
-  const [foodeItem, setFoodItem] = useState<any>([]);
+  const [foodItems, setFoodItems] = useState<any>([]);
   const [menuId, setMenuID] = useState<any>([]);
   const [searchText, setSearchText] = useState('');
 
   const { menuID } = route?.params;
-  console.log(menuID, 'selectItt')
   const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
-  console.log('🚀 ~ SelectItems ~ data:', data?.data?.products);
   
   // Use products array from API response
   const products = data?.data?.products || [];
@@ -37,28 +34,56 @@ const SelectItems = ({ navigation, route }: any) => {
   );
 
   const handlePress = (itemId: any, item: any) => {
+    // Increment the global counter
     setGlobalClickCount((prevCount: any) => prevCount + 1);
+    
+    // Assign current counter value to the item
+    const currentClickCount = globalClickCount + 1;
+    
     setItemClickNumbers((prevNumbers: any) => {
       const newNumbers: any = { ...prevNumbers };
-      newNumbers[itemId] = globalClickCount + 1;
+      newNumbers[itemId] = currentClickCount;
       return newNumbers;
     });
-    setFoodItem((prevItems: any) => [...prevItems, item]);
-    setMenuID((prevItems: any) => [...prevItems, {product:item?._id}]);
+    
+    setFoodItems((prevItems: any) => [...prevItems, item]);
+    setMenuID((prevItems: any) => [...prevItems, item?._id]);
   };
 
   const handleRemove = (itemId: any) => {
-    setFoodItem((prevItems: any) => prevItems.filter((item: any) => item._id !== itemId));
-    setMenuID((prevItems: any) => prevItems.filter((item: any) => item.product !== itemId));
+    // When removing an item, we need to:
+    // 1. Find the number that was assigned to this item
+    const removedNumber = itemClickNumbers[itemId];
+    
+    // 2. Remove it from foodItems
+    setFoodItems((prevItems: any) => prevItems.filter((item: any) => item._id !== itemId));
+    
+    // 3. Remove it from menuId
+    setMenuID((prevItems: any) => prevItems.filter((id: any) => id !== itemId));
+    
+    // 4. Remove it from itemClickNumbers
     setItemClickNumbers((prevNumbers: any) => {
       const newNumbers: any = { ...prevNumbers };
       delete newNumbers[itemId];
+      
+      // Update other item numbers that are higher than the removed one
+      Object.keys(newNumbers).forEach(key => {
+        if (newNumbers[key] > removedNumber) {
+          newNumbers[key] -= 1;
+        }
+      });
+      
       return newNumbers;
     });
+    
+    // 5. Decrement the global counter
+    setGlobalClickCount((prevCount: any) => 
+      prevCount > 0 ? prevCount - 1 : 0
+    );
   };
 
   // Create default placeholder image for products without photos
-  const defaultImage = require('../../../../assets/images/food-icon.png');
+  const defaultImage = 'https://picsum.photos/200';
 
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>
@@ -96,7 +121,7 @@ const SelectItems = ({ navigation, route }: any) => {
                 id: item._id, // Ensure id is available for key prop
                 price: item.variants && item.variants[0]?.price 
                   && `${item.variants[0].price}`,
-                photos: [] // Initialize empty photos array if not present
+                photos: item.photos || [] // Initialize empty photos array if not present
               };
               
               return (
@@ -117,11 +142,11 @@ const SelectItems = ({ navigation, route }: any) => {
         </View>
       </ScrollView>
       
-      {foodeItem?.length > 0 && (
+      {foodItems?.length > 0 && (
         <View style={styles.selectedItemsContainer}>
           <View className="bg-[#F2F2F2] p-[25px]">
             <FlatList
-              data={foodeItem}
+              data={foodItems}
               keyExtractor={item => item?._id}
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -131,8 +156,8 @@ const SelectItems = ({ navigation, route }: any) => {
                     <View className="bg-white w-[44px] rounded-[3.78px] p-[0.94px] overflow-hidden">
                       <TouchableOpacity
                         onPress={() => handleRemove(item?._id)}
-                        className="w-[8.66px] h-[8.66px] rounded-full absolute z-50 right-[1px] justify-center items-center border border-black">
-                        <View className="w-[3.46px] bg-[#292D32] h-[1px]" />
+                        className="w-[14px] h-[14px] rounded-full absolute z-50 right-[1px] justify-center items-center border border-black">
+                        <View className="w-[5px] bg-[#292D32] h-[2.5px]" />
                       </TouchableOpacity>
                       
                       {/* Handle the case where photos might not exist */}
@@ -143,7 +168,7 @@ const SelectItems = ({ navigation, route }: any) => {
                         />
                       ) : (
                         <Image
-                          source={defaultImage}
+                          source={{ uri: defaultImage }}
                           className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
                         />
                       )}
@@ -172,7 +197,7 @@ const SelectItems = ({ navigation, route }: any) => {
               onPress={() =>
                 navigation.navigate('GoliveCameraStart', {
                   sellLive: true,
-                  foodeItem,
+                  foodeItem: foodItems,
                   menuId,
                   menuID,
                 })
@@ -196,9 +221,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
   },
   selectedItem: {
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    // alignItems: 'center',
-    // marginBottom: 5,
+    // Removed unused styles
   },
 });

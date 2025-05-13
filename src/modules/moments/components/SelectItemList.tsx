@@ -1,14 +1,20 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native';
-import React, { useState } from 'react';
+import React from 'react';
 import { getImageLink } from '../helpers/imageHelpers';
 
 const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
-  const [id, setID] = useState<any>();
+  // Default image for cases where photos are missing or invalid
+  const defaultImage = 'https://picsum.photos/200';
+  
+  // Don't use local state for tracking selection - use the clickNumber prop instead
   return (
     <View className="mb-[23.33px] w-[113.29px] bg-gray-50 rounded-[11.33px] p-[2.83px]">
       <Image
-        // source={item?.image}
-        source={{ uri: getImageLink(item?.photos[0]?.mediaId) }}
+        source={
+          item?.photos && item?.photos[0]?.mediaId 
+            ? { uri: getImageLink(item?.photos[0]?.mediaId) }
+            : { uri: defaultImage }
+        }
         className="rounded-tl-[8px] rounded-tr-[8px] h-[78.45px] items-center"
       />
       <View className="pt-[7.55px] flex-row items-center justify-between">
@@ -17,18 +23,18 @@ const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
           <Text className="font-medium text-[15.1px] text-[#000]">{item?.price}cfa</Text>
         </View>
         <TouchableOpacity
-          onPress={() => {
-            handlePress(item._id, item);
-            setID(item?._id);
-          }}
-          disabled={item._id === id}>
+          onPress={() => handlePress(item._id, item)}
+          // Only disable if already selected (clickNumber exists)
+          disabled={!!clickNumber}>
           <View
             className={`h-[22.39px] w-[22.39px] rounded-full border-4 border-black ${
-              item?._id === id && 'bg-black justify-center items-center'
+              clickNumber ? 'bg-black justify-center items-center' : ''
             }`}>
-            <Text className={`${item?._id === id && 'text-white'} text-[11.75px] font-Regular`}>
-              {clickNumber}
-            </Text>
+            {clickNumber && (
+              <Text className="text-white text-[11.75px] font-Regular">
+                {clickNumber}
+              </Text>
+            )}
           </View>
         </TouchableOpacity>
       </View>

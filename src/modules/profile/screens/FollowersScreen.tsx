@@ -49,7 +49,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
       } else if (tabIndex === 1) {
         // For Met tab, always use the target user ID
         res = await Api.getMets(targetUserId);
-        console.log(res, 'MetsRes')
+        console.log(res?.data?.data, 'MetsRes')
         // Make sure we're using the correct data structure from the API response
         setData(res?.data?.users || res?.data?.data || []);
         setDummyData(res?.data?.users || res?.data?.data || []);

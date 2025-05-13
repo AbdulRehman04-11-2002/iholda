@@ -14,7 +14,8 @@ const WishlistScreen = () => {
   const navigation = useNavigation();
   const abortController = new AbortController();
   const dispatch = useDispatch();
-  async function getData(url = '', signal: AbortSignal) {
+
+  async function getData(url = '', signal) {
     const response = await fetch(url, {
       method: 'GET',
       headers: {
@@ -24,6 +25,7 @@ const WishlistScreen = () => {
     });
     return { ...(await response.json()), status: response.status };
   }
+
   // Fetch wishlist data using useInfiniteQuery
   const {
     data,
@@ -53,7 +55,7 @@ const WishlistScreen = () => {
   );
 
   // Function to handle remove from wishlist
-  const removeFromWishlist = async (wishlistId: string) => {
+  const removeFromWishlist = async (wishlistId) => {
     try {
      await Api.removeFromWishList(wishlistId);
       // Refetch the data after removal
@@ -63,30 +65,47 @@ const WishlistScreen = () => {
     }
   };
 
+  // Function to get a valid image source
+  const getImageSource = (imageData) => {
+    // Check if imageData is an array and has items
+    if (Array.isArray(imageData) && imageData.length > 0) {
+      return { uri: imageData[0] };
+    }
+    // Check if imageData is a string
+    else if (typeof imageData === 'string') {
+      return { uri: imageData };
+    }
+    // Default fallback image
+    return { uri: 'https://picsum.photos/200' };
+  };
+
   // Function to add item to cart
   const handleAddToCart = (item) => {
-    console.log(item.product, 'item');
+    const productData = item.product;
+    
     dispatch(addToCart({
       product: {
-        _id: item.product.product._id, // This is the main product ID
-        name: item.product.product.name || "Product", // May need to get this from the API response
-        image: item.product.product.image || 'https://picsum.photos/200',
-        shopId: item.product.product.shop,
+        _id: productData.product._id,
+        name: productData.product.name || "Product",
+        image: Array.isArray(productData.image) && productData.image.length > 0 
+          ? productData.image[0] 
+          : 'https://picsum.photos/200',
+        shopId: productData.product.shop,
       },
       variant: {
-        _id: item.product._id, // This is the variant ID
-        price: item.product.price,
-        size: item.product.size,
-        color: item.product.color,
-        stock: item.product.stock,
+        _id: productData._id,
+        price: productData.price,
+        size: productData.size,
+        color: productData.color,
+        stock: productData.stock,
       },
       quantity: 1,
     }));
-    Toast.show({
-                  type: 'success',
-                  text1: 'Item added to cart',
-                });
     
+    Toast.show({
+      type: 'success',
+      text1: 'Item added to cart',
+    });
   };
 
   // Handle loading state
@@ -121,7 +140,6 @@ const WishlistScreen = () => {
     return (
       <View className="flex-1 justify-center items-center bg-white p-4">
         <Text className="text-gray-500 text-lg mb-4">Your wishlist is empty</Text>
-        
       </View>
     );
   }
@@ -129,19 +147,23 @@ const WishlistScreen = () => {
   // Render a wishlist item
   const renderWishlistItem = ({ item }) => {
     const product = item.product;
-    console.log(product, 'product');
+    
     return (
       <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
         <Image 
           resizeMode="cover" 
-          source={{ uri: product.image || 'https://picsum.photos/200' }} 
+          source={getImageSource(product.image)}
           className="w-36 h-36 rounded-lg"
         />
         <View className="flex-1 px-3 py-3">
-          <Text numberOfLines={2} className="text-black font-semibold">{product.product.name}</Text>
-          <Text className="text-gray-500">Price: {product.price || '1500 CFA'}</Text>
-          <Text className="text-gray-500">Size: {product.size?.[0] || 'S'}</Text>
-          <Text className="text-green-600 font-medium text-xs mt-1">Still in stock</Text>
+          <Text numberOfLines={2} className="text-black font-semibold">
+            {product.product?.name || "Product"}
+          </Text>
+          <Text className="text-gray-500">Price: {product.price || '1500 CFA'} CFA</Text>
+          <Text className="text-gray-500">Size: {product.size || 'S'}</Text>
+          <Text className="text-green-600 font-medium text-xs mt-1">
+            {product.stock > 0 ? "Still in stock" : "Out of stock"}
+          </Text>
           
           <View className="flex-row items-center justify-between mt-2">
             <TouchableOpacity 
@@ -155,6 +177,8 @@ const WishlistScreen = () => {
               <TouchableOpacity 
                 className="p-2 px-3 bg-gray-200 rounded-full"
                 onPress={() => handleAddToCart(item)}
+                disabled={product.stock <= 0}
+                style={{ opacity: product.stock > 0 ? 1 : 0.5 }}
               >
                 <Text>Add to Cart</Text>
               </TouchableOpacity>

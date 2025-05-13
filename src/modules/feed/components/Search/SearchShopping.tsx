@@ -5,7 +5,7 @@ import EntypoIcon from 'react-native-vector-icons/Entypo';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../../store/shopping/shoppingslice';  // Adjust path if needed
 import Toast from 'react-native-toast-message';
-
+import AntDesign from 'react-native-vector-icons/AntDesign';
 interface Product {
   item: any;
   onPress: () => void;
@@ -61,7 +61,8 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
         />
         {/* Rating Badge */}
         <View className="absolute top-2 right-2 bg-white/80 px-2 py-1 rounded-full flex-row items-center">
-          <Text className="text-sm font-medium">{item.rating}</Text>
+          <Text className="text-xs mr-1">4.0</Text>
+          <AntDesign name="star" size={10} color="#FFD700" />
         </View>
         {/* Search Icon */}
         <TouchableOpacity 

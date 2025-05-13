@@ -44,7 +44,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         return;
       }
     }
-    const result = await Api.referenceResponse(selectedNotification.sender._id, status);
+    const result = await Api.referenceRespornse(selectedNotification.sender._id, status);
     if (status === 'accepted') {
       navigation.navigate('ReferenceComplete', { type: 'accept' });
     } else if (status === 'rejected') {
@@ -79,13 +79,13 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
             <CustomProfileAvatar
               photo={
                 selectedNotification?.sender?.photo &&
-                getImageLink(selectedNotification?.sender?.photo.mediaId)
+                selectedNotification?.sender?.photo
               }
               size={140}
               userName={selectedNotification.sender.userName}
               extraStyles={{ borderWidth: 4, borderColor: 'rgb(54 83 20)' }}
             />
-            <Text className="text-center text-gray-900 my-2 text-lg">{`@${selectedNotification.sender.userName}`}</Text>
+            <Text className="text-center text-gray-900 my-2 text-lg">{`@${selectedNotification?.sender?.userName}`}</Text>
           </View>
         </View>
         <View>

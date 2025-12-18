@@ -74,13 +74,15 @@ export const useUserProfileActions = () => {
       console.log(response, 'Responsedelete account');
       if (response.success) {
         // Clear user data from Redux store
-       
-        
-        // Navigate to signup or login screen
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'Auth' }], // Adjust the screen name based on your navigation structure
-        });
+       dispatch(clearUser());
+    dispatch(setInvitees({}));
+    dispatch(resetToken());
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: 'Auth' }],
+      })
+    );
         
         return { success: true };
       } else {

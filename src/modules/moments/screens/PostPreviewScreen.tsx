@@ -18,7 +18,7 @@ import Header from '../../../components/Header/Header';
 import Input from '../../../components/Input';
 import mime from 'mime';
 import * as RNFS from '@dr.pogodin/react-native-fs';
-import { FFmpegKit, FFprobeKit, SessionState } from 'ffmpeg-kit-react-native';
+// import { FFmpegKit, FFprobeKit, SessionState } from 'ffmpeg-kit-react-native';
 
 import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
@@ -488,24 +488,24 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       console.log('~ command:', command);
 
       // Execute ffmpeg command
-      const result = await FFmpegKit.execute(command);
+      // const result = await FFmpegKit.execute(command);
 
-      const resultState = await result.getState();
-      console.log('~ resultState:', resultState);
+      // const resultState = await result.getState();
+      // console.log('~ resultState:', resultState);
 
       resetStopWatch();
 
-      if (resultState === SessionState.COMPLETED) {
-        console.log('Audio added successfully');
-        // Handle success
-        console.log('~ outputFilePath:', outputFilePath);
+      // if (resultState === SessionState.COMPLETED) {
+      //   console.log('Audio added successfully');
+      //   // Handle success
+      //   console.log('~ outputFilePath:', outputFilePath);
 
-        return outputFilePath;
-      } else {
-        console.log('Error adding audio:', result);
+      //   return outputFilePath;
+      // } else {
+      //   console.log('Error adding audio:', result);
 
-        // Handle error
-      }
+      //   // Handle error
+      // }
       return null;
     } catch (error) {
       console.error('Error adding audio to video:', error);
@@ -537,51 +537,51 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       // Get duration of video and audio
       let videoSession = null;
-      if (isVideo) videoSession = await FFprobeKit.getMediaInformation(mediaPath);
-      const videoDuration = videoSession ? await videoSession.getDuration() : 0;
-      console.log('~ videoDuration:', videoDuration);
+      // if (isVideo) videoSession = await FFprobeKit.getMediaInformation(mediaPath);
+      // const videoDuration = videoSession ? await videoSession.getDuration() : 0;
+      // console.log('~ videoDuration:', videoDuration);
 
-      const audioInfo = await FFprobeKit.getMediaInformation(audioPath);
-      const audioDuration = await audioInfo.getDuration();
-      console.log('~ audioDuration:', audioDuration);
+      // const audioInfo = await FFprobeKit.getMediaInformation(audioPath);
+      // const audioDuration = await audioInfo.getDuration();
+      // console.log('~ audioDuration:', audioDuration);
 
-      const randomId = generateRandomId(4);
-      const outputPath =
-        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
+      // const randomId = generateRandomId(4);
+      // const outputPath =
+      //   Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
 
-      const outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
-      const command = `-i ${mediaPath} -stream_loop -1 -i ${audioPath} -c:v copy -c:a aac -max_muxing_queue_size 9999 -shortest -fflags +shortest -max_interleave_delta 200M -map 0:v -map 1:a ${outputFilePath}`;
+      // const outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
+      // const command = `-i ${mediaPath} -stream_loop -1 -i ${audioPath} -c:v copy -c:a aac -max_muxing_queue_size 9999 -shortest -fflags +shortest -max_interleave_delta 200M -map 0:v -map 1:a ${outputFilePath}`;
 
-      console.log('~ command:', command);
+      // console.log('~ command:', command);
 
       // Execute ffmpeg command
-      const result = await FFmpegKit.execute(command);
+      // const result = await FFmpegKit.execute(command);
 
-      const resultState = await result.getState();
-      console.log('~ resultState:', resultState);
+      // const resultState = await result.getState();
+      // console.log('~ resultState:', resultState);
 
-      if (resultState === SessionState.COMPLETED) {
-        console.log('Audio added successfully');
-        // Handle success
-        console.log('~ outputFilePath:', outputFilePath);
+      // if (resultState === SessionState.COMPLETED) {
+      //   console.log('Audio added successfully');
+      //   // Handle success
+      //   console.log('~ outputFilePath:', outputFilePath);
 
-        dispatch(
-          replaceMoments({
-            base64: '',
-            type: 'VIDEO',
-            localUri: outputFilePath || '',
-            size: 10,
-          })
-        );
-      } else {
-        console.log('Error adding audio:', result);
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Something went wrong while adding audio',
-        });
-        // Handle error
-      }
+      //   dispatch(
+      //     replaceMoments({
+      //       base64: '',
+      //       type: 'VIDEO',
+      //       localUri: outputFilePath || '',
+      //       size: 10,
+      //     })
+      //   );
+      // } else {
+      //   console.log('Error adding audio:', result);
+      //   Toast.show({
+      //     type: 'error',
+      //     text1: 'Error',
+      //     text2: 'Something went wrong while adding audio',
+      //   });
+      //   // Handle error
+      // }
       setIsLoading(false);
     } catch (error) {
       console.error('Error adding audio to video:', error);
@@ -621,24 +621,24 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           progress: 20,
         })
       );
-      const result = await FFmpegKit.execute(command);
+      // const result = await FFmpegKit.execute(command);
 
-      const resultState = await result.getState();
-      console.log('~ resultState:', resultState);
+      // const resultState = await result.getState();
+      // console.log('~ resultState:', resultState);
       dispatch(
         updateProgress({
           id: id,
           progress: 45,
         })
       );
-      if (resultState === SessionState.COMPLETED) {
-        console.log('Video compressed successfully');
-        console.log('~ outputFilePath:', outputFilePath);
-        return outputFilePath;
-      } else {
-        console.log('Error compressing:', result);
-        return null;
-      }
+      // if (resultState === SessionState.COMPLETED) {
+      //   console.log('Video compressed successfully');
+      //   console.log('~ outputFilePath:', outputFilePath);
+      //   return outputFilePath;
+      // } else {
+      //   console.log('Error compressing:', result);
+      //   return null;
+      // }
     } catch (error) {
       console.error('Error compressing video:', error);
       return null;

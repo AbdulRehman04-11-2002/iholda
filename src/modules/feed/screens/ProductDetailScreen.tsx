@@ -179,7 +179,7 @@ const ProductDetailScreen = ({ route }: any) => {
         Alert.alert('Error', response.message || 'Failed to fetch Join 2 Save information');
         return;
       }
-  
+      console.log(response.data, 'responseData')
       // Check if there are any existing Join 2 Save groups
       const joinToSaveGroups = response.data.joinToSave;
       

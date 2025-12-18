@@ -660,7 +660,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       // If user is creator of the stream, emit create-stream event
 
       socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
-        channel: channelName,
+        channelName: channelName,
         userId: user?._id,
       });
 

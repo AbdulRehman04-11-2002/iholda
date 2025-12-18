@@ -12,7 +12,7 @@ export default function SearchRestaurant({
   likeCount,
   name,
   averageRating,
-  extraClass,
+  extraClass
 }: any) {
   return (
     <TouchableOpacity
@@ -21,7 +21,7 @@ export default function SearchRestaurant({
       className={`${index === 0 ? 'w-[100%]' : 'w-[49.8%]'} mt-2 pl-0 ${extraClass}`}>
       <ImageBackground
         source={{
-          uri: getImageLink(mediaId),
+          uri: mediaId,
         }}
         resizeMode="cover"
         className="overflow-hidden w-[100%] h-[240px] items-end justify-end">

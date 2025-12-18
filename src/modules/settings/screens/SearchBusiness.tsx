@@ -29,7 +29,7 @@ const SearchBusiness = ({ navigation }: any) => {
       console.log('🚀 ~ fetchData ~ error:', error);
     }
   };
-
+  console.log(restaurantData, 'restaurantData');
   async function getData(signal: AbortSignal) {
     const url =
       Api.baseUrl +
@@ -84,7 +84,7 @@ const SearchBusiness = ({ navigation }: any) => {
                       </Text>
                     </TouchableOpacity>
                     <Image
-                      source={{ uri: getImageLink(item?.coverImage?.mediaId) }}
+                      source={{ uri: item?.coverImage }}
                       className="w-full rounded-[5.14px] h-[240px]"
                     />
                   </View>

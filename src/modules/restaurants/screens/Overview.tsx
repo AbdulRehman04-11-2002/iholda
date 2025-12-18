@@ -31,7 +31,9 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
   const item = data;
   const linkedTheBusiness = async () => {
     try {
+      console.log(data?._id, 'data?._id');
       const response: any = await Api.linkBusiness({ businessId: data?._id });
+      console.log(response, 'response');
       if (response?.statusCode === 200) {
         navigate('RequestBusinessSent', {
           response,

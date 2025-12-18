@@ -4,7 +4,7 @@ import io, { Socket } from 'socket.io-client';
 import Api from './Api';
 
 console.log(Api.token, 'Token')
-const SOCKET_URL = `http://ihold.yameenyousuf.com`;
+const SOCKET_URL = `https://ihold.yameenyousuf.com`;
 
 class WSService {
   socket: Socket<DefaultEventsMap, DefaultEventsMap> | null = null;
@@ -31,10 +31,17 @@ class WSService {
   };
 
   emit(event: any, data: any = {}) {
-    this.socket?.emit(event, data);
+    try {
+      this.socket?.emit(event, data);
+      console.log(event, data, 'emitcheck')
+    } catch (error) {
+      console.log(error, 'sockError')
+    }
+ 
   }
 
   on(event: any, cb: (data: any) => void) {
+    console.log(event, 'onCheck')
     this.socket?.on(event, cb);
   }
 

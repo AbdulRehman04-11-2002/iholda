@@ -242,7 +242,7 @@ const ProductCard = ({ item, onAddToCart }) => {
   const navigation = useNavigation();
   const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
   const hasDiscount = variant && variant.discount;
-  
+  console.log(item.variants[0].image[0], 'itemImage')
   const handleProductPress = () => {
     navigation.navigate('ProductDetailScreen', { 
       item: item, 
@@ -250,7 +250,7 @@ const ProductCard = ({ item, onAddToCart }) => {
     });
   };
 
-  const imageUri = item.image || `https://picsum.photos/id/200/300`;
+  const imageUri = item.variants[0].image[0] || `https://picsum.photos/id/200/300`;
   const price = variant ? variant.price : '0';
   const isBookmarked = variant && variant.isBookmarked;
 

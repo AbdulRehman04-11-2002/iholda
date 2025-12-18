@@ -28,6 +28,7 @@ const RequestBusinessSent = ({ navigation, route }: any) => {
       });
     }
   };
+  console.log(response?.data, 'response?.dy');
   useEffect(() => {
     socketService.on(`accept-link-business-${response?.data.sender}`, acceptLinkBusiness);
     socketService.on(`reject-link-business-${response?.data.sender}`, rejectLinkBusiness);
@@ -49,7 +50,7 @@ const RequestBusinessSent = ({ navigation, route }: any) => {
       </View>
       <View className="pt-[92px]">
         <Text className={'text-center text-[14px] px-[30px] text-[#00000066]'}>
-          Your request have now been submitted to Business name. You will receive a confirmation
+          Your request have now been submitted to {response?.data?.name}. You will receive a confirmation
           when they respond.
         </Text>
       </View>

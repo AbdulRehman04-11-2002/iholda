@@ -301,11 +301,11 @@ const FeedMomentsSearchScreen = () => {
     // Return appropriate component based on entity type
     if (isRestaurant) {
       return (
-        <SearchRestaurant
+        <SearchRestaurant  
           name={item.name}
           averageRating={item.averageRating}
           likeCount={item.likeCount}
-          mediaId={item.coverImage?.mediaId}
+          mediaId={item.coverImage}
           onPress={() => {
             dispatch(setSelectedRestaurant(item));
             navigation.navigate('RestaurentDetail', { item });

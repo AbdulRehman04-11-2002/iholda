@@ -82,8 +82,8 @@ import DeliveryTo from '../modules/moments/screens/DeliveryTo';
 import { ProductDetailsModal } from '../modules/moments/components/ProductDetailsModal/ProductDetailsModal';
 import DeliveryAddress from '../modules/moments/screens/DeliveryAddress';
 import PaymentMethod from '../modules/moments/screens/PaymentMethod';
+import { storage } from '../../App';
 
-const storage = new MMKV();
 
 const MainStack = createNativeStackNavigator();
 
@@ -124,13 +124,24 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
   );
 
   useEffect(() => {
-    if (!tokens.token) {
-      console.log('No token found, forcing rerender...');
+    const tokenString = storage.getString('tokensAndQueryId');
+    console.log(tokenString, 'StorageTokenString');
+    
+    if (!tokenString) {
       setForceRender(prev => prev + 1);
+      console.log('noToken');
     } else {
-      console.log(tokens.token, 'urlToken');
-      socketService.initializeSocket(tokens.token);
-      Api.setToken(tokens.token);
+      try {
+        // Parse the JSON string to get the actual token object
+        const tokenObj = JSON.parse(tokenString);
+        console.log('gotToken', tokenObj?.accessToken);
+        
+        socketService.initializeSocket(tokenObj?.accessToken);
+        Api.setToken(tokenObj?.accessToken);
+      } catch (error) {
+        console.error('Error parsing token JSON:', error);
+        setForceRender(prev => prev + 1);
+      }
     }
   }, [tokens.token]);
 

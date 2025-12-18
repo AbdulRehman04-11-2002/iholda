@@ -21,7 +21,7 @@ import {
   selectedMomentSelector,
 } from '../../../store/moments/momentsSelectors';
 import Geolocation from 'react-native-geolocation-service';
-import { FFmpegKit, FFmpegKitConfig, ReturnCode } from 'ffmpeg-kit-react-native';
+// import { FFmpegKit, FFmpegKitConfig, ReturnCode } from 'ffmpeg-kit-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
@@ -350,26 +350,26 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     return null;
   }
 
-  const compressVideo = async (inputFile: string, outputFile: string): Promise<string | null> => {
-    const ffmpegCommand = `-i ${inputFile} -c:v libx264 -crf 23 -preset fast -c:a aac -b:a 128k -movflags +faststart ${outputFile}`;
-    console.log('Running FFmpeg command:', ffmpegCommand);
-    return new Promise((resolve, reject) => {
-      FFmpegKit.execute(ffmpegCommand).then(async session => {
-        const returnCode = await session.getReturnCode();
-        if (ReturnCode.isSuccess(returnCode)) {
-          console.log('Compression successful:', outputFile);
-          resolve(outputFile);
-        } else if (ReturnCode.isCancel(returnCode)) {
-          console.log('Compression cancelled');
-          reject('Compression cancelled');
-        } else {
-          const error = await session.getFailStackTrace();
-          console.log('Compression failed:', error);
-          reject(error);
-        }
-      });
-    });
-  };
+  // const compressVideo = async (inputFile: string, outputFile: string): Promise<string | null> => {
+  //   const ffmpegCommand = `-i ${inputFile} -c:v libx264 -crf 23 -preset fast -c:a aac -b:a 128k -movflags +faststart ${outputFile}`;
+  //   console.log('Running FFmpeg command:', ffmpegCommand);
+  //   return new Promise((resolve, reject) => {
+  //     FFmpegKit.execute(ffmpegCommand).then(async session => {
+  //       const returnCode = await session.getReturnCode();
+  //       if (ReturnCode.isSuccess(returnCode)) {
+  //         console.log('Compression successful:', outputFile);
+  //         resolve(outputFile);
+  //       } else if (ReturnCode.isCancel(returnCode)) {
+  //         console.log('Compression cancelled');
+  //         reject('Compression cancelled');
+  //       } else {
+  //         const error = await session.getFailStackTrace();
+  //         console.log('Compression failed:', error);
+  //         reject(error);
+  //       }
+  //     });
+  //   });
+  // };
 
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);

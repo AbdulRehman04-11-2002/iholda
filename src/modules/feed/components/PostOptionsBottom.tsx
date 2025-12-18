@@ -13,7 +13,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import * as RNFS from '@dr.pogodin/react-native-fs';
-import { FFmpegKit, FFmpegKitConfig } from 'ffmpeg-kit-react-native';
+// import { FFmpegKit, FFmpegKitConfig } from 'ffmpeg-kit-react-native';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
@@ -159,9 +159,9 @@ export default function PostOptionsBottom({
     fontPath: string,
     directoryUri: string
   ) => {
-    FFmpegKitConfig.setFontDirectory(
-      Platform.OS === 'ios' ? '/System/Library/Fonts' : '/system/fonts'
-    );
+    // FFmpegKitConfig.setFontDirectory(
+    //   Platform.OS === 'ios' ? '/System/Library/Fonts' : '/system/fonts'
+    // );
     let outputMediaPath;
     let command;
     const text = `iHolda\\:  ${username}`;
@@ -185,8 +185,8 @@ export default function PostOptionsBottom({
 
     try {
       if (!command) return;
-      const res = await FFmpegKit.execute(command);
-      console.log('🚀 ~ res:', res);
+      // const res = await FFmpegKit.execute(command);
+      // console.log('🚀 ~ res:', res);
       // if (outputMediaPath && Platform.OS === 'ios') {
       //   await CameraRoll.saveAsset(outputMediaPath, { type });
       // }

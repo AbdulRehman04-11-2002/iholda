@@ -42,6 +42,7 @@ type Props = {
   isLiked: boolean;
   isBookmarked: boolean;
   handleOpenBottomSheet?: any;
+  restaurantData?: any;
 };
 
 const RestaurantHeader = ({
@@ -61,6 +62,7 @@ const RestaurantHeader = ({
   isLiked,
   isBookmarked,
   handleOpenBottomSheet,
+  restaurantData,
 }: Props) => {
   const navigation: any = useNavigation();
   const headerImageHeight = units.vh * 40;
@@ -81,14 +83,14 @@ const RestaurantHeader = ({
       [headerImageHeight, 0]
     ),
   }));
-
+ 
   return (
     <>
       <Animated.View
         style={[{ height: headerImageHeight }, animatedHeaderStyle]}
         className={'z-30 flex-row overflow-hidden w-full'}>
         <View className="absolute w-full h-full">
-          <Image className="w-full h-full bg-black" source={{ uri: hederThumbnail }} />
+          <Image className="w-full h-full bg-black" source={{ uri: restaurantData.coverImage }} />
 
           <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.3)' }} />
         </View>

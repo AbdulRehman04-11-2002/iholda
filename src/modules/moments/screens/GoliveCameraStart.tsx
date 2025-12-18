@@ -404,7 +404,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           </View>
         </View>
         <View className="items-center justify-end mb-10">
-          {!sellLive && !activeSellLiveButton ? (
+          {activeButton === 'Casual' ? (
             <TouchableOpacity
               onPress={CreatGoLive}
               className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center">

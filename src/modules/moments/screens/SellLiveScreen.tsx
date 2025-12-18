@@ -604,10 +604,12 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleJoinStream = async (data: any) => {
+     console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
     try {
+     
       if (isJoinedRef.current) return;
       // handleUserToken(user)
-      console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
+      
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
         const response = await Api.agoraToken({
@@ -764,9 +766,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
       // socketService.initializeSocket(user?.accessToken)
       // If user is creator of the stream, emit create-stream event
-
+      console.log('join stream emit', channelName, user?._id)
       socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
-        channel: channelName,
+        channelName: channelName,
         userId: user?._id,
       });
 

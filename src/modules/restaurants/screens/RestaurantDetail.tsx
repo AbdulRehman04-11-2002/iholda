@@ -171,6 +171,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
           renderItem={({ item }) => item}
           ListHeaderComponent={
             <RestaurantHeader
+              restaurantData={restaurantData}
               isLiked={isLiked}
               isBookmarked={isBookmarked}
               onPressBookmark={onPressBookmark}

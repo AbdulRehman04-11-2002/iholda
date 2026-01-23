@@ -4,7 +4,7 @@ import { RouteProp, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 
@@ -16,7 +16,7 @@ import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 
 const SignInScreen = () => {
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
-  const sendCodeMutation = useMutation(Api.sendCodeForForgotPin);
+  const sendCodeMutation = useMutation({ mutationFn: Api.sendCodeForForgotPin });
   const {
     password,
     setPassword,

@@ -4,7 +4,7 @@ import { NavigationProp, RouteProp, useNavigation, useRoute } from '@react-navig
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { getHitSlop, parseApiError } from '../../../utils/helpers';
@@ -40,7 +40,8 @@ const EnterOptScreen = ({ route }: any) => {
     });
   };
 
-  const { error, isLoading, mutate } = useMutation(Api.resetPinCodeConfirm, {
+  const { error, isLoading, mutate } = useMutation({
+    mutationFn: Api.resetPinCodeConfirm,
     onSuccess: result => {
       console.log(result)
       if (result.msg === 'OTP verified successfully') {

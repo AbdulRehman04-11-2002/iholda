@@ -93,7 +93,7 @@ const ScrolledHeader = ({
       <View>
         {showSettings ? (
           <Button
-            type="solid"
+            type="ghost"
             title={
               isCurrentUser && !isRecordButtonVisible
                 ? 'Settings'
@@ -102,7 +102,7 @@ const ScrolledHeader = ({
                 : 'Follow'
             }
             customContainer="rounded-md self-center py-1 px-3 bg-white border-b1 border-black-o-20"
-            customTextClass={text({ type: 'r12', class: 'text-black h-4' })}
+            customTextClass={text({ type: 'r12', class: 'text-black' })}
             onPress={() => {
               if (isCurrentUser === true && isRecordButtonVisible === false) {
                 navigation.navigate('SettingsStack');

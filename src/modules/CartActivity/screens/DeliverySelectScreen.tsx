@@ -15,7 +15,7 @@ import {
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { useSelector, useDispatch } from 'react-redux';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { RootState } from '../../../store/store';
@@ -66,9 +66,9 @@ const DeliverySelectScreen = () => {
     isFetchingNextPage,
     refetch,
     isFetching
-  } = useInfiniteQuery(
-    ['followingList', debouncedSearchQuery], // Add search query as part of key
-    async ({ pageParam = 1, queryKey }) => {
+  } = useInfiniteQuery({
+    queryKey: ['followingList', debouncedSearchQuery], // Add search query as part of key
+    queryFn: async ({ pageParam = 1, queryKey }: any) => {
       const [_, search] = queryKey;
       // Include search parameter in the API call
       const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
@@ -89,8 +89,8 @@ const DeliverySelectScreen = () => {
         throw error;
       }
     },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
       onError: (error) => {
         console.error('Error fetching following list:', error);
       },
@@ -116,11 +116,11 @@ const DeliverySelectScreen = () => {
       };
 
       // Add event listener for hardware back button
-      BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
 
       // Clean up event listener on unmount
       return () => {
-        BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
+        backHandler.remove();
       };
     }, [navigation, localSelectedUserId, localSelectedUser, dispatch])
   );

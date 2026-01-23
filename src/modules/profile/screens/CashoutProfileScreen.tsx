@@ -5,7 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { height, horizontalScale, verticalScale } from '../../../utils/helpers';
 import { useEffect, useState } from 'react';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import SelectDropdown from 'react-native-select-dropdown';
 import { useSelector } from 'react-redux';

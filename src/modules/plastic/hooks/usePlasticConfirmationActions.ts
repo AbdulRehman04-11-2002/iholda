@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { NavigationProp, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import {
@@ -35,9 +35,9 @@ export const usePlasticConfirmationActions = () => {
   const totalPlastic = useSelector(plasticCountTotalSelector);
   const userQrCode = useSelector(selectQrCodeData);
 
-  const addPlastics = useMutation(Api.addPlastics);
-  const updatePlastics = useMutation('dropOffLocations', Api.updatePlastics);
-  const updatePlasticRatios = useMutation('dropOffLocations', Api.updatePlasticRatios);
+  const addPlastics = useMutation({ mutationFn: Api.addPlastics });
+  const updatePlastics = useMutation({ mutationFn: Api.updatePlastics });
+  const updatePlasticRatios = useMutation({ mutationFn: Api.updatePlasticRatios });
 
   const [selectedRatio, setSelectedRatio] = useState<(typeof CashAndPointsFixture)[0]>(
     CashAndPointsFixture[0]

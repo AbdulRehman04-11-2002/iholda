@@ -110,22 +110,73 @@ export const useUserProfileActions = () => {
     const requestBody = {
       fcmToken: userInfo.fcmToken,
     };
+    
     try {
       const response = await Api.logout(requestBody, accessToken);
+      console.log('Logout response:', response);
+      
+      // Clear user data regardless of response (logout should always clear local data)
       dispatch(clearUser());
       dispatch(setInvitees({}));
       dispatch(resetToken());
-      console.log(requestBody, 'logout');
-      storage.delete('tokensAndQueryId');
+      
+      // Delete tokens from storage
+      try {
+        (storage as any).delete('tokensAndQueryId');
+      } catch (storageError) {
+        console.error('Error deleting storage:', storageError);
+        // Try alternative method if delete fails
+        try {
+          storage.set('tokensAndQueryId', '');
+        } catch (e) {
+          console.error('Failed to clear storage:', e);
+        }
+      }
+      
+      // Clear API token
+      Api._removeToken();
+      
       setLoading(false);
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'Auth' }],
-      });
+      
+      // Navigate to Auth screen using CommonActions.reset (same as delete account)
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'Auth' }],
+        })
+      );
+      
       return true;
     } catch (error) {
       setLoading(false);
       console.error('An error occurred during logout:', error);
+      
+      // Even if API call fails, clear local data and navigate to Auth
+      dispatch(clearUser());
+      dispatch(setInvitees({}));
+      dispatch(resetToken());
+      
+      // Delete tokens from storage
+      try {
+        (storage as any).delete('tokensAndQueryId');
+      } catch (storageError) {
+        console.error('Error deleting storage:', storageError);
+        try {
+          storage.set('tokensAndQueryId', '');
+        } catch (e) {
+          console.error('Failed to clear storage:', e);
+        }
+      }
+      
+      Api._removeToken();
+      
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'Auth' }],
+        })
+      );
+      
       return false;
     }
   };

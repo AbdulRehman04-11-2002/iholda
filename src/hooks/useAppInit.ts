@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import Api from '../services/Api';
 import { useAppDispatch } from './useAppDispatch';
 import { clearUser, setUser } from '../store/userDataSlice';
@@ -12,7 +12,9 @@ import RNBootSplash from 'react-native-bootsplash';
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
   const [status, setStatus] = useState<'IDLE' | 'LOADING' | 'FAILED' | 'SUCCESS'>('IDLE');
-  const { data, refetch } = useQuery('currentUserProfile', Api.getUserProfile0, {
+  const { data, refetch } = useQuery({
+    queryKey: ['currentUserProfile'],
+    queryFn: Api.getUserProfile0,
     refetchOnMount: false,
   });
 

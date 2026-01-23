@@ -11,7 +11,7 @@ import FeedItemIndex from '../components/FeedItemIndex';
 
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import Commentsui from './CommentsUi';
 import {
@@ -29,7 +29,7 @@ import { Comment } from '../types/feedTypes';
 import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
 import { Pressable } from 'react-native';
 import Video from 'react-native-video';
-import AudioRecorderPlayer, { PlayBackType } from 'react-native-audio-recorder-player';
+import Sound from 'react-native-sound';
 import React from 'react';
 import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
@@ -91,7 +91,8 @@ const debounce = (onSingle: any, onDouble: any) => {
     }, TIMEOUT);
   }
 };
-const audioRecorderPlayer = new AudioRecorderPlayer();
+
+Sound.setCategory('Playback');
 
 const FeedItem = ({
   createdByMe,
@@ -141,6 +142,7 @@ const FeedItem = ({
   const [activeIndex0, setActiveIndex0] = useState(0);
   const [likesCount, setLikesCount] = useState(0);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const soundRef = useRef<Sound | null>(null);
   const isVideoLoadedRef = useRef(isVideoLoaded);
   isVideoLoadedRef.current = isVideoLoaded;
   const [videoPaused, setVideoPaused] = useState(false);
@@ -149,10 +151,10 @@ const FeedItem = ({
   const [AppleCount, setAppleCount] = useState(0);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
-  const { mutate: bookmark } = useMutation(Api.bookMarkPost);
-  const { mutate: unBookmark } = useMutation(Api.unBookmark);
-  const { mutate: likePost } = useMutation(Api.likeUnlikePost);
-  const { mutate: unLikePost } = useMutation(Api.UnlikePost);
+  const { mutate: bookmark } = useMutation({ mutationFn: Api.bookMarkPost });
+  const { mutate: unBookmark } = useMutation({ mutationFn: Api.unBookmark });
+  const { mutate: likePost } = useMutation({ mutationFn: Api.likeUnlikePost });
+  const { mutate: unLikePost } = useMutation({ mutationFn: Api.UnlikePost });
 
   console.log(data?.bookmarkCount, 'bookmarkCount');
   console.log(data?.isBookmarked, 'isBookmarked');
@@ -175,9 +177,10 @@ const FeedItem = ({
     }, 0);
   };
 
-  const { data: commentsData } = useQuery(`postComments-${postId}`, () =>
-    Api.getPostComments({ postId })
-  );
+  const { data: commentsData } = useQuery({
+    queryKey: [`postComments-${postId}`],
+    queryFn: () => Api.getPostComments({ postId }),
+  });
   const indexRef = useRef(index);
   indexRef.current = index;
 
@@ -196,46 +199,57 @@ const FeedItem = ({
   }, [data?.likes, user]);
 
   const startPlayback = async () => {
-    await audioRecorderPlayer?.startPlayer(getAudioLink(audio));
-    setIsAudioPlaying(true);
+    if (!audio) return;
+    const audioUrl = getAudioLink(audio);
+    soundRef.current = new Sound(audioUrl, '', (error) => {
+      if (error) {
+        console.error('Failed to load audio', error);
+        return;
+      }
+      soundRef.current?.play((success) => {
+        if (success) {
+          setIsAudioPlaying(false);
+          if (isFocusedRef.current && currentIndexRef.current === indexRef.current) {
+            startPlayback(); // Loop
+          }
+        }
+      });
+      setIsAudioPlaying(true);
+    });
   };
+
   const pauseAudio = async () => {
     try {
-      if (!sound.current) return;
-      await audioRecorderPlayer?.pausePlayer();
+      if (!sound.current || !soundRef.current) return;
+      soundRef.current.pause();
       setIsAudioPlaying(false);
     } catch (error) {
-      console.error('Error stopping audio:', error);
+      console.error('Error pausing audio:', error);
     }
   };
 
   const stopAudio = async (removeListener = false) => {
     try {
-      await audioRecorderPlayer?.stopPlayer();
+      if (soundRef.current) {
+        soundRef.current.stop(() => {
+          soundRef.current?.release();
+          soundRef.current = null;
+        });
+      }
       setIsAudioPlaying(false);
-      if (removeListener) audioRecorderPlayer.removePlayBackListener();
     } catch (error) {
       console.error('Error stopping audio:', error);
     }
-  };
-
-  const onPlayBack = async (e: PlayBackType) => {
-    if (!isFocusedRef.current || currentIndexRef.current !== indexRef.current) {
-      stopAudio();
-    } else if (!videoPausedRef.current && !sound.current) playAudio();
-
-    if (e.currentPosition !== e.duration) return;
-
-    await audioRecorderPlayer?.stopPlayer();
-    await startPlayback();
   };
   const totalCommentsCount = countAllComments(commentData);
   const resumeAudio = async () => {
     if (!audio || !isFocused) return;
 
     try {
-      await audioRecorderPlayer?.resumePlayer();
-      setIsAudioPlaying(true);
+      if (soundRef.current) {
+        soundRef.current.play();
+        setIsAudioPlaying(true);
+      }
     } catch (error) {
       console.error('Error resuming audio:', error);
     }
@@ -246,7 +260,6 @@ const FeedItem = ({
 
     try {
       await startPlayback();
-      audioRecorderPlayer?.addPlayBackListener(onPlayBack);
     } catch (error) {
       console.error('Error playing audio:', error);
     }

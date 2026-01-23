@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
@@ -58,6 +60,8 @@
 	<string>This app requires access to your Apple Music library to provide personalized music recommendations and enhance your user experience. We will only access your music library for the purpose of improving our service and will not use it for any other reason without your explicit consent.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Our app needs access to your camera to take photos or videos.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>iHolda needs access to your contacts to help you connect with friends and share experiences.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>iHolda utilizes your location when the app is in use to provide you with tailored recommendations and nearby services, enhancing your experience and convenience.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
@@ -66,6 +70,8 @@
 	<string>Our app needs access to your microphone to record audio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Our app needs access to your photo library to select photos.</string>
+	<key>RCTNewArchEnabled</key>
+	<true/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AntDesign.ttf</string>
@@ -97,7 +103,7 @@
 	<string>BootSplash</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

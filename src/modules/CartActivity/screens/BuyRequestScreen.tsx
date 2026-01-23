@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Api from '../../../services/Api';
 import { useNavigation } from '@react-navigation/native';
@@ -28,19 +28,17 @@ const BuyRequestScreen = () => {
     isLoading,
     isError,
     refetch
-  } = useQuery(
-    ['friendOrderRequests'],
-    async () => {
+  } = useQuery({
+    queryKey: ['friendOrderRequests'],
+    queryFn: async () => {
       const url = Api.baseUrl + 'user/get-Friend-orders';
       const response = await getData(url, abortController.signal);
       return response.data.friendOrderRequests;
     },
-    {
-      onError: (error) => {
-        console.error('Error fetching friend order requests:', error);
-      }
-    }
-  );
+    onError: (error) => {
+      console.error('Error fetching friend order requests:', error);
+    },
+  });
 
   // Function to handle friend order status toggle (accept/reject)
   const handleToggleStatus = async (orderId, status) => {

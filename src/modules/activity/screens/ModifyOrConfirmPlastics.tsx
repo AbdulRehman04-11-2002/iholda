@@ -14,7 +14,7 @@ import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import {useAppDispatch} from '../../../hooks/useAppDispatch';
 import {useAppNavigation} from '../../../hooks/useAppNavigation';
-import {useMutation, useQuery} from 'react-query';
+import {useMutation, useQuery} from '@tanstack/react-query';
 import {useSelector} from 'react-redux';
 import Api from '../../../services/Api';
 import {
@@ -69,7 +69,7 @@ const ModifyConfirmPlastic = ({route}: any) => {
   //   const totalPlastic = useSelector(plasticCountTotalSelector);
   const {navigate} = useAppNavigation<NavigationProp<any>>();
 
-  const {mutateAsync, isLoading} = useMutation(Api.approvedPlasticDelivery);
+  const {mutateAsync, isLoading} = useMutation({ mutationFn: Api.approvedPlasticDelivery });
 
   const getImageForSize = (size: '1L' | '1.5L' | '5L') => {
     if (size === '1L') {

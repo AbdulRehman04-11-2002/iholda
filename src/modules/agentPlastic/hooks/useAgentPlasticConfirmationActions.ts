@@ -6,7 +6,7 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import {useAppDispatch} from '../../../hooks/useAppDispatch';
-import {useMutation} from 'react-query';
+import {useMutation} from '@tanstack/react-query';
 import {useSelector} from 'react-redux';
 import Api from '../../../services/Api';
 import {
@@ -35,8 +35,8 @@ export const useAgentPlasticConfirmationActions = () => {
     plasticsOwnerInformationSelector,
   );
   // const { mutate, isLoading } = useMutation(Api.decodeQrCode);
-  const updatePlasticsSizes = useMutation(Api.updatePlasticsSizes);
-  const approvedPlasticDelivery = useMutation(Api.approvedPlasticDelivery);
+  const updatePlasticsSizes = useMutation({ mutationFn: Api.updatePlasticsSizes });
+  const approvedPlasticDelivery = useMutation({ mutationFn: Api.approvedPlasticDelivery });
 
   const {navigate} =
     useNavigation<NavigationProp<AgentPlasticStackParamList>>();

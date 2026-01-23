@@ -12,7 +12,7 @@ import React, { useState } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import SelectItemList from '../components/SelectItemList';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 
 const SelectItems = ({ navigation, route }: any) => {
@@ -23,7 +23,10 @@ const SelectItems = ({ navigation, route }: any) => {
   const [searchText, setSearchText] = useState('');
 
   const { menuID } = route?.params;
-  const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
+  const { data } = useQuery({
+    queryKey: ['restaurantMenu', menuID],
+    queryFn: () => Api.getRestaurantMenu(menuID),
+  });
   
   // Use products array from API response
   const products = data?.data?.products || [];

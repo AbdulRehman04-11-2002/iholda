@@ -11,7 +11,7 @@ import { tokensSelector, userSelector } from '../../../store/auth/userSelectors'
 import Api from '../../../services/Api';
 import { useEffect, useState } from 'react';
 import Toast from 'react-native-toast-message';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setUser } from '../../../store/userDataSlice';
 import { SignInResponseType } from '../../../types/AuthTypes';
@@ -136,11 +136,11 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isF
       <View className="w-full" style={{ marginTop: units.vh * 3 + top }}>
         <Button
           title={isCurrentUser ? 'Settings' : followed ? 'Followed' : 'Follow'}
-          type="solid"
+          type="ghost"
           customContainer={`rounded-md self-center py-1 bg-white border-b1 border-black-o-20 ${
             isCurrentUser ? 'px-3' : 'w-[85px]'
           }`}
-          customTextClass={text({ type: 'r12', class: 'text-black h-4' })}
+          customTextClass={text({ type: 'r12', class: 'text-black' })}
           onPress={() => {
             if (isCurrentUser) {
               navigation.navigate('SettingsStack');
@@ -152,9 +152,9 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isF
         {!isCurrentUser ? (
           <Button
             title={blocked ? 'Unblock' : ' Block'}
-            type="solid"
+            type="ghost"
             customContainer="rounded-md self-center py-1 w-[85px] bg-white border-b1 border-black-o-20 mt-2"
-            customTextClass={text({ type: 'r12', class: 'text-black h-4' })}
+            customTextClass={text({ type: 'r12', class: 'text-black' })}
             onPress={() => {
               blockUnblockUser(otherUser._id);
             }}
@@ -163,9 +163,9 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isF
         {!isCurrentUser ? (
           <Button
             title={'Report User'}
-            type="solid"
+            type="ghost"
             customContainer="rounded-md self-center py-1 w-[85px] bg-white border-b1 border-black-o-20 mt-2"
-            customTextClass={text({ type: 'r12', class: 'text-black h-4' })}
+            customTextClass={text({ type: 'r12', class: 'text-black' })}
             onPress={() => {
               navigation.navigate('ReportScreen', { otherUser });
 

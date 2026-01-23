@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, Modal } from 'r
 import { RadioButton } from 'react-native-radio-buttons-group';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { height } from '../../../utils/helpers';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { storage } from '../../../../App';
 import { useDispatch } from 'react-redux';
@@ -19,8 +19,8 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 680;
   const [visible, setVisible] = useState(false);
   const dispatch = useDispatch();
-  const { mutateAsync, isLoading } = useMutation(Api.deactivateAccount);
-  const {mutate} = useMutation(Api.deleteAccount)
+  const { mutateAsync, isLoading } = useMutation({ mutationFn: Api.deactivateAccount });
+  const {mutate} = useMutation({ mutationFn: Api.deleteAccount });
   const radioButtons = useMemo(
     () => [
       {
@@ -50,8 +50,8 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
   const handleYesPress = () => {
     setVisible(false);
     if (selectedId === '1') {
-      mutateAsync(null, {
-        onSuccess: () => {
+      mutateAsync(null)
+        .then(() => {
           dispatch(clearUser());
           dispatch(setInvitees({}));
           dispatch(resetToken());
@@ -62,16 +62,15 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
               routes: [{ name: 'AccountDeactivated' }],
             })
           );
-        },
-        onError: (error: any) => {
+        })
+        .catch((error: any) => {
           console.error('Error deactivating account:', error);
           Toast.show({
             type: 'error',
             text1: 'Error deactivating account',
             text2: error,
           });
-        },
-      });
+        });
     } else {
       navigation.navigate('Feedback');
     }

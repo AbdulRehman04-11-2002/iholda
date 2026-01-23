@@ -4,7 +4,7 @@ import { NavigationProp } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useLoadCountries } from '../../../hooks/useLoadContries';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { CountryCodeType } from '../../../types/AuthTypes';
 import { INITIAL_SELECTED_COUNTRY } from '../../../utils/fixtures';
@@ -33,7 +33,8 @@ const SignUpScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
-  const OTPSender = useMutation(Api.verifyEmailBeforeRegister, {
+  const OTPSender = useMutation({
+    mutationFn: Api.verifyEmailBeforeRegister,
     onSuccess: () => {
       route?.params?.resetTimer();
       goBack();
@@ -51,7 +52,8 @@ const SignUpScreen = ({ route }: any) => {
     },
   });
 
-  const { isLoading, mutate } = useMutation(Api.verifyEmailBeforeRegister, {
+  const { isLoading, mutate } = useMutation({
+    mutationFn: Api.verifyEmailBeforeRegister,
     onSuccess: data => {
       console.log(data.navigateTo)
       if (data.navigateTo === 'ConfirmOtp') {

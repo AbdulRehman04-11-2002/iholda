@@ -6,40 +6,72 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import Api from '../../../services/Api';
 
+interface Group {
+  id: string;
+  profiles: number;
+  totalSlots: number;
+  profileUrls: Array<{ uri: string }>;
+  usernames: string[];
+  userIds: string[];
+}
+
 const Join2SaveGroupScreen = () => {
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
   const navigation = useNavigation();
   const route = useRoute();
-  const { selectedVariant, shopId } = route.params || {};
-  const [groups, setGroups] = useState([]);
+  const { selectedVariant, shopId } = (route.params as any) || {};
+  const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
 
   const fetchGroups = async () => {
     try {
       setLoading(true);
-      const response = await Api.externalApi
-        .url(`join-to-save?productId=${selectedVariant}`)
-        .get()
-        .json();
-        console.log(response.data.joinToSave, 'response')
+      const response = await Api.getJoin2SaveForProduct(selectedVariant);
+      console.log(response, 'response');
 
+      // Check the correct response structure: response.data.joinToSave (array)
       if (response.status && response.data && response.data.joinToSave) {
-        const groupsData = response.data.joinToSave.map(group => ({
-          id: group._id,
-          profiles: group.userDetails.length,
-          totalSlots: 5,
-          profileUrls: group.userDetails.map(user =>
-            user.photo ? { uri: user.photo } : { uri: 'https://i.pravatar.cc/150?img=1' }
-          ),
-          usernames: group.userDetails.map(user => user.userName),
-          userIds: group.userDetails.map(user => user._id)
-        }));
+        const joinToSaveGroups = response.data.joinToSave;
+        
+        // Filter out groups where creator is null (those should show modal instead)
+        const availableGroups = joinToSaveGroups.filter((group: any) => group.creator !== null);
+        
+        if (availableGroups.length === 0) {
+          setGroups([]);
+          return;
+        }
+
+        // Parse condition to get total slots needed (e.g., "2p" -> 2)
+        const parsePeopleCount = (conditionStr: string): number => {
+          const match = conditionStr?.match(/(\d+)/);
+          return match ? parseInt(match[1], 10) : 2;
+        };
+
+        const groupsData = availableGroups.map((group: any) => {
+          const users = group.users || [];
+          const condition = group.product?.discount?.condition || '2p';
+          const totalSlots = parsePeopleCount(condition);
+          
+          return {
+            id: group._id,
+            profiles: users.length,
+            totalSlots: totalSlots,
+            profileUrls: users.map((user: any) =>
+              user.photo ? { uri: user.photo } : { uri: 'https://i.pravatar.cc/150?img=1' }
+            ),
+            usernames: users.map((user: any) => user.userName || user.email || 'User'),
+            userIds: users.map((user: any) => user._id)
+          };
+        });
+        
         setGroups(groupsData);
       } else {
         setGroups([]);
       }
     } catch (error) {
+      console.error('Fetch groups error:', error);
       Alert.alert('Error', 'Failed to fetch groups.');
+      setGroups([]);
     } finally {
       setLoading(false);
     }
@@ -51,7 +83,7 @@ const Join2SaveGroupScreen = () => {
     }
   }, [selectedVariant]);
 
-  const handleJoinGroup = async (groupId, shopId) => {
+  const handleJoinGroup = async (groupId: string, shopId: string) => {
     try {
       setLoading(true);
       const response = await Api.joinToSaveGroup(groupId, shopId);
@@ -62,7 +94,7 @@ const Join2SaveGroupScreen = () => {
         // Refresh the groups list
         await fetchGroups();
         // Navigate to the group view
-        navigation.navigate('CoBuyersScreen', { groupId });
+        (navigation as any).navigate('CoBuyersScreen', { groupId });
       } else {
         // Failed to join
         Alert.alert('Error', response.message || 'Failed to join the group');
@@ -75,8 +107,8 @@ const Join2SaveGroupScreen = () => {
     }
   };
 
-  const handleViewGroup = (groupId) => {
-    navigation.navigate('CoBuyersScreen', { groupId });
+  const handleViewGroup = (groupId: string) => {
+    (navigation as any).navigate('CoBuyersScreen', { groupId });
   };
 
   const handleGoBack = () => {

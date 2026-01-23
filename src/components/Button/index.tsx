@@ -28,24 +28,51 @@ const Button = ({
   extraStyles,
   extraTextStyles,
   onPress = () => null,
-}: Props) => (
-  <Pressable
-    onPress={onPress}
-    hitSlop={hitSlop}
-    disabled={disabled}
-    className={button({type, class: `${customContainer} flex-row`, disabled})}
-    style={extraStyles}>
-    {isLoading ? (
-      <ActivityIndicator color={colors.white} />
-    ) : (
-      <Text
-        className={button({title: type, class: customTextClass})}
-        style={extraTextStyles}>
-        {title}
-      </Text>
-    )}
-    {rightIcon && rightIcon}
-  </Pressable>
-);
+}: Props) => {
+  const handlePress = (e?: any) => {
+    if (disabled || isLoading) return;
+    e?.stopPropagation?.();
+    onPress();
+  };
+
+  const containerClassName = button({
+    type, 
+    class: customContainer ? `${customContainer} flex-row` : 'flex-row', 
+    disabled: disabled || isLoading
+  }) || '';
+  
+  const textClassName = button({
+    title: type, 
+    class: customTextClass || ''
+  }) || '';
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      onPressIn={(e) => {
+        if (!disabled && !isLoading) {
+          e?.stopPropagation?.();
+        }
+      }}
+      hitSlop={hitSlop || { top: 10, bottom: 10, left: 10, right: 10 }}
+      disabled={disabled || isLoading}
+      className={containerClassName}
+      style={[{ opacity: disabled || isLoading ? 0.5 : 1 }, extraStyles]}
+      android_ripple={type !== 'ghost' ? { color: 'rgba(255,255,255,0.2)' } : undefined}
+      pressRetentionOffset={{ top: 20, bottom: 20, left: 20, right: 20 }}>
+      {isLoading ? (
+        <ActivityIndicator color={colors.white} />
+      ) : (
+        <Text
+          className={textClassName}
+          style={extraTextStyles}
+          pointerEvents="none">
+          {title}
+        </Text>
+      )}
+      {rightIcon && rightIcon}
+    </Pressable>
+  );
+};
 
 export default Button;

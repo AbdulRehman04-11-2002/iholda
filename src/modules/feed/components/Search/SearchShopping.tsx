@@ -25,7 +25,7 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
         product: {
           _id: item._id,
           name: item.name || "Product",
-          image: item.image || 'https://picsum.photos/200',
+          image: variant.image?.[0] || item.image || 'https://picsum.photos/200',
           shopId: item.shop,
         },
         variant: {
@@ -56,7 +56,7 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
       {/* Product Image Container */}
       <View className="relative">
         <Image 
-          source={{ uri: item.image ?? 'https://picsum.photos/200' }}
+          source={{ uri: item.variants?.[0]?.image?.[0] ?? item.image ?? 'https://picsum.photos/200' }}
           className="w-full h-64 rounded-t-lg"
         />
         {/* Rating Badge */}

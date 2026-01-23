@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { setPlasticId } from '../../../store/plastic/plasticSlice';
 import { DropOffLocationItemType } from '../../../types/PlasticTypes';
@@ -25,7 +25,7 @@ const useDropOffLocationListActions = (data: DropOffLocationItemType[]) => {
   //   return Api.getDropOffLocations(location);
   // });
 
-  const { mutate, isLoading } = useMutation(Api.getDropOffLocations);
+  const { mutate, isLoading } = useMutation({ mutationFn: Api.getDropOffLocations });
 
   const locationResult = useMemo(() => {
     if (!data || !searchKeyword) {

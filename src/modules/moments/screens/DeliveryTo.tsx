@@ -4,7 +4,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { SPACING } from '../../../utils/constants';
 import Api from '../../../services/Api';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
@@ -62,9 +62,9 @@ const DeliveryTo = ({route}) => {
     isFetchingNextPage,
     refetch,
     isFetching
-  } = useInfiniteQuery(
-    ['followingList', debouncedSearchQuery],
-    async ({ pageParam = 1, queryKey }) => {
+  } = useInfiniteQuery({
+    queryKey: ['followingList', debouncedSearchQuery],
+    queryFn: async ({ pageParam = 1, queryKey }: any) => {
       const [_, search] = queryKey;
       const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
       const url = Api.baseUrl + `social/following-list?page=${pageParam}&limit=10${searchParam}`;
@@ -84,8 +84,8 @@ const DeliveryTo = ({route}) => {
         throw error;
       }
     },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
       onError: (error) => {
         console.error('Error fetching following list:', error);
       },
@@ -111,11 +111,11 @@ const DeliveryTo = ({route}) => {
       };
 
       // Add event listener for hardware back button
-      BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
 
       // Clean up event listener on unmount
       return () => {
-        BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
+        backHandler.remove();
       };
     }, [navigation, localSelectedUserId, localSelectedUser, dispatch])
   );

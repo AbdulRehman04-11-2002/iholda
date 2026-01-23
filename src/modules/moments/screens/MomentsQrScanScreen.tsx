@@ -11,7 +11,7 @@ import {
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import { resetState, setMatchedUser } from '../../../store/moments/momentsSlice';
@@ -114,7 +114,8 @@ const MomentsQrScanScreen = () => {
     setIsErrror(false);
   };
 
-  const { mutate, isLoading } = useMutation(Api.postMeetup, {
+  const { mutate, isLoading } = useMutation({
+    mutationFn: Api.postMeetup,
     onError: async (error: any) => {
       setIsErrror(true);
       console.log('🚀 ~ onError: ~ meetuperror:', error);

@@ -13,7 +13,7 @@ const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) =>
   const renderItem: React.FC<{ item: any }> = ({ item }) => {
   
     return (
-      <View style={{ height: 130, paddingRight: 3, marginTop: 5, marginBottom: 8 }}>
+      <View style={{ paddingRight: 8 }}>
         <View
           className="rounded-full bg-red-600 absolute items-center"
           style={{
@@ -60,6 +60,7 @@ const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) =>
       keyExtractor={(n) => n._id}
       renderItem={renderItem}
       style={styles.container}
+      contentContainerStyle={styles.contentContainer}
       showsHorizontalScrollIndicator={false}
       onEndReachedThreshold={0.5}
       onEndReached={onEndReached}
@@ -73,6 +74,12 @@ export default LiveUsersList;
 const styles = StyleSheet.create({
   container: {
     alignContent: 'center',
-    paddingVertical: 10,
+    paddingTop: 8,
+    paddingBottom: 0,
+    marginBottom: 0,
+    maxHeight: 90,
+  },
+  contentContainer: {
+    paddingBottom: 0,
   },
 });

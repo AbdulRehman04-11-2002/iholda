@@ -5,7 +5,7 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Api from '../../../services/Api';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
@@ -57,9 +57,9 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
     hasNextPage,
     isFetchingNextPage,
     refetch
-  } = useInfiniteQuery(
-    ['products', searchQuery],
-    async ({ pageParam = 1 }) => {
+  } = useInfiniteQuery({
+    queryKey: ['products', searchQuery],
+    queryFn: async ({ pageParam = 1 }: any) => {
       const url = Api.baseUrl + `products/?page=${pageParam}&limit=10${searchQuery ? `&search=${searchQuery}` : ''}`;
       const response = await getData(url, abortController.signal);
       return {
@@ -68,8 +68,8 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
         nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
       };
     },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
       onError: (error) => {
         console.error('Error fetching products:', error);
       }

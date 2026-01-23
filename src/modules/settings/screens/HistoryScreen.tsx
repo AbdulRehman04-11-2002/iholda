@@ -65,58 +65,58 @@ const HistoryScreen = ({ navigation }: any) => {
   return (
     <View className="flex-1 bg-white">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-        <View className="p-[15px]">
+        <View className="px-[15px]">
           <CustomHeader
-            ShowBackText="Back"
-            customIcon={
-              <MaterialIcons
-                name="arrow-back-ios"
-                color="#000"
-                size={24}
-                onPress={() => navigation.goBack()}
-              />
+            leftComponent={
+              <View className="flex-row items-center">
+                <MaterialIcons
+                  name="arrow-back-ios"
+                  color="#000"
+                  size={24}
+                />
+                <Text className="text-[17px] text-black tracking-[-0.43px] ml-[3px]">Back</Text>
+              </View>
             }
-            showBackIcon
+            onPressLeft={() => navigation.goBack()}
+            showBackIcon={false}
             centerComponent={
-              <Text className="font-semibold text-[16px] text-black leading-[22]">History</Text>
+              <Text className="font-semibold text-[16px] text-black">History</Text>
             }
           />
         </View>
         <View className="px-[4px]">
-          <View className="w-full border border-[#D9D9D9]" />
-          <View className="py-[27.51px]">
-            {hsitoryData?.map(item => {
+          <View className="w-full border-b border-[#D9D9D9]" />
+          <View className="px-[23px] py-[27.51px]">
+            {hsitoryData?.map((item, index) => {
               return (
-                <View className="pb-[12px]">
-                  <View className="px-[23px]">
-                    <View className="flex-row justify-between items-center px-[20px] rounded-[17.92px] bg-[#fafafa] py-[9px]">
-                      <View className="gap-[6px] flex-row items-center">
-                        {item?.title.toLowerCase() === 'exchange' ? <Exchnage /> : <CashOut />}
-                        <View>
-                          <Text className="font-medium text-[12px] leading-[14.05] text-[#292B2D]">
-                            {item?.title}
+                <View key={index} className="mb-[12px]">
+                  <View className="flex-row justify-between items-center px-[16px] rounded-[8px] bg-white py-[10px]" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 3, elevation: 1 }}>
+                    <View className="flex-row items-center gap-[12px] flex-1">
+                      {item?.title.toLowerCase() === 'exchange' ? <Exchnage /> : <CashOut />}
+                      <View className="gap-[2px]">
+                        <Text className="font-medium text-[12px] leading-[14.05] text-[#292B2D]">
+                          {item?.title}
+                        </Text>
+                        {item?.subTitle && (
+                          <Text className="font-medium text-[9.71px] leading-[11.75] text-[#91919F]">
+                            {item?.subTitle}
                           </Text>
-                          {item?.subTitle && (
-                            <Text className="font-medium text-[9.71px] leading-[11.75] text-[#91919F]">
-                              {item?.subTitle}
-                            </Text>
-                          )}
-                        </View>
+                        )}
                       </View>
-                      <View className="gap-[6px] items-center">
-                        <View className="flex-row items-center">
-                          <Image
-                            source={require('../../../../assets/images/Seed.png')}
-                            className="w-4 h-4"
-                          />
-                          <Text className="font-bold text-[14.46px] leading-[16.94] text-[#FF0000]">
-                            -13
-                          </Text>
-                        </View>
-                        <Text className="font-medium text-[9.71px] leading-[9.38] text-[#91919F]">
-                          09:30 PM
+                    </View>
+                    <View className="items-end gap-[2px]">
+                      <View className="flex-row items-center">
+                        <Image
+                          source={require('../../../../assets/images/Seed.png')}
+                          className="w-4 h-4"
+                        />
+                        <Text className="font-bold text-[14.46px] leading-[16.94] text-[#FF0000] ml-[4px]">
+                          -13
                         </Text>
                       </View>
+                      <Text className="font-medium text-[9.71px] leading-[9.38] text-[#91919F]">
+                        09:30 PM
+                      </Text>
                     </View>
                   </View>
                 </View>

@@ -74,11 +74,11 @@ export default function MomentsStackNavigator() {
         options={commonOptions}
         component={MomentsQrScanScreen}
       />
-      {/* <MomentsStack.Screen
+      <MomentsStack.Screen
         name="MomentsQrCode"
         options={commonOptions}
         component={MomentsQRCodeScreen}
-      /> */}
+      />
       <MomentsStack.Screen
         name="MomentsMatch"
         options={commonOptions}

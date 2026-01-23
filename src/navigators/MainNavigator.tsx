@@ -51,7 +51,7 @@ import IncreaseTreeHealth from '../modules/profile/screens/IncreaseTreeHealth';
 import Harvesting from '../modules/profile/screens/Harvesting';
 import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { MMKV } from 'react-native-mmkv';
 import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 import MaintenanceModal from '../components/MaintenanceModal';
@@ -109,19 +109,17 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
 
   const timerRef = React.useRef(null);
 
-  const { refetch: refetchInfluenceApi } = useQuery(
-    'minsUsageIncrementInfluence',
-    () => Api.minsUsageIncrementInfluence(userData?.user?._id),
-    {
-      enabled: false,
-      onSuccess: data => {
-        console.log('Influence API hit successfully', data);
-      },
-      onError: error => {
-        console.error('Failed to hit influence API:', error);
-      },
-    }
-  );
+  const { refetch: refetchInfluenceApi } = useQuery({
+    queryKey: ['minsUsageIncrementInfluence'],
+    queryFn: () => Api.minsUsageIncrementInfluence(userData?.user?._id),
+    enabled: false,
+    onSuccess: data => {
+      console.log('Influence API hit successfully', data);
+    },
+    onError: error => {
+      console.error('Failed to hit influence API:', error);
+    },
+  });
 
   useEffect(() => {
     const tokenString = storage.getString('tokensAndQueryId');

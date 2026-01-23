@@ -1,7 +1,7 @@
 // Create a new component for product categories
 import React, { useState, useEffect } from 'react';
 import { FlatList, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 
@@ -23,7 +23,9 @@ const ProductCategories = ({ onSelectCategory, selectedCategoryId }) => {
     }
   };
 
-  const { data: categories, isLoading } = useQuery('productCategories', fetchCategories, {
+  const { data: categories, isLoading } = useQuery({
+    queryKey: ['productCategories'],
+    queryFn: fetchCategories,
     staleTime: 300000, // 5 minutes
   });
 

@@ -8,100 +8,117 @@ import Money from '../../../../assets/svg/Money-Icon.svg';
 
 const Balance = ({ navigation }: any) => {
   return (
-    <View className="flex-1">
-      <View className="p-[15px]">
+    <View className="flex-1 bg-white">
+      <View className="px-[15px]">
         <CustomHeader
-          ShowBackText="Back"
-          customIcon={
-            <MaterialIcons
-              name="arrow-back-ios"
-              color="#000"
-              size={24}
-              onPress={() => navigation.goBack()}
-            />
+          leftComponent={
+            <View className="flex-row items-center">
+              <MaterialIcons
+                name="arrow-back-ios"
+                color="#000"
+                size={24}
+              />
+              <Text className="text-[17px] text-black tracking-[-0.43px] ml-[3px]">Back</Text>
+            </View>
           }
-          showBackIcon
+          onPressLeft={() => navigation.goBack()}
+          showBackIcon={false}
           centerComponent={
-            <Text className="font-semibold text-[16px] text-black leading-[22]">Earnings</Text>
+            <Text className="font-semibold text-[16px] text-black">Balance</Text>
           }
         />
       </View>
-      <View className="px-[4px]">
-        <View className="w-full border border-[#D9D9D9]" />
-        <View className="pt-[41px] px-[13.36px]">
-          <View className="pb-[37px]">
-            <View className="flex-row items-center justify-between pb-[15px]">
-              <View className="gap-[16.82px]">
-                <View className="flex-row">
-                  <Text className="font-semibold text-[16px] leading-[22] text-black">
-                    Cowries balance
-                  </Text>
-                  <Exclamation />
-                </View>
-                <View className="flex-row items-center pl-[20px]">
-                  <Cowries />
-                  <Text className="font-normal text-[20.5px] leading-[24.2] text-black">400</Text>
-                </View>
+      <View className="w-full border-b border-[#D9D9D9]" />
+      <View className="flex-1 px-[17.36px] pt-[41px]">
+        {/* Cowries balance section */}
+        <View className="pb-[37px] relative">
+          <View className="flex-row items-center justify-between mb-[15px]">
+            <View className="flex-row items-center">
+              <Text className="font-semibold text-[16px] leading-[22px] text-black">
+                Cowries balance
+              </Text>
+              <View className="ml-[4px]">
+                <Exclamation />
               </View>
-              <TouchableOpacity className="bg-[#0D99FF] justify-center items-center flex-row p-[9.94px] rounded-[4.97px]">
-                <Money />
-                <Text className="font-medium text-[9.94px] px-[9.94px] leading-[11.64] text-white">
-                  Recharge
-                </Text>
-                <MaterialIcons name="keyboard-arrow-right" color="#fff" size={10} />
-              </TouchableOpacity>
             </View>
-            <View className="w-full border-[1.22px] border-[#D9D9D9]" />
+            <TouchableOpacity 
+              className="bg-[#1b5a5f] justify-center items-center flex-row rounded-[4.97px]"
+              style={{ paddingHorizontal: 9.94, paddingVertical: 9.94, minHeight: 27.56 }}
+            >
+              <Money />
+              <Text className="font-medium text-[9.94px] leading-[11.64px] text-white" style={{ paddingHorizontal: 9.94 }}>
+                Recharge
+              </Text>
+              <MaterialIcons name="keyboard-arrow-right" color="#fff" size={10} />
+            </TouchableOpacity>
           </View>
-          <View className="pb-[37px]">
-            <View className="flex-row items-center justify-between pb-[15px]">
-              <View className="gap-[16.82px]">
-                <View className="flex-row">
-                  <Text className="font-semibold text-[16px] leading-[22] text-black">
-                    Gifting Balance
-                  </Text>
-                  <Exclamation />
-                </View>
-                <View className="flex-row items-center pl-[20px]">
-                  <Image
-                    source={require('../../../../assets/images/Seed.png')}
-                    className="w-8 h-8"
-                  />
-                  <Text className="font-normal text-[20.5px] leading-[24.2] text-black">70</Text>
-                </View>
-              </View>
-              <TouchableOpacity onPress={() => navigation.navigate('GiftingBalance')}>
-                <MaterialIcons name="arrow-forward-ios" color="#000" size={20} />
-              </TouchableOpacity>
-            </View>
-            <View className="w-full border-[1.22px] border-[#D9D9D9]" />
-          </View>
-          <View className="pb-[37px]">
-            <View className="flex-row items-center justify-between pb-[15px]">
-              <View className="gap-[16.82px]">
-                <View className="flex-row">
-                  <Text className="font-semibold text-[16px] leading-[22] text-black">
-                    Earning Balance
-                  </Text>
-                  <Exclamation />
-                </View>
-                <View className="flex-row items-center pl-[20px]">
-                  <Text className="font-normal text-[15.31px] leading-[17.94] opacity-[0.6] text-black">
-                    $400
-                  </Text>
-                </View>
-              </View>
-              <TouchableOpacity>
-                <MaterialIcons name="arrow-forward-ios" color="#000" size={20} />
-              </TouchableOpacity>
-            </View>
-            <View className="w-full border-[1.22px] border-[#D9D9D9]" />
+          <View className="flex-row items-center border-b border-[#D9D9D9] pb-[14.64px] px-[19.51px]">
+            <Cowries />
+            <Text className="font-normal text-[20.5px] leading-[24.2px] text-black ml-[8px]">
+              450
+            </Text>
           </View>
         </View>
+
+        {/* Gifting Balance section */}
+        <TouchableOpacity 
+          className="pb-[37px]"
+          onPress={() => navigation.navigate('GiftingBalance')}
+          activeOpacity={0.7}
+        >
+          <View className="flex-row items-center justify-between mb-[15px]">
+            <View className="flex-row items-center">
+              <Text className="font-semibold text-[16px] leading-[22px] text-black">
+                Gifting Balance
+              </Text>
+              <View className="ml-[4px]">
+                <Exclamation />
+              </View>
+            </View>
+            <MaterialIcons name="arrow-forward-ios" color="#000" size={12} />
+          </View>
+          <View className="flex-row items-center border-b border-[#D9D9D9] pb-[14.64px] px-[19.51px]">
+            <Image
+              source={require('../../../../assets/images/Seed.png')}
+              className="w-[23.6px] h-[21.67px]"
+            />
+            <Text className="font-normal text-[19.44px] leading-[24.2px] text-black ml-[8px]">
+              70
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        {/* Earning Balance section */}
+        <TouchableOpacity 
+          className="pb-[37px]"
+          activeOpacity={0.7}
+        >
+          <View className="flex-row items-center justify-between mb-[15px]">
+            <View className="flex-row items-center">
+              <Text className="font-semibold text-[16px] leading-[22px] text-black">
+                Earning Balance
+              </Text>
+              <View className="ml-[4px]">
+                <Exclamation />
+              </View>
+            </View>
+            <MaterialIcons name="arrow-forward-ios" color="#000" size={12} />
+          </View>
+          <View className="flex-row items-center border-b border-[#D9D9D9] pb-[14.64px] px-[19.51px]">
+            <Text className="font-normal text-[15.31px] leading-[17.94px] opacity-40 text-black">
+              $300
+            </Text>
+          </View>
+        </TouchableOpacity>
       </View>
-      <View className="flex-1 justify-end items-center pb-[68px] px-[42px]">
-        <TouchableOpacity className="w-full py-[15.31px] bg-black justify-center items-center rounded-[40.83px]">
-          <Text className="font-medium text-[24.5px] leading-[28.71] text-white">Close</Text>
+
+      {/* Close button */}
+      <View className="justify-end items-center pb-[68px] px-[42px]">
+        <TouchableOpacity 
+          className="w-full py-[15.31px] bg-[#1b5a5f] justify-center items-center rounded-[40.83px]"
+          onPress={() => navigation.goBack()}
+        >
+          <Text className="font-medium text-[24.5px] leading-[28.71px] text-white">Close</Text>
         </TouchableOpacity>
       </View>
     </View>

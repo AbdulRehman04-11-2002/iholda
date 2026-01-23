@@ -31,11 +31,11 @@ const BusinessCardModal = ({
     <Modal visible={visible} onRequestClose={onClose} transparent>
       <View className="flex-1 justify-center items-center px-7 bg-black-o-50">
         <Animated.View
-          className="justify-center items-center bg-white rounded-[20px] py-[15px] w-full"
+          className="justify-center items-center bg-white rounded-[20px] w-full max-h-[80%]"
           entering={SlideInDown}>
           <View className="p-[24px] items-center gap-[24px]">
-            <Text className="font-medium text-[22px] leading-[23] text-black">{title}</Text>
-            <Text className="font-Regular text-center text-[16ppx] leading-[23] text-black">
+            <Text className="font-medium text-[22px] leading-[26px] text-black">{title}</Text>
+            <Text className="font-Regular text-center text-[16px] leading-[23px] text-black">
               {desc}
             </Text>
             {!isSingleBtn ? (

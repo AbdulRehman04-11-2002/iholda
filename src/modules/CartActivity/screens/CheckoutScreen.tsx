@@ -34,6 +34,8 @@ import Toast from "react-native-toast-message";
 import SuccessModal from "../components/SuccessOrderModal";
 import RequiredInfoModal from "../components/RequiredInfoModal";
 import MessageModal from "../components/MessageModal";
+import StripePaymentModal from "../components/StripePaymentModal";
+import PaystackPaymentModal from "../components/PaystackPaymentModal";
 import { userSelector } from "../../../store/auth/userSelectors";
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
@@ -64,6 +66,9 @@ const CheckoutScreen = ({ route }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
   const user = useSelector(userSelector)
+  // Payment modal states
+  const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
+  const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
   // Initialize direct purchase from route params if needed
   useEffect(() => {
     if (directPurchase && directProduct && directPurchaseItems.length === 0) {
@@ -230,11 +235,46 @@ const CheckoutScreen = ({ route }) => {
   const prepareOrderItems = () => {
     return productsToShow.map(item => ({
       itemId: item.variantId,
+      name: item.name,
       shopId: item.shopId,
       quantity: String(item.quantity)
     }));
   };
  
+  // Handle placing order after payment success
+  const handlePlaceOrder = async () => {
+    try {
+      setIsSubmitting(true);
+      
+      const orderRequest = {
+        items: prepareOrderItems(),
+        paymentMethod: paymentMethod,
+        deliveryAddress: delivery.deliveryAddress,
+        deliveredTo: selectedUserId,
+        ...(paymentMethod === 'friend_pay' ? { friendId: friendId } : {}),
+        ...(productsToShow[0]?.isWishlist ? { isWishlist: true } : {}),
+        totalAmount: finalTotal
+      };
+      console.log(orderRequest, 'orderRequest')
+      const response = await Api.placeOrder(orderRequest);
+      
+      if (response.status) {
+        // Order was successful
+        setVisible(true)
+        // Modals are already closed by the payment components on success
+      } else {
+        console.log(response, 'responseData')
+        // API returned failure status
+        Alert.alert("Error", response.message || "There was a problem placing your order. Please try again.");
+      }
+    } catch (error: any) {
+      console.error("Order error:", error);
+      Alert.alert("Error", error.message || "Failed to place order");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   // Handle Order Now button press
   const handleOrderNow = async () => {
     if (!selectedUserId) {
@@ -257,64 +297,21 @@ const CheckoutScreen = ({ route }) => {
       setMessageModalNo(1)
       return;
     }
-  
-    try {
-      setIsSubmitting(true);
-      
-      const orderRequest = {
-        items: prepareOrderItems(),
-        paymentMethod: paymentMethod,
-        deliveryAddress: delivery.deliveryAddress,
-        deliveredTo: selectedUserId,
-        ...(paymentMethod === 'friend_pay' ? { friendId: friendId } : {}),
-        ...(productsToShow[0].isWishlist ? { isWishlist: true } : {}),
-        totalAmount : finalTotal
-      };
-      console.log(orderRequest, 'orderRequest')
-      const response = await Api.placeOrder(orderRequest);
-      
-      if (response.status) {
-        // Order was successful
 
-        setVisible(true)
-        
-        // Clear cart and direct purchase items
-        // if (isDirectPurchaseMode) {
-        //     //this is logic of removing direct purchase items from cart
-        //     // removeDirectPurchaseItem: (state, action: PayloadAction<number>) => {
-        //     //     const index = action.payload;
-        //     //     state.directPurchaseItems = state.directPurchaseItems.filter((_, i) => i !== index);
-        //     //   },
-        //   // clear all direct purchase
-        //   productsToShow.forEach((item,index) => {
-        //   dispatch(removeDirectPurchaseItem(index));
-        //   });
-        // }else{
-        //   dispatch(removeAllFromCart());
-        // }
-        // removeFromCart: (state, action: PayloadAction<{ productId: string, variantId: string }>) => {
-            //   const { productId, variantId } = action.payload;
-            //   state.items = state.items.filter(
-            //     item => !(item._id === productId && item.variantId === variantId)
-            //   );
-              
-            //   // Update totals
-            //   updateTotals(state);
-            // },
-         // Clear cart items
-       
-       
-      } else {
-        console.log(response, 'responseData')
-        // API returned failure status
-        Alert.alert("Error", response.message || "There was a problem placing your order. Please try again.");
-      }
-    } catch (error) {
-      console.error("Order error:", error);
-      Alert.alert("Error", error.message);
-    } finally {
-      setIsSubmitting(false);
+    // If Stripe is selected, show payment modal
+    if (paymentMethod === 'stripe') {
+      setStripePaymentModalVisible(true);
+      return;
     }
+
+    // If Paystack is selected, show payment modal
+    if (paymentMethod === 'paystack') {
+      setPaystackPaymentModalVisible(true);
+      return;
+    }
+  
+    // For other payment methods, place order directly
+    await handlePlaceOrder();
   };
 
   const onCLose = () =>{
@@ -383,6 +380,20 @@ const CheckoutScreen = ({ route }) => {
       <SuccessModal visible={visible} onClose={onCLose} user={user}/>
       <RequiredInfoModal visible={requiredInfoModal} onClose={requiredModalClose}/>
       <MessageModal visible={messageModal} onClose={messageModalClose} setMessageModalNo={setMessageModalNo}/>
+      <StripePaymentModal
+        visible={stripePaymentModalVisible}
+        onClose={() => setStripePaymentModalVisible(false)}
+        onSuccess={handlePlaceOrder}
+        amount={finalTotal}
+        currency="xof"
+      />
+      <PaystackPaymentModal
+        visible={paystackPaymentModalVisible}
+        onClose={() => setPaystackPaymentModalVisible(false)}
+        onSuccess={handlePlaceOrder}
+        amount={finalTotal}
+        currency="ngn"
+      />
       {/* Header */}
       <View className="flex-row items-center p-4 border-b border-gray-200">
   {/* Left side - Back with icon */}

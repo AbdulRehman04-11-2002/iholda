@@ -24,6 +24,7 @@ import {
 // import { GetPostsResponseType } from 'types/PostsTypes';
 import { Quiz } from '../types/QuizTypes';
 import wretch from 'wretch';
+import RNFetchBlob from 'react-native-blob-util';
 import { CommentReqBody, CommentsResponseData } from '../modules/feed/types/feedTypes';
 import { BASE_URL } from '@env';
 import { store } from '../store/store';
@@ -82,6 +83,106 @@ class ApiClass {
   _setHeaders = () => {
     this.externalApi;
   };
+
+  /**
+   * Normalizes file path by handling different URI formats
+   * @param filePath - The file path to normalize
+   * @returns Normalized file path
+   */
+  private async normalizeFilePath(filePath: string): Promise<string> {
+    if (filePath.startsWith('file://')) {
+      return filePath.replace('file://', '');
+    }
+    
+    if (filePath.startsWith('ReactNativeBlobUtil-file://')) {
+      return filePath.replace('ReactNativeBlobUtil-file://', '');
+    }
+    
+    if (filePath.startsWith('content://')) {
+      // For Android content URIs, copy to a temp file
+      const tempPath = `${RNFetchBlob.fs.dirs.CacheDir}/temp_file_${Date.now()}.jpg`;
+      await RNFetchBlob.fs.cp(filePath, tempPath);
+      return tempPath;
+    }
+    
+    return filePath;
+  }
+
+  /**
+   * Extracts file information from FormData or file object
+   * @param formData - FormData object or file path object
+   * @param fieldNames - Array of possible field names to look for in FormData
+   * @param defaultFileName - Default file name if not found
+   * @returns Object with filePath, fileName, and fileType
+   */
+  private extractFileInfo(
+    formData: FormData | any,
+    fieldNames: string[] = ['images', 'image'],
+    defaultFileName: string = 'image.jpg'
+  ): { filePath: string; fileName: string; fileType: string } {
+    // Handle direct file path object
+    if (formData.uri || formData.path) {
+      return {
+        filePath: formData.uri || formData.path,
+        fileName: formData.fileName || formData.name || defaultFileName,
+        fileType: formData.type || 'image/jpeg',
+      };
+    }
+
+    // Handle FormData object
+    if (formData._parts && formData._parts.length > 0) {
+      const filePart = formData._parts.find((part: any) => 
+        fieldNames.includes(part[0])
+      );
+      
+      if (filePart && filePart[1]) {
+        const file = filePart[1];
+        return {
+          filePath: file.uri || file.path,
+          fileName: file.name || defaultFileName,
+          fileType: file.type || 'image/jpeg',
+        };
+      }
+    }
+
+    throw new Error(`No file found in FormData. Expected field names: ${fieldNames.join(', ')}`);
+  }
+
+  /**
+   * Uploads a file using RNFetchBlob
+   * @param url - The API endpoint URL
+   * @param filePath - Normalized file path
+   * @param fileName - File name
+   * @param fileType - File MIME type
+   * @param fieldName - Form field name (default: 'images')
+   * @returns Parsed JSON response
+   */
+  private async uploadFileWithBlob(
+    url: string,
+    filePath: string,
+    fileName: string,
+    fileType: string,
+    fieldName: string = 'images'
+  ): Promise<any> {
+    const response = await RNFetchBlob.fetch(
+      'POST',
+      url,
+      {
+        ...this._getAuthorization(),
+        'Content-Type': 'multipart/form-data',
+      },
+      [
+        {
+          name: fieldName,
+          filename: fileName,
+          type: fileType,
+          data: RNFetchBlob.wrap(filePath),
+        },
+      ]
+    );
+
+    return JSON.parse(response.data);
+  }
 
   verifyEmailBeforeRegister = async ({
     email,
@@ -150,7 +251,8 @@ class ApiClass {
               product: result.data.product,
               variants: result.data.variants,
               message: result.msg,
-              wishlist: result.data.wishlist
+              wishlist: result.data.wishlist,
+              join2save: result.data.join2save
             };
           })
           .catch(err => {
@@ -160,6 +262,8 @@ class ApiClass {
                 message: error.msg || 'Failed to fetch product details',
                 product: null,
                 variants: [],
+                wishlist: [],
+                join2save: undefined
               };
             }
             throw error;
@@ -168,7 +272,7 @@ class ApiClass {
 
       getJoin2SaveForProduct = async (variantId: string): Promise<Join2SaveApiResponse> => {
         return await this.externalApi
-          .url(`join-to-save?productId=${variantId}`)
+          .url(`join-to-save?productVariant=${variantId}`)
           .get()
           .json((result: Join2SaveResponse) => {
             return {
@@ -504,33 +608,28 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       .post({ otp })
       .json((result: LoginResponse) => result);
 
-      uploadImage = async (imageData) => {
+      uploadImage = async (imageData: any) => {
         try {
-          // Create FormData for the image upload
-          const formData = new FormData();
-          formData.append('images', {
-            uri: imageData.uri,
-            type: 'image/jpeg',
-            name: 'profile_image.jpg',
-          });
+          const { filePath: rawPath, fileName, fileType } = this.extractFileInfo(
+            imageData,
+            ['images', 'image'],
+            'profile_image.jpg'
+          );
           
-          // Make the API request to upload the image
-          const response = await fetch(`${this.baseUrl}media/image`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              
-            },
-            body: formData,
-          });
-          
-          const result = await response.json();
+          const normalizedPath = await this.normalizeFilePath(rawPath);
+          const uploadUrl = `${this.baseUrl}media/image`;
+          const result = await this.uploadFileWithBlob(
+            uploadUrl,
+            normalizedPath,
+            fileName,
+            fileType,
+            'images'
+          );
           
           if (!result.status || result.code !== 200) {
             throw new Error(result.msg || 'Failed to upload image');
           }
           
-          // Return the cloudinary URL from the response
           return result.data[0];
         } catch (error) {
           console.error('Error in uploadImage:', error);
@@ -1065,6 +1164,170 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     return response;
   };
 
+  getStripePublishableKey = async (): Promise<string> => {
+    try {
+      const response = await this.externalApi
+        .url('stripe/publishable-key')
+        .get()
+        .json((result: any) => {
+          if (result.status && result.data) {
+            return result.data;
+          }
+          throw new Error(result.msg || 'Failed to fetch Stripe publishable key');
+        })
+        .catch((err: any) => {
+          const error = JSON.parse(err.message);
+          throw new Error(error.msg || 'Failed to fetch Stripe publishable key');
+        });
+
+      return response;
+    } catch (error: any) {
+      console.error('Error fetching Stripe publishable key:', error);
+      throw error;
+    }
+  };
+
+  createPaymentIntent = async ({
+    amount,
+    currency,
+  }: {
+    amount: number;
+    currency: string;
+  }): Promise<{
+    status: boolean;
+    msg: string | number;
+    data?: {
+      clientSecret: string;
+      paymentIntentId: string;
+      amount: number;
+      currency: string;
+      status: string;
+    };
+  }> => {
+    try {
+      const response = await this.externalApi
+        .url('stripe/create-payment-intent')
+        .post({
+          amount,
+          currency: currency.toLowerCase(),
+        })
+        .json((result: any) => {
+          if (result.status && result.data) {
+            return {
+              status: result.status,
+              msg: result.msg,
+              data: result.data,
+            };
+          }
+          // Handle error response
+          return {
+            status: false,
+            msg: result.msg || result.data || 'Failed to create payment intent',
+          };
+        })
+        .catch((err: any) => {
+          try {
+            const error = JSON.parse(err.message);
+            return {
+              status: false,
+              msg: error.msg || error.data || 'Failed to create payment intent',
+            };
+          } catch {
+            return {
+              status: false,
+              msg: err.message || 'Failed to create payment intent',
+            };
+          }
+        });
+
+      return response;
+    } catch (error: any) {
+      console.error('Error creating payment intent:', error);
+      throw error;
+    }
+  };
+
+  initiatePaystackPayment = async ({
+    amount,
+    currency,
+  }: {
+    amount: number;
+    currency: string;
+  }): Promise<{
+    statusCode: number;
+    message: string;
+    data?: {
+      paymentId: string;
+      reference: string;
+      authorizationUrl: string;
+    };
+  }> => {
+    try {
+      const response = await this.externalApi
+        .url('paystack/initiate')
+        .post({
+          amount,
+          currency: currency.toUpperCase(),
+        })
+        .json((result: any) => {
+          return result;
+        })
+        .catch((err: any) => {
+          try {
+            const error = JSON.parse(err.message);
+            return {
+              statusCode: error.statusCode || 500,
+              message: error.message || error.data || 'Failed to initiate payment',
+            };
+          } catch {
+            return {
+              statusCode: 500,
+              message: err.message || 'Failed to initiate payment',
+            };
+          }
+        });
+
+      return response;
+    } catch (error: any) {
+      console.error('Error initiating Paystack payment:', error);
+      throw error;
+    }
+  };
+
+  verifyPaystackPayment = async (reference: string): Promise<{
+    status: boolean;
+    message: string;
+    data?: any;
+  }> => {
+    try {
+      const response = await this.externalApi
+        .url(`paystack/verify/${reference}`)
+        .get()
+        .json((result: any) => {
+          return result;
+        })
+        .catch((err: any) => {
+          try {
+            const error = JSON.parse(err.message);
+            return {
+              status: false,
+              message: error.message || error.data || 'Failed to verify payment',
+            };
+          } catch {
+            return {
+              status: false,
+              message: err.message || 'Failed to verify payment',
+            };
+          }
+        });
+
+      return response;
+    } catch (error: any) {
+      console.error('Error verifying Paystack payment:', error);
+      throw error;
+    }
+  };
+
   referenceResponse = async (userId: string, status: string) => {
     try {
       const requestBody = {
@@ -1334,17 +1597,24 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       .get()
       .json(result => result.data.data);
 
-      uploadPhoto = async (formData: FormData): Promise<any> => {
+      uploadPhoto = async (formData: FormData | any): Promise<any> => {
         try {
-          const headers = {
-            'Content-Type': 'multipart/form-data',
-            // Add any auth headers if needed
-          };
-          return await this.externalApi
-            .url('media/image')
-            .headers(headers)
-            .post(formData) // Pass the FormData directly
-            .json(result => result);
+          const { filePath: rawPath, fileName, fileType } = this.extractFileInfo(
+            formData,
+            ['images', 'image'],
+            'image.jpg'
+          );
+          
+          const normalizedPath = await this.normalizeFilePath(rawPath);
+          const uploadUrl = `${this.baseUrl}media/image`;
+          
+          return await this.uploadFileWithBlob(
+            uploadUrl,
+            normalizedPath,
+            fileName,
+            fileType,
+            'images'
+          );
         } catch (error) {
           console.error('API uploadPhoto error:', error);
           throw error;
@@ -1403,10 +1673,29 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     formData,
   }: {
     token: string;
-    formData: FormData;
+    formData: FormData | any;
   }): Promise<any> => {
-    const response = await this.externalApi.url('user/verify-selfie').post(formData).json();
-    return response;
+    try {
+      const { filePath: rawPath, fileName, fileType } = this.extractFileInfo(
+        formData,
+        ['selfie', 'image', 'photo'],
+        'selfie.jpg'
+      );
+      
+      const normalizedPath = await this.normalizeFilePath(rawPath);
+      const uploadUrl = `${this.baseUrl}user/verify-selfie`;
+      
+      return await this.uploadFileWithBlob(
+        uploadUrl,
+        normalizedPath,
+        fileName,
+        fileType,
+        'selfie'
+      );
+    } catch (error) {
+      console.error('API verifySelfie error:', error);
+      throw error;
+    }
   };
 
   getLocalCreator = async ({ token }: { token: string }): Promise<any> => {

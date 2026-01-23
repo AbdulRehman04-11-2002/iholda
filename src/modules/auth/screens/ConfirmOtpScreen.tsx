@@ -4,7 +4,7 @@ import { NavigationProp, useNavigation, useRoute } from '@react-navigation/nativ
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { getHitSlop, verticalScale } from '../../../utils/helpers';
@@ -34,7 +34,8 @@ const ConfirmOtpScreen = ({ route }: any) => {
     return () => clearInterval(interval);
   }, []);
 
-  const { error, isLoading, mutate } = useMutation(Api.verifyOtp, {
+  const { error, isLoading, mutate } = useMutation({
+    mutationFn: Api.verifyOtp,
     onSuccess: result => {
       if (
         result.msg === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||

@@ -3,7 +3,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import { setMatchedUser } from '../../../store/moments/momentsSlice';
@@ -44,7 +44,8 @@ const PlasticCollectionScreen = () => {
   const userData = useSelector(userSelector);
   const device = useCameraDevice('back');
 
-  const { mutate, isLoading } = useMutation(Api.agentScan, {
+  const { mutate, isLoading } = useMutation({
+    mutationFn: Api.agentScan,
     onError: error => {
       console.error(error);
     },

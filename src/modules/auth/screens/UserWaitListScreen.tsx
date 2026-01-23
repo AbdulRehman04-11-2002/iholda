@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StackActions } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Icons from '../../../components/Icons';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -15,9 +15,10 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 const UserWaitListScreen = ({ route }) => {
   const { accessToken } = route.params;
   const { goBack, dispatch } = useNavigation();
-  const { data, isLoading } = useQuery('userWaitingNumber', () =>
-    Api.getWaitingNumber(accessToken)
-  );
+  const { data, isLoading } = useQuery({
+    queryKey: ['userWaitingNumber', accessToken],
+    queryFn: () => Api.getWaitingNumber(accessToken),
+  });
   const user = useSelector(userSelector);
   const copyToClipboard = (value: string) => Clipboard.setString(value);
 

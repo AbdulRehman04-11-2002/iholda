@@ -2,7 +2,7 @@ import { Image, Text, View } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Header from '../../../components/Header/Header';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import { matchedUserSelector } from '../../../store/moments/momentsSelectors';
@@ -14,7 +14,10 @@ import { getImageLink } from '../helpers/imageHelpers';
 
 const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   // const matchedUser = useSelector(matchedUserSelector);
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
+  const { data } = useQuery({
+    queryKey: ['currentUserProfile'],
+    queryFn: Api.getUserProfile0,
+  });
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const matchedUser = route?.params;
   console.log(matchedUser?.user_profile_image?.image, 'matchedUser');

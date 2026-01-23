@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from 'react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -70,25 +70,24 @@ const FeedScreen = () => {
   const { user } = useSelector(userSelector);
   const hasInitiallyLoaded = useRef(false);
   const queryClient = useQueryClient();
-  const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery(
-    ['feeds', searchQuery],
-    ({ pageParam = 1 }) => Api.getFeed({ pageParam, token, feedType: searchQuery }),
-    {
-      getNextPageParam: (lastPage, pages) => {
-        return lastPage.hasNextPage ? lastPage.nextPage : undefined;
-      },
-    }
-  );
+  const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery({
+    queryKey: ['feeds', searchQuery],
+    queryFn: ({ pageParam = 1 }: any) => Api.getFeed({ pageParam, token, feedType: searchQuery }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => {
+      return lastPage.hasNextPage ? lastPage.nextPage : undefined;
+    },
+  });
   const [selectedUsers, setSelectedUsers] = useState([]);
 
   const dispatch = useAppDispatch();
 
-  const { refetch: refetchUserData, data: userData } = useQuery(
-    'getCurrentUserProfile',
-    Api.getUserProfile0
-  );
+  const { refetch: refetchUserData, data: userData } = useQuery({
+    queryKey: ['getCurrentUserProfile'],
+    queryFn: Api.getUserProfile0,
+  });
   const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
-  const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
+  const { mutate, isLoading: isloading } = useMutation({ mutationFn: Api.sharePost });
   const snapPoints = useMemo(() => ['20%'], []);
   const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
@@ -96,7 +95,8 @@ const FeedScreen = () => {
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [modalSelectedPost, setModalSelectedPost] = useState<any>(null);
   const [productDetailsModalVisible, setProductDetailsModalVisible] = useState<boolean>(false);
-  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation(Api.bookMarkPost, {
+  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation({
+    mutationFn: Api.bookMarkPost,
     onSuccess: (response, variables) => {
       queryClient.setQueryData('feeds', oldData => {
         if (!oldData) return oldData;

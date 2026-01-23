@@ -1,0 +1,165 @@
+import 'react-native-gesture-handler';
+import { useEffect, useState } from 'react';
+import { Platform, Text, View, PermissionsAndroid, LogBox } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import MainNavigator from './src/navigators/MainNavigator';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Provider } from 'react-redux';
+import { store } from './src/store/store';
+
+import NetInfo from '@react-native-community/netinfo';
+import Toast, { ToastConfig } from 'react-native-toast-message';
+import CustomErrorModal from './src/components/ErrorModal/errorModal';
+
+import { MMKV } from 'react-native-mmkv';
+import messaging from '@react-native-firebase/messaging';
+import * as Sentry from '@sentry/react-native';
+import Contacts from 'react-native-contacts';
+import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+import { StripeProvider } from '@stripe/stripe-react-native';
+
+import { notificationPermission } from './src/utils/permissions';
+import Api from './src/services/Api';
+
+export const storage = new MMKV();
+
+LogBox.ignoreAllLogs();
+
+if (!__DEV__) {
+  Sentry.init({
+    dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
+    tracesSampleRate: 1.0,
+  });
+}
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+    },
+  },
+});
+
+const toastConfig: ToastConfig = {
+  appToast: ({ text1, text2 }) => (
+    <View
+      style={{
+        paddingHorizontal: 40,
+        backgroundColor: 'white',
+        borderRadius: 10,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: 8,
+        gap: 5,
+      }}
+    >
+      <Text style={{ fontSize: 14, fontWeight: '600', color: 'black' }}>
+        {text1}
+      </Text>
+      <Text style={{ fontSize: 14, fontWeight: '400', color: 'black' }}>
+        {text2}
+      </Text>
+    </View>
+  ),
+};
+
+const App = () => {
+  const [fcmToken, setFcmToken] = useState('');
+  const [contactList, setContactList] = useState<any>();
+  const [networkErrorVisible, setNetworkErrorVisible] = useState(false);
+  const [stripePublishableKey, setStripePublishableKey] = useState<string | null>(null);
+
+  const checkNetworkStatus = async () => {
+    const state = await NetInfo.fetch();
+    setNetworkErrorVisible(!state.isConnected);
+  };
+
+  useEffect(() => {
+    const fetchContacts = async () => {
+      try {
+        const contacts = await Contacts.getAll();
+        const phoneNumbers = contacts.flatMap(contact =>
+          contact.phoneNumbers.map(phone => phone.number)
+        );
+        setContactList(phoneNumbers);
+      } catch (e) {
+        console.error('Error fetching contacts:', e);
+      }
+    };
+
+    const requestContactPermission = async () => {
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_CONTACTS
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          fetchContacts();
+        }
+      } else {
+        const result = await request(PERMISSIONS.IOS.CONTACTS);
+        if (result === RESULTS.GRANTED) {
+          fetchContacts();
+        }
+      }
+    };
+
+    requestContactPermission();
+    notificationPermission();
+
+    messaging().setBackgroundMessageHandler(async remoteMessage => {
+      console.log('Background message:', remoteMessage);
+    });
+
+    messaging()
+      .getToken()
+      .then(token => token && setFcmToken(token));
+
+    Api.getStripePublishableKey()
+      .then(setStripePublishableKey)
+      .catch(console.error);
+
+    const unsubscribe = NetInfo.addEventListener(state => {
+      setNetworkErrorVisible(!state.isConnected);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const content = (
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <CustomErrorModal
+          errorText="Please check your internet connection and try again."
+          visible={networkErrorVisible}
+          onClose={checkNetworkStatus}
+          buttonTitle="Try Again"
+        />
+        <MainNavigator fcmToken={fcmToken} contactList={contactList} />
+      </QueryClientProvider>
+      <Toast config={toastConfig} />
+    </Provider>
+  );
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        {stripePublishableKey ? (
+          <StripeProvider
+            publishableKey={stripePublishableKey}
+            merchantIdentifier="merchant.com.ihold.user"
+            urlScheme="iholda"
+          >
+            {content}
+          </StripeProvider>
+        ) : (
+          content
+        )}
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+};
+
+export default __DEV__ ? App : Sentry.wrap(App);
+

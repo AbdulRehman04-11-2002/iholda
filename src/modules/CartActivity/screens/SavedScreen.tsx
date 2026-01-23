@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import Api from '../../../services/Api';
@@ -34,9 +34,9 @@ const SavedScreen = () => {
     hasNextPage,
     isFetchingNextPage,
     refetch
-  } = useInfiniteQuery(
-    ['bookmarks'],
-    async ({ pageParam = 1 }) => {
+  } = useInfiniteQuery({
+    queryKey: ['bookmarks'],
+    queryFn: async ({ pageParam = 1 }: any) => {
       const url = Api.baseUrl + `bookmark/?entityType=product&page=${pageParam}&limit=10`;
       const response = await getData(url, abortController.signal);
       return {
@@ -45,8 +45,8 @@ const SavedScreen = () => {
         nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
       };
     },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
       onError: (error) => {
         console.error('Error fetching bookmarks:', error);
       }

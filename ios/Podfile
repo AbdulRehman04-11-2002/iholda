@@ -16,7 +16,7 @@ end
 node_require('react-native/scripts/react_native_pods.rb')
 node_require('react-native-permissions/scripts/setup.rb')
 
-platform :ios, '14.0'
+platform :ios, '15.1'
 use_frameworks! :linkage => :static
 prepare_react_native_project!
 
@@ -26,7 +26,7 @@ setup_permissions([
   # 'Calendars',
   # 'CalendarsWriteOnly',
   'Camera',
-  # 'Contacts',
+  'Contacts',
   # 'FaceID',
   # 'LocationAccuracy',
   # 'LocationAlways',
@@ -52,7 +52,7 @@ setup_permissions([
 #   dependencies: {
 #     ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null } } } : {}),
 # ```
-flipper_config = ENV['NO_FLIPPER'] == "1" ? FlipperConfiguration.disabled : FlipperConfiguration.enabled
+# flipper_config = ENV['NO_FLIPPER'] == "1" ? FlipperConfiguration.disabled : FlipperConfiguration.enabled
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
@@ -62,7 +62,7 @@ end
 
 target 'iHolda' do
   
-  pod 'ffmpeg-kit-react-native', :subspecs => ['full-gpl'], :podspec => '../node_modules/ffmpeg-kit-react-native/ffmpeg-kit-react-native.podspec'
+  # pod 'ffmpeg-kit-react-native', :subspecs => ['full-gpl'], :podspec => '../node_modules/ffmpeg-kit-react-native/ffmpeg-kit-react-native.podspec'
   pod 'react-native-contacts', :path => '../node_modules/react-native-contacts'
   config = use_native_modules!
 
@@ -81,10 +81,10 @@ target 'iHolda' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
     )
 
-  target 'iHoldaTests' do
-    inherit! :complete
-    # Pods for testing
-  end
+  # target 'iHoldaTests' do
+  #   inherit! :complete
+  #   # Pods for testing
+  # end
 
   post_install do |installer|
     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202

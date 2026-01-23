@@ -15,7 +15,7 @@ import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/n
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { wW } from '../../../utils/helpers';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Video } from 'react-native-compressor';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
@@ -60,9 +60,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const intervalsRef = useRef(intervals);
   intervalsRef.current = intervals;
 
-  const { mutateAsync } = useMutation(Api.attemptQuiz);
-  const { mutateAsync: createMetAsync } = useMutation(Api.postMoments);
-  const { data } = useQuery('sampleQuizs', Api.getQuizs);
+  const { mutateAsync } = useMutation({ mutationFn: Api.attemptQuiz });
+  const { mutateAsync: createMetAsync } = useMutation({ mutationFn: Api.postMoments });
+  const { data } = useQuery({
+    queryKey: ['sampleQuizs'],
+    queryFn: Api.getQuizs,
+  });
   const moments = useSelector(allMomentsSelector);
   const dispatch = useDispatch();
   const user = useSelector(userSelector);
@@ -269,8 +272,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         });
       });
 
-      mutateAsync(attempQuizData, {
-        onSuccess: ddata => {
+      mutateAsync(attempQuizData)
+        .then((ddata) => {
           console.log('🚀 ~ quizData69 ~ data:', ddata?.data);
 
           const createMetData = {
@@ -286,16 +289,15 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
             },
           };
 
-          createMetAsync(createMetData, {
-            onSuccess: createQuizData => {
+          createMetAsync(createMetData)
+            .then((createQuizData) => {
               console.log('🚀 ~ postData ~ createQuizData:', createQuizData);
-            },
-            onError: (err: any) => {
+            })
+            .catch((err: any) => {
               const errorMessageObject = JSON.parse(err?.message);
               const errorMessage = errorMessageObject?.message;
               Alert.alert('Error', errorMessage);
-            },
-          });
+            });
 
           // const postResData = await postData(Api.baseUrl + 'met', postFormData);
           // console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
@@ -304,13 +306,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           //   alert(data?.resData?.message ?? 'Something went wrong');
           //   return;
           // }
-        },
-        onError: (err: any) => {
+        })
+        .catch((err: any) => {
           const errorMessageObject = JSON.parse(err?.message);
           const errorMessage = errorMessageObject?.message;
           Alert.alert('Error', errorMessage);
-        },
-      });
+        });
 
       // const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
       // const response = await resData.json();

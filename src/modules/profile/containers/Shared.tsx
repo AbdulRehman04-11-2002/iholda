@@ -4,7 +4,7 @@ import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
 import Api from '../../../services/Api';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';

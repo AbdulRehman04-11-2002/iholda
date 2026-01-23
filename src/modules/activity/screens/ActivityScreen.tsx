@@ -14,7 +14,7 @@ import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
 import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
@@ -95,8 +95,11 @@ const ActivityScreen = () => {
   };
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useInfiniteQuery('notifications', fetchNotifications, {
-      getNextPageParam: lastPage => lastPage.nextPage ?? false,
+    useInfiniteQuery({
+      queryKey: ['notifications'],
+      queryFn: fetchNotifications,
+      initialPageParam: 1,
+      getNextPageParam: (lastPage: any) => lastPage.nextPage ?? undefined,
     });
 
   const renderFooter = () => (isFetchingNextPage ? <ActivityIndicator /> : null);
@@ -306,6 +309,7 @@ const ActivityScreen = () => {
           ) : (
             <FlatList
               showsVerticalScrollIndicator={false}
+              style={{ marginTop: 8 }}
               data={data.pages.flatMap(page => page.data)}
               keyExtractor={n => n._id}
               refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}

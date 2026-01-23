@@ -15,7 +15,7 @@ import {
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 
 const FriendSelectScreen = () => {
@@ -59,9 +59,9 @@ const FriendSelectScreen = () => {
   // Set up back button handler
   useFocusEffect(
     useCallback(() => {
-      BackHandler.addEventListener('hardwareBackPress', handleNavigateBack);
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleNavigateBack);
       return () => {
-        BackHandler.removeEventListener('hardwareBackPress', handleNavigateBack);
+        backHandler.remove();
       };
     }, [handleNavigateBack])
   );
@@ -76,9 +76,9 @@ const FriendSelectScreen = () => {
     isFetchingNextPage,
     refetch,
     isFetching
-  } = useInfiniteQuery(
-    ['followingList', debouncedSearchQuery],
-    async ({ pageParam = 1, queryKey }) => {
+  } = useInfiniteQuery({
+    queryKey: ['followingList', debouncedSearchQuery],
+    queryFn: async ({ pageParam = 1, queryKey }: any) => {
       const [_, search] = queryKey;
       // Include search parameter in the API call
       const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
@@ -99,8 +99,8 @@ const FriendSelectScreen = () => {
         throw error;
       }
     },
-    {
-      getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
       onError: (error) => {
         console.error('Error fetching following list:', error);
       },

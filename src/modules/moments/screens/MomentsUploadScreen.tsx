@@ -13,7 +13,7 @@ import Animated, { SlideInLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import { matchedUserSelector } from '../../../store/moments/momentsSelectors';
@@ -53,7 +53,10 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
     await locationPermission();
   }
 
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
+  const { data } = useQuery({
+    queryKey: ['currentUserProfile'],
+    queryFn: Api.getUserProfile0,
+  });
   const { dispatch, reset } = useNavigation<NavigationProp<any>>();
 
   const navigateToRoot = () => {

@@ -139,31 +139,33 @@ const BalanceCalculatorScreen = ({ navigation }: any) => {
 
   return (
     <Screen background="#f6f6f6">
-      <View className="p-[15px]">
+      <View className="px-[15px]">
         <CustomHeader
-          ShowBackText="Back"
-          customIcon={
-            <MaterialIcons
-              name="arrow-back-ios"
-              color="#000"
-              size={24}
-              onPress={() => navigation.goBack()}
-            />
+          leftComponent={
+            <View className="flex-row items-center">
+              <MaterialIcons
+                name="arrow-back-ios"
+                color="#000"
+                size={24}
+              />
+              <Text className="text-[17px] text-black tracking-[-0.43px] ml-[3px]">Back</Text>
+            </View>
           }
-          showBackIcon
+          onPressLeft={() => navigation.goBack()}
+          showBackIcon={false}
           centerComponent={
-            <Text className="font-semibold text-[16px] text-black leading-[22]">Exchange</Text>
+            <Text className="font-semibold text-[16px] text-black">Exchange</Text>
           }
           rightComponent={
             <View className="flex-row items-center">
               <View className="flex-row items-center">
                 <Image source={require('../../../../assets/images/Seed.png')} className="w-4 h-5" />
-                <Text className="text-black font-bold text-[15.4px]">70</Text>
+                <Text className="text-black font-bold text-[15.4px] ml-[4px]">70</Text>
               </View>
-              <View className="w-[16px] border-black border transform rotate-[90deg]" />
+              <View className="w-[1px] h-[16px] bg-black mx-[8px]" />
               <View className="flex-row items-center">
                 <CowriesSmall />
-                <Text className="text-black font-bold text-[15.4px]">70</Text>
+                <Text className="text-black font-bold text-[15.4px] ml-[4px]">70</Text>
               </View>
             </View>
           }

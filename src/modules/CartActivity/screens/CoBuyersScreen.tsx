@@ -28,13 +28,18 @@ interface Product {
 
 interface JoinToSaveGroup {
   _id: string;
-  creator: string;
+  creator: string | null;
   users: string[];
-  productDetails: Product;
-  post: string;
+  product: string | any; // Can be string ID or product object
+  productDetails?: Product; // May not exist in response
+  post?: string;
   createdAt: string;
   updatedAt: string;
   userDetails: UserDetail[];
+  discount?: {
+    condition: string;
+    discount: number;
+  };
 }
 
 interface Join2SaveApiResponse {
@@ -57,12 +62,13 @@ interface TimeLeft {
 const CoBuyerScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { groupId } = route.params || {};
+  const { groupId } = (route.params as any) || {};
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
   
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [groupData, setGroupData] = useState<JoinToSaveGroup | null>(null);
+  const [productData, setProductData] = useState<any>(null);
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ 
     days: 0, 
     hours: 0, 
@@ -92,13 +98,30 @@ const CoBuyerScreen = () => {
     const fetchGroupDetails = async () => {
       try {
         setLoading(true);
+        console.log(groupId, 'groupId');
         const response = await getJoin2SaveDetails(groupId);
-        
+        console.log(response, 'responseJoin2Save');
         if (response.status && response.data && response.data.joinToSave && response.data.joinToSave.length > 0) {
-          setGroupData(response.data.joinToSave[0]);
+          const group = response.data.joinToSave[0];
+          setGroupData(group);
           
-          if (response.data.joinToSave[0].createdAt) {
-            const startDate = new Date(response.data.joinToSave[0].createdAt);
+          // If product is a string ID, fetch product details
+          if (typeof group.product === 'string') {
+            try {
+              const productResponse = await Api.getProductDetail(group.product);
+              if (productResponse && productResponse.product) {
+                setProductData(productResponse);
+              }
+            } catch (productError) {
+              console.error('Error fetching product details:', productError);
+            }
+          } else {
+            // Product is already an object
+            setProductData({ product: group.product });
+          }
+          
+          if (group.createdAt) {
+            const startDate = new Date(group.createdAt);
             const expiryDate = new Date(startDate);
             expiryDate.setDate(expiryDate.getDate() + 7);
             setEndDate(expiryDate);
@@ -182,7 +205,7 @@ const CoBuyerScreen = () => {
           onPress: async () => {
             try {
               setLoading(true);
-              const response = await Api.externalApi
+              const response: any = await Api.externalApi
                 .url(`join-to-save/leave-joinToSave/${groupId}`)
                 .post()
                 .json();
@@ -232,15 +255,35 @@ const CoBuyerScreen = () => {
     );
   }
 
-  const totalSlots = 5;
-  const currentUsers = groupData.userDetails || [];
+  // Parse condition to get total slots (e.g., "2p" -> 2)
+  const parsePeopleCount = (conditionStr: string | undefined): number => {
+    if (!conditionStr) return 2; // Default to 2
+    const match = conditionStr.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : 2;
+  };
+
+  // Get discount condition from group data or product data
+  const discountCondition = groupData?.discount?.condition || 
+    (productData?.join2save?.condition) || 
+    (typeof groupData?.product === 'object' && groupData?.product?.discount?.condition) ||
+    '2p';
+  
+  const totalSlots = parsePeopleCount(discountCondition);
+  const currentUsers = groupData?.userDetails || [];
   const remainingSlots = Math.max(0, totalSlots - currentUsers.length);
   const placeholderCount = remainingSlots;
 
-  const product = groupData.productDetails || {};
-  const productName = product?.product[0]?.name || 'Product';
-  const regularPrice = product.price || 0;
-  const join2SavePrice = regularPrice / 2;
+  // Get product information from productData or groupData
+  const product = productData?.product || groupData?.productDetails || (typeof groupData?.product === 'object' ? groupData.product : null);
+  const productName = product?.name || 'Product';
+  
+  // Get price from variant if available, otherwise from product
+  const selectedVariant = productData?.variants?.[0];
+  const regularPrice = selectedVariant?.price || product?.price || 0;
+  
+  // Calculate discount price (50% off or use discount percentage)
+  const discountPercentage = groupData?.discount?.discount || productData?.join2save?.discount || 50;
+  const join2SavePrice = regularPrice * (1 - discountPercentage / 100);
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -298,10 +341,14 @@ const CoBuyerScreen = () => {
         <View className="mx-4 mb-4">
           <View className="flex-row items-center bg-green-100 px-4 py-2 rounded-lg">
             <Image 
-              source={{ uri: product.product?.image || 'https://via.placeholder.com/60' }} 
+              source={{ 
+                uri: selectedVariant?.image?.[0] || 
+                (typeof product === 'object' && product?.image?.[0]) || 
+                'https://via.placeholder.com/60' 
+              }} 
               className="w-12 h-12 mr-3 rounded" 
             />
-            <Text className="flex-1">{productName || 'Black Shoes'}</Text>
+            <Text className="flex-1">{productName || 'Product'}</Text>
             <Text className="font-bold">{regularPrice.toFixed(0)}CFA</Text>
           </View>
         </View>

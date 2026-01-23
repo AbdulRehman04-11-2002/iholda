@@ -3,7 +3,7 @@ import { Image, ScrollView, Text, View } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Header from '../../../components/Header/Header';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import {
@@ -30,7 +30,10 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
 
   // const { mutate, isLoading } = useMutation(Api.postMoments);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
-  const { data } = useQuery('currentUserProfile', Api.getUserProfile0);
+  const { data } = useQuery({
+    queryKey: ['currentUserProfile'],
+    queryFn: Api.getUserProfile0,
+  });
   const { reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
 
   async function postData(url = '', data: FormData) {

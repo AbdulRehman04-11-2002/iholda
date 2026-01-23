@@ -22,7 +22,7 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import socketService from '../../../services/Socket';
 import { useKeyboard } from '../../../hooks/useKeyboard';
@@ -182,14 +182,15 @@ const Commentsui = ({
   const keyboard = useKeyboard();
 
   // Add comment mutation
-  const { mutate: addComment } = useMutation(Api.addComment);
+  const { mutate: addComment } = useMutation({ mutationFn: Api.addComment });
   
   // Like comment mutation
-  const { mutate: likeCommentMutation } = useMutation(Api.likeComment);
-  const { mutate: unlikeCommentMutation } = useMutation(Api.unlikeComment);
+  const { mutate: likeCommentMutation } = useMutation({ mutationFn: Api.likeComment });
+  const { mutate: unlikeCommentMutation } = useMutation({ mutationFn: Api.unlikeComment });
   
   // Fetch nested comments mutation
-  const { mutate: fetchComment } = useMutation(Api.getPostComments, {
+  const { mutate: fetchComment } = useMutation({
+    mutationFn: Api.getPostComments,
     onSuccess: (response, variables) => {
       // Extract comments from response data
       const fetchedComments = response.data.data;

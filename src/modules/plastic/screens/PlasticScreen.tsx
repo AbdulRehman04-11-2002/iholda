@@ -5,7 +5,7 @@ import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import {
@@ -33,10 +33,10 @@ const BiggestBottle = require('../../../../assets/images/biggestBottle.png');
 const PlasticScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const plasticSizes = useSelector(plasticSizeSelector);
-  const { data, refetch: getTotalPlastic } = useQuery(
-    'getTotalPlasticCount',
-    Api.getTotalPlasticCount
-  );
+  const { data, refetch: getTotalPlastic } = useQuery({
+    queryKey: ['getTotalPlasticCount'],
+    queryFn: Api.getTotalPlasticCount,
+  });
 
   const totalPlastic = useSelector(plasticCountTotalSelector);
   const { navigate, goBack, reset } = useAppNavigation<NavigationProp<PlasticStackParamList>>();
@@ -50,7 +50,9 @@ const PlasticScreen = ({ route }: any) => {
 
   const loggedIn = shouldNotLoggedIn ? false : status === 'SUCCESS' && userData.user?.isReferred;
 
-  const { isLoading, refetch } = useQuery('plasticSizes', Api.getPlasticSizes, {
+  const { isLoading, refetch } = useQuery({
+    queryKey: ['plasticSizes'],
+    queryFn: Api.getPlasticSizes,
     onSuccess: result => {
       console.log('🚀 ~ PlasticScreen ~ result:', result);
       dispatch(setPlasticsSize(result));

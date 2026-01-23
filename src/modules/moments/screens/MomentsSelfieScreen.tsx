@@ -29,7 +29,7 @@ import Api from '../../../services/Api';
 import { resetState, setSelectedMoment } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
 import Toast from 'react-native-toast-message';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { generateUniqueId } from '../../../utils/helpers';
 import {
@@ -98,7 +98,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     onPressRecordButton,
     elapsedTime,
   } = useSelfieActions(60, device);
-  const { mutateAsync } = useMutation(Api.postMoments);
+  const { mutateAsync } = useMutation({ mutationFn: Api.postMoments });
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
     const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;

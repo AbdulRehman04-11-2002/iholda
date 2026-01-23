@@ -299,7 +299,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
               gap: 5,
               elevation: 2,
             }}>
-            <Text style={{ color: 'white' }}>Link Businesse</Text>
+            <Text style={{ color: 'white' }}>Link Business</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity

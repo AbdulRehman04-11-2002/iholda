@@ -26,7 +26,7 @@ import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
 import SearchRestaurant from '../components/Search/SearchRestaurant';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
-import { useInfiniteQuery, useQueryClient } from 'react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import colors from '../../../theme/colors';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {SearchShopping} from '../components/Search/SearchShopping';
@@ -173,21 +173,27 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useInfiniteQuery(['searchResults', searchType, debouncedSearchTerm, selectedCategoryId], fetchSearchResults, {
-      getNextPageParam: lastPage => {
-        return lastPage.nextPage ?? false;
+    useInfiniteQuery({
+      queryKey: ['searchResults', searchType, debouncedSearchTerm, selectedCategoryId],
+      queryFn: fetchSearchResults,
+      initialPageParam: 1,
+      getNextPageParam: (lastPage: any) => {
+        // Return undefined (not false) when there's no next page to prevent infinite loops
+        // React Query will stop fetching when undefined is returned
+        return lastPage?.nextPage ?? undefined;
       },
-      onError: (error) => {
-        console.error("Query error:", error);
-      }
     });
 
   useEffect(() => {
-    refetch().finally(() => setIsTabLoading(false));
+    // Only refetch when search term or type changes, not on every render
+    if (debouncedSearchTerm !== undefined || searchType) {
+      refetch().finally(() => setIsTabLoading(false));
+    }
   }, [debouncedSearchTerm, searchType]);
 
   useEffect(() => {
-    if (isFocused) {
+    // Only refetch when screen comes into focus, and avoid refetching if already loading
+    if (isFocused && !isLoading && !isFetchingNextPage && !data) {
       refetch();
     }
   }, [isFocused]);
@@ -264,6 +270,7 @@ const FeedMomentsSearchScreen = () => {
   
     // If it's a shopping item
     if (isShopping) {
+      console.log(item, 'item')
       return (
         <SearchShopping
           item={item}

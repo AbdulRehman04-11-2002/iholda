@@ -30,12 +30,13 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addMoment, replaceMoments, resetState } from '../../../store/moments/momentsSlice';
 import { PostScreenParams } from '../../../types/MomentsTypes';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../constants';
 import Toast from 'react-native-toast-message';
 import Video, { ResizeMode } from 'react-native-video';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+// Note: Audio recording functionality requires expo-av or another recording library
+// import { Audio } from 'expo-av'; // Uncomment if using expo-av
 
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
@@ -61,9 +62,6 @@ import { saveNewPost } from '../../../store/uiSlice';
 import { getImageLink } from '../helpers/imageHelpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideoCompressor } from 'react-native-compressor';
-// let recording = new Audio.Recording();
-// let recording : Audio.Recording;
-const audioRecorderPlayer = new AudioRecorderPlayer();
 
 const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
@@ -298,7 +296,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   };
 
   const postsProgresses = useSelector(progressSelector);
-  const { mutateAsync } = useMutation(Api.createPost);
+  const { mutateAsync } = useMutation({ mutationFn: Api.createPost });
 
   const {
     // dispatch: dispatchNavigation,
@@ -733,8 +731,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     console.log('Post creation request:', reqObj);
     
     // Make the API call
-    mutateAsync(reqObj, {
-      onSuccess: (data) => {
+    mutateAsync(reqObj)
+      .then((data) => {
         console.log('Post created successfully:', data);
         dispatch(completeProgress({ id: filesData?.id }));
         dispatch(saveNewPost(true));
@@ -744,8 +742,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           text2: 'Post created successfully',
           visibilityTime: 2000,
         });
-      },
-      onError: (err) => {
+      })
+      .catch((err) => {
         console.log(err, 'errs');
         try {
           const errorMessageObject = JSON.parse(err?.message);
@@ -755,8 +753,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           Alert.alert('Error', 'Failed to create post');
         }
         dispatch(completeProgress({ id: filesData?.id }));
-      },
-    });
+      });
   };
 
   const makePost = async () => {
@@ -938,29 +935,24 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
   };
   const startRecording = async () => {
-    // resetStopWatch();
-    start();
-    const result = await audioRecorderPlayer.startRecorder();
-    audioRecorderPlayer.addRecordBackListener(e => {
-      console.log('recording', e);
-      return;
-    });
-    setIsRecording(true);
-    console.log('start recording', result);
+    // TODO: Implement audio recording with expo-av or another library
+    // For now, recording is disabled
+    console.warn('Audio recording is currently disabled. Please implement with expo-av or another recording library.');
+    // start();
+    // Example with expo-av:
+    // const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+    // setIsRecording(true);
   };
 
   const stopRecording = async () => {
-    const result = await audioRecorderPlayer.stopRecorder();
-    audioRecorderPlayer.removeRecordBackListener();
-    stop();
-    setIsRecording(false);
-
-    const audioToAdd = result?.replace('file:////', 'file:///');
-
-    addAudioToVideo2(moments[0]?.localUri, audioToAdd);
-
-    setRecordedUri(result);
-    console.log('stop recording', result);
+    // TODO: Implement stop recording
+    console.warn('Audio recording is currently disabled.');
+    // stop();
+    // setIsRecording(false);
+    // Example with expo-av:
+    // await recording.stopAndUnloadAsync();
+    // const uri = recording.getURI();
+    // setRecordedUri(uri);
   };
 
   const handleAudioPress = () => {

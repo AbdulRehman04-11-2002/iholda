@@ -6,8 +6,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 import Api from '../../../services/Api'; // Adjust import path as needed
 
-const Join2SaveCartScreen = ({route, navigation}) => {
-  const {productData, selectedVariant} = route.params;
+const Join2SaveCartScreen = ({route, navigation}: any) => {
+  const {productData, selectedVariant, joinToSaveId} = route.params;
   const [quantity, setQuantity] = useState(1);
   const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
 
@@ -22,7 +22,7 @@ const Join2SaveCartScreen = ({route, navigation}) => {
     navigation.goBack();
   };
 
-  const handleQuantityChange = (newQuantity) => {
+  const handleQuantityChange = (newQuantity: number) => {
     if (newQuantity < 1) {
       handleRemoveProduct();
     } else {
@@ -37,18 +37,29 @@ const Join2SaveCartScreen = ({route, navigation}) => {
     }
   
     try {
-      console.log(selectedVariant._id, productData?.product?.shop, 'params')
-      const response = await Api.createJoin2Save(selectedVariant._id, productData?.product?.shop);
+      // Extract shop ID - handle both string and Shop object
+      const shopId = typeof productData?.product?.shop === 'string' 
+        ? productData.product.shop 
+        : productData?.product?.shop?._id;
+      
+      console.log(joinToSaveId, shopId, 'params')
+      
+      if (!joinToSaveId) {
+        Alert.alert('Error', 'Join2Save group ID is missing');
+        return;
+      }
+      
+      const response = await Api.joinToSaveGroup(joinToSaveId, shopId);
       console.log(response, 'responseData');
   
       // Add safer navigation with optional chaining and fallback
-      if (response.status && response.join2SaveGroup) {
+      if (response.status && response.joinToSaveItem) {
         Alert.alert('Success', response.message);
         navigation.navigate('Join2SaveGroupScreen', { 
           selectedVariant: selectedVariant?._id
         });
       } else {
-        Alert.alert('Error', response.message || 'Failed to start Join2Save');
+        Alert.alert('Error', response.message || 'Failed to join Join2Save group');
       }
     } catch (error) {
       console.error('Join2Save Error:', error);

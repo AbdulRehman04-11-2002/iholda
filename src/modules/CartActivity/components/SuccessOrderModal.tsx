@@ -20,9 +20,14 @@ export default function SuccessModal({ visible, onClose, user }) {
           
           <TouchableOpacity
             onPress={onClose}
-            className="bg-black rounded-full px-20 py-2"
+            className="bg-black rounded-full px-12 py-3 w-full max-w-[260px] items-center justify-center"
           >
-            <Text className="text-white font-semibold">Return to Home</Text>
+            <Text 
+              className="text-white font-semibold text-xs text-center"
+              numberOfLines={1}
+            >
+              Return to Home
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

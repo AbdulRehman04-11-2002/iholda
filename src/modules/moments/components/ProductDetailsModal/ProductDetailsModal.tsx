@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { SliderBox } from 'react-native-image-slider-box';
 import GREENBAG from '../../../../../assets/svg/GreenBag.svg';
 import {

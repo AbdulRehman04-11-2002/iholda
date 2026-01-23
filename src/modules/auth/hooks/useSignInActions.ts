@@ -6,7 +6,7 @@ import { NavigationProp, RouteProp, useRoute } from '@react-navigation/native';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { parseApiError } from '../../../utils/helpers';
@@ -33,8 +33,8 @@ export const useSignInActions = () => {
     >
   >();
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
-  const { mutate, isLoading, error } = useMutation(Api.signIn);
-  const sendCodeMutation = useMutation(Api.sendCodeForForgotPin);
+  const { mutate, isLoading, error } = useMutation({ mutationFn: Api.signIn });
+  const sendCodeMutation = useMutation({ mutationFn: Api.sendCodeForForgotPin });
   const sharedValue = useSharedValue(44);
   const sharedPadding = useSharedValue(40);
   const sharedSpaceHeightValue = useSharedValue(80);

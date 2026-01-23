@@ -13,12 +13,10 @@ const PaymentMethodScreen = () => {
   const [selectedMethod, setSelectedMethod] = useState(paymentMethod);
   const navigation = useNavigation();
   const paymentMethods = [
-    { id: 'apple_pay', label: 'Apple pay' },
-    { id: 'visa_master_card', label: 'Visa/Mastercard (Stripe)' },
-    { id: 'bank_card', label: 'Bank Cards (Paystack)' },
-    { id: 'mobile_money', label: 'Mobile money' },
-    { id: 'friend_pay', label: 'Friend Pay' },
     { id: 'cod', label: 'Cash on Delivery' },
+    { id: 'friend_pay', label: 'Friend Pay' },
+    { id: 'paystack', label: 'Paystack' },
+    { id: 'stripe', label: 'Stripe' },
   ];
 
   useFocusEffect(
@@ -31,11 +29,11 @@ const PaymentMethodScreen = () => {
       };
 
       // Add event listener for hardware back button
-      BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
 
       // Clean up event listener on unmount
       return () => {
-        BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
+        backHandler.remove();
       };
     }, [navigation, selectedMethod])
   );

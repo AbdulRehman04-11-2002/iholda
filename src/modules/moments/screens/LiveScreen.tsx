@@ -377,7 +377,7 @@ const LiveScreen = ({ navigation, route }: any) => {
         showMessage('Left the channel');
   
         // Navigate back
-        navigation.goBack();
+        // navigation.goBack();
       } catch (e) {
         console.log('Error leaving stream:', e);
         // Fallback - try to leave again in case of error
@@ -563,6 +563,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     showMessage('Stream has ended');
 
     // Navigate back
+    navigation.goBack();
     navigation.goBack();
     setDataFOrCohost(data);
   };

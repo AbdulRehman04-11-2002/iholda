@@ -18,10 +18,10 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { NavigationProp } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import Sound from 'react-native-sound';
 import FeedItemIndex from '../../feed/components/FeedItemIndex';
 
-const audioRecorderPlayer = new AudioRecorderPlayer();
+Sound.setCategory('Playback');
 const { width, height } = Dimensions.get('window');
 
 export const SlideViewScreen = ({ route, navigation }) => {
@@ -33,6 +33,7 @@ export const SlideViewScreen = ({ route, navigation }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const audio = videoDetails?.post?.audio;
   const isAudioPlayingRef = useRef(isAudioPlaying);
+  const soundRef = useRef<Sound | null>(null);
 
   useEffect(() => {
     isAudioPlayingRef.current = isAudioPlaying;
@@ -44,20 +45,31 @@ export const SlideViewScreen = ({ route, navigation }) => {
     if (audio && audio.mediaId) {
       const audioUri = getAudioLink(audio.mediaId);
       if (audioUri) {
-        await audioRecorderPlayer.startPlayer(audioUri);
-        audioRecorderPlayer.addPlayBackListener(e => {
-          if (e.currentPosition === e.duration) {
-            stopAudio();
+        soundRef.current = new Sound(audioUri, '', (error) => {
+          if (error) {
+            console.error('Failed to load audio', error);
+            return;
           }
+          soundRef.current?.play((success) => {
+            if (success) {
+              setIsAudioPlaying(false);
+              soundRef.current?.release();
+              soundRef.current = null;
+            }
+          });
+          setIsAudioPlaying(true);
         });
-        setIsAudioPlaying(true);
       }
     }
   };
 
   const stopAudio = async () => {
-    await audioRecorderPlayer.stopPlayer();
-    audioRecorderPlayer.removePlayBackListener();
+    if (soundRef.current) {
+      soundRef.current.stop(() => {
+        soundRef.current?.release();
+        soundRef.current = null;
+      });
+    }
     setIsAudioPlaying(false);
   };
 

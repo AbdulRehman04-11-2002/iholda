@@ -3,9 +3,23 @@ import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import Icon from 'react-native-vector-icons/Entypo';
 import AddUser from '../../../../assets/svg/AddUser.svg';
 import { useNavigation } from '@react-navigation/native';
-const Join2SaveModal = ({ visible, onClose, productData, selectedVariant }) => {
+const Join2SaveModal = ({ visible, onClose, productData, selectedVariant, joinToSaveId, join2SaveGroupData }: any) => {
 const navigation = useNavigation();
 console.log(selectedVariant, 'join2save');
+
+  // Extract discount and condition from API data
+  const discount = join2SaveGroupData?.product?.discount?.discount || 0;
+  const condition = join2SaveGroupData?.product?.discount?.condition || '2p';
+  
+  // Parse condition (e.g., "2p" means 2 people)
+  const parsePeopleCount = (conditionStr: string): number => {
+    // Remove 'p' and convert to number, default to 2 if invalid
+    const match = conditionStr.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : 2;
+  };
+  
+  const peopleCount = parsePeopleCount(condition);
+
   return (
     <Modal
       animationType="slide"
@@ -34,7 +48,7 @@ console.log(selectedVariant, 'join2save');
           {/* Discount Button */}
           <TouchableOpacity className="bg-[#035244] rounded-lg py-3 mx-10 mb-6">
             <Text className="text-[#FFD000] text-center font-bold text-2xl">
-              Get 50% OFF
+              Get {discount}% OFF
             </Text>
           </TouchableOpacity>
 
@@ -43,7 +57,7 @@ console.log(selectedVariant, 'join2save');
             When
           </Text>
           <Text className="text-black text-center text-lg ">
-            5 people
+            {peopleCount} {peopleCount === 1 ? 'person' : 'people'}
           </Text>
           <Text className="text-gray-500 text-center text-lg mb-6">
             Join you in buying this item
@@ -51,13 +65,14 @@ console.log(selectedVariant, 'join2save');
 
           {/* Circles */}
           <View className="flex-row justify-center mb-6 gap-2">
-            {[...Array(5)].map((_, index) => (
-              <AddUser />
+            {[...Array(peopleCount)].map((_, index) => (
+              <AddUser key={index} />
             ))}
           </View>
 
           {/* Start Button */}
-          <TouchableOpacity onPress={()=>{navigation.navigate('Join2SaveCartScreen',{productData,selectedVariant});
+          <TouchableOpacity onPress={()=>{
+            (navigation as any).navigate('Join2SaveCartScreen',{productData,selectedVariant,joinToSaveId});
             onClose();
           }} className="bg-black py-3 mx-16 px-6 rounded-full mb-4">
             <Text className="text-white text-center font-semibold text-lg">

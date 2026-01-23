@@ -12,7 +12,7 @@ import Wallet from '../containers/Wallet';
 import { selectUser, setUser } from '../../../store/userDataSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import Api from '../../../services/Api';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
@@ -43,7 +43,10 @@ const ProfileScreen = ({ route}: any) => {
   const { user } = useSelector(userSelector);
   const invitedBy = user?.invitedBy?.userName;
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
-  const { refetch: refetchUserData } = useQuery('getCurrentUserProfile', Api.getUserProfile0);
+  const { refetch: refetchUserData } = useQuery({
+    queryKey: ['getCurrentUserProfile'],
+    queryFn: Api.getUserProfile0,
+  });
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
@@ -53,7 +56,10 @@ const ProfileScreen = ({ route}: any) => {
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
   const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
 
-  const { data, refetch, isSuccess } = useQuery('currentUserProfile', Api.getUserProfile0);
+  const { data, refetch, isSuccess } = useQuery({
+    queryKey: ['currentUserProfile'],
+    queryFn: Api.getUserProfile0,
+  });
   // if(isSuccess){
   //   dispatch(setUser(data?.data));  
   //   dispatch(setUserInfo({

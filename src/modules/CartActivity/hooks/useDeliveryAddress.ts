@@ -11,7 +11,8 @@ import {
   PickupLocation
 } from '../../../store/shopping/checkoutslice';
 import { RootState } from '../../../store/store';
-import { v4 as uuidv4 } from 'uuid'; // You might need to install this package
+import 'react-native-get-random-values'; // Polyfill for crypto.getRandomValues
+import { v4 as uuidv4 } from 'uuid';
 
 export const useDeliveryAddress = () => {
   const dispatch = useDispatch();

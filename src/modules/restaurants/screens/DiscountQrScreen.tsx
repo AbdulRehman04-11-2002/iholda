@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
@@ -50,7 +50,8 @@ const DiscountQrScreen = ({ route }: any) => {
       ],
     });
   };
-
+  console.log(route.params.merchantId, 'route.params.merchantId');
+  console.log(route.params.metId, 'route.params.metId');
   const {
     isLoading,
     error,
@@ -63,7 +64,7 @@ const DiscountQrScreen = ({ route }: any) => {
     );
     return response;
   });
-
+  console.log(discountData, 'discountData');
   if (isLoading) {
     return <ActivityIndicator size="large" color="#00ff00" />;
   }

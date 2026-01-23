@@ -11,7 +11,7 @@ import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { locationPermission } from '../../../utils/permissions';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import {  setUser } from '../../../store/userDataSlice';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 
 export const useUserUpdateActions = () => {
   const userInfo = useSelector(userSelector);
@@ -22,8 +22,8 @@ export const useUserUpdateActions = () => {
   const [isLoading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
-  const uploadImage = useMutation(
-    async (imageUri) => {
+  const uploadImage = useMutation({
+    mutationFn: async (imageUri: string) => {
       if (!imageUri) {
         throw new Error('No image selected');
       }
@@ -33,17 +33,15 @@ export const useUserUpdateActions = () => {
         uri: imageUri,
       });
     },
-    {
-      onSuccess: (cloudinaryUrl) => {
-        console.log('Image uploaded successfully:', cloudinaryUrl);
-        handleUpdateSetting({ image: cloudinaryUrl });
-      },
-      onError: (error) => {
-        console.error('Error uploading image:', error);
-       
-      }
+    onSuccess: (cloudinaryUrl) => {
+      console.log('Image uploaded successfully:', cloudinaryUrl);
+      handleUpdateSetting({ image: cloudinaryUrl });
+    },
+    onError: (error) => {
+      console.error('Error uploading image:', error);
+     
     }
-  );
+  });
   
   // Enhanced pick image function
   const pickImage = async () => {

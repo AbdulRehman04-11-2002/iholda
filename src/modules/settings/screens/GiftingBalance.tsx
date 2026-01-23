@@ -128,7 +128,7 @@ const postGift = [
     ],
   },
   {
-    heading: 'Yesetrday',
+    heading: 'Yesterday',
     postGiftsItem: [
       {
         title: 'Post name 4',
@@ -175,20 +175,22 @@ const GiftingBalance = ({ navigation }: any) => {
     <BottomSheetModalProvider>
       <View className="flex-1 bg-white">
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
-          <View className="p-[15px]">
+          <View className="px-[15px]">
             <CustomHeader
-              ShowBackText="Back"
-              customIcon={
-                <MaterialIcons
-                  name="arrow-back-ios"
-                  color="#000"
-                  size={24}
-                  onPress={() => navigation.goBack()}
-                />
+              leftComponent={
+                <View className="flex-row items-center">
+                  <MaterialIcons
+                    name="arrow-back-ios"
+                    color="#000"
+                    size={24}
+                  />
+                  <Text className="text-[17px] text-black tracking-[-0.43px] ml-[3px]">Back</Text>
+                </View>
               }
-              showBackIcon
+              onPressLeft={() => navigation.goBack()}
+              showBackIcon={false}
               centerComponent={
-                <Text className="font-semibold text-[16px] text-black leading-[22]">
+                <Text className="font-semibold text-[16px] text-black">
                   Gifting Balance
                 </Text>
               }
@@ -202,103 +204,95 @@ const GiftingBalance = ({ navigation }: any) => {
           <View className="px-[4px]">
             <View className="w-full border border-[#D9D9D9]" />
             <View className="px-[24px]">
-              <View className="pt-[27px]">
+              <View className="pt-[27px] pb-[38px]">
                 <View className="justify-center items-center">
-                  <View className="flex-row items-center">
+                  <View className="flex-row items-center justify-center">
                     <Image
                       source={require('../../../../assets/images/Seed.png')}
-                      className="w-8 h-8"
+                      className="w-[21.97px] h-[32.89px]"
                     />
-                    <Text className="font-bold text-[30.43px] leading-[35.66px]">180.01</Text>
+                    <Text className="font-bold text-[30.43px] leading-[35.66px] text-black ml-[8px]">180.01</Text>
                   </View>
-                  <Text className="text-[#707070] text-[8px] font-normal">Estimate</Text>
-                  <Text className="text-[#30C04F] text-[8px] font-semibold">
-                    $50
-                    <Text className="text-black"> |</Text>
-                    <Text className="text-[#707070] text-[8px] font-semibold"> N112,000</Text>
-                  </Text>
+                  <Text className="text-[#707070] text-[8px] font-normal mt-[1px]">Estimate</Text>
+                  <View className="flex-row items-center justify-center mt-[3px]">
+                    <Text className="text-[#30C04F] text-[8px] font-semibold">$50</Text>
+                    <View className="w-[0.5px] h-[11px] bg-black mx-[3px]" />
+                    <Text className="text-[#707070] text-[8px] font-semibold">N112,000</Text>
+                  </View>
                 </View>
               </View>
-              <View className="pt-[38px]">
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingBottom: 15,
-                  }}>
+              <View className="relative">
+                <View className="flex-row items-center pb-[15px]">
                   {navigationData.map(item => (
                     <TouchableOpacity
                       key={item.id}
-                      className="w-1/2 justify-center items-center"
+                      className="flex-1 justify-center items-center"
                       onPress={() => setSelected(item.id)}>
                       <Text
-                        className={`text-[12px] text-black font-normal ${
-                          item?.id === selected && 'font-bold'
+                        className={`text-[12px] text-black ${
+                          item?.id === selected ? 'font-bold' : 'font-normal opacity-50'
                         }`}>
                         {item.navigationTitle}
                       </Text>
-                      {item.id === selected && (
-                        <View className="w-full h-[2px] bg-black relative top-[15px]" />
-                      )}
                     </TouchableOpacity>
                   ))}
                 </View>
-                <View style={{ width: '100%', height: 1, backgroundColor: '#CED7DF' }} />
+                <View className="w-full h-[1px] bg-[#CED7DF] relative">
+                  <View className="absolute left-0 top-0 w-1/2 h-[2.3px] bg-black" style={{ display: selected === '1' ? 'flex' : 'none' }} />
+                  <View className="absolute right-0 top-0 w-1/2 h-[2.3px] bg-black" style={{ display: selected === '2' ? 'flex' : 'none' }} />
+                </View>
               </View>
               <>
                 {selected === '1' && (
                   <>
-                    <View
-                      style={{
-                        paddingTop: 32,
-                        paddingBottom: 24,
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}>
-                      <View />
+                    <View className="flex-row items-center justify-between pt-[32px] pb-[24px]">
+                      <Text className="text-[#B5B5B5] text-[10px] font-normal">Today</Text>
                       <TouchableOpacity
                         onPress={handleOpenBottomSheet}
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                        <Text style={{ fontWeight: '400', fontSize: 10, color: '#B5B5B5' }}>
+                        className="flex-row items-center">
+                        <Text className="text-[#B5B5B5] text-[10px] font-normal mr-[8px]">
                           {renderSelectedDate()}
                         </Text>
                         <Image
                           source={require('../../../../assets/images/arrow-square-down.png')}
+                          className="w-4 h-4"
                         />
                       </TouchableOpacity>
                     </View>
                     <View className="pb-10">
-                      {liveGifts?.map(item => {
+                      {liveGifts?.map((item, index) => {
                         return (
-                          <View className="pt-[13px]">
-                            <Text className="font-medium pb-[4.48px] text-[12px] leading-[14.05] opacity-[0.50] text-[#292B2D]">
+                          <View key={index} className="pt-[13px]">
+                            <Text className="font-medium text-[12px] leading-[14.05] opacity-50 text-[#292B2D] mb-[4.48px] px-[5px]">
                               {item?.heading}
                             </Text>
-                            <View className="px-[10px] rounded-[6px] bg-[#fafafa] py-[9px]">
-                              {item?.liveGiftsItem.map(items => {
+                            <View className="bg-[rgba(245,245,245,0.5)] rounded-[6px] px-[6px] pb-[6px]">
+                              {item?.liveGiftsItem.map((items, itemIndex) => {
+                                const isLast = itemIndex === item.liveGiftsItem.length - 1;
                                 return (
-                                  <View className="flex-row justify-between items-center pb-[12px]">
-                                    <View className="gap-[6px]">
+                                  <View 
+                                    key={itemIndex} 
+                                    className={`flex-row justify-between items-center px-[10px] ${isLast ? 'pt-[6px]' : 'pt-[6px] pb-[12px]'}`}
+                                  >
+                                    <View className="gap-[6px] flex-1">
                                       <Text className="font-medium text-[12px] leading-[14.05] text-[#292B2D]">
                                         {items?.title}
                                       </Text>
-                                      <Text className="font-medium text-[10px] leading-[11.72] opacity-[0.50] text-[#91919F]">
+                                      <Text className="font-medium text-[10px] leading-[11.72] opacity-50 text-[#91919F]">
                                         {items?.subTitle}
                                       </Text>
                                     </View>
-                                    <View className="gap-[6px]">
+                                    <View className="gap-[3px] items-end">
                                       <View className="flex-row items-center">
                                         <Image
                                           source={require('../../../../assets/images/Seed.png')}
-                                          className="w-4 h-4"
+                                          className="w-[7.9px] h-[10.94px]"
                                         />
-                                        <Text className="font-bold text-[10.76px] leading-[12.61] text-[#00A423]">
+                                        <Text className="font-bold text-[10.76px] leading-[12.61] text-[#00A423] ml-[2px]">
                                           +70
                                         </Text>
                                       </View>
-                                      <Text className="font-medium text-[8px] leading-[9.38] opacity-[0.50] text-[#91919F]">
+                                      <Text className="font-medium text-[8px] leading-[9.38] opacity-50 text-[#91919F]">
                                         09:30 PM
                                       </Text>
                                     </View>
@@ -314,37 +308,35 @@ const GiftingBalance = ({ navigation }: any) => {
                 )}
                 {selected === '2' && (
                   <>
-                    <View
-                      style={{
-                        paddingTop: 32,
-                        paddingBottom: 24,
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}>
-                      <View />
+                    <View className="flex-row items-center justify-between pt-[32px] pb-[24px]">
+                      <Text className="text-[#B5B5B5] text-[10px] font-normal">Today</Text>
                       <TouchableOpacity
                         onPress={handleOpenBottomSheet}
-                        style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                        <Text style={{ fontWeight: '400', fontSize: 10, color: '#B5B5B5' }}>
+                        className="flex-row items-center">
+                        <Text className="text-[#B5B5B5] text-[10px] font-normal mr-[8px]">
                           {renderSelectedDate()}
                         </Text>
                         <Image
                           source={require('../../../../assets/images/arrow-square-down.png')}
+                          className="w-4 h-4"
                         />
                       </TouchableOpacity>
                     </View>
                     <View className="pb-10">
-                      {postGift?.map(item => {
+                      {postGift?.map((item, index) => {
                         return (
-                          <View className="pt-[13px]">
-                            <View className="px-[10px] rounded-[6px] bg-[#fafafa] py-[9px]">
-                              <Text className="font-medium pb-[8px] text-[12px] leading-[14.05] text-[#292B2D]">
-                                {item?.heading}
-                              </Text>
-                              {item?.postGiftsItem.map(items => {
+                          <View key={index} className="pt-[13px]">
+                            <Text className="font-medium text-[12px] leading-[14.05] opacity-50 text-[#292B2D] mb-[4.48px] px-[5px]">
+                              {item?.heading}
+                            </Text>
+                            <View className="bg-[rgba(245,245,245,0.5)] rounded-[6px] px-[6px] pb-[6px]">
+                              {item?.postGiftsItem.map((items, itemIndex) => {
+                                const isLast = itemIndex === item.postGiftsItem.length - 1;
                                 return (
-                                  <View className="flex-row justify-between items-center pb-[8px]">
+                                  <View 
+                                    key={itemIndex} 
+                                    className={`flex-row justify-between items-center px-[10px] ${isLast ? 'pt-[6px]' : 'pt-[6px] pb-[8px]'}`}
+                                  >
                                     <View className="gap-[6px] flex-row items-center">
                                       <Image
                                         source={require('../../../../assets/images/gift-icon.png')}
@@ -354,17 +346,17 @@ const GiftingBalance = ({ navigation }: any) => {
                                         {items?.title}
                                       </Text>
                                     </View>
-                                    <View className="gap-[6px] items-center">
+                                    <View className="gap-[3px] items-end">
                                       <View className="flex-row items-center">
                                         <Image
                                           source={require('../../../../assets/images/Seed.png')}
-                                          className="w-4 h-4"
+                                          className="w-[7.9px] h-[10.94px]"
                                         />
-                                        <Text className="font-bold text-[10.76px] leading-[12.61] text-[#00A423]">
+                                        <Text className="font-bold text-[10.76px] leading-[12.61] text-[#00A423] ml-[2px]">
                                           +0.01
                                         </Text>
                                       </View>
-                                      <Text className="font-medium text-[8px] leading-[9.38] opacity-[0.50] text-[#91919F]">
+                                      <Text className="font-medium text-[8px] leading-[9.38] opacity-50 text-[#91919F]">
                                         09:30 PM
                                       </Text>
                                     </View>
@@ -411,7 +403,7 @@ const GiftingBalance = ({ navigation }: any) => {
                       [selectedDate]: {
                         selected: true,
                         disableTouchEvent: true,
-                        selectedDotColor: 'orange',
+                        selectedColor: 'orange',
                       },
                     }}
                   />
@@ -421,17 +413,20 @@ const GiftingBalance = ({ navigation }: any) => {
           </View>
         </ScrollView>
         <View
-          className=" bg-white px-[20px] pb-[30px] pt-[23px] flex-row justify-between"
+          className="bg-white px-[34px] pb-[30px] pt-[23px] flex-row justify-between items-center"
           style={{
             shadowColor: '#000',
+            shadowOffset: { width: 0, height: -2 },
+            shadowOpacity: 0.25,
+            shadowRadius: 4,
             elevation: 5,
           }}>
           <TouchableOpacity
             onPress={() => navigation.navigate('BalanceCalculatorScreen')}
-            className="bg-[#C4C4C4] py-[13px] px-[31px] rounded-[40px] justify-center items-center">
-            <Text className="font-medium text-[13px] text-black">Change to Cowries</Text>
+            className="bg-[#c4c4c4] py-[15px] px-[50px] rounded-[40px] justify-center items-center">
+            <Text className="font-medium text-[14px] text-black">Exchange</Text>
           </TouchableOpacity>
-          <TouchableOpacity className="bg-[#03A9F4] py-[13px] px-[55px] rounded-[40px] justify-center items-center">
+          <TouchableOpacity className="bg-[#1b5a5f] py-[15px] px-[50px] rounded-[40px] justify-center items-center">
             <Text className="font-medium text-[14px] text-white">Cash out</Text>
           </TouchableOpacity>
         </View>

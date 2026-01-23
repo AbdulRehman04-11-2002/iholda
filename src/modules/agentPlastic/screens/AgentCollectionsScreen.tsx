@@ -2,7 +2,7 @@ import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Header from '../../../components/Header/Header';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
@@ -11,7 +11,10 @@ import { AgentPlasticStackParamList } from '../AgentPlasticNavigator';
 import UpcomingDropOffItem from '../components/UpcomingDropOffItem';
 
 const AgentCollectionsScreen = () => {
-  const agentUser = useQuery('agentUser', Api.checkUserIsAgent);
+  const agentUser = useQuery({
+    queryKey: ['agentUser'],
+    queryFn: Api.checkUserIsAgent,
+  });
   const { navigate } = useNavigation<NavigationProp<AgentPlasticStackParamList>>();
   const locationId = agentUser.data?.dropoff_locations?.[0]?.id;
   // const getPlasticsFuture = useQuery(['getPlasticsFuture', locationId], () =>

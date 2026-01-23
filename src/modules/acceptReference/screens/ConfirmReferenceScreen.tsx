@@ -44,7 +44,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         return;
       }
     }
-    const result = await Api.referenceRespornse(selectedNotification.sender._id, status);
+    const result = await Api.referenceResponse(selectedNotification.sender._id, status);
     if (status === 'accepted') {
       navigation.navigate('ReferenceComplete', { type: 'accept' });
     } else if (status === 'rejected') {

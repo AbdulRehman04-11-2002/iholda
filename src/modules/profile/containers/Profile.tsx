@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
-import { useQuery, useInfiniteQuery } from 'react-query';
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -108,10 +108,13 @@ const Profile = ({
     fetchNextPage: fetchNextPostsPage,
     hasNextPage: hasNextPostsPage,
     refetch: refetchPosts,
-  } = useInfiniteQuery(['posts', metsUserId], fetchPosts, {
-    getNextPageParam: (lastPage) => lastPage.nextPage,
+  } = useInfiniteQuery({
+    queryKey: ['posts', metsUserId],
+    queryFn: fetchPosts,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
     enabled: activeIndex === 0,
-    onSuccess: data => {
+    onSuccess: (data: any) => {
       if (JSON.stringify(data) !== JSON.stringify(previousData)) {
         setPreviousData(data);
       }
@@ -124,10 +127,13 @@ const Profile = ({
     fetchNextPage: fetchNextMomentsPage,
     hasNextPage: hasNextMomentsPage,
     refetch: refetchMoments,
-  } = useInfiniteQuery(['moments', metsUserId], fetchMoments, {
-    getNextPageParam: (lastPage) => lastPage.nextPage,
+  } = useInfiniteQuery({
+    queryKey: ['moments', metsUserId],
+    queryFn: fetchMoments,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
     enabled: activeIndex === 1,
-    onSuccess: data => {
+    onSuccess: (data: any) => {
       if (JSON.stringify(data) !== JSON.stringify(previousData)) {
         setPreviousData(data);
       }
@@ -140,10 +146,13 @@ const Profile = ({
     fetchNextPage: fetchNextWishlistPage,
     hasNextPage: hasNextWishlistPage,
     refetch: refetchWishlist,
-  } = useInfiniteQuery(['wishlist', metsUserId], fetchWishlist, {
-    getNextPageParam: (lastPage) => lastPage.nextPage,
+  } = useInfiniteQuery({
+    queryKey: ['wishlist', metsUserId],
+    queryFn: fetchWishlist,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
     enabled: activeIndex === 2,
-    onSuccess: data => {
+    onSuccess: (data: any) => {
       if (JSON.stringify(data) !== JSON.stringify(previousData)) {
         setPreviousData(data);
       }
@@ -156,10 +165,13 @@ const Profile = ({
     fetchNextPage: fetchNextBookmarksPage,
     hasNextPage: hasNextBookmarksPage,
     refetch: refetchBookmarks,
-  } = useInfiniteQuery('bookmarks', fetchBookmarks, {
-    getNextPageParam: (lastPage) => lastPage.nextPage,
+  } = useInfiniteQuery({
+    queryKey: ['bookmarks'],
+    queryFn: fetchBookmarks,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any) => lastPage.nextPage,
     enabled: activeIndex === 3,
-    onSuccess: data => {
+    onSuccess: (data: any) => {
       if (JSON.stringify(data) !== JSON.stringify(previousData)) {
         setPreviousData(data);
       }

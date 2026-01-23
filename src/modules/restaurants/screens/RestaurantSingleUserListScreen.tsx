@@ -21,7 +21,7 @@ import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import SearchRestaurant from '../../feed/components/Search/SearchRestaurant';
 import { storage } from '../../../../App';
-import { useInfiniteQuery } from 'react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 
 const RestaurantSingleUserList = () => {
@@ -65,8 +65,11 @@ const RestaurantSingleUserList = () => {
   };
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useInfiniteQuery(['restaurants', debouncedSearchTerm], fetchRestaurants, {
-      getNextPageParam: lastPage => lastPage.nextPage ?? undefined,
+    useInfiniteQuery({
+      queryKey: ['restaurants', debouncedSearchTerm],
+      queryFn: fetchRestaurants,
+      initialPageParam: 1,
+      getNextPageParam: (lastPage: any) => lastPage.nextPage ?? undefined,
     });
 
   useEffect(() => {

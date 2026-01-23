@@ -12,7 +12,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Api from '../../../services/Api';
-import { useInfiniteQuery, useQuery } from 'react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
@@ -44,24 +44,24 @@ export const SelectUserBottomModal = ({
     data: followingData,
     isLoading: isLoadingFollowing,
     refetch: refetchFollowing,
-  } = useQuery('getUserFollowing', Api.getUserFollowing, {
+  } = useQuery({
+    queryKey: ['getUserFollowing'],
+    queryFn: Api.getUserFollowing,
     enabled: false,
   });
   
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
-    useInfiniteQuery(
-      ['searchUsers', debouncedSearchText],
-      ({ pageParam = 1 }) =>
+    useInfiniteQuery({
+      queryKey: ['searchUsers', debouncedSearchText],
+      queryFn: ({ pageParam = 1 }) =>
         Api.searchUsers({
           searchText: debouncedSearchText,
           page: pageParam,
         }),
-      {
-        getNextPageParam: lastPage =>
-          lastPage.pagination.hasNextPage ? lastPage.pagination.nextPage : undefined,
-        enabled: isVisible,
-      }
-    );
+      getNextPageParam: lastPage =>
+        lastPage.pagination.hasNextPage ? lastPage.pagination.nextPage : undefined,
+      enabled: isVisible,
+    });
     console.log(followingData?.data?.users, 'followingData')
   const userData =
     debouncedSearchText === ''
@@ -120,20 +120,21 @@ export const SelectUserBottomModal = ({
               borderColor: '#000000',
               width: 24,
               height: 24,
-              borderRadius: 15,
+              borderRadius: 12,
               borderWidth: 2,
-              padding: 3,
+              justifyContent: 'center',
+              alignItems: 'center',
             }}>
-            <View
-              style={{
-                height: '100%',
-                width: '100%',
-                backgroundColor: selectedUsers.some((user: any) => user._id === e._id)
-                  ? '#000000'
-                  : 'transparent',
-                borderRadius: 100,
-              }}
-            />
+            {selectedUsers.some((user: any) => user._id === e._id) && (
+              <View
+                style={{
+                  height: 12,
+                  width: 12,
+                  backgroundColor: '#000000',
+                  borderRadius: 6,
+                }}
+              />
+            )}
           </View>
           <Image
             source={{ uri: e?.photo }}

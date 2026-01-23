@@ -18,7 +18,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import usePickImage from '../../../hooks/usePickImage';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { setUserImageAndUsername } from '../../../store/auth/userSlice';
 import colors from '../../../theme/colors';
@@ -51,30 +51,33 @@ const UserAvatarAndUsernameUpdate = () => {
   };
   
   // Upload image mutation using the Api service
-  const uploadImage = useMutation(
-    async () => {
-      if (!pickedImage?.base64) {
+  const uploadImage = useMutation({
+    mutationFn: async () => {
+      if (!pickedImage?.uri) {
         throw new Error('No image selected');
       }
       
       // Use the Api service to upload the image
       return await Api.uploadImage({
         uri: pickedImage.uri,
+        type: 'image/jpeg',
+        name: 'profile_image.jpg',
       });
     },
-    {
-      onSuccess: (cloudinaryUrl) => {
-        setUploadedImageUrl(cloudinaryUrl);
-      },
-      onError: (error) => {
-        console.error('Error uploading image:', error);
-        setImagePickerError('Failed to upload image. Please try again.');
-      }
+    onSuccess: (cloudinaryUrl) => {
+      console.log('Image uploaded successfully:', cloudinaryUrl);
+      setUploadedImageUrl(cloudinaryUrl);
+    },
+    onError: (error: any) => {
+      console.error('Error uploading image:', error);
+      const errorMessage = error?.message || 'Failed to upload image. Please try again.';
+      setImagePickerError(errorMessage);
     }
-  );
+  });
   
   // Username update mutation
-  const usernameUpdate = useMutation(Api.updateUsername, {
+  const usernameUpdate = useMutation({
+    mutationFn: Api.updateUsername,
     onSuccess: (res: any) => {
       const cleanedUsername = username.replace('@', '');
       console.log('Updated username:', cleanedUsername);
@@ -85,7 +88,7 @@ const UserAvatarAndUsernameUpdate = () => {
         dispatch(
           setUserImageAndUsername({
             username: cleanedUsername,
-            image: uploadedImageUrl,
+            image: uploadedImageUrl || '',
           })
         );
 
@@ -102,13 +105,20 @@ const UserAvatarAndUsernameUpdate = () => {
   const onContinue = async () => {
     try {
       // First upload the image
-      await uploadImage.mutateAsync();
+      const cloudinaryUrl = await uploadImage.mutateAsync();
       
-      // After successful image upload, update the username
-      const cleanedUsername = username.replace('@', '');
-      usernameUpdate.mutate({ username: cleanedUsername });
-    } catch (error) {
+      // Only proceed if image upload was successful
+      if (cloudinaryUrl) {
+        // After successful image upload, update the username
+        const cleanedUsername = username.replace('@', '');
+        usernameUpdate.mutate({ username: cleanedUsername });
+      }
+    } catch (error: any) {
       console.error('Error in onContinue:', error);
+      // Error is already handled by the mutation's onError callback
+      // But we can add additional handling here if needed
+      const errorMessage = typeof error === 'string' ? error : error?.message || 'An error occurred';
+      setImagePickerError(errorMessage);
     }
   };
 
@@ -116,22 +126,26 @@ const UserAvatarAndUsernameUpdate = () => {
     try {
       setImagePickerError(null);
       await pickImage();
-    } catch (error) {
+    } catch (error: any) {
       console.log('Image picker error:', error);
-      setImagePickerError('Failed to pick image. Please try again.');
+      const errorMessage = typeof error === 'string' ? error : error?.message || 'Failed to pick image. Please try again.';
+      setImagePickerError(errorMessage);
     }
   };
 
-  const errorMessage = (usernameUpdate.error as { message: string })?.message?.message || 
-                      (usernameUpdate.error as { message: string })?.message;
+  const errorMessage = usernameUpdate.error 
+    ? (typeof usernameUpdate.error === 'string' 
+        ? usernameUpdate.error 
+        : (usernameUpdate.error as any)?.message?.message || (usernameUpdate.error as any)?.message || 'An error occurred')
+    : undefined;
   
   const confirmMutationErrorMessage =
     errorMessage === '"username" length must be at least 5 characters long' 
       ? '"username" length must be at least 5 characters long' 
       : errorMessage;
   
-  const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.base64;
-  const isLoading = uploadImage.isLoading || usernameUpdate.isLoading;
+  const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.uri;
+  const isLoading = uploadImage.isPending || usernameUpdate.isPending;
   
   return (
     <KeyboardAvoidingView 
@@ -141,11 +155,13 @@ const UserAvatarAndUsernameUpdate = () => {
       <View style={{ flex: 1, backgroundColor: colors.blue, paddingHorizontal: 28 }}>
         <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
           <View style={{ marginBottom: 40 }}>
-            <Header showBackIcon backIconColor="white" />
+            <Header showBackIcon backIconColor="white" isBackText={false} />
           </View>
           
           <View style={{ width: '100%' }}>
-            <Text style={[{ textAlign: 'center', marginBottom: 24, color: 'white' }, text({ type: 'b20' })]}>
+            <Text 
+              className={text({ type: 'b20' })}
+              style={{ textAlign: 'center', marginBottom: 24, color: 'white' }}>
               Profile picture
             </Text>
             
@@ -165,13 +181,13 @@ const UserAvatarAndUsernameUpdate = () => {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>
-                {!pickedImage?.base64 && (
+                {!pickedImage?.uri && (
                   <View style={{ padding: isVisibleKeyboard ? 16 : 40 }}>
                     <Icons.AvatarEditIcon  />
                   </View>
                 )}
                 
-                {(pickingLoading || uploadImage.isLoading) && (
+                {(pickingLoading || uploadImage.isPending) && (
                   <View
                     style={{
                       position: 'absolute',
@@ -187,7 +203,7 @@ const UserAvatarAndUsernameUpdate = () => {
                   </View>
                 )}
                 
-                {pickedImage?.base64 && (
+                {pickedImage?.uri && (
                   <Image
                     style={{ width: '100%', height: '100%' }}
                     resizeMode="cover"
@@ -207,7 +223,9 @@ const UserAvatarAndUsernameUpdate = () => {
           <Spacing />
           
           <View>
-            <Text style={[{ textAlign: 'center', marginBottom: 16, color: 'white' }, text({ type: 'l20' })]}>
+            <Text 
+              className={text({ type: 'l20' })}
+              style={{ textAlign: 'center', marginBottom: 16, color: 'white' }}>
               Username
             </Text>
             <Input
@@ -226,9 +244,9 @@ const UserAvatarAndUsernameUpdate = () => {
             onPress={onContinue}
             type="borderedSolid"
             extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
-            disabled={isContinueButtonDisabled}
+            // disabled={isContinueButtonDisabled}
             isLoading={isLoading}
-            customContainer={`self-center mt-4 ${isContinueButtonDisabled ? 'opacity-50' : ''}`}
+            customContainer={`self-center mt-4`}
           />
           
           <View style={{ marginBottom: 40 }} />

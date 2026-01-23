@@ -4,7 +4,7 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../components/StatusBarItem';
 import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import Api from '../../../services/Api';
@@ -20,9 +20,10 @@ const CommunityVerification = ({ navigation }: any) => {
   const [submiteModalTrue, setSubmiteModalTrue] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data, isLoading, error } = useQuery('communityVerification', () =>
-    Api.getCommunityVerification({ token })
-  );
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['communityVerification', token],
+    queryFn: () => Api.getCommunityVerification({ token }),
+  });
 
   const handleSubmit = async () => {
     if (data?.data?.isCommunityVerified === 'enable') {

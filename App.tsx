@@ -1,24 +1,51 @@
 import 'react-native-gesture-handler';
-import { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
+import { Text, View, LogBox } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import RNBootSplash from 'react-native-bootsplash';
+
 import MainNavigator from './src/navigators/MainNavigator';
-import { QueryClient, QueryClientProvider } from 'react-query';
+// Re-enabling step by step
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import { store } from './src/store/store';
-import NetInfo from '@react-native-community/netinfo';
+import { StripeProvider } from '@stripe/stripe-react-native';
+
 import Toast, { ToastConfig } from 'react-native-toast-message';
-import { Platform, Text, View, PermissionsAndroid } from 'react-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
-import { LogBox } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { MMKV } from 'react-native-mmkv';
-import messaging from '@react-native-firebase/messaging';
-import * as Sentry from '@sentry/react-native';
-import { notificationPermission } from './src/utils/permissions';
+import NetInfo from '@react-native-community/netinfo';
+import { createMMKV, MMKV } from 'react-native-mmkv';
 import Contacts from 'react-native-contacts';
 import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
+import { Platform, PermissionsAndroid } from 'react-native';
+import { notificationPermission } from './src/utils/permissions';
+import Api from './src/services/Api';
+import * as Sentry from '@sentry/react-native';
 
-export const storage = new MMKV();
-LogBox.ignoreAllLogs(); // Ignore all log notifications
+// Lazy initialization of MMKV to avoid runtime errors when native modules aren't ready
+let _storageInstance: MMKV | null = null;
+const getStorageInstance = (): MMKV => {
+  if (!_storageInstance) {
+    _storageInstance = createMMKV();
+  }
+  return _storageInstance;
+};
+
+// Export storage as a Proxy to maintain backward compatibility
+export const storage = new Proxy({} as MMKV, {
+  get: (_target, prop) => {
+    const instance = getStorageInstance();
+    // Handle 'delete' method explicitly since it's a reserved keyword
+    if (prop === 'delete') {
+      return (key: string) => (instance as any).delete(key);
+    }
+    const value = instance[prop as keyof MMKV];
+    return typeof value === 'function' ? value.bind(instance) : value;
+  },
+}) as MMKV;
+
+LogBox.ignoreAllLogs();
 
 if (!__DEV__) {
   Sentry.init({
@@ -27,7 +54,16 @@ if (!__DEV__) {
   });
 }
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+    },
+    mutations: {
+      retry: 1,
+    },
+  },
+});
 
 const toastConfig: ToastConfig = {
   appToast: ({ text1, text2 }) => (
@@ -40,124 +76,115 @@ const toastConfig: ToastConfig = {
         alignItems: 'center',
         paddingVertical: 8,
         gap: 5,
-      }}>
-      <Text style={{ fontSize: 14, fontWeight: '600', color: 'black' }}>{text1}</Text>
-      <Text style={{ fontSize: 14, fontWeight: '400', color: 'black' }}>{text2}</Text>
+      }}
+    >
+      <Text style={{ fontSize: 14, fontWeight: '600', color: 'black' }}>
+        {text1}
+      </Text>
+      <Text style={{ fontSize: 14, fontWeight: '400', color: 'black' }}>
+        {text2}
+      </Text>
     </View>
   ),
 };
 
 const App = () => {
-  const [fcmToken, setFcmToken] = useState('');
-  const [contactList, setContactList] = useState<any>();
-  const [networkErrorVisible, setNetworkErrorVisible] = useState(false);
+  const [fcmToken, setFcmToken] = React.useState('');
+  const [contactList, setContactList] = React.useState<any>();
+  const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
+
+
   const checkNetworkStatus = async () => {
-    try {
-      const state = await NetInfo.fetch();
-      setNetworkErrorVisible(!state.isConnected);
-    } catch (error) {
-      console.error('Failed to check network status:', error);
-    }
+    const state = await NetInfo.fetch();
+    setNetworkErrorVisible(!state.isConnected);
   };
 
+  // Initialize MMKV storage early to ensure native modules are ready
   useEffect(() => {
-    const requestContactPermission = async () => {
-      if (Platform.OS === 'android') {
-        try {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
-            {
-              title: 'Contacts Permission',
-              message: 'This app would like to view your contacts.',
-              buttonNeutral: 'Ask Me Later',
-              buttonNegative: 'Cancel',
-              buttonPositive: 'OK',
-            }
-          );
-          if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-            console.log('Contact permission granted');
-            fetchContacts();
-          } else {
-            console.log('Contact permission denied');
-          }
-        } catch (err) {
-          console.warn(err);
-        }
-      } else if (Platform.OS === 'ios') {
-        try {
-          const result = await request(PERMISSIONS.IOS.CONTACTS);
-          console.log('Permission check result:', result);
+    getStorageInstance();
+  }, []);
 
-          if (result === RESULTS.GRANTED) {
-            console.log('Contact permission granted');
-            fetchContacts();
-          } else {
-            console.log('Contact permission denied');
-          }
-        } catch (error) {
-          console.error('Failed to request contact permission:', error);
-        }
-      }
-    };
-
+  useEffect(() => {
     const fetchContacts = async () => {
-      console.log('fetchContacts');
       try {
         const contacts = await Contacts.getAll();
         const phoneNumbers = contacts.flatMap(contact =>
           contact.phoneNumbers.map(phone => phone.number)
         );
-        console.log('Filtered phone numbers:', phoneNumbers);
         setContactList(phoneNumbers);
       } catch (e) {
         console.error('Error fetching contacts:', e);
       }
     };
 
-    requestContactPermission();
-    notificationPermission();
-    messaging().setBackgroundMessageHandler(async remoteMessage => {
-      console.log('Message handled in the background!', remoteMessage);
-    });
-
-    const fetchAndLogToken = async () => {
-      const fcmToken = await messaging().getToken();
-      if (fcmToken) {
-        setFcmToken(fcmToken);
-        console.log('Your Firebase Token is:', fcmToken);
+    const requestContactPermission = async () => {
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_CONTACTS
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          fetchContacts();
+        }
       } else {
-        setFcmToken('1234567');
-        console.log('Failed to get FCM token');
+        const result = await request(PERMISSIONS.IOS.CONTACTS);
+        if (result === RESULTS.GRANTED) {
+          fetchContacts();
+        }
       }
     };
 
-    fetchAndLogToken();
+    requestContactPermission();
+    notificationPermission();
 
     const unsubscribe = NetInfo.addEventListener(state => {
       setNetworkErrorVisible(!state.isConnected);
     });
 
+    // Fetch Stripe publishable key
+    // const fetchStripeKey = async () => {
+    //   try {
+    //     const key = await Api.getStripePublishableKey();
+    //     setStripePublishableKey(key);
+    //     console.log(key, 'stripe publishable key');
+    //   } catch (error) {
+    //     console.error('Failed to fetch Stripe publishable key:', error);
+    //     // Continue without Stripe if key fetch fails
+    //   }
+    // };
+    // fetchStripeKey();
+
     return unsubscribe;
   }, []);
 
+  const content = (
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <CustomErrorModal
+          errorText="Please check your internet connection and try again."
+          visible={networkErrorVisible}
+          onClose={checkNetworkStatus}
+          buttonTitle="Try Again"
+        />
+        <MainNavigator fcmToken={fcmToken} contactList={contactList} />
+      </QueryClientProvider>
+      <Toast config={toastConfig} />
+    </Provider>
+  );
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Provider store={store}>
-        <QueryClientProvider client={queryClient}>
-          <CustomErrorModal
-            errorText="Please check your internet connection and try again."
-            visible={networkErrorVisible}
-            onClose={() => checkNetworkStatus()}
-            buttonTitle="Try Again"
-          />
-          <MainNavigator fcmToken={fcmToken} contactList={contactList} />
-        </QueryClientProvider>
-        <Toast config={toastConfig} />
-      </Provider>
+      <SafeAreaProvider>
+          <StripeProvider
+            publishableKey={'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'}
+            merchantIdentifier="merchant.com.ihold.user"
+            urlScheme="iholda"
+          >
+            {content}
+          </StripeProvider>
+       
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 };
 
-const EnvBasedApp = __DEV__ ? App : Sentry.wrap(App);
-
-export default EnvBasedApp;
+export default __DEV__ ? App : Sentry.wrap(App);

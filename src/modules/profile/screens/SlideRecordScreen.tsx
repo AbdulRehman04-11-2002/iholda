@@ -24,7 +24,7 @@ import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { useDispatch, useSelector } from 'react-redux';
 import { Video as VideoCompressor } from 'react-native-compressor';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import RNFetchBlob from 'react-native-blob-util';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
@@ -148,7 +148,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       startRecording();
     }
   };
-  const { mutateAsync } = useMutation(Api.createPost);
+  const { mutateAsync } = useMutation({ mutationFn: Api.createPost });
   const createPost = (filesData: any) => {
     console.log(filesData.id, 'filesData ID');
     
@@ -204,8 +204,8 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     console.log('Post request object:', reqObj);
     
     // Call API to create post
-    mutateAsync(reqObj, {
-      onSuccess: data => {
+    mutateAsync(reqObj)
+      .then((data) => {
         console.log('Post created successfully:', data?.data?.post);
         dispatch(completeProgress({ id: filesData?.id }));
         Toast.show({
@@ -214,8 +214,8 @@ export const SlideRecordScreen = ({ navigation }: any) => {
           text2: 'Your video has been sent.',
           visibilityTime: 2000,
         });
-      },
-      onError: (err: any) => {
+      })
+      .catch((err: any) => {
         try {
           console.log(err, 'post')
           const errorMessageObject = JSON.parse(err?.message);
@@ -225,8 +225,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
           Alert.alert('Error', 'Failed to create post');
         }
         dispatch(completeProgress({ id: filesData?.id }));
-      },
-    });
+      });
   };
   // In the uploadVideo function, modify the progress handling
 

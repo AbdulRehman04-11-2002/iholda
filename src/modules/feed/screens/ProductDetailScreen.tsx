@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, BackHandler, Alert } from 'react-native';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Bag from '../../../../assets/svg/Bag.svg';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
@@ -22,6 +22,7 @@ interface Variant {
   size: string;
   price: number;
   stock: number;
+  image?: string[];
 }
 
 interface ProductDetail {
@@ -49,42 +50,57 @@ const ProductDetailScreen = ({ route }: any) => {
   const [isJoin2SaveModalVisible, setIsJoin2SaveModalVisible] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [addToCartSuccess, setAddToCartSuccess] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState<{
+    _id: string;
+    name: string;
+    description: string;
+    variants: Variant[];
+    shop: string;
+  } | null>(null);
+  const [joinToSaveId, setJoinToSaveId] = useState<string | null>(null);
+  const [join2SaveGroupData, setJoin2SaveGroupData] = useState<any>(null);
   const queryClient = useQueryClient();
   // Query for product details
-  const { data: productData, isLoading: isProductLoading, refetch } = useQuery(
-    ['productDetail', productId],
-    () => Api.getProductDetail(productId),{
-      cacheTime: 0,
-      onSuccess: (data) => {
-        if (isMounted.current) {
-          // If coming from wishlist, select the specific variant
-          if (initialVariant) {
-            const matchingVariant = data.variants.find(
-              (variant: Variant) => 
-                variant.color === initialVariant.color && 
-                variant.size === initialVariant.size
-            );
-            setSelectedVariant(matchingVariant || data.variants[0]);
-          } else {
-            // Default behavior
-            setSelectedVariant(data.variants[0]);
-          }
-        }
+  const { data: productData, isLoading: isProductLoading, refetch } = useQuery({
+    queryKey: ['productDetail', productId],
+    queryFn: () => Api.getProductDetail(productId),
+    gcTime: 0,
+  });
+
+  // Handle success side effects (replaces onSuccess callback)
+  useEffect(() => {
+    if (productData && isMounted.current) {
+      // If coming from wishlist, select the specific variant
+      console.log(productData, 'productData')
+      if (initialVariant) {
+        const matchingVariant = productData.variants.find(
+          (variant: Variant) => 
+            variant.color === initialVariant.color && 
+            variant.size === initialVariant.size
+        );
+        setSelectedVariant(matchingVariant || productData.variants[0]);
+      } else {
+        // Default behavior
+        setSelectedVariant(productData.variants[0]);
       }
     }
-  );
+  }, [productData, initialVariant]);
 
   const handleOrderNow = () => {
     if (!selectedVariant) {
       Alert.alert('Please select a variant', 'You need to select color and size before ordering');
       return;
     }
+    // Extract shop ID - handle both string and Shop object
+    const shopId = typeof productData?.product?.shop === 'string' 
+      ? productData.product.shop 
+      : productData?.product?.shop?._id;
+    
     const productToOrder = {
       _id: productData?.product?._id,
       name: productData?.product?.name,
-      shopId: productData?.product?.shop,
-      image: 'https://picsum.photos/200', // Use actual product image
+      shopId: shopId,
+      image: selectedVariant?.image?.[0] || productData?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200',
       price: selectedVariant.price,
       quantity: quantity,
       size: selectedVariant.size,
@@ -98,8 +114,15 @@ const ProductDetailScreen = ({ route }: any) => {
     // Navigate to checkout with the current product details
     navigation.navigate("CheckoutScreen");
   };
+  // Ensure 0th variant is selected by default when productData loads
   useEffect(() => {
-    BackHandler.addEventListener('hardwareBackPress', handleBackPress);
+    if (productData?.variants && productData.variants.length > 0 && !selectedVariant && !initialVariant) {
+      setSelectedVariant(productData.variants[0]);
+    }
+  }, [productData?.variants]);
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
     if (productData?.wishlist && selectedVariant) {
       const isInWishlist = productData.wishlist.some(
         item => item.product === selectedVariant._id
@@ -108,7 +131,7 @@ const ProductDetailScreen = ({ route }: any) => {
     }
     
     return () => {
-      BackHandler.removeEventListener('hardwareBackPress', handleBackPress);
+      backHandler.remove();
       isMounted.current = false;
     };
   }, [selectedVariant]);
@@ -131,9 +154,9 @@ const ProductDetailScreen = ({ route }: any) => {
     setAddToCartSuccess(true);
     setTimeout(() => setAddToCartSuccess(false), 2000);
   };
-  const { data: recommendedData, isLoading: isRecommendedLoading } = useQuery(
-    ['recommendedProducts'],
-    async () => {
+  const { data: recommendedData, isLoading: isRecommendedLoading } = useQuery({
+    queryKey: ['recommendedProducts'],
+    queryFn: async () => {
       const response = await fetch(
         `${Api.baseUrl}met/all?page=1&limit=100&type=shopping`,
         {
@@ -145,8 +168,8 @@ const ProductDetailScreen = ({ route }: any) => {
       );
       const data = await response.json();
       return data.data?.shopping || [];
-    }
-  );
+    },
+  });
 
   const handleBackPress = () => {
     // The same navigation logic as in the close button
@@ -166,13 +189,13 @@ const ProductDetailScreen = ({ route }: any) => {
   const handleJoin2Save = async (productData: any, selectedVariant: any) => {
     try {
       // Check if a variant is selected
-      if (!selectedVariant) {
-        Alert.alert('Select Variant', 'Please select a color and size first');
-        return;
-      }
-  
+      // if (!selectedVariant) {
+      //   Alert.alert('Select Variant', 'Please select a color and size first');
+      //   return;
+      // }
+    console.log(productData, 'productId')
       // Call the Join 2 Save API
-      const response = await Api.getJoin2SaveForProduct(selectedVariant._id);
+      const response = await Api.getJoin2SaveForProduct(selectedVariant?._id);
   
       // Check if the API call was successful
       if (!response.status) {
@@ -183,16 +206,28 @@ const ProductDetailScreen = ({ route }: any) => {
       // Check if there are any existing Join 2 Save groups
       const joinToSaveGroups = response.data.joinToSave;
       
-        console.log(productData?.product?.shop, 'Product')
-    
-      if (joinToSaveGroups.length === 0) {
-        // No existing Join 2 Save groups, open the modal
+      // Check if no groups exist or creator is null for the 0th index item
+      if (joinToSaveGroups.length === 0 || joinToSaveGroups[0]?.users.length === 0) {
+        // Store the joinToSaveId and group data if group exists with null creator
+        if (joinToSaveGroups.length > 0 && joinToSaveGroups[0]?.creator === null) {
+          setJoinToSaveId(joinToSaveGroups[0]._id);
+          setJoin2SaveGroupData(joinToSaveGroups[0]);
+        } else {
+          setJoinToSaveId(null);
+          setJoin2SaveGroupData(null);
+        }
+        // Show the modal
         setIsJoin2SaveModalVisible(true);
       } else {
+        // Creator exists, navigate to Join2SaveGroupScreen
+        // Extract shop ID - handle both string and Shop object
+        const shopIdForJoin2Save = typeof productData?.product?.shop === 'string' 
+          ? productData.product.shop 
+          : productData?.product?.shop?._id;
        
         navigation.navigate('Join2SaveGroupScreen', {
           selectedVariant: selectedVariant?._id,
-          shopId: productData?.product?.shop
+          shopId: shopIdForJoin2Save
         });
         return
       }
@@ -201,13 +236,21 @@ const ProductDetailScreen = ({ route }: any) => {
       Alert.alert('Error', 'An unexpected error occurred');
     }
   };
+  // Extract shop ID - handle both string and Shop object
+  const shopId = React.useMemo(() => {
+    if (!productData?.product?.shop) return null;
+    return typeof productData.product.shop === 'string' 
+      ? productData.product.shop 
+      : productData.product.shop._id;
+  }, [productData?.product?.shop]);
+
   // Query for seller products
-  const { data: sellerProducts, isLoading: isSellerLoading } = useQuery(
-    ['sellerProducts', productData?.product?.shop],
-    async () => {
-      if (!productData?.product?.shop) return [];
+  const { data: sellerProducts, isLoading: isSellerLoading } = useQuery({
+    queryKey: ['sellerProducts', shopId],
+    queryFn: async () => {
+      if (!shopId) return [];
       const response = await fetch(
-        `${Api.baseUrl}products/all-products-from-seller/${productData.product.shop}`,
+        `${Api.baseUrl}products/all-products-from-seller/${shopId}`,
         {
           method: 'GET',
           headers: {
@@ -218,11 +261,9 @@ const ProductDetailScreen = ({ route }: any) => {
       const data = await response.json();
       return data.data.products || [];
     },
-    {
-      // Only fetch seller products when we have the shopId
-      enabled: !!productData?.product?.shop,
-    }
-  );
+    // Only fetch seller products when we have the shopId
+    enabled: !!shopId,
+  });
 
   // Organize variants by color
   const variantsByColor = React.useMemo(() => {
@@ -268,14 +309,19 @@ const ProductDetailScreen = ({ route }: any) => {
     [selectedVariant?.color, variantsByColor]
   );
 
-  const renderColorItem = ({ item }: { item: { name: string; code: string } }) => (
-    <TouchableOpacity
-      onPress={() => handleColorSelect(item.name)}
-      className={`mr-2 border-2 ${selectedVariant?.color === item.name ? 'border-blue-500' : 'border-gray-300'}`}>
-      <Image source={{uri: 'https://picsum.photos/203'}} className="w-12 h-16 flex-1" />
-      <Text className="text-xs text-center mt-1 text-black">{item.name}</Text>
-    </TouchableOpacity>
-  );
+  const renderColorItem = ({ item }: { item: { name: string; code: string } }) => {
+    const colorVariants = variantsByColor[item.name];
+    const variantImage = colorVariants?.[0]?.image?.[0] || 'https://picsum.photos/203';
+    
+    return (
+      <TouchableOpacity
+        onPress={() => handleColorSelect(item.name)}
+        className={`mr-2 border-2 ${selectedVariant?.color === item.name ? 'border-blue-500' : 'border-gray-300'}`}>
+        <Image source={{uri: variantImage}} className="w-12 h-16 flex-1" />
+        <Text className="text-xs text-center mt-1 text-black">{item.name}</Text>
+      </TouchableOpacity>
+    );
+  };
 
   const renderSizeItem = ({ item }: { item: string }) => (
     <TouchableOpacity
@@ -395,8 +441,11 @@ const ProductDetailScreen = ({ route }: any) => {
                     onPress={() => {
                       navigation.navigate('ProductDetailScreen', { item });
                     }}
-                    setModalVisible={() => {setSelectedProduct(item);
-                      setModalVisible(true);}}
+                    setModalVisible={() => {
+                      // Navigate to ProductDetailScreen instead of using modal
+                      // since ProductDetail doesn't have variants/shop structure
+                      navigation.navigate('ProductDetailScreen', { item });
+                    }}
                   />
         ))}
       </ScrollView>
@@ -438,7 +487,10 @@ const ProductDetailScreen = ({ route }: any) => {
         <View className="flex-1 bg-white">
           {/* Main product image */}
           <View className="relative bg-gray- z-0">
-            <Image source={{ uri: 'https://picsum.photos/200' }} className="w-full h-96 object-cover" />
+            <Image 
+              source={{ uri: selectedVariant?.image?.[0] || productData?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200' }} 
+              className="w-full h-96 object-cover" 
+            />
             <View className="absolute top-[5%] flex-row space-x-2 z-10">
               <View className="flex-row justify-between w-full px-4">
                 <TouchableOpacity onPress={handleBackPress}  className="rounded-full p-1 bg-gray-500 opacity-80">
@@ -450,10 +502,12 @@ const ProductDetailScreen = ({ route }: any) => {
               </View>
             </View>
           </View>
-          <TouchableOpacity onPress={()=>handleJoin2Save(productData, selectedVariant)} className='bg-[#035244] p-2 px-3 flex-row justify-between'>
-            <Text className='text-[#FFD000] font-bold'>Join2Save 50%</Text>
-            <AntIcon  name='caretright' size={15} color={'#FFD000'}/>
-          </TouchableOpacity>
+          {productData?.join2save && productData?.join2save?.isValid && (
+            <TouchableOpacity onPress={()=>handleJoin2Save(productData, selectedVariant)} className='bg-[#035244] p-2 px-3 flex-row justify-between'>
+              <Text className='text-[#FFD000] font-bold'>Join2Save {productData?.join2save?.discount}%</Text>
+              <AntIcon  name='caretright' size={15} color={'#FFD000'}/>
+            </TouchableOpacity>
+          )}
           {/* Color Options */}
           <FlatList
             horizontal
@@ -522,11 +576,19 @@ const ProductDetailScreen = ({ route }: any) => {
             <View className="flex-row items-center justify-between mt-2">
               <View className="flex-row items-center">
                 <Image
-                  source={{ uri: 'https://picsum.photos/50' }}
+                  source={{ 
+                    uri: (typeof productData?.product?.shop === 'object' && productData?.product?.shop?.coverImage) 
+                      ? productData.product.shop.coverImage 
+                      : 'https://picsum.photos/50' 
+                  }}
                   className="w-10 h-10 rounded-full"
                 />
                 <View className="ml-2">
-                  <Text className="font-semibold">Cartpo seller name here</Text>
+                  <Text className="font-semibold">
+                    {(typeof productData?.product?.shop === 'object' && productData?.product?.shop?.name) 
+                      ? productData.product.shop.name 
+                      : 'Shop name'}
+                  </Text>
                   <View className="flex-row items-center">
                     <Text>4.0 ★</Text>
                     <Text className="text-gray-500 ml-1">(6)</Text>
@@ -601,6 +663,8 @@ const ProductDetailScreen = ({ route }: any) => {
       <Join2SaveModal 
       productData={productData}
       selectedVariant={selectedVariant}
+      joinToSaveId={joinToSaveId}
+      join2SaveGroupData={join2SaveGroupData}
       visible={isJoin2SaveModalVisible}
       onClose={() => setIsJoin2SaveModalVisible(false)} />
         

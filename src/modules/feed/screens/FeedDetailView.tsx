@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { width } from '../../../utils/helpers';
@@ -50,12 +50,13 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const thumbRef: any = useRef();
   const showOnlyPost = routeData?.bookmark?.post;
 
-  const { mutate, isLoading: isloading } = useMutation(Api.sharePost);
+  const { mutate, isLoading: isloading } = useMutation({ mutationFn: Api.sharePost });
   const [selectedUsers, setSelectedUsers] = useState([]);
   const snapPoints = useMemo(() => ['20%'], []);
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
-  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation(Api.bookMarkPost, {
+  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation({
+    mutationFn: Api.bookMarkPost,
     onSuccess: (response, variables) => {
       const updatedItem0 = { ...item0 };
 

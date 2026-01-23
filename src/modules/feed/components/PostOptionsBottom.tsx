@@ -3,7 +3,7 @@ import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Text, TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { useDispatch } from 'react-redux';
@@ -63,8 +63,8 @@ export default function PostOptionsBottom({
   openShareModal,
   bookmarkPost,
 }: Props) {
-  const { mutate: deleteMet, isLoading } = useMutation(Api.deletePost);
-  const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation(Api.deleteUserPost);
+  const { mutate: deleteMet, isLoading } = useMutation({ mutationFn: Api.deletePost });
+  const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation({ mutationFn: Api.deleteUserPost });
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();

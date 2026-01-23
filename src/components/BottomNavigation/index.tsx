@@ -12,8 +12,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
 import { User } from '../../types/AuthTypes';
 import { fetchChats, updateChatAndMoveToTop } from '../../store/chat/chatSlice';
-import AudioRecorderPlayer from 'react-native-audio-recorder-player';
+import Sound from 'react-native-sound';
 import { getAudioLink } from '../../modules/moments/helpers/imageHelpers';
+
+Sound.setCategory('Playback');
 
 interface ExtendedBottomTabBarProps extends BottomTabBarProps {
   user?: User;
@@ -35,8 +37,6 @@ const BottomNavigation = ({
   const { selectedPost } = useSelector(restaurantReviewSelector);
   const { chats } = useSelector((state: any) => state.chat);
   const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
-  const audioRecorderPlayer = new AudioRecorderPlayer();
-
   const handleNewMessage = newMessage => {
     console.log(newMessage, 'newMessage');
     dispatch(updateChatAndMoveToTop(newMessage.data));
@@ -44,16 +44,28 @@ const BottomNavigation = ({
 
   const playNotificationSound = async () => {
     try {
-      await audioRecorderPlayer.startPlayer(
-        getAudioLink('82fdab05-eb3d-4fc7-8157-f5e2a908846f-notification.mp3')
-      );
-      audioRecorderPlayer.setVolume(1.0);
+      const soundUrl = getAudioLink('82fdab05-eb3d-4fc7-8157-f5e2a908846f-notification.mp3');
+      const sound = new Sound(soundUrl, '', (error) => {
+        if (error) {
+          console.error('Failed to load sound', error);
+          return;
+        }
+        sound.setVolume(1.0);
+        sound.play((success) => {
+          if (!success) {
+            console.error('Playback failed');
+          }
+          sound.release();
+        });
+      });
     } catch (e) {
       console.error('Failed to play sound', e);
     }
   };
 
   useEffect(() => {
+    if (!user?._id) return;
+    
     socketService.emit('reel-chats');
     socketService.on(`reel-chats/${user._id}`, handleNewMessage);
     return () => {

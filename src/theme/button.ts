@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority';
 
-export const button = cva(['items-center justify-center active:opacity-20'], {
+export const button = cva(['items-center justify-center'], {
   variants: {
     type: {
       ghost: '',

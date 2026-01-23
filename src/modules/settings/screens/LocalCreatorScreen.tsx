@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../../requestReference/components/StatusBarItem';
 import { height } from '../../../utils/helpers';
@@ -20,7 +20,10 @@ const LocalCreatorScreen = ({ navigation }: any) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const dispatch = useDispatch();
 
-  const { data, isLoading, error } = useQuery('localCreator', () => Api.getLocalCreator(token));
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['localCreator', token],
+    queryFn: () => Api.getLocalCreator(token),
+  });
 
   const handleSubmit = async () => {
     if (data?.data?.isLocalCreator === 'enable') {

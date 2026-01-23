@@ -63,7 +63,7 @@ import Union from '../../../../assets/svg/Union.svg';
 import CommentsActivity from '../components/CommentsActivity';
 import GiftActivity from '../components/GiftActivity';
 import { SellBrowseModal } from '../components/SellBrowseModal';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 
 let joinLiveUsers = [
@@ -89,7 +89,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const menuID = route?.params?.menuID;
   console.log(menuID, 'routeId')
   const tokenOfAgora = route?.params?.tokenOfAgora;
-  const { data } = useQuery('restaurantMenu', () => Api.getRestaurantMenu(menuID));
+  const { data } = useQuery({
+    queryKey: ['restaurantMenu', menuID],
+    queryFn: () => Api.getRestaurantMenu(menuID),
+  });
   const menus = data?.data?.products || [];
 
   let skip = useRef(false);

@@ -37,6 +37,8 @@ const CustomHeader = ({
   importIcon,
   crossIcon,
   customIcon,
+  leftComponent,
+  onPressLeft,
 }: Props) => {
   const { top } = useSafeAreaInsets();
   const { goBack } = useAppNavigation<{ goBack: () => void }>();
@@ -46,7 +48,11 @@ const CustomHeader = ({
       className="flex-row items-center content-center justify-between self-center"
       style={{ marginTop: customTopHeight || top + 8, zIndex: 10 }}>
       <View className="w-1/4">
-        {showBackIcon && (
+        {leftComponent ? (
+          <Pressable onPress={onPressLeft} hitSlop={getHitSlop({ value: 20 })}>
+            {leftComponent}
+          </Pressable>
+        ) : showBackIcon ? (
           <View className="flex-row items-center gap-[9.5px]">
             <TouchableOpacity onPress={goBack} hitSlop={getHitSlop({ value: 20 })}>
               {customIcon ? (
@@ -67,7 +73,7 @@ const CustomHeader = ({
               <Text className="text-[17px] text-black tracking-[-0.43px]">{ShowBackText}</Text>
             )}
           </View>
-        )}
+        ) : null}
       </View>
       <View className="w-1/2 items-center">
         {title && !centerComponent && (

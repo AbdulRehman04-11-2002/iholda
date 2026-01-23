@@ -24,7 +24,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import Video, { ResizeMode } from 'react-native-video';
 import { resetState } from '../../../store/moments/momentsSlice';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
@@ -48,7 +48,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
-  const { mutateAsync } = useMutation(Api.createRating);
+  const { mutateAsync } = useMutation({ mutationFn: Api.createRating });
 
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
 
@@ -191,8 +191,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
         setPostProgress(100);
 
-        mutateAsync(reqData, {
-          onSuccess: data => {
+        mutateAsync(reqData)
+          .then((data) => {
             console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
             setIsLoading(false);
 
@@ -204,15 +204,14 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
               ],
             });
             return;
-          },
-          onError: (err: any) => {
+          })
+          .catch((err: any) => {
             setIsLoading(false);
             setPostProgress(0);
             const errorMessageObject = JSON.parse(err?.message);
             const errorMessage = errorMessageObject?.message;
             Alert.alert('Error', errorMessage);
-          },
-        });
+          });
       },
       id,
       (postId, progress) => {

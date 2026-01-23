@@ -3,16 +3,20 @@ import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from 'react-native';
 import { text } from '../../../theme/text';
 import Header from '../../../components/Header/Header';
-import { useMutation, useQuery } from 'react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useIsFocused } from '@react-navigation/native';
 import { useEffect } from 'react';
 
 const DiscountUserSelect = ({ route, navigation }: any) => {
-  const { data, isLoading, refetch } = useQuery('userRecentMets', Api.getRecentMets);
-  const { mutate } = useMutation(Api.updateMetDiscount);
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['userRecentMets'],
+    queryFn: Api.getRecentMets,
+  });
+  const { mutate } = useMutation({ mutationFn: Api.updateMetDiscount });
   const isFocused = useIsFocused();
+  console.log(data, 'data');
 
   useEffect(() => {
     if (isFocused) refetch();
@@ -44,6 +48,7 @@ const DiscountUserSelect = ({ route, navigation }: any) => {
           <TouchableOpacity
             onPress={() => {
               const metId = item?.metId;
+              console.log(item, 'metId');
               mutate(metId);
               navigation.navigate('DiscountQrScreen', {
                 user: item?.user,

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, Modal, Alert } from 'react-native';
 import ArrowDown from '../../../../../assets/svg/ArrowDown.svg';
 import Bag from '../../../../../assets/svg/Bag.svg';
@@ -16,6 +16,7 @@ interface Variant {
   size: string;
   price: number;
   stock: number;
+  image?: string[];
 }
 
 interface ProductModalProps {
@@ -62,6 +63,13 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
     [selectedVariant?.color, variantsByColor]
   );
 
+  // Set 0th variant as default when product loads
+  useEffect(() => {
+    if (product?.variants && product.variants.length > 0 && !selectedVariant) {
+      setSelectedVariant(product.variants[0]);
+    }
+  }, [product?.variants]);
+
   // Handle color selection
   const handleColorSelect = (color: string) => {
     const variants = variantsByColor[color];
@@ -103,7 +111,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
       _id: product?._id,
       name: product?.name,
       shopId: product?.shop,
-      image: 'https://picsum.photos/200', // Replace with actual image
+      image: selectedVariant?.image?.[0] || product?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200',
       price: selectedVariant.price,
       quantity,
       size: selectedVariant.size,
@@ -142,7 +150,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
         <View className="bg-white rounded-3xl pt-4 mx-6">
           <View className="px-2 mb-2 relative">
             <Image
-              source={{ uri: 'https://picsum.photos/200' }} // Replace with actual product image
+              source={{ uri: selectedVariant?.image?.[0] || product?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200' }}
               className="w-full h-56 rounded-xl"
               resizeMode="cover"
             />

@@ -19,7 +19,7 @@ import MyServices from '../components/MyServices';
 import PastJobItem from '../components/profession/PastJobItem';
 import UserCommunityStatistic from '../components/UserCommunityStatistic';
 import {ProfileStackParamList} from '../ProfileStackNavigator';
-import {useQuery} from 'react-query';
+import {useQuery} from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import {useEffect, useState} from 'react';
 import socketService from '../../../services/Socket';

@@ -3,8 +3,6 @@ import React, { useEffect } from 'react';
 import { Text, View, LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import RNBootSplash from 'react-native-bootsplash';
-
 import MainNavigator from './src/navigators/MainNavigator';
 // Re-enabling step by step
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

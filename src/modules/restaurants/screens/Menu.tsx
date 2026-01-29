@@ -2,20 +2,16 @@ import { Image, ScrollView, View } from 'react-native';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import { Text } from 'react-native';
 import { text } from '../../../theme/text';
-import { useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import MenuItem from './MenuItem';
+import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
 
 interface Props {
   id: string;
 }
 
 const Menu = ({ id }: Props) => {
-  const { data } = useQuery({
-    queryKey: ['restaurantMenu', id],
-    queryFn: () => Api.getRestaurantMenu(id),
-  });
+  const { data } = useRestaurantMenuQuery(id);
   const menus = data?.data?.cartpoMenus || [];
   return (
     <View className="flex-1">

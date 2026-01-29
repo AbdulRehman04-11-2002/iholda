@@ -14,13 +14,13 @@ import Antdesign from 'react-native-vector-icons/AntDesign';
 import Video, { ResizeMode } from 'react-native-video';
 import { text } from '../../../theme/text';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import Api from '../../../services/Api';
 import { Review } from '../types';
 import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useDispatch } from 'react-redux';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedPost } from '../../../store/restaurant/restaurantSlice';
 import Icon from 'react-native-vector-icons/Entypo';
+import { ratingApi } from '../../../api/rating/rating.api';
 
 type ReviewType = 'all' | 'service' | 'food' | 'hygiene';
 
@@ -58,17 +58,10 @@ export default function Reviews({ id = '' }) {
   const getRatings = async () => {
     setLoading(true);
     try {
-      const response = await fetch(
-        Api.baseUrl + `rating/cartpo-shop/${id}?category=${reviewType}`,
-        {
-          method: 'GET',
-        }
-      );
-      if (response.status !== 200) return;
-
-      const { data: res } = await response.json();
-      setReviews(res.data);
-      setRecentReviews(getRecentReviews(res.data));
+      const res = await ratingApi.getRestaurantRatings({ restaurantId: id, category: reviewType });
+      const rows = res?.data?.data ?? [];
+      setReviews(rows);
+      setRecentReviews(getRecentReviews(rows));
     } catch (error) {
       console.log('🚀 ~ getRatings ~ error:', error);
     } finally {

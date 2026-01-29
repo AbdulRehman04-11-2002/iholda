@@ -25,15 +25,14 @@ import { useEffect, useRef, useState } from 'react';
 import Video, { ResizeMode } from 'react-native-video';
 import { resetState } from '../../../store/moments/momentsSlice';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
-import { generateUniqueId } from '../../../utils/helpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile, uploadWithNotif } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { Platform } from 'react-native';
+import { ratingApi } from '../../../api/rating/rating.api';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -48,7 +47,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
-  const { mutateAsync } = useMutation({ mutationFn: Api.createRating });
+  const { mutateAsync } = useMutation({ mutationFn: ratingApi.createRating });
 
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
 
@@ -56,25 +55,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const dispatch = useDispatch();
 
   const moments = useSelector(allMomentsSelector);
-
-  async function postData(url = '', data: FormData) {
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          ...Api._getAuthorization(),
-        },
-        body: data,
-      });
-      const resData = await response.json();
-
-      return { resData, status: response.status };
-    } catch (error) {
-      console.log('🚀 ~ postData ~ error:', error);
-      return { status: 502 };
-    }
-  }
 
   const handlePostRestaurantReview = async () => {
     if (isLoading) return;

@@ -11,7 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
-import Api from '../../../services/Api';
+import { businessApi } from '../../../api/business/business.api';
 
 interface Props {
   data: Restaurant;
@@ -32,7 +32,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
   const linkedTheBusiness = async () => {
     try {
       console.log(data?._id, 'data?._id');
-      const response: any = await Api.linkBusiness({ businessId: data?._id });
+      const response: any = await businessApi.linkBusiness({ businessId: data?._id });
       console.log(response, 'response');
       if (response?.statusCode === 200) {
         navigate('RequestBusinessSent', {
@@ -47,7 +47,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
 
   const unlinkedTheBusiness = async () => {
     try {
-      const response: any = await Api.unlinkBusiness({
+      const response: any = await businessApi.unlinkBusiness({
         // userId: data?.merchant,
         userId: user?._id ,
         businessId: data?._id,

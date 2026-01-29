@@ -13,20 +13,19 @@ import Reviews from './Reviews';
 import Header from '../../../components/Header/Header';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { Restaurant } from '../types';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
+import { useMutation } from '@tanstack/react-query';
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import Icons from '../../../components/Icons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import PastOrder from '../../moments/components/PastOrderSheet';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
+import { useBookmarkRestaurantMutation } from '../../../api/restaurants/restaurants.mutation';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
-  const { data: userData } = useQuery({
-    queryKey: ['currentUserProfile'],
-    queryFn: Api.getUserProfile0,
-  });
+  const { data: userData } = useCurrentUserProfileQuery();
   const restaurantData: Restaurant = route?.params?.item;
   const businessLink: boolean = route?.params?.businessLink;
   const businessUnLink: boolean = route?.params?.businessUnLink;
@@ -41,10 +40,10 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const [index, setIndex] = useState(route?.params?.index ?? 0);
   const invitedBy = user?.invitedBy?.userName;
   const { username, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
-  const { mutate, isLoading } = useMutation({ mutationFn: Api.bookmarkRestaurant });
-  const { mutate: likeRestaurant } = useMutation({ mutationFn: Api.likeRestaurant });
+  const bookmarkRestaurant = useBookmarkRestaurantMutation();
+  const { mutate: likeRestaurant } = useMutation({ mutationFn: restaurantsApi.likeRestaurant });
   const { mutate: getVisitStatus, isLoading: getVisitStatusLoading } = useMutation({
-    mutationFn: Api.checkRestaurantVisitStatus,
+    mutationFn: restaurantsApi.checkRestaurantVisitStatus,
   });
   const { cardItems, totalCardItemPrice } = useSelector((state: any) => state.retaurantDatail);
   const isCurrentUser = route.params?.isCurrentUser ?? true;
@@ -88,7 +87,8 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   });
 
   const onPressBookmark = () => {
-    mutate(restaurantData._id, {
+    if (bookmarkRestaurant.isLoading) return;
+    bookmarkRestaurant.mutate(restaurantData._id, {
       onSuccess: () => {
         setIsBookmarked(prev => !prev);
       },

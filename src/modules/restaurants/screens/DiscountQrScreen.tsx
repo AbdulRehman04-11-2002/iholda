@@ -14,12 +14,12 @@ import { NavigationProp, StackActions, useNavigation } from '@react-navigation/n
 import Button from '../../../components/Button';
 import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { formatDateDifference, units, width } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import QRCode from 'react-native-qrcode-svg';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { discountApi } from '../../../api/discount/discount.api';
 
 const DiscountQrScreen = ({ route }: any) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -57,12 +57,11 @@ const DiscountQrScreen = ({ route }: any) => {
     error,
     data: discountData,
   } = useQuery(['calculateDiscount', route.params.merchantId, route.params.metId], async () => {
-    const response = await Api.calculateDiscount(
-      route.params.merchantId,
-      user?._id,
-      route.params.metId
-    );
-    return response;
+    return discountApi.calculateDiscount({
+      merchantId: route.params.merchantId,
+      userId: user?._id,
+      metId: route.params.metId,
+    });
   });
   console.log(discountData, 'discountData');
   if (isLoading) {

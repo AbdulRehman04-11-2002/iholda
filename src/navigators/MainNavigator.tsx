@@ -13,7 +13,6 @@ import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackN
 import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
-import Api from '../services/Api';
 import { queryIdSelector, tokensSelector, userSelector } from '../store/auth/userSelectors';
 import socketService from '../services/Socket';
 import colors from '../theme/colors';
@@ -136,7 +135,6 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
         console.log('gotToken', tokenObj?.accessToken);
         
         socketService.initializeSocket(tokenObj?.accessToken);
-        Api.setToken(tokenObj?.accessToken);
       } catch (error) {
         console.error('Error parsing token JSON:', error);
         setForceRender(prev => prev + 1);
@@ -188,11 +186,6 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
         return null; // Return null if there's an error
     }
 };
-  React.useEffect(() => {
-    // Update ApiClass with the new token whenever it changes in the Redux store
-    Api.setToken(tokens.token);
-  }, [tokens]);
-
   React.useEffect(() => {
     if (fcmToken !== '') {
       dispatch(setFcmToken(fcmToken));

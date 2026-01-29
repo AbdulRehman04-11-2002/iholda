@@ -20,9 +20,7 @@ import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import SearchRestaurant from '../../feed/components/Search/SearchRestaurant';
-import { storage } from '../../../storage/storage';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
+import { useRestaurantsInfiniteQuery } from '../../../api/restaurants/restaurants.query';
 
 const RestaurantSingleUserList = () => {
   const navigation: any = useNavigation();
@@ -38,39 +36,8 @@ const RestaurantSingleUserList = () => {
 
   const isFocused = useIsFocused();
 
-  const fetchRestaurants = async ({ pageParam = 1 }) => {
-    const result = storage.getString('tokensAndQueryId');
-    const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
-    const limit = searchTxt ? 7 : 10;
-    const url =
-      Api.baseUrl +
-      `met/all?type=restaurant&page=${pageParam}&limit=${limit}` +
-      (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
-
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        accessToken: accessToken,
-      },
-    });
-
-    const data = await response.json();
-    const isLastPage = data.data.restaurants.length === 0;
-
-    return {
-      restaurants: data.data.restaurants,
-      nextPage: isLastPage ? undefined : pageParam + 1,
-      pageNumber: pageParam,
-    };
-  };
-
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ['restaurants', debouncedSearchTerm],
-      queryFn: fetchRestaurants,
-      initialPageParam: 1,
-      getNextPageParam: (lastPage: any) => lastPage.nextPage ?? undefined,
-    });
+    useRestaurantsInfiniteQuery({ search: debouncedSearchTerm });
 
   useEffect(() => {
     refetch();

@@ -14,7 +14,6 @@ import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
@@ -25,17 +24,25 @@ import HarvestButtonEmpty from '../../../../assets/svg/HarvestButton.svg';
 import HarvestButtonFilled from '../../../../assets/svg/HarvestButtonFilled.svg';
 import colors from '../../../theme/colors';
 import Screen from '../../../components/Screen';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { treeApi } from '../../../api/profile/profile.api';
+import { getApiErrorMessage } from '../../../api/client/error';
+import { useTreeByIdQuery } from '../../../api/profile/profile.query';
+import { profileKeys } from '../../../api/profile/profile.keys';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId, notification, friend }: any = params || {};
 
-  const [TreeData, setTreeData] = React.useState<any>();
   const [timeDifference, setTimeDifference] = React.useState('0d : 00h : 00m : 00s');
-  const [loading, setLoading] = React.useState(true);
   const userData = useSelector(selectUser);
   const otherUser = notification?.sender || friend;
+  const treeQuery = useTreeByIdQuery(treeId);
+  const TreeData = treeQuery.data?.data;
+  const loading = treeQuery.isLoading;
   const tree_health = TreeData?.health;
+  const queryClient = useQueryClient();
+  const harvestMutation = useMutation({ mutationFn: () => treeApi.harvestApples(treeId) });
 
   const TREE_LEVEL =
     tree_health <= 300
@@ -58,7 +65,7 @@ const HealthFriendTree = ({ navigation }: any) => {
 
   useFocusEffect(
     useCallback(() => {
-      getTreeData();
+      treeQuery.refetch();
     }, [])
   );
 
@@ -110,8 +117,9 @@ const HealthFriendTree = ({ navigation }: any) => {
       });
     } else {
       try {
-        const response: any = await Api.HarvestApples(treeId);
+        const response: any = await harvestMutation.mutateAsync();
         console.log('responseeee', response);
+        if (treeId) queryClient.setQueryData(profileKeys.treeById(treeId), response);
         Toast.show({
           type: 'info',
           text1: response.message,
@@ -123,53 +131,8 @@ const HealthFriendTree = ({ navigation }: any) => {
         console.log('🚀 ~ handleModal ~ error:', error);
         Toast.show({
           type: 'error',
-          text1: 'Something went wrong, please try again.',
+          text1: getApiErrorMessage(error, 'Something went wrong, please try again.'),
         });
-      }
-    }
-  };
-
-  const getTreeData = async () => {
-    if (!!otherUser) {
-      setLoading(true);
-      try {
-        const response: any = await Api.GetTreeById(treeId);
-        console.log('gettreeby id', response);
-        setTreeData(response?.data);
-
-        const targetTime = new Date(response?.data?.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000; // Example: 7 days from creation
-        const now = new Date().getTime();
-        const diffInMs = targetTime - now;
-
-        if (diffInMs <= 0) {
-          setTimeDifference('Tree has started producing');
-        } else {
-          const totalSeconds = Math.floor(diffInMs / 1000);
-          const days = Math.floor(totalSeconds / (3600 * 24));
-          const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600)
-            .toString()
-            .padStart(2, '0');
-          const minutes = Math.floor((totalSeconds % 3600) / 60)
-            .toString()
-            .padStart(2, '0');
-          const seconds = Math.floor(totalSeconds % 60)
-            .toString()
-            .padStart(2, '0');
-
-          const newTimeDifferenceString = `${days}d : ${hours}h : ${minutes}m : ${seconds}s`;
-          setTimeDifference(newTimeDifferenceString);
-        }
-      } catch (error: any) {
-        console.log('🚀 ~ getTreeData ~ error:', error);
-        let errorMessage = 'Something went wrong, try again.';
-        const errorObject = JSON.parse(error?.message || '');
-        errorMessage = errorObject?.message || errorMessage;
-        Toast.show({
-          type: 'error',
-          text1: errorMessage,
-        });
-      } finally {
-        setLoading(false);
       }
     }
   };

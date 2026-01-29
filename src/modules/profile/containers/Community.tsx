@@ -18,12 +18,19 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import IonIcons from 'react-native-vector-icons/Ionicons'
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import React, { useEffect, useState } from 'react';
-import Api from '../../../services/Api';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import CommunityPoints from '../components/CommunityPoints';
 import { Harvest, TreeHealth } from '../components/friendTree/HarvestTreeHealth';
 import Toast from 'react-native-toast-message';
+import { getApiErrorMessage } from '../../../api/client/error';
+import {
+  useAlreadyMetLast7DaysQuery,
+  useFriendsTreeQuery,
+  useTreesQuery,
+  useUserActivityStatusQuery,
+} from '../../../api/profile/profile.query';
+import { useStartFriendTreeMutation } from '../../../api/profile/profile.mutation';
 
 type Props = {
   count: number;
@@ -86,26 +93,34 @@ const Community = () => {
   const { cp , lastcp, otherUser } = route.params || {};
   const [startTreeModalVisible, setStartTreeModalVisible] = useState(false);
   const [borrowSeedModalVisible, setBorrowSeedModalVisible] = useState(false);
-  const [activityStatus, setActivityStatus] = useState<any>();
   const { user }: any = useSelector(userSelector);
   const [depositDeletedModalVisible, setDepositDeletedModalVisible] = useState(false);
-  const [userAlreadyMeet, setUserAlreadyMeet] = useState(false);
-  const [TreeData, setTreeData] = useState([]);
-  const [otherUserTreeData, setOtherUserTreeData] = useState<any>();
-  const [loading, setLoading] = useState(false);
-  const [metcheckloading, setMetCheckLoading] = useState(false);
+
+  const targetUserId = otherUser?._id ?? user?._id;
+
+  const activityStatusQuery = useUserActivityStatusQuery(targetUserId);
+  const treesQuery = useTreesQuery(!!user?._id);
+  const friendsTreeQuery = useFriendsTreeQuery(otherUser?._id, !!otherUser?._id);
+  const alreadyMetQuery = useAlreadyMetLast7DaysQuery(
+    user?._id,
+    otherUser?._id,
+    !!user?._id && !!otherUser?._id
+  );
+  const startFriendTreeMutation = useStartFriendTreeMutation();
+
+  const activityStatus = activityStatusQuery.data?.data;
+  const TreeData = treesQuery.data?.data?.trees ?? [];
+  const otherUserTreeData = friendsTreeQuery.data?.data;
+  const userAlreadyMeet = alreadyMetQuery.data?.data?.met === true;
+
+  const loading =
+    activityStatusQuery.isLoading ||
+    treesQuery.isLoading ||
+    (otherUser?._id ? friendsTreeQuery.isLoading : false);
+  const metcheckloading = alreadyMetQuery.isLoading;
   const handleClose = () => {
     setDepositDeletedModalVisible(false);
   };
-
-  useEffect(() => {
-    if (user) {
-      getTreeData();
-    }
-    if (!!otherUser) {
-      getFriendTreeData();
-    }
-  }, []);
 
   useEffect(() => {
     if (depositModalVisible) {
@@ -113,46 +128,11 @@ const Community = () => {
     }
   }, [depositModalVisible]);
 
-  // useEffect(() => {
-  //   getLast7daysMet();
-  // }, []);
   useFocusEffect(
     React.useCallback(() => {
-      getLast7daysMet();
+      if (user?._id && otherUser?._id) alreadyMetQuery.refetch();
     }, [])
   );
-
-  useEffect(() => {
-    getData();
-  }, [user, otherUser]);
-
-  const getFriendTreeData = async () => {
-    if (!!otherUser) {
-      try {
-        setLoading(true);
-        const response: any = await Api.GetFriendsTreeData(otherUser?._id);
-        // console.log('~ startTree ~ response33:', JSON.stringify(response, null, 2));
-        setOtherUserTreeData(response?.data);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    }
-  };
-
-  const getTreeData = async () => {
-    try {
-      setLoading(true);
-      const response: any = await Api.GetTrees(); //UC
-      setTreeData(response?.data?.trees);
-      // console.log('responsetreeget', response?.data?.trees);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleStartTreeModal = async () => {
     if (userAlreadyMeet) {
@@ -162,22 +142,6 @@ const Community = () => {
     }
   };
 
-  const getData = async () => {
-    try {
-      if (otherUser) {
-        console.log(otherUser, 'other')
-        const res: any = await Api.getUserActivityStatus(otherUser?._id);
-        console.log('🚀 ~ getData ~ res1:', res);
-        setActivityStatus(res?.data);
-        return;
-      }
-      const res: any = await Api.getUserActivityStatus(user?._id);
-      console.log('🚀 ~ getData ~ res2:invited by', res?.data, otherUser);
-      setActivityStatus(res?.data);
-    } catch (error) {
-      console.log('🚀 ~ getData ~ error:', error);
-    }
-  };
 
   const handleScreen = (screen: string, params?: any) => {
     if (!!params) {
@@ -187,30 +151,9 @@ const Community = () => {
     navigation.navigate(screen);
   };
 
-  const getLast7daysMet = async () => {
-    try {
-      setMetCheckLoading(true);
-      const response: any = await Api.getAlreadyMetLast7Days(user?._id, otherUser?._id);
-      console.log('🚀 ~ getLast7daysMet ~ reponse:', response);
-      if (response?.data?.met === true) {
-        setUserAlreadyMeet(true);
-        setMetCheckLoading(false);
-      }
-    } catch (error) {
-      if (error) {
-        setUserAlreadyMeet(false);
-        setMetCheckLoading(false);
-      }
-      console.log('🚀 ~ getLast7daysMet ~ error:', error);
-    } finally {
-      setMetCheckLoading(false);
-    }
-  };
-
   const startTree = async () => {
     try {
-      const response: any = await Api.startFriendTree(otherUser?._id);
-      console.log('🚀 ~ startTree ~ response:', response);
+      const response: any = await startFriendTreeMutation.mutateAsync(otherUser?._id);
       if (response?.statusCode === 200) {
         setStartTreeModalVisible(false);
         navigation.navigate('FreindTree', {
@@ -218,13 +161,8 @@ const Community = () => {
         });
       }
     } catch (error: any) {
-      let errorMessageObject;
-      try {
-        errorMessageObject = JSON.parse(error?.message);
-      } catch (parseError) {
-        console.log('Failed to parse error message:', parseError);
-      }
-      if (errorMessageObject?.message === 'A tree already exists between this user and friend') {
+      const errorMessage = getApiErrorMessage(error, 'Unexpected error occurred');
+      if (errorMessage === 'A tree already exists between this user and friend') {
         Toast.show({
           type: 'error',
           text1: 'Error',
@@ -235,7 +173,7 @@ const Community = () => {
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: 'Unexpected error occurred',
+          text2: errorMessage,
         });
       }
     }

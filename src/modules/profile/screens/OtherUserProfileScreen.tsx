@@ -3,17 +3,12 @@ import { ActivityIndicator, BackHandler, Text, TouchableOpacity, View } from 're
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  tokensSelector,
-  userCommonInformationSelector,
-  userSelector,
-} from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
 import Profile from '../containers/Profile';
 import Shared from '../containers/Shared';
-import Api from '../../../services/Api';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { SignInResponseType } from '../../../types/AuthTypes';
 import { Slide } from '../containers/Slide';
@@ -26,6 +21,7 @@ import {
 import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import CustomHeader from '../../../components/Header/CustomHeader';
+import { useUserProfileQuery } from '../../../api/profile/profile.query';
 
 
 const OtherUserProfileScreen = () => {
@@ -34,39 +30,24 @@ const OtherUserProfileScreen = () => {
     isRecordButtonVisible: state.ui.isRecordButtonVisible,
     otherUserProfileId: state.ui.otherUserProfileId,
   }));
-  const tokenSelector = useSelector(tokensSelector);
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const flatListRef = useRef(null);
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
-  const [data, setData] = useState<SignInResponseType>();
-  const [userNotFound, setUserNotFound] = useState(false);
   console.log(otherUserProfileId, 'otherUserProfileId');
-  const getUser = async () => {
-    try {
-      const response = await fetch(Api.baseUrl + `user?userId=${otherUserProfileId}`, {
-        method: 'GET',
-        headers: { ...Api._getAuthorization() },
-      });
-      if (response.status === 404) {
-        setUserNotFound(true);
-        return;
-      }
-      if (response.status !== 200) return;
-      const data = await response.json();
-      console.log(data?.data?.user, 'Otherdata');
-      setData(data);
-      dispatch(setReelSelectedUserId(data?.data?.user));
-    } catch (error) {
-      console.log('🚀 ~ getUser ~ error:', error);
-    }
-  };
+  const userQuery = useUserProfileQuery(otherUserProfileId);
+  const data = userQuery.data as SignInResponseType | undefined;
+  const userNotFound = (userQuery.error as any)?.response?.status === 404;
 
   useEffect(() => {
-    if (isFocused) getUser();
+    if (isFocused) userQuery.refetch();
   }, [isFocused]);
+
+  useEffect(() => {
+    if (data?.data?.user) dispatch(setReelSelectedUserId(data.data.user));
+  }, [data?.data?.user?._id]);
 
   useEffect(() => {
     if (index === 3) {
@@ -97,7 +78,6 @@ const OtherUserProfileScreen = () => {
   const { user } = useSelector(userSelector);
 
   const { navigate }: any = useNavigation();
-  console.log(data, 'data');
   const invitedBy = data?.data?.user?.invitedBy;
   const username = data?.data?.user?.userName;
   const avatar = data?.data?.user?.photo;

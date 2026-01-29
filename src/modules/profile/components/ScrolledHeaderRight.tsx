@@ -7,15 +7,15 @@ import { units } from '../../../utils/helpers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { TouchableOpacity } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
-import Api from '../../../services/Api';
 import { useEffect, useState } from 'react';
 import Toast from 'react-native-toast-message';
-import { useQuery } from '@tanstack/react-query';
-import { useAppDispatch } from '../../../hooks/useAppDispatch';
+import { userSelector } from '../../../store/auth/userSelectors';
 import { setUser } from '../../../store/userDataSlice';
-import { SignInResponseType } from '../../../types/AuthTypes';
-import axios from 'axios';
+import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import {
+  useToggleBlockUserMutation,
+  useToggleFollowUserMutation,
+} from '../../../api/profile/profile.mutation';
 
 type Props = {
   top: number;
@@ -27,25 +27,24 @@ type Props = {
 
 const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isFollowed }: Props) => {
   const navigation: any = useNavigation();
-  const loggedInUser = useSelector(userSelector);
-  const tokenSelector = useSelector(tokensSelector);
   // const { user } = otherUser ? { user: otherUser } : useSelector(userSelector);
   const { user: user1 } = useSelector(userSelector);
   const user = otherUser ? otherUser : user1;
 
-  // const {refetch: refetchUserData, data: logginUserCData} = useQuery(
-  //   'getCurrentUserProfile12',
-  //   Api.getUserProfile0,
-  // );
-  const [logginUserCData, setLogginUserCData] = useState<SignInResponseType | undefined>();
-  const [followed, setFollowed] = useState<boolean>(
-    isFollowed
-  );
-  // console.log('otherUser', otherUser);
+  const currentUserQuery = useCurrentUserProfileQuery();
+  const toggleFollowMutation = useToggleFollowUserMutation();
+  const toggleBlockMutation = useToggleBlockUserMutation();
 
-  const [blocked, setBlocked] = useState<boolean | undefined>(
-    logginUserCData?.data?.user?.blockedUsers?.includes(otherUser?._id)
-  );
+  const [followed, setFollowed] = useState<boolean>(isFollowed);
+  const [blocked, setBlocked] = useState<boolean>(false);
+
+  useEffect(() => setFollowed(isFollowed), [isFollowed]);
+
+  useEffect(() => {
+    const blockedUsers = currentUserQuery.data?.data?.user?.blockedUsers ?? [];
+    setBlocked(!!otherUser?._id && blockedUsers.includes(otherUser._id));
+  }, [currentUserQuery.data, otherUser?._id]);
+
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
 
@@ -64,22 +63,33 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isF
   }));
 
   const getUpdatedUserData = async () => {
-    getUserData(true);
+    const nextUser = currentUserQuery.data?.data?.user;
+    if (!nextUser) return;
+    dispatch(
+      setUser({
+        ...nextUser,
+        plasticAgent: currentUserQuery.data?.data?.plasticAgent,
+      })
+    );
   };
 
   const followUnfollowUser = async (userId: string) => {
+    const previous = followed;
+    setFollowed(!previous);
     try {
-      await Api.followUnFollowUseer(userId, followed);
-      setFollowed(prev => !prev);
-    } catch (error) {}
+      await toggleFollowMutation.mutateAsync({ userId, followed: previous });
+    } catch (error) {
+      setFollowed(previous);
+    }
   };
   const blockUnblockUser = async (userId: string) => {
+    const previous = blocked;
+    setBlocked(!previous);
     try {
-      await Api.blockUnblockuser(userId, followed);
-      setBlocked(prev => !prev);
+      await toggleBlockMutation.mutateAsync(userId);
       getUpdatedUserData();
     } catch (error) {
-      console.log('🚀 ~ blockUnblockUser ~ error:', error);
+      setBlocked(previous);
     }
   };
 
@@ -108,27 +118,8 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isF
     }
   }
 
-  const getUserData = (shouldDispatch = false) => {
-    axios
-      .get(`${Api.baseUrl}user`, {
-        headers: {
-          ...Api._getAuthorization(),
-        },
-      })
-      .then(function (response) {
-        setLogginUserCData(response.data);
-        if (shouldDispatch)
-          dispatch(
-            setUser({
-              ...response.data?.data.user,
-              plasticAgent: response.data?.data?.plasticAgent,
-            })
-          );
-      });
-  };
-
   useEffect(() => {
-    if (isFocused) getUserData();
+    if (isFocused) getUpdatedUserData();
   }, [isFocused]);
 
   return (

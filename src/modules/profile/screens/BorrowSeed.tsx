@@ -2,28 +2,28 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { text } from '../../../theme/text';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
-import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import Screen from '../../../components/Screen';
+import { useBorrowSeedMutation } from '../../../api/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const BorrowSeed = ({ navigation, route }: any) => {
   const { otherUser } = route?.params;
+  const borrowSeedMutation = useBorrowSeedMutation();
   const handleProceed = async () => {
     try {
       console.log('res');
-      const response: any = await Api.borrowSeed(otherUser?._id);
+      const response: any = await borrowSeedMutation.mutateAsync(otherUser?._id);
       if (response?.statusCode === 200) {
         navigation.navigate('FreindTree', {
           otherUser,
         });
       }
     } catch (error: any) {
-      if (error) {
-        Toast.show({
-          type: 'error',
-          text1: JSON.parse(error?.message)?.message,
-        });
-      }
+      Toast.show({
+        type: 'error',
+        text1: getApiErrorMessage(error, 'Something went wrong.'),
+      });
     }
   };
   return (

@@ -20,7 +20,6 @@ import Icons from '../../../components/Icons';
 import { SendIcon } from '../../../../assets/referralGift';
 import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
-import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { useDispatch, useSelector } from 'react-redux';
 import { Video as VideoCompressor } from 'react-native-compressor';
@@ -32,6 +31,7 @@ import { addPost, completeProgress, updateProgress } from '../../../store/chat/c
 import { generateUniqueId } from '../../../utils/helpers';
 import { uploadFile } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
+import { profileContentApi } from '../../../api/profile/profile.api';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -148,7 +148,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       startRecording();
     }
   };
-  const { mutateAsync } = useMutation({ mutationFn: Api.createPost });
+  const { mutateAsync } = useMutation({ mutationFn: profileContentApi.createPost });
   const createPost = (filesData: any) => {
     console.log(filesData.id, 'filesData ID');
     

@@ -5,8 +5,6 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { height, horizontalScale, verticalScale } from '../../../utils/helpers';
 import { useEffect, useState } from 'react';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import SelectDropdown from 'react-native-select-dropdown';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -15,6 +13,8 @@ import Toast from 'react-native-toast-message';
 import { selectPendingInvitees } from '../../../store/settings/inviteeSlice';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 import { useUserProfileActions } from '../../settings/hooks/useUserProfileActions';
+import { useWithdrawFromWalletMutation } from '../../../api/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '.'];
 
@@ -30,20 +30,8 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
     handleGetInvitees();
   }, []);
 
-  const { mutate, isLoading } = useMutation(
-    (withdrawAmount: number) =>
-      Api.withdrawFromWallet({ amount: withdrawAmount, phone: user?.phone }),
-    {
-      onError: error => {
-        alert1('something went wrong');
-        console.error(error);
-      },
-      onSuccess: ({ data }) => {
-        console.log('🚀 ~ CashoutProfileScreen ~ data:', data);
-        navigation.navigate('WithdrawSuccessful', { withdrawAmmount });
-      },
-    }
-  );
+  const withdrawMutation = useWithdrawFromWalletMutation();
+  const isLoading = withdrawMutation.isPending;
 
   const alert1 = (text1: string) => {
     Toast.show({
@@ -254,7 +242,13 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
               if (route.params?.wallet?.availableBalance < withdrawAmmount)
                 return alert1('Amount should be less than available balance.');
               if (!account) return alert1('Account is required');
-              mutate(Number(withdrawAmmount));
+              withdrawMutation.mutate(
+                { amount: Number(withdrawAmmount), phone: user?.phone },
+                {
+                  onSuccess: () => navigation.navigate('WithdrawSuccessful', { withdrawAmmount }),
+                  onError: (error: any) => alert1(getApiErrorMessage(error, 'Something went wrong')),
+                }
+              );
             }}
           />
         </View>

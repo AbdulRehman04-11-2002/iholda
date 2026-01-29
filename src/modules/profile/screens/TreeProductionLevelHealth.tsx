@@ -2,23 +2,22 @@ import { View, Text, ScrollView, FlatList, Pressable } from 'react-native';
 import React, { useEffect } from 'react';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { text } from '../../../theme/text';
-import Api from '../../../services/Api';
-import Toast from 'react-native-toast-message';
 import { useRoute } from '@react-navigation/native';
 import Screen from '../../../components/Screen';
+import { useTreeByIdQuery } from '../../../api/profile/profile.query';
 
 const TreeProductionLevelHealth = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId }: any = params || {};
   const [list, setList] = React.useState<number | null>(null);
 console.log('treeeId',treeId)
+  const treeQuery = useTreeByIdQuery(treeId);
   useEffect(() => {
-    // Fetch tree level data when component mounts
-    getTreeLevelData();
-  }, []); // Empty dependency array to ensure it runs only once on mount
+    if (treeQuery.data?.data?.level !== undefined) setList(treeQuery.data.data.level);
+  }, [treeQuery.data?.data?.level]);
 
-  const handleList = (id: number) => {
-    setList(id);
+  const handleList = (level: number) => {
+    setList(level);
   };
 
   const data = [
@@ -34,21 +33,6 @@ console.log('treeeId',treeId)
     { "ID": 10, "Level": 9, "Health": '9300', "Production": '540/h' },
     { "ID": 11, "Level": 10, "Health": '10k+', "Production": '750/h' }
   ];
-
-  const getTreeLevelData = async () => {
-    try {
-      const response: any = await Api.GetTreeById(treeId);
-      console.log("🚀 ~ getTreeData ~ response:", response);
-      if (response && response.statusCode === 200 && response.data) {
-        setList(response.data.level); 
-      }
-    } catch (error) {
-      // Toast.show({
-      //   type: 'error',
-      //   text1: 'Something went wrong, try again.',
-      // });
-    }
-  };
 
   return (
     <Screen background='#3b3b3b'>
@@ -72,7 +56,7 @@ console.log('treeeId',treeId)
                 keyExtractor={item => item.ID.toString()}
                 renderItem={({ item }) => (
                   <Pressable
-                    onPress={() => handleList(item.ID)}
+                    onPress={() => handleList(item.Level)}
                     className={`flex-row justify-between items-center ${
                       item.Level === list ? 'bg-[#7a6728]' : 'bg-[#4e4e4e]'
                     } px-4 py-4 mb-2 rounded-full`}>

@@ -29,3 +29,8 @@ export * from './rating/rating.api';
 export * from './business/business.api';
 
 export * from './golive/golive.api';
+
+export * from './profile/profile.api';
+export * from './profile/profile.keys';
+export * from './profile/profile.query';
+export * from './profile/profile.mutation';

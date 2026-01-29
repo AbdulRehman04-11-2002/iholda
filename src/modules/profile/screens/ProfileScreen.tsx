@@ -9,10 +9,8 @@ import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
 import Profile from '../containers/Profile';
 import Wallet from '../containers/Wallet';
-import { selectUser, setUser } from '../../../store/userDataSlice';
+import { setUser } from '../../../store/userDataSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import Api from '../../../services/Api';
-import { useQuery } from '@tanstack/react-query';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
@@ -24,6 +22,7 @@ import {
 } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import { setUserInfo } from '../../../store/auth/userSlice';
+import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
 const selectChatPagination = state => ({
   currentPage: state.chat.chats.currentPage,
   totalPages: state.chat.chats.totalPages,
@@ -43,10 +42,7 @@ const ProfileScreen = ({ route}: any) => {
   const { user } = useSelector(userSelector);
   const invitedBy = user?.invitedBy?.userName;
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
-  const { refetch: refetchUserData } = useQuery({
-    queryKey: ['currentUserProfile'],
-    queryFn: Api.getUserProfile0,
-  });
+  const currentUserQuery = useCurrentUserProfileQuery();
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
@@ -56,10 +52,8 @@ const ProfileScreen = ({ route}: any) => {
   const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
   const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
 
-  const { data, refetch, isSuccess } = useQuery({
-    queryKey: ['currentUserProfile'],
-    queryFn: Api.getUserProfile0,
-  });
+  const data = currentUserQuery.data;
+  const refetch = currentUserQuery.refetch;
   // if(isSuccess){
   //   dispatch(setUser(data?.data));  
   //   dispatch(setUserInfo({
@@ -114,22 +108,15 @@ const ProfileScreen = ({ route}: any) => {
     }
   }, [index]);
 
-  const getUpdatedUserData = async () => {
-    await refetchUserData()
-      .then(response => {
-        dispatch(setUserInfo({
-            ...response?.data?.data?.user, // Make sure the whole user object is here
-            // plasticAgent: response?.data?.plasticAgent,
-          
-        }));
-        dispatch(setUser(response?.data?.data?.user));
-      })
-      .catch(err => console.log(err));
-  };
+  useEffect(() => {
+    const nextUser = data?.data?.user;
+    if (!nextUser) return;
+    dispatch(setUserInfo({ ...nextUser }));
+    dispatch(setUser(nextUser));
+  }, [data?.data?.user?._id]);
 
   useEffect(() => {
     if (isFocused) {
-      getUpdatedUserData();
       refetch();
     }
   }, [isFocused]);
@@ -147,7 +134,6 @@ const ProfileScreen = ({ route}: any) => {
 
   const handleRefresh = () => {
     setRefreshing(true);
-    getUpdatedUserData();
     refetch().then(() =>  setRefreshing(false));
   };
   console.log(data?.data?.user?.followersCount, 'followersCount');

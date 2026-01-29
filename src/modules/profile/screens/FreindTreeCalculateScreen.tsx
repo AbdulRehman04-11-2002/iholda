@@ -13,13 +13,14 @@ import { text } from '../../../theme/text';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Feather from 'react-native-vector-icons/Feather';
-import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
 import { useSelector, useDispatch } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { formatNumberInUnits } from '../containers/Community';
 import Screen from '../../../components/Screen';
+import { useExchangeApplesMutation } from '../../../api/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const numberData = [
   {
@@ -83,6 +84,7 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
   const [convertedValue, setConvertedValue] = useState('');
   const user = useSelector(userSelector).user;
   const dispatch = useDispatch();
+  const exchangeMutation = useExchangeApplesMutation();
 
   const handleEmptyInputs = () => {
     setTotalAmount('');
@@ -97,7 +99,7 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
         convertFrom: convertToCP ? 'apples' : 'CP',
         convertTo: convertToCP ? 'CP' : 'apples',
       };
-      const result: any = await Api.ExchangeApple(reqBody);
+      const result: any = await exchangeMutation.mutateAsync(reqBody);
 
       if (result) {
         Toast.show({
@@ -119,11 +121,10 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
       }
     } catch (error) {
       console.log('🚀 ~ handleConvert ~ error:', error);
-      const errorMessage = JSON.parse(error.message);
       Toast.show({
         type: 'error',
         text1: 'Conversion failed',
-        text2: errorMessage.message || 'An error occurred',
+        text2: getApiErrorMessage(error, 'An error occurred'),
       });
     }
   };

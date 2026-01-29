@@ -4,7 +4,6 @@ import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { text } from '../../../theme/text';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 import { useRoute } from '@react-navigation/native';
-import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
@@ -12,6 +11,9 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import AcceptAndPlant from '../../../../assets/svg/AcceptAndPlant.svg';
 import Screen from '../../../components/Screen';
+import { useAlreadyMetLast7DaysQuery } from '../../../api/profile/profile.query';
+import { usePlantSeedMutation } from '../../../api/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 
 const PlantFriendTree = ({ navigation }: any) => {
@@ -20,45 +22,18 @@ const PlantFriendTree = ({ navigation }: any) => {
   const { user } = useSelector(userSelector);
   const userData = useSelector(selectUser);
   const [isModal, setIsModal] = React.useState(false);
-  const [screenLogic, setScreenLogic] = useState({
-    loading: false,
-    alreadyMet: false,
-  });
+  const plantSeedMutation = usePlantSeedMutation();
 
   //consts
   const USER_ID = user?._id;
   const OTHER_USER_ID = notification?.sender?._id;
-  const LOADING = screenLogic?.loading;
-  const ALREADY_MET = screenLogic?.alreadyMet;
+  const alreadyMetQuery = useAlreadyMetLast7DaysQuery(USER_ID, OTHER_USER_ID, !!USER_ID && !!OTHER_USER_ID);
+  const ALREADY_MET = alreadyMetQuery.data?.data?.met === true;
   const OTHER_USER_NAME = notification?.sender?.firstName;
 
   useEffect(() => {
-    getUserMet();
+    alreadyMetQuery.refetch();
   }, []);
-
-  const getUserMet = async () => {
-    try {
-      const response: any = await Api.getAlreadyMetLast7Days(USER_ID, OTHER_USER_ID);
-      console.log('🚀 ~ getLast7daysMet ~ reponse:', response);
-      if (response?.data?.met === true) {
-        setScreenLogic({
-          loading: true,
-          alreadyMet: true,
-        });
-      } else {
-        setScreenLogic(prevState => ({
-          ...prevState, // spread the previous state
-          loading: true, // update the loading property
-        }));
-      }
-    } catch (error) {
-      console.log('🚀 ~ getUserMet ~ error:', error);
-      setScreenLogic(prevState => ({
-        ...prevState, // spread the previous state
-        loading: true, // update the loading property
-      }));
-    }
-  };
 
   const handleModal = async () => {
     try {
@@ -67,19 +42,14 @@ const PlantFriendTree = ({ navigation }: any) => {
         friend: OTHER_USER_ID,
         tree: treeId,
       };
-      let response;
-      if (ALREADY_MET) {
-        response = await Api.PlantSeedForMet(reqBody);
-      } else {
-        response = await Api.PlantSeedForNoMet(reqBody);
-      }
-      console.log('🚀 ~ handleModal ~ response:', response);
+      await plantSeedMutation.mutateAsync({
+        alreadyMet: ALREADY_MET,
+        reqBody,
+        otherUserId: OTHER_USER_ID,
+      });
       setIsModal(!isModal);
     } catch (error:any) {
-      console.log('🚀 ~ handleModal ~ error:', error);
-      let errorMessage = 'Something went wrong, try again.';
-      const errorObject = JSON.parse(error?.message || '');
-      errorMessage = errorObject?.message || errorMessage;
+      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
       Toast.show({
         type: 'error',
         text1: errorMessage

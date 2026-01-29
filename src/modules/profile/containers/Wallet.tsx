@@ -5,22 +5,13 @@ import { text } from '../../../theme/text';
 import { height } from '../../../utils/helpers';
 import TransactionInOut from '../components/TransactionInOut';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { useEffect } from 'react';
+import { useWalletBalanceQuery, useWalletTransactionsQuery } from '../../../api/profile/profile.query';
 
 const Wallet = () => {
   const navigation: any = useNavigation();
-  const { data, refetch, isLoading } = useQuery({
-    queryKey: ['walletBalance'],
-    queryFn: Api.getWalletBalance,
-    refetchOnWindowFocus: true,
-  });
-  const { data: transactions, refetch: refetchTransactions } = useQuery({
-    queryKey: ['walletTransactions'],
-    queryFn: Api.getTransactions,
-    refetchOnWindowFocus: true,
-  });
+  const { data, refetch, isLoading } = useWalletBalanceQuery();
+  const { data: transactions, refetch: refetchTransactions } = useWalletTransactionsQuery();
 
   const isFocused = useIsFocused();
 

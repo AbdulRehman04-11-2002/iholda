@@ -4,8 +4,7 @@ import Animated from 'react-native-reanimated';
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
+import { useBookmarksInfiniteQuery, useUserMomentsInfiniteQuery, useUserPostsInfiniteQuery, useWishlistInfiniteQuery } from '../../../api/profile/profile.query';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useIsFocused } from '@react-navigation/native';
@@ -23,68 +22,6 @@ interface Props {
   lastcp?: string
 }
 
-const fetchPosts = async ({ pageParam = 1, queryKey }: any) => {
-  const metsUserId = queryKey[1];
-  console.log(metsUserId, 'metsUserId');
-  const response = await fetch(`${Api.baseUrl}post/user/${metsUserId}?page=${pageParam}`, {
-    method: 'GET',
-    headers: { ...Api._getAuthorization() },
-  });
-  const data = await response.json();
-  console.log(data, 'userPostdata');
-  const filteredPosts = data?.data?.posts.filter((post: any) => !post.met);
-  return {
-    data: filteredPosts,
-    nextPage: data.data.pagination.hasNextPage ? pageParam + 1 : undefined,
-  };
-};
-
-const fetchMoments = async ({ pageParam = 1, queryKey }: any) => {
-  const metsUserId = queryKey[1];
-  const response = await fetch(`${Api.baseUrl}met?userId=${metsUserId}&page=${pageParam}`, {
-    method: 'GET',
-    headers: { ...Api._getAuthorization() },
-  });
-  const data = await response.json();
-  console.log(data, 'momentsData');
-  return {
-    data: data?.data?.data,
-    nextPage: data.data.pagination.hasNextPage ? pageParam + 1 : undefined,
-  };
-};
-
-const fetchWishlist = async ({ pageParam = 1, queryKey }: any) => {
-  const metsUserId = queryKey[1];
-  console.log(metsUserId, 'metsUserId');
-  const response = await fetch(
-    metsUserId 
-      ? `${Api.baseUrl}wishlist/?user=${metsUserId}&page=${pageParam}` 
-      : `${Api.baseUrl}wishlist/?page=${pageParam}`, 
-    {
-      method: 'GET',
-      headers: { ...Api._getAuthorization() },
-    }
-  );
-  const data = await response.json();
-  return {
-    data: data.data.wishlists,
-    nextPage: data.data.pagination.hasNextPage ? pageParam + 1 : undefined,
-  };
-};
-
-const fetchBookmarks = async ({ pageParam = 1 }) => {
-  const response = await fetch(`${Api.baseUrl}bookmark/?entityType=post&page=${pageParam}`, {
-    method: 'GET',
-    headers: { ...Api._getAuthorization() },
-  });
-  const data = await response.json();
-  console.log(data, 'bookmarkData');
-  return {
-    data: data?.data?.bookmark,
-    nextPage: data.data.pagination.hasNextPage ? pageParam + 1 : undefined,
-  };
-};
-
 const Profile = ({
   followers = '100k',
   metPeople = '19 people',
@@ -98,106 +35,22 @@ const Profile = ({
   lastcp
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [previousData, setPreviousData] = useState<any>(null);
   const { user } = useSelector(userSelector);
   const isFocused = useIsFocused();
 
-  const {
-    data: postsData,
-    isLoading: loadingPosts,
-    fetchNextPage: fetchNextPostsPage,
-    hasNextPage: hasNextPostsPage,
-    refetch: refetchPosts,
-  } = useInfiniteQuery({
-    queryKey: ['posts', metsUserId],
-    queryFn: fetchPosts,
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-    enabled: activeIndex === 0,
-    onSuccess: (data: any) => {
-      if (JSON.stringify(data) !== JSON.stringify(previousData)) {
-        setPreviousData(data);
-      }
-    },
-  });
-
-  const {
-    data: momentsData,
-    isLoading: loadingMoments,
-    fetchNextPage: fetchNextMomentsPage,
-    hasNextPage: hasNextMomentsPage,
-    refetch: refetchMoments,
-  } = useInfiniteQuery({
-    queryKey: ['moments', metsUserId],
-    queryFn: fetchMoments,
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-    enabled: activeIndex === 1,
-    onSuccess: (data: any) => {
-      if (JSON.stringify(data) !== JSON.stringify(previousData)) {
-        setPreviousData(data);
-      }
-    },
-  });
-
-  const {
-    data: wishlistData,
-    isLoading: loadingWishlist,
-    fetchNextPage: fetchNextWishlistPage,
-    hasNextPage: hasNextWishlistPage,
-    refetch: refetchWishlist,
-  } = useInfiniteQuery({
-    queryKey: ['wishlist', metsUserId],
-    queryFn: fetchWishlist,
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-    enabled: activeIndex === 2,
-    onSuccess: (data: any) => {
-      if (JSON.stringify(data) !== JSON.stringify(previousData)) {
-        setPreviousData(data);
-      }
-    },
-  });
-
-  const {
-    data: bookmarksData,
-    isLoading: loadingBookmarks,
-    fetchNextPage: fetchNextBookmarksPage,
-    hasNextPage: hasNextBookmarksPage,
-    refetch: refetchBookmarks,
-  } = useInfiniteQuery({
-    queryKey: ['bookmarks'],
-    queryFn: fetchBookmarks,
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-    enabled: activeIndex === 3,
-    onSuccess: (data: any) => {
-      if (JSON.stringify(data) !== JSON.stringify(previousData)) {
-        setPreviousData(data);
-      }
-    },
-  });
+  const postsQuery = useUserPostsInfiniteQuery(metsUserId, activeIndex === 0);
+  const momentsQuery = useUserMomentsInfiniteQuery(metsUserId, activeIndex === 1);
+  const wishlistQuery = useWishlistInfiniteQuery(metsUserId, activeIndex === 2);
+  const bookmarksQuery = useBookmarksInfiniteQuery(activeIndex === 3);
 
   useEffect(() => {
     if (isFocused) {
-      if (activeIndex === 0) refetchPosts();
-      if (activeIndex === 1) refetchMoments();
-      if (activeIndex === 2) refetchWishlist();
-      if (activeIndex === 3) refetchBookmarks();
+      if (activeIndex === 0) postsQuery.refetch();
+      if (activeIndex === 1) momentsQuery.refetch();
+      if (activeIndex === 2) wishlistQuery.refetch();
+      if (activeIndex === 3) bookmarksQuery.refetch();
     }
   }, [isFocused]);
-
-  useEffect(() => {
-    if (activeIndex === 0 && JSON.stringify(postsData) !== JSON.stringify(previousData)) {
-      refetchPosts();
-    } else if (activeIndex === 1 && JSON.stringify(momentsData) !== JSON.stringify(previousData)) {
-      refetchMoments();
-    } else if (activeIndex === 2 && JSON.stringify(wishlistData) !== JSON.stringify(previousData)) {
-      refetchWishlist();
-    } else if (activeIndex === 3 && JSON.stringify(bookmarksData) !== JSON.stringify(previousData)) {
-      refetchBookmarks();
-    }
-  }, [activeIndex]);
 
   const renderEmptyComponent = () => {
     let message = '';
@@ -219,7 +72,7 @@ const Profile = ({
         break;
     }
 
-    if (loadingPosts || loadingMoments || loadingWishlist || loadingBookmarks) {
+    if (postsQuery.isLoading || momentsQuery.isLoading || wishlistQuery.isLoading || bookmarksQuery.isLoading) {
       return (
         <View
           style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
@@ -239,29 +92,26 @@ const Profile = ({
     setActiveIndex(index);
   };
 
-  // Flatten the infinite query data
-  const flattenData = (data: any) => {
-    if (!data || !data.pages) return [];
-    return data.pages.flatMap((page: any) => page.data || []);
-  };
+  const posts = (postsQuery.data?.pages ?? [])
+    .flatMap((page: any) => page?.data?.posts ?? [])
+    .filter((post: any) => !post?.met);
+  const moments = (momentsQuery.data?.pages ?? []).flatMap((page: any) => page?.data?.data ?? []);
+  const wishlists = (wishlistQuery.data?.pages ?? []).flatMap((page: any) => page?.data?.wishlists ?? []);
+  const bookmarks = (bookmarksQuery.data?.pages ?? []).flatMap((page: any) => page?.data?.bookmark ?? []);
 
-  // Get the appropriate data based on active tab
-  const displayData = 
-    activeIndex === 0 ? flattenData(postsData) : 
-    activeIndex === 1 ? flattenData(momentsData) : 
-    activeIndex === 2 ? flattenData(wishlistData) : 
-    flattenData(bookmarksData);
+  const displayData =
+    activeIndex === 0 ? posts : activeIndex === 1 ? moments : activeIndex === 2 ? wishlists : bookmarks;
 
   // Determine which fetch next page function to use based on active tab
   const handleLoadMore = () => {
-    if (activeIndex === 0 && hasNextPostsPage) {
-      fetchNextPostsPage();
-    } else if (activeIndex === 1 && hasNextMomentsPage) {
-      fetchNextMomentsPage();
-    } else if (activeIndex === 2 && hasNextWishlistPage) {
-      fetchNextWishlistPage();
-    } else if (activeIndex === 3 && hasNextBookmarksPage) {
-      fetchNextBookmarksPage();
+    if (activeIndex === 0 && postsQuery.hasNextPage) {
+      postsQuery.fetchNextPage();
+    } else if (activeIndex === 1 && momentsQuery.hasNextPage) {
+      momentsQuery.fetchNextPage();
+    } else if (activeIndex === 2 && wishlistQuery.hasNextPage) {
+      wishlistQuery.fetchNextPage();
+    } else if (activeIndex === 3 && bookmarksQuery.hasNextPage) {
+      bookmarksQuery.fetchNextPage();
     }
   };
 

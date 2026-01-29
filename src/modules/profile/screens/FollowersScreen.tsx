@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Text,
   View,
@@ -12,7 +12,6 @@ import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 
 import FolloweTabItem from '../components/FollowerTabItem';
-import Api from '../../../services/Api';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -22,13 +21,18 @@ import colors from '../../../theme/colors';
 import Icons from '../../../components/Icons';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
+import {
+  useUserFollowersQuery,
+  useUserMetsQuery,
+  useUserSuggestionsQuery,
+} from '../../../api/profile/profile.query';
+import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const FollowersScreen = ({ route, navigation }: any) => {
   const [tabIndex, setTabIndex] = useState<0 | 1 | 2>(route.params.index);
-  const [data, setData] = useState<any[]>([]);
-  const [dumyData, setDummyData] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const { user } = useSelector(userSelector);
-  const [isLoading, setIsLoading] = useState(false);
   const otherUserId = route.params?.userId;
   const otherUsername = route.params?.userName;
   const dispatch = useDispatch();
@@ -37,67 +41,37 @@ const FollowersScreen = ({ route, navigation }: any) => {
   const targetUserId = otherUserId || user?._id;
   const isMe = (id: string) => id === user?._id;
 
-  async function getData() {
-    setIsLoading(true);
-    try {
-      let res;
-      if (tabIndex === 0) {
-        // For Followers tab, always use the target user ID
-        res = await Api.getFollowers(targetUserId);
-        setData(res?.data?.users || []);
-        setDummyData(res?.data?.users || []);
-      } else if (tabIndex === 1) {
-        // For Met tab, always use the target user ID
-        res = await Api.getMets(targetUserId);
-        console.log(res?.data?.data, 'MetsRes')
-        // Make sure we're using the correct data structure from the API response
-        setData(res?.data?.users || res?.data?.data || []);
-        setDummyData(res?.data?.users || res?.data?.data || []);
-      } else {
-        // Suggestions tab
-        res = await Api.getSuggestions();
-        // Make sure we're using the correct data structure from the API response
-        setData(res?.data?.users || res?.data?.data || []);
-        setDummyData(res?.data?.users || res?.data?.data || []);
-      }
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  const followersQuery = useUserFollowersQuery(targetUserId, tabIndex === 0);
+  const metsQuery = useUserMetsQuery(targetUserId, tabIndex === 1);
+  const suggestionsQuery = useUserSuggestionsQuery(tabIndex === 2);
 
-  const search = q => {
-    if (!q) {
-      setData(dumyData); // Reset to original data when query is empty
-      return;
-    }
+  const toggleFollowMutation = useToggleFollowUserMutation();
 
-    const query = q.toLowerCase();
-    const filteredData = dumyData.filter(d => {
-      // Make sure we're checking a valid username property
-      const username = d.userName || d.username || '';
-      return username.toLowerCase().includes(query);
-    });
+  const rawData =
+    tabIndex === 0
+      ? (followersQuery.data?.data?.users ?? [])
+      : tabIndex === 1
+      ? (metsQuery.data?.data?.users ?? metsQuery.data?.data?.data ?? [])
+      : (suggestionsQuery.data?.data?.users ?? suggestionsQuery.data?.data?.data ?? []);
 
-    setData(filteredData);
-  };
+  const data = !searchQuery
+    ? rawData
+    : rawData.filter(d => {
+        const username = d?.userName || d?.username || '';
+        return username.toLowerCase().includes(searchQuery.toLowerCase());
+      });
   
   const followUnfollowUser = async (userId: string, followed: boolean) => {
     try {
-      const res = await Api.followUnFollowUseer(userId, followed);
-      getData();
+      await toggleFollowMutation.mutateAsync({ userId, followed });
     } catch (error) {
-      console.error('Error following/unfollowing user:', error);
+      const errorMessage = getApiErrorMessage(error, 'Something went wrong.');
+      console.error('Error following/unfollowing user:', errorMessage);
     }
   };
 
-  // Reset data when tab changes or user changes
-  useEffect(() => {
-    setData([]);
-    setDummyData([]);
-    getData();
-  }, [tabIndex, targetUserId]);
+  const isLoading =
+    tabIndex === 0 ? followersQuery.isLoading : tabIndex === 1 ? metsQuery.isLoading : suggestionsQuery.isLoading;
 
   return (
     <View className="bg-white flex-1">
@@ -138,7 +112,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
             textAlign: 'right',
             paddingRight: 50,
           }}
-          onChangeText={search}
+          onChangeText={setSearchQuery}
           placeholderTextColor={colors['black-o-30']}
           placeholder="search"
           customInputClass="text-black py-2"

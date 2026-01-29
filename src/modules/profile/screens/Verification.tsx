@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, FlatList } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import CommunityPointHeader from '../components/communityPoints/CommunityPointHeader';
 import { text } from '../../../theme/text';
 import VerificationRegistration from '../components/communityPoints/VerificationRegistration';
@@ -7,35 +7,19 @@ import Fontiso from 'react-native-vector-icons/Fontisto';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import Api from '../../../services/Api';
-import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { useRoute } from '@react-navigation/native';
 import Screen from '../../../components/Screen';
+import { useVerificationStatusQuery } from '../../../api/profile/profile.query';
 
 const Verification = () => {
-  const [verificationData, setVerificationData] = useState<any>();
   const { user } = useSelector(userSelector);
   console.log('🚀 ~ Verification ~ user:', user);
   const { user2 }: any = useRoute()?.params || {};
   console.log('🚀 ~ Verification ~ user2:', user2);
 
-  useEffect(() => {
-    getData();
-  }, [user, user2]);
-
-  const getData = async () => {
-    try {
-      if (user2) {
-        const res: any = await Api.getVerificationStatus(user2?._id);
-        console.log('🚀 ~ getData ~ res1:', res);
-        setVerificationData(res?.data);
-        return;
-      }
-      const res: any = await Api.getVerificationStatus(user?._id);
-      setVerificationData(res?.data);
-    } catch (error) {
-      console.log('🚀 ~ getData ~ error:', error);
-    }
-  };
+  const userId = user2?._id ?? user?._id;
+  const { data } = useVerificationStatusQuery(userId);
+  const verificationData = data?.data;
 
   return (
     <Screen style={{ paddingTop: 28, paddingHorizontal: 20 }}>

@@ -1,15 +1,13 @@
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Text, View } from 'react-native';
 import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
-import Api from '../../../services/Api';
-import { useQuery } from '@tanstack/react-query';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
 import { useNavigation } from '@react-navigation/native';
+import { useMetAndFriendRankQuery, useMetsForUsersQuery } from '../../../api/profile/profile.query';
 
 const Shared = ({
   userId,
@@ -22,47 +20,13 @@ const Shared = ({
   loginUserId: string;
   otherUserAvatar: string;
 }) => {
-  const [data, setData] = useState<any[]>([]);
   const navigation = useNavigation();
   const { user } = useSelector(userSelector);
-  const [isLoading, setIsLoading] = useState(false);
-  const { data: friendAndMetData, refetch } = useQuery(
-    'freindRandAndMetCount',
-    () => Api.getMetAndFriendRank(userId),
-    {
-      refetchOnMount: false,
-    }
-  );
-  console.log(friendAndMetData, ';;l;l;l;l');
-  async function getTwoUserMet() {
-    setIsLoading(true);
-    try {
-      const response = await fetch(Api.baseUrl + `met?userId=${loginUserId}&userId2=${userId}`, {
-        method: 'GET',
-      });
+  const { data: friendAndMetData } = useMetAndFriendRankQuery(userId);
+  const metsQuery = useMetsForUsersQuery(loginUserId, userId, true);
+  const data = metsQuery.data?.data?.data ?? [];
+  const isLoading = metsQuery.isLoading;
 
-      if (response?.status !== 200) {
-        setIsLoading(false);
-        return;
-      }
-
-      const res = await response.json();
-      if (!res?.data?.data) {
-        setIsLoading(false);
-        return;
-      }
-      setData(res.data.data);
-      setIsLoading(false);
-      //       console.log('🚀 ~ file: FeedDetailView.tsx:67 ~ getTwoUserMet ~ res:', res.data.data);
-    } catch (error) {
-      setIsLoading(false);
-      console.log('~ getTwoUserMet ~ error:', error);
-    }
-  }
-
-  useEffect(() => {
-    getTwoUserMet();
-  }, []);
   return (
     <View className="flex-1 bg-white pt-6 px-6" style={{ minHeight: height + 200 }}>
       {isLoading ? (

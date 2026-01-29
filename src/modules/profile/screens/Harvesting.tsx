@@ -4,7 +4,6 @@ import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapacityandSpeedModal';
 import Toast from 'react-native-toast-message';
-import Api from '../../../services/Api';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import {setUser, selectUser } from '../../../store/userDataSlice';
@@ -14,6 +13,10 @@ import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.sv
 import CollectAllButton from '../../../../assets/svg/CollectAllButton.svg';
 import CurrentTimeRemaining from '../../../../assets/svg/CurrentTimeRemaining.svg';
 import Screen from '../../../components/Screen';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { treeApi } from '../../../api/profile/profile.api';
+import { getApiErrorMessage } from '../../../api/client/error';
+import { profileKeys } from '../../../api/profile/profile.keys';
 
 enum HARVESTING_MESSAGE {
 STARTED = '',
@@ -47,6 +50,11 @@ const Harvesting = ({ navigation }: any) => {
     harvestEndTime: END_TIME = '2024-05-23T13:41:52.5430Z',
   } = TreeData;
   const HARVESTED_APPLES = userData?.appleCount || 0;
+  const queryClient = useQueryClient();
+  const harvestMutation = useMutation({ mutationFn: () => treeApi.harvestApples(treeId) });
+  const upgradeCapacityMutation = useMutation({ mutationFn: () => treeApi.upgradeHarvestCapacity(treeId) });
+  const upgradeSpeedMutation = useMutation({ mutationFn: () => treeApi.upgradeHarvestSpeed(treeId) });
+  const collectApplesMutation = useMutation({ mutationFn: () => treeApi.collectApples(treeId) });
 
   useEffect(() => {
     console.log(
@@ -81,7 +89,7 @@ const Harvesting = ({ navigation }: any) => {
         const currentTime = new Date().getTime();
 
         if (currentTime >= endTime) {
-          const response:any = await Api.HarvestApples(treeId);
+          const response:any = await harvestMutation.mutateAsync();
           if(response?.message !== HARVESTING_MESSAGE.COMPLETED || progress === 100){
             // backend timer not completed do not set progress completed
             return
@@ -127,14 +135,17 @@ const Harvesting = ({ navigation }: any) => {
 
   const handleUpgradeHarvestCapacity = async () => {
     try {
-      const response: any = await Api.UpgradeHarvestCapacity(treeId);
-      console.log(response, 'upgrade harvest speed');
+      const response: any = await upgradeCapacityMutation.mutateAsync();
+      if (response?.statusCode === 200 && response?.data) {
+        setTreeData(response.data);
+        queryClient.setQueryData(profileKeys.treeById(treeId), response);
+      }
+      if (response?.message) {
+        Toast.show({ type: 'success', text1: response.message });
+      }
     } catch (error) {
-      console.log(error);
-      let errorMessage = 'Something went wrong, try again.';
-      const errorObject = JSON.parse(error?.message || '');
-      errorMessage = errorObject?.message || errorMessage;
-      if ((errorMessage = 'You do not have enough community points to increase harvest capacity')) {
+      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
+      if (errorMessage === 'You do not have enough community points to increase harvest capacity') {
         Toast.show({
           type: 'error',
           text1: 'Insufficient Community Points',
@@ -153,14 +164,17 @@ const Harvesting = ({ navigation }: any) => {
 
   const handleUpgradeHarvestSpeed = async () => {
     try {
-      const response: any = await Api.UpgradeHarvestSpeed(treeId);
-      console.log(response, 'upgrade harvest speed');
+      const response: any = await upgradeSpeedMutation.mutateAsync();
+      if (response?.statusCode === 200 && response?.data) {
+        setTreeData(response.data);
+        queryClient.setQueryData(profileKeys.treeById(treeId), response);
+      }
+      if (response?.message) {
+        Toast.show({ type: 'success', text1: response.message });
+      }
     } catch (error) {
-      console.log(error);
-      let errorMessage = 'Something went wrong, try again.';
-      const errorObject = JSON.parse(error?.message || '');
-      errorMessage = errorObject?.message || errorMessage;
-      if ((errorMessage = 'You do not have enough community points to increase harvest speed')) {
+      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
+      if (errorMessage === 'You do not have enough community points to increase harvest speed') {
         Toast.show({
           type: 'error',
           text1: 'Insufficient Community Points',
@@ -179,10 +193,11 @@ const Harvesting = ({ navigation }: any) => {
 
   const handleCollectApples = async () => {
     try {
-      const response :any = await Api.CollectApples(treeId);
+      const response :any = await collectApplesMutation.mutateAsync();
       console.log(response, 'response');
       if (response?.statusCode === 200) {
         setTreeData(response?.data);
+        queryClient.setQueryData(profileKeys.treeById(treeId), response);
         dispatch(setUserInfo({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
         dispatch(setUser({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
         Toast.show({
@@ -194,7 +209,7 @@ const Harvesting = ({ navigation }: any) => {
       console.log('🚀 ~ handleHarvest ~ error:', error);
       Toast.show({
         type: 'error',
-        text1: 'Something went wrong, try again.',
+        text1: getApiErrorMessage(error, 'Something went wrong, try again.'),
       });
     }
   };

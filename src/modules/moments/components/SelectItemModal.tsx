@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View, Image, FlatList, StyleSheet } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import Api from '../../../services/Api';
 import { useQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
@@ -10,6 +9,7 @@ import { TextInput } from 'react-native';
 import { ScrollView } from 'react-native';
 import SelectItemList from './SelectItemList';
 import socketService from '../../../services/Socket';
+import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
 
 interface Props {
   isVisible: boolean;
@@ -27,7 +27,9 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
 
   const { channelName } = useSelector((state: any) => state.goLive);
 
-  const { data, isLoading } = useQuery(['restaurantMenu', menuID], () => Api.getRestaurantMenu(menuID));
+  const { data, isLoading } = useQuery(['restaurantMenu', menuID], () =>
+    restaurantsApi.getRestaurantMenu(menuID)
+  );
   console.log(menuID, 'menuUd')
   console.log(data, 'menuKelie')
   const menus = data?.data?.products || [];

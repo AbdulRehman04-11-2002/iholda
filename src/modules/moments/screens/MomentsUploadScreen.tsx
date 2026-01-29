@@ -13,9 +13,7 @@ import Animated, { SlideInLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
-import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import Api from '../../../services/Api';
 import { matchedUserSelector } from '../../../store/moments/momentsSelectors';
 import { text } from '../../../theme/text';
 import { formatDateDifference, units, width } from '../../../utils/helpers';
@@ -26,10 +24,14 @@ import { getImageLink } from '../helpers/imageHelpers';
 import { useEffect, useState } from 'react';
 import { Restaurant } from '../../../modules/restaurants/types';
 import { locationPermission } from '../../../utils/permissions';
+import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { useQuery } from '@tanstack/react-query';
+import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
 
 const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [moments, setMoments] = useState<Restaurant[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const { top, bottom } = useSafeAreaInsets();
 
   const matchedUser = route?.params;
@@ -53,10 +55,7 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
     await locationPermission();
   }
 
-  const { data } = useQuery({
-    queryKey: ['currentUserProfile'],
-    queryFn: Api.getUserProfile0,
-  });
+  const { data } = useCurrentUserProfileQuery();
   const { dispatch, reset } = useNavigation<NavigationProp<any>>();
 
   const navigateToRoot = () => {
@@ -75,14 +74,26 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
     setIsLoading(true);
     requestLocationPermission().then(() => {
       getLocation().then(coords => {
-        Api.getRestaurents(coords).then(res => {
-          console.log(res?.data, 'cartpoShops');
-          setMoments(res.data.cartpoShops);
-          setIsLoading(false);
-        });
+        setCoords({ latitude: coords.latitude, longitude: coords.longitude });
       });
     });
   }, []);
+
+  const nearbyRestaurantsQuery = useQuery({
+    queryKey: ['nearbyRestaurants', coords?.latitude, coords?.longitude],
+    queryFn: () =>
+      restaurantsApi.getNearbyRestaurants({
+        latitude: coords?.latitude as number,
+        longitude: coords?.longitude as number,
+      }),
+    enabled: !!coords?.latitude && !!coords?.longitude,
+  });
+
+  useEffect(() => {
+    const shops = nearbyRestaurantsQuery.data?.data?.cartpoShops ?? [];
+    if (shops.length) setMoments(shops);
+    if (nearbyRestaurantsQuery.isFetched) setIsLoading(false);
+  }, [nearbyRestaurantsQuery.data]);
 
   return (
     <ScrollView

@@ -3,22 +3,20 @@ import { ActivityIndicator, Image, LayoutChangeEvent, ScrollView, Text, View } f
 import { NavigationProp, useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import { useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import QRCode from 'react-native-qrcode-svg';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { getImageLink } from '../helpers/imageHelpers';
+import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { discountApi } from '../../../api/discount/discount.api';
+import { useQuery } from '@tanstack/react-query';
 
 const MomentsQRCodeScreen = () => {
   const [viewHeight, setViewHeight] = useState(0);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const route = useRoute();
 
-  const { data: profileData, isLoading: isLoadingProfile } = useQuery({
-    queryKey: ['currentUserProfile'],
-    queryFn: Api.getUserProfile0,
-  });
+  const { data: profileData, isLoading: isLoadingProfile } = useCurrentUserProfileQuery();
   const profilePhoto = profileData?.data.user?.photo?.mediaId;
   console.log(profileData, 'profileData');
   const qrCode = profileData?.data.user.userQrCode;
@@ -29,7 +27,7 @@ const MomentsQRCodeScreen = () => {
 
   const { data: discountData, isLoading: isLoadingDiscount } = useQuery({
     queryKey: ['calculateDiscount', merchantId, userId],
-    queryFn: () => Api.calculateDiscount(merchantId, userId),
+    queryFn: () => discountApi.calculateDiscount({ merchantId, userId }),
     enabled: !!merchantId && !!userId,
   });
 

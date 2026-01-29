@@ -3,9 +3,7 @@ import { Text, TouchableOpacity, View, Image, FlatList, Share, Alert } from 'rea
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
-import Api from '../../../services/Api';
 import { goLiveApi } from '../../../api/golive/golive.api';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
@@ -14,6 +12,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
+import { useUserFollowersQuery } from '../../../api/profile/profile.query';
 
 interface Props {
   isVisible: boolean;
@@ -24,31 +23,13 @@ interface Props {
 export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
   const { user } = useSelector(userSelector);
   const [searchText, setSearchText] = useState('');
-  const [userList, setUserList] = useState<any>([]);
-  const [filteredUserList, setFilteredUserList] = useState<any>([]);
   const { channelName } = useSelector((state: any) => state.goLive);
 
-  useEffect(() => {
-    getAllFollowers();
-  }, []);
-
-  useEffect(() => {
-    // Filter the user list based on the search text
-    const filteredList = userList.filter((user: { userName: string }) =>
-      user.userName.toLowerCase().includes(searchText.toLowerCase())
-    );
-    setFilteredUserList(filteredList);
-  }, [searchText, userList]);
-
-  const getAllFollowers = async () => {
-    try {
-      const response: any = await Api.getFollowers(user?._id);
-      setUserList(response?.data?.users);
-      setFilteredUserList(response?.data?.users); // Set initially to the full list
-    } catch (error) {
-      console.log('Error fetching followers:', error);
-    }
-  };
+  const followersQuery = useUserFollowersQuery(user?._id, isVisible);
+  const userList = followersQuery.data?.data?.users ?? [];
+  const filteredUserList = userList.filter((u: { userName: string }) =>
+    u.userName.toLowerCase().includes(searchText.toLowerCase())
+  );
 
   const renderItem = useCallback(({ item: e }: any) => <ShareBtn e={e} />, []);
 

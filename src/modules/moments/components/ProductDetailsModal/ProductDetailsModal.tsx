@@ -26,12 +26,12 @@ import { channelName, SPACING } from '../../../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
 import PillBtn from '../PillBtn';
 import { calculateDiagonal, sH, sW, width } from '../../../../utils/helpers';
-import Api from '../../../../services/Api';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
 import socketService from '../../../../services/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
+import { productsApi } from '../../../../api/products/products.api';
 
 interface Props {
   isVisible: boolean;
@@ -91,9 +91,9 @@ export const ProductDetailsModal = ({route}) => {
   // Fetch product details using React Query
   const { data: productData, isLoading } = useQuery(
     ['productDetail', productId],
-    () => Api.getProductDetail(productId),
+    () => productsApi.getProductDetail(productId),
     {
-      cacheTime: 0,
+      gcTime: 0,
       onSuccess: (data) => {
         // When data is loaded, select the first variant by default
         if (data.variants && data.variants.length > 0) {

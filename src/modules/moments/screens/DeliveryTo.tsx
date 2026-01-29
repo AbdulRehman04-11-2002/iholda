@@ -6,11 +6,11 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SPACING } from '../../../utils/constants';
-import Api from '../../../services/Api';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { RootState } from '../../../store/store';
 import { BackHandler } from 'react-native';
+import { useFollowingInfiniteQuery } from '../../../api/moments/moments.query';
 
 const DeliveryTo = ({route}) => {
   const navigation = useNavigation();
@@ -37,21 +37,6 @@ const DeliveryTo = ({route}) => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
   
-  // Function to fetch data from API
-  async function getData(url = '', signal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
-  
-  // Create a new abort controller for each query
-  const getAbortController = useCallback(() => new AbortController(), []);
-  
   // Fetch following users data using useInfiniteQuery
   const {
     data,
@@ -62,42 +47,7 @@ const DeliveryTo = ({route}) => {
     isFetchingNextPage,
     refetch,
     isFetching
-  } = useInfiniteQuery({
-    queryKey: ['followingList', debouncedSearchQuery],
-    queryFn: async ({ pageParam = 1, queryKey }: any) => {
-      const [_, search] = queryKey;
-      const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
-      const url = Api.baseUrl + `social/following-list?page=${pageParam}&limit=10${searchParam}`;
-      
-      const controller = getAbortController();
-      try {
-        const response = await getData(url, controller.signal);
-        return {
-          data: response.data.users,
-          pagination: response.data.pagination,
-          nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
-        };
-      } catch (error) {
-        if (error.name === 'AbortError') {
-          console.log('Request was aborted');
-        }
-        throw error;
-      }
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-      onError: (error) => {
-        console.error('Error fetching following list:', error);
-      },
-      refetchOnWindowFocus: false,
-      keepPreviousData: false
-    }
-  );
-
-  // Refetch when search query changes
-  useEffect(() => {
-    refetch();
-  }, [debouncedSearchQuery, refetch]);
+  } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
 
   // Handle back button press
   useFocusEffect(
@@ -135,7 +85,7 @@ const DeliveryTo = ({route}) => {
   };
 
   // Flatten all pages data
-  const followingUsers = data?.pages.flatMap(page => page.data) || [];
+  const followingUsers = data?.pages.flatMap((page: any) => page?.data?.users ?? []) || [];
   
   // Combine current user with following users for the list
   const allUsers = [

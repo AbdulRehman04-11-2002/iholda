@@ -4,13 +4,13 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
-import Api from '../../../services/Api';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
 import { sW } from '../../../utils/helpers';
+import { productsApi } from '../../../api/products/products.api';
 
 interface Props {
   isVisible: boolean;
@@ -23,7 +23,6 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
   const dispatch = useDispatch();
   const SPACING = 20;
   const ItemWidth = sW / 2 - SPACING * 1.5;
-  const abortController = new AbortController();
 
   // Debounce implementation
   useEffect(() => {
@@ -35,18 +34,6 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
       clearTimeout(debounceTimeout);
     };
   }, [searchInput]);
-
-  // Function to fetch data from API
-  async function getData(url = '', signal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
 
   // Fetch products using useInfiniteQuery
   const {
@@ -60,12 +47,15 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
   } = useInfiniteQuery({
     queryKey: ['products', searchQuery],
     queryFn: async ({ pageParam = 1 }: any) => {
-      const url = Api.baseUrl + `products/?page=${pageParam}&limit=10${searchQuery ? `&search=${searchQuery}` : ''}`;
-      const response = await getData(url, abortController.signal);
+      const response = await productsApi.getProducts({
+        page: pageParam,
+        limit: 10,
+        search: searchQuery || undefined,
+      });
       return {
         data: response.data.products,
         pagination: response.data.pagination,
-        nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
+        nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined,
       };
     },
     initialPageParam: 1,

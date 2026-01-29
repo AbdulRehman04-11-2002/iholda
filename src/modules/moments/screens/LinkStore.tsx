@@ -1,7 +1,6 @@
 import { View, Text, TouchableOpacity, Image, FlatList } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import Api from '../../../services/Api';
 
 const LinkStore = ({ navigation, route }: any) => {
   const { linkedStore } = route?.params;

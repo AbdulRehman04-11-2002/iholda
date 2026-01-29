@@ -1,6 +1,21 @@
 import { api } from '../client/api';
 
 export const restaurantsApi = {
+  getNearbyRestaurants: async ({
+    longitude,
+    latitude,
+  }: {
+    longitude: number;
+    latitude: number;
+  }): Promise<any> => {
+    const response = await api.post('/cartpo/restaurant/nearby', {
+      location: {
+        type: 'Point',
+        coordinates: [longitude ?? 0, latitude ?? 0],
+      },
+    });
+    return response.data;
+  },
   getRestaurantMenu: async (sellerId: string): Promise<any> => {
     const response = await api.get(`/products/all-products-from-seller/${sellerId}`);
     return response.data;
@@ -20,4 +35,3 @@ export const restaurantsApi = {
     return response.data;
   },
 };
-

@@ -34,6 +34,7 @@ import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import LocationErrorMOdal from '../components/LocationErrorModal';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserUpdateActions } from '../../settings/hooks/useUserUpdateActions';
+import { usePostMeetupFromQrMutation } from '../../../api/moments/moments.mutation';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -114,8 +115,9 @@ const MomentsQrScanScreen = () => {
     setIsErrror(false);
   };
 
+  const postMeetupMutation = usePostMeetupFromQrMutation();
   const { mutate, isLoading } = useMutation({
-    mutationFn: Api.postMeetup,
+    mutationFn: postMeetupMutation.mutateAsync,
     onError: async (error: any) => {
       setIsErrror(true);
       console.log('🚀 ~ onError: ~ meetuperror:', error);

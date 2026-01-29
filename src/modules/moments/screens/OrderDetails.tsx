@@ -5,7 +5,7 @@ import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet
 import Icons from '../../../components/Icons';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import Api from '../../../services/Api'; // Import your API service
+import { ordersApi } from '../../../api/orders/orders.api';
 
 const OrderDetails = ({ navigation, route }: any) => {
   const { orderId } = route.params;
@@ -16,7 +16,7 @@ const OrderDetails = ({ navigation, route }: any) => {
   useEffect(() => {
     const fetchOrderDetails = async () => {
       try {
-        const response = await Api.getOrderDetails(orderId);
+        const response = await ordersApi.getOrderDetails(orderId);
         
         if (response.status === 200) {
           setOrderData(response.orderData);

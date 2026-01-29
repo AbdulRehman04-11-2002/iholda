@@ -13,17 +13,15 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import Api from '../../../services/Api';
+import { useQueryClient } from '@tanstack/react-query';
 import colors from '../../../theme/colors';
 import BottomSheet from '@gorhom/bottom-sheet';
 import Modal from 'react-native-modal';
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { setUser } from '../../../store/userDataSlice';
 import { useSelector } from 'react-redux';
-import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Toast from 'react-native-toast-message';
 import {
@@ -34,12 +32,12 @@ import PostOptionsBottom from '../components/PostOptionsBottom';
 import {
   removeOldPosts,
   setRecordButtonFalse,
-  updateBookmarkCount,
-  updateShareCount,
 } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { ProductDetailsModal } from '../components/ProductDetailsModal.tsx';
-import { setUserInfo } from '../../../store/auth/userSlice';
+import { feedKeys } from '../../../api/feed/feed.keys';
+import { useFeedInfiniteQuery } from '../../../api/feed/feed.query';
+import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../api/feed/feed.mutation';
 const FIVE_MINUTES = 5 * 60 * 1000;
 
 const shuffleArray = (array: any[]) => {
@@ -66,28 +64,18 @@ const FeedScreen = () => {
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
   const { navigate }: any = useNavigation();
   const { newPost } = useSelector(state => state.ui);
-  const { token } = useSelector(tokensSelector);
   const { user } = useSelector(userSelector);
   const hasInitiallyLoaded = useRef(false);
   const queryClient = useQueryClient();
-  const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useInfiniteQuery({
-    queryKey: ['feeds', searchQuery],
-    queryFn: ({ pageParam = 1 }: any) => Api.getFeed({ pageParam, token, feedType: searchQuery }),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => {
-      return lastPage.hasNextPage ? lastPage.nextPage : undefined;
-    },
+  const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useFeedInfiniteQuery({
+    feedType: searchQuery,
   });
   const [selectedUsers, setSelectedUsers] = useState([]);
 
   const dispatch = useAppDispatch();
 
-  const { refetch: refetchUserData, data: userData } = useQuery({
-    queryKey: ['currentUserProfile'],
-    queryFn: Api.getUserProfile0,
-  });
   const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
-  const { mutate, isLoading: isloading } = useMutation({ mutationFn: Api.sharePost });
+  const sharePostMutation = useFeedShareMutation();
   const snapPoints = useMemo(() => ['20%'], []);
   const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
@@ -95,44 +83,7 @@ const FeedScreen = () => {
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [modalSelectedPost, setModalSelectedPost] = useState<any>(null);
   const [productDetailsModalVisible, setProductDetailsModalVisible] = useState<boolean>(false);
-  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation({
-    mutationFn: Api.bookMarkPost,
-    onSuccess: (response, variables) => {
-      queryClient.setQueryData('feeds', oldData => {
-        if (!oldData) return oldData;
-        const newData = { ...oldData };
-
-        // Check if the post exists in the new posts
-        let postIndex = newData.pages[0].posts.findIndex(post => post._id === variables.postId);
-        if (postIndex !== -1) {
-          const post = newData.pages[0].posts[postIndex];
-          post.bookmarkCount += post.isBookmarked ? -1 : 1;
-          post.isBookmarked = !post.isBookmarked;
-        } else {
-          // Iterate through the pages to find the post
-          newData.pages = newData.pages.map(page => {
-            postIndex = page.posts.findIndex(post => post._id === variables.postId);
-            if (postIndex !== -1) {
-              const post = page.posts[postIndex];
-              post.bookmarkCount += post.isBookmarked ? -1 : 1;
-              post.isBookmarked = !post.isBookmarked;
-            }
-            return page;
-          });
-        }
-
-        return newData;
-      });
-      dispatch(updateBookmarkCount(variables.postId));
-    },
-    onError: error => {
-      Toast.show({
-        type: 'error',
-        text1: 'Bookmark Failed',
-        text2: 'Could not bookmark the post. Please try again.',
-      });
-    },
-  });
+  const bookmarkPostMutation = useFeedBookmarkMutation();
   console.log(data, 'feedData');
   const openPostSheet = (
     postID: string,
@@ -150,9 +101,17 @@ const FeedScreen = () => {
   };
 
   const handleBookmarkPost = postId => {
-    if (isBookmarking) return;
+    if (bookmarkPostMutation.isLoading) return;
     console.log(postId, 'pupipewe');
-    bookmarkPost({ postId });
+    bookmarkPostMutation.mutate(postId, {
+      onError: () => {
+        Toast.show({
+          type: 'error',
+          text1: 'Bookmark Failed',
+          text2: 'Could not bookmark the post. Please try again.',
+        });
+      },
+    });
   };
 
   const closeSheet = () => {
@@ -169,51 +128,28 @@ const FeedScreen = () => {
   };
 
   const sharePost = () => {
-    if (isloading) return;
+    if (sharePostMutation.isLoading) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
     console.log(postId, selectedUsers[0]?._id, 'reqobject');
-    mutate(
+    sharePostMutation.mutate(
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
-        onSuccess(data) {
+        onSuccess() {
           Toast.show({
             type: 'success',
             text1: 'Post shared',
           });
-          // Update post data
-          queryClient.setQueryData('feeds', oldData => {
-            if (!oldData) return oldData;
-            const newData = { ...oldData };
-            // Find and update post in new posts
-            const newPostIndex = newPost.findIndex(post => post._id === postId);
-            if (newPostIndex !== -1) {
-              newPost[newPostIndex].shareCount += 1;
-            } else {
-              // Find and update post in existing pages
-              newData.pages = newData.pages.map(page => {
-                const postIndex = page.posts.findIndex(post => post._id === postId);
-                if (postIndex !== -1) {
-                  const post = page.posts[postIndex];
-                  post.shareCount += 1;
-                }
-                return page;
-              });
-            }
-            return newData;
-          });
-          dispatch(updateShareCount(postId));
-          // Missing line here - need to reset selectedUsers state
-          setSelectedUsers([])
+          setSelectedUsers([]);
         },
         onError(error) {
-          console.log(error, 'share error')
+          console.log(error, 'share error');
           Toast.show({
             type: 'error',
             text1: 'Failed to share post',
             text2: 'Please try again later',
           });
-        }
+        },
       }
     );
   };
@@ -233,20 +169,6 @@ const FeedScreen = () => {
     return () => backHandler.remove();
   }, [selectedPost, navigate, selectedRestaurant, dispatch]);
 
-  const getUpdatedUserData = async () => {
-    await refetchUserData()
-      .then(response => {
-        console.log(response , 'userResponse')
-       dispatch(setUserInfo({
-                   ...response?.data?.data?.user, // Make sure the whole user object is here
-                   plasticAgent: response?.data?.plasticAgent,
-                 
-}));
-               dispatch(setUser(response?.data?.data));
-      })
-      .catch(err => console.log(err));
-  };
-
   const { height: newHeight } = useWindowDimensions();
 
   const ITEM_HEIGHT = newHeight - (newHeight / 100) * 8;
@@ -255,7 +177,7 @@ const FeedScreen = () => {
     setRefreshing(true);
     try {
       // Reset query data before refetching to ensure we get fresh data
-      queryClient.resetQueries(['feeds', searchQuery]);
+      queryClient.resetQueries({ queryKey: feedKeys.list(searchQuery) });
       
       // Refetch data
       await refetch();
@@ -265,9 +187,6 @@ const FeedScreen = () => {
       
       // Reset current index to show first item
       setIndex(0);
-      
-      // Update user data while we're at it
-      getUpdatedUserData();
     } catch (error) {
       console.error('Refresh error:', error);
       Toast.show({
@@ -301,14 +220,15 @@ const FeedScreen = () => {
   useEffect(() => {
     if (newPost.length > 0) {
       console.log(newPost, 'newPost');
-      queryClient.setQueryData('feeds', oldData => {
+      queryClient.setQueryData(feedKeys.list(searchQuery), oldData => {
         if (!oldData) return;
         const newData = { ...oldData };
+        if (!newData.pages?.length) return newData;
         newData.pages[0].posts = [...newPost, ...newData.pages[0].posts];
         return newData;
       });
     }
-  }, [newPost, queryClient]);
+  }, [newPost, queryClient, searchQuery]);
 
   const renderItem = ({ item, index }) => {
     if (!item) return null;
@@ -342,7 +262,7 @@ const FeedScreen = () => {
     
     if (!shouldRender) return null;
     return (
-      <Pressable
+	      <Pressable
         key={item._id}
         style={{
           width: '100%',
@@ -351,7 +271,7 @@ const FeedScreen = () => {
             android: newHeight - (newHeight / 100) * 8,
           }),
         }}>
-        <FeedItem
+	        <FeedItem
           createdByMe={item?.met?.createdBy === user?._id}
           currentIndex={currentIndex}
           data={item}
@@ -359,8 +279,8 @@ const FeedScreen = () => {
           id={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
           index={index}
           isMet={isMet}
-          loggedInUser={userData?.data?.user}
-          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia || []}
+	          loggedInUser={user}
+	          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia || []}
           metCount={item?.met?.metCount}
           onPressLike={() => refetch()}
           onPressPostOpts={openPostSheet}
@@ -397,11 +317,6 @@ const FeedScreen = () => {
       setRefreshing(false);
     }
   }, [isLoading, refreshing, refetch]);
-  useEffect(() => {
-    if(isFocused) {
-     getUpdatedUserData();
-    }
-  }, [isFocused]);
 
   useEffect(() => {
     if (isFocused && !hasInitiallyLoaded.current) {

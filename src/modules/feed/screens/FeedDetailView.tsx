@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { width } from '../../../utils/helpers';
@@ -18,7 +17,7 @@ import Modal from 'react-native-modal';
 import FeedItem from '../components/FeedItem';
 import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
 import { text } from '../../../theme/text';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Video, { ResizeMode } from 'react-native-video';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
@@ -26,7 +25,7 @@ import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
-import { updateBookmarkCount, updateShareCount } from '../../../store/uiSlice';
+import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../api/feed/feed.mutation';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -36,7 +35,6 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [data, setData] = useState<any[]>([]);
   const [err, setErr] = useState('');
-  const dispatch = useDispatch();
   const { user } = useSelector(userSelector);
   const { item: routeData } = route.params;
   const [postId, setPostID] = useState(routeData?.bookmark?._id || routeData?.bookmark?.post?._id);
@@ -50,39 +48,41 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const thumbRef: any = useRef();
   const showOnlyPost = routeData?.bookmark?.post;
 
-  const { mutate, isLoading: isloading } = useMutation({ mutationFn: Api.sharePost });
+  const sharePostMutation = useFeedShareMutation();
   const [selectedUsers, setSelectedUsers] = useState([]);
   const snapPoints = useMemo(() => ['20%'], []);
 
   const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
-  const { mutate: bookmarkPost, isLoading: isBookmarking } = useMutation({
-    mutationFn: Api.bookMarkPost,
-    onSuccess: (response, variables) => {
-      const updatedItem0 = { ...item0 };
+  const bookmarkPostMutation = useFeedBookmarkMutation();
 
-      if (response.data && response.data.post) {
-        const post = response.data.post;
-        if (updatedItem0.bookmark?.post) {
-          // Update the bookmark count and bookmarked status based on the response
-          updatedItem0.bookmark.post.bookmarkCount = post.bookmarkCount;
-          updatedItem0.bookmark.post.isBookmarked = !updatedItem0.bookmark.post.isBookmarked;
-        } else {
-          console.error('Bookmark structure is incorrect or post data is missing');
-        }
+  const handleBookmarkResponse = (response: any) => {
+    const updatedItem0 = { ...item0 };
+
+    if (response.data && response.data.post) {
+      const post = response.data.post;
+      if (updatedItem0.bookmark?.post) {
+        // Update the bookmark count and bookmarked status based on the response
+        updatedItem0.bookmark.post.bookmarkCount = post.bookmarkCount;
+        updatedItem0.bookmark.post.isBookmarked = !updatedItem0.bookmark.post.isBookmarked;
       } else {
-        console.error('Unexpected response structure:', response);
+        console.error('Bookmark structure is incorrect or post data is missing');
       }
-      dispatch(updateBookmarkCount(postId));
-      setItem0(updatedItem0);
-    },
-    onError: error => {
-      console.error('Error in bookmarking post:', error);
-    },
-  });
+    } else {
+      console.error('Unexpected response structure:', response);
+    }
+    setItem0(updatedItem0);
+  };
+
+  const isBookmarking = bookmarkPostMutation.isLoading;
 
   const handleBookmarkPost = paramsPostId => {
     if (isBookmarking) return;
-    bookmarkPost({ postId: postId ? postId : paramsPostId });
+    bookmarkPostMutation.mutate(postId ? postId : paramsPostId, {
+      onSuccess: handleBookmarkResponse,
+      onError: error => {
+        console.error('Error in bookmarking post:', error);
+      },
+    });
   };
 
   const openPostSheet = (
@@ -104,17 +104,16 @@ const FeedDetailView = ({ route, navigation }: any) => {
   };
 
   const sharePost = paramsPostId => {
-    if (isloading) return;
+    if (sharePostMutation.isLoading) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
-    mutate(
-      //@ts-ignore
+    sharePostMutation.mutate(
       {
         postId: item0.bookmark?.post?._id ? item0.bookmark?.post?._id : paramsPostId,
         receiver: selectedUsers[0]?._id,
       },
       {
-        onSuccess(data) {
+        onSuccess() {
           // ToastAndroid.showWithGravity(
           //   'Post shared',
           //   ToastAndroid.SHORT,
@@ -129,9 +128,6 @@ const FeedDetailView = ({ route, navigation }: any) => {
             if (updatedItem0.bookmark?.post?.shareCount) {
               updatedItem0.bookmark.post.shareCount += 1;
             }
-            dispatch(
-              updateShareCount(item0.bookmark?.post?._id ? item0.bookmark?.post?._id : paramsPostId)
-            );
             setItem0(updatedItem0);
           } else {
             console.error('Bookmark structure is incorrect or post data is missing');

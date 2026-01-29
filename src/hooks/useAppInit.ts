@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import Api from '../services/Api';
 import { useAppDispatch } from './useAppDispatch';
 import { setUser } from '../store/userDataSlice';
 import { setTokensAndQueryId } from '../store/auth/userSlice';
@@ -10,6 +9,7 @@ import RNBootSplash from 'react-native-bootsplash';
 import { useSelector } from 'react-redux';
 import { tokensSelector } from '../store/auth/userSelectors';
 import { authKeys } from '../api/auth/auth.keys';
+import { authApi } from '../api/auth/auth.api';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
@@ -19,7 +19,7 @@ export const userAppInit = () => {
 
   const { data, isSuccess, isError, isFetching } = useQuery({
     queryKey: authKeys.currentUserProfile(),
-    queryFn: Api.getUserProfile0,
+    queryFn: authApi.getCurrentUserProfile,
     enabled: bootstrapped && !!tokens.token,
     refetchOnMount: false,
   });
@@ -33,7 +33,6 @@ export const userAppInit = () => {
 
     if (result) {
       const { accessToken, refreshToken } = JSON.parse(result);
-      await Api.setToken(accessToken);
       console.log(accessToken, 'popopo');
       dispatch(setTokensAndQueryId({ accessToken, refreshToken }));
       return { accessToken, refreshToken };

@@ -5,15 +5,15 @@ import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { getHitSlop, parseApiError } from '../../../utils/helpers';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';
-import { storage } from '../../../storage/storage';
 import { useDispatch } from 'react-redux';
 import { setTokensAndQueryId } from '../../../store/auth/userSlice';
+import { authApi } from '../../../api/auth/auth.api';
+import { setStoredTokens } from '../../../api/client/authToken';
 
 const EnterOptScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
@@ -41,19 +41,11 @@ const EnterOptScreen = ({ route }: any) => {
   };
 
   const { error, isLoading, mutate } = useMutation({
-    mutationFn: Api.resetPinCodeConfirm,
+    mutationFn: authApi.resetPinCodeConfirm,
     onSuccess: result => {
       console.log(result)
       if (result.msg === 'OTP verified successfully') {
-        storage.set(
-          'tokensAndQueryId',
-          JSON.stringify({
-            accessToken: result?.data?.token,
-            refreshToken: result?.data?.token,
-          })
-        );
-        
-        Api.setToken(result?.data?.token);
+        setStoredTokens({ accessToken: result?.data?.token, refreshToken: result?.data?.token });
         dispatch(
           setTokensAndQueryId({
             accessToken: result?.data?.token,

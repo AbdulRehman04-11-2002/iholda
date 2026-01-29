@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { storage } from '../../../storage/storage';
 import { NavigationProp, RouteProp, useRoute } from '@react-navigation/native';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { parseApiError } from '../../../utils/helpers';
 import messaging from '@react-native-firebase/messaging';
+import { authApi } from '../../../api/auth/auth.api';
+import { setStoredTokens } from '../../../api/client/authToken';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
@@ -33,8 +33,8 @@ export const useSignInActions = () => {
     >
   >();
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
-  const { mutate, isLoading, error } = useMutation({ mutationFn: Api.signIn });
-  const sendCodeMutation = useMutation({ mutationFn: Api.sendCodeForForgotPin });
+  const { mutate, isLoading, error } = useMutation({ mutationFn: authApi.signIn });
+  const sendCodeMutation = useMutation({ mutationFn: authApi.sendCodeForForgotPin });
   const sharedValue = useSharedValue(44);
   const sharedPadding = useSharedValue(40);
   const sharedSpaceHeightValue = useSharedValue(80);
@@ -92,14 +92,7 @@ export const useSignInActions = () => {
       {
         onSuccess: result => {
           console.log(result, 'outputresult')
-          storage.set(
-            'tokensAndQueryId',
-            JSON.stringify({
-              accessToken: result.accessToken,
-              refreshToken: result.refreshToken,
-            })
-          );
-          Api.setToken(result.accessToken);
+          setStoredTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
           dispatch(
             setTokensAndQueryId({
               accessToken: result?.accessToken,
@@ -137,9 +130,8 @@ export const useSignInActions = () => {
                 username: string;
               };
             };
-            
 
-            Api.setToken(userData.accessToken);
+            setStoredTokens({ accessToken: userData.accessToken, refreshToken: userData.refreshToken });
             dispatch(
               setUserInfo({
                 email: userInfo.email,

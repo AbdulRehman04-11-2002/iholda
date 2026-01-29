@@ -11,9 +11,9 @@ import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { parseApiError } from '../../../utils/helpers';
+import { authApi } from '../../../api/auth/auth.api';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 
@@ -22,7 +22,7 @@ const ResetPinScreen = () => {
   const { dispatch, reset } = useNavigation<NavigationProp<AuthStackParamList>>();
   const [password, setPassword] = useState('');
   const [rePassword, setRePassword] = useState('');
-  const { mutate, isLoading, error } = useMutation({ mutationFn: Api.resetPinCodeFromCode });
+  const { mutate, isLoading, error } = useMutation({ mutationFn: authApi.resetPinCodeFromCode });
 
   const disabledButton = !password || !rePassword || password !== rePassword;
 

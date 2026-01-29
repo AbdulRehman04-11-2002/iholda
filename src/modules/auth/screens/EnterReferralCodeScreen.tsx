@@ -14,7 +14,6 @@ import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useMutation } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
-import Api from '../../../services/Api';
 import { userSelector } from '../../../store/auth/userSelectors';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
@@ -24,14 +23,16 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
-import { storage } from '../../../storage/storage';
 import { setUserInfo } from '../../../store/auth/userSlice';
+import { authApi } from '../../../api/auth/auth.api';
+import { setStoredTokens } from '../../../api/client/authToken';
+import { API_BASE_URL } from '../../../api/client/baseUrl';
 
 const EnterReferralCodeScreen = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [referralCode, setReferralCode] = useState('');
   const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
-  const { mutate, error, isLoading } = useMutation({ mutationFn: Api.setReferralCode });
+  const { mutate, error, isLoading } = useMutation({ mutationFn: authApi.setReferralCode });
   const [errorModalText, setErrorModalText] = useState('');
   const userImage = useSelector(userSelector);
   const dispatch = useDispatch();
@@ -49,19 +50,15 @@ const EnterReferralCodeScreen = ({ route }: any) => {
   }
 
   const onContinue = () => {
-    const headers = route.params?.token ? { accessToken: route.params?.token } : {};
     mutate(
-      { referralCode: referralCode.trim(), headers },
+      { referralCode: referralCode.trim(), accessToken: route.params?.token },
       {
         onSuccess: result => {
           if (route.params?.token) {
-            storage.set(
-              'tokensAndQueryId',
-              JSON.stringify({
-                accessToken: route?.params?.token,
-                refreshToken: route?.params?.refreshToken,
-              })
-            );
+            setStoredTokens({
+              accessToken: route?.params?.token,
+              refreshToken: route?.params?.refreshToken,
+            });
             dispatch(
               setUserInfo({
                 ...route.params?.user,
@@ -124,7 +121,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
         };
         formData1.append('photo', image);
 
-        postData(Api.baseUrl + 'user', formData1);
+        postData(`${API_BASE_URL}user`, formData1);
       });
     }
   }, []);

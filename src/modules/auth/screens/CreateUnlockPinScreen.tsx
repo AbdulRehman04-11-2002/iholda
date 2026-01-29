@@ -17,7 +17,8 @@ import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
+import { authApi } from '../../../api/auth/auth.api';
+import { setStoredTokens } from '../../../api/client/authToken';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useMemo } from 'react';
@@ -32,7 +33,6 @@ import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice'
 import { setQrCode } from '../../../store/plastic/userPlasticSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { storage } from '../../../storage/storage';
 import { filterContacts } from '../hooks/useSignInActions';
 
 const privacyPolicyInfo = [
@@ -360,7 +360,7 @@ const CreateUnlockPinScreen = () => {
   const [rePassword, setRePassword] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const { mutate, isLoading, error } = useMutation({ mutationFn: Api.authRegister });
+  const { mutate, isLoading, error } = useMutation({ mutationFn: authApi.authRegister });
   const disabledButton = !password || !rePassword || password !== rePassword;
   const userInfo = useSelector(userSelector);
   const [content, setContent] = useState('');
@@ -402,14 +402,7 @@ const CreateUnlockPinScreen = () => {
                 refreshToken: result?.refreshToken,
               })
             );
-            storage.set(
-              'tokensAndQueryId',
-              JSON.stringify({
-                accessToken: result.accessToken,
-                refreshToken: result.refreshToken,
-              })
-            );
-            Api.setToken(result?.accessToken);
+            setStoredTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
             navigate('EnterReferralCode', {
               token: result?.accessToken,
               refreshToken: result?.refreshToken,

@@ -1,4 +1,10 @@
 /* eslint-disable prettier/prettier */
+/**
+ * Legacy API client (wretch + axios).
+ *
+ * Do not add new usages. New code should use the axios client in `src/api/client/api.ts`
+ * and module APIs in `src/api/**`.
+ */
 import { QUIZ_ID } from '../modules/moments/constants';
 import { UserMoment } from '../modules/profile/types';
 import axios from 'axios';

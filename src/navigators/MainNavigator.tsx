@@ -17,6 +17,7 @@ import Api from '../services/Api';
 import { queryIdSelector, tokensSelector, userSelector } from '../store/auth/userSelectors';
 import socketService from '../services/Socket';
 import colors from '../theme/colors';
+import { usageApi } from '../api/usage/usage.api';
 
 import BottomTabsNavigator from './BottomTabsNavigator';
 import RequestReferenceStackNavigator from '../modules/requestReference/RequestReferenceNavigator';
@@ -111,7 +112,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
 
   const { refetch: refetchInfluenceApi } = useQuery({
     queryKey: ['minsUsageIncrementInfluence'],
-    queryFn: () => Api.minsUsageIncrementInfluence(userData?.user?._id),
+    queryFn: () => usageApi.minsUsageIncrementInfluence(userData?.user?._id),
     enabled: false,
     onSuccess: data => {
       console.log('Influence API hit successfully', data);

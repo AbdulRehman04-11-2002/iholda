@@ -33,9 +33,9 @@ import Sound from 'react-native-sound';
 import React from 'react';
 import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
-import { updateBookmarkCount } from '../../../store/uiSlice';
 import CardSheet from '../../moments/components/CardSheet';
 import ReachargeSheet from '../../moments/components/RechargeSheet';
+import { useFeedBookmarkMutation, useFeedUnbookmarkMutation } from '../../../api/feed/feed.mutation';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -151,8 +151,8 @@ const FeedItem = ({
   const [AppleCount, setAppleCount] = useState(0);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
-  const { mutate: bookmark } = useMutation({ mutationFn: Api.bookMarkPost });
-  const { mutate: unBookmark } = useMutation({ mutationFn: Api.unBookmark });
+  const bookmarkMutation = useFeedBookmarkMutation();
+  const unbookmarkMutation = useFeedUnbookmarkMutation();
   const { mutate: likePost } = useMutation({ mutationFn: Api.likeUnlikePost });
   const { mutate: unLikePost } = useMutation({ mutationFn: Api.UnlikePost });
 
@@ -479,33 +479,27 @@ const FeedItem = ({
           }}
           onPressComment={() => setCommentModal(prev => !prev)}
           onPressBookmark={() =>
-          !bookmarked ?  bookmark(
-              { entity: id, entityType: 'post' },
-              {
-                onSuccess: (data) => {
-                  console.log(data, 'bookmarked');
-                  dispatch(updateBookmarkCount(id));
-                  setBookmarkCount(prev => (prev + 1));
-                  setBookmarked(prev => !prev);
-                },
-                onError: error => {
-                  console.error('Bookmark error:', error);
-                },
-              }
-            ) : unBookmark(
-              { entity: id, entityType: 'post' },
-              {
-              onSuccess: (data) => {
-                console.log(data, 'unbookmarked');
-                dispatch(updateBookmarkCount(id));
-                setBookmarkCount(prev => ( prev - 1 ));
-                setBookmarked(prev => !prev);
-              },
-              onError: error => {
-                console.error('Bookmark error:', error);
-              },
-            }  
-              )
+            !bookmarked
+              ? bookmarkMutation.mutate(id, {
+                  onSuccess: data => {
+                    console.log(data, 'bookmarked');
+                    setBookmarkCount(prev => prev + 1);
+                    setBookmarked(prev => !prev);
+                  },
+                  onError: error => {
+                    console.error('Bookmark error:', error);
+                  },
+                })
+              : unbookmarkMutation.mutate(id, {
+                  onSuccess: data => {
+                    console.log(data, 'unbookmarked');
+                    setBookmarkCount(prev => prev - 1);
+                    setBookmarked(prev => !prev);
+                  },
+                  onError: error => {
+                    console.error('Bookmark error:', error);
+                  },
+                })
           }
           onPressApple={sendGiftData}
         />

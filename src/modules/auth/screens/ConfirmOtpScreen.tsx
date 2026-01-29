@@ -5,7 +5,6 @@ import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { getHitSlop, verticalScale } from '../../../utils/helpers';
 
@@ -15,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { userEmailSelector} from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
 import { VerifyOTPMessage } from '../../../types/AuthTypes';
+import { authApi } from '../../../api/auth/auth.api';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
@@ -35,7 +35,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
   }, []);
 
   const { error, isLoading, mutate } = useMutation({
-    mutationFn: Api.verifyOtp,
+    mutationFn: authApi.verifyOtp,
     onSuccess: result => {
       if (
         result.msg === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
@@ -99,15 +99,6 @@ const ConfirmOtpScreen = ({ route }: any) => {
             {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>
-        {  (
-          <Text
-            className={text({
-              type: 'm13',
-              class: 'text-white text-center mb-2',
-            })}>
-            {Api._otp} is showed for only dev mode
-          </Text>
-        )}
         <Button
           title="Continue"
           type="borderedSolid"

@@ -15,9 +15,6 @@ const userPlasticSlice = createSlice({
       state.data = action.payload;
       state.error = null;
     },
-    setError: (state, action) => {
-      state.error = action.payload;
-    },
     setQrCode: (state, action) => {
       state.qrCode = action.payload;
     },
@@ -33,12 +30,7 @@ export const selectQrCodeData = createSelector(
   qrCode => qrCode,
 );
 
-export const selectUserPlasticDataState = createSelector(
-  [selectUserPlasticData],
-  data => data,
-);
-
-export const {setPlasticSupplyData, setError, setQrCode} =
+export const {setPlasticSupplyData, setQrCode} =
   userPlasticSlice.actions;
 
 export default userPlasticSlice.reducer;

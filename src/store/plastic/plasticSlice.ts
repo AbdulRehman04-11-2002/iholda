@@ -2,7 +2,7 @@ import type {PayloadAction} from '@reduxjs/toolkit';
 import {createSlice} from '@reduxjs/toolkit';
 import {PlasticItemType} from '../../types/PlasticTypes';
 
-export type PlasticState = {
+type PlasticState = {
   plasticId: number | undefined;
   plasticSizes: (PlasticItemType & {count: number})[];
 };
@@ -12,7 +12,7 @@ const initialState: PlasticState = {
   plasticId: undefined,
 };
 
-export const plasticSlice = createSlice({
+const plasticSlice = createSlice({
   name: 'plastic',
   initialState,
   reducers: {

@@ -1,7 +1,7 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
 
-export type modalState = {
+type modalState = {
   visible: boolean;
   buttonText: string;
   buttonText2?: string;
@@ -23,7 +23,7 @@ export const modalInitialState: modalState = {
   closeModal: '',
 };
 
-export const modalSlice = createSlice({
+const modalSlice = createSlice({
   name: 'modal',
   initialState: modalInitialState,
   reducers: {
@@ -48,13 +48,9 @@ export const modalSlice = createSlice({
       state.closeModal = closeModal;
     },
 
-    resetState: state => ({
-      ...state,
-      ...modalInitialState,
-    }),
   },
 });
 
-export const { showModal, resetState } = modalSlice.actions;
+export const { showModal } = modalSlice.actions;
 
 export default modalSlice.reducer;

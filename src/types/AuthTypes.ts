@@ -1,6 +1,6 @@
 import { AuthStackParamList } from '../modules/auth/AuthStackNavigator';
 
-export type _User = {
+type _User = {
   created_at: string;
   friends: [];
   id: number;
@@ -21,13 +21,13 @@ export type _User = {
   user_profile_image: UserProfileImage;
 };
 
-export type Image = {
+type Image = {
   id: number;
   image: string;
   uploaded_at: string;
 };
 
-export type InvitedBy = {
+type InvitedBy = {
   friends: [];
   id: number;
   invited_by: string;
@@ -36,7 +36,7 @@ export type InvitedBy = {
   user_profile_image: [];
 };
 
-export type UserDetails = {
+type UserDetails = {
   date_joined: string;
   date_of_birth: string;
   date_updated: string;
@@ -58,7 +58,7 @@ export type UserDetails = {
   username: string;
 };
 
-export type UserProfileImage = {
+type UserProfileImage = {
   id: number;
   image: string;
   uploaded_at: string;
@@ -77,7 +77,7 @@ export type LoginParameters = {
   password: string;
   email: string;
   countryCode: string;
-  fcmToken: string
+  fcmToken: string;
 };
 
 export type CountryCodeType = {
@@ -127,12 +127,6 @@ export type VerifyEmailBeforeRegisterResponse = {
   navigateTo?: AuthStackParamKeys;
 };
 
-
-export enum VerifyEmailBeforeRegisterMessage {
-  OTP_GENERATED_SUCCESSFULLY = 'OTP generated successfully',
-  EMAIL_IS_EXIST = 'Email is already registered',
-}
-
 export enum VerifyOTPMessage {
   OTP_VERIFIED = 'OTP verified successfully. Proceed with registration.',
   OTP_VERIFIED_USER_NOT_REGISTERED = 'otp verified but user is not registered',
@@ -158,7 +152,7 @@ export type SignInResponseDataType = {
   user: User;
 };
 
-export type PlasticAgent = {
+type PlasticAgent = {
   dropoffLocation: {
     type: string;
     coordinates: [number, number];
@@ -239,7 +233,7 @@ export type User = {
   userQrCode: string;
 };
 
-export type LocationType = {
+type LocationType = {
   type: string;
   coordinates: number[];
 };

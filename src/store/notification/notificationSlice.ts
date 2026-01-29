@@ -7,14 +7,11 @@ const notificationsSlice = createSlice({
     selectedNotification: null,
   },
   reducers: {
-    setNotifications: (state, action) => {
-      state.data = action.payload;
-    },
     selectNotification: (state, action) => {
       state.selectedNotification = action.payload;
     },
   },
 });
 
-export const { setNotifications, selectNotification } = notificationsSlice.actions;
+export const { selectNotification } = notificationsSlice.actions;
 export default notificationsSlice.reducer;

@@ -9,9 +9,9 @@ export type progressState = {
   userId: string;
 };
 
-export const progressInitialState: progressState[] = [];
+const progressInitialState: progressState[] = [];
 
-export const modalSlice = createSlice({
+const modalSlice = createSlice({
   name: 'chatProgress',
   initialState: progressInitialState,
   reducers: {

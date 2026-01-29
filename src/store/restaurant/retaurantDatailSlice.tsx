@@ -12,7 +12,7 @@ const initialState: InitialState = {
   itemQuantities: {},
 };
 
-export const retaurantDatailSlice = createSlice({
+const retaurantDatailSlice = createSlice({
   name: 'retaurantDatail',
   initialState,
   reducers: {
@@ -51,6 +51,5 @@ export const retaurantDatailSlice = createSlice({
 
 export const { setRestaurantCardItems, removeRestaurantCardItems, adjustItemQuantity } =
   retaurantDatailSlice.actions;
-export const retaurantDatailSlector = (state: any) => state.restaurantReview;
 
 export default retaurantDatailSlice.reducer;

@@ -6,7 +6,7 @@ import {
 import { WithdrawSuccessfulScreen } from './screens/WithdrawSuccessfulScreen';
 import { CashoutProfileScreen } from './screens/CashoutProfileScreen';
 
-export type WalletStackParamList = {
+type WalletStackParamList = {
   Cashout: undefined;
   WithdrawSuccessful: undefined;
 };

@@ -78,7 +78,7 @@ const WarningIcon = (props: SvgProps) => (
   </Svg>
 );
 
-export const CrossIcon = (props: SvgProps) => (
+const CrossIcon = (props: SvgProps) => (
   <Svg className="ionicon" viewBox="0 0 512 512" width={32} height={32} {...props}>
     <Path
       fill={props.color || 'black'}
@@ -300,7 +300,7 @@ const ShareIcon = (props: SvgProps) => (
   </Svg>
 );
 
-export const SearchIcon = (props: SvgProps) => (
+const SearchIcon = (props: SvgProps) => (
   <Svg width={30} height={24} fill="none" viewBox="0 0 30 24" {...props}>
     <G filter="url(#a)">
       <Path

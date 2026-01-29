@@ -16,7 +16,7 @@ import BasicVerificationSubmited from './screens/BasicVerificationSubmited';
 import MetPeople from './screens/MetPeople';
 import MomentsStackNavigator from '../moments/MomentsStackNavigator';
 
-export type RequestReferenceStackParamList = {
+type RequestReferenceStackParamList = {
   Summary: undefined;
   BasicVerificationOne: undefined;
   BasicVerificationTwo: undefined;

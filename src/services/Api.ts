@@ -9,11 +9,20 @@ import {
   SignUpResponse,
   VerifyOTPMessage,
   VerifyOTPResponse,
-  VerifyEmailBeforeRegisterMessage,
   VerifyEmailBeforeRegisterResponse,
-  
 } from '../types/AuthTypes';
-import { BookmarkApiResponse, BookmarkResponse, Join2SaveApiResponse, Join2SaveResponse, ProductDetailApiResponse, ProductDetailResponse, RemoveWishlistApiResponse, RemoveWishlistResponse, WishlistApiResponse, WishlistResponse } from '../types/ProductTypes';
+import {
+  BookmarkApiResponse,
+  BookmarkResponse,
+  Join2SaveApiResponse,
+  Join2SaveResponse,
+  ProductDetailApiResponse,
+  ProductDetailResponse,
+  RemoveWishlistApiResponse,
+  RemoveWishlistResponse,
+  WishlistApiResponse,
+  WishlistResponse,
+} from '../types/ProductTypes';
 import { CommunityRankItemType } from '../types/LeaderBoardTypes';
 import { GetMomentsResponseType, PostMomentsResponse } from '../types/MomentsTypes';
 import {
@@ -93,18 +102,18 @@ class ApiClass {
     if (filePath.startsWith('file://')) {
       return filePath.replace('file://', '');
     }
-    
+
     if (filePath.startsWith('ReactNativeBlobUtil-file://')) {
       return filePath.replace('ReactNativeBlobUtil-file://', '');
     }
-    
+
     if (filePath.startsWith('content://')) {
       // For Android content URIs, copy to a temp file
       const tempPath = `${RNFetchBlob.fs.dirs.CacheDir}/temp_file_${Date.now()}.jpg`;
       await RNFetchBlob.fs.cp(filePath, tempPath);
       return tempPath;
     }
-    
+
     return filePath;
   }
 
@@ -131,10 +140,8 @@ class ApiClass {
 
     // Handle FormData object
     if (formData._parts && formData._parts.length > 0) {
-      const filePart = formData._parts.find((part: any) => 
-        fieldNames.includes(part[0])
-      );
-      
+      const filePart = formData._parts.find((part: any) => fieldNames.includes(part[0]));
+
       if (filePart && filePart[1]) {
         const file = filePart[1];
         return {
@@ -194,7 +201,7 @@ class ApiClass {
       .post({
         email,
         role: 'user',
-        type: 'REGISTER'
+        type: 'REGISTER',
       })
       .json((result): VerifyEmailBeforeRegisterResponse => {
         this._otp = result.data.otp;
@@ -205,7 +212,7 @@ class ApiClass {
         };
       })
       .catch(err => {
-        const error = JSON.parse(err.message)
+        const error = JSON.parse(err.message);
         if (error?.status === false) {
           return {
             navigateTo: 'SignIn',
@@ -214,327 +221,328 @@ class ApiClass {
         }
         throw error;
       });
-      toggleFriendOrderStatus = async ({
+  toggleFriendOrderStatus = async ({
+    orderId,
+    status,
+  }: {
+    orderId: string;
+    status: 'accepted' | 'rejected';
+  }): Promise<any> =>
+    await this.externalApi
+      .url('user/toggle-friend-order')
+      .put({
         orderId,
-        status
-      }: {
-        orderId: string;
-        status: 'accepted' | 'rejected';
-      }): Promise<any> =>
-        await this.externalApi
-          .url('user/toggle-friend-order')
-          .put({
-            orderId,
-            status
-          })
-          .json((result): any => {
-            return {
-              message: result.message,
-              data: result.data,
-              success: result.statusCode === 200
-            };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            return {
-              success: false,
-              message: error?.message || 'An error occurred',
-            };
-          });
-
-      getProductDetail = async (productId: string): Promise<ProductDetailApiResponse> => {
-        return await this.externalApi
-          .url(`products/${productId}`)
-          .get()
-          .json((result: ProductDetailResponse) => {
-            return {
-              product: result.data.product,
-              variants: result.data.variants,
-              message: result.msg,
-              wishlist: result.data.wishlist,
-              join2save: result.data.join2save
-            };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              return {
-                message: error.msg || 'Failed to fetch product details',
-                product: null,
-                variants: [],
-                wishlist: [],
-                join2save: undefined
-              };
-            }
-            throw error;
-          });
-      };  
-
-      getJoin2SaveForProduct = async (variantId: string): Promise<Join2SaveApiResponse> => {
-        return await this.externalApi
-          .url(`join-to-save?productVariant=${variantId}`)
-          .get()
-          .json((result: Join2SaveResponse) => {
-            return {
-              status: result.status,
-              message: result.msg,
-              data: {
-                joinToSave: result.data.joinToSave || [],
-                pagination: result.data.pagination
-              }
-            };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              return {
-                status: false,
-                message: error.msg || 'Failed to fetch Join 2 Save information',
-                data: {
-                  joinToSave: [],
-                  pagination: {
-                    totalItems: 0,
-                    perPage: 10,
-                    currentPage: 1,
-                    totalPages: 1,
-                    pagingCounter: 1,
-                    hasPrevPage: false,
-                    hasNextPage: false,
-                    prevPage: null,
-                    nextPage: null
-                  }
-                }
-              };
-            }
-            throw error;
-          });
-      };
-      
-      addToWishList = async (productId: string): Promise<WishlistApiResponse> => {
-        return await this.externalApi
-          .url('wishlist')
-          .post({
-            product: productId
-          })
-          .json((result: WishlistResponse) => {
-            return {
-              message: result.msg,
-              wishlistItem: result.data,
-              status: result.status
-            };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              return {
-                message: error.msg || 'Failed to add product to wishlist',
-                wishlistItem: null,
-                status: false
-              };
-            }
-            throw error;
-          });
-      };
-      createJoin2Save = async (productId: string, shopId: string): Promise<any> => {
-        return await this.externalApi
-          .url('join-to-save/')
-          .post({
-            shop: shopId,
-            product: productId
-          })
-          .json((result: any) => {
-            return {
-              message: result.msg,
-              join2SaveGroup: result.data,
-              status: result.status
-            };
-          })
-          .catch(err => {
-            try {
-              const error = JSON.parse(err.message);
-              if (error?.status === false) {
-                return {
-                  message: error.msg || 'Failed to create Join2Save group',
-                  join2SaveGroup: null,
-                  status: false
-                };
-              }
-              throw error;
-            } catch {
-              return {
-                message: 'An unexpected error occurred',
-                join2SaveGroup: null,
-                status: false
-              };
-            }
-          });
-      };
-      joinToSaveGroup = async (joinToSaveId: string, shopId: string): Promise<any> => {
-        return await this.externalApi
-          .url('join-to-save/join')
-          .post({
-            joinToSaveId: joinToSaveId,
-            shop: shopId
-          })
-          .json((result: any) => {
-            return {
-              message: result.msg,
-              joinToSaveItem: result.data,
-              status: result.status
-            };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              return {
-                message: error.msg || 'Failed to join the group',
-                joinToSaveItem: null,
-                status: false
-              };
-            }
-            throw error;
-          });
-      };
-      removeFromWishList = async (wishlistItemId: string): Promise<RemoveWishlistApiResponse> => {
-        return await this.externalApi 
-          .url(`wishlist/remove-wish/${wishlistItemId}`)
-          .put()
-          .json((result: RemoveWishlistResponse) => {
-            return {
-              message: result.msg,
-              status: result.status
-            };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              return {
-                message: error.msg || 'Failed to remove product from wishlist',
-                status: false
-              };
-            }
-            throw error;
-          });
-      };
-
-      
-      
-      placeOrder = async (orderData: any): Promise<any> => {
-        return await this.externalApi
-          .url('user/place-order')
-          .post(orderData)
-          .json((result: any) => {
-            return {
-              message: result.message,
-              status: result.statusCode,
-              orderData: result.data // Include order data for confirmation screen
-            };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              return {
-                message: error.msg || 'Failed to place order',
-                status: false
-              };
-            }
-            throw error;
-          });
-      };
-
-      // In your API service file (e.g., services/Api.ts)
-
-getOrderDetails = async (orderId: string): Promise<any> => {
-  return await this.externalApi
-    .url(`user/get-order/${orderId}`)
-    .get()
-    .json((result: any) => {
-      return {
-        message: result.message,
-        status: result.statusCode,
-        orderData: result.data.order // Extract order data from response
-      };
-    })
-    .catch(err => {
-      let error;
-      try {
-        error = JSON.parse(err.message);
-      } catch (e) {
-        error = { status: false, msg: 'Failed to parse error' };
-      }
-      
-      if (error?.status === false) {
+        status,
+      })
+      .json((result): any => {
         return {
-          message: error.msg || 'Failed to fetch order details',
-          status: false
+          message: result.message,
+          data: result.data,
+          success: result.statusCode === 200,
         };
-      }
-      throw error;
-    });
-};
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        return {
+          success: false,
+          message: error?.message || 'An error occurred',
+        };
+      });
 
-      removeBookmark = async (bookmarkId: string): Promise<any> => {
-        // Make sure we have the current token
-        const authToken = this.token;
-        
-        return axios.delete(`${this.baseUrl}bookmark`, {
-          data: {entity: bookmarkId, entityType: 'product'},
-          headers: {
-            'Content-Type': 'application/json',
-            accessToken: authToken,
-          }
-        }).then(response => {
+  getProductDetail = async (productId: string): Promise<ProductDetailApiResponse> => {
+    return await this.externalApi
+      .url(`products/${productId}`)
+      .get()
+      .json((result: ProductDetailResponse) => {
+        return {
+          product: result.data.product,
+          variants: result.data.variants,
+          message: result.msg,
+          wishlist: result.data.wishlist,
+          join2save: result.data.join2save,
+        };
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        if (error?.status === false) {
           return {
-            message: response.data.msg,
-            status: response.data.status
+            message: error.msg || 'Failed to fetch product details',
+            product: null,
+            variants: [],
+            wishlist: [],
+            join2save: undefined,
           };
-        }).catch(err => {
-          const error = err.response?.data || JSON.parse(err.message);
+        }
+        throw error;
+      });
+  };
+
+  getJoin2SaveForProduct = async (variantId: string): Promise<Join2SaveApiResponse> => {
+    return await this.externalApi
+      .url(`join-to-save?productVariant=${variantId}`)
+      .get()
+      .json((result: Join2SaveResponse) => {
+        return {
+          status: result.status,
+          message: result.msg,
+          data: {
+            joinToSave: result.data.joinToSave || [],
+            pagination: result.data.pagination,
+          },
+        };
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        if (error?.status === false) {
+          return {
+            status: false,
+            message: error.msg || 'Failed to fetch Join 2 Save information',
+            data: {
+              joinToSave: [],
+              pagination: {
+                totalItems: 0,
+                perPage: 10,
+                currentPage: 1,
+                totalPages: 1,
+                pagingCounter: 1,
+                hasPrevPage: false,
+                hasNextPage: false,
+                prevPage: null,
+                nextPage: null,
+              },
+            },
+          };
+        }
+        throw error;
+      });
+  };
+
+  addToWishList = async (productId: string): Promise<WishlistApiResponse> => {
+    return await this.externalApi
+      .url('wishlist')
+      .post({
+        product: productId,
+      })
+      .json((result: WishlistResponse) => {
+        return {
+          message: result.msg,
+          wishlistItem: result.data,
+          status: result.status,
+        };
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        if (error?.status === false) {
+          return {
+            message: error.msg || 'Failed to add product to wishlist',
+            wishlistItem: null,
+            status: false,
+          };
+        }
+        throw error;
+      });
+  };
+  createJoin2Save = async (productId: string, shopId: string): Promise<any> => {
+    return await this.externalApi
+      .url('join-to-save/')
+      .post({
+        shop: shopId,
+        product: productId,
+      })
+      .json((result: any) => {
+        return {
+          message: result.msg,
+          join2SaveGroup: result.data,
+          status: result.status,
+        };
+      })
+      .catch(err => {
+        try {
+          const error = JSON.parse(err.message);
           if (error?.status === false) {
             return {
-              message: error.msg || 'Failed to remove bookmark',
-              status: false
+              message: error.msg || 'Failed to create Join2Save group',
+              join2SaveGroup: null,
+              status: false,
             };
           }
           throw error;
-        });
-      };
+        } catch {
+          return {
+            message: 'An unexpected error occurred',
+            join2SaveGroup: null,
+            status: false,
+          };
+        }
+      });
+  };
+  joinToSaveGroup = async (joinToSaveId: string, shopId: string): Promise<any> => {
+    return await this.externalApi
+      .url('join-to-save/join')
+      .post({
+        joinToSaveId: joinToSaveId,
+        shop: shopId,
+      })
+      .json((result: any) => {
+        return {
+          message: result.msg,
+          joinToSaveItem: result.data,
+          status: result.status,
+        };
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        if (error?.status === false) {
+          return {
+            message: error.msg || 'Failed to join the group',
+            joinToSaveItem: null,
+            status: false,
+          };
+        }
+        throw error;
+      });
+  };
+  removeFromWishList = async (wishlistItemId: string): Promise<RemoveWishlistApiResponse> => {
+    return await this.externalApi
+      .url(`wishlist/remove-wish/${wishlistItemId}`)
+      .put()
+      .json((result: RemoveWishlistResponse) => {
+        return {
+          message: result.msg,
+          status: result.status,
+        };
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        if (error?.status === false) {
+          return {
+            message: error.msg || 'Failed to remove product from wishlist',
+            status: false,
+          };
+        }
+        throw error;
+      });
+  };
 
-      addToBookmark = async (entityId: string, entityType: string): Promise<BookmarkApiResponse> => {
-        return await this.externalApi
-          .url('bookmark')
-          .post({
-            entity: entityId,
-            entityType: entityType
-          })
-          .json((result: BookmarkResponse) => {
+  placeOrder = async (orderData: any): Promise<any> => {
+    return await this.externalApi
+      .url('user/place-order')
+      .post(orderData)
+      .json((result: any) => {
+        return {
+          message: result.message,
+          status: result.statusCode,
+          orderData: result.data, // Include order data for confirmation screen
+        };
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        if (error?.status === false) {
+          return {
+            message: error.msg || 'Failed to place order',
+            status: false,
+          };
+        }
+        throw error;
+      });
+  };
+
+  // In your API service file (e.g., services/Api.ts)
+
+  getOrderDetails = async (orderId: string): Promise<any> => {
+    return await this.externalApi
+      .url(`user/get-order/${orderId}`)
+      .get()
+      .json((result: any) => {
+        return {
+          message: result.message,
+          status: result.statusCode,
+          orderData: result.data.order, // Extract order data from response
+        };
+      })
+      .catch(err => {
+        let error;
+        try {
+          error = JSON.parse(err.message);
+        } catch (e) {
+          error = { status: false, msg: 'Failed to parse error' };
+        }
+
+        if (error?.status === false) {
+          return {
+            message: error.msg || 'Failed to fetch order details',
+            status: false,
+          };
+        }
+        throw error;
+      });
+  };
+
+  removeBookmark = async (bookmarkId: string): Promise<any> => {
+    // Make sure we have the current token
+    const authToken = this.token;
+
+    return axios
+      .delete(`${this.baseUrl}bookmark`, {
+        data: { entity: bookmarkId, entityType: 'product' },
+        headers: {
+          'Content-Type': 'application/json',
+          accessToken: authToken,
+        },
+      })
+      .then(response => {
+        return {
+          message: response.data.msg,
+          status: response.data.status,
+        };
+      })
+      .catch(err => {
+        const error = err.response?.data || JSON.parse(err.message);
+        if (error?.status === false) {
+          return {
+            message: error.msg || 'Failed to remove bookmark',
+            status: false,
+          };
+        }
+        throw error;
+      });
+  };
+
+  addToBookmark = async (entityId: string, entityType: string): Promise<BookmarkApiResponse> => {
+    return await this.externalApi
+      .url('bookmark')
+      .post({
+        entity: entityId,
+        entityType: entityType,
+      })
+      .json((result: BookmarkResponse) => {
+        return {
+          message: result.msg,
+          bookmarkItem: result.data,
+          status: result.status,
+        };
+      })
+      .catch(err => {
+        const error = JSON.parse(err.message);
+        if (error?.status === false) {
+          // Handle case where bookmark already exists
+          if (error.code === 400 && error.data === 'Bookmark Already Exist') {
             return {
-              message: result.msg,
-              bookmarkItem: result.data,
-              status: result.status
+              message: error.data,
+              bookmarkItem: null,
+              status: false,
             };
-          })
-          .catch(err => {
-            const error = JSON.parse(err.message);
-            if (error?.status === false) {
-              // Handle case where bookmark already exists
-              if (error.code === 400 && error.data === "Bookmark Already Exist") {
-                return {
-                  message: error.data,
-                  bookmarkItem: null,
-                  status: false
-                };
-              }
-              return {
-                message: error.msg || 'Failed to add bookmark',
-                bookmarkItem: null,
-                status: false
-              };
-            }
-            throw error;
-          });
-      };  
-  verifyOtp = async ({ otp, email }: { otp: string, email:string}) =>
+          }
+          return {
+            message: error.msg || 'Failed to add bookmark',
+            bookmarkItem: null,
+            status: false,
+          };
+        }
+        throw error;
+      });
+  };
+  verifyOtp = async ({ otp, email }: { otp: string; email: string }) =>
     await this.externalApi
       .url('otp/verify')
       .put({ otp, type: 'REGISTER', email })
@@ -559,7 +567,6 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     password,
     countryCode,
     fcmToken,
-  
   }: LoginParameters): Promise<SignInResponseType> =>
     await this.externalApi
       .url('auth/login')
@@ -568,7 +575,6 @@ getOrderDetails = async (orderId: string): Promise<any> => {
         password: password,
         fcmToken: fcmToken,
         role: 'user',
-       
       })
       .json((result: SignInResponseType) => {
         this.token = result.accessToken;
@@ -590,7 +596,6 @@ getOrderDetails = async (orderId: string): Promise<any> => {
 
         return result;
       });
-      
 
   resetPasswordToken = async ({ phone }: { phone: string }) => {
     try {
@@ -608,40 +613,41 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       .post({ otp })
       .json((result: LoginResponse) => result);
 
-      uploadImage = async (imageData: any) => {
-        try {
-          const { filePath: rawPath, fileName, fileType } = this.extractFileInfo(
-            imageData,
-            ['images', 'image'],
-            'profile_image.jpg'
-          );
-          
-          const normalizedPath = await this.normalizeFilePath(rawPath);
-          const uploadUrl = `${this.baseUrl}media/image`;
-          const result = await this.uploadFileWithBlob(
-            uploadUrl,
-            normalizedPath,
-            fileName,
-            fileType,
-            'images'
-          );
-          
-          if (!result.status || result.code !== 200) {
-            throw new Error(result.msg || 'Failed to upload image');
-          }
-          
-          return result.data[0];
-        } catch (error) {
-          console.error('Error in uploadImage:', error);
-          throw error;
-        }
+  uploadImage = async (imageData: any) => {
+    try {
+      const {
+        filePath: rawPath,
+        fileName,
+        fileType,
+      } = this.extractFileInfo(imageData, ['images', 'image'], 'profile_image.jpg');
+
+      const normalizedPath = await this.normalizeFilePath(rawPath);
+      const uploadUrl = `${this.baseUrl}media/image`;
+      const result = await this.uploadFileWithBlob(
+        uploadUrl,
+        normalizedPath,
+        fileName,
+        fileType,
+        'images'
+      );
+
+      if (!result.status || result.code !== 200) {
+        throw new Error(result.msg || 'Failed to upload image');
       }
+
+      return result.data[0];
+    } catch (error) {
+      console.error('Error in uploadImage:', error);
+      throw error;
+    }
+  };
 
   updateUsername = async ({ username }: { username: string }): Promise<unknown> =>
     await this.externalApi
       .url(`user/check-username`)
-      .post({ userName:username })
-      .json(result => result).catch(err => {
+      .post({ userName: username })
+      .json(result => result)
+      .catch(err => {
         throw { message: JSON.parse(err.message)?.data || JSON.parse(err.message)?.message };
       });
 
@@ -651,24 +657,18 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       .post({ pin })
       .json(result => result);
 
-  authRegister = async ({
-    username,
-    email,
-    password,
-    fcmToken,
-    photo
-  }: any) => {
-    console.log(username,email,password,fcmToken)
+  authRegister = async ({ username, email, password, fcmToken, photo }: any) => {
+    console.log(username, email, password, fcmToken);
     try {
       return await this.externalApi
         .url('auth/register')
         .post({
-          userName:username,
+          userName: username,
           role: 'user',
           email,
           password,
           fcmToken,
-          photo
+          photo,
         })
         .json(result => {
           return result;
@@ -797,15 +797,16 @@ getOrderDetails = async (orderId: string): Promise<any> => {
         return result;
       });
 
-  resetPinCodeConfirm = async ({ code, email }: {  code: string, email: string }) =>
+  resetPinCodeConfirm = async ({ code, email }: { code: string; email: string }) =>
     await this.externalApi
       .url('otp/verify')
       .put({ otp: code, email, type: 'RESET' })
       .json(result => {
         console.log(result, 'cohewoihdoiehoid');
         return result;
-      }).catch(err => {
-        console.log(err)
+      })
+      .catch(err => {
+        console.log(err);
         throw { message: JSON.parse(err.message)?.data };
       });
 
@@ -1076,7 +1077,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
         return result;
       });
 
- deleteAccount = async () => {
+  deleteAccount = async () => {
     try {
       const result = await this.externalApi
         .url('user/remove-account')
@@ -1085,14 +1086,14 @@ getOrderDetails = async (orderId: string): Promise<any> => {
         })
         .delete()
         .json();
-      
+
       console.log(result);
       return { success: true, data: result };
     } catch (err) {
       console.log(err, 'error');
       // Parse the error correctly
       let errorMessage = 'Something went wrong';
-      
+
       if (err.response) {
         try {
           // Try to parse the error response
@@ -1105,7 +1106,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       } else if (err.message) {
         errorMessage = err.message;
       }
-      
+
       return { success: false, error: errorMessage };
     }
   };
@@ -1294,7 +1295,9 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     }
   };
 
-  verifyPaystackPayment = async (reference: string): Promise<{
+  verifyPaystackPayment = async (
+    reference: string
+  ): Promise<{
     status: boolean;
     message: string;
     data?: any;
@@ -1429,7 +1432,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     await this.externalApi
       .url('social/following-list')
       .headers({
-        accessToken: this.token
+        accessToken: this.token,
       })
       .get()
       .json(result => result);
@@ -1597,33 +1600,27 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       .get()
       .json(result => result.data.data);
 
-      uploadPhoto = async (formData: FormData | any): Promise<any> => {
-        try {
-          const { filePath: rawPath, fileName, fileType } = this.extractFileInfo(
-            formData,
-            ['images', 'image'],
-            'image.jpg'
-          );
-          
-          const normalizedPath = await this.normalizeFilePath(rawPath);
-          const uploadUrl = `${this.baseUrl}media/image`;
-          
-          return await this.uploadFileWithBlob(
-            uploadUrl,
-            normalizedPath,
-            fileName,
-            fileType,
-            'images'
-          );
-        } catch (error) {
-          console.error('API uploadPhoto error:', error);
-          throw error;
-        }
-      };
-      getFeed = async ({
+  uploadPhoto = async (formData: FormData | any): Promise<any> => {
+    try {
+      const {
+        filePath: rawPath,
+        fileName,
+        fileType,
+      } = this.extractFileInfo(formData, ['images', 'image'], 'image.jpg');
+
+      const normalizedPath = await this.normalizeFilePath(rawPath);
+      const uploadUrl = `${this.baseUrl}media/image`;
+
+      return await this.uploadFileWithBlob(uploadUrl, normalizedPath, fileName, fileType, 'images');
+    } catch (error) {
+      console.error('API uploadPhoto error:', error);
+      throw error;
+    }
+  };
+  getFeed = async ({
     pageParam = 1,
     token,
-    feedType = ''
+    feedType = '',
   }: {
     pageParam?: number;
     token: string;
@@ -1633,7 +1630,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     if (feedType) {
       url += `&feedType=${feedType}`;
     }
-    console.log(url, 'feedUrl')
+    console.log(url, 'feedUrl');
     const response: any = await this.externalApi
       .url(`post/?page=${pageParam}&feedType=${feedType}`)
       .headers({
@@ -1641,7 +1638,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       })
       .get()
       .json();
-    
+
     return {
       posts: response.data.posts,
       nextPage: response.data.pagination.nextPage,
@@ -1676,22 +1673,16 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     formData: FormData | any;
   }): Promise<any> => {
     try {
-      const { filePath: rawPath, fileName, fileType } = this.extractFileInfo(
-        formData,
-        ['selfie', 'image', 'photo'],
-        'selfie.jpg'
-      );
-      
-      const normalizedPath = await this.normalizeFilePath(rawPath);
-      const uploadUrl = `${this.baseUrl}user/verify-selfie`;
-      
-      return await this.uploadFileWithBlob(
-        uploadUrl,
-        normalizedPath,
+      const {
+        filePath: rawPath,
         fileName,
         fileType,
-        'selfie'
-      );
+      } = this.extractFileInfo(formData, ['selfie', 'image', 'photo'], 'selfie.jpg');
+
+      const normalizedPath = await this.normalizeFilePath(rawPath);
+      const uploadUrl = `${this.baseUrl}user/verify-selfie`;
+
+      return await this.uploadFileWithBlob(uploadUrl, normalizedPath, fileName, fileType, 'selfie');
     } catch (error) {
       console.error('API verifySelfie error:', error);
       throw error;
@@ -1780,8 +1771,8 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     await this.externalApi
       .url(`met/users${userId ? `?userId=${userId}` : ''}`)
       .headers({
-         ...this._getAuthorization(),
-       })
+        ...this._getAuthorization(),
+      })
       .get()
       .json(result => result);
 
@@ -1804,17 +1795,17 @@ getOrderDetails = async (orderId: string): Promise<any> => {
   getMets0 = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('met/users')
-       .headers({
-         ...this._getAuthorization(),
-       })
+      .headers({
+        ...this._getAuthorization(),
+      })
       .get()
       .json(result => result);
   getSuggestions = async (): Promise<{ data: any }> =>
     await this.externalApi
       .url('user/suggestions')
-       .headers({
-         ...this._getAuthorization(),
-       })
+      .headers({
+        ...this._getAuthorization(),
+      })
       .get()
       .json(result => result);
 
@@ -1844,7 +1835,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       .url(`notification?page=${pageParam}`)
       .get()
       .json(data => {
-        console.log(data, 'notificationData')
+        console.log(data, 'notificationData');
         return {
           data: data.data.data,
           nextPage: data.data.pagination?.nextPage ?? null,
@@ -1884,7 +1875,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       // })
       .post(reqBody)
       .json(result => result);
-  bookMarkPost = async (reqBody: { entity: string, entityType: string }): Promise<any> => {
+  bookMarkPost = async (reqBody: { entity: string; entityType: string }): Promise<any> => {
     try {
       const result = await this.externalApi
         .url('bookmark/')
@@ -1920,7 +1911,7 @@ getOrderDetails = async (orderId: string): Promise<any> => {
   //     })
   //     .put(reqBody)
   //     .json(result => result);
-  likeUnlikePost = async (reqBody: { entity: string, entityType: string }): Promise<any> =>
+  likeUnlikePost = async (reqBody: { entity: string; entityType: string }): Promise<any> =>
     await this.externalApi
       .url(`post/boost-like/${reqBody.entity}`)
       // .headers({
@@ -1928,57 +1919,59 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       // })
       .put()
       .json(result => result);
-      // Fix for the wretch implementation
-      UnlikePost = async (reqBody: { entity: string, entityType: string }) => {
-        // Make sure we have the current token
-        const auhttoken = this.token;
-        
-        
-        return axios.delete(`${this.baseUrl}like`, {
-          data: reqBody, // This is how you send a body with DELETE in axios
-          headers: {
-            'Content-Type': 'application/json',
-            // Use the proper Authorization format - likely Bearer token
-            
-              accessToken: auhttoken,
-          
-          }
-        }).then(response => response.data);
-      }
-      likeComment = async (commentId: string): Promise<any> =>
-        await this.externalApi
-          .url('like')
-          .put({ entity: commentId, entityType: 'comment' })
-          .json(result => result);
-      
-      unlikeComment = async (commentId: string): Promise<any> => {
-        const authToken = this.token;
-        
-        return axios.delete(`${this.baseUrl}like`, {
-          data: { entity: commentId, entityType: 'comment' },
-          headers: {
-            'Content-Type': 'application/json',
-            accessToken: authToken,
-          }
-        }).then(response => response.data);
-      }
+  // Fix for the wretch implementation
+  UnlikePost = async (reqBody: { entity: string; entityType: string }) => {
+    // Make sure we have the current token
+    const auhttoken = this.token;
 
-      unBookmark = async (reqBody: { entity: string, entityType: string }) => {
-        // Make sure we have the current token
-        const auhttoken = this.token;
-        
-        
-        return axios.delete(`${this.baseUrl}bookmark`, {
-          data: reqBody, // This is how you send a body with DELETE in axios
-          headers: {
-            'Content-Type': 'application/json',
-            // Use the proper Authorization format - likely Bearer token
-            
-              accessToken: auhttoken,
-          
-          }
-        }).then(response => response.data);
-      }
+    return axios
+      .delete(`${this.baseUrl}like`, {
+        data: reqBody, // This is how you send a body with DELETE in axios
+        headers: {
+          'Content-Type': 'application/json',
+          // Use the proper Authorization format - likely Bearer token
+
+          accessToken: auhttoken,
+        },
+      })
+      .then(response => response.data);
+  };
+  likeComment = async (commentId: string): Promise<any> =>
+    await this.externalApi
+      .url('like')
+      .put({ entity: commentId, entityType: 'comment' })
+      .json(result => result);
+
+  unlikeComment = async (commentId: string): Promise<any> => {
+    const authToken = this.token;
+
+    return axios
+      .delete(`${this.baseUrl}like`, {
+        data: { entity: commentId, entityType: 'comment' },
+        headers: {
+          'Content-Type': 'application/json',
+          accessToken: authToken,
+        },
+      })
+      .then(response => response.data);
+  };
+
+  unBookmark = async (reqBody: { entity: string; entityType: string }) => {
+    // Make sure we have the current token
+    const auhttoken = this.token;
+
+    return axios
+      .delete(`${this.baseUrl}bookmark`, {
+        data: reqBody, // This is how you send a body with DELETE in axios
+        headers: {
+          'Content-Type': 'application/json',
+          // Use the proper Authorization format - likely Bearer token
+
+          accessToken: auhttoken,
+        },
+      })
+      .then(response => response.data);
+  };
 
   getPlasticRescued = async (userId: any, page = 1, limit = 10) => {
     try {
@@ -2259,15 +2252,27 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     }
   };
 
-  agoraToken = async ({ channelName, role, userId }: { channelName: string; role: string; userId: string }) => {
+  agoraToken = async ({
+    channelName,
+    role,
+    userId,
+  }: {
+    channelName: string;
+    role: string;
+    userId: string;
+  }) => {
     console.log('agora token', channelName, role);
     try {
       const url = `goLive/get-agora-token`;
-      //pass acess token in header 
+      //pass acess token in header
       const headers = {
         accessToken: this.token,
       };
-      const response = await this.externalApi.url(url).headers(headers).post({ channelName, role, userId }).json();
+      const response = await this.externalApi
+        .url(url)
+        .headers(headers)
+        .post({ channelName, role, userId })
+        .json();
       console.log('🚀 ~ ApiClass ~ response:', response);
       return response;
     } catch (error) {
@@ -2300,7 +2305,6 @@ getOrderDetails = async (orderId: string): Promise<any> => {
       throw error;
     }
   };
-
 
   leaveStram = async ({ channelName }: { channelName: string }) => {
     console.log('leaveStram', channelName);
@@ -2343,7 +2347,11 @@ getOrderDetails = async (orderId: string): Promise<any> => {
     console.log('🚀 ~ ApiClass ~ getHashTags= ~ name:', name);
     try {
       const url = `hashtag/${name}`;
-      const response = await this.externalApi.url(url).headers(this._getAuthorization()).get().json();
+      const response = await this.externalApi
+        .url(url)
+        .headers(this._getAuthorization())
+        .get()
+        .json();
       console.log('🚀 ~ ApiClass ~ getPandingRequest= ~ response:', response);
       return response;
     } catch (error) {

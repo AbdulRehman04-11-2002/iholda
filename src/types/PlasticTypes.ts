@@ -32,7 +32,7 @@ export type DropOffLocationItemType = {
   updated_at: string;
 };
 
-export type Address = {
+type Address = {
   'ISO3166-2-lvl4': string;
   city_district: string;
   country: string;
@@ -84,7 +84,7 @@ export interface Contacts {
   line_2: string;
 }
 
-export interface Location {
+interface Location {
   address: [];
   latitude: number;
   longitude: number;

@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 // Define the type for a variant
-export interface Variant {
+interface Variant {
   _id: string;
   color: string;
   size: string;
@@ -154,12 +154,6 @@ const cartSlice = createSlice({
     },
     
     
-    clearCart: (state) => {
-      state.items = [];
-      state.totalAmount = 0;
-      state.totalQuantity = 0;
-      state.totalSelectedItems = 0;
-    }
   }
 });
 
@@ -180,7 +174,6 @@ export const {
   updateQuantity, 
   toggleSelectItem, 
   toggleSelectAll,
-  clearCart
 } = cartSlice.actions;
 
 export default cartSlice.reducer;

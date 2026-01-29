@@ -11,7 +11,7 @@ const initialState = {
   userList: [],
 };
 
-export const goLiveSlice = createSlice({
+const goLiveSlice = createSlice({
   name: 'goLive',
   initialState,
   reducers: {

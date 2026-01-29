@@ -12,7 +12,7 @@ type ScannedPlasticItemType = {
   }[];
 };
 
-export type AgentPlasticState = {
+type AgentPlasticState = {
   queryId?: string;
   plasticId?: number;
   plasticOwner?: string;
@@ -34,7 +34,7 @@ const initialState: AgentPlasticState = {
   userPlasticAgent: null,
 };
 
-export const agentPlasticSlice = createSlice({
+const agentPlasticSlice = createSlice({
   name: 'agentPlastic',
   initialState,
   reducers: {
@@ -54,16 +54,6 @@ export const agentPlasticSlice = createSlice({
           ? {...item, quantity: item.quantity === 0 ? 0 : item.quantity - 1}
           : item,
       ),
-    }),
-
-    setPlasticId: (state, action: PayloadAction<number | undefined>) => ({
-      ...state,
-      plasticId: action.payload,
-    }),
-
-    setDropOffs: (state, action: PayloadAction<unknown[]>) => ({
-      ...state,
-      upcomingDropOffs: action.payload,
     }),
 
     setUserPlasticAgent: (state, action: PayloadAction<any>) => ({
@@ -100,8 +90,6 @@ export const agentPlasticSlice = createSlice({
 });
 
 export const {
-  setDropOffs,
-  setPlasticId,
   setScannedPlastic,
   increasePlasticCount,
   decreasePlasticCount,

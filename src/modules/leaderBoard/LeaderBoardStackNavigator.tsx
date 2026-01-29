@@ -6,7 +6,7 @@ import {
 
 import LeaderBoardScreen from './screen/LeaderBoardScreen';
 
-export type LeaderBoardStackParamList = {
+type LeaderBoardStackParamList = {
   LeaderBoard: undefined;
 };
 

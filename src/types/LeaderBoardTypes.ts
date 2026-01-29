@@ -24,7 +24,7 @@ export type RankItemType = {
   isUser2Deleted: boolean;
 };
 
-export type User = {
+type User = {
   friends: [];
   id: number;
   invited_by: InvitedBy;
@@ -33,7 +33,7 @@ export type User = {
   user_profile_image: UserProfileImage;
 };
 
-export type InvitedBy = {
+type InvitedBy = {
   date_of_birth: string;
   email: string;
   first_name: string;
@@ -47,7 +47,7 @@ export type InvitedBy = {
   username: string;
 };
 
-export type UserDetails = {
+type UserDetails = {
   date_of_birth: string;
   email: string;
   first_name: string;
@@ -61,7 +61,7 @@ export type UserDetails = {
   username: string;
 };
 
-export type UserProfileImage = {
+type UserProfileImage = {
   id: number;
   image: string;
   uploaded_at: string;

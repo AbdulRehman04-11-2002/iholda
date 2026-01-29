@@ -15,7 +15,7 @@ import Api from '../../services/Api';
 import {useSelector} from 'react-redux';
 import {userSelector} from '../../store/auth/userSelectors';
 
-export type ActivityStackParamList = {
+type ActivityStackParamList = {
   Activity: undefined;
   PlasticColllectionScan: undefined;
   ModifyConfirmPlastic: undefined;

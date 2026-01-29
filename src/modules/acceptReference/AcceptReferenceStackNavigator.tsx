@@ -6,7 +6,7 @@ import {
 import {ConfirmReferenceScreen} from './screens/ConfirmReferenceScreen';
 import {ConfirmedReferenceScreen} from './screens/ConfirmedReferenceScreen';
 
-export type AcceptReferenceStackParamList = {
+type AcceptReferenceStackParamList = {
   ConfirmReference: undefined;
   ReferenceComplete: undefined;
 };

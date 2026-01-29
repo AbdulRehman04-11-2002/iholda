@@ -2,7 +2,7 @@ import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
 import { MatchedUserType, MomentType } from '../../types/MomentsTypes';
 
-export type momentsState = {
+type momentsState = {
   mood?: string;
   caption: string;
   meetupId?: number;
@@ -17,7 +17,7 @@ const initialState: momentsState = {
   meetupId: undefined,
 };
 
-export const momentsSlice = createSlice({
+const momentsSlice = createSlice({
   name: 'moments',
   initialState,
   reducers: {

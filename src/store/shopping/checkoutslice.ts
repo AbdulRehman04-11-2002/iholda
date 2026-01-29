@@ -23,7 +23,7 @@ export interface PickupLocation {
   image: string;
 }
 
-export interface DeliveryInfo {
+interface DeliveryInfo {
   type: 'address' | 'pickup';
   selectedAddressId?: string;
   selectedPickupId?: number;
@@ -242,12 +242,6 @@ const checkoutSlice = createSlice({
       // Reset the discount code and amount
     },
     
-    clearCheckout: (state) => {
-      state.directPurchaseItems = [];
-      state.discount = 0;
-      state.discountCode = "";
-      // Don't reset addresses or user selection
-    }
   }
 });
 
@@ -266,7 +260,6 @@ export const {
   setPaymentMethod,
   setDeliveryFee,
   applyDiscount,
-  clearCheckout,
   removeDiscount,
   setSelectedUser,
   setFriendId

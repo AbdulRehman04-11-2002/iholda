@@ -2,7 +2,7 @@
 import { Dimensions, Insets } from 'react-native';
 
 export const { width, height } = Dimensions.get('screen');
-export const windowSizes = Dimensions.get('window');
+const windowSizes = Dimensions.get('window');
 
 export const sW = width,
   sH = height,
@@ -59,17 +59,6 @@ export const getImageFormatFromUrl = (url: string | undefined): string => {
   }
 
   return 'png';
-};
-
-export const getHourWithTimeZone = (value: string): string => {
-  if (!value) {
-    return '';
-  }
-
-  const hour = value?.split(':')[0];
-  const timeZone = Number(hour) < 12 ? 'am' : 'pm';
-
-  return `${hour}${timeZone}`;
 };
 
 export const getFlexByRatio = (value: number) => {

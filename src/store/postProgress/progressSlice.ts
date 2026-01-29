@@ -2,7 +2,7 @@ import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
 import { isMultipleOfTen, mapProgress } from '../../utils/helpers';
 
-export type progressState = {
+type progressState = {
   thumbnail: string;
   isCompleted: boolean;
   progress: number;
@@ -10,9 +10,9 @@ export type progressState = {
   mainProgress?: number;
 };
 
-export const progressInitialState: progressState[] = [];
+const progressInitialState: progressState[] = [];
 
-export const modalSlice = createSlice({
+const modalSlice = createSlice({
   name: 'progress',
   initialState: progressInitialState,
   reducers: {

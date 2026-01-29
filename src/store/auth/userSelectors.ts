@@ -2,7 +2,7 @@ import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../../store/store';
 import { getMonthAndYear } from '../../utils/helpers';
 
-export type UserRootState = Pick<RootState, 'user'>;
+type UserRootState = Pick<RootState, 'user'>;
 
 export const userSelector = (state: UserRootState) => state.user;
 
@@ -14,10 +14,6 @@ export const tokensSelector = createSelector(userSelector, user => ({
   token: user.accessToken,
   refreshToken: user.refreshToken,
 }));
-
-export const userImageSelector = (state: UserRootState) => state.user.user?.photo;
-
-export const usernameSelector = (state: UserRootState) => state.user.user?.userName;
 
 export const profileImageSelector = createSelector(userSelector, user => user.user);
 

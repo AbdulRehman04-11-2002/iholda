@@ -3,7 +3,7 @@ import {RootState} from '../../store/store';
 
 type momentsRootState = Pick<RootState, 'moments'>;
 
-export const momentsSelector = (state: momentsRootState) => state.moments;
+const momentsSelector = (state: momentsRootState) => state.moments;
 
 export const allMomentsSelector = createSelector(
   momentsSelector,
@@ -24,11 +24,11 @@ export const matchedUserSelector = createSelector(
   momentsSelector,
   moments => moments.matchedUser,
 );
-export const moodSelector = createSelector(
+const moodSelector = createSelector(
   momentsSelector,
   moments => moments.mood,
 );
-export const meetupIdSelector = createSelector(
+const meetupIdSelector = createSelector(
   momentsSelector,
   moments => moments.meetupId,
 );

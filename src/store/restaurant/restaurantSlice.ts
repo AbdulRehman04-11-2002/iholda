@@ -6,7 +6,7 @@ const initialState = {
   rating: null,
 };
 
-export const restaurantReviewSlice = createSlice({
+const restaurantReviewSlice = createSlice({
   name: 'video',
   initialState,
   reducers: {
@@ -17,11 +17,10 @@ export const restaurantReviewSlice = createSlice({
     setSelectedRestaurant: (state, action) => {
       state.selectedRestaurant = action.payload;
     },
-    resetPost: () => initialState,
   },
 });
 
-export const { setSelectedPost, setSelectedRestaurant, resetPost } = restaurantReviewSlice.actions;
+export const { setSelectedPost, setSelectedRestaurant } = restaurantReviewSlice.actions;
 export const restaurantReviewSelector = (state: any) => state.restaurantReview;
 
 export default restaurantReviewSlice.reducer;

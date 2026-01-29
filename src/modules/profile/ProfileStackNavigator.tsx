@@ -20,7 +20,7 @@ import Campaigns from './screens/Campaigns';
 import PlasticConfirmationScreen from '../plastic/screens/PlasticConfirmationScreen';
 import Community from './containers/Community';
 
-export type ProfileStackParamList = {
+type ProfileStackParamList = {
   Profile: undefined;
   OtherUserProfile: undefined;
   AgentPlasticStack: undefined;

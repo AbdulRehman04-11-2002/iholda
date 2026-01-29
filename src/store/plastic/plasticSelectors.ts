@@ -3,7 +3,7 @@ import {RootState} from '../../store/store';
 
 type PlasticRootState = Pick<RootState, 'plastic'>;
 
-export const plasticSelector = (state: PlasticRootState) => state.plastic;
+const plasticSelector = (state: PlasticRootState) => state.plastic;
 
 export const plasticSizeSelector = (state: RootState) =>
   state.plastic.plasticSizes || [];

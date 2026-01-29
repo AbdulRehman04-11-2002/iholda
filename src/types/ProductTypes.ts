@@ -13,7 +13,7 @@ interface ProductVariant {
     updatedAt: string;
   }
 
-  export interface Shop {
+interface Shop {
     _id: string;
     name: string;
     description: string;

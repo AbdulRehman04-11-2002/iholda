@@ -36,7 +36,7 @@ export type PostMomentsResponse = {
   message: string;
 };
 
-export type MetWith = {
+type MetWith = {
   id: number;
   user: User;
   location_name: string;
@@ -45,7 +45,7 @@ export type MetWith = {
   user_profile_image: UserProfileImage;
 };
 
-export type User = {
+type User = {
   id: number;
   username: string;
   first_name: string;
@@ -59,7 +59,7 @@ export type User = {
   is_online: boolean;
 };
 
-export type InvitedBy = {
+type InvitedBy = {
   id: number;
   username: string;
   first_name: string;
@@ -73,7 +73,7 @@ export type InvitedBy = {
   is_online: boolean;
 };
 
-export type Friend = {
+type Friend = {
   id: number;
   username: string;
   first_name: string;
@@ -87,19 +87,19 @@ export type Friend = {
   is_online: boolean;
 };
 
-export type UserProfileImage = {
+type UserProfileImage = {
   id: number;
   image: string;
   uploaded_at: string;
 };
 
-export type At = {
+type At = {
   latitude: number;
   longitude: number;
   address: Address;
 };
 
-export type Address = {
+type Address = {
   neighbourhood: string;
   city: string;
   'ISO3166-2-lvl4': string;
@@ -125,11 +125,11 @@ export type GetMomentsResponseType = {
   user_profile: MomentsUserProfile;
 };
 
-export type MomentsUserProfile = {
+type MomentsUserProfile = {
   user: MomentsUser;
 };
 
-export type MomentsUser = {
+type MomentsUser = {
   date_of_birth: string;
   email: string;
   first_name: string;

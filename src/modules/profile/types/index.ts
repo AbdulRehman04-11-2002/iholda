@@ -1,4 +1,4 @@
-export type User = {
+type User = {
   _id: string;
   userName: string;
   firstName: string | null;

@@ -2,7 +2,7 @@ import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
 import { User } from '../../types/AuthTypes';
 
-export type UserState = {
+type UserState = {
   user?: User;
   username?: string;
   userImage?: string;
@@ -24,7 +24,7 @@ const initialState: UserState = {
   email: ''
 };
 
-export const userSlice = createSlice({
+const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {

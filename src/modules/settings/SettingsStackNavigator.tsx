@@ -35,7 +35,7 @@ import GiftingBalance from './screens/GiftingBalance';
 import HistoryScreen from './screens/HistoryScreen';
 import BalanceCalculatorScreen from './screens/BalanceCalculatorScreen';
 
-export type SettingsStackParamList = {
+type SettingsStackParamList = {
   SettingsOption: undefined;
   EditProfile: undefined;
   Language: undefined;

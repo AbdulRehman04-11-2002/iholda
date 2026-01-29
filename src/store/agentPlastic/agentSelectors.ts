@@ -4,7 +4,7 @@ import {deepEqual} from '../../utils/helpers';
 
 type AgentPlasticRootState = Pick<RootState, 'agentPlastic'>;
 
-export const agentPlasticSelector = (state: AgentPlasticRootState) =>
+const agentPlasticSelector = (state: AgentPlasticRootState) =>
   state.agentPlastic;
 
 export const agentPlasticSizeSelector = (state: RootState) =>
@@ -47,7 +47,7 @@ export const addedPlasticTotalPriceSelector = createSelector(
   },
 );
 
-export const scannedPlasticsSelector = createSelector(
+const scannedPlasticsSelector = createSelector(
   agentPlasticSelector,
   plastic => plastic.scannedPlastics,
 );
@@ -71,19 +71,4 @@ export const plasticsOwnerInformationSelector = createSelector(
     plasticId: plastic.plasticId,
     username: plastic.plasticOwner,
   }),
-);
-
-export const queryIdSelector = createSelector(
-  agentPlasticSelector,
-  plastic => plastic.queryId,
-);
-
-export const plasticIdSelector = createSelector(
-  agentPlasticSelector,
-  plastic => plastic.plasticId,
-);
-
-export const upcomingDropOffs = createSelector(
-  agentPlasticSelector,
-  plastic => plastic.upcomingDropOffs,
 );

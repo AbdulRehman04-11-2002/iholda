@@ -56,6 +56,8 @@ import Api from '../../../services/Api';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import { getImageLink } from '../helpers/imageHelpers';
+import { goLiveApi } from '../../../api/golive/golive.api';
+import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import Crown from '../../../../assets/svg/crown.svg';
 import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
@@ -91,7 +93,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const tokenOfAgora = route?.params?.tokenOfAgora;
   const { data } = useQuery({
     queryKey: ['restaurantMenu', menuID],
-    queryFn: () => Api.getRestaurantMenu(menuID),
+    queryFn: () => restaurantsApi.getRestaurantMenu(menuID),
   });
   const menus = data?.data?.products || [];
 
@@ -615,7 +617,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
-        const response = await Api.agoraToken({
+        const response = await goLiveApi.agoraToken({
           channelName: channelName,
           role: 'publisher',
           userId: user?._id,

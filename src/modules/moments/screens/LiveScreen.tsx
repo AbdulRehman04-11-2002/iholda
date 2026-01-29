@@ -51,6 +51,7 @@ import Union from '../../../../assets/svg/Union.svg';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import HostModal from '../components/HostModal';
 import Api from '../../../services/Api';
+import { goLiveApi } from '../../../api/golive/golive.api';
 import RequestSentModal from '../components/RequestSentModal';
 import { useDispatch, useSelector } from 'react-redux';
 import socketService from '../../../services/Socket';
@@ -419,7 +420,7 @@ const LiveScreen = ({ navigation, route }: any) => {
   const removeUserGuest = async (cohostId: string) => {
     console.log('cohostid', cohostId, channelName);
     try {
-      const response: any = await Api.removeCoHost({ channelName, cohostId }); // Correct key name is 'cohostId'
+      const response: any = await goLiveApi.removeCoHost({ channelName, cohostId }); // Correct key name is 'cohostId'
       console.log('responseremoveUserGuest', response);
       if (response?.statusCode === 200) {
         setRemoveGuest(false);
@@ -505,7 +506,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
-        const response = await Api.agoraToken({
+        const response = await goLiveApi.agoraToken({
           channelName: channelName,
           role: 'publisher',
           userId: user?._id,

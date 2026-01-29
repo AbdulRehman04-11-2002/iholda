@@ -13,6 +13,7 @@ export * from './usage/usage.keys';
 
 export { api } from './client/api';
 export { API_BASE_URL } from './client/baseUrl';
+export { getApiErrorMessage } from './client/error';
 
 export * from './restaurants/restaurants.api';
 export * from './restaurants/restaurants.keys';
@@ -26,3 +27,5 @@ export * from './met/met.query';
 export * from './discount/discount.api';
 export * from './rating/rating.api';
 export * from './business/business.api';
+
+export * from './golive/golive.api';

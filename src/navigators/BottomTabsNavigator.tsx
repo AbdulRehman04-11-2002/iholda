@@ -15,9 +15,10 @@ import { channelName } from '../utils/constants';
 import React from 'react';
 import Toast from 'react-native-toast-message';
 import { setChannelName, setStreamToken } from '../store/golive';
-import Api from '../services/Api';
 import { useNavigation } from '@react-navigation/native';
 import JoinLiveModal from '../modules/moments/components/JoinLiveModal';
+import { goLiveApi } from '../api/golive/golive.api';
+import { getApiErrorMessage } from '../api/client/error';
 
 const Tab = createBottomTabNavigator();
 
@@ -40,7 +41,7 @@ function BottomTabsNavigator() {
       role: role
     };
     try {
-      const response: any = await Api.agoraToken(data);
+      const response: any = await goLiveApi.agoraToken(data);
       console.log('🚀 ~ isViewerLive ~ response:', response);
       if (response?.statusCode === 200) {
         navigation.navigate('MomentsStackNav', {
@@ -53,9 +54,7 @@ function BottomTabsNavigator() {
      
     } catch (error:any) {
       console.log('🚀 ~ isViewerLive ~ error:', error);
-      let errorMessage = 'Something went wrong, try again.';
-      const errorObject = JSON.parse(error?.message || '');
-      errorMessage = errorObject?.message || errorMessage;
+      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
       Toast.show({
         type: 'error',
         text1: errorMessage
@@ -92,5 +91,4 @@ function BottomTabsNavigator() {
 }
 
 export default BottomTabsNavigator;
-
 

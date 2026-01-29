@@ -16,6 +16,7 @@ import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
+import { goLiveApi } from '../../../api/golive/golive.api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
@@ -208,7 +209,7 @@ const ActivityScreen = () => {
       userId:user?._id
     };
 
-    const response = await Api.agoraToken(data)
+    const response = await goLiveApi.agoraToken(data)
     console.log(response, 'AGoraResponse')
     console.log(streamType, 'Streamtype')
     if(streamType === 'sell'){

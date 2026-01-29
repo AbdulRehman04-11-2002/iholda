@@ -3,11 +3,11 @@ import { Text, TouchableOpacity, View, Pressable, FlatList, Image, Alert } from 
 import Modal from 'react-native-modal';
 import Icons from '../../../components/Icons';
 import { SendRequestModal } from './SendRequestModal';
-import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { getImageLink } from '../helpers/imageHelpers';
 import socketService from '../../../services/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { goLiveApi } from '../../../api/golive/golive.api';
 const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => {
   const [isVisible, setIsVisible] = React.useState(false);
   const [isLiveRequest, setIsLiveRequest] = React.useState(false);
@@ -49,7 +49,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
   const rejectRequestUser = async (id: string) => {
     const sender = id;
     try {
-      const response = await Api.rejectRequest({ channelName, sender });
+      const response = await goLiveApi.rejectRequest({ channelName, sender });
       console.log('🚀 ~ rejectRequestUser ~ response:', response);
       // Remove the accepted request from state
       setPendingRequest((prevState: any[]) =>

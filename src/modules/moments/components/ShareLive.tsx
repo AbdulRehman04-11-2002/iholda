@@ -4,6 +4,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Api from '../../../services/Api';
+import { goLiveApi } from '../../../api/golive/golive.api';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
@@ -149,7 +150,7 @@ const ShareBtn = ({ e }: any) => {
   const [shared, setShared] = useState(false);
   const shareUserLive = async (id: string) => {
     try {
-      const response: any = await Api.shareLive({ channelName, receiver: id });
+      const response: any = await goLiveApi.shareLive({ channelName, receiver: id });
       setShared(true);
       console.log('Live shared successfully:', response);
     } catch (error) {

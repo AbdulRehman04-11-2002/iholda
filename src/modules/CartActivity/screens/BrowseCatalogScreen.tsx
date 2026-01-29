@@ -10,7 +10,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
 import Api from '../../../services/Api';
-import Icons from '../../../components/Icons';
+import CartBagIcon from '../../../components/CartBagIcon';
 
 const BrowseCatalogScreen = () => {
   const navigation = useNavigation();
@@ -178,7 +178,7 @@ const BrowseCatalogScreen = () => {
         </TouchableOpacity>
         <Text className="text-base font-medium">Browse Catalog</Text>
         <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')}>
-          <Icons.LeaderBoardIcon color={'white'} />
+          <CartBagIcon size={34} textOffsetY={3} />
         </TouchableOpacity>
       </View>
 

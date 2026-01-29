@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, BackHandler, Alert } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import Bag from '../../../../assets/svg/Bag.svg';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -12,10 +11,11 @@ import { ProductCard } from '../../auth/screens/ProductGrid';
 import { SearchShopping } from '../components/Search/SearchShopping';
 import ProductModal from '../components/Search/ProductModal';
 import {useNavigation } from '@react-navigation/native';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import Toast from 'react-native-toast-message';
+import CartBagIcon from '../../../components/CartBagIcon';
 interface Variant {
   _id: string;
   color: string;
@@ -497,7 +497,7 @@ const ProductDetailScreen = ({ route }: any) => {
                   <AntIcon name='close' size={35} color={'white'} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="rounded-full">
-                  <Bag />
+                  <CartBagIcon />
                 </TouchableOpacity>
               </View>
             </View>

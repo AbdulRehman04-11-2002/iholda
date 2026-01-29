@@ -18,7 +18,7 @@ import CircularProgress from 'react-native-circular-progress-indicator';
 import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
-import Bag from '../../../../assets/svg/Bag.svg';
+import CartBagIcon from '../../../components/CartBagIcon';
 interface FeedHeaderProps {
   refetch: () => void;
   setSearchQuery: (query: string) => void;
@@ -123,7 +123,7 @@ const FeedHeader = ({refetch, setSearchQuery, searchQuery}: FeedHeaderProps) => 
                 // onPress={playSound}
                 // onPress={() => navigate('RestaurentDetail')}
                 className="w-11 h-11 rounded-full bg-black-o-30 justify-start items-center">
-                <Bag />
+                <CartBagIcon />
               </Pressable>
             </View>
           </>

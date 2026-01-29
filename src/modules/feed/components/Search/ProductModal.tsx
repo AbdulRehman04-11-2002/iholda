@@ -1,14 +1,14 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, Modal, Alert } from 'react-native';
 import ArrowDown from '../../../../../assets/svg/ArrowDown.svg';
-import Bag from '../../../../../assets/svg/Bag.svg';
 import AntIcon from 'react-native-vector-icons/AntDesign'
 import Favourite from '../../../../../assets/svg/Favourite';
 import Icon from 'react-native-vector-icons/Entypo';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../../store/shopping/checkoutslice';
 import { useNavigation } from '@react-navigation/native';
+import CartBagIcon from '../../../../components/CartBagIcon';
 
 interface Variant {
   _id: string;
@@ -142,7 +142,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
           <TouchableOpacity onPress={()=>{
             onClose();
             navigation.navigate('ShopActivity');}} className="p-2">
-            <Bag />
+            <CartBagIcon />
           </TouchableOpacity>
         </View>
 

@@ -7,7 +7,7 @@ import Animated, { SlideInDown } from 'react-native-reanimated';
 import { height } from '../../../utils/helpers';
 import { useMutation } from '@tanstack/react-query';
 import Api from '../../../services/Api';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { useDispatch } from 'react-redux';
 import { setInvitees } from '../../../store/settings/inviteeSlice';
 import { clearUser } from '../../../store/userDataSlice';

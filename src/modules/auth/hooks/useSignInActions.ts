@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { NavigationProp, RouteProp, useRoute } from '@react-navigation/native';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';

@@ -44,7 +44,7 @@ const ProfileScreen = ({ route}: any) => {
   const invitedBy = user?.invitedBy?.userName;
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const { refetch: refetchUserData } = useQuery({
-    queryKey: ['getCurrentUserProfile'],
+    queryKey: ['currentUserProfile'],
     queryFn: Api.getUserProfile0,
   });
   const isCurrentUser = route.params?.isCurrentUser ?? true;

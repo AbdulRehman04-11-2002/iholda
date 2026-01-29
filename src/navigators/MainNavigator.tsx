@@ -82,7 +82,7 @@ import DeliveryTo from '../modules/moments/screens/DeliveryTo';
 import { ProductDetailsModal } from '../modules/moments/components/ProductDetailsModal/ProductDetailsModal';
 import DeliveryAddress from '../modules/moments/screens/DeliveryAddress';
 import PaymentMethod from '../modules/moments/screens/PaymentMethod';
-import { storage } from '../../App';
+import { storage } from '../storage/storage';
 
 
 const MainStack = createNativeStackNavigator();
@@ -470,4 +470,3 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
 function setIsDeepLink(arg0: boolean): any {
   throw new Error('Function not implemented.');
 }
-

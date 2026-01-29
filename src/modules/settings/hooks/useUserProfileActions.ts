@@ -2,14 +2,15 @@ import { useSelector, useDispatch } from 'react-redux';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Api from '../../../services/Api';
-import { resetToken, setUserInfo } from '../../../store/auth/userSlice';
+import { resetToken } from '../../../store/auth/userSlice';
 import { setInvitees } from '../../../store/settings/inviteeSlice';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useState } from 'react';
 import { clearUser } from '../../../store/userDataSlice';
 import wretch from 'wretch';
+import { useQueryClient } from '@tanstack/react-query';
 
 export const useUserProfileActions = () => {
   const userInfo = useSelector(userSelector);
@@ -17,6 +18,7 @@ export const useUserProfileActions = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const [isLoading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
 
   const handleSubmit = async (values: any) => {
     const { oldPassword, newPassword, confirmPassword } = values;
@@ -220,7 +222,7 @@ export const useUserProfileActions = () => {
       });
 
       if (result.message === 'payment account added') {
-        dispatch(setUserInfo({ ...userData, linkedPaymentAccounts: allPaymentAccounts }));
+        queryClient.invalidateQueries({ queryKey: ['currentUserProfile'] });
         Toast.show({
           type: 'success',
           text1: 'Payment Account Added',

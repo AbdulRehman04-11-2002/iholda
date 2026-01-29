@@ -2,7 +2,7 @@ import axios from 'axios';
 // import BackgroundService from 'react-native-background-actions';
 import Api from './Api';
 import RNFetchBlob from 'react-native-blob-util';
-import { storage } from '../../App';
+import { storage } from '../storage/storage';
 
 type Data = { name: string; filename: string; type: string; data: string }[];
 type OnSuccess = (data: any, id: any) => void;

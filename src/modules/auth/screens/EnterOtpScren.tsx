@@ -11,7 +11,7 @@ import { getHitSlop, parseApiError } from '../../../utils/helpers';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { useDispatch } from 'react-redux';
 import { setTokensAndQueryId } from '../../../store/auth/userSlice';
 

@@ -83,7 +83,7 @@ const FeedScreen = () => {
   const dispatch = useAppDispatch();
 
   const { refetch: refetchUserData, data: userData } = useQuery({
-    queryKey: ['getCurrentUserProfile'],
+    queryKey: ['currentUserProfile'],
     queryFn: Api.getUserProfile0,
   });
   const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);

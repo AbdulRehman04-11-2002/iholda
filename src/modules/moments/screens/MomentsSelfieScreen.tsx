@@ -50,7 +50,7 @@ import RecordButton from '../components/RecordButton';
 import { useSelfieActions } from '../hooks/useSelfieActions';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import Screen from '../../../components/Screen';
 import { saveNewPost } from '../../../store/uiSlice';
 import { uploadFile } from '../../../services/Upload';

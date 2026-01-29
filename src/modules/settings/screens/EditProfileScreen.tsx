@@ -22,6 +22,7 @@ export const EditProfileScreen = ({ navigation }: any) => {
     handleBioChange,
     handleLocationPress,
     handleUpdateSetting,
+    bio,
     cityCountry,
     isLoading,
   } = useUserUpdateActions();
@@ -50,7 +51,7 @@ export const EditProfileScreen = ({ navigation }: any) => {
               textAlignVertical="top"
               className="rounded-xl h-32 px-3 py-1 text-base"
               multiline
-              value={userData.bio}
+              value={bio}
               onChangeText={value => handleBioChange(value)}
               style={{ borderWidth: 1, borderColor: '#aca4ac', color: 'black' }}
             />

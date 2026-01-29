@@ -57,7 +57,7 @@ import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { UploadItemI } from '../types';
 import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
 import { useStopwatch } from '../../../hooks/useStopWatch';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { saveNewPost } from '../../../store/uiSlice';
 import { getImageLink } from '../helpers/imageHelpers';
 import RNFetchBlob from 'react-native-blob-util';

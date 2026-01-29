@@ -32,7 +32,7 @@ import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice'
 import { setQrCode } from '../../../store/plastic/userPlasticSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { filterContacts } from '../hooks/useSignInActions';
 
 const privacyPolicyInfo = [

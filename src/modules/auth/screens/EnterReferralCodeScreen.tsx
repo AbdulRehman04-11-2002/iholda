@@ -24,7 +24,7 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { setUserInfo } from '../../../store/auth/userSlice';
 
 const EnterReferralCodeScreen = ({ route }: any) => {

@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import MainNavigator from './src/navigators/MainNavigator';
 // Re-enabling step by step
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import { store } from './src/store/store';
 import { StripeProvider } from '@stripe/stripe-react-native';
@@ -13,35 +13,16 @@ import { StripeProvider } from '@stripe/stripe-react-native';
 import Toast, { ToastConfig } from 'react-native-toast-message';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
-import { createMMKV, MMKV } from 'react-native-mmkv';
 import Contacts from 'react-native-contacts';
 import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import { Platform, PermissionsAndroid } from 'react-native';
 import { notificationPermission } from './src/utils/permissions';
 import Api from './src/services/Api';
 import * as Sentry from '@sentry/react-native';
+import { queryClient } from './src/query/queryClient';
+import { initializeStorage } from './src/storage/storage';
 
-// Lazy initialization of MMKV to avoid runtime errors when native modules aren't ready
-let _storageInstance: MMKV | null = null;
-const getStorageInstance = (): MMKV => {
-  if (!_storageInstance) {
-    _storageInstance = createMMKV();
-  }
-  return _storageInstance;
-};
-
-// Export storage as a Proxy to maintain backward compatibility
-export const storage = new Proxy({} as MMKV, {
-  get: (_target, prop) => {
-    const instance = getStorageInstance();
-    // Handle 'delete' method explicitly since it's a reserved keyword
-    if (prop === 'delete') {
-      return (key: string) => (instance as any).delete(key);
-    }
-    const value = instance[prop as keyof MMKV];
-    return typeof value === 'function' ? value.bind(instance) : value;
-  },
-}) as MMKV;
+export { storage } from './src/storage/storage';
 
 LogBox.ignoreAllLogs();
 
@@ -51,17 +32,6 @@ if (!__DEV__) {
     tracesSampleRate: 1.0,
   });
 }
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-    },
-    mutations: {
-      retry: 1,
-    },
-  },
-});
 
 const toastConfig: ToastConfig = {
   appToast: ({ text1, text2 }) => (
@@ -99,7 +69,7 @@ const App = () => {
 
   // Initialize MMKV storage early to ensure native modules are ready
   useEffect(() => {
-    getStorageInstance();
+    initializeStorage();
   }, []);
 
   useEffect(() => {

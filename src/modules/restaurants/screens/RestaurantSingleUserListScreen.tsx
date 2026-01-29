@@ -20,7 +20,7 @@ import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import SearchRestaurant from '../../feed/components/Search/SearchRestaurant';
-import { storage } from '../../../../App';
+import { storage } from '../../../storage/storage';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Api from '../../../services/Api';
 

@@ -1,26 +1,23 @@
-import { useSelector, useDispatch } from 'react-redux';
-import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
-import wretch from 'wretch';
 import Api from '../../../services/Api';
-import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Geolocation from 'react-native-geolocation-service';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { locationPermission } from '../../../utils/permissions';
-import { setUserInfo } from '../../../store/auth/userSlice';
-import {  setUser } from '../../../store/userDataSlice';
 import { useMutation } from '@tanstack/react-query';
+import { useUpdateCurrentUserMutation } from '../../../api/auth/auth.mutation';
 
 export const useUserUpdateActions = () => {
   const userInfo = useSelector(userSelector);
   const userData = userInfo.user;
-  const [cityCountry, setCityCountry] = useState(userData.address);
+  const [bio, setBio] = useState(userData?.bio ?? '');
+  const [cityCountry, setCityCountry] = useState(userData?.address ?? '');
   const navigation = useNavigation();
-  const { token } = useSelector(tokensSelector);
-  const [isLoading, setLoading] = useState(false);
-  const dispatch = useDispatch();
+  const updateUser = useUpdateCurrentUserMutation();
 
   const uploadImage = useMutation({
     mutationFn: async (imageUri: string) => {
@@ -42,6 +39,11 @@ export const useUserUpdateActions = () => {
      
     }
   });
+
+  const isLoading = useMemo(
+    () => uploadImage.isLoading || updateUser.isLoading,
+    [uploadImage.isLoading, updateUser.isLoading]
+  );
   
   // Enhanced pick image function
   const pickImage = async () => {
@@ -149,29 +151,30 @@ export const useUserUpdateActions = () => {
     firstName,
   }: any) => {
     console.log(username, 'username');
-    setLoading(true);
     console.log(userLinks, 'userLinks');  
+    const fallbackCoordinates = userData?.location?.coordinates ?? [0, 0];
     // Create JSON data object instead of FormData
     const requestData = {
       firstName: firstName ? firstName : userData.firstName,
       lastName: userData.lastName,
-      bio: userData.bio || undefined, // Only include if it exists
+      bio: bio?.trim() ? bio.trim() : undefined,
       address: address ? address : userData.address,
       userName: username ? username : userData.userName,
       photo: image ? image : userData.photo ? userData?.photo : '',
       location: {
         type: "Point",
         coordinates: [
-          location?.longitude || location?.coordinates?.[0] || userData.location.coordinates[0],
-          location?.latitude || location?.coordinates?.[1] || userData.location.coordinates[1]
+          location?.longitude || location?.coordinates?.[0] || fallbackCoordinates[0],
+          location?.latitude || location?.coordinates?.[1] || fallbackCoordinates[1]
         ]
       },
       socialLinks: []
     };
     
     // Handle social links
-    const maxLinks = Math.max(userData.socialLinks.length, userLinks?.socialLinks?.length || 0);
-for (let i = 0; i < maxLinks; i++) {
+    const existingSocialLinks = userData?.socialLinks ?? [];
+    const maxLinks = Math.max(existingSocialLinks.length, userLinks?.socialLinks?.length || 0);
+	for (let i = 0; i < maxLinks; i++) {
   // Check if this index exists in userLinks
   if (userLinks?.socialLinks?.[i] !== undefined) {
     // Use userLinks values regardless of whether they're empty
@@ -181,39 +184,18 @@ for (let i = 0; i < maxLinks; i++) {
     });
   } else {
     // Fall back to userData only if the index doesn't exist in userLinks
-    requestData.socialLinks.push({
-      platform: userData.socialLinks[i]?.platform || '',
-      link: userData.socialLinks[i]?.link || ''
-    });
-  }
-}
+	    requestData.socialLinks.push({
+	      platform: existingSocialLinks[i]?.platform || '',
+	      link: existingSocialLinks[i]?.link || ''
+	    });
+	  }
+	}
     console.log(requestData.socialLinks, 'maxLinks')
     // Log the complete JSON request for debugging
     console.log('Complete JSON request:', JSON.stringify(requestData, null, 2));
     
     try {
-      // For image uploads, you'd need to handle separately or use a different approach
-      // as images can't be directly included in JSON
-      // This example focuses on sending the text data as JSON
-      const response = await wretch(`${Api.baseUrl}user`)
-        .headers({ 
-          'Content-Type': 'application/json', 
-          accessToken: token 
-        })
-        .put(JSON.stringify(requestData))
-        .json();
-  
-      console.log('Update response:', response?.data);
-      dispatch(
-        setUserInfo({
-          ...response?.data,
-        })
-      );
-      dispatch(
-        setUser({
-          ...response?.data,
-        })
-      );
+      await updateUser.mutateAsync(requestData);
       Toast.show({
         type: 'success',
         text1: 'Profile Updated Successfully',
@@ -252,16 +234,11 @@ for (let i = 0; i < maxLinks; i++) {
         });
       }
     } finally {
-      setLoading(false);
     }
   };
 
   const handleBioChange = value => {
-    const updatedUserData = {
-      ...userData,
-      bio: value,
-    };
-    dispatch(setUserInfo(updatedUserData));
+    setBio(value);
   };
 
   return {
@@ -272,6 +249,7 @@ for (let i = 0; i < maxLinks; i++) {
     handleNamePress,
     handleUsernamePress,
     handleBioChange,
+    bio,
     cityCountry,
     isLoading,
   };

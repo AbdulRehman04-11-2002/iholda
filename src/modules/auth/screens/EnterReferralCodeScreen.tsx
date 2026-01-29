@@ -32,7 +32,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [referralCode, setReferralCode] = useState('');
   const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
-  const { mutate, error, isLoading } = useMutation({ mutationFn: authApi.setReferralCode });
+  const { mutate, error, isPending: isLoading } = useMutation({ mutationFn: authApi.setReferralCode });
   const [errorModalText, setErrorModalText] = useState('');
   const userImage = useSelector(userSelector);
   const dispatch = useDispatch();

@@ -8,8 +8,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
-import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { width } from '../../../utils/helpers';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
@@ -26,6 +24,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
 import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../api/feed/feed.mutation';
+import { metProfileApi } from '../../../api/profile/profile.api';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -146,14 +145,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
       }
       const userId1 = fetchUsersData[0]?.user?._id ? fetchUsersData[0]?.user?._id : user?._id;
       const userId2 = fetchUsersData[1]?.user?._id ? fetchUsersData[1]?.user?._id : user?._id;
-      const url = Api.baseUrl + `met?userId=${userId1}&userId2=${userId2}`;
-      const response = await fetch(url, {
-        method: 'GET',
-      });
-
-      if (response?.status !== 200) return setIsLoading(false);
-
-      const res = await response.json();
+      const res = await metProfileApi.getMetsForUsers(userId1, userId2);
       if (!res?.data?.data) {
         setIsLoading(false);
         setErr('No moments found');

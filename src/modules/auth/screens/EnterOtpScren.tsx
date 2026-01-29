@@ -40,7 +40,7 @@ const EnterOptScreen = ({ route }: any) => {
     });
   };
 
-  const { error, isLoading, mutate } = useMutation({
+  const { error, isPending: isLoading, mutate } = useMutation({
     mutationFn: authApi.resetPinCodeConfirm,
     onSuccess: result => {
       console.log(result)

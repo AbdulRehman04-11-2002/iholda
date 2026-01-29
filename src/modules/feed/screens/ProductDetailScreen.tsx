@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, BackHandler, Alert } from 'react-native';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
 import TickCircle from '../../../../assets/svg/TickCircle.svg';
-import Api from '../../../services/Api';
 import Join2SaveModal from '../../auth/screens/Join2SaveModal';
 import { ProductCard } from '../../auth/screens/ProductGrid';
 import { SearchShopping } from '../components/Search/SearchShopping';
@@ -16,6 +15,9 @@ import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import Toast from 'react-native-toast-message';
 import CartBagIcon from '../../../components/CartBagIcon';
+import { metApi } from '../../../api/met/met.api';
+import { productsApi } from '../../../api/products/products.api';
+import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
 interface Variant {
   _id: string;
   color: string;
@@ -59,11 +61,10 @@ const ProductDetailScreen = ({ route }: any) => {
   } | null>(null);
   const [joinToSaveId, setJoinToSaveId] = useState<string | null>(null);
   const [join2SaveGroupData, setJoin2SaveGroupData] = useState<any>(null);
-  const queryClient = useQueryClient();
   // Query for product details
   const { data: productData, isLoading: isProductLoading, refetch } = useQuery({
     queryKey: ['productDetail', productId],
-    queryFn: () => Api.getProductDetail(productId),
+    queryFn: () => productsApi.getProductDetail(productId),
     gcTime: 0,
   });
 
@@ -157,17 +158,8 @@ const ProductDetailScreen = ({ route }: any) => {
   const { data: recommendedData, isLoading: isRecommendedLoading } = useQuery({
     queryKey: ['recommendedProducts'],
     queryFn: async () => {
-      const response = await fetch(
-        `${Api.baseUrl}met/all?page=1&limit=100&type=shopping`,
-        {
-          method: 'GET',
-          headers: {
-            ...Api._getAuthorization(),
-          },
-        }
-      );
-      const data = await response.json();
-      return data.data?.shopping || [];
+      const payload = await metApi.searchAll({ type: 'shopping', page: 1, limit: 100 });
+      return payload?.data?.shopping || [];
     },
   });
 
@@ -195,7 +187,7 @@ const ProductDetailScreen = ({ route }: any) => {
       // }
     console.log(productData, 'productId')
       // Call the Join 2 Save API
-      const response = await Api.getJoin2SaveForProduct(selectedVariant?._id);
+      const response = await productsApi.getJoin2SaveForVariant(selectedVariant?._id);
   
       // Check if the API call was successful
       if (!response.status) {
@@ -249,17 +241,8 @@ const ProductDetailScreen = ({ route }: any) => {
     queryKey: ['sellerProducts', shopId],
     queryFn: async () => {
       if (!shopId) return [];
-      const response = await fetch(
-        `${Api.baseUrl}products/all-products-from-seller/${shopId}`,
-        {
-          method: 'GET',
-          headers: {
-            ...Api._getAuthorization(),
-          },
-        }
-      );
-      const data = await response.json();
-      return data.data.products || [];
+      const payload = await restaurantsApi.getRestaurantMenu(shopId);
+      return payload?.data?.products || [];
     },
     // Only fetch seller products when we have the shopId
     enabled: !!shopId,
@@ -347,7 +330,7 @@ const ProductDetailScreen = ({ route }: any) => {
       
       if (isInWishlist && wishlistItem) {
         // If in wishlist, remove it using the wishlist item's _id
-        const response = await Api.removeFromWishList(wishlistItem._id);
+        const response = await productsApi.removeFromWishList(wishlistItem._id);
         if (response.status) {
           // Update local state
           setIsWishlist(false);
@@ -370,7 +353,7 @@ const ProductDetailScreen = ({ route }: any) => {
         }
       } else {
         // If not in wishlist, add it
-        const response = await Api.addToWishList(selectedVariant._id);
+        const response = await productsApi.addToWishList(selectedVariant._id);
         if (response.status) {
           setIsWishlist(true);
           // If you have the returned wishlist item, you could add it to the local data

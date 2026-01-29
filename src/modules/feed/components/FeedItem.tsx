@@ -12,7 +12,6 @@ import FeedItemIndex from '../components/FeedItemIndex';
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import Commentsui from './CommentsUi';
 import {
   getAudioLink,
@@ -36,6 +35,7 @@ import VideoWithLoader from '../../../components/VideoWithLoader';
 import CardSheet from '../../moments/components/CardSheet';
 import ReachargeSheet from '../../moments/components/RechargeSheet';
 import { useFeedBookmarkMutation, useFeedUnbookmarkMutation } from '../../../api/feed/feed.mutation';
+import { feedApi } from '../../../api/feed/feed.api';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -153,8 +153,7 @@ const FeedItem = ({
   videoPausedRef.current = videoPaused;
   const bookmarkMutation = useFeedBookmarkMutation();
   const unbookmarkMutation = useFeedUnbookmarkMutation();
-  const { mutate: likePost } = useMutation({ mutationFn: Api.likeUnlikePost });
-  const { mutate: unLikePost } = useMutation({ mutationFn: Api.UnlikePost });
+  const { mutate: likePost } = useMutation({ mutationFn: feedApi.likeUnlikePost });
 
   console.log(data?.bookmarkCount, 'bookmarkCount');
   console.log(data?.isBookmarked, 'isBookmarked');
@@ -179,7 +178,7 @@ const FeedItem = ({
 
   const { data: commentsData } = useQuery({
     queryKey: [`postComments-${postId}`],
-    queryFn: () => Api.getPostComments({ postId }),
+    queryFn: () => feedApi.getPostComments({ postId }),
   });
   const indexRef = useRef(index);
   indexRef.current = index;
@@ -276,7 +275,7 @@ const FeedItem = ({
 
   const onDoubleTap = () =>
     likePost(
-      { postId: id },
+      { entity: id, entityType: 'post' },
       {
         onSuccess() {
           setLikesCount(prev => (liked ? prev - 1 : prev + 1));
@@ -305,7 +304,7 @@ const FeedItem = ({
   const sendGiftData = async () => {
     const gift = 'strawberry';
     try {
-      const response = await Api.sendGift({ postId, gift });
+      const response = await feedApi.sendGift({ postId, gift });
       console.log('🚀 ~ sendGiftData ~ reponse:', response);
       setAppleCount(prev => (AppleCount ? prev - 1 : prev + 1));
     } catch (error: any) {

@@ -1,5 +1,7 @@
 import type { LoginParameters, SignInResponseType } from '../../types/AuthTypes';
+import axios from 'axios';
 import { api } from '../client/api';
+import { getApiErrorMessage } from '../client/error';
 
 export const authApi = {
   signIn: async (payload: LoginParameters): Promise<SignInResponseType> => {
@@ -11,8 +13,36 @@ export const authApi = {
     });
     return response.data;
   },
+  verifyEmailBeforeRegister: async ({ email }: { email: string }) => {
+    try {
+      const response = await api.post('/otp/generate', { email, role: 'user', type: 'REGISTER' });
+      const payload = response.data as any;
+
+      return {
+        message: payload?.msg ?? payload?.message,
+        data: payload?.data,
+        navigateTo: payload?.status === true ? 'ConfirmOtp' : undefined,
+      };
+    } catch (error) {
+      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
+      const message =
+        (typeof data === 'string' && data.trim().length ? data : undefined) ??
+        data?.data?.message ??
+        data?.message ??
+        data?.msg ??
+        getApiErrorMessage(error);
+
+      const err: any = new Error(message);
+      err.data = data?.data ?? data;
+      throw err;
+    }
+  },
   getCurrentUserProfile: async (): Promise<SignInResponseType> => {
     const response = await api.get<SignInResponseType>('/user');
+    return response.data;
+  },
+  getWaitingNumber: async (accessToken: string): Promise<any> => {
+    const response = await api.get('/auth/waiting-number', { headers: { accessToken } });
     return response.data;
   },
   updateCurrentUser: async (user: any): Promise<any> => {
@@ -60,6 +90,21 @@ export const authApi = {
       photo,
     });
     return response.data;
+  },
+  checkUsername: async ({ username }: { username: string }): Promise<any> => {
+    try {
+      const response = await api.post('/user/check-username', { userName: username });
+      return response.data;
+    } catch (error) {
+      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
+      const message =
+        (typeof data === 'string' && data.trim().length ? data : undefined) ??
+        data?.data ??
+        data?.message ??
+        data?.msg ??
+        getApiErrorMessage(error);
+      throw new Error(message);
+    }
   },
   setReferralCode: async ({
     referralCode,

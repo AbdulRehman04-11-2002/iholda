@@ -34,7 +34,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
     return () => clearInterval(interval);
   }, []);
 
-  const { error, isLoading, mutate } = useMutation({
+  const { error, isPending: isLoading, mutate } = useMutation({
     mutationFn: authApi.verifyOtp,
     onSuccess: result => {
       if (

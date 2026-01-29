@@ -2,21 +2,14 @@
 import React, { useState, useEffect } from 'react';
 import { FlatList, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
+import { categoriesApi } from '../../../api/categories/categories.api';
 
 const ProductCategories = ({ onSelectCategory, selectedCategoryId }) => {
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${Api.baseUrl}category/?page=1&limit=20`, {
-        method: 'GET',
-        headers: {
-          ...Api._getAuthorization(),
-        },
-      });
-      
-      const data = await response.json();
-      return data.data.categories || [];
+      const payload = await categoriesApi.getCategories({ page: 1, limit: 20 });
+      return payload?.data?.categories || payload?.data?.data?.categories || [];
     } catch (error) {
       console.error('Error fetching categories:', error);
       return [];

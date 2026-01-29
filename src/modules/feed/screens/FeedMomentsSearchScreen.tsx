@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -16,9 +16,8 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { text } from '../../../theme/text';
 
 import { FeedStackParamList } from '../FeedStackNavigator';
-import Api from '../../../services/Api';
 import { useDispatch, useSelector } from 'react-redux';
-import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 import Ionicons2 from 'react-native-vector-icons/Ionicons';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import useDebouncedValue from '../../../hooks/useDebounce';
@@ -33,6 +32,7 @@ import {SearchShopping} from '../components/Search/SearchShopping';
 import ProductModal from '../components/Search/ProductModal';
 import Icon from 'react-native-vector-icons/SimpleLineIcons';
 import ProductCategories from '../components/ProductCategories';
+import { metApi } from '../../../api/met/met.api';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -79,9 +79,7 @@ const FeedMomentsSearchScreen = () => {
   const queryClient = useQueryClient();
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
-  const { token } = useSelector(tokensSelector);
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
-  const abortControllerRef = useRef<AbortController | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const isFocused = useIsFocused();
@@ -102,43 +100,24 @@ const FeedMomentsSearchScreen = () => {
     return pairs;
   }
 
-  async function getData(url = '', signal: AbortSignal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
-
   const handleCategorySelect = (categoryId:string) => {
     setSelectedCategoryId(categoryId);
     // Reset data when changing category
     queryClient.invalidateQueries(['searchResults', searchType, debouncedSearchTerm, selectedCategoryId]);
   };
 
-  const fetchSearchResults = async ({ pageParam = 1 }) => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
-  
+  const fetchSearchResults = async ({ pageParam = 1, signal }: any) => {
     const limit = searchTxt ? 10 : searchType.slug === 'user' ? 30 : 10;
-  
-    let url =
-      Api.baseUrl +
-      `met/all?type=${searchType.slug}&page=${pageParam}&limit=${limit}` +
-      (searchTxt ? '&search=' + searchTxt.toLowerCase() : '');
-    
-    if (searchType.slug === 'shopping' && selectedCategoryId) {
-      url += `&productCategory=${selectedCategoryId}`;
-    }
-    
+
     try {
-      const res = await getData(url, abortController.signal);
+      const res = await metApi.searchAll({
+        type: searchType.slug,
+        page: pageParam,
+        limit,
+        search: searchTxt ? searchTxt.toLowerCase() : undefined,
+        productCategory: searchType.slug === 'shopping' ? selectedCategoryId : undefined,
+        signal,
+      });
       
       // Make sure we're accessing the correct data path
       const responseData = res.data || {};
@@ -165,7 +144,7 @@ const FeedMomentsSearchScreen = () => {
         pageNumber: pageParam,
       };
     } catch (error) {
-      if (error.name !== 'AbortError') {
+      if (error?.name !== 'AbortError') {
         console.error("Error fetching search results:", error);
       }
       throw error;

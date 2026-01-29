@@ -360,7 +360,7 @@ const CreateUnlockPinScreen = () => {
   const [rePassword, setRePassword] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const { mutate, isLoading, error } = useMutation({ mutationFn: authApi.authRegister });
+  const { mutate, isPending: isLoading, error } = useMutation({ mutationFn: authApi.authRegister });
   const disabledButton = !password || !rePassword || password !== rePassword;
   const userInfo = useSelector(userSelector);
   const [content, setContent] = useState('');

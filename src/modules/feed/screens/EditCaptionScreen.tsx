@@ -15,8 +15,8 @@ import Input from '../../../components/Input';
 import { getVideoLink, getImageLink } from '../../moments/helpers/imageHelpers';
 import Icons from '../../../components/Icons';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
-import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
+import { feedApi } from '../../../api/feed/feed.api';
 
 const EditPostCaptionScreen = ({ route }) => {
   const navigation = useNavigation();
@@ -29,7 +29,7 @@ const EditPostCaptionScreen = ({ route }) => {
 
   const handleSavePress = async () => {
     try {
-      const response = await Api.editPostCaption({ text: caption, postId });
+      const response = await feedApi.editPostCaption({ text: caption, postId });
       console.log('API Response:', response);
       Toast.show({
         type: 'success',

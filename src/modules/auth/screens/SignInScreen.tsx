@@ -4,8 +4,6 @@ import { RouteProp, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
-import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
@@ -16,7 +14,6 @@ import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 
 const SignInScreen = () => {
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
-  const sendCodeMutation = useMutation({ mutationFn: Api.sendCodeForForgotPin });
   const {
     password,
     setPassword,
@@ -25,6 +22,7 @@ const SignInScreen = () => {
     errorMessage,
     animatedTextStyle,
     sendCodeErrorMessage,
+    isSendCodeLoading,
     showConfirmationModal,
     animatedSpaceHeightStyle,
     setShowConfirmationModal,
@@ -77,7 +75,7 @@ const SignInScreen = () => {
           phoneNumber={params.email}
           visible={showConfirmationModal}
           errorText={sendCodeErrorMessage || ''}
-          isLoading={sendCodeMutation.isLoading}
+          isLoading={isSendCodeLoading}
           onPressConfirm={() =>
             onPressConfirmOtpConfirmationModal({
             email:params.email

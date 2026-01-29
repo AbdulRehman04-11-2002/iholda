@@ -22,7 +22,7 @@ const ResetPinScreen = () => {
   const { dispatch, reset } = useNavigation<NavigationProp<AuthStackParamList>>();
   const [password, setPassword] = useState('');
   const [rePassword, setRePassword] = useState('');
-  const { mutate, isLoading, error } = useMutation({ mutationFn: authApi.resetPinCodeFromCode });
+  const { mutate, isPending: isLoading, error } = useMutation({ mutationFn: authApi.resetPinCodeFromCode });
 
   const disabledButton = !password || !rePassword || password !== rePassword;
 

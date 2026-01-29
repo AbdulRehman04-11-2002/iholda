@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { getImageLink } from '../../../moments/helpers/imageHelpers';
-import Api from '../../../../services/Api';
+import { useToggleFollowUserMutation } from '../../../../api/profile/profile.mutation';
 
 export default function UserItem({
   onPress,
@@ -16,10 +16,12 @@ export default function UserItem({
   index,
   refetch,
 }: any) {
+  const toggleFollowMutation = useToggleFollowUserMutation();
+
   const followUnfollowUser = async (userId: string, isFollowed: boolean, index: number) => {
     try {
       console.log(userId, 'userId');
-      await Api.followUnFollowUseer(userId, isFollowed);
+      await toggleFollowMutation.mutateAsync({ userId, followed: isFollowed });
   
       // Create a deep copy of the search results array
       const updatedResults = [...searchResult];

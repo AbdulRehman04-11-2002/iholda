@@ -5,7 +5,6 @@ import Button from '../../../components/Button';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useLoadCountries } from '../../../hooks/useLoadContries';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { CountryCodeType } from '../../../types/AuthTypes';
 import { INITIAL_SELECTED_COUNTRY } from '../../../utils/fixtures';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -21,6 +20,7 @@ import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Input from '../../../components/Input';
+import { authApi } from '../../../api/auth/auth.api';
 
 const SignUpScreen = ({ route }: any) => {
   const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
@@ -34,7 +34,7 @@ const SignUpScreen = ({ route }: any) => {
   const isSmallScreen = height < 700;
 
   const OTPSender = useMutation({
-    mutationFn: Api.verifyEmailBeforeRegister,
+    mutationFn: authApi.verifyEmailBeforeRegister,
     onSuccess: () => {
       route?.params?.resetTimer();
       goBack();
@@ -52,8 +52,8 @@ const SignUpScreen = ({ route }: any) => {
     },
   });
 
-  const { isLoading, mutate } = useMutation({
-    mutationFn: Api.verifyEmailBeforeRegister,
+  const { isPending: isLoading, mutate } = useMutation({
+    mutationFn: authApi.verifyEmailBeforeRegister,
     onSuccess: data => {
       console.log(data.navigateTo)
       if (data.navigateTo === 'ConfirmOtp') {
@@ -71,7 +71,7 @@ const SignUpScreen = ({ route }: any) => {
     },
     onError: (error: any) => {
       if (error.message === 'cannot generate OTP within 10 minutes') {
-        const updatedAt = error.data.updatedAt;
+        const updatedAt = error.data?.updatedAt;
 
         navigate('ConfirmOtp', {
           email,
@@ -122,7 +122,7 @@ const SignUpScreen = ({ route }: any) => {
           title={isSelectScreen ? 'Resend' : 'Continue'}
           type="borderedSolid"
           extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
-          isLoading={isSelectScreen ? OTPSender.isLoading : isLoading}
+          isLoading={isSelectScreen ? OTPSender.isPending : isLoading}
           onPress={() => {
             if (isSelectScreen) {
               dispatch(

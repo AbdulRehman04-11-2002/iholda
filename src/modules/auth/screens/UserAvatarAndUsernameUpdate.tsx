@@ -19,11 +19,12 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import usePickImage from '../../../hooks/usePickImage';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { setUserImageAndUsername } from '../../../store/auth/userSlice';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
+import { authApi } from '../../../api/auth/auth.api';
+import { mediaApi } from '../../../api/media/media.api';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
@@ -57,8 +58,7 @@ const UserAvatarAndUsernameUpdate = () => {
         throw new Error('No image selected');
       }
       
-      // Use the Api service to upload the image
-      return await Api.uploadImage({
+      return await mediaApi.uploadImage({
         uri: pickedImage.uri,
         type: 'image/jpeg',
         name: 'profile_image.jpg',
@@ -77,7 +77,7 @@ const UserAvatarAndUsernameUpdate = () => {
   
   // Username update mutation
   const usernameUpdate = useMutation({
-    mutationFn: Api.updateUsername,
+    mutationFn: authApi.checkUsername,
     onSuccess: (res: any) => {
       const cleanedUsername = username.replace('@', '');
       console.log('Updated username:', cleanedUsername);

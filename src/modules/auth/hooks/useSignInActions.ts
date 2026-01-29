@@ -11,6 +11,7 @@ import { parseApiError } from '../../../utils/helpers';
 import messaging from '@react-native-firebase/messaging';
 import { authApi } from '../../../api/auth/auth.api';
 import { setStoredTokens } from '../../../api/client/authToken';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
@@ -33,7 +34,7 @@ export const useSignInActions = () => {
     >
   >();
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
-  const { mutate, isLoading, error } = useMutation({ mutationFn: authApi.signIn });
+  const { mutate, isPending: isLoading, error } = useMutation({ mutationFn: authApi.signIn });
   const sendCodeMutation = useMutation({ mutationFn: authApi.sendCodeForForgotPin });
   const sharedValue = useSharedValue(44);
   const sharedPadding = useSharedValue(40);
@@ -118,10 +119,17 @@ export const useSignInActions = () => {
             routes: [{ name: 'BottomTabs' }],
           });
         },
-        onError: (err: { message: string }) => {
-          console.log('🚀 ~ onSignIn ~ err?.message:', err?.message);
-          if (err?.message?.includes('waiting list')) {
-            const parsedUserInformation = JSON.parse(err.message)?.[1];
+        onError: (err: unknown) => {
+          const rawMessage = getApiErrorMessage(err, 'Try again');
+          console.log('🚀 ~ onSignIn ~ rawMessage:', rawMessage);
+
+          if (rawMessage?.includes('waiting list')) {
+            let parsedUserInformation: any;
+            try {
+              parsedUserInformation = JSON.parse(rawMessage)?.[1];
+            } catch {
+              parsedUserInformation = undefined;
+            }
             const userData = parsedUserInformation?.[0] as {
               accessToken: string;
               refreshToken: string;
@@ -152,14 +160,15 @@ export const useSignInActions = () => {
               Alert.alert('Informing', 'Please try again.');
             }
           } else {
-            const errorMessageObject = JSON.parse(err?.message);
-            const errorMessage = errorMessageObject?.message || errorMessageObject.data.message;
-            console.log(errorMessage, 'errorMessage');
-            setErrorText(
-              errorMessage.toLowerCase().includes('Invalid')
-                ? 'Invalid Password'
-                : errorMessage.toString()
-            );
+            let message = rawMessage;
+            try {
+              const parsed = JSON.parse(rawMessage);
+              message = parsed?.message || parsed?.data?.message || message;
+            } catch {
+              // keep rawMessage
+            }
+
+            setErrorText(message?.toLowerCase?.().includes('invalid') ? 'Invalid Password' : String(message));
             setModalVisible(true);
             // if(err.message.includes('Invalid password')){
 
@@ -186,16 +195,18 @@ export const useSignInActions = () => {
         onError: (error: any) => {
           setShowConfirmationModal(false);
           console.log(error, 'error');
-          let errorMessage = error?.message;
-          let errorData;
+          const rawMessage = getApiErrorMessage(error, 'Failed to generate OTP. Please try again');
+          let errorMessage = rawMessage;
+          let errorData: any;
 
           try {
-            const parsedError = JSON.parse(errorMessage);
-            errorMessage = parsedError.message;
-            errorData = parsedError.data;
-          } catch (e) {
-            console.error('Failed to parse error message:', e);
+            const parsedError = JSON.parse(rawMessage);
+            errorMessage = parsedError.message || parsedError.data?.message || errorMessage;
+            errorData = parsedError.data || parsedError;
+          } catch {
+            errorData = (error as any)?.data;
           }
+
           if (errorMessage === 'cannot generate OTP within 10 minutes' && errorData) {
             const updatedAt = errorData.updatedAt;
 
@@ -226,6 +237,7 @@ export const useSignInActions = () => {
     errorMessage,
     animatedTextStyle,
     sendCodeErrorMessage,
+    isSendCodeLoading: sendCodeMutation.isPending,
     showConfirmationModal,
     setShowConfirmationModal,
     animatedSpaceHeightStyle,

@@ -43,3 +43,9 @@ export * from './moments/moments.mutation';
 export * from './products/products.api';
 export * from './hashtag/hashtag.api';
 export * from './orders/orders.api';
+
+export * from './categories/categories.api';
+export * from './social/social.api';
+export * from './users/users.api';
+
+export * from './media/media.api';

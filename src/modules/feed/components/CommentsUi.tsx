@@ -23,9 +23,9 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import socketService from '../../../services/Socket';
 import { useKeyboard } from '../../../hooks/useKeyboard';
+import { feedApi } from '../../../api/feed/feed.api';
 
 // Updated Comment type to match new API response
 type CommentResponse = {
@@ -182,15 +182,15 @@ const Commentsui = ({
   const keyboard = useKeyboard();
 
   // Add comment mutation
-  const { mutate: addComment } = useMutation({ mutationFn: Api.addComment });
+  const { mutate: addComment } = useMutation({ mutationFn: feedApi.addComment });
   
   // Like comment mutation
-  const { mutate: likeCommentMutation } = useMutation({ mutationFn: Api.likeComment });
-  const { mutate: unlikeCommentMutation } = useMutation({ mutationFn: Api.unlikeComment });
+  const { mutate: likeCommentMutation } = useMutation({ mutationFn: feedApi.likeComment });
+  const { mutate: unlikeCommentMutation } = useMutation({ mutationFn: feedApi.unlikeComment });
   
   // Fetch nested comments mutation
   const { mutate: fetchComment } = useMutation({
-    mutationFn: Api.getPostComments,
+    mutationFn: feedApi.getPostComments,
     onSuccess: (response, variables) => {
       // Extract comments from response data
       const fetchedComments = response.data.data;

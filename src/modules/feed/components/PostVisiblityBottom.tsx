@@ -3,15 +3,6 @@ import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
-import Toast from 'react-native-toast-message';
-import { useDispatch } from 'react-redux';
-import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import Feather from 'react-native-vector-icons/Entypo';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 interface Props {
   backdropDisappearsIndex?: number;

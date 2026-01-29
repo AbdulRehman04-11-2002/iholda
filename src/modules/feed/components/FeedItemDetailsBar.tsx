@@ -4,13 +4,11 @@ import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
 import { useState } from 'react';
-import Api from '../../../services/Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
+import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
 
 type FeedItemDetailsBarProps = {
   dispatch: any;
@@ -71,13 +69,19 @@ const FeedItemDetailsBar = ({
   const [isFollowed, setIsFollowed] = useState(false);
   const [isFollowed2, setIsFollowed2] = useState(false);
   const [numOfSubTextLines, setNumOfSubTextLines] = useState<number | undefined>(2);
+  const toggleFollowMutation = useToggleFollowUserMutation();
 
   const followUnfollowUser = async (userId: string, userNum: number) => {
     try {
-      await Api.followUnFollowUseer(userId, false);
-
-      if (userNum === 1) setIsFollowed(true);
-      else setIsFollowed2(true);
+      toggleFollowMutation.mutate(
+        { userId, followed: false },
+        {
+          onSuccess: () => {
+            if (userNum === 1) setIsFollowed(true);
+            else setIsFollowed2(true);
+          },
+        }
+      );
     } catch (error) {
       // console.log('🚀 ~ followUnfollowUser ~ error:', error);
     }

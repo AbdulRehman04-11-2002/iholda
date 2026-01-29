@@ -33,4 +33,39 @@ export const productsApi = {
       message: payload?.msg ?? payload?.message,
     };
   },
+
+  getJoin2SaveForVariant: async (variantId: string) => {
+    const response = await api.get('/join-to-save', { params: { productVariant: variantId } });
+    const payload = response.data;
+
+    return {
+      status: payload?.status ?? payload?.success ?? payload?.statusCode === 200,
+      message: payload?.msg ?? payload?.message,
+      data: {
+        joinToSave: payload?.data?.joinToSave ?? payload?.data?.join2Save ?? [],
+        pagination: payload?.data?.pagination,
+      },
+    };
+  },
+
+  addToWishList: async (productId: string) => {
+    const response = await api.post('/wishlist', { product: productId });
+    const payload = response.data;
+
+    return {
+      status: payload?.status ?? payload?.success ?? payload?.statusCode === 200,
+      message: payload?.msg ?? payload?.message,
+      wishlistItem: payload?.data ?? payload?.wishlistItem ?? null,
+    };
+  },
+
+  removeFromWishList: async (wishlistItemId: string) => {
+    const response = await api.put(`/wishlist/remove-wish/${wishlistItemId}`);
+    const payload = response.data;
+
+    return {
+      status: payload?.status ?? payload?.success ?? payload?.statusCode === 200,
+      message: payload?.msg ?? payload?.message,
+    };
+  },
 };

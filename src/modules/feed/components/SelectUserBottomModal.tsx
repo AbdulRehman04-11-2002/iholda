@@ -11,12 +11,13 @@ import {
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
-import Api from '../../../services/Api';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { socialApi } from '../../../api/social/social.api';
+import { usersApi } from '../../../api/users/users.api';
 
 interface Props {
   isVisible: boolean;
@@ -36,17 +37,15 @@ export const SelectUserBottomModal = ({
   setIsVisible,
   SharePostModal,
   modalOpen = true,
-}: Props) => {
+  }: Props) => {
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-  const { user } = useSelector(userSelector);
   const {
     data: followingData,
-    isLoading: isLoadingFollowing,
     refetch: refetchFollowing,
   } = useQuery({
     queryKey: ['getUserFollowing'],
-    queryFn: Api.getUserFollowing,
+    queryFn: socialApi.getUserFollowing,
     enabled: false,
   });
   
@@ -54,7 +53,7 @@ export const SelectUserBottomModal = ({
     useInfiniteQuery({
       queryKey: ['searchUsers', debouncedSearchText],
       queryFn: ({ pageParam = 1 }) =>
-        Api.searchUsers({
+        usersApi.searchUsers({
           searchText: debouncedSearchText,
           page: pageParam,
         }),

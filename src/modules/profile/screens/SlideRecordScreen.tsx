@@ -22,13 +22,15 @@ import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
 import Api from '../../../services/Api';
 import Toast from 'react-native-toast-message';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import { useMutation } from '@tanstack/react-query';
 import RNFetchBlob from 'react-native-blob-util';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import { addPost, completeProgress, updateProgress } from '../../../store/chat/chatProgressSlice';
+import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { generateUniqueId } from '../../../utils/helpers';
 import { uploadFile } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
@@ -40,11 +42,11 @@ const formatTime = (totalSeconds: number) => {
 };
 
 export const SlideRecordScreen = ({ navigation }: any) => {
-  const selectedUserId = useSelector((state: any) => state.ui.selectedUserData)._id;
+  const selectedUserId = useSelector((state: any) => state.ui.selectedUserData)?._id;
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
   const MAX_RECORDING_TIME = 60;
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { token } = useSelector(tokensSelector);
   const cameraRef = useRef<Camera>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -148,6 +150,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       startRecording();
     }
   };
+  
   const { mutateAsync } = useMutation({ mutationFn: Api.createPost });
   const createPost = (filesData: any) => {
     console.log(filesData.id, 'filesData ID');
@@ -176,6 +179,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     
     try {
       const responseData = filesData.resData?.data;
+      console.log(responseData, 'responseData')
       if (responseData) {
         // Handle video and thumbnail from response
         if (responseData.data && responseData.data.video) {
@@ -204,10 +208,23 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     console.log('Post request object:', reqObj);
     
     // Call API to create post
+    const receiverUserId = selectedUserId;
     mutateAsync(reqObj)
-      .then((data) => {
-        console.log('Post created successfully:', data?.data?.post);
+      .then((data: any) => {
+        console.log('Post created successfully:', data);
+        
+        // Complete progress
         dispatch(completeProgress({ id: filesData?.id }));
+        
+        // Refresh chat list so this conversation appears at top
+        dispatch(fetchChats(1));
+        // Refresh messages for this chat so the new message is visible
+        if (receiverUserId) {
+          dispatch(resetPagination('messages'));
+          dispatch(fetchMessages({ userId: receiverUserId, page: 1 }));
+        }
+        
+        // Show success toast
         Toast.show({
           type: 'success',
           text1: 'Success',

@@ -192,6 +192,18 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     socketService.on('create-stream', (data: any) => {
       console.log('🚀 ~ GoliveCameraStart ~ data:', data);
       
+      // Check for error in golive response
+      if (data?.golive?.statusCode && data?.golive?.statusCode !== 200 && data?.golive?.statusCode !== 201) {
+        setLoading(false);
+        setActiveButton('');
+        Toast.show({
+          type: 'error',
+          text1: data?.golive?.message || 'Failed to start live stream',
+          visibilityTime: 3000,
+        });
+        return;
+      }
+      
       if (data?.golive?.channelName) {
         setLoading(false);
         dispatch(setChannelName(data?.golive?.channelName));
@@ -219,6 +231,12 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       }
       else{
         console.log('setUpError');
+        setLoading(false);
+        Toast.show({
+          type: 'error',
+          text1: 'Failed to set up live stream',
+          visibilityTime: 3000,
+        });
       }
     });
   }, [menuID, navigation]);
@@ -284,6 +302,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       });
       return;
     }
+    setLoading(true);
     const data = {
       text: liveTextValue,
       visibility: 'Public',
@@ -296,6 +315,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   };
 
   const CreatSellLive = async () => {
+    setLoading(true);
     const data = {
       text: liveTextValue,
       visibility: 'Public',

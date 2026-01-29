@@ -3,7 +3,7 @@ import Api from '../../services/Api';
 
 export const fetchChats = createAsyncThunk(
   'chat/fetchChats',
-  async (currentPage, { rejectWithValue }) => {
+  async (currentPage: number, { rejectWithValue }) => {
     try {
       const response = await Api.getReelChats(currentPage);
       if (!response || !response.data) {
@@ -18,7 +18,7 @@ export const fetchChats = createAsyncThunk(
 
 export const fetchMessages = createAsyncThunk(
   'chat/fetchMessages',
-  async ({ userId, page }, { rejectWithValue }) => {
+  async ({ userId, page }: { userId: string; page: number }, { rejectWithValue }) => {
     try {
       const response = await Api.getReelMessages({ userId, page });
       console.log(response, 'messsageResponse');

@@ -47,7 +47,7 @@ class ApiClass {
   // BASE_PART_URL = 'http://192.168.100.4:3017'; // <--dev
   // BASE_PART_URL = 'http://ihold.yameenyousuf.com'; // <--prod
   // baseUrl = 'http://ihold.yameenyousuf.com/api/';
-  BASE_PART_URL = 'https://ihold.yameenyousuf.com/api/';
+  BASE_PART_URL = 'https://iholda-staging.scalethemod.online/api/';
   // baseUrl = 'http://209.38.136.187:8000/api/';
   baseUrl = `${this.BASE_PART_URL}`;
 

@@ -9,7 +9,6 @@ type UserState = {
   accessToken: string;
   refreshToken: string;
   fcmToken: string;
-  contactList: string[];
   email: string
 };
 
@@ -20,7 +19,6 @@ const initialState: UserState = {
   userImage: '',
   username: '',
   fcmToken: '',
-  contactList: [],
   email: ''
 };
 
@@ -78,10 +76,6 @@ const userSlice = createSlice({
       state.fcmToken = action.payload;
     },
 
-    setContactList: (state, action: PayloadAction<string[]>) => {
-      state.contactList = action.payload;
-    },
-
     resetToken: state => {
       state = {
         ...state,
@@ -100,7 +94,6 @@ export const {
   setTokensAndQueryId,
   setEmailData,
   setFcmToken,
-  setContactList,
   resetToken,
 } = userSlice.actions;
 

@@ -121,35 +121,6 @@ const Chat = React.memo(({ reelId, userName }: any) => {
     );
   }, [navigation, selectedUserData?._id]);
 
-  // Fixed progress indicator with proper dimensions and positioning
-  const renderProgressIndicators = useMemo(() => {
-    if (!isUploading) return null;
-    
-    return (
-      <View style={styles.progressContainer}>
-        {activeProgress.map((e: progressState) => (
-          <View
-            key={e.id}
-            style={styles.progressItem}>
-            <CircularProgress
-              value={e.progress}
-              inActiveStrokeColor={'#ffff'}
-              inActiveStrokeOpacity={1}
-              progressValueColor={'#fff'}
-              valueSuffix={'%'}
-              activeStrokeWidth={2}
-              inActiveStrokeWidth={2}
-              radius={20}
-              progressValueFontSize={11}
-              valueSuffixStyle={{ fontSize: 11 }}
-              progressValueStyle={{ fontWeight: '500' }}
-            />
-          </View>
-        ))}
-      </View>
-    );
-  }, [isUploading, activeProgress]);
-
   return (
     <View style={styles.container}>
       <View style={styles.messagesContainer}>

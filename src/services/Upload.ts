@@ -77,12 +77,29 @@ const failNotifProgress = async () => {
   // });
 };
 
+/** Parse response body as JSON; throw with clear message if server returned HTML or non-JSON */
+const parseUploadResponse = (data: string, context: string): any => {
+  const trimmed = (data || '').toString().trim();
+  if (!trimmed) {
+    throw new Error(`${context}: Empty response from server`);
+  }
+  if (trimmed.startsWith('<')) {
+    throw new Error(
+      `${context}: Server returned HTML instead of JSON (e.g. error page). Check network or try again.`
+    );
+  }
+  try {
+    return JSON.parse(trimmed);
+  } catch (e) {
+    throw new Error(`${context}: Invalid JSON response - ${(e as Error).message}`);
+  }
+};
 
 export const uploadFile = async (
   data: any[],
   onSuccess: (response: any, id: string) => void,
   id: string,
-  onProgress: (response: any, id: string) => void,
+  onProgress: (id: string, progress: number) => void,
   token: string
 ) => {
   try {
@@ -130,7 +147,12 @@ export const uploadFile = async (
         onProgress(id, progressPercentage);
       });
       
-      videoResponse = JSON.parse(videoUploadResponse.data);
+      if (videoUploadResponse.respInfo?.status >= 400) {
+        throw new Error(
+          `Video upload failed (HTTP ${videoUploadResponse.respInfo?.status ?? 'error'}). Try again.`
+        );
+      }
+      videoResponse = parseUploadResponse(videoUploadResponse.data, 'Video upload');
       console.log('Video upload response:', videoResponse);
       
       if (videoResponse.status !== true) {
@@ -170,7 +192,12 @@ export const uploadFile = async (
         onProgress(id, progressPercentage);
       });
       
-      thumbnailResponse = JSON.parse(thumbnailUploadResponse.data);
+      if (thumbnailUploadResponse.respInfo?.status >= 400) {
+        throw new Error(
+          `Thumbnail upload failed (HTTP ${thumbnailUploadResponse.respInfo.status}). Try again.`
+        );
+      }
+      thumbnailResponse = parseUploadResponse(thumbnailUploadResponse.data, 'Thumbnail upload');
       console.log('Thumbnail upload response:', thumbnailResponse);
       
       if (thumbnailResponse.status !== true) {
@@ -209,7 +236,12 @@ export const uploadFile = async (
         onProgress(id, progressPercentage);
       });
       
-      photoResponse = JSON.parse(photoUploadResponse.data);
+      if (photoUploadResponse.respInfo?.status >= 400) {
+        throw new Error(
+          `Photo upload failed (HTTP ${photoUploadResponse.respInfo.status}). Try again.`
+        );
+      }
+      photoResponse = parseUploadResponse(photoUploadResponse.data, 'Photo upload');
       console.log('Photo upload response:', photoResponse);
       
       if (photoResponse.status !== true) {
@@ -243,7 +275,7 @@ export const uploadFile = async (
     // Format error response
     const errorResult = {
       statusCode: 500,
-      message: error.message || 'Upload failed',
+      message: (error as Error).message || 'Upload failed',
       id: id
     };
     

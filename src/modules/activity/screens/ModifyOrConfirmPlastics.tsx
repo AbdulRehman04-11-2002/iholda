@@ -1,36 +1,11 @@
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Image,
-  ScrollView,
-  Text,
-  View,
-  Pressable,
-  TouchableOpacity,
-} from 'react-native';
-import {NavigationProp} from '@react-navigation/native';
-import Button from '../../../components/Button';
+import { ScrollView, Text, View, TouchableOpacity } from 'react-native';
+import { NavigationProp } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import Icons from '../../../components/Icons';
-import {useAppDispatch} from '../../../hooks/useAppDispatch';
 import {useAppNavigation} from '../../../hooks/useAppNavigation';
-import {useMutation, useQuery} from '@tanstack/react-query';
-import {useSelector} from 'react-redux';
+import {useMutation} from '@tanstack/react-query';
 import Api from '../../../services/Api';
-import {
-  plasticCountTotalSelector,
-  plasticSizeSelector,
-} from '../../../store/plastic/plasticSelectors';
-import {
-  decreasePlasticCount,
-  increasePlasticCount,
-  setPlasticsSize,
-} from '../../../store/plastic/plasticSlice';
 import {text} from '../../../theme/text';
-import {getHitSlop, units} from '../../../utils/helpers';
-
-import PlasticItem from '../../plastic/components/PlasticItem';
-import {PlasticStackParamList} from '../../plastic/PlasticStackNavigator';
+import {units} from '../../../utils/helpers';
 import PlasticCounter from '../components/PlasticCounter';
 import {useState} from 'react';
 const Bottle = require('../../../../assets/images/bottleLabel.png');
@@ -69,7 +44,7 @@ const ModifyConfirmPlastic = ({route}: any) => {
   //   const totalPlastic = useSelector(plasticCountTotalSelector);
   const {navigate} = useAppNavigation<NavigationProp<any>>();
 
-  const {mutateAsync, isLoading} = useMutation({ mutationFn: Api.approvedPlasticDelivery });
+  const {mutateAsync} = useMutation({ mutationFn: Api.approvedPlasticDelivery });
 
   const getImageForSize = (size: '1L' | '1.5L' | '5L') => {
     if (size === '1L') {
@@ -204,16 +179,5 @@ const ModifyConfirmPlastic = ({route}: any) => {
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {height: units.vw * 56, width: units.vh * 44},
-  imageContainer: {
-    height: units.vh * 24,
-    paddingTop: units.vh * 1,
-    marginTop: units.vh * 1,
-  },
-  textContainer: {height: units.vh * 16, flexDirection: 'row'},
-  h8: {height: units.vh * 8},
-});
 
 export default ModifyConfirmPlastic;

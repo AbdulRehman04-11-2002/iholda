@@ -101,8 +101,6 @@ const BottomNavigation = ({
 
   if (
     isRecordButtonVisible ||
-    activeRoute === 'Plastic' ||
-    activeRoute === 'PlasticDeliveredDetails' ||
     activeRoute === 'FeedMomentsSearch'
   )
     return null;

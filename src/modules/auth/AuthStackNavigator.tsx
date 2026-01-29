@@ -15,7 +15,6 @@ import SignInScreen from './screens/SignInScreen';
 import SignUpScreen from './screens/SignUpScreen';
 import UserAvatarAndUsernameUpdate from './screens/UserAvatarAndUsernameUpdate';
 import UserWaitListScreen from './screens/UserWaitListScreen';
-import PlasticStackNavigator from '../plastic/PlasticStackNavigator';
 import PrivacyPolicy from './screens/PrivacyPolicy';
 import ContactUs from './screens/ContactUs';
 import WishlistScreen from '../CartActivity/screens/WishlistScreen';
@@ -40,7 +39,6 @@ export type AuthStackParamList = {
   EnterReferralCode: undefined;
   ReferralCodeSuccessful: { result: any };
   UserAvatarAndUsernameUpdate: undefined;
-  PlasticStack: any;
   PrivacyPolicy: undefined;
   ContactUs: undefined;
   ChooseAuthMethod: any;
@@ -108,12 +106,6 @@ export default function AuthStackNavigator() {
       />
       <AuthStack.Screen options={commonOptions} name="EnterOtp" component={EnterOptScreen} />
       <AuthStack.Screen options={commonOptions} name="ResetPin" component={ResetPinScreen} />
-
-      <AuthStack.Screen
-        name="PlasticStack"
-        options={commonOptions}
-        component={PlasticStackNavigator}
-      />
     </AuthStack.Navigator>
   );
 }

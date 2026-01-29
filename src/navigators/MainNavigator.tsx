@@ -303,18 +303,6 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             component={RestaurantSingleUserList}
           />
 
-          {/* <MainStack.Screen
-          name="ActivityStack"
-          options={commonOptions}
-          component={ActivityStackNavigator}
-        /> */}
-          {/* <MainStack.Screen options={commonOptions} name="Plastic" component={PlasticScreen} /> */}
-          {/* 
-        <MainStack.Screen
-          name="PlasticStack"
-          options={commonOptions}
-          component={PlasticStackNavigator}
-        /> */}
           <MainStack.Screen
             name="AgentPlasticStack"
             options={commonOptions}

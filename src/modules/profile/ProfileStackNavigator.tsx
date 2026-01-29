@@ -12,12 +12,10 @@ import ProfileScreen from './screens/ProfileScreen';
 import SideProfessionProfileScreen from './screens/SideProfessionProfile';
 import FollowersScreen from './screens/FollowersScreen';
 import { SlideRecordScreen } from './screens/SlideRecordScreen';
-import PlasticRescue from './screens/PlasticRescue';
 import Meetups from './screens/Meetups';
 import Verification from './screens/Verification';
 import CommunityWork from './screens/CommunityWork';
 import Campaigns from './screens/Campaigns';
-import PlasticConfirmationScreen from '../plastic/screens/PlasticConfirmationScreen';
 import Community from './containers/Community';
 
 type ProfileStackParamList = {
@@ -31,12 +29,10 @@ type ProfileStackParamList = {
   MainProfessionProfile: undefined;
   SideProfessionProfile: undefined;
   Followers: undefined;
-  PlasticRescue: undefined;
   Meetups: undefined;
   Verification: undefined;
   CommunityWork: undefined;
   Campaigns: undefined;
-  PlasticConfirmationScreen: undefined;
   Community: undefined;
 };
 
@@ -83,12 +79,6 @@ export default function ProfileStackNavigator() {
         options={commonOptions}
         name="SlideRecord"
         component={SlideRecordScreen}
-      />
-      <ProfileStack.Screen options={commonOptions} name="PlasticRescue" component={PlasticRescue} />
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="PlasticConfirmation"
-        component={PlasticConfirmationScreen}
       />
       <ProfileStack.Screen options={commonOptions} name="Meetups" component={Meetups} />
       <ProfileStack.Screen options={commonOptions} name="Verification" component={Verification} />

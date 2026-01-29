@@ -145,6 +145,7 @@ const OtherUserProfileScreen = () => {
         //   loginUserId={user?._id ?? ''}
         //   key={2}
         // />,
+        null, // Placeholder for index 2 to maintain correct indexing
         <Slide key={3} otherProfile={true} username={username} />,
       ]?.[index] || null;
 

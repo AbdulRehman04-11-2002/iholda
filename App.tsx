@@ -13,9 +13,7 @@ import { StripeProvider } from '@stripe/stripe-react-native';
 import Toast, { ToastConfig } from 'react-native-toast-message';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
-import Contacts from 'react-native-contacts';
-import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
-import { Platform, PermissionsAndroid } from 'react-native';
+import { createMMKV, MMKV } from 'react-native-mmkv';
 import { notificationPermission } from './src/utils/permissions';
 import * as Sentry from '@sentry/react-native';
 import { queryClient } from './src/query/queryClient';
@@ -53,7 +51,6 @@ const toastConfig: ToastConfig = {
 
 const App = () => {
   const [fcmToken, setFcmToken] = React.useState('');
-  const [contactList, setContactList] = React.useState<any>();
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
 
   const checkNetworkStatus = async () => {
@@ -67,35 +64,6 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    const fetchContacts = async () => {
-      try {
-        const contacts = await Contacts.getAll();
-        const phoneNumbers = contacts.flatMap(contact =>
-          contact.phoneNumbers.map(phone => phone.number)
-        );
-        setContactList(phoneNumbers);
-      } catch (e) {
-        console.error('Error fetching contacts:', e);
-      }
-    };
-
-    const requestContactPermission = async () => {
-      if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.READ_CONTACTS
-        );
-        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-          fetchContacts();
-        }
-      } else {
-        const result = await request(PERMISSIONS.IOS.CONTACTS);
-        if (result === RESULTS.GRANTED) {
-          fetchContacts();
-        }
-      }
-    };
-
-    requestContactPermission();
     notificationPermission();
 
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -127,7 +95,7 @@ const App = () => {
           onClose={checkNetworkStatus}
           buttonTitle="Try Again"
         />
-        <MainNavigator fcmToken={fcmToken} contactList={contactList} />
+        <MainNavigator fcmToken={fcmToken} />
       </QueryClientProvider>
       <Toast config={toastConfig} />
     </Provider>

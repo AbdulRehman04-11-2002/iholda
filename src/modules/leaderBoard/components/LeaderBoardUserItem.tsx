@@ -4,7 +4,7 @@ import { text } from '../../../theme/text';
 import { RankItemType } from '../../../types/LeaderBoardTypes';
 import { units } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 
@@ -41,12 +41,11 @@ const LeaderBoardUserItem = ({
 
   const checkIfUserDeleted = (isDeleted: boolean) => {
     if (isDeleted) {
-      return Toast.show({
-        type: 'error',
-        text1: 'Action Unavailable',
-        text2: 'This user has been deleted',
-        visibilityTime: 1000,
+      toast.error('Action Unavailable', {
+        description: 'This user has been deleted',
+        duration: 1000,
       });
+      return true;
     }
     return false;
   };

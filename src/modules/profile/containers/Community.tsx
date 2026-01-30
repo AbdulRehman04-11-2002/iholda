@@ -22,7 +22,7 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import CommunityPoints from '../components/CommunityPoints';
 import { Harvest, TreeHealth } from '../components/friendTree/HarvestTreeHealth';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../api/client/error';
 import {
   useAlreadyMetLast7DaysQuery,
@@ -167,18 +167,10 @@ const Community = () => {
     } catch (error: any) {
       const errorMessage = getApiErrorMessage(error, 'Unexpected error occurred');
       if (errorMessage === 'A tree already exists between this user and friend') {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'A tree already exists between you and your friend',
-        });
+        toast.error('Error', { description: 'A tree already exists between you and your friend' });
         setStartTreeModalVisible(false);
       } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: errorMessage,
-        });
+        toast.error('Error', { description: errorMessage });
       }
     }
   };

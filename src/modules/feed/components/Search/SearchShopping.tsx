@@ -4,7 +4,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import EntypoIcon from 'react-native-vector-icons/Entypo';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../../store/shopping/shoppingslice';  // Adjust path if needed
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 interface Product {
   item: any;
@@ -38,16 +38,9 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
         quantity: 1,
       }));
       
-      Toast.show({
-        type: 'success',
-        text1: 'Item added to cart',
-      });
+      toast.success('Item added to cart');
     } else {
-      Toast.show({
-        type: 'error',
-        text1: 'Cannot add to cart',
-        text2: 'Product variant not available',
-      });
+      toast.error('Cannot add to cart', { description: 'Product variant not available' });
     }
   };
 

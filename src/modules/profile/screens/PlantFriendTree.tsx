@@ -6,7 +6,7 @@ import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import AcceptAndPlant from '../../../../assets/svg/AcceptAndPlant.svg';
@@ -50,10 +50,7 @@ const PlantFriendTree = ({ navigation }: any) => {
       setIsModal(!isModal);
     } catch (error:any) {
       const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
-      Toast.show({
-        type: 'error',
-        text1: errorMessage
-      });
+      toast.error(errorMessage);
     }
   };
 

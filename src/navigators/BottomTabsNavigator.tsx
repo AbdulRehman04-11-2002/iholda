@@ -13,7 +13,7 @@ import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchSc
 import { userSelector } from '../store/auth/userSelectors';
 import { channelName } from '../utils/constants';
 import React from 'react';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { setChannelName, setStreamToken } from '../store/golive';
 import { useNavigation } from '@react-navigation/native';
 import JoinLiveModal from '../modules/moments/components/JoinLiveModal';
@@ -55,10 +55,7 @@ function BottomTabsNavigator() {
     } catch (error:any) {
       console.log('🚀 ~ isViewerLive ~ error:', error);
       const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
-      Toast.show({
-        type: 'error',
-        text1: errorMessage
-      });
+      toast.error(errorMessage);
       return;
     }
   };
@@ -91,4 +88,3 @@ function BottomTabsNavigator() {
 }
 
 export default BottomTabsNavigator;
-

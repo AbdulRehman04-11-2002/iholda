@@ -15,7 +15,7 @@ import Input from '../../../components/Input';
 import { getVideoLink, getImageLink } from '../../moments/helpers/imageHelpers';
 import Icons from '../../../components/Icons';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { feedApi } from '../../../api/feed/feed.api';
 
 const EditPostCaptionScreen = ({ route }) => {
@@ -31,18 +31,14 @@ const EditPostCaptionScreen = ({ route }) => {
     try {
       const response = await feedApi.editPostCaption({ text: caption, postId });
       console.log('API Response:', response);
-      Toast.show({
-        type: 'success',
-        text1: 'Caption updated successfully',
-        text2: 'Caption for the selected post was updated successfully',
+      toast.success('Caption updated successfully', {
+        description: 'Caption for the selected post was updated successfully',
       });
       navigation.goBack(); // Optionally navigate back after successful update
     } catch (error) {
       console.error('API Error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to Update Caption',
-        text2: `Details: ${error?.message || 'Unknown error'}`,
+      toast.error('Failed to Update Caption', {
+        description: `Details: ${error?.message || 'Unknown error'}`,
       });
       navigation.goBack();
     }

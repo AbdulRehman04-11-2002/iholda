@@ -9,7 +9,7 @@ import { storage } from '../../../storage/storage';
 import { useDispatch } from 'react-redux';
 import { clearUser } from '../../../store/userDataSlice';
 import { resetToken } from '../../../store/auth/userSlice';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { CommonActions } from '@react-navigation/native';
 import { clearStoredTokens } from '../../../api/client/authToken';
 import { useDeactivateAccountMutation } from '../../../api/settings/settings.mutation';
@@ -67,10 +67,8 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
         })
         .catch((error: any) => {
           console.error('Error deactivating account:', error);
-          Toast.show({
-            type: 'error',
-            text1: 'Error deactivating account',
-            text2: error,
+          toast.error('Error deactivating account', {
+            description: error instanceof Error ? error.message : String(error),
           });
         });
     } else {

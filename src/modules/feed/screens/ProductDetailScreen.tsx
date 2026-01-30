@@ -12,7 +12,7 @@ import {useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
 import { productsApi } from '../../../api/products/products.api';
 import { useProductDetailQuery } from '../../../api/products/products.query';
@@ -146,10 +146,7 @@ const ProductDetailScreen = ({ route }: any) => {
       variant: selectedVariant,
       quantity: quantity
     }));
-     Toast.show({
-              type: 'success',
-              text1: 'Item added to cart',
-            });
+    toast.success('Item added to cart');
     // Show success feedback
     setAddToCartSuccess(true);
     setTimeout(() => setAddToCartSuccess(false), 2000);

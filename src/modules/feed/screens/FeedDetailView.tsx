@@ -19,7 +19,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Video, { ResizeMode } from 'react-native-video';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
@@ -118,10 +118,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
           //   ToastAndroid.SHORT,
           //   ToastAndroid.CENTER,
           // );
-          Toast.show({
-            type: 'success',
-            text1: 'Post shared',
-          });
+          toast.success('Post shared');
           const updatedItem0 = { ...item0 };
           if (updatedItem0.bookmark?.post) {
             if (updatedItem0.bookmark?.post?.shareCount) {

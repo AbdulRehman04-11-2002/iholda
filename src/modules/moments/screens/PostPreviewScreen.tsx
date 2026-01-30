@@ -32,7 +32,7 @@ import { addMoment, replaceMoments, resetState } from '../../../store/moments/mo
 import { PostScreenParams } from '../../../types/MomentsTypes';
 import { useCreatePostMutation } from '../../../api/profile/profile.mutation';
 import { TEXT_POST_COLOR } from '../constants';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import Video, { ResizeMode } from 'react-native-video';
 // Note: Audio recording functionality requires expo-av or another recording library
 // import { Audio } from 'expo-av'; // Uncomment if using expo-av
@@ -626,11 +626,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         console.log('Post created successfully:', data);
         dispatch(completeProgress({ id: filesData?.id }));
         dispatch(saveNewPost(true));
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Post created successfully',
-          visibilityTime: 2000,
+        toast.success('Success', {
+          description: 'Post created successfully',
+          duration: 2000,
         });
       })
       .catch((err) => {
@@ -654,11 +652,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       // Check if there's already an ongoing upload
       const ongoingUpload = postsProgresses.some(progress => !progress.isCompleted);
       if (ongoingUpload) {
-        Toast.show({
-          type: 'error',
-          text1: 'An upload is already in progress.',
-          text2: 'Please wait until it completes before trying again.',
-          visibilityTime: 2000,
+        toast.error('An upload is already in progress.', {
+          description: 'Please wait until it completes before trying again.',
+          duration: 2000,
         });
         setIsLoading(false);
         return;
@@ -811,11 +807,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       } catch (error) {
         console.error('Media upload error:', error);
         dispatch(completeProgress({ id: trackingId }));
-        Toast.show({
-          type: 'error',
-          text1: 'Upload failed',
-          text2: 'There was an error uploading your media.',
-          visibilityTime: 2000,
+        toast.error('Upload failed', {
+          description: 'There was an error uploading your media.',
+          duration: 2000,
         });
       }
     } catch (error) {

@@ -27,7 +27,7 @@ import PillBtn from '../PillBtn';
 import { calculateDiagonal, sH, sW, width } from '../../../../utils/helpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../../store/shopping/shoppingslice';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import socketService from '../../../../services/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
 import { useProductDetailQuery } from '../../../../api/products/products.query';
@@ -113,10 +113,7 @@ export const ProductDetailsModal = ({route}) => {
       quantity: quantity
     }));
     
-    Toast.show({
-      type: 'success',
-      text1: 'Item added to cart',
-    });
+    toast.success('Item added to cart');
     
    
   };
@@ -132,32 +129,20 @@ export const ProductDetailsModal = ({route}) => {
 
   const handleOrder = () => {
     if (!selectedVariant) {
-      Toast.show({
-        type: 'error',
-        text1 : 'Please select a variant, You need to select size before ordering'
-       })   
+      toast.error('Please select a variant, You need to select size before ordering');
       return;
     }
     if (!localSelectedUser){
-      Toast.show({
-        type: 'error',
-        text1 : 'Please Select who to deliver'
-       }) 
+      toast.error('Please Select who to deliver');
         return;
     }
     if (!deliveryAddress) {
-     Toast.show({
-      type: 'error',
-      text1 : 'Delivery Address Required, Please add a delivery address before ordering'
-     }) 
+      toast.error('Delivery Address Required, Please add a delivery address before ordering');
       return;
     }
 
     if (!paymentMethod) {
-      Toast.show({
-       type: 'error',
-       text1 : 'Please Select Payment Method'
-      }) 
+      toast.error('Please Select Payment Method');
        return;
      }
      console.log(chanelName, 'cnl')

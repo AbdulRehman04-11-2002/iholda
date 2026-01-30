@@ -7,7 +7,7 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
 import { useProductsInfiniteQuery } from '../../../api/products/products.query';
 
@@ -60,16 +60,9 @@ const BrowseCatalogScreen = () => {
         quantity: 1,
       }));
       
-      Toast.show({
-        type: 'success',
-        text1: 'Item added to cart',
-      });
+      toast.success('Item added to cart');
     } else {
-      Toast.show({
-        type: 'error',
-        text1: 'Cannot add to cart',
-        text2: 'Product variant not available',
-      });
+      toast.error('Cannot add to cart', { description: 'Product variant not available' });
     }
   };
 

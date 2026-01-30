@@ -3,7 +3,7 @@ import { Image, Text, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 
@@ -52,12 +52,11 @@ const LeaderBoardTeamUpItem = ({
 
   const checkIfUserDeleted = (isDeleted: boolean) => {
     if (isDeleted) {
-      return Toast.show({
-        type: 'error',
-        text1: 'Action Unavailable',
-        text2: 'This user has been deleted',
-        visibilityTime: 1000,
+      toast.error('Action Unavailable', {
+        description: 'This user has been deleted',
+        duration: 1000,
       });
+      return true;
     }
     return false;
   };

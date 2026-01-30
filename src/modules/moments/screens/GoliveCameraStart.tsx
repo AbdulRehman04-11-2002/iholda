@@ -47,7 +47,7 @@ import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
 
 const getCheckPermissionPromise = async () => {
@@ -197,11 +197,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       if (data?.golive?.statusCode && data?.golive?.statusCode !== 200 && data?.golive?.statusCode !== 201) {
         setLoading(false);
         setActiveButton('');
-        Toast.show({
-          type: 'error',
-          text1: data?.golive?.message || 'Failed to start live stream',
-          visibilityTime: 3000,
-        });
+        toast.error(data?.golive?.message || 'Failed to start live stream', { duration: 3000 });
         return;
       }
       
@@ -233,11 +229,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       else{
         console.log('setUpError');
         setLoading(false);
-        Toast.show({
-          type: 'error',
-          text1: 'Failed to set up live stream',
-          visibilityTime: 3000,
-        });
+        toast.error('Failed to set up live stream', { duration: 3000 });
       }
     });
   }, [menuID, navigation]);
@@ -296,11 +288,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
 
   const CreatGoLive = async () => {
     if(activeButton === ''){
-      Toast.show({
-        type: 'error',
-        text1: 'Please select type of live casual or sell',
-        visibilityTime: 3000,
-      });
+      toast.error('Please select type of live casual or sell', { duration: 3000 });
       return;
     }
     setLoading(true);
@@ -363,13 +351,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
               errorMessage = error.message || errorMessage;
             }
             setActiveButton('')
-            Toast.show({
-              type: 'error',
-              text1: errorMessage,
-             
-              
-              visibilityTime: 3000,
-            });
+            toast.error(errorMessage, { duration: 3000 });
           }
   };
   return (

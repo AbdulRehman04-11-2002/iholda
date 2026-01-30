@@ -35,7 +35,7 @@ import { text as themeText } from '../../../theme/text';
 import { allMomentsSelector } from '../../../store/moments/momentsSelectors';
 import mime from 'mime';
 import { userSelector } from '../../../store/auth/userSelectors';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { Alert } from 'react-native';
 import { locationPermission } from '../../../utils/permissions';
 import { QUIZ_ID } from '../constants';
@@ -177,10 +177,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
   const postQuiz = async (e: any) => {
     if (cancleQuizModalRef.current) return;
-    Toast.show({
-      type: 'success',
-      text1: 'Posting quiz',
-    });
+    toast.success('Posting quiz');
 
     console.log('Post quiz getting called');
 
@@ -189,10 +186,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     const l: any = await getLocation();
 
     if (!l) {
-      Toast.show({
-        type: 'error',
-        text1: 'Allow location to post quiz.',
-      });
+      toast.error('Allow location to post quiz.');
       setIsLoading(false);
       return;
     }
@@ -323,11 +317,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       //   return;
       // }
     });
-    Toast.show({
-      type: 'success',
-      text1: 'Quiz Uploaded.',
-      text2: 'Your Quiz will be uploaded',
-    });
+    toast.success('Quiz Uploaded.', { description: 'Your Quiz will be uploaded' });
     setIsLoading(false);
     reset({
       index: 0,

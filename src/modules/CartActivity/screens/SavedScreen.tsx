@@ -5,7 +5,7 @@ import Share from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
 import { useEntityBookmarksInfiniteQuery } from '../../../api/bookmarks/bookmarks.query';
 
@@ -63,10 +63,7 @@ const SavedScreen = () => {
       },
       quantity: 1,
     }));
-    Toast.show({
-      type: 'success',
-      text1: 'Item added to cart',
-    });
+    toast.success('Item added to cart');
   };
 
   // Handle loading state

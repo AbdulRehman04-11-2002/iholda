@@ -13,7 +13,7 @@ import { text } from '../../../theme/text';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import Feather from 'react-native-vector-icons/Feather';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useSelector, useDispatch } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
@@ -102,10 +102,8 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
       const result: any = await exchangeMutation.mutateAsync(reqBody);
 
       if (result) {
-        Toast.show({
-          type: 'success', // Correct toast type for success
-          text1: 'Conversion Completed',
-          text2: 'The conversion has been done successfully',
+        toast.success('Conversion Completed', {
+          description: 'The conversion has been done successfully',
         });
 
         // Update the user counts based on conversion
@@ -121,10 +119,8 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
       }
     } catch (error) {
       console.log('🚀 ~ handleConvert ~ error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Conversion failed',
-        text2: getApiErrorMessage(error, 'An error occurred'),
+      toast.error('Conversion failed', {
+        description: getApiErrorMessage(error, 'An error occurred'),
       });
     }
   };
@@ -147,10 +143,7 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
 
       // Prevent more than 6 digits
       if (prevValue.length >= 6 && val !== '.') {
-        Toast.show({
-          type: 'warning',
-          text1: 'More than 6 digits not allowed',
-        });
+        toast.warning('More than 6 digits not allowed');
         return prevValue;
       }
 

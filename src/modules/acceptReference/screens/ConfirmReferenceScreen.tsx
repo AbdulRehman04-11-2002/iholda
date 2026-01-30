@@ -3,7 +3,7 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import { View, Text } from 'react-native';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useSelector } from 'react-redux';
 import { text } from '../../../theme/text';
 import { height } from '../../../utils/helpers';
@@ -38,10 +38,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         let errorMessage = 'Something went wrong, try again.';
         const errorObject = JSON.parse(error?.message || '');
         errorMessage = errorObject?.message || errorMessage;
-        Toast.show({
-          type: 'error',
-          text1: errorMessage
-        });
+        toast.error(errorMessage);
         return;
       }
     }
@@ -51,11 +48,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
     } else if (status === 'rejected') {
       navigation.navigate('ReferenceComplete', { type: 'reject' });
     } else {
-      Toast.show({
-        type: 'error',
-        text1: 'Unexpected error occured',
-        text2: 'Please try later',
-      });
+      toast.error('Unexpected error occured', { description: 'Please try later' });
       return;
     }
   };

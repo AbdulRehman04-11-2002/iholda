@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux';
 import { useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Geolocation from 'react-native-geolocation-service';
@@ -37,7 +37,9 @@ export const useUserUpdateActions = () => {
     },
     onError: (error) => {
       console.error('Error uploading image:', error);
-     
+      toast.error('Failed to upload image', {
+        description: error instanceof Error ? error.message : undefined,
+      });
     }
   });
 
@@ -197,10 +199,7 @@ export const useUserUpdateActions = () => {
     
     try {
       await updateUser.mutateAsync(requestData);
-      Toast.show({
-        type: 'success',
-        text1: 'Profile Updated Successfully',
-      });
+      toast.success('Profile Updated Successfully');
     } catch (error) {
       console.log('Original error:', error);
       let errorText;
@@ -214,24 +213,18 @@ export const useUserUpdateActions = () => {
       
       // Rest of your error handling code
       if (errorText.message === 'Username already exist') {
-        Toast.show({
-          type: 'error',
-          text1: 'Username Already Exists',
-          text2: 'This username already exists. Please try again',
+        toast.error('Username Already Exists', {
+          description: 'This username already exists. Please try again',
         });
       } else if (
         errorText.message === '"bio" length must be less than or equal to 30 characters long'
       ) {
-        Toast.show({
-          type: 'error',
-          text1: 'Bio length not correct',
-          text2: 'Bio length must be less than 30 characters long',
+        toast.error('Bio length not correct', {
+          description: 'Bio length must be less than 30 characters long',
         });
       } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Unexpected error occurred',
-          text2: errorText.message
+        toast.error('Unexpected error occurred', {
+          description: errorText.message,
         });
       }
     } finally {

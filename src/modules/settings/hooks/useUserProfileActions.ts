@@ -1,6 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { CommonActions, useNavigation } from '@react-navigation/native';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { resetToken } from '../../../store/auth/userSlice';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { storage } from '../../../storage/storage';
@@ -31,42 +31,29 @@ export const useUserProfileActions = () => {
       });
       console.log('🚀 ~ handleSubmit ~ result:', result);
       if (result?.status) {
-        Toast.show({
-          type: 'success',
-          text1: 'Password changed successfully',
-        });
+        toast.success('Password changed successfully');
         navigation.goBack();
       } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Unexpected error occurred',
-        });
+        toast.error('Unexpected error occurred');
       }
     } catch (err) {
       console.log('🚀 ~ handleSubmit ~ err:', err);
       const error = JSON.parse(err.message);
       if (error.message === 'Old password is incorrect') {
-        Toast.show({
-          type: 'error',
-          text1: 'Current Pin is incorrect',
-        });
+        toast.error('Current Pin is incorrect');
       } else {
-        Toast.show({
-          type: 'error',
-          text1: error.message?.includes('contains an invalid value')
+        toast.error(
+          error.message?.includes('contains an invalid value')
             ? 'Password is too basic'
-            : 'Unexpected error occurred',
-        });
+            : 'Unexpected error occurred'
+        );
       }
     }
   };
 
   const handleReferralCopy = () => {
     Clipboard.setString(userData.referralCode);
-    Toast.show({
-      type: 'success',
-      text1: 'Referral Code Successfully Copied',
-    });
+    toast.success('Referral Code Successfully Copied');
   };
 
   const handleDeleteAccount = async (feedback = '') => {
@@ -200,18 +187,12 @@ export const useUserProfileActions = () => {
 
       if (result.message === 'payment account added') {
         queryClient.invalidateQueries({ queryKey: authKeys.currentUserProfile() });
-        Toast.show({
-          type: 'success',
-          text1: 'Payment Account Added',
-        });
+        toast.success('Payment Account Added');
         navigation.goBack();
       }
     } catch (error) {
       console.error('API Error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Error Adding Payment Account',
-      });
+      toast.error('Error Adding Payment Account');
       navigation.goBack();
     }
   };

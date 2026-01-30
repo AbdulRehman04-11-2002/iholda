@@ -3,7 +3,7 @@ import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Text, TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -216,10 +216,8 @@ export default function PostOptionsBottom({
       //   return;
       // }
 
-      Toast.show({
-        type: 'info',
-        text1: 'Downloading Media',
-        text2: 'Please wait until all media is downloaded.',
+      toast.info('Downloading Media', {
+        description: 'Please wait until all media is downloaded.',
       });
 
       const mediaToBeDownload = media;
@@ -230,10 +228,8 @@ export default function PostOptionsBottom({
       try {
         const apiResponse = await feedApi.downloadPost({ postId });
         if (apiResponse.statusCode !== 200) {
-          Toast.show({
-            type: 'error',
-            text1: 'Failed to prepare download',
-            text2: 'Server responded with an error: ' + apiResponse.statusCode,
+          toast.error('Failed to prepare download', {
+            description: 'Server responded with an error: ' + apiResponse.statusCode,
           });
           return;
         }
@@ -282,39 +278,26 @@ export default function PostOptionsBottom({
               //   });
               //   console.log('🚀 ~ media.map ~ res:', res);
               // }
-              Toast.show({
-                type: 'success',
-                text1: `Media ${index + 1} of ${media.length} downloaded successfully`,
-              });
+              toast.success(`Media ${index + 1} of ${media.length} downloaded successfully`);
             } catch (error: any) {
               console.error(`Failed to process media item ${index + 1}:`, error);
-              Toast.show({
-                type: 'error',
-                text1: `Error processing media ${index + 1}`,
-                text2: error.message,
+              toast.error(`Error processing media ${index + 1}`, {
+                description: error.message,
               });
             }
           })
         );
 
-        Toast.show({
-          type: 'success',
-          text1: 'Media downloaded successfully',
-          text2: 'All media has been successfully processed and downloaded.',
+        toast.success('Media downloaded successfully', {
+          description: 'All media has been successfully processed and downloaded.',
         });
       } catch (error: any) {
-        Toast.show({
-          type: 'error',
-          text1: 'API call failed',
-          text2: 'Failed to download post information: ' + error.message,
+        toast.error('API call failed', {
+          description: 'Failed to download post information: ' + error.message,
         });
       }
     } else {
-      Toast.show({
-        type: 'info',
-        text1: 'No media to process',
-        text2: 'The media array is empty.',
-      });
+      toast.info('No media to process', { description: 'The media array is empty.' });
     }
   };
 
@@ -362,10 +345,7 @@ export default function PostOptionsBottom({
       },
       onError: err => {
         console.log('🚀 ~ onPressDelete ~ err:', err);
-        Toast.show({
-          type: 'error',
-          text1: 'Something went wrong',
-        });
+        toast.error('Something went wrong');
         closeModal();
       },
     });

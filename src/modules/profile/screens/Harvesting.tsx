@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapacityandSpeedModal';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import {setUser, selectUser } from '../../../store/userDataSlice';
@@ -146,21 +146,16 @@ const Harvesting = ({ navigation }: any) => {
         queryClient.setQueryData(profileKeys.treeById(treeId), response);
       }
       if (response?.message) {
-        Toast.show({ type: 'success', text1: response.message });
+        toast.success(response.message);
       }
     } catch (error) {
       const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
       if (errorMessage === 'You do not have enough community points to increase harvest capacity') {
-        Toast.show({
-          type: 'error',
-          text1: 'Insufficient Community Points',
-          text2: 'You do not have enough CP to increase the harvest capacity.',
+        toast.error('Insufficient Community Points', {
+          description: 'You do not have enough CP to increase the harvest capacity.',
         });
       } else {
-        Toast.show({
-          type: 'error',
-          text1: errorMessage,
-        });
+        toast.error(errorMessage);
       }
     } finally {
       setIsmodalVisible(false);
@@ -175,21 +170,16 @@ const Harvesting = ({ navigation }: any) => {
         queryClient.setQueryData(profileKeys.treeById(treeId), response);
       }
       if (response?.message) {
-        Toast.show({ type: 'success', text1: response.message });
+        toast.success(response.message);
       }
     } catch (error) {
       const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
       if (errorMessage === 'You do not have enough community points to increase harvest speed') {
-        Toast.show({
-          type: 'error',
-          text1: 'Insufficient Community Points',
-          text2: 'You do not have enough CP to increase the harvest speed.',
+        toast.error('Insufficient Community Points', {
+          description: 'You do not have enough CP to increase the harvest speed.',
         });
       } else {
-        Toast.show({
-          type: 'error',
-          text1: errorMessage,
-        });
+        toast.error(errorMessage);
       }
     } finally {
       setIsSecondmodalVisible(false);
@@ -205,17 +195,11 @@ const Harvesting = ({ navigation }: any) => {
         queryClient.setQueryData(profileKeys.treeById(treeId), response);
         dispatch(setUserInfo({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
         dispatch(setUser({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
-        Toast.show({
-          type: 'success',
-          text1: 'Successfully collected all of the apples',
-        });
+        toast.success('Successfully collected all of the apples');
       }
     } catch (error) {
       console.log('🚀 ~ handleHarvest ~ error:', error);
-      Toast.show({
-        type: 'error',
-        text1: getApiErrorMessage(error, 'Something went wrong, try again.'),
-      });
+      toast.error(getApiErrorMessage(error, 'Something went wrong, try again.'));
     }
   };
  const disableCollectAll:any =  progress !== 100 || !HARVESTABLE_APPLES || isTimerActive

@@ -13,7 +13,7 @@ import {RadioButton} from 'react-native-radio-buttons-group';
 import {height} from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Button from '../../../components/Button';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useReportPostMutation } from '../../../api/feed/feed.mutation';
 
 export default function ReportPost({navigation, route}: any) {
@@ -76,12 +76,9 @@ export default function ReportPost({navigation, route}: any) {
 
     mutate(reqObj, {
       onSuccess(data) {
-        Toast.show({
-          type: 'appToast',
-          text1: 'Thank you!',
-          text2: `${otherUser ? 'Content' : 'User'} reported successfully`,
-          position: 'bottom',
-          bottomOffset: 80,
+        toast('Thank you!', {
+          description: `${otherUser ? 'Content' : 'User'} reported successfully`,
+          position: 'bottom-center',
         });
 
         navigation.goBack();

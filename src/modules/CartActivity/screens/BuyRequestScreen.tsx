@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { cartApi } from '../../../api/cart/cart.api';
 import { useFriendOrdersQuery } from '../../../api/cart/cart.query';
 
@@ -26,26 +26,18 @@ const BuyRequestScreen = () => {
       });
       
       if (response.success) {
-        Toast.show({
-          type: 'success',
-          text1: status === 'accepted' ? 'Order accepted successfully' : 'Order rejected successfully',
-        });
+        toast.success(
+          status === 'accepted' ? 'Order accepted successfully' : 'Order rejected successfully'
+        );
         
         // Refetch data after status change
         refetch();
       } else {
-        Toast.show({
-          type: 'error',
-          text1: response.message || `Failed to ${status} order`,
-        });
+        toast.error(response.message || `Failed to ${status} order`);
       }
     } catch (error) {
       console.error(`Error ${status} order:`, error);
-      Toast.show({
-        type: 'error',
-        text1: `Failed to ${status} order`,
-        text2: 'Please try again',
-      });
+      toast.error(`Failed to ${status} order`, { description: 'Please try again' });
     }
   };
 

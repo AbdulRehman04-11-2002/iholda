@@ -14,7 +14,7 @@ import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
@@ -106,10 +106,8 @@ const HealthFriendTree = ({ navigation }: any) => {
     if (TreeData?.harvestCapacity === TreeData?.harvestedApplesCount) {
       console.log('ifffff');
 
-      Toast.show({
-        type: 'info',
-        text1: 'Harvesting Capacity Reached',
-        text2:
+      toast.info('Harvesting Capacity Reached', {
+        description:
           'You have reached your harvesting limit. Increase the capacity to continue harvesting.',
       });
       navigation.navigate('Harvesting', {
@@ -120,19 +118,13 @@ const HealthFriendTree = ({ navigation }: any) => {
         const response: any = await harvestMutation.mutateAsync();
         console.log('responseeee', response);
         if (treeId) queryClient.setQueryData(profileKeys.treeById(treeId), response);
-        Toast.show({
-          type: 'info',
-          text1: response.message,
-        });
+        toast.info(response.message);
         navigation.navigate('Harvesting', {
           TreeData: response.data,
         });
       } catch (error) {
         console.log('🚀 ~ handleModal ~ error:', error);
-        Toast.show({
-          type: 'error',
-          text1: getApiErrorMessage(error, 'Something went wrong, please try again.'),
-        });
+        toast.error(getApiErrorMessage(error, 'Something went wrong, please try again.'));
       }
     }
   };

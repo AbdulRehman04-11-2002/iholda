@@ -9,7 +9,7 @@ import SelectDropdown from 'react-native-select-dropdown';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 import { useWithdrawFromWalletMutation } from '../../../api/profile/profile.mutation';
 import { getApiErrorMessage } from '../../../api/client/error';
@@ -43,10 +43,7 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
   const isLoading = withdrawMutation.isPending;
 
   const alert1 = (text1: string) => {
-    Toast.show({
-      type: 'info',
-      text1,
-    });
+    toast.info(text1);
   };
 
   const isSmallScreen = height < 700;

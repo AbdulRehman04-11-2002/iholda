@@ -1,6 +1,6 @@
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import {useDispatch, useSelector} from 'react-redux';
 import {userSelector} from '../../../store/auth/userSelectors';
 import {setUserInfo} from '../../../store/auth/userSlice';
@@ -139,20 +139,16 @@ export const useRequestReferenceAction = () => {
           dispatch(setUserInfo(updatedUserData));
         } else {
           console.error('Basic verification failed.');
-          Toast.show({
-            type: 'error',
-            text1: 'Not Enough CP',
-            text2: 'You must have a minimum of 40 CP in your wallet',
+          toast.error('Not Enough CP', {
+            description: 'You must have a minimum of 40 CP in your wallet',
           });
           return;
         }
       }
     } catch (error) {
       console.error('Error during basic verification:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Not Enough CP',
-        text2: 'You must have a minimum of 40 CP in your wallet',
+      toast.error('Not Enough CP', {
+        description: 'You must have a minimum of 40 CP in your wallet',
       });
       return;
     }

@@ -7,7 +7,7 @@ import { selectUser, setUser } from '../../../store/userDataSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { CustomSocialLink } from '../components/CustomSocialLink';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
 
@@ -39,10 +39,7 @@ export const SocialMediaScreen = () => {
 
   const toggleLinkInput = index => {
     if (activeLink !== null && activeLink !== index) {
-      Toast.show({
-        type: 'error',
-        text1: 'Please fill the previous input first',
-      });
+      toast.error('Please fill the previous input first');
       return;
     }
 
@@ -118,10 +115,7 @@ export const SocialMediaScreen = () => {
         newErrors[index] = true;
         return newErrors;
       });
-      Toast.show({
-        type: 'error',
-        text1: 'Invalid URL. Please enter a valid URL.',
-      });
+      toast.error('Invalid URL. Please enter a valid URL.');
       return;
     }
     const updatedUserData = {
@@ -143,10 +137,7 @@ export const SocialMediaScreen = () => {
     });
 
     // await handleUpdateSetting(updatedUserData);
-    Toast.show({
-      type: 'success',
-      text1: 'Link updated successfully',
-    });
+    toast.success('Link updated successfully');
     setActiveLink(null);
   };
 
@@ -161,10 +152,7 @@ export const SocialMediaScreen = () => {
       ...userData,
       socialLinks: updatedSocialLinks,
     };
-    Toast.show({
-      type: 'success',
-      text1: 'Link deleted successfully',
-    });
+    toast.success('Link deleted successfully');
     handleUpdateSetting({
       ...updatedUserData,
       userLinks: { socialLinks: updatedSocialLinks },

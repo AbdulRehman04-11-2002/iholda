@@ -64,7 +64,7 @@ import Union from '../../../../assets/svg/Union.svg';
 import CommentsActivity from '../components/CommentsActivity';
 import GiftActivity from '../components/GiftActivity';
 import { SellBrowseModal } from '../components/SellBrowseModal';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
 import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
 
@@ -1103,14 +1103,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         {ShowSwipeBtn && isViewer ? (
           <SwipeButton
             onToggle={(state: boolean) => {
-              //consider only true and neglect false
-              if (!!state){
-                highlightMenuId ?  navigation.navigate('ProductDetailsModal',{productId:highlightMenuId, channelName}) :
+                  //consider only true and neglect false
+                  if (!!state){
+                    highlightMenuId ?  navigation.navigate('ProductDetailsModal',{productId:highlightMenuId, channelName}) :
 
-                Toast.show({
-                  type: 'error',
-                  text1 : "No Item is displaying"
-                })
+                toast.error('No Item is displaying');
 
               }
                 

@@ -16,7 +16,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { height, verticalScale } from '../../../utils/helpers';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { text } from '../../../theme/text';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Input from '../../../components/Input';
 import { useVerifyEmailBeforeRegisterMutation } from '../../../api/auth/auth.mutation';
@@ -122,10 +122,7 @@ const SignUpScreen = ({ route }: any) => {
                       route?.params?.resetTimer();
                       goBack();
                     } else {
-                      Toast.show({
-                        type: 'error',
-                        text1: 'Something went wrong try again.',
-                      });
+                      toast.error('Something went wrong try again.');
                     }
                   },
                 }

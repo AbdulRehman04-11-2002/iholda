@@ -14,7 +14,7 @@ import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import Entypo from 'react-native-vector-icons/Entypo';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Feather from 'react-native-vector-icons/Feather';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useSelector, useDispatch } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
@@ -112,10 +112,7 @@ const BalanceCalculatorScreen = ({ navigation }: any) => {
 
       // Prevent more than 6 digits
       if (prevValue.length >= 6 && val !== '.') {
-        Toast.show({
-          type: 'warning',
-          text1: 'More than 6 digits not allowed',
-        });
+        toast.warning('More than 6 digits not allowed');
         return prevValue;
       }
 

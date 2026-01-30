@@ -6,7 +6,7 @@ import Favourite from '../../../../assets/svg/Favourite';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { productsApi } from '../../../api/products/products.api';
 import { useProductsWishlistInfiniteQuery } from '../../../api/products/products.query';
 
@@ -73,10 +73,7 @@ const WishlistScreen = () => {
       quantity: 1,
     }));
     
-    Toast.show({
-      type: 'success',
-      text1: 'Item added to cart',
-    });
+    toast.success('Item added to cart');
   };
 
   // Handle loading state

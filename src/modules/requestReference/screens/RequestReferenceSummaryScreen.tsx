@@ -5,7 +5,7 @@ import StatusBarItem from '../components/StatusBarItem';
 import { height } from '../../../utils/helpers';
 import { selectUser } from '../../../store/userDataSlice';
 import { useSelector } from 'react-redux';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
@@ -23,17 +23,11 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
 
   const handleToastShow = () => {
     if (areAllUsersAccepted) {
-      Toast.show({
-        type: 'success',
-        text1: 'You are already a verified user.',
-        visibilityTime: 1800,
-      });
+      toast.success('You are already a verified user.', { duration: 1800 });
     } else {
-      Toast.show({
-        type: 'error',
-        text1: 'Please wait for all the users to respond.',
-        text2: 'You already have a basic verification pending.',
-        visibilityTime: 1800,
+      toast.error('Please wait for all the users to respond.', {
+        description: 'You already have a basic verification pending.',
+        duration: 1800,
       });
     }
   };

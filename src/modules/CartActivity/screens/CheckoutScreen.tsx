@@ -32,7 +32,6 @@ import { useNavigation } from "@react-navigation/native";
 import axios from 'axios';
 import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
 import { cartApi } from '../../../api/cart/cart.api';
-import Toast from "react-native-toast-message";
 import SuccessModal from "../components/SuccessOrderModal";
 import RequiredInfoModal from "../components/RequiredInfoModal";
 import MessageModal from "../components/MessageModal";

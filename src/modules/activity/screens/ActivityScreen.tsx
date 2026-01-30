@@ -32,7 +32,7 @@ import Icons from '../../../components/Icons';
 import { Calendar } from 'react-native-calendars';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
 import { notificationsApi } from '../../../api/notifications/notifications.api';
 import { cartApi } from '../../../api/cart/cart.api';
@@ -178,11 +178,7 @@ const ActivityScreen = () => {
   }, []);
   const isViewerLive = async (channelName, streamToken = null, streamType,  role = 'subscriber') => {
     if (!channelName) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Invalid channel information',
-      });
+      toast.error('Error', { description: 'Invalid channel information' });
       return;
     }
     

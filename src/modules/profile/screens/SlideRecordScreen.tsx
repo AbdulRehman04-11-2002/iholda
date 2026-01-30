@@ -20,7 +20,7 @@ import Icons from '../../../components/Icons';
 import { SendIcon } from '../../../../assets/referralGift';
 import Video, { ResizeMode } from 'react-native-video';
 import mime from 'mime';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { Video as VideoCompressor } from 'react-native-compressor';
@@ -223,12 +223,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         }
         
         // Show success toast
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Your video has been sent.',
-          visibilityTime: 2000,
-        });
+        toast.success('Success', { description: 'Your video has been sent.', duration: 2000 });
       })
       .catch((err: any) => {
         try {
@@ -246,15 +241,13 @@ export const SlideRecordScreen = ({ navigation }: any) => {
 
 const uploadVideo = async () => {
   if (isLoading) return;
-  if (ongoingUpload) {
-    Toast.show({
-      type: 'error',
-      text1: 'An upload is already in progress.',
-      text2: 'Please wait until it completes before trying again.',
-      visibilityTime: 2000,
-    });
-    return;
-  }
+	  if (ongoingUpload) {
+	    toast.error('An upload is already in progress.', {
+	      description: 'Please wait until it completes before trying again.',
+	      duration: 2000,
+	    });
+	    return;
+	  }
   
   // Generate tracking ID
   const id = generateUniqueId();
@@ -342,17 +335,15 @@ const uploadVideo = async () => {
       },
       token
     );
-  } catch (error) {
-    console.error('Video upload error:', error);
-    dispatch(completeProgress({ id }));
-    Toast.show({
-      type: 'error',
-      text1: 'Upload failed',
-      text2: 'There was an error uploading your video.',
-      visibilityTime: 2000,
-    });
-  }
-};
+	  } catch (error) {
+	    console.error('Video upload error:', error);
+	    dispatch(completeProgress({ id }));
+	    toast.error('Upload failed', {
+	      description: 'There was an error uploading your video.',
+	      duration: 2000,
+	    });
+	  }
+	};
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: 'black' }}>

@@ -12,7 +12,7 @@ import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import {getImageLink} from '../../../modules/moments/helpers/imageHelpers';
 import {deleteReferenceUser} from '../../../store/userReference/userReferenceSlice';
 import {userSelector} from '../../../store/auth/userSelectors';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 
 export const BasicVerificationThreeScreen = () => {
   const {handleAddReference1, handleAddReference2, handleFinalNavigation} =
@@ -66,10 +66,8 @@ export const BasicVerificationThreeScreen = () => {
                     handleAddReference1();
                   }
                 } else {
-                  Toast.show({
-                    type: 'error',
-                    text1: 'You must have atleast 40 CP in your account.',
-                    text2: 'Increase your CP to request reference',
+                  toast.error('You must have atleast 40 CP in your account.', {
+                    description: 'Increase your CP to request reference',
                   });
                 }
               }}>
@@ -100,10 +98,8 @@ export const BasicVerificationThreeScreen = () => {
                     handleAddReference2();
                   }
                 } else {
-                  Toast.show({
-                    type: 'error',
-                    text1: 'You must have atleast 40 CP in your account.',
-                    text2: 'Increase your CP to request reference',
+                  toast.error('You must have atleast 40 CP in your account.', {
+                    description: 'Increase your CP to request reference',
                   });
                 }
               }}>

@@ -8,7 +8,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { TouchableOpacity } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUser } from '../../../store/userDataSlice';
 import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
@@ -95,10 +95,7 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isF
 
   function isValidURL(str: string | undefined): boolean {
     if (!str) {
-      Toast.show({
-        type: 'error',
-        text1: 'Link not added yet.',
-      });
+      toast.error('Link not added yet.');
       return false;
     }
     if (
@@ -110,10 +107,7 @@ const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isF
       return true;
     } else {
       console.log('NO');
-      Toast.show({
-        type: 'error',
-        text1: 'Invalid Link',
-      });
+      toast.error('Invalid Link');
       return false;
     }
   }

@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
-import { Text, View, LogBox } from 'react-native';
+import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import MainNavigator from './src/navigators/MainNavigator';
@@ -10,7 +10,7 @@ import { Provider } from 'react-redux';
 import { store } from './src/store/store';
 import { StripeProvider } from '@stripe/stripe-react-native';
 
-import Toast, { ToastConfig } from 'react-native-toast-message';
+import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
 import { createMMKV, MMKV } from 'react-native-mmkv';
@@ -29,25 +29,6 @@ if (!__DEV__) {
     tracesSampleRate: 1.0,
   });
 }
-
-const toastConfig: ToastConfig = {
-  appToast: ({ text1, text2 }) => (
-    <View
-      style={{
-        paddingHorizontal: 40,
-        backgroundColor: 'white',
-        borderRadius: 10,
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingVertical: 8,
-        gap: 5,
-      }}
-    >
-      <Text style={{ fontSize: 14, fontWeight: '600', color: 'black' }}>{text1}</Text>
-      <Text style={{ fontSize: 14, fontWeight: '400', color: 'black' }}>{text2}</Text>
-    </View>
-  ),
-};
 
 const App = () => {
   const [fcmToken, setFcmToken] = React.useState('');
@@ -94,12 +75,12 @@ const App = () => {
           visible={networkErrorVisible}
           onClose={checkNetworkStatus}
           buttonTitle="Try Again"
-        />
-        <MainNavigator fcmToken={fcmToken} />
-      </QueryClientProvider>
-      <Toast config={toastConfig} />
-    </Provider>
-  );
+	        />
+	        <MainNavigator fcmToken={fcmToken} />
+	      </QueryClientProvider>
+	      <Toaster richColors />
+	    </Provider>
+	  );
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

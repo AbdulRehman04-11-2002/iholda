@@ -1,7 +1,6 @@
 import { Image, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { text } from '../../../theme/text';
-import Toast from 'react-native-toast-message';
 import { setChannelName, setStreamToken } from '../../../store/golive';
 import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
@@ -104,4 +103,3 @@ export default JoinLiveModal;
 function dispatch(arg0: { payload: any; type: "goLive/setChannelName"; }) {
   throw new Error('Function not implemented.');
 }
-

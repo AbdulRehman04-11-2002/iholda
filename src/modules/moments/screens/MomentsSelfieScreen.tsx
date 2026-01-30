@@ -27,7 +27,7 @@ import { tokensSelector, userSelector } from '../../../store/auth/userSelectors'
 import mime from 'mime';
 import { resetState, setSelectedMoment } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { generateUniqueId } from '../../../utils/helpers';
 import {
@@ -461,11 +461,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
               // Handle error response
               console.error('Upload failed with status:', data?.statusCode);
               dispatch(completeProgress({ id: responseId || id }));
-              Toast.show({
-                type: 'error',
-                text1: 'Upload failed',
-                text2: 'Server returned an error.',
-              });
+              toast.error('Upload failed', { description: 'Server returned an error.' });
               return;
             }
             
@@ -485,10 +481,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           } catch (error) {
             console.error('Error processing upload response:', error);
             dispatch(completeProgress({ id: responseId || id }));
-            Toast.show({
-              type: 'error',
-              text1: 'Upload processing failed',
-              text2: 'There was an error processing your upload.',
+            toast.error('Upload processing failed', {
+              description: 'There was an error processing your upload.',
             });
           }
         },
@@ -506,11 +500,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     } catch (err) {
       console.error('Upload error:', err);
       dispatch(completeProgress({ id }));
-      Toast.show({
-        type: 'error',
-        text1: 'Upload failed',
-        text2: 'There was an error uploading your media.',
-      });
+      toast.error('Upload failed', { description: 'There was an error uploading your media.' });
     }
   };
   
@@ -525,10 +515,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       async position => {
         if (!position.coords) {
           setIsLoading(false);
-          Toast.show({
-            type: 'info',
-            text1: 'Allow location to post met.',
-          });
+          toast.info('Allow location to post met.');
           requestLocationPermission();
           return;
         }
@@ -544,10 +531,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       },
       error => {
         setIsLoading(false);
-        Toast.show({
-          type: 'info',
-          text1: 'Allow location to post met.',
-        });
+        toast.info('Allow location to post met.');
         requestLocationPermission();
         return error;
       },
@@ -643,10 +627,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                 onPressRecord={() => {
                   if (moments.length < 4) return onPressRecordButton();
 
-                  Toast.show({
-                    type: 'info',
-                    text1: 'More than 4 media is not allowed.',
-                  });
+                  toast.info('More than 4 media is not allowed.');
                 }}
               />
             )}

@@ -19,7 +19,7 @@ import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import { useDispatch } from 'react-redux';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import socketService from '../../../services/Socket';
 import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
 
@@ -77,8 +77,8 @@ const GoLive = ({ navigation, route }: any) => {
             linkedStore,
           });
         }
-      } catch (error: any) {
-        console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
+        } catch (error: any) {
+          console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
       
         let errorMessage = 'Something went wrong';
       
@@ -90,26 +90,20 @@ const GoLive = ({ navigation, route }: any) => {
           errorMessage = error.message || errorMessage;
         }
       
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: errorMessage,
-          position: 'bottom',
-          visibilityTime: 3000,
+        toast.error('Error', {
+          description: errorMessage,
+          position: 'bottom-center',
+          duration: 3000,
         });
       }
       
     };
 
   const CreatGoLive = async () => {
-     if(activeButton === ''){
-          Toast.show({
-            type: 'error',
-            text1: 'Please select type of live casual or sell',
-            visibilityTime: 3000,
-          });
-          return;
-        }
+	     if(activeButton === ''){
+	          toast.error('Please select type of live casual or sell', { duration: 3000 });
+	          return;
+	        }
     const data = {
       text: liveTextValue,
       visibility: 'Public',

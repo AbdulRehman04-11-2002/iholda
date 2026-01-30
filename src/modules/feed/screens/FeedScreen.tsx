@@ -23,7 +23,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import Toast from 'react-native-toast-message';
+import { toast } from 'sonner-native';
 import {
   restaurantReviewSelector,
   setSelectedPost,
@@ -105,10 +105,8 @@ const FeedScreen = () => {
     console.log(postId, 'pupipewe');
     bookmarkPostMutation.mutate(postId, {
       onError: () => {
-        Toast.show({
-          type: 'error',
-          text1: 'Bookmark Failed',
-          text2: 'Could not bookmark the post. Please try again.',
+        toast.error('Bookmark Failed', {
+          description: 'Could not bookmark the post. Please try again.',
         });
       },
     });
@@ -136,19 +134,12 @@ const FeedScreen = () => {
       { postId: postId, receiver: selectedUsers[0]?._id },
       {
         onSuccess() {
-          Toast.show({
-            type: 'success',
-            text1: 'Post shared',
-          });
+          toast.success('Post shared');
           setSelectedUsers([]);
         },
         onError(error) {
           console.log(error, 'share error');
-          Toast.show({
-            type: 'error',
-            text1: 'Failed to share post',
-            text2: 'Please try again later',
-          });
+          toast.error('Failed to share post', { description: 'Please try again later' });
         },
       }
     );
@@ -189,11 +180,7 @@ const FeedScreen = () => {
       setIndex(0);
     } catch (error) {
       console.error('Refresh error:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to refresh feed',
-        text2: 'Please try again later',
-      });
+      toast.error('Failed to refresh feed', { description: 'Please try again later' });
     } finally {
       setRefreshing(false);
     }
@@ -308,11 +295,7 @@ const FeedScreen = () => {
       setIndex(0);
       
     } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Failed to refresh feed',
-        text2: 'Please try again later',
-      });
+      toast.error('Failed to refresh feed', { description: 'Please try again later' });
     } finally {
       setRefreshing(false);
     }

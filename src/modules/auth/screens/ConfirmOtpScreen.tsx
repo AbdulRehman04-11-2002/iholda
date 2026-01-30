@@ -11,7 +11,6 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { useSelector } from 'react-redux';
 import { userEmailSelector} from '../../../store/auth/userSelectors';
-import Toast from 'react-native-toast-message';
 import { VerifyOTPMessage } from '../../../types/AuthTypes';
 import { useVerifyOtpMutation } from '../../../api/auth/auth.mutation';
 

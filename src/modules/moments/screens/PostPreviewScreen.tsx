@@ -39,7 +39,6 @@ import Video, { ResizeMode } from 'react-native-video';
 
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
-import BottomSheet, { BottomSheetMethods } from '@gorhom/bottom-sheet';
 import { uploadFile } from '../../../services/Upload';
 import {
   addPost,
@@ -176,9 +175,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { user } = useSelector(userSelector);
   // console.log(JSON.stringify(user, null, 2));
-  const snapPoints = useMemo(() => ['25%'], []);
-  const postOptSheetRef = useRef<BottomSheetMethods>(null);
-  const selectUserSheetRef = useRef<BottomSheetMethods>(null);
+  const [isPostVisibilityVisible, setIsPostVisibilityVisible] = useState(false);
 
   const [headers, setHeaders] = useState<Headers>();
 
@@ -225,17 +222,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     //   keysAndValues: [{ key: 'progress', value: progress }],
     // });
   }
-  const closeSelectUserSheet = () => {
-    selectUserSheetRef.current?.close();
-  };
-
   const openPostSheet = () => {
     console.log('Something');
-    postOptSheetRef.current?.snapToIndex(0);
+    setIsPostVisibilityVisible(true);
   };
 
   const closePostSheet = () => {
-    postOptSheetRef.current?.close();
+    setIsPostVisibilityVisible(false);
   };
   const createPost = filesData => {
     console.log('🚀 ~ createPost ~ filesData:', filesData);
@@ -542,7 +535,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     if (selectedUsers.length) {
       closePostSheet();
       setVisiblity('/To');
-      closeSelectUserSheet();
+      setIsShareUserListVisible(false);
     }
   }, [selectedUsers]);
   const source = useMemo(() => ({ uri: `file://${moments[0]?.localUri}` }), [moments]);
@@ -767,10 +760,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           setIsShareUserListVisible(true);
           // setVisiblity('/To');
         }}
+        isVisible={isPostVisibilityVisible}
+        setIsVisible={setIsPostVisibilityVisible}
         visibility={visibility}
         setVisiblity={setVisiblity}
-        sheetRef={postOptSheetRef}
-        snapPoints={snapPoints}
       />
       <SelectUserBottomModal
         selectedUsers={selectedUsers}

@@ -31,7 +31,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { addMoment, replaceMoments, resetState } from '../../../store/moments/momentsSlice';
 import { PostScreenParams } from '../../../types/MomentsTypes';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { TEXT_POST_COLOR } from '../constants';
 import Toast from 'react-native-toast-message';
 import Video, { ResizeMode } from 'react-native-video';
@@ -62,6 +61,10 @@ import { saveNewPost } from '../../../store/uiSlice';
 import { getImageLink } from '../helpers/imageHelpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideoCompressor } from 'react-native-compressor';
+import { useUserFollowersQuery } from '../../../api/profile/profile.query';
+import { profileContentApi } from '../../../api/profile/profile.api';
+import { hashtagApi } from '../../../api/hashtag/hashtag.api';
+import { API_BASE_URL } from '../../../api/client/baseUrl';
 
 const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
@@ -233,30 +236,35 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         toggleListVisibility('hashtag');
         try {
           console.log('Processing completed hashtag:', tagName);
-          const response = await Api.getHashTags({ name: tagName });
+          const response: any = await hashtagApi.getHashtags({ name: tagName });
           console.log('Hashtag API response:', response);
           
           // If hashtag doesn't exist, create it
-          if (!response?.data?.data) {
+          const found =
+            response?.data?.data ??
+            response?.data ??
+            response?.data?.data?.data;
+
+          if (!found) {
             console.log('Hashtag not found, creating new one');
-            const createResponse = await Api.createHashtag({ name: tagName });
+            const createResponse = await hashtagApi.createHashtag({ name: tagName });
             console.log('Create hashtag response:', createResponse);
           }
         } catch (error) {
           console.log('Error in hashtag API:', error);
           try {
-            const parsedError = JSON.parse(error?.message || '{}');
-            const message = parsedError.data || parsedError.data;
-            
-            if (message === 'Hashtag not found') {
-              console.log('Creating new hashtag after error');
-              const createResponse = await Api.createHashtag({ name: tagName });
-              const response: any = await Api.getAllHashtags();
-              setAllHashtags(response?.data?.data?.data);
-              console.log('Create hashtag response:', createResponse);
-            }
-          } catch (parseError) {
-            console.log('Error parsing API response:', parseError);
+            console.log('Creating new hashtag after error');
+            const createResponse = await hashtagApi.createHashtag({ name: tagName });
+            const response: any = await hashtagApi.getAllHashtags();
+            setAllHashtags(
+              response?.data?.data?.data ??
+                response?.data?.data ??
+                response?.data ??
+                []
+            );
+            console.log('Create hashtag response:', createResponse);
+          } catch (innerError) {
+            console.log('Error creating hashtag:', innerError);
           }
         }
       }
@@ -281,22 +289,19 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const [headers, setHeaders] = useState<Headers>();
 
+  const { data: followersPayload } = useUserFollowersQuery(user?._id, !!user?._id);
   useEffect(() => {
-    getAllFoolowers();
-  }, []);
-
-  const getAllFoolowers = async () => {
-    try {
-      const response: any = await Api.getFollowers(user?._id);
-      setUserList(response?.data.data);
-      console.log('🚀 ~ getAllFoolowers ~ response:', response?.data.data);
-    } catch (error) {
-      console.log('🚀 ~ getAllFoolowers ~ error:', error);
-    }
-  };
+    const users =
+      followersPayload?.data?.users ??
+      followersPayload?.data?.data ??
+      followersPayload?.data ??
+      [];
+    if (!Array.isArray(users)) return;
+    setUserList(users);
+  }, [followersPayload]);
 
   const postsProgresses = useSelector(progressSelector);
-  const { mutateAsync } = useMutation({ mutationFn: Api.createPost });
+  const { mutateAsync } = useMutation({ mutationFn: profileContentApi.createPost });
 
   const {
     // dispatch: dispatchNavigation,
@@ -359,7 +364,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
       
       // Make the API request
-      const response = await fetch(Api.baseUrl + endpoint, {
+      const response = await fetch(API_BASE_URL + endpoint, {
         method: 'POST',
         body: formData,
         headers: {
@@ -991,8 +996,13 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const getAllHashTags = async () => {
     try {
       toggleListVisibility('hashtag');
-      const response: any = await Api.getAllHashtags();
-      setAllHashtags(response?.data?.data?.data);
+      const response: any = await hashtagApi.getAllHashtags();
+      setAllHashtags(
+        response?.data?.data?.data ??
+          response?.data?.data ??
+          response?.data ??
+          []
+      );
       console.log('🚀 ~ getAllHashTags ~ response:', response);
     } catch (error) {
       console.log('🚀 ~ getAllHashTags ~ error:', error);

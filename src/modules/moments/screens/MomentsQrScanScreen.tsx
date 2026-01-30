@@ -11,9 +11,7 @@ import {
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
-import Api from '../../../services/Api';
 import { resetState, setMatchedUser } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
@@ -116,34 +114,7 @@ const MomentsQrScanScreen = () => {
   };
 
   const postMeetupMutation = usePostMeetupFromQrMutation();
-  const { mutate, isLoading } = useMutation({
-    mutationFn: postMeetupMutation.mutateAsync,
-    onError: async (error: any) => {
-      setIsErrror(true);
-      console.log('🚀 ~ onError: ~ meetuperror:', error);
-
-      let errorMessage = 'An unknown error occurred';
-
-      try {
-        console.log(error?.message, 'errorMessageerrorMessageerrorMessageerrorMessage');
-        // Attempt to parse the error as JSON
-        const errorObject = JSON.parse(error?.message || '');
-        errorMessage = errorObject?.message || errorMessage;
-        console.log(errorMessage, 'errorMessageerrorMessageerrorMessageerrorMessage');
-      } catch (parseError) {
-        // Handle parsing error if necessary
-        console.error('Error parsing JSON:', parseError);
-      }
-
-      errorMessage = errorMessage?.toLowerCase().includes('location mismatch')
-        ? "Your location must be close to the other user's location. Please make sure you're nearby and try again."
-        : errorMessage;
-
-      setErrorModal(true);
-      setErrorMessages(errorMessage);
-    },
-    onSuccess: data => onSuccessMet(data),
-  });
+  const { mutate, isPending: isLoading } = postMeetupMutation;
 
   const handleUpdateLocation = () => {
     handleLocationPress();
@@ -232,7 +203,36 @@ const MomentsQrScanScreen = () => {
     if (value == null) return;
     console.log('getting value------------', value);
     setIsErrror(true);
-    mutate({ queryId: value });
+    mutate(
+      { queryId: value },
+      {
+        onError: async (error: any) => {
+          setIsErrror(true);
+          console.log('🚀 ~ onError: ~ meetuperror:', error);
+
+          let errorMessage = 'An unknown error occurred';
+
+          try {
+            console.log(error?.message, 'errorMessageerrorMessageerrorMessageerrorMessage');
+            // Attempt to parse the error as JSON
+            const errorObject = JSON.parse(error?.message || '');
+            errorMessage = errorObject?.message || errorMessage;
+            console.log(errorMessage, 'errorMessageerrorMessageerrorMessageerrorMessage');
+          } catch (parseError) {
+            // Handle parsing error if necessary
+            console.error('Error parsing JSON:', parseError);
+          }
+
+          errorMessage = errorMessage?.toLowerCase().includes('location mismatch')
+            ? "Your location must be close to the other user's location. Please make sure you're nearby and try again."
+            : errorMessage;
+
+          setErrorModal(true);
+          setErrorMessages(errorMessage);
+        },
+        onSuccess: data => onSuccessMet(data),
+      }
+    );
   }, [isLoading, mutate]);
 
   const codeScanner = useCodeScanner({

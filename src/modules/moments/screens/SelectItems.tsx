@@ -13,7 +13,7 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import SelectItemList from '../components/SelectItemList';
 import { useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
+import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
 
 const SelectItems = ({ navigation, route }: any) => {
   const [globalClickCount, setGlobalClickCount] = useState<any>(0);
@@ -25,7 +25,7 @@ const SelectItems = ({ navigation, route }: any) => {
   const { menuID } = route?.params;
   const { data } = useQuery({
     queryKey: ['restaurantMenu', menuID],
-    queryFn: () => Api.getRestaurantMenu(menuID),
+    queryFn: () => restaurantsApi.getRestaurantMenu(menuID),
   });
   
   // Use products array from API response

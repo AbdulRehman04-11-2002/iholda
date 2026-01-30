@@ -17,11 +17,11 @@ import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import SellLiveModal from '../components/SellLiveModal';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
-import Api from '../../../services/Api';
 import { useDispatch } from 'react-redux';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
 import Toast from 'react-native-toast-message';
 import socketService from '../../../services/Socket';
+import { businessApi } from '../../../api/business/business.api';
 
 const GoLive = ({ navigation, route }: any) => {
   console.log('🚀 ~ GoLive ~ route:', route.params);
@@ -69,7 +69,7 @@ const GoLive = ({ navigation, route }: any) => {
 
   const getAllLinkedSTore = async () => {
       try {
-        const response: any = await Api.getLinkedBusiness();
+        const response: any = await businessApi.getLinkedBusinesses();
         if (response?.data.length) {
           navigation.navigate('LinkStore', {
             linkedStore: response?.data,

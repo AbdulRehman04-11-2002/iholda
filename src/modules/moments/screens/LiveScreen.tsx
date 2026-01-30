@@ -50,7 +50,6 @@ import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
 import Union from '../../../../assets/svg/Union.svg';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import HostModal from '../components/HostModal';
-import Api from '../../../services/Api';
 import { goLiveApi } from '../../../api/golive/golive.api';
 import RequestSentModal from '../components/RequestSentModal';
 import { useDispatch, useSelector } from 'react-redux';
@@ -68,6 +67,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Dimensions } from 'react-native';
 import CardSheet from '../components/CardSheet';
 import ReachargeSheet from '../components/RechargeSheet';
+import { useUserFollowersQuery } from '../../../api/profile/profile.query';
+import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
 
 const LiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
@@ -127,6 +128,8 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   const { user }: any = useSelector(userSelector);
   const [followed, setFollowed] = useState<boolean>(false);
+  const { data: followersPayload } = useUserFollowersQuery(user?._id, !!user?._id);
+  const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
 
   const GOLIVE_SOCKETS_EVENTS = {
     CREATE_STREAM: 'create-stream',
@@ -143,28 +146,17 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
 
   useEffect(() => {
-    getAllFoolowers();
-  }, []);
+    const users =
+      followersPayload?.data?.users ??
+      followersPayload?.data?.data ??
+      followersPayload?.data ??
+      [];
 
-  const getAllFoolowers = async () => {
-    try {
-      const response: any = await Api.getFollowers(user?._id);
-      console.log(response, 'userFollowerssss');
-      if (response?.data?.users) {
-        const updatedData = response.data.users.map((item: any) => {
-          // console.log('🚀 ~ response?.data.data.map ~ item:', item);
-          return {
-            ...item,
-            isInvited: false, // Adding isInvited key with initial value as false
-          };
-        });
+    if (!Array.isArray(users) || !users.length) return;
 
-        dispatch(setUserList(updatedData)); // Saving the updated array with the new key
-      }
-    } catch (error) {
-      console.log('🚀 ~ getAllFoolowers ~ error:', error);
-    }
-  };
+    const updatedData = users.map((item: any) => ({ ...item, isInvited: false }));
+    dispatch(setUserList(updatedData));
+  }, [dispatch, followersPayload]);
 
   useEffect(() => {
     const otherUser = otherUserId();
@@ -794,9 +786,10 @@ const LiveScreen = ({ navigation, route }: any) => {
   });
 
   const followUnfollowUser = async () => {
-    const userId: any = user?._id;
+    const targetUserId: any = otherUserId();
+    if (!targetUserId) return;
     try {
-      const response = await Api.followUnFollowUseer(userId, followed);
+      await toggleFollowAsync({ userId: targetUserId, followed });
       setFollowed(prev => !prev);
     } catch (error) {
       console.log('🚀 ~ followUnfollowUser ~ error:', error);

@@ -1,8 +1,6 @@
-import axios from 'axios';
 // import BackgroundService from 'react-native-background-actions';
-import Api from './Api';
 import RNFetchBlob from 'react-native-blob-util';
-import { storage } from '../storage/storage';
+import { API_BASE_URL } from '../api/client/baseUrl';
 
 type Data = { name: string; filename: string; type: string; data: string }[];
 type OnSuccess = (data: any, id: any) => void;
@@ -83,9 +81,11 @@ export const uploadFile = async (
   onSuccess: (response: any, id: string) => void,
   id: string,
   onProgress: (response: any, id: string) => void,
-  token: string
+  token: string | null | undefined
 ) => {
   try {
+    const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+
     // First determine what we're uploading
     const videoItem = data.find(item => item.name === 'media');
     const thumbnailItem = data.find(item => item.name === 'thumbnail');
@@ -101,14 +101,14 @@ export const uploadFile = async (
     let videoResponse = null;
     if (isVideoUpload) {
       const filePath = videoItem.data.replace('ReactNativeBlobUtil-file://', '');
-      const videoUploadUrl = `${Api.baseUrl}media/video`;
+      const videoUploadUrl = `${API_BASE_URL}media/video`;
       console.log(`Uploading video to ${videoUploadUrl}`);
       
       const videoUploadResponse = await RNFetchBlob.fetch(
         'POST',
         videoUploadUrl,
         {
-          'Authorization': `Bearer ${token}`,
+          ...authHeaders,
           'Content-Type': 'multipart/form-data',
         },
         [
@@ -142,14 +142,14 @@ export const uploadFile = async (
     let thumbnailResponse = null;
     if (thumbnailItem) {
       const thumbnailPath = thumbnailItem.data.replace('ReactNativeBlobUtil-file://', '');
-      const thumbnailUploadUrl = `${Api.baseUrl}media/image`;
+      const thumbnailUploadUrl = `${API_BASE_URL}media/image`;
       console.log(`Uploading thumbnail to ${thumbnailUploadUrl}`);
       
       const thumbnailUploadResponse = await RNFetchBlob.fetch(
         'POST',
         thumbnailUploadUrl,
         {
-          'Authorization': `Bearer ${token}`,
+          ...authHeaders,
           'Content-Type': 'multipart/form-data',
         },
         [
@@ -182,14 +182,14 @@ export const uploadFile = async (
     let photoResponse = null;
     if (isPhotoUpload) {
       const photoPath = photoItem.data.replace('ReactNativeBlobUtil-file://', '');
-      const photoUploadUrl = `${Api.baseUrl}media/image`;
+      const photoUploadUrl = `${API_BASE_URL}media/image`;
       console.log(`Uploading photo to ${photoUploadUrl}`);
       
       const photoUploadResponse = await RNFetchBlob.fetch(
         'POST',
         photoUploadUrl,
         {
-          'Authorization': `Bearer ${token}`,
+          ...authHeaders,
           'Content-Type': 'multipart/form-data',
         },
         [

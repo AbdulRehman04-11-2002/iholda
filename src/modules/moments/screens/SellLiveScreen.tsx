@@ -52,7 +52,6 @@ import HostModal from '../components/HostModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import socketService from '../../../services/Socket';
-import Api from '../../../services/Api';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import { getImageLink } from '../helpers/imageHelpers';
@@ -67,6 +66,7 @@ import GiftActivity from '../components/GiftActivity';
 import { SellBrowseModal } from '../components/SellBrowseModal';
 import { useQuery } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
+import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
 
 let joinLiveUsers = [
   {
@@ -143,6 +143,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [isLiked, setIsLiked] = useState(false);
   const likeAnimation = useRef(new Animated.Value(0)).current;
   const [followed, setFollowed] = useState<boolean>(false);
+  const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
   const [allMenus, setAllMenus] = useState([]);
   const [hightlightMenu, setHightlightMenu] = useState([]);
   const [cowriesData, setCowriesData] = useState<any>(null);
@@ -864,11 +865,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   }, [activityData]);
 
   const followUnfollowUser = async () => {
-    const userId: any = user?._id;
-    // console.log('🚀 ~ followUnfollowUser ~ userId:', userId);
+    const targetUserId: any = otherUserId();
+    if (!targetUserId) return;
     try {
-      const response = await Api.followUnFollowUseer(userId, followed);
-      // console.log('🚀 ~ followUnfollowUser ~ response:', response);
+      await toggleFollowAsync({ userId: targetUserId, followed });
       setFollowed(prev => !prev);
     } catch (error) {
       console.log('🚀 ~ followUnfollowUser ~ error:', error);

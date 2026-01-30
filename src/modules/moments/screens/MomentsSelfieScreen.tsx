@@ -25,11 +25,9 @@ import Geolocation from 'react-native-geolocation-service';
 import { useEffect, useRef, useState } from 'react';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
-import Api from '../../../services/Api';
 import { resetState, setSelectedMoment } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
 import Toast from 'react-native-toast-message';
-import { useMutation } from '@tanstack/react-query';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { generateUniqueId } from '../../../utils/helpers';
 import {
@@ -56,6 +54,7 @@ import { saveNewPost } from '../../../store/uiSlice';
 import { uploadFile } from '../../../services/Upload';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import RNFetchBlob from 'react-native-blob-util';
+import { useCreateMetMutation } from '../../../api/moments/moments.mutation';
 type LocationAddress = {
   country: any;
   city: any;
@@ -98,7 +97,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     onPressRecordButton,
     elapsedTime,
   } = useSelfieActions(60, device);
-  const { mutateAsync } = useMutation({ mutationFn: Api.postMoments });
+  const { mutateAsync } = useCreateMetMutation();
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
     const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;

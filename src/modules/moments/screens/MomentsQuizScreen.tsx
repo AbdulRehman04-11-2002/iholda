@@ -15,7 +15,6 @@ import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/n
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { wW } from '../../../utils/helpers';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Video } from 'react-native-compressor';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
@@ -23,7 +22,6 @@ import Geolocation from 'react-native-geolocation-service';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { useTimer } from '../hooks/useTimer';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
-import Api from '../../../services/Api';
 import { numberToAlphabet } from '../helpers/sharedHelpers';
 import AppModal from '../../../components/AppModal';
 import ErrorModal from '../../../components/ErrorModal';
@@ -40,6 +38,10 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
 import { Alert } from 'react-native';
 import { locationPermission } from '../../../utils/permissions';
+import { QUIZ_ID } from '../constants';
+import { useAttemptQuizMutation, useCreateMetMutation } from '../../../api/moments/moments.mutation';
+import { useQuizQuery } from '../../../api/moments/moments.query';
+import { postsApi } from '../../../api/posts/posts.api';
 
 const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [currentQuestionIndex, setCQuestionIndex] = useState(0);
@@ -60,12 +62,9 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const intervalsRef = useRef(intervals);
   intervalsRef.current = intervals;
 
-  const { mutateAsync } = useMutation({ mutationFn: Api.attemptQuiz });
-  const { mutateAsync: createMetAsync } = useMutation({ mutationFn: Api.postMoments });
-  const { data } = useQuery({
-    queryKey: ['sampleQuizs'],
-    queryFn: Api.getQuizs,
-  });
+  const { mutateAsync } = useAttemptQuizMutation();
+  const { mutateAsync: createMetAsync } = useCreateMetMutation();
+  const { data } = useQuizQuery(QUIZ_ID);
   const moments = useSelector(allMomentsSelector);
   const dispatch = useDispatch();
   const user = useSelector(userSelector);
@@ -119,19 +118,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
     // onPressRecordButton(undefined, fn);
     // navigate('MomentsMood', matchedUser && { matchedUser, selectedQA });
   };
-
-  async function postData(url = '', data: FormData) {
-    // setTimeout(() =>)
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-      body: data,
-    });
-    const resData = await response.json();
-    return { resData, status: response.status };
-  }
 
   const getLocation = async () => {
     try {
@@ -235,12 +221,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       formdata.append('recording', videoObject);
     }
 
-    postData(Api.baseUrl + 'post/upload', formdata).then(filesData => {
-      if (filesData?.status === 400) {
+    postsApi.uploadPostMedia(formdata).then(({ status, data: resData }) => {
+      if (status === 400) {
         Alert.alert('Error', 'Unable to upload, your quiz contains inappropriate content.');
         return;
       }
-      if (filesData?.status !== 200) {
+      if (status !== 200) {
         Alert.alert('Error', 'Something went wrong.');
         return;
       }
@@ -260,7 +246,11 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         quiz: quizId,
         users: [user.user?._id, matchedUser?.user._id],
         selectedQuestions: [],
-        recording: filesData?.resData.data?.data?.recording,
+        recording:
+          resData?.data?.data?.recording ??
+          resData?.data?.recording ??
+          resData?.data ??
+          resData?.recording,
       };
 
       console.log('🚀 ~ selectedQA.forEach ~ intervals:', refIntervals);

@@ -45,10 +45,10 @@ import SellLiveModal from '../components/SellLiveModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
-import Api from '../../../services/Api';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
+import { businessApi } from '../../../api/business/business.api';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -322,7 +322,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
 
   const getAllLinkedSTore = async () => {
     try {
-      const response: any = await Api.getLinkedBusiness();
+      const response: any = await businessApi.getLinkedBusinesses();
       if (response?.data.length) {
         navigate('LinkStore', {
           linkedStore: response?.data,

@@ -3,13 +3,8 @@ import { Image, ScrollView, Text, View } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Header from '../../../components/Header/Header';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
-import Api from '../../../services/Api';
-import {
-  matchedUserSelector,
-  postMomentsParamsSelector,
-} from '../../../store/moments/momentsSelectors';
+import { postMomentsParamsSelector } from '../../../store/moments/momentsSelectors';
 import { resetState, setMood } from '../../../store/moments/momentsSlice';
 import { text } from '../../../theme/text';
 import { Video, Image as ImageCompresor } from 'react-native-compressor';
@@ -17,9 +12,12 @@ import mime from 'mime';
 
 import MoodSlider from '../components/MoodSlider';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
-import { MatchedUserType, MomentsMoodParams } from '../../../types/MomentsTypes';
+import { MomentsMoodParams } from '../../../types/MomentsTypes';
 import { getImageLink } from '../helpers/imageHelpers';
 import { EMOTIONS } from '../constants';
+import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { API_BASE_URL } from '../../../api/client/baseUrl';
+import { getAccessToken } from '../../../api/client/authToken';
 
 const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -30,19 +28,17 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
 
   // const { mutate, isLoading } = useMutation(Api.postMoments);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
-  const { data } = useQuery({
-    queryKey: ['currentUserProfile'],
-    queryFn: Api.getUserProfile0,
-  });
+  const { data } = useCurrentUserProfileQuery();
   const { reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
 
   async function postData(url = '', data: FormData) {
     setIsLoading(true);
+    const accessToken = getAccessToken();
     const response = await fetch(url, {
       method: 'POST',
       headers: {
         // 'Content-Type': 'multipart/form-data',
-        ...Api._getAuthorization(),
+        ...(accessToken ? { accessToken } : null),
       },
       body: data,
     });
@@ -61,7 +57,7 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
     let imageObject: any, videoObject: any;
 
     if (metMedia.length) {
-      [...metMedia].forEach(async element => {
+      for (const element of [...metMedia]) {
         if (element.type === 'PHOTO') {
           const imgRes = await ImageCompresor.compress(element.file, {
             progressDivider: 10,
@@ -100,7 +96,7 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
           };
           formdata.append('post[media]', videoObject);
         }
-      });
+      }
     }
     formdata.append('post[mediaType]', 'image');
 
@@ -115,7 +111,7 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
     // formdata.append('users', users);
     formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
 
-    const resData = await postData(Api.baseUrl + 'met', formdata);
+    const resData = await postData(`${API_BASE_URL}met`, formdata);
 
     if (resData.status !== 200) return alert('Something went wrong');
     reset({

@@ -49,3 +49,5 @@ export * from './social/social.api';
 export * from './users/users.api';
 
 export * from './media/media.api';
+
+export * from './posts/posts.api';

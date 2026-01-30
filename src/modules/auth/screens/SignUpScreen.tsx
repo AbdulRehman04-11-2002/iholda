@@ -46,15 +46,17 @@ const SignUpScreen = ({ route }: any) => {
     mutate(
       { email },
       {
-        onSuccess: (data: any) => {
-          console.log(data.navigateTo);
-          if (data.navigateTo === 'ConfirmOtp') {
-            navigate(data.navigateTo, {
+        onSuccess: (result: any) => {
+          console.log(result.navigateTo);
+          if (result.navigateTo === 'ConfirmOtp') {
+            navigate('ConfirmOtp', {
               email,
+              updatedAt: result?.data?.updatedAt,
+              otp: result?.data?.otp,
             });
             return;
           }
-          if (data.navigateTo === 'SignIn') {
+          if (result.navigateTo === 'SignIn') {
             navigate('SignIn', {
               email,
             });
@@ -67,6 +69,7 @@ const SignUpScreen = ({ route }: any) => {
             navigate('ConfirmOtp', {
               email,
               updatedAt,
+              otp: error.data?.otp,
             });
           } else {
             setErrorText(error.message);

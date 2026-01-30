@@ -19,7 +19,12 @@ const ConfirmOtpScreen = ({ route }: any) => {
   const email = useSelector(userEmailSelector);
   const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
 
-  const updatedAt = new Date(route.params.updatedAt).getTime();
+  const generatedOtp = route?.params?.otp;
+  const updatedAtParam = route?.params?.updatedAt;
+  const updatedAt =
+    updatedAtParam != null && String(updatedAtParam).length
+      ? new Date(updatedAtParam).getTime()
+      : NaN;
   const currentTime = Date.now();
   const initialRemainingTime = updatedAt ? Math.max(600000 - (currentTime - updatedAt), 0) : 600000;
   const [remainingTime, setRemainingTime] = useState(initialRemainingTime);
@@ -81,6 +86,16 @@ const ConfirmOtpScreen = ({ route }: any) => {
               sent to {email} 
             </Text>
           </View>
+          {__DEV__ && generatedOtp != null ? (
+            <View className="mt-3 bg-white/15 rounded-xl px-4 py-3">
+              <Text className={text({ type: 'l13', class: 'text-white opacity-80' })}>
+                Dev OTP
+              </Text>
+              <Text className={text({ type: 'b20', class: 'text-white mt-1' })}>
+                {String(generatedOtp)}
+              </Text>
+            </View>
+          ) : null}
         </View>
         <OTPInput onChangeOtp={setOtp} />
         <Pressable

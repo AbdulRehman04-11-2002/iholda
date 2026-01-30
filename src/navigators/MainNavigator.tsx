@@ -13,7 +13,7 @@ import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackN
 import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
-import { queryIdSelector, tokensSelector, userSelector } from '../store/auth/userSelectors';
+import { tokensSelector, userSelector } from '../store/auth/userSelectors';
 import socketService from '../services/Socket';
 import colors from '../theme/colors';
 import { usageApi } from '../api/usage/usage.api';
@@ -75,15 +75,12 @@ import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogSc
 import { useEffect } from 'react';
 import SellLiveScreen from '../modules/moments/screens/SellLiveScreen';
 import CommunityVerification from '../modules/requestReference/screens/CommunityVerification';
-import GoliveCameraStart from '../modules/moments/screens/GoliveCameraStart';
-import GoLive from '../modules/moments/screens/GoLive';
 import LiveScreen from '../modules/moments/screens/LiveScreen';
 import DeliveryTo from '../modules/moments/screens/DeliveryTo';
 import { ProductDetailsModal } from '../modules/moments/components/ProductDetailsModal/ProductDetailsModal';
 import DeliveryAddress from '../modules/moments/screens/DeliveryAddress';
 import PaymentMethod from '../modules/moments/screens/PaymentMethod';
 import { storage } from '../storage/storage';
-
 
 const MainStack = createNativeStackNavigator();
 
@@ -124,7 +121,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
   useEffect(() => {
     const tokenString = storage.getString('tokensAndQueryId');
     console.log(tokenString, 'StorageTokenString');
-    
+
     if (!tokenString) {
       setForceRender(prev => prev + 1);
       console.log('noToken');
@@ -133,7 +130,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
         // Parse the JSON string to get the actual token object
         const tokenObj = JSON.parse(tokenString);
         console.log('gotToken', tokenObj?.accessToken);
-        
+
         socketService.initializeSocket(tokenObj?.accessToken);
       } catch (error) {
         console.error('Error parsing token JSON:', error);
@@ -151,7 +148,7 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
     };
     checkInitialURL();
     // Handle the case when the app is already running and receives a deep link
-    const linkingListener = Linking.addEventListener('url', (event) => {
+    const linkingListener = Linking.addEventListener('url', event => {
       handleDeepLink(event.url);
     });
     return () => {
@@ -162,30 +159,30 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
 
   const handleDeepLink = (url: string) => {
     const extractedChannelName = getChannelNameFromUrl(url);
-    if (extractedChannelName) {  
-    dispatch(setChannelName(extractedChannelName));
-    dispatch(setIsDeepLink(true))
+    if (extractedChannelName) {
+      dispatch(setChannelName(extractedChannelName));
+      dispatch(setIsDeepLink(true));
     }
   };
-  const getChannelNameFromUrl = (url:any) => {
+  const getChannelNameFromUrl = (url: any) => {
     try {
-        const queryString = url.split('?')[1];
-        if (!queryString) return null;
-        const params = queryString.split('&');
-        const paramsObj:any = {};
+      const queryString = url.split('?')[1];
+      if (!queryString) return null;
+      const params = queryString.split('&');
+      const paramsObj: any = {};
 
-        params.forEach((param :any)=> {
-            const [key, value] = param.split('=');
-            if (key && value) {
-                paramsObj[decodeURIComponent(key)] = decodeURIComponent(value);
-            }
-        });
-        return paramsObj['channelName'] || null;
+      params.forEach((param: any) => {
+        const [key, value] = param.split('=');
+        if (key && value) {
+          paramsObj[decodeURIComponent(key)] = decodeURIComponent(value);
+        }
+      });
+      return paramsObj['channelName'] || null;
     } catch (error) {
-        console.error('Error parsing URL:', error);
-        return null; // Return null if there's an error
+      console.error('Error parsing URL:', error);
+      return null; // Return null if there's an error
     }
-};
+  };
   React.useEffect(() => {
     if (fcmToken !== '') {
       dispatch(setFcmToken(fcmToken));
@@ -233,44 +230,98 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
     );
   }
 
-  
   // initialRouteName={status === 'SUCCESS' ? 'BottomTabs' : 'Auth'}>
   return (
     <>
       <NavigationContainer key={forceRender}>
         <MainStack.Navigator
           screenOptions={commonScreenOptions}
-          initialRouteName={
-            status === 'SUCCESS' && userData.accessToken ? 'BottomTabs' : 'Auth'
-          }>
+          initialRouteName={status === 'SUCCESS' && userData.accessToken ? 'BottomTabs' : 'Auth'}
+        >
           <MainStack.Screen options={commonOptions} name="Auth" component={AuthStackNavigator} />
           <MainStack.Screen
             name="BottomTabs"
             options={commonOptions}
             component={BottomTabsNavigator}
           />
-          < MainStack.Screen
-                  options={commonOptions}
-                  name="SlideRecord"
-                  component={SlideRecordScreen}
-                />
-          <MainStack.Screen name="ProductDetailScreen" options={commonOptions} component={ProductDetailScreen} />
-          <MainStack.Screen name='ShopActivity' options={commonOptions} component={ShopActivity} />
-          <MainStack.Screen name="PaymentSelectScreen" options={commonOptions} component={PaymentMethodScreen} />
-          <MainStack.Screen name="CheckoutScreen" options={commonOptions} component={CheckoutScreen} />
-          <MainStack.Screen name="friend_pay" options={commonOptions} component={FriendSelectScreen} />
-          <MainStack.Screen name = "DeliverySelectScreen" options={commonOptions} component={DeliverySelectScreen} />
-          <MainStack.Screen name = "DeliveryAddressScreen" options={commonOptions} component={DeliveryAddressScreen} />
-          <MainStack.Screen name= "Join2SaveCartScreen" options={commonOptions} component={Join2SaveCartScreen} />
-          <MainStack.Screen name= "Join2SaveGroupScreen" options={commonOptions} component={Join2SaveGroupScreen} />
-          <MainStack.Screen name= "CoBuyersScreen" options={commonOptions} component={CoBuyersScreen} />
-          <MainStack.Screen name="BrowseCatalogScreen" options={commonOptions} component={BrowseCatalogScreen} />
-          <MainStack.Screen name='SellLiveScreen' options={commonOptions} component={SellLiveScreen} />
-          <MainStack.Screen name='LiveScreen' options={commonOptions} component={LiveScreen} />
-          <MainStack.Screen name='DeliveryTo' options={commonOptions} component={DeliveryTo} />
-          <MainStack.Screen name='ProductDetailsModal' options={commonOptions} component={ProductDetailsModal} />
-          <MainStack.Screen name='DeliveryAddress' options={commonOptions} component={DeliveryAddress}  />
-          <MainStack.Screen name='PaymentMethod' options={commonOptions} component={PaymentMethod} />
+          <MainStack.Screen
+            options={commonOptions}
+            name="SlideRecord"
+            component={SlideRecordScreen}
+          />
+          <MainStack.Screen
+            name="ProductDetailScreen"
+            options={commonOptions}
+            component={ProductDetailScreen}
+          />
+          <MainStack.Screen name="ShopActivity" options={commonOptions} component={ShopActivity} />
+          <MainStack.Screen
+            name="PaymentSelectScreen"
+            options={commonOptions}
+            component={PaymentMethodScreen}
+          />
+          <MainStack.Screen
+            name="CheckoutScreen"
+            options={commonOptions}
+            component={CheckoutScreen}
+          />
+          <MainStack.Screen
+            name="friend_pay"
+            options={commonOptions}
+            component={FriendSelectScreen}
+          />
+          <MainStack.Screen
+            name="DeliverySelectScreen"
+            options={commonOptions}
+            component={DeliverySelectScreen}
+          />
+          <MainStack.Screen
+            name="DeliveryAddressScreen"
+            options={commonOptions}
+            component={DeliveryAddressScreen}
+          />
+          <MainStack.Screen
+            name="Join2SaveCartScreen"
+            options={commonOptions}
+            component={Join2SaveCartScreen}
+          />
+          <MainStack.Screen
+            name="Join2SaveGroupScreen"
+            options={commonOptions}
+            component={Join2SaveGroupScreen}
+          />
+          <MainStack.Screen
+            name="CoBuyersScreen"
+            options={commonOptions}
+            component={CoBuyersScreen}
+          />
+          <MainStack.Screen
+            name="BrowseCatalogScreen"
+            options={commonOptions}
+            component={BrowseCatalogScreen}
+          />
+          <MainStack.Screen
+            name="SellLiveScreen"
+            options={commonOptions}
+            component={SellLiveScreen}
+          />
+          <MainStack.Screen name="LiveScreen" options={commonOptions} component={LiveScreen} />
+          <MainStack.Screen name="DeliveryTo" options={commonOptions} component={DeliveryTo} />
+          <MainStack.Screen
+            name="ProductDetailsModal"
+            options={commonOptions}
+            component={ProductDetailsModal}
+          />
+          <MainStack.Screen
+            name="DeliveryAddress"
+            options={commonOptions}
+            component={DeliveryAddress}
+          />
+          <MainStack.Screen
+            name="PaymentMethod"
+            options={commonOptions}
+            component={PaymentMethod}
+          />
           <MainStack.Screen
             name="MomentsStackNav"
             options={{ gestureEnabled: false, headerShown: false }}
@@ -387,9 +438,10 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             component={OtherUserProfileScreen}
           />
           <MainStack.Screen
-          options={commonOptions}
-          name='CommunityVerification'
-          component={CommunityVerification} />
+            options={commonOptions}
+            name="CommunityVerification"
+            component={CommunityVerification}
+          />
           <MainStack.Screen
             options={commonOptions}
             name="SlideVideoView"
@@ -445,7 +497,6 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
         <MaintenanceModal />
       </NavigationContainer>
       <DeletePostModal />
-    
     </>
   );
 }

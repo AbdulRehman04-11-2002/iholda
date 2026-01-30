@@ -45,12 +45,8 @@ const toastConfig: ToastConfig = {
         gap: 5,
       }}
     >
-      <Text style={{ fontSize: 14, fontWeight: '600', color: 'black' }}>
-        {text1}
-      </Text>
-      <Text style={{ fontSize: 14, fontWeight: '400', color: 'black' }}>
-        {text2}
-      </Text>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: 'black' }}>{text1}</Text>
+      <Text style={{ fontSize: 14, fontWeight: '400', color: 'black' }}>{text2}</Text>
     </View>
   ),
 };
@@ -59,7 +55,6 @@ const App = () => {
   const [fcmToken, setFcmToken] = React.useState('');
   const [contactList, setContactList] = React.useState<any>();
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
-
 
   const checkNetworkStatus = async () => {
     const state = await NetInfo.fetch();
@@ -141,14 +136,15 @@ const App = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-          <StripeProvider
-            publishableKey={'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'}
-            merchantIdentifier="merchant.com.ihold.user"
-            urlScheme="iholda"
-          >
-            {content}
-          </StripeProvider>
-       
+        <StripeProvider
+          publishableKey={
+            'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'
+          }
+          merchantIdentifier="merchant.com.ihold.user"
+          urlScheme="iholda"
+        >
+          {content}
+        </StripeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

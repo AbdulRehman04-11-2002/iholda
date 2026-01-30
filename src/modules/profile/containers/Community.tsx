@@ -15,7 +15,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import TreeSeedModal from '../components/friendTree/TreeSeedModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import IonIcons from 'react-native-vector-icons/Ionicons'
+import IonIcons from 'react-native-vector-icons/Ionicons';
 import AppModalSingleBtn from '../../../components/AppModalSingleBtn';
 import React, { useEffect, useState } from 'react';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
@@ -39,7 +39,7 @@ type Props = {
   onPress?: () => void;
   k?: boolean;
   percent?: boolean;
-  otherUser?: any
+  otherUser?: any;
 };
 
 export const formatNumberInUnits = (number: any) => {
@@ -67,12 +67,17 @@ export const formatNumberInUnits = (number: any) => {
   }
 };
 
-const CommunityItem = ({ count, title, subTitle, onPress, k, percent, otherUser}: Props) => (
+const CommunityItem = ({ count, title, subTitle, onPress, k, percent, otherUser }: Props) => (
   <Pressable
     onPress={onPress}
-    className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4">
+    className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4"
+  >
     <View className="flex-row items-center">
-      <View className={`w-8 h-8 justify-center items-center ${otherUser ? 'bg-[#00F635]' : 'bg-saffron'}  rounded-full mr-3`}>
+      <View
+        className={`w-8 h-8 justify-center items-center ${
+          otherUser ? 'bg-[#00F635]' : 'bg-saffron'
+        }  rounded-full mr-3`}
+      >
         <Text className={text({ class: 'text-black' })}>{count}</Text>
       </View>
       <View>
@@ -90,7 +95,7 @@ const Community = () => {
   const navigation: any = useNavigation();
   const route = useRoute();
   const { depositModalVisible }: any = route?.params || {};
-  const { cp , lastcp, otherUser } = route.params || {};
+  const { cp, lastcp, otherUser } = route.params || {};
   const [startTreeModalVisible, setStartTreeModalVisible] = useState(false);
   const [borrowSeedModalVisible, setBorrowSeedModalVisible] = useState(false);
   const { user }: any = useSelector(userSelector);
@@ -142,10 +147,9 @@ const Community = () => {
     }
   };
 
-
   const handleScreen = (screen: string, params?: any) => {
     if (!!params) {
-      navigation.navigate(screen, (params ? {user2:otherUser} : {}));
+      navigation.navigate(screen, params ? { user2: otherUser } : {});
       return;
     }
     navigation.navigate(screen);
@@ -270,28 +274,28 @@ const Community = () => {
           {!!otherUser ? (
             <ScrollView>
               <View className="w-full flex-row items-center justify-center py-4 px-4 bg-white">
-      {/* Left: Back button */}
-      <TouchableOpacity 
-        onPress={()=> navigation.goBack()}
-        className="absolute left-4 z-10"
-      >
-        <IonIcons name="arrow-back" size={24} color="#000" />
-      </TouchableOpacity>
-      
-      {/* Center: Username */}
-      <View className="flex-1 items-center">
-        <Text className="text-lg font-medium">{otherUser?.userName}</Text>
-      </View>
-    </View>
+                {/* Left: Back button */}
+                <TouchableOpacity
+                  onPress={() => navigation.goBack()}
+                  className="absolute left-4 z-10"
+                >
+                  <IonIcons name="arrow-back" size={24} color="#000" />
+                </TouchableOpacity>
+
+                {/* Center: Username */}
+                <View className="flex-1 items-center">
+                  <Text className="text-lg font-medium">{otherUser?.userName}</Text>
+                </View>
+              </View>
               <View className="flex-1 bg-white pt-6 px-6" style={{}}>
                 <View className="items-center justify-center pt-5 space-y-5">
-                <Text className={text({ type: 'b20', class: 'text-[#94aabc] font-bold mb-4' })}>
-                  
-                  Community points
-                 </Text>
+                  <Text className={text({ type: 'b20', class: 'text-[#94aabc] font-bold mb-4' })}>
+                    Community points
+                  </Text>
                   <View
                     style={{ height: units.vw * 60, width: units.vw * 60 }}
-                    className="bg-slate-800 rounded-full justify-center items-center">
+                    className="bg-slate-800 rounded-full justify-center items-center"
+                  >
                     <View
                       style={{
                         height: units.vw * 45,
@@ -299,7 +303,8 @@ const Community = () => {
                         borderWidth: 4,
                         borderColor: '#01ff30',
                       }}
-                      className="rounded-full justify-center items-center">
+                      className="rounded-full justify-center items-center"
+                    >
                       <View className="flex-row items-center">
                         <Text className={text({ type: 'b30', class: 'text-white' })}>
                           {formatNumberInUnits(cp)}
@@ -343,15 +348,17 @@ const Community = () => {
                               </View>
                             </Pressable> */}
                             <View className="mt-0 mb-0">
-                        <Text
-                          className={text({
-                            type: 'r13',
-                            class: 'text-black px-4 text-center mt-3',
-                          })}
-                          style={{ color: '#938f9f' }}>
-                         Community points help to check users reputation on the iHolda platform & it’s calculated based on the below activities.
-                        </Text>
-                      </View>
+                              <Text
+                                className={text({
+                                  type: 'r13',
+                                  class: 'text-black px-4 text-center mt-3',
+                                })}
+                                style={{ color: '#938f9f' }}
+                              >
+                                Community points help to check users reputation on the iHolda
+                                platform & it’s calculated based on the below activities.
+                              </Text>
+                            </View>
                           </>
                         ) : (
                           <ActivityIndicator color="black" />
@@ -364,8 +371,10 @@ const Community = () => {
                             type: 'r13',
                             class: 'text-black px-7 text-center mt-3',
                           })}
-                          style={{ color: '#938f9f' }}>
-                         Community points help to check users reputation on the iHolda platform & it’s calculated based on the below activities.
+                          style={{ color: '#938f9f' }}
+                        >
+                          Community points help to check users reputation on the iHolda platform &
+                          it’s calculated based on the below activities.
                         </Text>
                       </View>
                     )
@@ -381,7 +390,7 @@ const Community = () => {
                     count={activityStatus?.plasticRescued}
                     onPress={() => handleScreen('PlasticRescue', otherUser ? otherUser : false)}
                   /> */}
-                    <CommunityItem
+                  <CommunityItem
                     otherUser={otherUser}
                     title="Verification"
                     subTitle="Verify your account"
@@ -455,7 +464,8 @@ const Community = () => {
                       </View>
                       <TouchableOpacity
                         onPress={handleOpenTreeOtherUser}
-                        className="mt-3 bg-green-400 px-20 py-3 rounded-full">
+                        className="mt-3 bg-green-400 px-20 py-3 rounded-full"
+                      >
                         <Text className={text({ type: 'r16', class: 'text-white' })}>
                           Open tree
                         </Text>
@@ -470,7 +480,8 @@ const Community = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     paddingVertical: 20,
-                  }}>
+                  }}
+                >
                   {loading ? <ActivityIndicator size="large" color="black" /> : null}
                 </View>
               )}
@@ -478,28 +489,28 @@ const Community = () => {
           ) : !otherUser ? (
             <ScrollView className="w-full">
               <View className="w-full flex-row items-center justify-center py-4 px-4 bg-white">
-      {/* Left: Back button */}
-      <TouchableOpacity 
-        onPress={()=> navigation.goBack()}
-        className="absolute left-4 z-10"
-      >
-        <IonIcons name="arrow-back" size={24} color="#000" />
-      </TouchableOpacity>
-      
-      {/* Center: Username */}
-      <View className="flex-1 items-center">
-        <Text className="text-lg font-medium">{user?.userName}</Text>
-      </View>
-    </View>
+                {/* Left: Back button */}
+                <TouchableOpacity
+                  onPress={() => navigation.goBack()}
+                  className="absolute left-4 z-10"
+                >
+                  <IonIcons name="arrow-back" size={24} color="#000" />
+                </TouchableOpacity>
+
+                {/* Center: Username */}
+                <View className="flex-1 items-center">
+                  <Text className="text-lg font-medium">{user?.userName}</Text>
+                </View>
+              </View>
               <View className="flex-row justify-center items-center px-5 pt-4">
                 <Text className={text({ type: 'b20', class: 'text-[#94aabc] font-bold mb-4' })}>
-                  
-                 Your Community points
+                  Your Community points
                 </Text>
                 {user?.isPlasticAgent && (
                   <Pressable
                     className="bg-[#01d24e] p-4 rounded-full items-center justify-center"
-                    onPress={() => navigation.navigate('PlasticActivityScreen')}>
+                    onPress={() => navigation.navigate('PlasticActivityScreen')}
+                  >
                     <Text className="text-white text-sm">Agent</Text>
                   </Pressable>
                 )}
@@ -517,8 +528,10 @@ const Community = () => {
                     type: 'r13',
                     class: 'text-black px-8 text-center mt-3',
                   })}
-                  style={{ color: '#938f9f' }}>
-                  Community points help to check users reputation on the iHolda platform & it’s calculated based on the below activities.
+                  style={{ color: '#938f9f' }}
+                >
+                  Community points help to check users reputation on the iHolda platform & it’s
+                  calculated based on the below activities.
                 </Text>
               </View>
               <View className="px-5">
@@ -535,13 +548,13 @@ const Community = () => {
                   count={activityStatus?.verificationStatus}
                   onPress={() => handleScreen('Verification')}
                 />
-                 <CommunityItem
-                    title="Activity"
-                    subTitle="Meet friends to increase your CPs"
-                    count={activityStatus?.metCount}
-                    onPress={() => handleScreen('Meetups')}
-                  />
-                    <CommunityItem
+                <CommunityItem
+                  title="Activity"
+                  subTitle="Meet friends to increase your CPs"
+                  count={activityStatus?.metCount}
+                  onPress={() => handleScreen('Meetups')}
+                />
+                <CommunityItem
                   title="Meetups"
                   subTitle="Meet friends to increase your CPs"
                   count={activityStatus?.metCount}
@@ -572,7 +585,8 @@ const Community = () => {
                     <Pressable onPress={handleCapacityClick}>
                       <View
                         style={{ height: units.vw * 20, width: units.vw * 20 }}
-                        className="border-4 border-gray-400 rounded-full justify-center items-center">
+                        className="border-4 border-gray-400 rounded-full justify-center items-center"
+                      >
                         <View className="rounded-full justify-center items-center">
                           <View className="flex-row items-center gap-1">
                             <Text className={text({ type: 'b12', class: 'text-[#707171]' })}>
@@ -596,7 +610,8 @@ const Community = () => {
                       <View
                         key={item._id}
                         className={`h-44 border border-dashed border-white bg-[#537c2b]`}
-                        style={{ width: '32%' }}>
+                        style={{ width: '32%' }}
+                      >
                         {!haveLevels ? (
                           <View className="items-center justify-center h-full">
                             <AntDesign name="plus" size={50} color="#92ac79" />
@@ -610,7 +625,8 @@ const Community = () => {
                                     className={text({
                                       type: 'r14',
                                       class: 'text-white absolute top-1 right-1',
-                                    })}>
+                                    })}
+                                  >
                                     Lv {item?.level}
                                   </Text>
                                 )}
@@ -621,7 +637,8 @@ const Community = () => {
                                     item?.image === 'seed'
                                       ? 'w-10 h-12 rounded-b-full'
                                       : 'w-10 h-4 rounded-bl-3xl rounded-br-xl'
-                                  }  items-center`}>
+                                  }  items-center`}
+                                >
                                   <Image
                                     source={getTreeImgSrcFromLevel(item?.health)}
                                     className={` ${
@@ -647,7 +664,8 @@ const Community = () => {
                                   <Text
                                     style={{ flexShrink: 1 }}
                                     numberOfLines={1}
-                                    className={text({ type: 'r12', class: 'text-white' })}>
+                                    className={text({ type: 'r12', class: 'text-white' })}
+                                  >
                                     {item?.friend?._id === user?._id
                                       ? item?.user?.userName
                                       : item?.friend?.userName}
@@ -668,7 +686,8 @@ const Community = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     paddingVertical: 20,
-                  }}>
+                  }}
+                >
                   {loading ? <ActivityIndicator size="large" color="black" /> : null}
                 </View>
               )}

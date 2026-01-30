@@ -11,11 +11,6 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
-
-import CommonActivity from '../components/CommonActivity';
-import MultipleUsersActivity from '../components/MultipleUsersActivity';
-import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
-import SharedMomentActivity from '../components/SharedMomentActivity';
 import Icons from '../../../components/Icons';
 import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';

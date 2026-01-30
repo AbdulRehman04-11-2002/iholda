@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Share as RNShare, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useSelector } from 'react-redux';
@@ -228,15 +227,15 @@ const CoBuyerScreen = () => {
 
   if (loading) {
     return (
-      <SafeAreaView className="flex-1 justify-center items-center bg-white">
+      <View className="flex-1 justify-center items-center bg-white">
         <ActivityIndicator size="large" color="#10b981" />
-      </SafeAreaView>
+      </View>
     );
   }
 
   if (error || !groupData) {
     return (
-      <SafeAreaView className="flex-1 justify-center items-center bg-white">
+      <View className="flex-1 justify-center items-center bg-white">
         <Text className="text-red-500">Failed to load group information</Text>
         <TouchableOpacity 
           className="mt-4 p-3 bg-gray-200 rounded-lg"
@@ -244,7 +243,7 @@ const CoBuyerScreen = () => {
         >
           <Text>Go Back</Text>
         </TouchableOpacity>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -279,7 +278,7 @@ const CoBuyerScreen = () => {
   const join2SavePrice = regularPrice * (1 - discountPercentage / 100);
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       {/* Header */}
       <View className="flex-row items-center p-4 border-b border-gray-200">
         <TouchableOpacity onPress={handleGoBack}>
@@ -389,7 +388,7 @@ const CoBuyerScreen = () => {
           <Text className="text-center text-white font-bold">Share</Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

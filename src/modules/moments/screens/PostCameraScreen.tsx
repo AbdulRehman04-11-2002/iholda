@@ -5,7 +5,6 @@ import {
   Image,
   Platform,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -307,10 +306,10 @@ const PostCameraScreen = () => {
   }, [setMediaType]);
 
   return (
-    <SafeAreaView style={StyleSheet.absoluteFill}>
+    <View style={StyleSheet.absoluteFill}>
       <View className="flex-1 justify-between bg-black">
         {device && isActive ? (
-          <SafeAreaView style={StyleSheet.absoluteFill}>
+          <View style={StyleSheet.absoluteFill}>
             <Camera
               device={device}
               isActive={isActive}
@@ -323,7 +322,7 @@ const PostCameraScreen = () => {
               audio={hasMicrophonePermission}
               style={StyleSheet.absoluteFill}
             />
-          </SafeAreaView>
+          </View>
         ) : (
           <View className="items-center justify-center flex-1 mx-6" style={StyleSheet.absoluteFill}>
             {device ? (
@@ -472,7 +471,7 @@ const PostCameraScreen = () => {
           </View>
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

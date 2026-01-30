@@ -5,7 +5,6 @@ import {
   Image,
   Platform,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -233,10 +232,10 @@ const GoLiveCover = ({ route }: any) => {
   };
 
   return (
-    <SafeAreaView style={StyleSheet.absoluteFill}>
+    <View style={StyleSheet.absoluteFill}>
       <View className="flex-1  justify-between bg-black">
         {device && isActive ? (
-          <SafeAreaView style={StyleSheet.absoluteFill}>
+          <View style={StyleSheet.absoluteFill}>
             <Camera
               device={device}
               isActive={isActive}
@@ -255,7 +254,7 @@ const GoLiveCover = ({ route }: any) => {
                   : StyleSheet.absoluteFill
               }
             />
-          </SafeAreaView>
+          </View>
         ) : (
           <View className="items-center justify-center flex-1 mx-6" style={StyleSheet.absoluteFill}>
             {isActive ? (
@@ -376,7 +375,7 @@ const GoLiveCover = ({ route }: any) => {
           </View>
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

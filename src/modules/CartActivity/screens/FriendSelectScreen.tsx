@@ -7,7 +7,6 @@ import {
   Image,
   TextInput,
   FlatList,
-  SafeAreaView,
   StatusBar,
   ActivityIndicator,
   BackHandler
@@ -141,7 +140,7 @@ const FriendSelectScreen = () => {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" backgroundColor="white" />
       
       {/* Header */}
@@ -225,7 +224,7 @@ const FriendSelectScreen = () => {
           </View>
         </>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

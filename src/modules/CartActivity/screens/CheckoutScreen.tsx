@@ -4,7 +4,6 @@ import {
   Text, 
   TouchableOpacity, 
   Image, 
-  SafeAreaView, 
   ScrollView,
   TextInput,
   Alert
@@ -388,7 +387,7 @@ const CheckoutScreen = ({ route }) => {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       <SuccessModal visible={visible} onClose={onCLose} user={user}/>
       <RequiredInfoModal visible={requiredInfoModal} onClose={requiredModalClose}/>
       <MessageModal visible={messageModal} onClose={messageModalClose} setMessageModalNo={setMessageModalNo}/>
@@ -553,7 +552,7 @@ const CheckoutScreen = ({ route }) => {
           </TouchableOpacity>
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

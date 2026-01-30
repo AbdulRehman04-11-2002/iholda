@@ -7,7 +7,6 @@ import {
   Image,
   TextInput,
   FlatList,
-  SafeAreaView,
   StatusBar,
   ActivityIndicator,
   BackHandler
@@ -146,7 +145,7 @@ const DeliverySelectScreen = () => {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" backgroundColor="white" />
       
       {/* Header */}
@@ -215,7 +214,7 @@ const DeliverySelectScreen = () => {
           </Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

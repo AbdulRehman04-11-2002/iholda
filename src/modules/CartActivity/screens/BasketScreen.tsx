@@ -1,6 +1,5 @@
 import React from "react";
 import { View, Text, TouchableOpacity, FlatList, Image, Alert } from "react-native";
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from "react-redux";
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -134,7 +133,7 @@ const BasketScreen = ({ }) => {
 )};
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       <View className="flex-1">
         {/* Header with total items */}
         <View className="p-4 border-b border-gray-200 flex-row justify-between items-center">
@@ -177,7 +176,7 @@ const BasketScreen = ({ }) => {
           </TouchableOpacity>
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 

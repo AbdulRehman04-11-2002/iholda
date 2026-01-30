@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StatusBar, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import BasketScreen from './screens/BasketScreen';
@@ -74,13 +73,13 @@ export const ShopActivity = () => {
   const ActiveScreenComponent = screens[activeTab];
   
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       <Header />
       <CustomTabBar activeTab={activeTab} setActiveTab={setActiveTab} />
       <View className="flex-1">
         <ActiveScreenComponent />
       </View>
-    </SafeAreaView>
+    </View>
   );
 };

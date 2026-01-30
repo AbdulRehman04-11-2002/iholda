@@ -5,7 +5,6 @@ import {
   Image,
   ImageBackground,
   Modal,
-  SafeAreaView,
   Text,
   TouchableOpacity,
   View,
@@ -258,7 +257,7 @@ export default function Reviews({ id = '' }) {
             animationType="slide"
             onRequestClose={toggleModal}
             style={{ backgroundColor: 'black' }}>
-            <SafeAreaView style={{ flex: 1 }}>
+            <View style={{ flex: 1 }}>
               <View style={{ flex: 1 }}>
                 <View style={{ alignSelf: 'flex-end' }}>
                   <TouchableOpacity
@@ -280,7 +279,7 @@ export default function Reviews({ id = '' }) {
                   style={{ flex: 1 }}
                 />
               </View>
-            </SafeAreaView>
+            </View>
           </Modal>
         </View>
       )}

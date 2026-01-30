@@ -4,7 +4,6 @@ import {
   FlatList,
   Modal,
   Platform,
-  SafeAreaView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -151,7 +150,7 @@ const RestaurantSingleUserList = () => {
         animationType="slide"
         onRequestClose={toggleModal}
         style={{ backgroundColor: 'black' }}>
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
           <View style={{ flex: 1 }}>
             <View style={{ alignSelf: 'flex-end' }}>
               <TouchableOpacity
@@ -171,7 +170,7 @@ const RestaurantSingleUserList = () => {
               repeat={false}
             />
           </View>
-        </SafeAreaView>
+        </View>
       </Modal>
     </View>
   );

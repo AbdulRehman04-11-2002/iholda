@@ -4,7 +4,6 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  SafeAreaView,
   Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Entypo';
@@ -18,7 +17,7 @@ const CheckoutScreen = () => {
   const total = originalPrice - discountAmount;
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-100">
+    <View className="flex-1 bg-gray-100">
       {/* Top Product Section */}
       <View className="p-4 mt-8">
         <View className="flex-row items-center justify-between p-2 bg-white rounded-lg">
@@ -122,7 +121,7 @@ const CheckoutScreen = () => {
         {/* Pay Button */}
        
      
-    </SafeAreaView>
+    </View>
   );
 };
 

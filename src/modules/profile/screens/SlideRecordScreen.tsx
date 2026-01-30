@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   Platform,
   BackHandler,
-  SafeAreaView,
 } from 'react-native';
 import {
   Camera,
@@ -346,7 +345,7 @@ const uploadVideo = async () => {
 	};
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'black' }}>
+    <View style={{ flex: 1, backgroundColor: 'black' }}>
       <View className="flex-1 bg-black">
         <View
           style={{ marginTop: 20, flex: 1 }}
@@ -428,6 +427,6 @@ const uploadVideo = async () => {
           )}
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };

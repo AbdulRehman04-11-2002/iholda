@@ -1,7 +1,6 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, BackHandler } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../store/store';
@@ -40,7 +39,7 @@ const PaymentMethodScreen = () => {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <View className="flex-1 bg-white">
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full ">
         <TouchableOpacity onPress={() => {
             const paymentMethod = selectedMethod;
@@ -84,7 +83,7 @@ const PaymentMethodScreen = () => {
           ))}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

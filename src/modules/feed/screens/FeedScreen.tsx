@@ -192,18 +192,6 @@ const FeedScreen = () => {
       fetchNextPage();
     }
   };
-
-  const getShuffledPosts = (posts: any[], newPosts: any[]) => {
-    const now = Date.now();
-    const recentPosts = newPosts.filter(
-      post => now - new Date(post.createdAt).getTime() < FIVE_MINUTES
-    );
-    const shuffledPosts = shuffleArray(posts);
-    dispatch(removeOldPosts());
-
-    return [...recentPosts, ...shuffledPosts];
-  };
-
   
   useEffect(() => {
     if (newPost.length > 0) {

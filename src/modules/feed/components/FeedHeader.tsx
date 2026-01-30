@@ -133,7 +133,7 @@ const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) =
                 onPress={() => navigate('ShopActivity')}
                 // onPress={playSound}
                 // onPress={() => navigate('RestaurentDetail')}
-                className="w-11 h-11 rounded-full bg-black-o-30 justify-start items-center"
+                className="justify-start items-center self-start bg-black rounded-full"
               >
                 <CartBagIcon />
               </Pressable>

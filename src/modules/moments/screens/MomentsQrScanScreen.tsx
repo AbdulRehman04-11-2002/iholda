@@ -76,7 +76,7 @@ const MomentsQrScanScreen = () => {
   useEffect(() => {
     // Only activate camera when screen is focused
     setIsActive(isFocused);
-    
+
     if (isFocused) {
       setIsErrror(false);
       dispatch(resetState());
@@ -196,44 +196,47 @@ const MomentsQrScanScreen = () => {
     });
   };
 
-  const onBarCodeScanned = useCallback((codes: Code[]) => {
-    console.log(isLoading, 'pipipo');
-    if (isLoading) return;
-    const value = codes[0]?.value;
-    if (value == null) return;
-    console.log('getting value------------', value);
-    setIsErrror(true);
-    mutate(
-      { queryId: value },
-      {
-        onError: async (error: any) => {
-          setIsErrror(true);
-          console.log('🚀 ~ onError: ~ meetuperror:', error);
+  const onBarCodeScanned = useCallback(
+    (codes: Code[]) => {
+      console.log(isLoading, 'pipipo');
+      if (isLoading) return;
+      const value = codes[0]?.value;
+      if (value == null) return;
+      console.log('getting value------------', value);
+      setIsErrror(true);
+      mutate(
+        { queryId: value },
+        {
+          onError: async (error: any) => {
+            setIsErrror(true);
+            console.log('🚀 ~ onError: ~ meetuperror:', error);
 
-          let errorMessage = 'An unknown error occurred';
+            let errorMessage = 'An unknown error occurred';
 
-          try {
-            console.log(error?.message, 'errorMessageerrorMessageerrorMessageerrorMessage');
-            // Attempt to parse the error as JSON
-            const errorObject = JSON.parse(error?.message || '');
-            errorMessage = errorObject?.message || errorMessage;
-            console.log(errorMessage, 'errorMessageerrorMessageerrorMessageerrorMessage');
-          } catch (parseError) {
-            // Handle parsing error if necessary
-            console.error('Error parsing JSON:', parseError);
-          }
+            try {
+              console.log(error?.message, 'errorMessageerrorMessageerrorMessageerrorMessage');
+              // Attempt to parse the error as JSON
+              const errorObject = JSON.parse(error?.message || '');
+              errorMessage = errorObject?.message || errorMessage;
+              console.log(errorMessage, 'errorMessageerrorMessageerrorMessageerrorMessage');
+            } catch (parseError) {
+              // Handle parsing error if necessary
+              console.error('Error parsing JSON:', parseError);
+            }
 
-          errorMessage = errorMessage?.toLowerCase().includes('location mismatch')
-            ? "Your location must be close to the other user's location. Please make sure you're nearby and try again."
-            : errorMessage;
+            errorMessage = errorMessage?.toLowerCase().includes('location mismatch')
+              ? "Your location must be close to the other user's location. Please make sure you're nearby and try again."
+              : errorMessage;
 
-          setErrorModal(true);
-          setErrorMessages(errorMessage);
-        },
-        onSuccess: data => onSuccessMet(data),
-      }
-    );
-  }, [isLoading, mutate]);
+            setErrorModal(true);
+            setErrorMessages(errorMessage);
+          },
+          onSuccess: data => onSuccessMet(data),
+        }
+      );
+    },
+    [isLoading, mutate]
+  );
 
   const codeScanner = useCodeScanner({
     codeTypes: ['qr', 'ean-13'],
@@ -254,7 +257,8 @@ const MomentsQrScanScreen = () => {
           />
           <View
             style={sizes}
-            className="overflow-hidden rounded-xl self-center mt-4 border-white border-b1">
+            className="overflow-hidden rounded-xl self-center mt-4 border-white border-b1"
+          >
             {hasPermission && device ? (
               <Camera
                 style={isInitialized ? sizes : StyleSheet.absoluteFill}
@@ -280,14 +284,16 @@ const MomentsQrScanScreen = () => {
                 type: 'b34',
                 class: 'text-center mb-3',
               })}
-              style={{ fontWeight: '700' }}>
+              style={{ fontWeight: '700' }}
+            >
               Meetup
             </Text>
             <Text
               className={text({
                 type: 'r15',
                 class: 'text-center',
-              })}>
+              })}
+            >
               Position the QR code at the center of the square and scan to create a moment.
             </Text>
           </View>

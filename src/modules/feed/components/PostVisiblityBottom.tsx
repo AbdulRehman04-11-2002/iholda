@@ -9,7 +9,7 @@ interface Props {
   backdropAppearsIndex?: number;
   backdropPressBehavior?: BackdropPressBehavior;
   renderBackdrop?: boolean;
-  sheetRef: React.Ref<BottomSheetMethods>;
+  sheetRef: React.RefObject<BottomSheetMethods>;
   snapPoints: (string | number)[];
   visibility: string;
   setVisiblity: (v: string) => void;
@@ -39,6 +39,23 @@ export default function PostVisiblityBottom({
     []
   );
 
+  const options = [
+    { value: 'Everyone', label: 'Everyone' },
+    { value: '/To', label: 'To' },
+  ];
+
+  const onPressOption = (value: string) => {
+    console.log('value', value);
+    if (value === '/To') {
+      sheetRef.current?.close();
+      setTimeout(onPressTo, 0);
+      return;
+    }
+
+    setVisiblity(value);
+    sheetRef.current?.close();
+  };
+
   return (
     <BottomSheet
       backdropComponent={renderBackdrop ? Backdrop : undefined}
@@ -62,13 +79,14 @@ export default function PostVisiblityBottom({
           Choose who will see this post
         </Text>
 
-        {['Everyone', '/To'].map(e => (
+        {options.map(({ value, label }) => (
           <TouchableOpacity
+            key={value}
             className="bg-[#F1F1F1] flex-row py-3 rounded-full px-4 justify-between mt-4"
-            onPress={() => (e === '/To' ? onPressTo() : setVisiblity(e))}>
-            <Text className="text-[#494949] font-medium">{e}</Text>
-            <TouchableOpacity
-              onPress={() => (e === '/To' ? onPressTo() : setVisiblity(e))}
+            onPress={() => onPressOption(value)}
+          >
+            <Text className="text-[#494949] font-medium">{label}</Text>
+            <View
               style={{
                 borderColor: '#000000',
                 width: 20,
@@ -76,16 +94,17 @@ export default function PostVisiblityBottom({
                 borderRadius: 15,
                 borderWidth: 2,
                 padding: 3,
-              }}>
+              }}
+            >
               <View
                 style={{
                   height: '100%',
                   width: '100%',
-                  backgroundColor: visibility !== e ? 'transparent' : '#000000',
+                  backgroundColor: visibility !== value ? 'transparent' : '#000000',
                   borderRadius: 100,
                 }}
               />
-            </TouchableOpacity>
+            </View>
           </TouchableOpacity>
         ))}
       </View>

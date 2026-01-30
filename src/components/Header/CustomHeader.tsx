@@ -40,13 +40,13 @@ const CustomHeader = ({
   leftComponent,
   onPressLeft,
 }: Props) => {
-  const { top } = useSafeAreaInsets();
   const { goBack } = useAppNavigation<{ goBack: () => void }>();
 
   return (
     <View
       className="flex-row items-center content-center justify-between self-center"
-      style={{ marginTop: customTopHeight || top + 8, zIndex: 10 }}>
+      style={{ marginTop: customTopHeight || 8, zIndex: 10 }}
+    >
       <View className="w-1/4">
         {leftComponent ? (
           <Pressable onPress={onPressLeft} hitSlop={getHitSlop({ value: 20 })}>

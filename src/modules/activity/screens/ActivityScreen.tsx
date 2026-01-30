@@ -34,17 +34,13 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
 import { toast } from 'sonner-native';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
-import { notificationsApi } from '../../../api/notifications/notifications.api';
 import { cartApi } from '../../../api/cart/cart.api';
 import { useNotificationsInfiniteQuery } from '../../../api/notifications/notifications.query';
 
-
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
-
   const { user } = useSelector(userSelector);
   const { channelName } = useSelector((state: any) => state.goLive);
-  const tokenSelector = useSelector(tokensSelector);
   const [selectedTab, setSelectedTab] = useState(TABS[0]);
   const [isJoinLiveModal, setIsJoinLiveModal] = useState(false);
   const [liveStreamData, setLiveStreamData] = useState([]);
@@ -105,7 +101,7 @@ const ActivityScreen = () => {
   };
 
   const handlePress = (notification: any, treeId?: any) => {
-    console.log(notification, 'showTheF')
+    console.log(notification, 'showTheF');
     dispatch(selectNotification(notification));
     if (treeId) {
       navigation.navigate('AcceptReferenceStack', {
@@ -124,15 +120,9 @@ const ActivityScreen = () => {
   };
 
   useEffect(() => {
-   
-      socketService.emit('getNotificationsCount', { userId: user?._id });
-      refetch();
-   
+    socketService.emit('getNotificationsCount', { userId: user?._id });
+    refetch();
   }, []);
-
-  
-
- 
 
   useEffect(() => {
     // Only fetch initial data when component mounts or comes into focus
@@ -142,22 +132,22 @@ const ActivityScreen = () => {
       setLivePage(1);
       setLiveHasNextPage(true);
       setIsFetchingLive(false);
-      
+
       // Initial fetch
-      socketService.emit('get-live-streams', {userId: user?._id, page: 1, limit: 10});
-      
+      socketService.emit('get-live-streams', { userId: user?._id, page: 1, limit: 10 });
+
       // Set up event listener
       socketService.on('get-live-streams', handleLiveStreams);
     }
-    
+
     // Clean up function
     return () => {
       socketService.removeListener('get-live-streams', handleLiveStreams);
     };
   }, [isFocused, user?._id]);
-  
-  const handleLiveStreams = useCallback((data) => {
-    console.log(data, 'handleLive')
+
+  const handleLiveStreams = useCallback(data => {
+    console.log(data, 'handleLive');
     if (data?.data?.length) {
       setLiveStreamData(prev => {
         // Create a new array to avoid duplicate entries
@@ -165,7 +155,7 @@ const ActivityScreen = () => {
         const newItems = data.data.filter(item => !existingIds.has(item._id));
         return [...prev, ...newItems];
       });
-      
+
       setLivePage(prev => prev + 1);
       if (data.data.length < 10) {
         setLiveHasNextPage(false); // No more pages
@@ -173,69 +163,63 @@ const ActivityScreen = () => {
     } else {
       setLiveHasNextPage(false); // No more pages
     }
-  
+
     setIsFetchingLive(false);
   }, []);
-  const isViewerLive = async (channelName, streamToken = null, streamType,  role = 'subscriber') => {
+  const isViewerLive = async (channelName, streamToken = null, streamType, role = 'subscriber') => {
     if (!channelName) {
       toast.error('Error', { description: 'Invalid channel information' });
       return;
     }
-    
+
     console.log('Connecting to channel:', channelName);
-    
+
     // Update redux state
     if (streamToken) dispatch(setStreamToken(streamToken));
     dispatch(setChannelName(channelName));
     dispatch(setStreamRole(role));
-    
+
     const data = {
       channelName,
       role: role,
-      userId:user?._id
+      userId: user?._id,
     };
 
-    const response = await goLiveApi.agoraToken(data)
-    console.log(response, 'AGoraResponse')
-    console.log(streamType, 'Streamtype')
-    if(streamType === 'sell'){
+    const response = await goLiveApi.agoraToken(data);
+    console.log(response, 'AGoraResponse');
+    console.log(streamType, 'Streamtype');
+    if (streamType === 'sell') {
       navigation.navigate('SellLiveScreen', {
-        isViewer: true,  
-        tokenOfAgora: response?.data?.token
-       });
+        isViewer: true,
+        tokenOfAgora: response?.data?.token,
+      });
     } else {
       navigation.navigate('LiveScreen', {
-        isViewer: true,  
-        tokenOfAgora: response?.data?.token
-       });
+        isViewer: true,
+        tokenOfAgora: response?.data?.token,
+      });
     }
-    
-    
+
     // Emit socket event to get token
   };
 
   const handleLoadMoreLives = useCallback(() => {
     if (!isFetchingLive && liveHasNextPage) {
       setIsFetchingLive(true);
-      socketService.emit('get-live-streams', {userId: user?._id, page: livePage, limit: 10});
+      socketService.emit('get-live-streams', { userId: user?._id, page: livePage, limit: 10 });
     }
   }, [isFetchingLive, liveHasNextPage, livePage, user?._id]);
-  
+
   // Fix 4: Remove the problematic useEffect that was causing issues
   // Delete or comment out this useEffect:
-  
-  
-  
- 
-  
+
   return (
     <View className="flex-1 bg-white px-6">
       <Text />
       <Header
         showBackIcon
-        isBackText
         centerComponent={
-          <Text className="text-black text-30 font-bold mr-12 align-center">Activity</Text>
+          <Text className="text-black text-30 font-bold align-center">Activity</Text>
         }
       />
       <Text />
@@ -255,11 +239,13 @@ const ActivityScreen = () => {
                 alignItems: 'center',
                 borderBottomWidth: 1,
                 borderColor: isSelected ? '#000' : '#999',
-              }}>
+              }}
+            >
               <Text
                 style={{
                   color: isSelected ? '#000' : '#999',
-                }}>
+                }}
+              >
                 {el}
               </Text>
             </TouchableOpacity>
@@ -269,11 +255,11 @@ const ActivityScreen = () => {
       {selectedTab === TABS[0] ? (
         <>
           <LiveUsersList
-  onpress={isViewerLive}
-  data={liveStreamData}
-  onEndReached={handleLoadMoreLives}
-  isFetching={isFetchingLive}
-/>
+            onpress={isViewerLive}
+            data={liveStreamData}
+            onEndReached={handleLoadMoreLives}
+            isFetching={isFetchingLive}
+          />
           {!data?.pages[0]?.data?.length ? (
             <View
               style={{
@@ -282,7 +268,8 @@ const ActivityScreen = () => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 opacity: 0.9,
-              }}>
+              }}
+            >
               {isLoading ? (
                 <ActivityIndicator
                   style={{ marginBottom: 40 }}
@@ -315,9 +302,7 @@ const ActivityScreen = () => {
                       })
                     }
                     momentThumbnail={
-                      item.post?.mediaType === 'image'
-                        ? item.post?.media[0]?.mediaId
-                        : ''
+                      item.post?.mediaType === 'image' ? item.post?.media[0]?.mediaId : ''
                     }
                     title={item.title}
                     subTitle={item.body}
@@ -387,9 +372,7 @@ const ActivityScreen = () => {
                       })
                     }
                     postThumbnail={
-                      item?.post?.mediaType?.includes('image')
-                        ? item?.post?.media[0]?.mediaId
-                        : ''
+                      item?.post?.mediaType?.includes('image') ? item?.post?.media[0]?.mediaId : ''
                     }
                     avatars={{
                       user1: item?.sender?.photo,
@@ -658,16 +641,18 @@ const Orders = () => {
     }
   };
 
-  const filterOrdersByDate = (date) => {
+  const filterOrdersByDate = date => {
     const filtered = orders.filter(order => {
       const orderDate = new Date(order.createdAt);
-      const formattedOrderDate = `${orderDate.getFullYear()}-${String(orderDate.getMonth() + 1).padStart(2, '0')}-${String(orderDate.getDate()).padStart(2, '0')}`;
+      const formattedOrderDate = `${orderDate.getFullYear()}-${String(
+        orderDate.getMonth() + 1
+      ).padStart(2, '0')}-${String(orderDate.getDate()).padStart(2, '0')}`;
       return formattedOrderDate === date;
     });
     setFilteredOrders(filtered);
   };
 
-  const getTimeDifference = (dateString) => {
+  const getTimeDifference = dateString => {
     const currentDate = new Date();
     const providedDate = new Date(dateString);
 
@@ -712,15 +697,15 @@ const Orders = () => {
     handleCloseBottomSheet();
   };
 
-  const handleViewPress = (orderId) => {
-    console.log(orderId, 'orderId')
+  const handleViewPress = orderId => {
+    console.log(orderId, 'orderId');
     navigation.navigate('MomentsStackNav', {
       screen: 'OrderDetails',
       params: { orderId },
     });
   };
 
-  const getOrderIcon = (orderType) => {
+  const getOrderIcon = orderType => {
     switch (orderType) {
       case 'Gift Order':
         return (
@@ -749,7 +734,7 @@ const Orders = () => {
     }
   };
 
-  const getOrderTypeFromStatus = (order) => {
+  const getOrderTypeFromStatus = order => {
     // Determine order type based on the data
     // This is an example - modify according to your actual data structure
     if (order.items && order.items.some(item => item.isGift)) {
@@ -766,18 +751,23 @@ const Orders = () => {
   const renderItem = ({ item }) => {
     const orderType = getOrderTypeFromStatus(item);
     const timeAgo = getTimeDifference(item.createdAt);
-    
+
     return (
       <View className="flex-row justify-between items-center content-center py-2 my-3">
         <View className="flex-row items-center content-center">
           {getOrderIcon(orderType)}
           <View className="ml-2">
             <Text className="text-[#5d5d5d] text-20 font-semibold">
-              {orderType === 'Gift Order' ? 'Gift Order 🎁' : 
-               orderType === 'Wish Granted' ? 'Wish Granted ⭐' : 
-               orderType === 'Join2Save' ? 'Join2Save' : null
-              //  `Order #${item.orderNumber.toString().padStart(4, '0')}`
-  }                        
+              {
+                orderType === 'Gift Order'
+                  ? 'Gift Order 🎁'
+                  : orderType === 'Wish Granted'
+                  ? 'Wish Granted ⭐'
+                  : orderType === 'Join2Save'
+                  ? 'Join2Save'
+                  : null
+                //  `Order #${item.orderNumber.toString().padStart(4, '0')}`
+              }
             </Text>
             <Text className="text-[#5d5d5d] text-10">
               Your order has been placed
@@ -787,8 +777,8 @@ const Orders = () => {
         </View>
 
         <View>
-          <TouchableOpacity 
-            onPress={() => handleViewPress(item._id)} 
+          <TouchableOpacity
+            onPress={() => handleViewPress(item._id)}
             className="bg-[#30C04F] px-6 py-2 rounded"
           >
             <Text className="text-white">View</Text>
@@ -802,12 +792,12 @@ const Orders = () => {
     if (!selectedDate) {
       return 'Today';
     }
-    
+
     const date = new Date(selectedDate);
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
       day: 'numeric',
-      year: 'numeric'
+      year: 'numeric',
     });
   };
 
@@ -820,12 +810,13 @@ const Orders = () => {
             <Text className="text-[#B5B5B5]">{!selectedDate ? 'select date' : selectedDate}</Text>
             <TouchableOpacity
               onPress={handleOpenBottomSheet}
-              style={{ backgroundColor: '#389DD6', padding: 4, marginLeft: 5, borderRadius: 4 }}>
+              style={{ backgroundColor: '#389DD6', padding: 4, marginLeft: 5, borderRadius: 4 }}
+            >
               <AntDesign name="down" color={'#fff'} size={6} />
             </TouchableOpacity>
           </View>
         </View>
-        
+
         {loading ? (
           <ActivityIndicator color="#30C04F" size="large" style={{ marginTop: 20 }} />
         ) : filteredOrders?.length === 0 ? (
@@ -834,28 +825,28 @@ const Orders = () => {
           </View>
         ) : (
           <FlatList
-            keyExtractor={(item) => item._id}
+            keyExtractor={item => item._id}
             data={filteredOrders}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl refreshing={loading} onRefresh={fetchOrders} />
-            }
+            refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchOrders} />}
           />
         )}
-        
+
         <BottomSheetModal
           ref={bottomSheetModalRef}
           snapPoints={snapPoints}
           handleIndicatorStyle={{ display: 'none' }}
-          backgroundStyle={{ backgroundColor: '#fff', marginHorizontal: 8, borderRadius: 12 }}>
+          backgroundStyle={{ backgroundColor: '#fff', marginHorizontal: 8, borderRadius: 12 }}
+        >
           <View style={{ paddingHorizontal: 20 }}>
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-              }}>
+              }}
+            >
               <View />
               <Text style={{ fontSize: 10, fontWeight: '600', color: 'black' }}>Choose Date</Text>
               <TouchableOpacity onPress={handleCloseBottomSheet}>

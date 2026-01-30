@@ -39,8 +39,7 @@ import Video, { ResizeMode } from 'react-native-video';
 
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import BottomSheet from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/BottomSheet';
+import BottomSheet, { BottomSheetMethods } from '@gorhom/bottom-sheet';
 import { uploadFile } from '../../../services/Upload';
 import {
   addPost,
@@ -73,108 +72,12 @@ const KeyboardAvoid = ({ children }: any) =>
     <View className="flex-1">{children}</View>
   );
 
-// const hashtags = [
-//   {
-//     id: '1',
-//     hashText: '#holda2021',
-//   },
-//   {
-//     id: '2',
-//     hashText: '#holda2022',
-//   },
-//   {
-//     id: '3',
-//     hashText: '#holda2023',
-//   },
-//   {
-//     id: '4',
-//     hashText: '#holda2024',
-//   },
-//   {
-//     id: '5',
-//     hashText: '#holda2025',
-//   },
-//   {
-//     id: '6',
-//     hashText: '#holda2026',
-//   },
-//   {
-//     id: '7',
-//     hashText: '#holda2027',
-//   },
-//   {
-//     id: '8',
-//     hashText: '#holda2028',
-//   },
-//   {
-//     id: '9',
-//     hashText: '#holda2029',
-//   },
-//   {
-//     id: '10',
-//     hashText: '#holda2030',
-//   },
-//   {
-//     id: '11',
-//     hashText: '#holda2031',
-//   },
-// ];
-
-const mention = [
-  {
-    id: '1',
-    mentionuser: 'username1',
-  },
-  {
-    id: '2',
-    mentionuser: 'username2',
-  },
-  {
-    id: '3',
-    mentionuser: 'username3',
-  },
-  {
-    id: '4',
-    mentionuser: 'username4',
-  },
-  {
-    id: '5',
-    mentionuser: 'username5',
-  },
-  {
-    id: '6',
-    mentionuser: 'username6',
-  },
-  {
-    id: '7',
-    mentionuser: 'username7',
-  },
-  {
-    id: '8',
-    mentionuser: 'username8',
-  },
-  {
-    id: '9',
-    mentionuser: 'username9',
-  },
-  {
-    id: '10',
-    mentionuser: 'username10',
-  },
-  {
-    id: '11',
-    mentionuser: 'username11',
-  },
-];
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState(
     'The content description goes..all the documentation at your startup helps your team operate more eff...'
   );
   const [isLoading, setIsLoading] = useState(false);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
-  // const [paused, setPaused] = useState(true);
-  const [recordedUri, setRecordedUri] = useState<string | null | undefined>();
-  const [isRecording, setIsRecording] = useState(false);
   const [visibility, setVisiblity] = useState('Everyone');
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [hashTagOrMention, setHashTagOrMention] = useState('');
@@ -198,50 +101,51 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     setCaption((prev: any) => `${prev} @${username}`);
   };
 
-  const onChangeHashTag = async (inputText) => {
+  const onChangeHashTag = async inputText => {
     setCaption(inputText);
-  
+
     // Split the input text into words
-    const words = inputText.split(/\s+/);  // Split by any whitespace (space or newline)
+    const words = inputText.split(/\s+/); // Split by any whitespace (space or newline)
     const lastWord = words[words.length - 1];
     const previousWord = words[words.length - 2];
-    
+
     // Extract all hashtags from text for tracking
     const hashtags = words
-      .filter((word) => word.startsWith('#') && word.length > 1)
-      .map((word) => word.replace(/[^a-zA-Z0-9#]/g, ''));
-    
+      .filter(word => word.startsWith('#') && word.length > 1)
+      .map(word => word.replace(/[^a-zA-Z0-9#]/g, ''));
+
     setCaptionData(hashtags.join(' '));
-  
+
     // Handle mentions logic (keeping your existing logic)
     if (lastWord.startsWith('@') && lastWord.length > 1) {
       toggleListVisibility('mention');
     }
-  
+
     // Hashtag handling:
     // Case 1: User is currently typing a hashtag
     if (lastWord.startsWith('#') && lastWord.length > 1) {
       toggleListVisibility('hashtag');
       // Don't make API call yet as they're still typing
-    } 
+    }
     // Case 2: User just completed a hashtag (added space/newline after it)
-    else if (previousWord && previousWord.startsWith('#') && previousWord.length > 1 && 
-             (lastWord === '' || !lastWord.startsWith('#'))) {
+    else if (
+      previousWord &&
+      previousWord.startsWith('#') &&
+      previousWord.length > 1 &&
+      (lastWord === '' || !lastWord.startsWith('#'))
+    ) {
       // Process the completed hashtag
       const tagName = previousWord.slice(1).replace(/[^a-zA-Z0-9]/g, '');
-      
+
       if (tagName) {
         toggleListVisibility('hashtag');
         try {
           console.log('Processing completed hashtag:', tagName);
           const response: any = await hashtagApi.getHashtags({ name: tagName });
           console.log('Hashtag API response:', response);
-          
+
           // If hashtag doesn't exist, create it
-          const found =
-            response?.data?.data ??
-            response?.data ??
-            response?.data?.data?.data;
+          const found = response?.data?.data ?? response?.data ?? response?.data?.data?.data;
 
           if (!found) {
             console.log('Hashtag not found, creating new one');
@@ -255,10 +159,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
             const createResponse = await hashtagApi.createHashtag({ name: tagName });
             const response: any = await hashtagApi.getAllHashtags();
             setAllHashtags(
-              response?.data?.data?.data ??
-                response?.data?.data ??
-                response?.data ??
-                []
+              response?.data?.data?.data ?? response?.data?.data ?? response?.data ?? []
             );
             console.log('Create hashtag response:', createResponse);
           } catch (innerError) {
@@ -269,31 +170,22 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
   };
 
-  function endsWithSpecialCharacter(word: string) {
-    return /[^\w\s]$/.test(word);
-  }
-
   const toggleListVisibility = (listType: any) => {
     setHashTagOrMention(prev => (prev === listType ? '' : listType));
   };
 
-  // const { token } = useSelector(tokensSelector);
-  const { reset: resetStopWatch, seconds, start, stop } = useStopwatch();
   const { user } = useSelector(userSelector);
   // console.log(JSON.stringify(user, null, 2));
   const snapPoints = useMemo(() => ['25%'], []);
-  const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
-  const selectUserSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+  const postOptSheetRef = useRef<BottomSheetMethods>(null);
+  const selectUserSheetRef = useRef<BottomSheetMethods>(null);
 
   const [headers, setHeaders] = useState<Headers>();
 
   const { data: followersPayload } = useUserFollowersQuery(user?._id, !!user?._id);
   useEffect(() => {
     const users =
-      followersPayload?.data?.users ??
-      followersPayload?.data?.data ??
-      followersPayload?.data ??
-      [];
+      followersPayload?.data?.users ?? followersPayload?.data?.data ?? followersPayload?.data ?? [];
     if (!Array.isArray(users)) return;
     setUserList(users);
   }, [followersPayload]);
@@ -338,239 +230,51 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   };
 
   const openPostSheet = () => {
+    console.log('Something');
     postOptSheetRef.current?.snapToIndex(0);
   };
 
   const closePostSheet = () => {
     postOptSheetRef.current?.close();
   };
-
-  function generateRandomId(length: number) {
-    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    const charactersLength = characters.length;
-    for (let i = 0; i < length; i++) {
-      result += characters.charAt(Math.floor(Math.random() * charactersLength));
-    }
-    return result;
-  }
-
-  const convertImageToVideo = async (mediaPath: string) => {
-    try {
-      const isVideo = mime.getType(mediaPath)?.toLowerCase()?.includes('video');
-      if (isVideo) return mediaPath;
-
-      if (!mediaPath.includes('private')) {
-        mediaPath = mediaPath.replace('/var', '/private/var');
-      }
-      mediaPath = mediaPath.replace('file://', '');
-
-      const randomId = generateRandomId(4);
-      const outputPath =
-        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
-
-      let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
-      if (!isVideo) outputFilePath = outputFilePath.replace(/\.[^.]+$/, '.mp4');
-
-      const command = `-loop 1 -i ${mediaPath} -c:v libx264 -t ${seconds} -pix_fmt yuv420p -vf scale=${1280}:${720} ${outputFilePath}`;
-      console.log('~ command:', command);
-
-      // Execute ffmpeg command
-      // const result = await FFmpegKit.execute(command);
-
-      // const resultState = await result.getState();
-      // console.log('~ resultState:', resultState);
-
-      resetStopWatch();
-
-      // if (resultState === SessionState.COMPLETED) {
-      //   console.log('Audio added successfully');
-      //   // Handle success
-      //   console.log('~ outputFilePath:', outputFilePath);
-
-      //   return outputFilePath;
-      // } else {
-      //   console.log('Error adding audio:', result);
-
-      //   // Handle error
-      // }
-      return null;
-    } catch (error) {
-      console.error('Error adding audio to video:', error);
-      resetStopWatch();
-      return null;
-    }
-  };
-
-  const addAudioToVideo2 = async (mediaPath: string, audioPath: string) => {
-    try {
-      setIsLoading(true);
-
-      const isVideo = mime.getType(mediaPath)?.toLowerCase()?.includes('video');
-      if (!isVideo) {
-        const convertedVideo = await convertImageToVideo(mediaPath);
-        if (!convertedVideo) return null;
-        mediaPath = convertedVideo;
-      }
-
-      if (!mediaPath.includes('private')) {
-        mediaPath = mediaPath.replace('/var', '/private/var');
-      }
-      mediaPath = mediaPath.replace('file://', '');
-
-      if (!audioPath.includes('private')) {
-        audioPath = audioPath.replace('/var', '/private/var');
-      }
-      audioPath = audioPath.replace('file://', '');
-
-      // Get duration of video and audio
-      let videoSession = null;
-      // if (isVideo) videoSession = await FFprobeKit.getMediaInformation(mediaPath);
-      // const videoDuration = videoSession ? await videoSession.getDuration() : 0;
-      // console.log('~ videoDuration:', videoDuration);
-
-      // const audioInfo = await FFprobeKit.getMediaInformation(audioPath);
-      // const audioDuration = await audioInfo.getDuration();
-      // console.log('~ audioDuration:', audioDuration);
-
-      // const randomId = generateRandomId(4);
-      // const outputPath =
-      //   Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `${RNFS.CachesDirectoryPath}/`;
-
-      // const outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
-      // const command = `-i ${mediaPath} -stream_loop -1 -i ${audioPath} -c:v copy -c:a aac -max_muxing_queue_size 9999 -shortest -fflags +shortest -max_interleave_delta 200M -map 0:v -map 1:a ${outputFilePath}`;
-
-      // console.log('~ command:', command);
-
-      // Execute ffmpeg command
-      // const result = await FFmpegKit.execute(command);
-
-      // const resultState = await result.getState();
-      // console.log('~ resultState:', resultState);
-
-      // if (resultState === SessionState.COMPLETED) {
-      //   console.log('Audio added successfully');
-      //   // Handle success
-      //   console.log('~ outputFilePath:', outputFilePath);
-
-      //   dispatch(
-      //     replaceMoments({
-      //       base64: '',
-      //       type: 'VIDEO',
-      //       localUri: outputFilePath || '',
-      //       size: 10,
-      //     })
-      //   );
-      // } else {
-      //   console.log('Error adding audio:', result);
-      //   Toast.show({
-      //     type: 'error',
-      //     text1: 'Error',
-      //     text2: 'Something went wrong while adding audio',
-      //   });
-      //   // Handle error
-      // }
-      setIsLoading(false);
-    } catch (error) {
-      console.error('Error adding audio to video:', error);
-      Alert.alert('Error', 'Failed to add audio to video.');
-      setIsLoading(false);
-    }
-  };
-
-  const compressVideo = async (mediaPath: string, id: string) => {
-    try {
-      const isVideo = mime.getType(mediaPath)?.toLowerCase()?.includes('video');
-      if (!isVideo) return null;
-
-      if (!mediaPath.includes('private')) {
-        mediaPath = mediaPath.replace('/var', '/private/var');
-      }
-      mediaPath = mediaPath.replace('file://', '');
-
-      const outputPath =
-        Platform.OS === 'ios' ? `${RNFS.LibraryDirectoryPath}/` : `/storage/emulated/0/Download/`;
-
-      const randomId = generateRandomId(4);
-      let outputFilePath = `${outputPath}${randomId}${mediaPath?.split('/')?.pop()}`;
-
-      let command = `-i ${mediaPath} -c:v libx264 -crf 28 -preset ultrafast -c:a aac -b:a 128k -movflags +faststart ${outputFilePath}`;
-      command += ' -threads 0';
-      dispatch(
-        updateProgress({
-          id: id,
-          progress: 18,
-        })
-      );
-
-      dispatch(
-        updateProgress({
-          id: id,
-          progress: 20,
-        })
-      );
-      // const result = await FFmpegKit.execute(command);
-
-      // const resultState = await result.getState();
-      // console.log('~ resultState:', resultState);
-      dispatch(
-        updateProgress({
-          id: id,
-          progress: 45,
-        })
-      );
-      // if (resultState === SessionState.COMPLETED) {
-      //   console.log('Video compressed successfully');
-      //   console.log('~ outputFilePath:', outputFilePath);
-      //   return outputFilePath;
-      // } else {
-      //   console.log('Error compressing:', result);
-      //   return null;
-      // }
-    } catch (error) {
-      console.error('Error compressing video:', error);
-      return null;
-    }
-  };
-
-  const createPost = (filesData) => {
+  const createPost = filesData => {
     console.log('🚀 ~ createPost ~ filesData:', filesData);
-    
+
     // Handle errors and inappropriate content
     if (filesData?.status === 400) {
       Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-    
+
     if (filesData?.status !== 200 && filesData?.statusCode !== 200) {
       const errorMessage = filesData?.message || 'Something went wrong.';
       Alert.alert('Error', errorMessage);
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-    
+
     // Create the request object
     const reqObj = {
       visibility: visibility === 'Everyone' ? 'Public' : 'Private',
       hexCode: TEXT_POST_COLOR,
     };
-    
+
     if (postCaption) reqObj.subText = postCaption;
     if (caption) reqObj.text = caption;
-    
+
     // Handle private messages
     if (selectedUsers && selectedUsers.length > 0) {
       reqObj.receiver = selectedUsers[0]._id;
       reqObj.visibility = 'Private';
     }
-    
+
     // Extract media data from response
     let mediaId, thumbnailId, mediaType;
-    
+
     try {
       const responseData = filesData.resData?.data;
-      console.log(responseData, 'responseData')
+      console.log(responseData, 'responseData');
       if (responseData) {
         // Handle both video and image formats from response
         if (responseData.data && responseData.data.video) {
@@ -581,11 +285,11 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           mediaType = 'image/jpeg';
         } else if (responseData.data && responseData.data.media) {
           mediaId = responseData.data.media;
-          mediaType = mime.getType(moments[0]?.localUri)?.toLowerCase()?.includes('video') 
-            ? 'video/mp4' 
+          mediaType = mime.getType(moments[0]?.localUri)?.toLowerCase()?.includes('video')
+            ? 'video/mp4'
             : 'image/jpeg';
         }
-        
+
         if (responseData.data && responseData.data.thumbnail) {
           thumbnailId = responseData.data.thumbnail;
         }
@@ -593,10 +297,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     } catch (error) {
       console.error('Error extracting media IDs:', error);
     }
-    
+
     // Add media and thumbnail to request
     reqObj.media = [];
-    
+
     if (mediaId) {
       if (Array.isArray(mediaId)) {
         reqObj.media.push({ mediaId: mediaId[0], mediaType });
@@ -604,25 +308,20 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         reqObj.media.push({ mediaId, mediaType });
       }
     }
-    
+
     if (thumbnailId) {
       if (Array.isArray(thumbnailId)) {
-        reqObj.thumbnail = {mediaId:thumbnailId[0], mediaType:'image/png'};
+        reqObj.thumbnail = { mediaId: thumbnailId[0], mediaType: 'image/png' };
       } else {
-        reqObj.thumbnail = {mediaId:thumbnailId, mediaType:'image/png'};
+        reqObj.thumbnail = { mediaId: thumbnailId, mediaType: 'image/png' };
       }
     }
-    
-    // Add audio if present
-    if (recordedUri) {
-      reqObj.audio = recordedUri;
-    }
-    
+
     console.log('Post creation request:', reqObj);
-    
+
     // Make the API call
     mutateAsync(reqObj)
-      .then((data) => {
+      .then(data => {
         console.log('Post created successfully:', data);
         dispatch(completeProgress({ id: filesData?.id }));
         dispatch(saveNewPost(true));
@@ -631,7 +330,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           duration: 2000,
         });
       })
-      .catch((err) => {
+      .catch(err => {
         console.log(err, 'errs');
         try {
           const errorMessageObject = JSON.parse(err?.message);
@@ -648,7 +347,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     try {
       if (isLoading) return;
       setIsLoading(true);
-      
+
       // Check if there's already an ongoing upload
       const ongoingUpload = postsProgresses.some(progress => !progress.isCompleted);
       if (ongoingUpload) {
@@ -659,20 +358,20 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         setIsLoading(false);
         return;
       }
-  
+
       const mediaUri = moments[0]?.localUri;
       if (!mediaUri) {
         setIsLoading(false);
         return;
       }
-  
+
       // Generate tracking ID
       const trackingId = generateUniqueId();
-      
+
       // Determine if media is video or image
       const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
-      console.log(isVideo, 'isVideo')
-      
+      console.log(isVideo, 'isVideo');
+
       // Add post to state with thumbnail for UI update
       dispatch(
         addPost({
@@ -682,7 +381,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           progress: 0,
         })
       );
-  
+
       // Navigate to home screen
       setIsLoading(false);
       const tabName = 'BottomTabs';
@@ -690,48 +389,50 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         index: 0,
         routes: [{ name: tabName }],
       });
-  
+
       try {
         if (isVideo) {
           // Initialize progress at 5% to show activity has started
           dispatch(updateProgress({ id: trackingId, progress: 5 }));
-          
+
           // Compress video first (progress range: 5-40%)
           const result = await VideoCompressor.compress(
             mediaUri,
             { compressionMethod: 'auto' },
-            (cProgress) => {
+            cProgress => {
               // Scale compression progress to be 5-40% of total progress
               // Make sure we never exceed 40%
               const progressPercentage = Math.min(40, 5 + Math.round(cProgress * 35));
               dispatch(updateProgress({ id: trackingId, progress: progressPercentage }));
             }
           );
-  
+
           // Update progress to show compression is complete (40%)
           dispatch(updateProgress({ id: trackingId, progress: 40 }));
-  
+
           // Create thumbnail (progress moves to 45%)
           const thumbnailResult = await createThumbnail({
             url: result,
             timeStamp: 1000,
           });
-          
+
           dispatch(updateProgress({ id: trackingId, progress: 45 }));
-  
+
           // Prepare upload data array
           const uploadData = [];
-          
+
           // Add video
           uploadData.push({
             name: 'media',
             filename: result?.split('/')?.pop(),
             type: mime.getType(result),
-            data: RNFetchBlob.wrap(Platform.OS === 'ios' 
-              ? result.replace('file://', '').replace('/var', '/private/var')
-              : result),
+            data: RNFetchBlob.wrap(
+              Platform.OS === 'ios'
+                ? result.replace('file://', '').replace('/var', '/private/var')
+                : result
+            ),
           });
-          
+
           // Add thumbnail
           if (thumbnailResult?.path) {
             uploadData.push({
@@ -741,7 +442,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
               data: RNFetchBlob.wrap(thumbnailResult.path),
             });
           }
-  
+
           // Call uploadFile function with modified progress callback for continuous progress
           uploadFile(
             uploadData,
@@ -769,17 +470,19 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         } else {
           // For image posts - simpler process
           const uploadData = [];
-          
+
           // Add image
           uploadData.push({
             name: 'photo',
             filename: mediaUri?.split('/')?.pop(),
             type: mime.getType(mediaUri) || 'image/jpeg',
-            data: RNFetchBlob.wrap(Platform.OS === 'ios' 
-              ? mediaUri.replace('file://', '').replace('/var', '/private/var')
-              : mediaUri),
+            data: RNFetchBlob.wrap(
+              Platform.OS === 'ios'
+                ? mediaUri.replace('file://', '').replace('/var', '/private/var')
+                : mediaUri
+            ),
           });
-  
+
           // Call uploadFile function
           uploadFile(
             uploadData,
@@ -818,34 +521,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       Alert.alert('Error', 'Something went wrong. Please try again.');
     }
   };
-  const startRecording = async () => {
-    // TODO: Implement audio recording with expo-av or another library
-    // For now, recording is disabled
-    console.warn('Audio recording is currently disabled. Please implement with expo-av or another recording library.');
-    // start();
-    // Example with expo-av:
-    // const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-    // setIsRecording(true);
-  };
-
-  const stopRecording = async () => {
-    // TODO: Implement stop recording
-    console.warn('Audio recording is currently disabled.');
-    // stop();
-    // setIsRecording(false);
-    // Example with expo-av:
-    // await recording.stopAndUnloadAsync();
-    // const uri = recording.getURI();
-    // setRecordedUri(uri);
-  };
-
-  const handleAudioPress = () => {
-    if (!isRecording) {
-      startRecording();
-    } else {
-      stopRecording();
-    }
-  };
 
   useEffect(() => {
     const result = storage.getString('tokensAndQueryId');
@@ -876,12 +551,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     try {
       toggleListVisibility('hashtag');
       const response: any = await hashtagApi.getAllHashtags();
-      setAllHashtags(
-        response?.data?.data?.data ??
-          response?.data?.data ??
-          response?.data ??
-          []
-      );
+      setAllHashtags(response?.data?.data?.data ?? response?.data?.data ?? response?.data ?? []);
       console.log('🚀 ~ getAllHashTags ~ response:', response);
     } catch (error) {
       console.log('🚀 ~ getAllHashTags ~ error:', error);
@@ -902,7 +572,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                 {moments[0]?.type === 'VIDEO' ? (
                   <Video
                     repeat
-                    paused={isRecording || isLoading}
+                    paused={isLoading}
                     // au
                     style={{ width: '100%', height: '100%' }}
                     resizeMode={ResizeMode.COVER}
@@ -915,14 +585,16 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                   <>
                     <View
                       style={{ backgroundColor: TEXT_POST_COLOR }}
-                      className={`w-full h-full justify-center items-center`}>
+                      className={`w-full h-full justify-center items-center`}
+                    >
                       <Text
                         style={{
                           zIndex: 9999,
                           fontSize: 19,
                           color: 'black',
                           textAlign: 'center',
-                        }}>
+                        }}
+                      >
                         {text}
                       </Text>
                     </View>
@@ -935,7 +607,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                     left: 0,
                     width: '100%',
                     height: '100%',
-                  }}>
+                  }}
+                >
                   <View className="px-6">
                     <Header showBackIcon backIconColor="white" />
                   </View>
@@ -956,14 +629,17 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                   </View> */}
                   <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                    style={{ flex: 1 }}>
+                    style={{ flex: 1 }}
+                  >
                     <View
                       className="w-full px-[13px] absolute bottom-0"
-                      style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+                      style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
+                    >
                       <View
                         className={`w-full ${
                           hashTagOrMention ? 'h-[542px]' : 'min-h-[191px]'
-                        } rounded-[20px] bg-white py-[21px] px-[23px] flex-1`}>
+                        } rounded-[20px] bg-white py-[21px] px-[23px] flex-1`}
+                      >
                         <TextInput
                           className="bg-white text-black text-[15px] min-h-[63px]"
                           multiline
@@ -975,12 +651,14 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                         <View
                           className={`flex-row items-center gap-[19px] justify-center ${
                             !hashTagOrMention ? 'pt-[39px]' : 'pt-[59px]'
-                          }`}>
+                          }`}
+                        >
                           <TouchableOpacity
                             onPress={getAllHashTags}
                             className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
                               hashTagOrMention === 'hashtag' ? 'bg-[#000000]' : 'bg-[#585757]'
-                            } justify-center items-center`}>
+                            } justify-center items-center`}
+                          >
                             <Text className="text-[15px] text-white tracking-[-0.64px]">
                               #hashtags
                             </Text>
@@ -989,7 +667,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                             onPress={() => toggleListVisibility('mention')}
                             className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
                               hashTagOrMention === 'mention' ? 'bg-[#000000]' : 'bg-[#585757]'
-                            } justify-center items-center`}>
+                            } justify-center items-center`}
+                          >
                             <Text className="text-[15px] text-white tracking-[-0.64px]">
                               @mention
                             </Text>
@@ -1006,7 +685,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                                 renderItem={({ item }) => (
                                   <TouchableOpacity
                                     className="pb-[25px]"
-                                    onPress={() => handleAddHashtag(item?.name)}>
+                                    onPress={() => handleAddHashtag(item?.name)}
+                                  >
                                     <Text className="text-[#090909] text-[15px]">
                                       {`#${item?.name}`}
                                     </Text>
@@ -1040,7 +720,8 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                                       </View>
                                       <TouchableOpacity
                                         onPress={() => handleAddMention(item?.userName)}
-                                        className="w-[78.79px] h-[29.2px] border border-[#090909] rounded-full items-center justify-center">
+                                        className="w-[78.79px] h-[29.2px] border border-[#090909] rounded-full items-center justify-center"
+                                      >
                                         <Text className="text-[#090909] text-[10.8px]">
                                           @mention
                                         </Text>
@@ -1062,17 +743,19 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           </View>
           <View
             className="flex-row w-full px-6 bg-black"
-            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
-            <View className="w-1/2 items-center flex-row">
+            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
+          >
+            <Pressable onPress={openPostSheet} hitSlop={12} className="w-1/2 items-center flex-row">
               <Text className="text-[#999999]">To:</Text>
-              <Text onPress={openPostSheet} className="text-white ml-3 justify-center">
+              <Text className="text-white ml-3 justify-center">
                 {selectedUsers?.length > 0 ? selectedUsers[0].userName : 'Everyone'}
               </Text>
               <MaterialIcons name="keyboard-arrow-down" color="white" size={16} />
-            </View>
+            </Pressable>
             <Pressable
               onPress={makePost}
-              className="bg-white rounded-full py-2 w-1/2 items-center justify-center">
+              className="bg-white rounded-full py-2 w-1/2 items-center justify-center"
+            >
               <Text className="text-black">Post</Text>
             </Pressable>
           </View>

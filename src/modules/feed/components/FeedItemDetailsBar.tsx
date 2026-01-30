@@ -2,8 +2,6 @@ import { Image, Text, View, TouchableOpacity, TouchableWithoutFeedback } from 'r
 import LinearGradient from 'react-native-linear-gradient';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
-import { units } from '../../../utils/helpers';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
@@ -59,12 +57,11 @@ const FeedItemDetailsBar = ({
   paddingBottom = 12,
   userId1,
   userId2,
-  users,
   dispatch,
   rating,
   restaurantData,
   loggedInUser: user,
-  isOtherUserFollowed
+  isOtherUserFollowed,
 }: FeedItemDetailsBarProps) => {
   const [isFollowed, setIsFollowed] = useState(false);
   const [isFollowed2, setIsFollowed2] = useState(false);
@@ -88,9 +85,6 @@ const FeedItemDetailsBar = ({
   };
 
   const isMe = (id: string) => id === user?._id;
-  // const isUser1AlreadyFollowed = users[0]?.user?.followers?.includes(user?._id);
-  // const isUser2AlreadyFollowed = users[1]?.user?.followers?.includes(user?._id);
-  console.log(users, 'user')
   const isUser1AlreadyFollowed = isOtherUserFollowed;
 
   const isUser2AlreadyFollowed = isOtherUserFollowed;
@@ -123,7 +117,8 @@ const FeedItemDetailsBar = ({
         ]}
         locations={[0, 0.1, 0.6, 1]}
         className="justify-between  z-20 px-3 pt-2"
-        style={{ paddingBottom: paddingBottom }}>
+        style={{ paddingBottom: paddingBottom }}
+      >
         <View className="ml-2 mb-5">
           <View className="flex-row items-center pl-6">
             {userSecond?.username ? <Text className="rotate-30">{userFirst.emotion}</Text> : null}
@@ -140,15 +135,14 @@ const FeedItemDetailsBar = ({
                 }
                 navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
               }}
-              className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center">
-              <Image
-                source={{ uri: userFirst?.avatar }}
-                className="w-11 h-11 rounded-full"
-              />
+              className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center"
+            >
+              <Image source={{ uri: userFirst?.avatar }} className="w-11 h-11 rounded-full" />
               {isMe(userId1) || isFollowed ? null : isUser1AlreadyFollowed ? null : (
                 <TouchableOpacity
                   onPress={() => followUnfollowUser(userId1, 1)}
-                  className="h-[20] w-[20] bg-[#05a9f4] absolute bottom-[-10] left-3 items-center justify-center rounded-full">
+                  className="h-[20] w-[20] bg-[#05a9f4] absolute bottom-[-10] left-3 items-center justify-center rounded-full"
+                >
                   <Text className="text-white text-15">+</Text>
                 </TouchableOpacity>
               )}
@@ -162,15 +156,14 @@ const FeedItemDetailsBar = ({
                   }
                   navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
                 }}
-                className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400">
-                <Image
-                  source={{ uri: userSecond?.avatar }}
-                  className="w-11 h-11 rounded-full"
-                />
+                className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400"
+              >
+                <Image source={{ uri: userSecond?.avatar }} className="w-11 h-11 rounded-full" />
                 {isMe(userId2) || isFollowed2 ? null : isUser2AlreadyFollowed ? null : (
                   <TouchableOpacity
                     onPress={() => followUnfollowUser(userId2, 2)}
-                    className="h-[20] w-[20] bg-[#05a9f4] absolute bottom-[-10] left-3 items-center justify-center rounded-full">
+                    className="h-[20] w-[20] bg-[#05a9f4] absolute bottom-[-10] left-3 items-center justify-center rounded-full"
+                  >
                     <Text className="text-white text-15">+</Text>
                   </TouchableOpacity>
                 )}
@@ -189,18 +182,10 @@ const FeedItemDetailsBar = ({
                 className={text({
                   type: 'r20',
                   class: 'text-white text-[16px] underline ml-2',
-                })}>
+                })}
+              >
                 {restaurantData?.name}
               </Text>
-              {/* <Text
-                style={{ fontWeight: '700' }}
-                onPress={() => navigate('ProductDetail')}
-                className={text({
-                  type: 'r20',
-                  class: 'text-white text-[16px] underline ml-2',
-                })}>
-                Open Resturant
-              </Text> */}
             </View>
           </View>
           <View className="flex-row">
@@ -211,12 +196,14 @@ const FeedItemDetailsBar = ({
                   dispatch(setOtherUserProfileId(userId1));
                 }
                 navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
-              }}>
+              }}
+            >
               <Text
                 className={text({
                   type: 'r20',
                   class: 'text-white text-center text-[15px]',
-                })}>
+                })}
+              >
                 {userFirst.username}
               </Text>
             </TouchableOpacity>
@@ -225,7 +212,8 @@ const FeedItemDetailsBar = ({
                 className={text({
                   type: 'r20',
                   class: 'text-white text-center text-[15px]',
-                })}>
+                })}
+              >
                 {' '}
                 and{' '}
               </Text>
@@ -238,12 +226,14 @@ const FeedItemDetailsBar = ({
                     dispatch(setOtherUserProfileId(userId2));
                   }
                   navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
-                }}>
+                }}
+              >
                 <Text
                   className={text({
                     type: 'r20',
                     class: 'text-white text-center text-[15px]',
-                  })}>
+                  })}
+                >
                   {userSecond.username}
                 </Text>
               </TouchableOpacity>
@@ -254,13 +244,15 @@ const FeedItemDetailsBar = ({
             <Text
               numberOfLines={4}
               className={text({ type: 'r15', class: 'text-white mt-1 w-[70%]' })}
-              style={{ fontSize: 13 }}>
+              style={{ fontSize: 13 }}
+            >
               {renderTextWithBoldHashtags(caption)}
             </Text>
           )}
           {!!subText && (
             <TouchableWithoutFeedback
-              onPress={() => setNumOfSubTextLines(prev => (prev ? undefined : 2))}>
+              onPress={() => setNumOfSubTextLines(prev => (prev ? undefined : 2))}
+            >
               <Text
                 numberOfLines={numOfSubTextLines}
                 style={{
@@ -269,7 +261,8 @@ const FeedItemDetailsBar = ({
                   color: 'white',
                   width: '70%',
                   // fontFamily: 'Regular',
-                }}>
+                }}
+              >
                 {renderTextWithBoldHashtags(subText)}
               </Text>
             </TouchableWithoutFeedback>

@@ -11,9 +11,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import * as RNFS from '@dr.pogodin/react-native-fs';
-// import { FFmpegKit, FFmpegKitConfig } from 'ffmpeg-kit-react-native';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
-import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { useDeleteUserPostMutation } from '../../../api/feed/feed.mutation';
 import { useDeleteMetMutation } from '../../../api/met/met.mutation';
@@ -31,24 +29,6 @@ interface Props {
   openShareModal?: () => void;
   bookmarkPost: (postId: string) => void;
 }
-
-// export const convertExternalStorageUriToAbsolutePath = (uri: any) => {
-//   console.log('external');
-//   let dirToRead = uri.split('tree')[1];
-//   dirToRead = '/storage/emulated/0/Download';
-//   console.log(dirToRead);
-//   return decodeURIComponent(dirToRead);
-// };
-
-// export const convertInternalStoragePathToAbsolutePath = (uri: any) => {
-//   console.log('internal');
-//   let dirToRead = uri?.split('primary')[1];
-//   const InternalStoragePath = RNFS.ExternalStorageDirectoryPath;
-//   console.log(InternalStoragePath);
-//   dirToRead = InternalStoragePath + dirToRead.replace(/%3A/g, '%2F');
-//   console.log(dirToRead);
-//   return decodeURIComponent(dirToRead);
-// };
 
 export default function PostOptionsBottom({
   backdropDisappearsIndex = -1,
@@ -136,23 +116,6 @@ export default function PostOptionsBottom({
     }
   }
 
-  const requestPermissions = async () => {
-    try {
-      const permission = await request(PERMISSIONS.IOS.MEDIA_LIBRARY);
-      console.log('🚀 ~ requestPermissions ~ permission:', permission);
-      if (permission === RESULTS.GRANTED) {
-        console.log('Permission granted');
-        return true;
-      } else {
-        console.log('Permission denied');
-        return false;
-      }
-    } catch (error) {
-      console.error('Error requesting permissions:', error);
-      return false;
-    }
-  };
-
   const applyWatermarkAndConvert = async (
     watermarkPath: string,
     mediaItem: any,
@@ -203,27 +166,11 @@ export default function PostOptionsBottom({
       (post?.bookmark?.post?.media && post?.bookmark?.post?.media?.length > 0) ||
       (media && media.length > 0)
     ) {
-      // const req = await requestPermissions();
-      // if(!req) return;s
-      // return
-
-      // const imageUrl = getImageLink(media[0].mediaId);
-      // console.log('🚀 ~ processMedia ~ imageUrl:', imageUrl);
-      // if (Platform.OS === 'ios') {
-      //   await CameraRoll.saveAsset(imageUrl,{
-      //     type: "photo"
-      //   });
-      //   return;
-      // }
-
       toast.info('Downloading Media', {
         description: 'Please wait until all media is downloaded.',
       });
 
       const mediaToBeDownload = media;
-
-      //       console.log("🚀 ~ processMedia ~ RNFS.DocumentDirectoryPath:", RNFS.DocumentDirectoryPath)
-      // return;
 
       try {
         const apiResponse = await feedApi.downloadPost({ postId });
@@ -261,23 +208,7 @@ export default function PostOptionsBottom({
                 console.log('🚀 ~ media.map ~ localPath:', localPath);
 
                 const res = await CameraRoll.saveAsset(localPath);
-                console.log('🚀 ~ media.map ~ res:', res);
-
-                // const options = {
-                //   title: 'Save Video',
-                //   message: 'Save this media to your gallery!',
-                //   url: `file://${localPath}`,
-                //   failOnCancel: false,
-                // };
-                // await Share.open(options);
               }
-
-              // if (localPath) {
-              //   const res = await CameraRoll.saveAsset(localPath, {
-              //     type: 'photo',
-              //   });
-              //   console.log('🚀 ~ media.map ~ res:', res);
-              // }
               toast.success(`Media ${index + 1} of ${media.length} downloaded successfully`);
             } catch (error: any) {
               console.error(`Failed to process media item ${index + 1}:`, error);
@@ -396,7 +327,8 @@ export default function PostOptionsBottom({
                   postData: post?.data ? post?.data : post,
                 })
               }
-              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
+              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+            >
               <Feather name="edit" color={'white'} size={20} />
             </TouchableOpacity>
             <Text className="text-black text-[14px] mt-2">Edit</Text>
@@ -405,7 +337,8 @@ export default function PostOptionsBottom({
         <View className="items-center">
           <TouchableOpacity
             onPress={() => bookmarkPost(postId)}
-            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
+            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+          >
             <FontAwesome name="bookmark" color={'white'} size={20} />
           </TouchableOpacity>
           <Text className="text-black text-[14px] mt-2">Save</Text>
@@ -413,7 +346,8 @@ export default function PostOptionsBottom({
         <View className="items-center">
           <TouchableOpacity
             onPress={processMedia}
-            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
+            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+          >
             <Feather name="download" color={'white'} size={20} />
           </TouchableOpacity>
           <Text className="text-black text-[14px] mt-2">Save video</Text>
@@ -421,7 +355,8 @@ export default function PostOptionsBottom({
         <View className="items-center">
           <TouchableOpacity
             onPress={() => openShareModal()}
-            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
+            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+          >
             <Feather name="share" color={'white'} size={20} />
           </TouchableOpacity>
           <Text className="text-black text-[14px] mt-2">Share to</Text>
@@ -430,7 +365,8 @@ export default function PostOptionsBottom({
           <View className="items-center">
             <TouchableOpacity
               onPress={onPressDelete}
-              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12">
+              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+            >
               <MaterialCommunityIcons name="delete-outline" color={'white'} size={20} />
             </TouchableOpacity>
             <Text className="text-black text-[14px] mt-2">Delete</Text>

@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, FlatList, Image, SafeAreaView, Alert } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, Image, Alert } from "react-native";
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from "react-redux";
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/FontAwesome';

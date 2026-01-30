@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, ScrollView, SafeAreaView, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Image, ScrollView, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import Info from 'react-native-vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';

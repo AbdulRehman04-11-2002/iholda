@@ -1,6 +1,7 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, SafeAreaView, BackHandler } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, BackHandler } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../store/store';

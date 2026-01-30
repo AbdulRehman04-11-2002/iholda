@@ -1,11 +1,11 @@
-import { View, Text, SafeAreaView, BackHandler } from 'react-native';
+import { View, Text, BackHandler } from 'react-native';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
 import { CommonActions } from '@react-navigation/native';
 
 export const AccountDeactivatedScreen = ({ navigation }: any) => {
   return (
-    <SafeAreaView className="flex-1 bg-white px-6 py-3">
+    <View className="flex-1 bg-white px-6 py-3">
       <View className="pb-6">
         <CustomHeader title="Account deactivated" extraTitleStyles={{ fontWeight: 'bold' }} />
       </View>
@@ -43,6 +43,6 @@ export const AccountDeactivatedScreen = ({ navigation }: any) => {
           />
         </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };

@@ -1,7 +1,7 @@
 import Header from '../../../components/Header/Header';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import { useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Modal } from 'react-native';
 import { RadioButton } from 'react-native-radio-buttons-group';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { height } from '../../../utils/helpers';
@@ -96,7 +96,8 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
                   isSmallScreen ? 'min-h-fit pb-6' : 'h-44'
                 }`}
                 key={button.id}
-                style={{ borderWidth: 0.4 }}>
+                style={{ borderWidth: 0.4 }}
+              >
                 <View className="flex-row justify-between items-center">
                   <Text className="text-xl font-bold">{button.label}</Text>
                   <RadioButton
@@ -131,34 +132,33 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
         <Modal statusBarTranslucent visible={visible} onRequestClose={onClose} transparent>
           <View
             className=" flex-1 justify-end overflow-hidden"
-            style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+            style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+          >
             <Animated.View className="bg-white rounded-t-2xl p-10 pt-5" entering={SlideInDown}>
-              <SafeAreaView>
-                <Text className="text-20 font-bold my-4 text-black text-center">
-                  {selectedId === '1' ? 'Deactivate account' : 'Irreversible Action'}
-                </Text>
-                <Text className={'text-center text-black text-base'}>
-                  {selectedId === '1'
-                    ? 'Are you sure you want to deactivate your account?'
-                    : 'Are you sure you want to delete your account?'}
-                </Text>
-                <View className="flex-row w-full justify-between">
-                  <CustomReferenceButton
-                    title="CANCEL"
-                    customContainerClass={'w-32 px-0'}
-                    extraStyles={{ borderWidth: 3, borderColor: 'black' }}
-                    customTextClass={'text-base'}
-                    onPress={onClose}
-                  />
-                  <CustomReferenceButton
-                    title="YES"
-                    customContainerClass={'w-32 px-0 bg-black'}
-                    extraStyles={{ borderWidth: 0, borderColor: 'none' }}
-                    customTextClass={'text-base text-white'}
-                    onPress={handleYesPress}
-                  />
-                </View>
-              </SafeAreaView>
+              <Text className="text-20 font-bold my-4 text-black text-center">
+                {selectedId === '1' ? 'Deactivate account' : 'Irreversible Action'}
+              </Text>
+              <Text className={'text-center text-black text-base'}>
+                {selectedId === '1'
+                  ? 'Are you sure you want to deactivate your account?'
+                  : 'Are you sure you want to delete your account?'}
+              </Text>
+              <View className="flex-row w-full justify-between">
+                <CustomReferenceButton
+                  title="CANCEL"
+                  customContainerClass={'w-32 px-0'}
+                  extraStyles={{ borderWidth: 3, borderColor: 'black' }}
+                  customTextClass={'text-base'}
+                  onPress={onClose}
+                />
+                <CustomReferenceButton
+                  title="YES"
+                  customContainerClass={'w-32 px-0 bg-black'}
+                  extraStyles={{ borderWidth: 0, borderColor: 'none' }}
+                  customTextClass={'text-base text-white'}
+                  onPress={handleYesPress}
+                />
+              </View>
             </Animated.View>
           </View>
         </Modal>

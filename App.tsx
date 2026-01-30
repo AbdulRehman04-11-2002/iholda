@@ -2,7 +2,7 @@ import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import MainNavigator from './src/navigators/MainNavigator';
 // Re-enabling step by step
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -51,36 +51,25 @@ const App = () => {
       setNetworkErrorVisible(!state.isConnected);
     });
 
-    // Fetch Stripe publishable key
-    // const fetchStripeKey = async () => {
-    //   try {
-    //     const key = await Api.getStripePublishableKey();
-    //     setStripePublishableKey(key);
-    //     console.log(key, 'stripe publishable key');
-    //   } catch (error) {
-    //     console.error('Failed to fetch Stripe publishable key:', error);
-    //     // Continue without Stripe if key fetch fails
-    //   }
-    // };
-    // fetchStripeKey();
-
     return unsubscribe;
   }, []);
 
   const content = (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <CustomErrorModal
-          errorText="Please check your internet connection and try again."
-          visible={networkErrorVisible}
-          onClose={checkNetworkStatus}
-          buttonTitle="Try Again"
-	        />
-	        <MainNavigator fcmToken={fcmToken} />
-	      </QueryClientProvider>
-	      <Toaster richColors />
-	    </Provider>
-	  );
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }} edges={['top', 'left', 'right']}>
+          <CustomErrorModal
+            errorText="Please check your internet connection and try again."
+            visible={networkErrorVisible}
+            onClose={checkNetworkStatus}
+            buttonTitle="Try Again"
+          />
+          <MainNavigator fcmToken={fcmToken} />
+        </SafeAreaView>
+      </QueryClientProvider>
+      <Toaster richColors />
+    </Provider>
+  );
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

@@ -1,4 +1,4 @@
-import { View, Text, SafeAreaView, ViewStyle, StyleProp } from 'react-native';
+import { View, type ViewStyle, type StyleProp } from 'react-native';
 import React from 'react';
 
 export default function Screen({
@@ -6,13 +6,9 @@ export default function Screen({
   background = 'white',
   style = {},
 }: {
-  children: any;
+  children: React.ReactNode;
   background?: string;
   style?: StyleProp<ViewStyle>;
 }) {
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: background }}>
-      <View style={[{ flex: 1, backgroundColor: background }, style]}>{children}</View>
-    </SafeAreaView>
-  );
+  return <View style={[{ flex: 1, backgroundColor: background }, style]}>{children}</View>;
 }

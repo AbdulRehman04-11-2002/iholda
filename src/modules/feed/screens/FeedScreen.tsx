@@ -61,6 +61,7 @@ const FeedScreen = () => {
   const [showDelete, setShowDelete] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [postId, setPostID] = useState('');
+  const [feedViewportHeight, setFeedViewportHeight] = useState(0);
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
   const { navigate }: any = useNavigation();
   const { newPost } = useSelector(state => state.ui);
@@ -162,7 +163,7 @@ const FeedScreen = () => {
 
   const { height: newHeight } = useWindowDimensions();
 
-  const ITEM_HEIGHT = newHeight - (newHeight / 100) * 8;
+  const ITEM_HEIGHT = feedViewportHeight || newHeight;
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -254,8 +255,8 @@ const FeedScreen = () => {
         style={{
           width: '100%',
           height: Platform.select({
-            ios: newHeight - (newHeight / 100) * 8,
-            android: newHeight - (newHeight / 100) * 8,
+            ios: ITEM_HEIGHT,
+            android: ITEM_HEIGHT,
           }),
         }}>
 	        <FeedItem
@@ -327,72 +328,76 @@ const FeedScreen = () => {
         ))}
 
       <View style={{ flex: 1, backgroundColor: 'black' }}>
-        {!refreshing && !isLoading && !feedData.length ? (
-          <View
-            style={{
-              flex: 1,
-              backgroundColor: 'white',
-              justifyContent: 'center',
-              alignItems: 'center',
-              opacity: 0.9,
-            }}>
-            <Text
+        <View
+          style={{ flex: 1 }}
+          onLayout={e => setFeedViewportHeight(e.nativeEvent.layout.height)}
+        >
+          {!refreshing && !isLoading && !feedData.length ? (
+            <View
               style={{
-                fontSize: 16,
-                color: 'black',
-                width: '70%',
-                textAlign: 'center',
+                flex: 1,
+                backgroundColor: 'white',
+                justifyContent: 'center',
+                alignItems: 'center',
+                opacity: 0.9,
               }}>
-              Follow some users or make post to get started.
-            </Text>
-          </View>
-        ) : (
-          <FlatList
-          refreshControl={
-            <RefreshControl 
-              refreshing={refreshing} 
-              onRefresh={onRefresh}
-              colors={[colors.saffron]} // For Android
-              tintColor={colors.saffron} // For iOS
-            />
-          }
-            ref={flatListRef}
-            data={selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedData}
-            className="bg-black"
-            renderItem={renderItem}
-            windowSize={Platform.select({
-              ios: 8,
-              android: 2,
-            })}
-            initialNumToRender={Platform.select({
-              ios: 4,
-              android: 2,
-            })}
-            maxToRenderPerBatch={Platform.select({
-              ios: 4,
-              android: 2,
-            })}
-            viewabilityConfig={{
-              minimumViewTime: 100,
-              waitForInteraction: true,
-              itemVisiblePercentThreshold: 50,
-            }}
-            onMomentumScrollEnd={({ nativeEvent }) => {
-              const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
-              if (newIndex !== currentIndex && newIndex < feedData.length && newIndex >= 0) {
-                setIndex(Math.round(newIndex));
-                closeSheet();
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: 'black',
+                  width: '70%',
+                  textAlign: 'center',
+                }}>
+                Follow some users or make post to get started.
+              </Text>
+            </View>
+          ) : (
+            <FlatList
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  colors={[colors.saffron]} // For Android
+                  tintColor={colors.saffron} // For iOS
+                />
               }
-            }}
-            pagingEnabled
-            decelerationRate="fast"
-            snapToAlignment="start"
-            refreshing={refreshing}
-            refreshControl={<RefreshControl onRefresh={onRefresh} refreshing={refreshing} />}
-            onEndReached={onEndReached}
-            onEndReachedThreshold={0.5}
-          />
-        )}
+              ref={flatListRef}
+              data={selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedData}
+              className="bg-black"
+              renderItem={renderItem}
+              windowSize={Platform.select({
+                ios: 8,
+                android: 2,
+              })}
+              initialNumToRender={Platform.select({
+                ios: 4,
+                android: 2,
+              })}
+              maxToRenderPerBatch={Platform.select({
+                ios: 4,
+                android: 2,
+              })}
+              viewabilityConfig={{
+                minimumViewTime: 100,
+                waitForInteraction: true,
+                itemVisiblePercentThreshold: 50,
+              }}
+              onMomentumScrollEnd={({ nativeEvent }) => {
+                const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
+                if (newIndex !== currentIndex && newIndex < feedData.length && newIndex >= 0) {
+                  setIndex(Math.round(newIndex));
+                  closeSheet();
+                }
+              }}
+              pagingEnabled
+              decelerationRate="fast"
+              snapToAlignment="start"
+              refreshing={refreshing}
+              onEndReached={onEndReached}
+              onEndReachedThreshold={0.5}
+            />
+          )}
+        </View>
 
         <PostOptionsBottom
           showDelete={showDelete}

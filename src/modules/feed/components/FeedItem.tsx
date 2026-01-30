@@ -1,6 +1,5 @@
-import { Image, View, FlatList, Dimensions, Text, AppState } from 'react-native';
-import { useCallback, useEffect, useMemo } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image, View, FlatList, Text } from 'react-native';
+import { useEffect } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { units, wW } from '../../../utils/helpers';
@@ -12,21 +11,14 @@ import FeedItemIndex from '../components/FeedItemIndex';
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
 import Commentsui from './CommentsUi';
-import {
-  getAudioLink,
-  getImageLink,
-  getVideoLink,
-} from '../../../modules/moments/helpers/imageHelpers';
+import { getAudioLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useRef, useState } from 'react';
 import MomentCameraHeader from '../../../modules/moments/components/MomentCameraHeader';
 import { useDispatch, useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
-import { text } from '../../../theme/text';
 import socketService from '../../../services/Socket';
 import { Comment } from '../types/feedTypes';
 import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
 import { Pressable } from 'react-native';
-import Video from 'react-native-video';
 import Sound from 'react-native-sound';
 import React from 'react';
 import ImageWithLoader from '../../../components/Image';
@@ -39,6 +31,7 @@ import {
   useLikeUnlikePostMutation,
 } from '../../../api/feed/feed.mutation';
 import { usePostCommentsQuery } from '../../../api/feed/feed.query';
+import { feedApi } from '../../../api';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -118,7 +111,7 @@ const FeedItem = ({
   usersData,
   username,
   users,
-  isProductPost
+  isProductPost,
 }: Props) => {
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
@@ -138,8 +131,12 @@ const FeedItem = ({
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(data?.isLiked || false);
   console.log(data?.bookmarkDetails, 'data');
-  const [bookmarked, setBookmarked] = useState(data?.isBookmarked || data?.bookmarkDetails?.isBookmarked || false);
-  const [bookmarkCount, setBookmarkCount] = useState(data?.bookmarkCount || data?.entityDetails?.bookmarkCount || 0);
+  const [bookmarked, setBookmarked] = useState(
+    data?.isBookmarked || data?.bookmarkDetails?.isBookmarked || false
+  );
+  const [bookmarkCount, setBookmarkCount] = useState(
+    data?.bookmarkCount || data?.entityDetails?.bookmarkCount || 0
+  );
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
@@ -158,23 +155,20 @@ const FeedItem = ({
   const unbookmarkMutation = useFeedUnbookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
 
-  console.log(data?.bookmarkCount, 'bookmarkCount');
-  console.log(data?.isBookmarked, 'isBookmarked');
-  console.log(data, 'postData');
   const countAllComments = (comments: NormalizedComment[]): number => {
     return comments.reduce((total, comment) => {
       // Count this comment
       let commentCount = 1;
-      
+
       // If nested comments are loaded, count them recursively
       if (comment.nestedComments && comment.nestedComments.length > 0) {
         commentCount += countAllComments(comment.nestedComments);
-      } 
+      }
       // If nested comments aren't loaded yet, use the repliesCount property
       else if (comment.repliesCount > 0) {
         commentCount += comment.repliesCount;
       }
-      
+
       return total + commentCount;
     }, 0);
   };
@@ -200,12 +194,12 @@ const FeedItem = ({
   const startPlayback = async () => {
     if (!audio) return;
     const audioUrl = getAudioLink(audio);
-    soundRef.current = new Sound(audioUrl, '', (error) => {
+    soundRef.current = new Sound(audioUrl, '', error => {
       if (error) {
         console.error('Failed to load audio', error);
         return;
       }
-      soundRef.current?.play((success) => {
+      soundRef.current?.play(success => {
         if (success) {
           setIsAudioPlaying(false);
           if (isFocusedRef.current && currentIndexRef.current === indexRef.current) {
@@ -227,19 +221,6 @@ const FeedItem = ({
     }
   };
 
-  const stopAudio = async (removeListener = false) => {
-    try {
-      if (soundRef.current) {
-        soundRef.current.stop(() => {
-          soundRef.current?.release();
-          soundRef.current = null;
-        });
-      }
-      setIsAudioPlaying(false);
-    } catch (error) {
-      console.error('Error stopping audio:', error);
-    }
-  };
   const totalCommentsCount = countAllComments(commentData);
   const resumeAudio = async () => {
     if (!audio || !isFocused) return;
@@ -251,16 +232,6 @@ const FeedItem = ({
       }
     } catch (error) {
       console.error('Error resuming audio:', error);
-    }
-  };
-
-  const playAudio = async () => {
-    if (!audio || !isFocused) return;
-
-    try {
-      await startPlayback();
-    } catch (error) {
-      console.error('Error playing audio:', error);
     }
   };
 
@@ -319,12 +290,11 @@ const FeedItem = ({
   console.log(liked, 'likedPost');
   return (
     <>
-   
-{isProductPost && (
-  <View className="absolute bottom-16 left-4 z-10 bg-green-600 rounded-lg px-2 py-1">
-    <Text className="text-white font-bold">Join2save 50% with me</Text>
-  </View>
-)}
+      {isProductPost && (
+        <View className="absolute bottom-16 left-4 z-10 bg-green-600 rounded-lg px-2 py-1">
+          <Text className="text-white font-bold">Join2save 50% with me</Text>
+        </View>
+      )}
       <View style={{ width: '100%', height: '100%' }}>
         {canGoBack && username !== undefined && (
           <MomentCameraHeader
@@ -339,7 +309,8 @@ const FeedItem = ({
         {metCount ? (
           <View
             className="absolute z-20 flex-row self-center items-center right-8"
-            style={{ top: units.vh * 20 }}>
+            style={{ top: units.vh * 20 }}
+          >
             <BorderedText size={50}>{metCount}</BorderedText>
           </View>
         ) : null}
@@ -361,8 +332,9 @@ const FeedItem = ({
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={ev => {
+                const pageWidth = canGoBack ? wW - 22 : wW;
                 setActiveIndex0(
-                  Math.round(ev.nativeEvent.contentOffset.x / Dimensions.get('screen').width)
+                  Math.round(ev.nativeEvent.contentOffset.x / pageWidth)
                 );
               }}
               renderItem={({ item, index }) => {
@@ -374,7 +346,8 @@ const FeedItem = ({
                       width: canGoBack ? wW - 22 : wW,
                       height: '100%',
                     }}
-                    onPress={() => onPress(item.mediaType.includes('video'))}>
+                    onPress={() => onPress(item.mediaType.includes('video'))}
+                  >
                     {item.mediaType.includes('video') ? (
                       <VideoWithLoader
                         isLoaded={isVideoLoaded}
@@ -394,7 +367,7 @@ const FeedItem = ({
                         resizeMode="cover"
                         style={{
                           width: '100%',
-                          height: Dimensions.get('screen').height,
+                          height: '100%',
                         }}
                         source={{
                           uri: item.mediaId,
@@ -407,7 +380,7 @@ const FeedItem = ({
             />
           </View>
         )}
- 
+
         <Commentsui
           postId={postId}
           likes={likesCount}

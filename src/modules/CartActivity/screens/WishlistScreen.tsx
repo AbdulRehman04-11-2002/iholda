@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -9,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
 import { productsApi } from '../../../api/products/products.api';
+import { useProductsWishlistInfiniteQuery } from '../../../api/products/products.query';
 
 const WishlistScreen = () => {
   const navigation = useNavigation();
@@ -23,23 +23,7 @@ const WishlistScreen = () => {
     hasNextPage,
     isFetchingNextPage,
     refetch
-  } = useInfiniteQuery({
-    queryKey: ['wishlists'],
-    queryFn: async ({ pageParam = 1 }: any) => {
-      const response: any = await productsApi.getWishlist({ page: pageParam, limit: 10 });
-      return {
-        data: response?.data?.wishlists ?? response?.data ?? [],
-        pagination: response?.data?.pagination,
-        nextPage: response?.data?.pagination?.hasNextPage ? pageParam + 1 : undefined,
-      };
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-      onError: (error) => {
-        console.error('Error fetching wishlist:', error);
-      }
-    }
-  );
+  } = useProductsWishlistInfiniteQuery();
 
   // Function to handle remove from wishlist
   const removeFromWishlist = async (wishlistId) => {

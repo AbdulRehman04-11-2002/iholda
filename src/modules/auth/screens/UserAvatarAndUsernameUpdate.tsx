@@ -18,13 +18,12 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import usePickImage from '../../../hooks/usePickImage';
-import { useMutation } from '@tanstack/react-query';
 import { setUserImageAndUsername } from '../../../store/auth/userSlice';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
-import { authApi } from '../../../api/auth/auth.api';
-import { mediaApi } from '../../../api/media/media.api';
+import { useCheckUsernameMutation } from '../../../api/auth/auth.mutation';
+import { useUploadImageMutation } from '../../../api/media/media.mutation';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
@@ -51,67 +50,50 @@ const UserAvatarAndUsernameUpdate = () => {
     }
   };
   
-  // Upload image mutation using the Api service
-  const uploadImage = useMutation({
-    mutationFn: async () => {
+  const uploadImage = useUploadImageMutation();
+  
+  const usernameUpdate = useCheckUsernameMutation();
+
+  const onContinue = async () => {
+    try {
       if (!pickedImage?.uri) {
-        throw new Error('No image selected');
+        setImagePickerError('No image selected');
+        return;
       }
-      
-      return await mediaApi.uploadImage({
+
+      const cloudinaryUrl = await uploadImage.mutateAsync({
         uri: pickedImage.uri,
         type: 'image/jpeg',
         name: 'profile_image.jpg',
       });
-    },
-    onSuccess: (cloudinaryUrl) => {
-      console.log('Image uploaded successfully:', cloudinaryUrl);
+
       setUploadedImageUrl(cloudinaryUrl);
-    },
-    onError: (error: any) => {
-      console.error('Error uploading image:', error);
-      const errorMessage = error?.message || 'Failed to upload image. Please try again.';
-      setImagePickerError(errorMessage);
-    }
-  });
-  
-  // Username update mutation
-  const usernameUpdate = useMutation({
-    mutationFn: authApi.checkUsername,
-    onSuccess: (res: any) => {
-      const cleanedUsername = username.replace('@', '');
-      console.log('Updated username:', cleanedUsername);
-      console.log('Response:', res);
-      
-      if (res?.status) {
-        // Use the Cloudinary URL instead of the local image URI
-        dispatch(
-          setUserImageAndUsername({
-            username: cleanedUsername,
-            image: uploadedImageUrl || '',
-          })
-        );
-
-        navigate('CreateUnlockPin');
-      }
-    },
-    onError: (error: any) => {
-      const cleanedUsername = username.replace('@', '');
-      console.log(cleanedUsername, 'username');
-      console.log('Error updating username:', error);
-    }
-  });
-
-  const onContinue = async () => {
-    try {
-      // First upload the image
-      const cloudinaryUrl = await uploadImage.mutateAsync();
       
       // Only proceed if image upload was successful
       if (cloudinaryUrl) {
         // After successful image upload, update the username
         const cleanedUsername = username.replace('@', '');
-        usernameUpdate.mutate({ username: cleanedUsername });
+        usernameUpdate.mutate(
+          { username: cleanedUsername },
+          {
+            onSuccess: (res: any) => {
+              if (res?.status) {
+                dispatch(
+                  setUserImageAndUsername({
+                    username: cleanedUsername,
+                    image: cloudinaryUrl || '',
+                  })
+                );
+
+                navigate('CreateUnlockPin');
+              }
+            },
+            onError: (error: any) => {
+              console.log(cleanedUsername, 'username');
+              console.log('Error updating username:', error);
+            },
+          }
+        );
       }
     } catch (error: any) {
       console.error('Error in onContinue:', error);

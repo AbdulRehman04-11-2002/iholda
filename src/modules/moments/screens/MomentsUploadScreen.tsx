@@ -25,8 +25,7 @@ import { useEffect, useState } from 'react';
 import { Restaurant } from '../../../modules/restaurants/types';
 import { locationPermission } from '../../../utils/permissions';
 import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
-import { useQuery } from '@tanstack/react-query';
-import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
+import { useNearbyRestaurantsQuery } from '../../../api/restaurants/restaurants.query';
 
 const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [moments, setMoments] = useState<Restaurant[]>([]);
@@ -79,13 +78,9 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
     });
   }, []);
 
-  const nearbyRestaurantsQuery = useQuery({
-    queryKey: ['nearbyRestaurants', coords?.latitude, coords?.longitude],
-    queryFn: () =>
-      restaurantsApi.getNearbyRestaurants({
-        latitude: coords?.latitude as number,
-        longitude: coords?.longitude as number,
-      }),
+  const nearbyRestaurantsQuery = useNearbyRestaurantsQuery({
+    latitude: coords?.latitude,
+    longitude: coords?.longitude,
     enabled: !!coords?.latitude && !!coords?.longitude,
   });
 

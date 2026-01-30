@@ -3,16 +3,15 @@ import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from 'react-native';
 import { text } from '../../../theme/text';
 import Header from '../../../components/Header/Header';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useIsFocused } from '@react-navigation/native';
 import { useEffect } from 'react';
 import { useRecentMetsQuery } from '../../../api/met/met.query';
-import { metApi } from '../../../api/met/met.api';
+import { useUpdateMetDiscountMutation } from '../../../api/met/met.mutation';
 
 const DiscountUserSelect = ({ route, navigation }: any) => {
   const { data, isLoading, refetch } = useRecentMetsQuery();
-  const { mutate } = useMutation({ mutationFn: metApi.updateMetDiscount });
+  const { mutate } = useUpdateMetDiscountMutation();
   const isFocused = useIsFocused();
   console.log(data, 'data');
 

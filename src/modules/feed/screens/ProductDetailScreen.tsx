@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, BackHandler, Alert } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -15,9 +14,10 @@ import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import Toast from 'react-native-toast-message';
 import CartBagIcon from '../../../components/CartBagIcon';
-import { metApi } from '../../../api/met/met.api';
 import { productsApi } from '../../../api/products/products.api';
-import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
+import { useProductDetailQuery } from '../../../api/products/products.query';
+import { useRecommendedShoppingQuery } from '../../../api/met/met.query';
+import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
 interface Variant {
   _id: string;
   color: string;
@@ -62,9 +62,8 @@ const ProductDetailScreen = ({ route }: any) => {
   const [joinToSaveId, setJoinToSaveId] = useState<string | null>(null);
   const [join2SaveGroupData, setJoin2SaveGroupData] = useState<any>(null);
   // Query for product details
-  const { data: productData, isLoading: isProductLoading, refetch } = useQuery({
-    queryKey: ['productDetail', productId],
-    queryFn: () => productsApi.getProductDetail(productId),
+  const { data: productData, isLoading: isProductLoading, refetch } = useProductDetailQuery({
+    productId,
     gcTime: 0,
   });
 
@@ -155,13 +154,7 @@ const ProductDetailScreen = ({ route }: any) => {
     setAddToCartSuccess(true);
     setTimeout(() => setAddToCartSuccess(false), 2000);
   };
-  const { data: recommendedData, isLoading: isRecommendedLoading } = useQuery({
-    queryKey: ['recommendedProducts'],
-    queryFn: async () => {
-      const payload = await metApi.searchAll({ type: 'shopping', page: 1, limit: 100 });
-      return payload?.data?.shopping || [];
-    },
-  });
+  const { data: recommendedData, isLoading: isRecommendedLoading } = useRecommendedShoppingQuery();
 
   const handleBackPress = () => {
     // The same navigation logic as in the close button
@@ -237,16 +230,8 @@ const ProductDetailScreen = ({ route }: any) => {
   }, [productData?.product?.shop]);
 
   // Query for seller products
-  const { data: sellerProducts, isLoading: isSellerLoading } = useQuery({
-    queryKey: ['sellerProducts', shopId],
-    queryFn: async () => {
-      if (!shopId) return [];
-      const payload = await restaurantsApi.getRestaurantMenu(shopId);
-      return payload?.data?.products || [];
-    },
-    // Only fetch seller products when we have the shopId
-    enabled: !!shopId,
-  });
+  const { data: sellerMenuPayload, isLoading: isSellerLoading } = useRestaurantMenuQuery(shopId, !!shopId);
+  const sellerProducts = sellerMenuPayload?.data?.products || [];
 
   // Organize variants by color
   const variantsByColor = React.useMemo(() => {

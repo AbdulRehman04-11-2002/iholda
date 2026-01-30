@@ -24,7 +24,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import Video, { ResizeMode } from 'react-native-video';
 import { resetState } from '../../../store/moments/momentsSlice';
-import { useMutation } from '@tanstack/react-query';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
@@ -32,7 +31,7 @@ import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile, uploadWithNotif } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { Platform } from 'react-native';
-import { ratingApi } from '../../../api/rating/rating.api';
+import { useCreateRatingMutation } from '../../../api/rating/rating.mutation';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -47,7 +46,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
-  const { mutateAsync } = useMutation({ mutationFn: ratingApi.createRating });
+  const { mutateAsync } = useCreateRatingMutation();
 
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
 

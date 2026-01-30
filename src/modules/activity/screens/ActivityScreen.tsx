@@ -14,7 +14,6 @@ import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
 import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { goLiveApi } from '../../../api/golive/golive.api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
@@ -37,6 +36,7 @@ import Toast from 'react-native-toast-message';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
 import { notificationsApi } from '../../../api/notifications/notifications.api';
 import { cartApi } from '../../../api/cart/cart.api';
+import { useNotificationsInfiniteQuery } from '../../../api/notifications/notifications.query';
 
 
 const ActivityScreen = () => {
@@ -90,17 +90,8 @@ const ActivityScreen = () => {
     }
   }
 
-  const fetchNotifications = async ({ pageParam = 1 }) => {
-    return notificationsApi.fetchNotifications(pageParam);
-  };
-
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ['notifications'],
-      queryFn: fetchNotifications,
-      initialPageParam: 1,
-      getNextPageParam: (lastPage: any) => lastPage.nextPage ?? undefined,
-    });
+    useNotificationsInfiniteQuery();
 
   const renderFooter = () => (isFetchingNextPage ? <ActivityIndicator /> : null);
 

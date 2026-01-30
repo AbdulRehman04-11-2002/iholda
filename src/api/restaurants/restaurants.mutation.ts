@@ -12,3 +12,12 @@ export const useBookmarkRestaurantMutation = () => {
   });
 };
 
+export const useLikeRestaurantMutation = () =>
+  useMutation({
+    mutationFn: restaurantsApi.likeRestaurant,
+  });
+
+export const useCheckRestaurantVisitStatusMutation = () =>
+  useMutation({
+    mutationFn: restaurantsApi.checkRestaurantVisitStatus,
+  });

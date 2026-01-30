@@ -7,18 +7,14 @@ import BusinessImage from '../../../../assets/svg/BusinessImage.svg';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { useDispatch } from 'react-redux';
-import { useQuery } from '@tanstack/react-query';
-import { businessApi } from '../../../api/business/business.api';
+import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
 
 const LinkedBusinesses = ({ navigation }: any) => {
   const [businessDetails, setBusinessDetails] = React.useState<any>([]);
   const [isTrue, setIsTrue] = React.useState(true);
   const dispatch = useDispatch();
 
-  const { data } = useQuery({
-    queryKey: ['linkedBusinesses'],
-    queryFn: businessApi.getLinkedBusinesses,
-  });
+  const { data } = useLinkedBusinessesQuery(true);
 
   useEffect(() => {
     setBusinessDetails(data?.data ?? data ?? []);

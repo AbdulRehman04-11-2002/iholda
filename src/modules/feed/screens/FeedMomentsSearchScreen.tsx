@@ -25,14 +25,14 @@ import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
 import SearchRestaurant from '../components/Search/SearchRestaurant';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import colors from '../../../theme/colors';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {SearchShopping} from '../components/Search/SearchShopping';
 import ProductModal from '../components/Search/ProductModal';
 import Icon from 'react-native-vector-icons/SimpleLineIcons';
 import ProductCategories from '../components/ProductCategories';
-import { metApi } from '../../../api/met/met.api';
+import { useMetSearchAllInfiniteQuery } from '../../../api/met/met.query';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -102,66 +102,22 @@ const FeedMomentsSearchScreen = () => {
 
   const handleCategorySelect = (categoryId:string) => {
     setSelectedCategoryId(categoryId);
-    // Reset data when changing category
-    queryClient.invalidateQueries(['searchResults', searchType, debouncedSearchTerm, selectedCategoryId]);
   };
 
-  const fetchSearchResults = async ({ pageParam = 1, signal }: any) => {
-    const limit = searchTxt ? 10 : searchType.slug === 'user' ? 30 : 10;
-
-    try {
-      const res = await metApi.searchAll({
-        type: searchType.slug,
-        page: pageParam,
-        limit,
-        search: searchTxt ? searchTxt.toLowerCase() : undefined,
-        productCategory: searchType.slug === 'shopping' ? selectedCategoryId : undefined,
-        signal,
-      });
-      
-      // Make sure we're accessing the correct data path
-      const responseData = res.data || {};
-      
-      // Validate each data array to ensure it's either a valid array or an empty array
-      responseData.users = Array.isArray(responseData.users) ? responseData.users : [];
-      responseData.restaurants = Array.isArray(responseData.restaurants) ? responseData.restaurants : [];
-      responseData.posts = Array.isArray(responseData.posts) ? responseData.posts : [];
-      responseData.shopping = Array.isArray(responseData.shopping) ? responseData.shopping : [];
-      responseData.metUsers = Array.isArray(responseData.metUsers) ? responseData.metUsers : [];
-      responseData.live = Array.isArray(responseData.live) ? responseData.live : [];
-      
-      const isLastPage =
-        responseData.users.length === 0 &&
-        responseData.restaurants.length === 0 &&
-        responseData.posts.length === 0 &&
-        responseData.shopping.length === 0 &&
-        responseData.metUsers.length === 0 &&
-        responseData.live.length === 0;
-         
-      return {
-        data: responseData,
-        nextPage: isLastPage ? undefined : pageParam + 1,
-        pageNumber: pageParam,
-      };
-    } catch (error) {
-      if (error?.name !== 'AbortError') {
-        console.error("Error fetching search results:", error);
-      }
-      throw error;
-    }
-  };
-
-  const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useInfiniteQuery({
-      queryKey: ['searchResults', searchType, debouncedSearchTerm, selectedCategoryId],
-      queryFn: fetchSearchResults,
-      initialPageParam: 1,
-      getNextPageParam: (lastPage: any) => {
-        // Return undefined (not false) when there's no next page to prevent infinite loops
-        // React Query will stop fetching when undefined is returned
-        return lastPage?.nextPage ?? undefined;
-      },
-    });
+  const limit = debouncedSearchTerm ? 10 : searchType.slug === 'user' ? 30 : 10;
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    refetch,
+    isLoading,
+    isFetchingNextPage,
+  } = useMetSearchAllInfiniteQuery({
+    type: searchType.slug,
+    search: debouncedSearchTerm ?? '',
+    limit,
+    productCategory: searchType.slug === 'shopping' ? selectedCategoryId : undefined,
+  });
 
   useEffect(() => {
     // Only refetch when search term or type changes, not on every render

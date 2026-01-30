@@ -4,7 +4,6 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { SPACING } from '../../../utils/constants';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';

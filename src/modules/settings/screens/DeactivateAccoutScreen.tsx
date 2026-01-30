@@ -5,21 +5,20 @@ import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, Modal } from 'r
 import { RadioButton } from 'react-native-radio-buttons-group';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { height } from '../../../utils/helpers';
-import { useMutation } from '@tanstack/react-query';
 import { storage } from '../../../storage/storage';
 import { useDispatch } from 'react-redux';
 import { clearUser } from '../../../store/userDataSlice';
 import { resetToken } from '../../../store/auth/userSlice';
 import Toast from 'react-native-toast-message';
 import { CommonActions } from '@react-navigation/native';
-import { settingsApi } from '../../../api/settings/settings.api';
 import { clearStoredTokens } from '../../../api/client/authToken';
+import { useDeactivateAccountMutation } from '../../../api/settings/settings.mutation';
 
 export const DeactivateAccountScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 680;
   const [visible, setVisible] = useState(false);
   const dispatch = useDispatch();
-  const { mutateAsync, isPending: isLoading } = useMutation({ mutationFn: settingsApi.deactivateAccount });
+  const { mutateAsync, isPending: isLoading } = useDeactivateAccountMutation();
   const radioButtons = useMemo(
     () => [
       {

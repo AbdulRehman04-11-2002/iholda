@@ -22,10 +22,14 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
-import { useMutation } from '@tanstack/react-query';
 import socketService from '../../../services/Socket';
 import { useKeyboard } from '../../../hooks/useKeyboard';
-import { feedApi } from '../../../api/feed/feed.api';
+import {
+  useAddCommentMutation,
+  useFetchPostCommentsMutation,
+  useLikeCommentMutation,
+  useUnlikeCommentMutation,
+} from '../../../api/feed/feed.mutation';
 
 // Updated Comment type to match new API response
 type CommentResponse = {
@@ -182,38 +186,13 @@ const Commentsui = ({
   const keyboard = useKeyboard();
 
   // Add comment mutation
-  const { mutate: addComment } = useMutation({ mutationFn: feedApi.addComment });
+  const { mutate: addComment } = useAddCommentMutation();
   
   // Like comment mutation
-  const { mutate: likeCommentMutation } = useMutation({ mutationFn: feedApi.likeComment });
-  const { mutate: unlikeCommentMutation } = useMutation({ mutationFn: feedApi.unlikeComment });
+  const { mutate: likeCommentMutation } = useLikeCommentMutation();
+  const { mutate: unlikeCommentMutation } = useUnlikeCommentMutation();
   
-  // Fetch nested comments mutation
-  const { mutate: fetchComment } = useMutation({
-    mutationFn: feedApi.getPostComments,
-    onSuccess: (response, variables) => {
-      // Extract comments from response data
-      const fetchedComments = response.data.data;
-      
-      // Normalize the fetched comments
-      const normalizedComments = fetchedComments.map(normalizeComment);
-      
-      // Update the data with nested comments
-      const updatedData = data.map(comment => {
-        if (comment._id === variables.parentId) {
-          return {
-            ...comment,
-            nestedComments: normalizedComments,
-            repliesCount: 0, // Reset reply count as we've loaded all replies
-          };
-        }
-        return comment;
-      });
-      
-      setData(updatedData);
-      setVisibleReplies(prev => ({ ...prev, [variables.parentId]: true }));
-    },
-  });
+  const fetchCommentMutation = useFetchPostCommentsMutation();
 
   // Initialize data from comments prop
   useEffect(() => {
@@ -317,7 +296,29 @@ const Commentsui = ({
 
   // Handle viewing more replies for a comment
   const handleViewMore = parentId => {
-    fetchComment({ postId: postID, parentId });
+    fetchCommentMutation.mutate(
+      { postId: postID, parentId },
+      {
+        onSuccess: response => {
+          const fetchedComments = response.data.data;
+          const normalizedComments = fetchedComments.map(normalizeComment);
+
+          const updatedData = data.map(comment => {
+            if (comment._id === parentId) {
+              return {
+                ...comment,
+                nestedComments: normalizedComments,
+                repliesCount: 0,
+              };
+            }
+            return comment;
+          });
+
+          setData(updatedData);
+          setVisibleReplies(prev => ({ ...prev, [parentId]: true }));
+        },
+      }
+    );
   };
 
   // Handle liking a comment

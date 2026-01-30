@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../../requestReference/components/StatusBarItem';
 import { height } from '../../../utils/helpers';
@@ -9,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { referencesApi } from '../../../api/references/references.api';
+import { useLocalCreatorQuery } from '../../../api/references/references.query';
 
 const LocalCreatorScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -20,10 +20,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const dispatch = useDispatch();
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['localCreator', token],
-    queryFn: referencesApi.getLocalCreator,
-  });
+  const { data, isLoading, error } = useLocalCreatorQuery();
 
   const handleSubmit = async () => {
     if (data?.data?.isLocalCreator === 'enable') {

@@ -1,16 +1,9 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
-import { cartApi } from '../../../api/cart/cart.api';
-
-// Function to fetch past orders
-const fetchPastOrders = async () => {
-  const response: any = await cartApi.getUserOrders();
-  return response?.data ?? response;
-};
+import { useUserOrdersQuery } from '../../../api/cart/cart.query';
 
 const PastOrderItem = ({ item }) => {
   // Format date from createdAt
@@ -64,10 +57,7 @@ const PastOrderItem = ({ item }) => {
 
 export default function PastOrderScreen() {
   
-  const { data: orders, isLoading, isError, refetch } = useQuery({
-    queryKey: ['pastOrders'],
-    queryFn: fetchPastOrders,
-  });
+  const { data: orders, isLoading, isError, refetch } = useUserOrdersQuery();
 
   // Loading state
   if (isLoading) {

@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
-import { useQuery } from '@tanstack/react-query';
 import { SliderBox } from 'react-native-image-slider-box';
 import GREENBAG from '../../../../../assets/svg/GreenBag.svg';
 import {
@@ -31,7 +30,7 @@ import { addToCart } from '../../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
 import socketService from '../../../../services/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
-import { productsApi } from '../../../../api/products/products.api';
+import { useProductDetailQuery } from '../../../../api/products/products.query';
 
 interface Props {
   isVisible: boolean;
@@ -89,9 +88,8 @@ export const ProductDetailsModal = ({route}) => {
   },[route?.params?.selectedMethod])
 
   // Fetch product details using React Query
-  const { data: productData, isLoading } = useQuery({
-    queryKey: ['productDetail', productId],
-    queryFn: () => productsApi.getProductDetail(productId),
+  const { data: productData, isLoading } = useProductDetailQuery({
+    productId,
     enabled: !!productId,
     gcTime: 0,
   });

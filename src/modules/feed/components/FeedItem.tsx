@@ -11,7 +11,6 @@ import FeedItemIndex from '../components/FeedItemIndex';
 
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import Commentsui from './CommentsUi';
 import {
   getAudioLink,
@@ -34,8 +33,12 @@ import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import CardSheet from '../../moments/components/CardSheet';
 import ReachargeSheet from '../../moments/components/RechargeSheet';
-import { useFeedBookmarkMutation, useFeedUnbookmarkMutation } from '../../../api/feed/feed.mutation';
-import { feedApi } from '../../../api/feed/feed.api';
+import {
+  useFeedBookmarkMutation,
+  useFeedUnbookmarkMutation,
+  useLikeUnlikePostMutation,
+} from '../../../api/feed/feed.mutation';
+import { usePostCommentsQuery } from '../../../api/feed/feed.query';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -153,7 +156,7 @@ const FeedItem = ({
   videoPausedRef.current = videoPaused;
   const bookmarkMutation = useFeedBookmarkMutation();
   const unbookmarkMutation = useFeedUnbookmarkMutation();
-  const { mutate: likePost } = useMutation({ mutationFn: feedApi.likeUnlikePost });
+  const { mutate: likePost } = useLikeUnlikePostMutation();
 
   console.log(data?.bookmarkCount, 'bookmarkCount');
   console.log(data?.isBookmarked, 'isBookmarked');
@@ -176,10 +179,7 @@ const FeedItem = ({
     }, 0);
   };
 
-  const { data: commentsData } = useQuery({
-    queryKey: [`postComments-${postId}`],
-    queryFn: () => feedApi.getPostComments({ postId }),
-  });
+  const { data: commentsData } = usePostCommentsQuery(postId);
   const indexRef = useRef(index);
   indexRef.current = index;
 

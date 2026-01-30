@@ -12,14 +12,13 @@ import { useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import Icons from '../../../components/Icons';
-import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { PROFILE_PLACEHOLDER_IMG } from '../../../utils/constants';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useEffect, useState } from 'react';
 import socketService from '../../../services/Socket';
-import { plasticApi } from '../../../api/plastic/plastic.api';
+import { useCheckUserIsAgentQuery } from '../../../api/plastic/plastic.query';
 
 const PlasticActivityScreen = () => {
   const navigation: any = useNavigation();
@@ -34,12 +33,7 @@ const PlasticActivityScreen = () => {
     totalCount: number;
   } | null>(null);
 
-  const agentCountQuery = useQuery({
-    queryKey: ['agentcount', user?.plasticAgent?._id],
-    queryFn: () => plasticApi.checkUserIsAgent(user?.plasticAgent?._id as string),
-    refetchOnMount: true,
-    enabled: !!user?.plasticAgent?._id,
-  });
+  const agentCountQuery = useCheckUserIsAgentQuery(user?.plasticAgent?._id);
   const plasticCount =
     socketPlasticCount ??
     (agentCountQuery.data as any) ?? {

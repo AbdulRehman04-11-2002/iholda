@@ -16,8 +16,7 @@ import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
-import { useMutation } from '@tanstack/react-query';
-import { authApi } from '../../../api/auth/auth.api';
+import { useAuthRegisterMutation } from '../../../api/auth/auth.mutation';
 import { setStoredTokens } from '../../../api/client/authToken';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -360,7 +359,7 @@ const CreateUnlockPinScreen = () => {
   const [rePassword, setRePassword] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const { mutate, isPending: isLoading, error } = useMutation({ mutationFn: authApi.authRegister });
+  const { mutate, isPending: isLoading, error } = useAuthRegisterMutation();
   const disabledButton = !password || !rePassword || password !== rePassword;
   const userInfo = useSelector(userSelector);
   const [content, setContent] = useState('');

@@ -13,13 +13,12 @@ import {RadioButton} from 'react-native-radio-buttons-group';
 import {height} from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Button from '../../../components/Button';
-import {useMutation} from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { feedApi } from '../../../api/feed/feed.api';
+import { useReportPostMutation } from '../../../api/feed/feed.mutation';
 
 export default function ReportPost({navigation, route}: any) {
   const isSmallScreen = height < 700;
-  const {mutate, isLoading} = useMutation({ mutationFn: feedApi.reportPost });
+  const {mutate, isPending: isLoading} = useReportPostMutation();
 
   const postId = route?.params?.postId;
   const otherUser = route?.params?.otherUser;

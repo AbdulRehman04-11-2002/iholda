@@ -16,7 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../store/auth/userSelectors';
 import socketService from '../services/Socket';
 import colors from '../theme/colors';
-import { usageApi } from '../api/usage/usage.api';
+import { useMinsUsageIncrementInfluenceQuery } from '../api/usage/usage.query';
 
 import BottomTabsNavigator from './BottomTabsNavigator';
 import RequestReferenceStackNavigator from '../modules/requestReference/RequestReferenceNavigator';
@@ -51,7 +51,6 @@ import IncreaseTreeHealth from '../modules/profile/screens/IncreaseTreeHealth';
 import Harvesting from '../modules/profile/screens/Harvesting';
 import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
-import { useQuery } from '@tanstack/react-query';
 import { MMKV } from 'react-native-mmkv';
 import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 import MaintenanceModal from '../components/MaintenanceModal';
@@ -106,9 +105,8 @@ export default function MainNavigator({ fcmToken }: any) {
 
   const timerRef = React.useRef(null);
 
-  const { refetch: refetchInfluenceApi } = useQuery({
-    queryKey: ['minsUsageIncrementInfluence'],
-    queryFn: () => usageApi.minsUsageIncrementInfluence(userData?.user?._id),
+  const { refetch: refetchInfluenceApi } = useMinsUsageIncrementInfluenceQuery({
+    userId: userData?.user?._id,
     enabled: false,
   });
 

@@ -30,7 +30,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addMoment, replaceMoments, resetState } from '../../../store/moments/momentsSlice';
 import { PostScreenParams } from '../../../types/MomentsTypes';
-import { useMutation } from '@tanstack/react-query';
+import { useCreatePostMutation } from '../../../api/profile/profile.mutation';
 import { TEXT_POST_COLOR } from '../constants';
 import Toast from 'react-native-toast-message';
 import Video, { ResizeMode } from 'react-native-video';
@@ -62,7 +62,6 @@ import { getImageLink } from '../helpers/imageHelpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import { useUserFollowersQuery } from '../../../api/profile/profile.query';
-import { profileContentApi } from '../../../api/profile/profile.api';
 import { hashtagApi } from '../../../api/hashtag/hashtag.api';
 
 const KeyboardAvoid = ({ children }: any) =>
@@ -300,7 +299,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   }, [followersPayload]);
 
   const postsProgresses = useSelector(progressSelector);
-  const { mutateAsync } = useMutation({ mutationFn: profileContentApi.createPost });
+  const { mutateAsync } = useCreatePostMutation();
 
   const {
     // dispatch: dispatchNavigation,

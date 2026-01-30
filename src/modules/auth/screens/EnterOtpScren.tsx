@@ -4,7 +4,6 @@ import { NavigationProp, RouteProp, useNavigation, useRoute } from '@react-navig
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useMutation } from '@tanstack/react-query';
 import { text } from '../../../theme/text';
 import { getHitSlop, parseApiError } from '../../../utils/helpers';
 import { AuthStackParamList } from '../AuthStackNavigator';
@@ -12,8 +11,8 @@ import OTPInput from '../components/OTPInput';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';
 import { useDispatch } from 'react-redux';
 import { setTokensAndQueryId } from '../../../store/auth/userSlice';
-import { authApi } from '../../../api/auth/auth.api';
 import { setStoredTokens } from '../../../api/client/authToken';
+import { useResetPinCodeConfirmMutation } from '../../../api/auth/auth.mutation';
 
 const EnterOptScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
@@ -40,29 +39,32 @@ const EnterOptScreen = ({ route }: any) => {
     });
   };
 
-  const { error, isPending: isLoading, mutate } = useMutation({
-    mutationFn: authApi.resetPinCodeConfirm,
-    onSuccess: result => {
-      console.log(result)
-      if (result.msg === 'OTP verified successfully') {
-        setStoredTokens({ accessToken: result?.data?.token, refreshToken: result?.data?.token });
-        dispatch(
-          setTokensAndQueryId({
-            accessToken: result?.data?.token,
-            refreshToken: result?.data?.token,
-          })
-        );
-        navigate('ResetPin', { email: params.email });
-      }
-    },
-  });
+  const resetPinCodeConfirmMutation = useResetPinCodeConfirmMutation();
+  const { error, isPending: isLoading, mutate } = resetPinCodeConfirmMutation;
 
   const onPressContinue = () => {
     console.log(otp);
-    mutate({
-      code: otp,
-      email: params.email
-    });
+    mutate(
+      {
+        code: otp,
+        email: params.email,
+      },
+      {
+        onSuccess: result => {
+          console.log(result);
+          if (result.msg === 'OTP verified successfully') {
+            setStoredTokens({ accessToken: result?.data?.token, refreshToken: result?.data?.token });
+            dispatch(
+              setTokensAndQueryId({
+                accessToken: result?.data?.token,
+                refreshToken: result?.data?.token,
+              })
+            );
+            navigate('ResetPin', { email: params.email });
+          }
+        },
+      }
+    );
   };
   let confirmMutationErrorMessage;
   if (error) {

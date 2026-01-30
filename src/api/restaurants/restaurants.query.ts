@@ -3,10 +3,11 @@ import { restaurantsApi } from './restaurants.api';
 import { restaurantsKeys } from './restaurants.keys';
 import { api } from '../client/api';
 
-export const useRestaurantMenuQuery = (sellerId: string) =>
+export const useRestaurantMenuQuery = (sellerId: string | undefined, enabled = true) =>
   useQuery({
-    queryKey: restaurantsKeys.menu(sellerId),
-    queryFn: () => restaurantsApi.getRestaurantMenu(sellerId),
+    queryKey: sellerId ? restaurantsKeys.menu(sellerId) : restaurantsKeys.all(),
+    queryFn: () => restaurantsApi.getRestaurantMenu(sellerId as string),
+    enabled: enabled && !!sellerId,
   });
 
 export const useRestaurantsInfiniteQuery = ({
@@ -38,3 +39,21 @@ export const useRestaurantsInfiniteQuery = ({
     getNextPageParam: lastPage => lastPage.nextPage ?? undefined,
   });
 
+export const useNearbyRestaurantsQuery = ({
+  latitude,
+  longitude,
+  enabled = true,
+}: {
+  latitude: number | undefined;
+  longitude: number | undefined;
+  enabled?: boolean;
+}) =>
+  useQuery({
+    queryKey: restaurantsKeys.nearby(latitude, longitude),
+    queryFn: () =>
+      restaurantsApi.getNearbyRestaurants({
+        latitude: latitude as number,
+        longitude: longitude as number,
+      }),
+    enabled: enabled && !!latitude && !!longitude,
+  });

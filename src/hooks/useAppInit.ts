@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useAppDispatch } from './useAppDispatch';
 import { setUser } from '../store/userDataSlice';
 import { setTokensAndQueryId } from '../store/auth/userSlice';
@@ -8,8 +7,7 @@ import { storage } from '../storage/storage';
 import RNBootSplash from 'react-native-bootsplash';
 import { useSelector } from 'react-redux';
 import { tokensSelector } from '../store/auth/userSelectors';
-import { authKeys } from '../api/auth/auth.keys';
-import { authApi } from '../api/auth/auth.api';
+import { useCurrentUserProfileQuery } from '../api/auth/auth.query';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
@@ -17,9 +15,7 @@ export const userAppInit = () => {
   const [bootstrapped, setBootstrapped] = useState(false);
   const [status, setStatus] = useState<'IDLE' | 'LOADING' | 'FAILED' | 'SUCCESS'>('IDLE');
 
-  const { data, isSuccess, isError, isFetching } = useQuery({
-    queryKey: authKeys.currentUserProfile(),
-    queryFn: authApi.getCurrentUserProfile,
+  const { data, isSuccess, isError, isFetching } = useCurrentUserProfileQuery({
     enabled: bootstrapped && !!tokens.token,
     refetchOnMount: false,
   });

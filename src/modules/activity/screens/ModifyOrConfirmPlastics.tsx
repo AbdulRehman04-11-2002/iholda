@@ -2,12 +2,11 @@ import { ScrollView, Text, View, TouchableOpacity } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import {useAppNavigation} from '../../../hooks/useAppNavigation';
-import {useMutation} from '@tanstack/react-query';
 import {text} from '../../../theme/text';
 import {units} from '../../../utils/helpers';
 import PlasticCounter from '../components/PlasticCounter';
 import {useState} from 'react';
-import { plasticApi } from '../../../api/plastic/plastic.api';
+import { useApprovePlasticDeliveryMutation } from '../../../api/plastic/plastic.mutation';
 const Bottle = require('../../../../assets/images/bottleLabel.png');
 const DefaultImage = require('../../../../assets/images/bottle.png');
 const BiggerBottle = require('../../../../assets/images/biggerBottle.png');
@@ -44,7 +43,7 @@ const ModifyConfirmPlastic = ({route}: any) => {
   //   const totalPlastic = useSelector(plasticCountTotalSelector);
   const {navigate} = useAppNavigation<NavigationProp<any>>();
 
-  const {mutateAsync} = useMutation({ mutationFn: plasticApi.approvePlasticDelivery });
+  const {mutateAsync} = useApprovePlasticDeliveryMutation();
 
   const getImageForSize = (size: '1L' | '1.5L' | '5L') => {
     if (size === '1L') {

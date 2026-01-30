@@ -4,7 +4,6 @@ import { NavigationProp, useNavigation, useRoute } from '@react-navigation/nativ
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useMutation } from '@tanstack/react-query';
 import { text } from '../../../theme/text';
 import { getHitSlop, verticalScale } from '../../../utils/helpers';
 
@@ -14,7 +13,7 @@ import { useSelector } from 'react-redux';
 import { userEmailSelector} from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
 import { VerifyOTPMessage } from '../../../types/AuthTypes';
-import { authApi } from '../../../api/auth/auth.api';
+import { useVerifyOtpMutation } from '../../../api/auth/auth.mutation';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
@@ -34,22 +33,26 @@ const ConfirmOtpScreen = ({ route }: any) => {
     return () => clearInterval(interval);
   }, []);
 
-  const { error, isPending: isLoading, mutate } = useMutation({
-    mutationFn: authApi.verifyOtp,
-    onSuccess: result => {
-      if (
-        result.msg === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
-        result.msg === VerifyOTPMessage.OTP_VERIFIED
-      ) {
-        navigate('UserAvatarAndUsernameUpdate');
-      }
-    },
-    onError: err => {
-      console.log(err);
-    },
-  });
+  const verifyOtpMutation = useVerifyOtpMutation();
+  const { error, isPending: isLoading, mutate } = verifyOtpMutation;
 
-  const onPressContinue = () => mutate({ otp, email });
+  const onPressContinue = () =>
+    mutate(
+      { otp, email },
+      {
+        onSuccess: result => {
+          if (
+            result.msg === VerifyOTPMessage.OTP_VERIFIED_USER_NOT_REGISTERED ||
+            result.msg === VerifyOTPMessage.OTP_VERIFIED
+          ) {
+            navigate('UserAvatarAndUsernameUpdate');
+          }
+        },
+        onError: err => {
+          console.log(err);
+        },
+      }
+    );
   const errorMessage = (error as { message: string })?.message;
   const confirmMutationErrorMessage =
     errorMessage === 'OTP not found' ? 'Invalid OTP' : errorMessage;

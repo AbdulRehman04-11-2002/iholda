@@ -8,8 +8,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { getImageLink } from '../helpers/imageHelpers';
 import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
-import { discountApi } from '../../../api/discount/discount.api';
-import { useQuery } from '@tanstack/react-query';
+import { useCalculateDiscountQuery } from '../../../api/discount/discount.query';
 
 const MomentsQRCodeScreen = () => {
   const [viewHeight, setViewHeight] = useState(0);
@@ -25,9 +24,9 @@ const MomentsQRCodeScreen = () => {
 
   const { merchantId, restaurantData } = route.params || {};
 
-  const { data: discountData, isLoading: isLoadingDiscount } = useQuery({
-    queryKey: ['calculateDiscount', merchantId, userId],
-    queryFn: () => discountApi.calculateDiscount({ merchantId, userId }),
+  const { data: discountData, isLoading: isLoadingDiscount } = useCalculateDiscountQuery({
+    merchantId,
+    userId,
     enabled: !!merchantId && !!userId,
   });
 

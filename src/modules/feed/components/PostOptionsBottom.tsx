@@ -3,7 +3,6 @@ import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Text, TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
 import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { useMutation } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { useDispatch } from 'react-redux';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
@@ -16,8 +15,8 @@ import * as RNFS from '@dr.pogodin/react-native-fs';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { feedApi } from '../../../api/feed/feed.api';
-import { metApi } from '../../../api/met/met.api';
+import { useDeleteUserPostMutation } from '../../../api/feed/feed.mutation';
+import { useDeleteMetMutation } from '../../../api/met/met.mutation';
 
 interface Props {
   backdropDisappearsIndex?: number;
@@ -64,10 +63,8 @@ export default function PostOptionsBottom({
   openShareModal,
   bookmarkPost,
 }: Props) {
-  const { mutate: deleteMet, isLoading } = useMutation({ mutationFn: metApi.deleteMet });
-  const { mutate: deletePost, isLoading: isPostDeleteLoading } = useMutation({
-    mutationFn: (postId: string) => feedApi.deleteUserPost(postId),
-  });
+  const { mutate: deleteMet, isPending: isLoading } = useDeleteMetMutation();
+  const { mutate: deletePost, isPending: isPostDeleteLoading } = useDeleteUserPostMutation();
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();

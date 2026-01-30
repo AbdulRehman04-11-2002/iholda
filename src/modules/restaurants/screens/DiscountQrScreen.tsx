@@ -12,14 +12,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
-import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { text } from '../../../theme/text';
 import { formatDateDifference, units, width } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import QRCode from 'react-native-qrcode-svg';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { discountApi } from '../../../api/discount/discount.api';
+import { useCalculateDiscountQuery } from '../../../api/discount/discount.query';
 
 const DiscountQrScreen = ({ route }: any) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -52,16 +51,10 @@ const DiscountQrScreen = ({ route }: any) => {
   };
   console.log(route.params.merchantId, 'route.params.merchantId');
   console.log(route.params.metId, 'route.params.metId');
-  const {
-    isLoading,
-    error,
-    data: discountData,
-  } = useQuery(['calculateDiscount', route.params.merchantId, route.params.metId], async () => {
-    return discountApi.calculateDiscount({
-      merchantId: route.params.merchantId,
-      userId: user?._id,
-      metId: route.params.metId,
-    });
+  const { isLoading, error, data: discountData } = useCalculateDiscountQuery({
+    merchantId: route.params.merchantId,
+    userId: user?._id,
+    metId: route.params.metId,
   });
   console.log(discountData, 'discountData');
   if (isLoading) {

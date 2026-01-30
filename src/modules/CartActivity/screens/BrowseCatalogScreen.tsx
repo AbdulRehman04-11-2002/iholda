@@ -5,12 +5,11 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { useNavigation } from '@react-navigation/native';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
 import CartBagIcon from '../../../components/CartBagIcon';
-import { productsApi } from '../../../api/products/products.api';
+import { useProductsInfiniteQuery } from '../../../api/products/products.query';
 
 const BrowseCatalogScreen = () => {
   const navigation = useNavigation();
@@ -38,27 +37,7 @@ const BrowseCatalogScreen = () => {
     hasNextPage,
     isFetchingNextPage,
     refetch
-  } = useInfiniteQuery({
-    queryKey: ['products', searchQuery],
-    queryFn: async ({ pageParam = 1 }: any) => {
-      const response: any = await productsApi.getProducts({
-        page: pageParam,
-        limit: 10,
-        search: searchQuery || undefined,
-      });
-      return {
-        data: response.data.products,
-        pagination: response.data.pagination,
-        nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined,
-      };
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-      onError: (error) => {
-        console.error('Error fetching products:', error);
-      }
-    }
-  );
+  } = useProductsInfiniteQuery({ search: searchQuery });
 
   // Handle adding to cart
   const handleAddToCart = (item) => {

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import { cartApi } from '../../../api/cart/cart.api';
+import { useFriendOrdersQuery } from '../../../api/cart/cart.query';
 
 const BuyRequestScreen = () => {
   const navigation = useNavigation();
@@ -15,13 +15,7 @@ const BuyRequestScreen = () => {
     isLoading,
     isError,
     refetch
-  } = useQuery({
-    queryKey: ['friendOrderRequests'],
-    queryFn: async () => {
-      const response: any = await cartApi.getFriendOrders();
-      return response?.data?.friendOrderRequests ?? response?.friendOrderRequests ?? response;
-    },
-  });
+  } = useFriendOrdersQuery();
 
   // Function to handle friend order status toggle (accept/reject)
   const handleToggleStatus = async (orderId, status) => {

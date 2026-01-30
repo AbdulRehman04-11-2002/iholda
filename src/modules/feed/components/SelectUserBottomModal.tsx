@@ -11,13 +11,10 @@ import {
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
-import { socialApi } from '../../../api/social/social.api';
-import { usersApi } from '../../../api/users/users.api';
+import { useUserFollowingQuery } from '../../../api/social/social.query';
+import { useSearchUsersInfiniteQuery } from '../../../api/users/users.query';
 
 interface Props {
   isVisible: boolean;
@@ -43,24 +40,10 @@ export const SelectUserBottomModal = ({
   const {
     data: followingData,
     refetch: refetchFollowing,
-  } = useQuery({
-    queryKey: ['getUserFollowing'],
-    queryFn: socialApi.getUserFollowing,
-    enabled: false,
-  });
+  } = useUserFollowingQuery({ enabled: false });
   
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
-    useInfiniteQuery({
-      queryKey: ['searchUsers', debouncedSearchText],
-      queryFn: ({ pageParam = 1 }) =>
-        usersApi.searchUsers({
-          searchText: debouncedSearchText,
-          page: pageParam,
-        }),
-      getNextPageParam: lastPage =>
-        lastPage.pagination.hasNextPage ? lastPage.pagination.nextPage : undefined,
-      enabled: isVisible,
-    });
+    useSearchUsersInfiniteQuery({ searchText: debouncedSearchText, enabled: isVisible });
     console.log(followingData?.data?.users, 'followingData')
   const userData =
     debouncedSearchText === ''

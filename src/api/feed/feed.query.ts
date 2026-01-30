@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { feedApi } from './feed.api';
 import { feedKeys } from './feed.keys';
 
@@ -9,4 +9,11 @@ export const useFeedInfiniteQuery = ({ feedType }: { feedType: string }) =>
       feedApi.getFeed({ pageParam, feedType }),
     initialPageParam: 1,
     getNextPageParam: lastPage => (lastPage?.hasNextPage ? lastPage.nextPage : undefined),
+  });
+
+export const usePostCommentsQuery = (postId: string | undefined) =>
+  useQuery({
+    queryKey: postId ? feedKeys.postComments(postId) : feedKeys.all(),
+    queryFn: () => feedApi.getPostComments({ postId: postId as string }),
+    enabled: !!postId,
   });

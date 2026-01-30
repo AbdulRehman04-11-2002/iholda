@@ -12,7 +12,6 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
-import { useMutation } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import colors from '../../../theme/colors';
@@ -24,15 +23,15 @@ import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { authApi } from '../../../api/auth/auth.api';
 import { setStoredTokens } from '../../../api/client/authToken';
 import { API_BASE_URL } from '../../../api/client/baseUrl';
+import { useSetReferralCodeMutation } from '../../../api/auth/auth.mutation';
 
 const EnterReferralCodeScreen = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [referralCode, setReferralCode] = useState('');
   const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
-  const { mutate, error, isPending: isLoading } = useMutation({ mutationFn: authApi.setReferralCode });
+  const { mutate, error, isPending: isLoading } = useSetReferralCodeMutation();
   const [errorModalText, setErrorModalText] = useState('');
   const userImage = useSelector(userSelector);
   const dispatch = useDispatch();

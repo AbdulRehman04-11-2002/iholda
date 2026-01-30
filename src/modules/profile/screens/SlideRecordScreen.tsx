@@ -24,7 +24,6 @@ import Toast from 'react-native-toast-message';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { Video as VideoCompressor } from 'react-native-compressor';
-import { useMutation } from '@tanstack/react-query';
 import RNFetchBlob from 'react-native-blob-util';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
@@ -33,7 +32,7 @@ import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/
 import { generateUniqueId } from '../../../utils/helpers';
 import { uploadFile } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
-import { profileContentApi } from '../../../api/profile/profile.api';
+import { useCreatePostMutation } from '../../../api/profile/profile.mutation';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -150,7 +149,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       startRecording();
     }
   };
-  const { mutateAsync } = useMutation({ mutationFn: profileContentApi.createPost });
+  const { mutateAsync } = useCreatePostMutation();
   const createPost = (filesData: any) => {
     console.log(filesData.id, 'filesData ID');
     

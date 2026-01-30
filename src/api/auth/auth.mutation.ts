@@ -13,3 +13,37 @@ export const useUpdateCurrentUserMutation = () => {
   });
 };
 
+export const useVerifyEmailBeforeRegisterMutation = () =>
+  useMutation({
+    mutationFn: authApi.verifyEmailBeforeRegister,
+  });
+
+export const useVerifyOtpMutation = () =>
+  useMutation({
+    mutationFn: authApi.verifyOtp,
+  });
+
+export const useResetPinCodeConfirmMutation = () =>
+  useMutation({
+    mutationFn: authApi.resetPinCodeConfirm,
+  });
+
+export const useResetPinCodeFromCodeMutation = () =>
+  useMutation({
+    mutationFn: authApi.resetPinCodeFromCode,
+  });
+
+export const useAuthRegisterMutation = () =>
+  useMutation({
+    mutationFn: authApi.authRegister,
+  });
+
+export const useSetReferralCodeMutation = () =>
+  useMutation({
+    mutationFn: authApi.setReferralCode,
+  });
+
+export const useCheckUsernameMutation = () =>
+  useMutation({
+    mutationFn: authApi.checkUsername,
+  });

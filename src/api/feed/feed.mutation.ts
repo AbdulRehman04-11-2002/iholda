@@ -119,3 +119,38 @@ export const useFeedShareMutation = () => {
     },
   });
 };
+
+export const useDeleteUserPostMutation = () =>
+  useMutation({
+    mutationFn: (postId: string) => feedApi.deleteUserPost(postId),
+  });
+
+export const useLikeUnlikePostMutation = () =>
+  useMutation({
+    mutationFn: feedApi.likeUnlikePost,
+  });
+
+export const useReportPostMutation = () =>
+  useMutation({
+    mutationFn: feedApi.reportPost,
+  });
+
+export const useAddCommentMutation = () =>
+  useMutation({
+    mutationFn: feedApi.addComment,
+  });
+
+export const useLikeCommentMutation = () =>
+  useMutation({
+    mutationFn: feedApi.likeComment,
+  });
+
+export const useUnlikeCommentMutation = () =>
+  useMutation({
+    mutationFn: feedApi.unlikeComment,
+  });
+
+export const useFetchPostCommentsMutation = () =>
+  useMutation({
+    mutationFn: feedApi.getPostComments,
+  });

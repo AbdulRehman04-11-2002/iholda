@@ -15,10 +15,9 @@ import {
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { useSelector, useDispatch } from 'react-redux';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { RootState } from '../../../store/store';
-import { momentsApi } from '../../../api/moments/moments.api';
+import { useFollowingInfiniteQuery } from '../../../api/moments/moments.query';
 
 const DeliverySelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -51,35 +50,7 @@ const DeliverySelectScreen = () => {
     isFetchingNextPage,
     refetch,
     isFetching
-  } = useInfiniteQuery({
-    queryKey: ['followingList', debouncedSearchQuery], // Add search query as part of key
-    queryFn: async ({ pageParam = 1, queryKey }: any) => {
-      const [_, search] = queryKey;
-      try {
-        const response: any = await momentsApi.getFollowingList({
-          page: pageParam,
-          limit: 10,
-          search: search || undefined,
-        });
-        return {
-          data: response?.data?.users ?? response?.data?.data ?? response?.data ?? [],
-          pagination: response?.data?.pagination,
-          nextPage: response?.data?.pagination?.hasNextPage ? pageParam + 1 : undefined,
-        };
-      } catch (error) {
-        throw error;
-      }
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-      onError: (error) => {
-        console.error('Error fetching following list:', error);
-      },
-      // Reset when search query changes
-      refetchOnWindowFocus: false,
-      keepPreviousData: false
-    }
-  );
+  } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
 
   // Refetch when search query changes
   useEffect(() => {
@@ -120,7 +91,7 @@ const DeliverySelectScreen = () => {
   };
 
   // Flatten all pages data
-  const followingUsers = data?.pages.flatMap(page => page.data) || [];
+  const followingUsers = data?.pages.flatMap((page: any) => page?.data?.users ?? []) || [];
   
   // Combine current user with following users for the list
   const allUsers = [

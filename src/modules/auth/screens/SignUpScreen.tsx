@@ -4,7 +4,6 @@ import { NavigationProp } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useLoadCountries } from '../../../hooks/useLoadContries';
-import { useMutation } from '@tanstack/react-query';
 import { CountryCodeType } from '../../../types/AuthTypes';
 import { INITIAL_SELECTED_COUNTRY } from '../../../utils/fixtures';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -20,7 +19,7 @@ import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Input from '../../../components/Input';
-import { authApi } from '../../../api/auth/auth.api';
+import { useVerifyEmailBeforeRegisterMutation } from '../../../api/auth/auth.mutation';
 
 const SignUpScreen = ({ route }: any) => {
   const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
@@ -33,56 +32,10 @@ const SignUpScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
-  const OTPSender = useMutation({
-    mutationFn: authApi.verifyEmailBeforeRegister,
-    onSuccess: () => {
-      route?.params?.resetTimer();
-      goBack();
-    },
-    onError: (err:any) => {
-      if (err.message === 'cannot generate OTP within 10 minutes') {
-        route?.params?.resetTimer();
-        goBack();
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Something went wrong try again.',
-        });
-      }
-    },
-  });
+  const OTPSender = useVerifyEmailBeforeRegisterMutation();
 
-  const { isPending: isLoading, mutate } = useMutation({
-    mutationFn: authApi.verifyEmailBeforeRegister,
-    onSuccess: data => {
-      console.log(data.navigateTo)
-      if (data.navigateTo === 'ConfirmOtp') {
-        navigate(data.navigateTo, {
-          email:email
-        });
-        return;
-      }
-      if (data.navigateTo === 'SignIn') {
-        navigate('SignIn', {
-          email:email
-        });
-        return;
-      }
-    },
-    onError: (error: any) => {
-      if (error.message === 'cannot generate OTP within 10 minutes') {
-        const updatedAt = error.data?.updatedAt;
-
-        navigate('ConfirmOtp', {
-          email,
-          updatedAt,
-        });
-      } else {
-        setErrorText(error.message);
-        setModalVisible(true);
-      }
-    },
-  });
+  const verifyEmailMutation = useVerifyEmailBeforeRegisterMutation();
+  const { isPending: isLoading, mutate } = verifyEmailMutation;
 
 
   const onPressContinue = () => {
@@ -90,9 +43,38 @@ const SignUpScreen = ({ route }: any) => {
     dispatch(
       setEmailData(email)
     );
-    mutate({
-      email: email,
-    });
+    mutate(
+      { email },
+      {
+        onSuccess: (data: any) => {
+          console.log(data.navigateTo);
+          if (data.navigateTo === 'ConfirmOtp') {
+            navigate(data.navigateTo, {
+              email,
+            });
+            return;
+          }
+          if (data.navigateTo === 'SignIn') {
+            navigate('SignIn', {
+              email,
+            });
+          }
+        },
+        onError: (error: any) => {
+          if (error.message === 'cannot generate OTP within 10 minutes') {
+            const updatedAt = error.data?.updatedAt;
+
+            navigate('ConfirmOtp', {
+              email,
+              updatedAt,
+            });
+          } else {
+            setErrorText(error.message);
+            setModalVisible(true);
+          }
+        },
+      }
+    );
   };
 
   return (
@@ -128,9 +110,26 @@ const SignUpScreen = ({ route }: any) => {
               dispatch(
                 setEmailData(email)
               );
-              OTPSender.mutate({
-                email: email,
-              });
+              OTPSender.mutate(
+                { email },
+                {
+                  onSuccess: () => {
+                    route?.params?.resetTimer();
+                    goBack();
+                  },
+                  onError: (err: any) => {
+                    if (err.message === 'cannot generate OTP within 10 minutes') {
+                      route?.params?.resetTimer();
+                      goBack();
+                    } else {
+                      Toast.show({
+                        type: 'error',
+                        text1: 'Something went wrong try again.',
+                      });
+                    }
+                  },
+                }
+              );
 
               return;
             }

@@ -13,8 +13,13 @@ import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.sv
 import CollectAllButton from '../../../../assets/svg/CollectAllButton.svg';
 import CurrentTimeRemaining from '../../../../assets/svg/CurrentTimeRemaining.svg';
 import Screen from '../../../components/Screen';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { treeApi } from '../../../api/profile/profile.api';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  useCollectApplesMutation,
+  useHarvestApplesMutation,
+  useUpgradeHarvestCapacityMutation,
+  useUpgradeHarvestSpeedMutation,
+} from '../../../api/profile/profile.mutation';
 import { getApiErrorMessage } from '../../../api/client/error';
 import { profileKeys } from '../../../api/profile/profile.keys';
 
@@ -51,10 +56,10 @@ const Harvesting = ({ navigation }: any) => {
   } = TreeData;
   const HARVESTED_APPLES = userData?.appleCount || 0;
   const queryClient = useQueryClient();
-  const harvestMutation = useMutation({ mutationFn: () => treeApi.harvestApples(treeId) });
-  const upgradeCapacityMutation = useMutation({ mutationFn: () => treeApi.upgradeHarvestCapacity(treeId) });
-  const upgradeSpeedMutation = useMutation({ mutationFn: () => treeApi.upgradeHarvestSpeed(treeId) });
-  const collectApplesMutation = useMutation({ mutationFn: () => treeApi.collectApples(treeId) });
+  const harvestMutation = useHarvestApplesMutation(treeId);
+  const upgradeCapacityMutation = useUpgradeHarvestCapacityMutation(treeId);
+  const upgradeSpeedMutation = useUpgradeHarvestSpeedMutation(treeId);
+  const collectApplesMutation = useCollectApplesMutation(treeId);
 
   useEffect(() => {
     console.log(

@@ -3,7 +3,6 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import { setMatchedUser } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
@@ -18,7 +17,7 @@ import {
   useCameraPermission,
   useCodeScanner,
 } from 'react-native-vision-camera';
-import { plasticApi } from '../../../api/plastic/plastic.api';
+import { useAgentScanMutation } from '../../../api/plastic/plastic.mutation';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -43,15 +42,7 @@ const PlasticCollectionScreen = () => {
   const userData = useSelector(userSelector);
   const device = useCameraDevice('back');
 
-  const { mutate, isPending: isLoading } = useMutation({
-    mutationFn: plasticApi.agentScan,
-    onError: error => {
-      console.error(error);
-    },
-    onSuccess: ({ data }) => {
-      navigate('ModifyConfirmPlastic', { data });
-    },
-  });
+  const agentScanMutation = useAgentScanMutation();
 
   useEffect(() => {
     if (!hasPermission) {
@@ -126,10 +117,20 @@ const PlasticCollectionScreen = () => {
         <View />
         <TouchableOpacity
           onPress={() => {
-            mutate({
-              queryId: sccannedQrCode,
-              agentId: userData.user?.plasticAgent?.agentId,
-            });
+            agentScanMutation.mutate(
+              {
+                queryId: sccannedQrCode,
+                agentId: userData.user?.plasticAgent?.agentId,
+              },
+              {
+                onSuccess: ({ data }) => {
+                  navigate('ModifyConfirmPlastic', { data });
+                },
+                onError: error => {
+                  console.error(error);
+                },
+              }
+            );
             // navigate('ModifyConfirmPlastic');
           }}
           style={{

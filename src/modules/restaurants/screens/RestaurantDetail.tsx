@@ -13,7 +13,6 @@ import Reviews from './Reviews';
 import Header from '../../../components/Header/Header';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { Restaurant } from '../types';
-import { useMutation } from '@tanstack/react-query';
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import Icons from '../../../components/Icons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
@@ -21,8 +20,11 @@ import PastOrder from '../../moments/components/PastOrderSheet';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
-import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
-import { useBookmarkRestaurantMutation } from '../../../api/restaurants/restaurants.mutation';
+import {
+  useBookmarkRestaurantMutation,
+  useCheckRestaurantVisitStatusMutation,
+  useLikeRestaurantMutation,
+} from '../../../api/restaurants/restaurants.mutation';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useCurrentUserProfileQuery();
@@ -41,10 +43,9 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const invitedBy = user?.invitedBy?.userName;
   const { username, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const bookmarkRestaurant = useBookmarkRestaurantMutation();
-  const { mutate: likeRestaurant } = useMutation({ mutationFn: restaurantsApi.likeRestaurant });
-  const { mutate: getVisitStatus, isLoading: getVisitStatusLoading } = useMutation({
-    mutationFn: restaurantsApi.checkRestaurantVisitStatus,
-  });
+  const { mutate: likeRestaurant } = useLikeRestaurantMutation();
+  const { mutate: getVisitStatus, isPending: getVisitStatusLoading } =
+    useCheckRestaurantVisitStatusMutation();
   const { cardItems, totalCardItemPrice } = useSelector((state: any) => state.retaurantDatail);
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');

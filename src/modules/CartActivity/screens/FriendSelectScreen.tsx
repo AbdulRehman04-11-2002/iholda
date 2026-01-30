@@ -15,8 +15,7 @@ import {
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { momentsApi } from '../../../api/moments/moments.api';
+import { useFollowingInfiniteQuery } from '../../../api/moments/moments.query';
 
 const FriendSelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -61,35 +60,7 @@ const FriendSelectScreen = () => {
     isFetchingNextPage,
     refetch,
     isFetching
-  } = useInfiniteQuery({
-    queryKey: ['followingList', debouncedSearchQuery],
-    queryFn: async ({ pageParam = 1, queryKey }: any) => {
-      const [_, search] = queryKey;
-      try {
-        const response: any = await momentsApi.getFollowingList({
-          page: pageParam,
-          limit: 10,
-          search: search || undefined,
-        });
-        return {
-          data: response?.data?.users ?? response?.data?.data ?? response?.data ?? [],
-          pagination: response?.data?.pagination,
-          nextPage: response?.data?.pagination?.hasNextPage ? pageParam + 1 : undefined,
-        };
-      } catch (error) {
-        throw error;
-      }
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-      onError: (error) => {
-        console.error('Error fetching following list:', error);
-      },
-      // Reset when search query changes
-      refetchOnWindowFocus: false,
-      keepPreviousData: false
-    }
-  );
+  } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
 
   // Refetch when search query changes
   useEffect(() => {
@@ -108,7 +79,7 @@ const FriendSelectScreen = () => {
   };
 
   // Flatten all pages data
-  const followingUsers = data?.pages.flatMap(page => page.data) || [];
+  const followingUsers = data?.pages.flatMap((page: any) => page?.data?.users ?? []) || [];
   
   // Create a user object for myself
   const myUserData = { 

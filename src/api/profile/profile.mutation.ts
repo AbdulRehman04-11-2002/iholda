@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authKeys } from '../auth/auth.keys';
-import { profileApi, treeApi, walletApi } from './profile.api';
+import { profileApi, profileContentApi, treeApi, walletApi } from './profile.api';
 import { profileKeys } from './profile.keys';
 
 export const useToggleFollowUserMutation = () => {
@@ -102,3 +102,28 @@ export const useExchangeApplesMutation = () => {
     },
   });
 };
+
+export const useCreatePostMutation = () =>
+  useMutation({
+    mutationFn: profileContentApi.createPost,
+  });
+
+export const useHarvestApplesMutation = (treeId: string) =>
+  useMutation({
+    mutationFn: () => treeApi.harvestApples(treeId),
+  });
+
+export const useUpgradeHarvestCapacityMutation = (treeId: string) =>
+  useMutation({
+    mutationFn: () => treeApi.upgradeHarvestCapacity(treeId),
+  });
+
+export const useUpgradeHarvestSpeedMutation = (treeId: string) =>
+  useMutation({
+    mutationFn: () => treeApi.upgradeHarvestSpeed(treeId),
+  });
+
+export const useCollectApplesMutation = (treeId: string) =>
+  useMutation({
+    mutationFn: () => treeApi.collectApples(treeId),
+  });

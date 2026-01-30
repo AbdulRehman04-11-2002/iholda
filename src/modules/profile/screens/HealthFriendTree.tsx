@@ -24,8 +24,8 @@ import HarvestButtonEmpty from '../../../../assets/svg/HarvestButton.svg';
 import HarvestButtonFilled from '../../../../assets/svg/HarvestButtonFilled.svg';
 import colors from '../../../theme/colors';
 import Screen from '../../../components/Screen';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { treeApi } from '../../../api/profile/profile.api';
+import { useQueryClient } from '@tanstack/react-query';
+import { useHarvestApplesMutation } from '../../../api/profile/profile.mutation';
 import { getApiErrorMessage } from '../../../api/client/error';
 import { useTreeByIdQuery } from '../../../api/profile/profile.query';
 import { profileKeys } from '../../../api/profile/profile.keys';
@@ -42,7 +42,7 @@ const HealthFriendTree = ({ navigation }: any) => {
   const loading = treeQuery.isLoading;
   const tree_health = TreeData?.health;
   const queryClient = useQueryClient();
-  const harvestMutation = useMutation({ mutationFn: () => treeApi.harvestApples(treeId) });
+  const harvestMutation = useHarvestApplesMutation(treeId);
 
   const TREE_LEVEL =
     tree_health <= 300

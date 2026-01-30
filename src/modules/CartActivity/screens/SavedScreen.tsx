@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
@@ -8,6 +7,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
 import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
+import { useEntityBookmarksInfiniteQuery } from '../../../api/bookmarks/bookmarks.query';
 
 const SavedScreen = () => {
   const navigation = useNavigation();
@@ -22,27 +22,7 @@ const SavedScreen = () => {
     hasNextPage,
     isFetchingNextPage,
     refetch
-  } = useInfiniteQuery({
-    queryKey: ['bookmarks'],
-    queryFn: async ({ pageParam = 1 }: any) => {
-      const response: any = await bookmarksApi.getBookmarks({
-        entityType: 'product',
-        page: pageParam,
-        limit: 10,
-      });
-      return {
-        data: response?.data?.bookmark ?? response?.data ?? [],
-        pagination: response?.data?.pagination,
-        nextPage: response?.data?.pagination?.hasNextPage ? pageParam + 1 : undefined,
-      };
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage: any) => lastPage.nextPage,
-      onError: (error) => {
-        console.error('Error fetching bookmarks:', error);
-      }
-    }
-  );
+  } = useEntityBookmarksInfiniteQuery({ entityType: 'product' });
 
   // Function to handle remove bookmark
   const removeTheBookmark = async (bookmarkId) => {

@@ -16,9 +16,9 @@ import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { useSelector, useDispatch } from 'react-redux';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { RootState } from '../../../store/store';
+import { momentsApi } from '../../../api/moments/moments.api';
 
 const DeliverySelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -41,21 +41,6 @@ const DeliverySelectScreen = () => {
     return () => clearTimeout(timer);
   }, [searchQuery]);
   
-  // Function to fetch data from API
-  async function getData(url = '', signal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
-  
-  // Create a new abort controller for each query
-  const getAbortController = useCallback(() => new AbortController(), []);
-  
   // Fetch following users data using useInfiniteQuery
   const {
     data,
@@ -70,22 +55,18 @@ const DeliverySelectScreen = () => {
     queryKey: ['followingList', debouncedSearchQuery], // Add search query as part of key
     queryFn: async ({ pageParam = 1, queryKey }: any) => {
       const [_, search] = queryKey;
-      // Include search parameter in the API call
-      const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
-      const url = Api.baseUrl + `social/following-list?page=${pageParam}&limit=10${searchParam}`;
-      
-      const controller = getAbortController();
       try {
-        const response = await getData(url, controller.signal);
+        const response: any = await momentsApi.getFollowingList({
+          page: pageParam,
+          limit: 10,
+          search: search || undefined,
+        });
         return {
-          data: response.data.users,
-          pagination: response.data.pagination,
-          nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
+          data: response?.data?.users ?? response?.data?.data ?? response?.data ?? [],
+          pagination: response?.data?.pagination,
+          nextPage: response?.data?.pagination?.hasNextPage ? pageParam + 1 : undefined,
         };
       } catch (error) {
-        if (error.name === 'AbortError') {
-          console.log('Request was aborted');
-        }
         throw error;
       }
     },

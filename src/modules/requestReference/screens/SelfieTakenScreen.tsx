@@ -14,9 +14,9 @@ import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
 import { useSelector } from 'react-redux';
 import { tokensSelector } from '../../../store/auth/userSelectors';
-import Api from '../../../services/Api';
 import mime from 'mime';
 import { Image as ImageCompressor } from 'react-native-compressor';
+import { referencesApi } from '../../../api/references/references.api';
 
 const SelfieTakenScreen = ({ navigation }: any) => {
   const [cameraPermission, setCameraPermission] = useState<boolean>(false);
@@ -24,7 +24,6 @@ const SelfieTakenScreen = ({ navigation }: any) => {
   const [photo, setPhoto] = useState<any>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const camera = useRef<Camera>(null);
-  const { token } = useSelector(tokensSelector);
 
   const devices = useCameraDevice('back');
   const device = devices;
@@ -83,7 +82,7 @@ const SelfieTakenScreen = ({ navigation }: any) => {
         uri: imageUri,
       });
 
-      await Api.verifySelfie({ token, formData });
+      await referencesApi.verifySelfie(formData as any);
       setSelfieDone(true);
     } catch (error) {
       console.error('Failed to upload photo:', error);

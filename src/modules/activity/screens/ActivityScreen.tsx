@@ -15,7 +15,6 @@ import MultipleUsersActivity from '../components/MultipleUsersActivity';
 import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { goLiveApi } from '../../../api/golive/golive.api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
@@ -36,6 +35,8 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
 import Toast from 'react-native-toast-message';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
+import { notificationsApi } from '../../../api/notifications/notifications.api';
+import { cartApi } from '../../../api/cart/cart.api';
 
 
 const ActivityScreen = () => {
@@ -90,9 +91,7 @@ const ActivityScreen = () => {
   }
 
   const fetchNotifications = async ({ pageParam = 1 }) => {
-    const result = await Api.fetchNotifications(pageParam);
-    console.log('result', result);
-    return result;
+    return notificationsApi.fetchNotifications(pageParam);
   };
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
@@ -661,24 +660,8 @@ const Orders = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const fetchPastOrders = async () => {
-        try {
-          const response = await fetch(Api.baseUrl + 'user/orders', {
-            method: 'GET',
-            headers: {
-              ...Api._getAuthorization(),
-            },
-          });
-          
-          const data = await response.json();
-          return data.data; // Assuming the orders are in data.data array
-        } catch (error) {
-          console.error('Error fetching past orders:', error);
-          throw error;
-        }
-      };
-      
-      const data = await fetchPastOrders();
+      const response: any = await cartApi.getUserOrders();
+      const data = response?.data ?? response;
       setOrders(data);
       setFilteredOrders(data);
     } catch (error) {

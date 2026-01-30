@@ -9,13 +9,12 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
-import Api from '../../../services/Api';
 import CartBagIcon from '../../../components/CartBagIcon';
+import { productsApi } from '../../../api/products/products.api';
 
 const BrowseCatalogScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const abortController = new AbortController();
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -30,18 +29,6 @@ const BrowseCatalogScreen = () => {
     };
   }, [searchInput]);
 
-  // Function to fetch data from API
-  async function getData(url = '', signal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
-
   // Fetch products using useInfiniteQuery
   const {
     data,
@@ -54,12 +41,15 @@ const BrowseCatalogScreen = () => {
   } = useInfiniteQuery({
     queryKey: ['products', searchQuery],
     queryFn: async ({ pageParam = 1 }: any) => {
-      const url = Api.baseUrl + `products/?page=${pageParam}&limit=10${searchQuery ? `&search=${searchQuery}` : ''}`;
-      const response = await getData(url, abortController.signal);
+      const response: any = await productsApi.getProducts({
+        page: pageParam,
+        limit: 10,
+        search: searchQuery || undefined,
+      });
       return {
         data: response.data.products,
         pagination: response.data.pagination,
-        nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
+        nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined,
       };
     },
     initialPageParam: 1,

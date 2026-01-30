@@ -1,9 +1,6 @@
 import { DefaultEventsMap } from '@socket.io/component-emitter';
 import io, { Socket } from 'socket.io-client';
 
-import Api from './Api';
-
-console.log(Api.token, 'Token')
 const SOCKET_URL = `https://ihold.yameenyousuf.com`;
 
 class WSService {

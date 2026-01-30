@@ -10,7 +10,8 @@ import {
 } from "../../../store/shopping/shoppingslice";
 import type { RootState } from "../../../store/store";
 import { useNavigation } from "@react-navigation/native";
-import Api from "../../../services/Api";
+import axios from 'axios';
+import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
 
 const BasketScreen = ({ }) => {
   const dispatch = useDispatch();
@@ -23,11 +24,14 @@ const BasketScreen = ({ }) => {
   };
           const handleBookmark = async (productId: any) => {
             try {
-              // You'll need to import your API service here
-              // For example: import { apiService } from "../../../services/api";
-              const response = await Api.addToBookmark(productId, "product");
+              const response: any = await bookmarksApi.addBookmark({ entity: productId, entityType: 'product' });
               
-              if (response.status) {
+              const ok =
+                response?.status === true ||
+                response?.success === true ||
+                response?.statusCode === 200;
+
+              if (ok) {
                 // Bookmark was created successfully
                 Alert.alert("Success", "Item saved for later");
               } else {
@@ -36,12 +40,14 @@ const BasketScreen = ({ }) => {
                 if (response.message === "Bookmark Already Exist") {
                   Alert.alert("Info", "This item is already saved");
                 } else {
-                  Alert.alert("Error", response.message || "Failed to save item for later");
+                  Alert.alert("Error", response?.message || response?.msg || "Failed to save item for later");
                 }
               }
             } catch (error) {
+              const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
+              const message = data?.data || data?.message || data?.msg || (error as any)?.message;
               console.error("Error saving bookmark:", error);
-              Alert.alert("Error", "Something went wrong. Please try again.");
+              Alert.alert("Error", message || "Something went wrong. Please try again.");
             }
           };
 

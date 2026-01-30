@@ -1,7 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
-import Api from '../../../services/Api';
 import { resetToken } from '../../../store/auth/userSlice';
 import { setInvitees } from '../../../store/settings/inviteeSlice';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -9,8 +8,10 @@ import { storage } from '../../../storage/storage';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useState } from 'react';
 import { clearUser } from '../../../store/userDataSlice';
-import wretch from 'wretch';
 import { useQueryClient } from '@tanstack/react-query';
+import { settingsApi } from '../../../api/settings/settings.api';
+import { clearStoredTokens } from '../../../api/client/authToken';
+import { authKeys } from '../../../api/auth/auth.keys';
 
 export const useUserProfileActions = () => {
   const userInfo = useSelector(userSelector);
@@ -24,7 +25,7 @@ export const useUserProfileActions = () => {
     const { oldPassword, newPassword, confirmPassword } = values;
     console.log(oldPassword, newPassword, confirmPassword, 'passwords')
     try {
-      const result = await Api.changePassword({
+      const result: any = await settingsApi.changePassword({
         oldPassword: oldPassword,
         newPassword: newPassword,
         confirmPassword: confirmPassword,
@@ -72,7 +73,7 @@ export const useUserProfileActions = () => {
   const handleDeleteAccount = async (feedback = '') => {
     try {
       // Call the API to delete account
-      const response = await Api.deleteAccount();
+      const response = await settingsApi.deleteAccount();
       console.log(response, 'Responsedelete account');
       if (response.success) {
         // Clear user data from Redux store
@@ -114,7 +115,7 @@ export const useUserProfileActions = () => {
     };
     
     try {
-      const response = await Api.logout(requestBody, accessToken);
+      const response = await settingsApi.logout(requestBody, accessToken);
       console.log('Logout response:', response);
       
       // Clear user data regardless of response (logout should always clear local data)
@@ -135,10 +136,10 @@ export const useUserProfileActions = () => {
         }
       }
       
-      // Clear API token
-      Api._removeToken();
+      clearStoredTokens();
       
       setLoading(false);
+      queryClient.clear();
       
       // Navigate to Auth screen using CommonActions.reset (same as delete account)
       navigation.dispatch(
@@ -170,7 +171,8 @@ export const useUserProfileActions = () => {
         }
       }
       
-      Api._removeToken();
+      clearStoredTokens();
+      queryClient.clear();
       
       navigation.dispatch(
         CommonActions.reset({
@@ -185,12 +187,7 @@ export const useUserProfileActions = () => {
 
   const handleGetInvitees = async () => {
     try {
-      const response = await wretch(`${Api.baseUrl}user/invitees`)
-        .headers({ ...Api._getAuthorization() })
-        .get()
-        .json(result => {
-          return result;
-        });
+      const response: any = await settingsApi.getInvitees();
       const invitedInvitees = response?.data?.data?.filter(
         invitee => invitee.isInviterRewarded === true
       );
@@ -214,15 +211,15 @@ export const useUserProfileActions = () => {
     const allPaymentAccounts = [...userData.linkedPaymentAccounts, paymentAccountData];
 
     try {
-      const result = await Api.setPaymentAccount({
+      const result: any = await settingsApi.setPaymentAccount({
         number: values.number,
-        default: 'mtn',
+        paymentDefault: 'mtn',
         confirmNumber: values.confirmNumber,
         previousAccounts: userData.linkedPaymentAccounts,
       });
 
       if (result.message === 'payment account added') {
-        queryClient.invalidateQueries({ queryKey: ['currentUserProfile'] });
+        queryClient.invalidateQueries({ queryKey: authKeys.currentUserProfile() });
         Toast.show({
           type: 'success',
           text1: 'Payment Account Added',

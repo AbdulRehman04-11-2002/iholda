@@ -3,26 +3,33 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Header from '../../../components/Header/Header';
 import { useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 
 import { AgentPlasticStackParamList } from '../AgentPlasticNavigator';
 import UpcomingDropOffItem from '../components/UpcomingDropOffItem';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { plasticApi } from '../../../api/plastic/plastic.api';
 
 const AgentCollectionsScreen = () => {
+  const { user }: any = useSelector(userSelector);
+  const agentId = user?.plasticAgent?._id;
+
   const agentUser = useQuery({
-    queryKey: ['agentUser'],
-    queryFn: Api.checkUserIsAgent,
+    queryKey: ['agentUser', agentId],
+    queryFn: () => plasticApi.checkUserIsAgent(agentId as string),
+    enabled: !!agentId,
   });
   const { navigate } = useNavigation<NavigationProp<AgentPlasticStackParamList>>();
   const locationId = agentUser.data?.dropoff_locations?.[0]?.id;
   // const getPlasticsFuture = useQuery(['getPlasticsFuture', locationId], () =>
   //   Api.getPlasticsFuture({ locationId }),
   // );
-  const getPlasticsFuture = useQuery(['getPlasticsFuture', locationId], () =>
-    Api.getPlasticsFuture()
-  );
+  const getPlasticsFuture = useQuery({
+    queryKey: ['getPlasticsFuture', locationId],
+    queryFn: plasticApi.getUpcomingPlastics,
+  });
 
   return (
     <View className="flex-1 bg-white">
@@ -58,7 +65,7 @@ const AgentCollectionsScreen = () => {
         className="flex-1"
         initialNumToRender={10}
         maxToRenderPerBatch={5}
-        data={getPlasticsFuture?.data?.data}
+        data={getPlasticsFuture?.data?.data ?? getPlasticsFuture?.data}
         renderItem={({ item }) => (
           <UpcomingDropOffItem
             key={item.id}

@@ -4,28 +4,25 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import BusinessImage from '../../../../assets/svg/BusinessImage.svg';
-import Api from '../../../services/Api';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { useDispatch } from 'react-redux';
+import { useQuery } from '@tanstack/react-query';
+import { businessApi } from '../../../api/business/business.api';
 
 const LinkedBusinesses = ({ navigation }: any) => {
   const [businessDetails, setBusinessDetails] = React.useState<any>([]);
   const [isTrue, setIsTrue] = React.useState(true);
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    getAllLinkedBusiness();
-  }, []);
+  const { data } = useQuery({
+    queryKey: ['linkedBusinesses'],
+    queryFn: businessApi.getLinkedBusinesses,
+  });
 
-  const getAllLinkedBusiness = async () => {
-    try {
-      const response: any = await Api.getLinkedBusiness();
-      setBusinessDetails(response?.data);
-    } catch (error) {
-      console.log('🚀 ~ getAllLinkedBusiness ~ error:', error);
-    }
-  };
+  useEffect(() => {
+    setBusinessDetails(data?.data ?? data ?? []);
+  }, [data]);
   return (
     <View style={{ flex: 1, backgroundColor: 'white' }}>
       <View style={{ paddingHorizontal: 26, paddingVertical: 15.5 }}>

@@ -5,7 +5,6 @@ import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
-import Api from '../../../services/Api';
 import { setMatchedUser } from '../../../store/moments/momentsSlice';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
@@ -19,6 +18,7 @@ import {
   useCameraPermission,
   useCodeScanner,
 } from 'react-native-vision-camera';
+import { plasticApi } from '../../../api/plastic/plastic.api';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -44,8 +44,8 @@ const PlasticCollectionScreen = () => {
   const userData = useSelector(userSelector);
   const device = useCameraDevice('back');
 
-  const { mutate, isLoading } = useMutation({
-    mutationFn: Api.agentScan,
+  const { mutate, isPending: isLoading } = useMutation({
+    mutationFn: plasticApi.agentScan,
     onError: error => {
       console.error(error);
     },

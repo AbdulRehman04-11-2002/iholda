@@ -2,7 +2,6 @@ import { useSelector } from 'react-redux';
 import { useMemo, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
-import Api from '../../../services/Api';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Geolocation from 'react-native-geolocation-service';
@@ -10,6 +9,8 @@ import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { locationPermission } from '../../../utils/permissions';
 import { useMutation } from '@tanstack/react-query';
 import { useUpdateCurrentUserMutation } from '../../../api/auth/auth.mutation';
+import mime from 'mime';
+import { mediaApi } from '../../../api/media/media.api';
 
 export const useUserUpdateActions = () => {
   const userInfo = useSelector(userSelector);
@@ -25,10 +26,10 @@ export const useUserUpdateActions = () => {
         throw new Error('No image selected');
       }
       
-      // Use the Api service to upload the image
-      return await Api.uploadImage({
-        uri: imageUri,
-      });
+      const name = imageUri.split('/').pop() || `image_${Date.now()}.jpg`;
+      const type = (mime.getType(imageUri) || 'image/jpeg') as string;
+
+      return mediaApi.uploadImage({ uri: imageUri, type, name });
     },
     onSuccess: (cloudinaryUrl) => {
       console.log('Image uploaded successfully:', cloudinaryUrl);
@@ -41,8 +42,8 @@ export const useUserUpdateActions = () => {
   });
 
   const isLoading = useMemo(
-    () => uploadImage.isLoading || updateUser.isLoading,
-    [uploadImage.isLoading, updateUser.isLoading]
+    () => uploadImage.isPending || updateUser.isPending,
+    [uploadImage.isPending, updateUser.isPending]
   );
   
   // Enhanced pick image function

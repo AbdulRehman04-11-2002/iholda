@@ -51,3 +51,13 @@ export * from './users/users.api';
 export * from './media/media.api';
 
 export * from './posts/posts.api';
+
+export * from './bookmarks/bookmarks.api';
+export * from './cart/cart.api';
+export * from './chat/chat.api';
+export * from './leaderboard/leaderboard.api';
+export * from './notifications/notifications.api';
+export * from './payments/payments.api';
+export * from './plastic/plastic.api';
+export * from './references/references.api';
+export * from './settings/settings.api';

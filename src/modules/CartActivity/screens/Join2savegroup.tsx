@@ -4,7 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
-import Api from '../../../services/Api';
+import { productsApi } from '../../../api/products/products.api';
 
 interface Group {
   id: string;
@@ -26,7 +26,7 @@ const Join2SaveGroupScreen = () => {
   const fetchGroups = async () => {
     try {
       setLoading(true);
-      const response = await Api.getJoin2SaveForProduct(selectedVariant);
+      const response: any = await productsApi.getJoin2SaveForVariant(selectedVariant);
       console.log(response, 'response');
 
       // Check the correct response structure: response.data.joinToSave (array)
@@ -86,7 +86,7 @@ const Join2SaveGroupScreen = () => {
   const handleJoinGroup = async (groupId: string, shopId: string) => {
     try {
       setLoading(true);
-      const response = await Api.joinToSaveGroup(groupId, shopId);
+      const response: any = await productsApi.joinToSaveGroup(groupId, shopId);
       
       if (response.status) {
         // Successfully joined the group

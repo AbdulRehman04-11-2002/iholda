@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
-import Api from '../../../services/Api';
+import { paymentsApi } from '../../../api/payments/payments.api';
 
 interface PaystackPaymentModalProps {
   visible: boolean;
@@ -62,7 +62,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       console.log('Initiating Paystack payment for amount:', amount, currency);
       
       // Initiate Paystack payment
-      const response = await Api.initiatePaystackPayment({
+      const response = await paymentsApi.initiatePaystackPayment({
         amount: Math.round(amount * 100), // Convert to cents/kobo
         currency: currency.toUpperCase(),
       });
@@ -119,7 +119,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       }
       
       console.log(`Verifying payment for reference: ${paymentReference} (Attempt ${retryCountRef.current + 1})`);
-      statusResponse = await Api.verifyPaystackPayment(paymentReference);
+      statusResponse = await paymentsApi.verifyPaystackPayment(paymentReference);
       console.log('Payment verification response:', JSON.stringify(statusResponse, null, 2));
 
       // Check the status from the new API response

@@ -3,10 +3,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Icons from '../../../components/Icons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import Api from '../../../services/Api';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useDispatch } from 'react-redux';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
+import { metApi } from '../../../api/met/met.api';
 
 const SearchBusiness = ({ navigation }: any) => {
   const [isSearchValue, setIsSearchValue] = useState<any>('');
@@ -31,18 +30,14 @@ const SearchBusiness = ({ navigation }: any) => {
   };
   console.log(restaurantData, 'restaurantData');
   async function getData(signal: AbortSignal) {
-    const url =
-      Api.baseUrl +
-      `met/all?type=${'restaurant'}` +
-      (isSearchValue ? '&search=' + isSearchValue.toLowerCase() : '');
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
+    const payload = await metApi.searchAll({
+      type: 'restaurant',
+      search: isSearchValue ? isSearchValue.toLowerCase() : undefined,
+      page: 1,
+      limit: 50,
       signal,
     });
-    return { ...(await response.json()), status: response.status };
+    return { ...payload, status: 200 };
   }
   return (
     <View className="py-[24px]">

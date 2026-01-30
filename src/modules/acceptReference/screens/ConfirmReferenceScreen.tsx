@@ -5,10 +5,11 @@ import { CustomReferenceButton } from '../../../modules/requestReference/compone
 import { View, Text } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useSelector } from 'react-redux';
-import Api from '../../../services/Api';
 import { text } from '../../../theme/text';
 import { height } from '../../../utils/helpers';
 import { useRoute } from '@react-navigation/native';
+import { referencesApi } from '../../../api/references/references.api';
+import { treeApi } from '../../../api/profile/profile.api';
 
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -21,10 +22,10 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const handleStatusPress = async (status: string) => {
     if (!!treeId) {
       try {
-        const reqBody = {
+        await treeApi.acceptOrRejectSeedRequest({
+          notificationId: treeId,
           requestStatus: status === 'accepted' ? 'accept' : 'reject',
-        };
-        const result = await Api.AcceptOrRejectSeed(treeId, reqBody);
+        });
         // console.log("result reject",result)
         if (status === 'rejected') {
          navigation.goBack()
@@ -44,7 +45,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         return;
       }
     }
-    const result = await Api.referenceResponse(selectedNotification.sender._id, status);
+    const result = await referencesApi.referenceResponse(selectedNotification.sender._id, status);
     if (status === 'accepted') {
       navigation.navigate('ReferenceComplete', { type: 'accept' });
     } else if (status === 'rejected') {

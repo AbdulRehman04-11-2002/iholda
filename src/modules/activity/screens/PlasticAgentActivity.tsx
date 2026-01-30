@@ -18,13 +18,13 @@ import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
 import Icons from '../../../components/Icons';
 import { useQuery } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { PROFILE_PLACEHOLDER_IMG } from '../../../utils/constants';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useEffect, useState } from 'react';
 import socketService from '../../../services/Socket';
+import { plasticApi } from '../../../api/plastic/plastic.api';
 
 const PlasticActivityScreen = () => {
   const navigation: any = useNavigation();
@@ -41,19 +41,17 @@ const PlasticActivityScreen = () => {
     totalCount: 0,
   });
 
-  const { refetch } = useQuery(
-    'agentcount',
-    () => (user?.plasticAgent?._id ? Api.checkUserIsAgent(user?.plasticAgent?._id) : null),
-    {
-      onSuccess: data => {
-        setPlasticCount(data);
-        setIsLoading(false);
-      },
-      refetchOnMount: true,
-      onSettled: () => setIsLoading(false),
-      enabled: !!user?.plasticAgent?._id,
-    }
-  );
+  const { refetch } = useQuery({
+    queryKey: ['agentcount', user?.plasticAgent?._id],
+    queryFn: () => plasticApi.checkUserIsAgent(user?.plasticAgent?._id as string),
+    onSuccess: (data: any) => {
+      setPlasticCount(data);
+      setIsLoading(false);
+    },
+    refetchOnMount: true,
+    onSettled: () => setIsLoading(false),
+    enabled: !!user?.plasticAgent?._id,
+  });
 
   useEffect(() => {
     setIsLoading(true);

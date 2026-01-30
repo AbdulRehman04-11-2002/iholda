@@ -4,27 +4,15 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import Favourite from '../../../../assets/svg/Favourite';
-import Api from '../../../services/Api';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
+import { productsApi } from '../../../api/products/products.api';
 
 const WishlistScreen = () => {
   const navigation = useNavigation();
-  const abortController = new AbortController();
   const dispatch = useDispatch();
-
-  async function getData(url = '', signal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
 
   // Fetch wishlist data using useInfiniteQuery
   const {
@@ -38,12 +26,11 @@ const WishlistScreen = () => {
   } = useInfiniteQuery({
     queryKey: ['wishlists'],
     queryFn: async ({ pageParam = 1 }: any) => {
-      const url = Api.baseUrl+`wishlist?page=${pageParam}&limit=10`;
-      const response = await getData(url, abortController.signal);
+      const response: any = await productsApi.getWishlist({ page: pageParam, limit: 10 });
       return {
-        data: response.data.wishlists,
-        pagination: response.data.pagination,
-        nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
+        data: response?.data?.wishlists ?? response?.data ?? [],
+        pagination: response?.data?.pagination,
+        nextPage: response?.data?.pagination?.hasNextPage ? pageParam + 1 : undefined,
       };
     },
     initialPageParam: 1,
@@ -57,7 +44,7 @@ const WishlistScreen = () => {
   // Function to handle remove from wishlist
   const removeFromWishlist = async (wishlistId) => {
     try {
-     await Api.removeFromWishList(wishlistId);
+     await productsApi.removeFromWishList(wishlistId);
       // Refetch the data after removal
       refetch();
     } catch (error) {

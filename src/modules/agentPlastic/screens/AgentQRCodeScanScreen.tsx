@@ -9,7 +9,6 @@ import Button from '../../../components/Button';
 import Header from '../../../components/Header/Header';
 import {text} from '../../../theme/text';
 import {width} from '../../../utils/helpers';
-import axios from 'axios';
 import {
   Camera,
   useCameraDevice,
@@ -24,7 +23,9 @@ import {
 } from '../../../store/agentPlastic/agentPlasticSlice';
 // import ErrorModal from 'components/ErrorModal';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
-import Api from '../../../services/Api';
+import { plasticApi } from '../../../api/plastic/plastic.api';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 const AgentQRCodeScanScreen = () => {
   const isFocused = useIsFocused();
@@ -36,7 +37,8 @@ const AgentQRCodeScanScreen = () => {
   const [qrCode, setQrCode] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState();
-  const plasticAgent = '652e726f397bc8f89cbd5a6c';
+  const { user }: any = useSelector(userSelector);
+  const plasticAgent = user?.plasticAgent?._id;
   const scanResult = useRef<
     {encrypted_data: string; query_id: string; plastic_id: string} | undefined
   >();
@@ -67,21 +69,22 @@ const AgentQRCodeScanScreen = () => {
 
   const handleContinuePress = async () => {
     try {
-      const apiUrl = `${Api.baseUrl}plastic/scan/${qrCode}/${plasticAgent}`;
-      const response = await axios.get(apiUrl);
-
-      if (response.status === 200) {
-        const result = response.data;
-        if (result.message === 'qr code verified') {
-          dispatch(setScannedPlastic(result.data));
-          dispatch(setUserPlasticAgent(result.data));
-          navigate('AgentPlasticConfirmation', result.data);
-          return result;
-        } else {
-          setErrorText('Try Again');
-          setModalVisible(true);
-        }
+      if (!plasticAgent) {
+        setErrorText('No plastic agent configured for this account.');
+        setModalVisible(true);
+        return;
       }
+
+      const result: any = await plasticApi.agentScan({ queryId: qrCode, agentId: plasticAgent });
+      if (result?.message === 'qr code verified') {
+        dispatch(setScannedPlastic(result.data));
+        dispatch(setUserPlasticAgent(result.data));
+        navigate('AgentPlasticConfirmation', result.data);
+        return result;
+      }
+
+      setErrorText('Try Again');
+      setModalVisible(true);
     } catch (error: any) {
       setErrorText('Try Again');
       setModalVisible(true);

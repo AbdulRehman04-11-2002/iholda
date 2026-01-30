@@ -7,8 +7,8 @@ import BusinessCardModal from '../../settings/components/BusinessCardModal';
 import { useQuery } from '@tanstack/react-query';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
-import Api from '../../../services/Api';
 import { setUserInfo } from '../../../store/auth/userSlice';
+import { referencesApi } from '../../../api/references/references.api';
 
 const CommunityVerification = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -22,14 +22,14 @@ const CommunityVerification = ({ navigation }: any) => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['communityVerification', token],
-    queryFn: () => Api.getCommunityVerification({ token }),
+    queryFn: referencesApi.getCommunityVerification,
   });
 
   const handleSubmit = async () => {
     if (data?.data?.isCommunityVerified === 'enable') {
       setIsSubmitting(true);
       try {
-        await Api.submitVerification({ token });
+        await referencesApi.submitVerification();
         dispatch(setUserInfo({ ...userData, isCommunityVerified: 'verified' }));
         navigation.navigate('BasicVerificationSubmitted');
       } catch (err) {

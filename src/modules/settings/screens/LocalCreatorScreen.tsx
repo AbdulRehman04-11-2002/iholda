@@ -5,10 +5,10 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../../requestReference/components/StatusBarItem';
 import { height } from '../../../utils/helpers';
 import NoticeCardModal from '../components/NoticModal';
-import Api from '../../../services/Api';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
+import { referencesApi } from '../../../api/references/references.api';
 
 const LocalCreatorScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -22,14 +22,14 @@ const LocalCreatorScreen = ({ navigation }: any) => {
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['localCreator', token],
-    queryFn: () => Api.getLocalCreator(token),
+    queryFn: referencesApi.getLocalCreator,
   });
 
   const handleSubmit = async () => {
     if (data?.data?.isLocalCreator === 'enable') {
       setIsSubmitting(true);
       try {
-        await Api.submitVerification({ token });
+        await referencesApi.submitVerification();
         dispatch(setUserInfo({ ...userData, isCommunityVerified: 'verified' }));
         navigation.navigate('BasicVerificationSubmitted');
       } catch (err) {

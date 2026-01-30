@@ -8,7 +8,6 @@ import {
 import {useAppDispatch} from '../../../hooks/useAppDispatch';
 import {useMutation} from '@tanstack/react-query';
 import {useSelector} from 'react-redux';
-import Api from '../../../services/Api';
 import {
   decreasePlasticCount,
   increasePlasticCount,
@@ -24,6 +23,7 @@ import {
 import {parseApiError} from '../../../utils/helpers';
 
 import {AgentPlasticStackParamList} from '../AgentPlasticNavigator';
+import { plasticApi } from '../../../api/plastic/plastic.api';
 
 export const useAgentPlasticConfirmationActions = () => {
   const dispatch = useAppDispatch();
@@ -35,8 +35,8 @@ export const useAgentPlasticConfirmationActions = () => {
     plasticsOwnerInformationSelector,
   );
   // const { mutate, isLoading } = useMutation(Api.decodeQrCode);
-  const updatePlasticsSizes = useMutation({ mutationFn: Api.updatePlasticsSizes });
-  const approvedPlasticDelivery = useMutation({ mutationFn: Api.approvedPlasticDelivery });
+  const updatePlasticsSizes = useMutation({ mutationFn: plasticApi.updatePlasticsSizes });
+  const approvedPlasticDelivery = useMutation({ mutationFn: plasticApi.approvePlasticDelivery });
 
   const {navigate} =
     useNavigation<NavigationProp<AgentPlasticStackParamList>>();
@@ -56,7 +56,7 @@ export const useAgentPlasticConfirmationActions = () => {
 
     if (isChangedPlastic) {
       return await approvedPlasticDelivery.mutateAsync(
-        {plasticId, queryId, plastics: transformedPlastics},
+        {plasticAgent: plasticId, queryId, plastics: transformedPlastics},
         {
           onSuccess: () => {
             navigate('AgentPlasticApproved', {
@@ -69,7 +69,7 @@ export const useAgentPlasticConfirmationActions = () => {
     }
 
     await approvedPlasticDelivery.mutateAsync(
-      {plasticId, queryId},
+      {plasticAgent: plasticId, queryId},
       {
         onSuccess: () => {
           navigate('AgentPlasticApproved', {
@@ -98,7 +98,7 @@ export const useAgentPlasticConfirmationActions = () => {
     dispatch(increasePlasticCount(size));
 
   const buttonLoading =
-    updatePlasticsSizes.isLoading || approvedPlasticDelivery.isLoading;
+    updatePlasticsSizes.isPending || approvedPlasticDelivery.isPending;
 
   const errorMessage =
     parseApiError(approvedPlasticDelivery.error) ||

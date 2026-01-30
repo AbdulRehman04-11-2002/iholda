@@ -3,9 +3,9 @@ import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Sha
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import Api from '../../../services/Api';
 import { useSelector } from 'react-redux';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
+import { productsApi } from '../../../api/products/products.api';
 
 // Define the response type interfaces
 interface UserDetail {
@@ -79,19 +79,15 @@ const CoBuyerScreen = () => {
   const [endDate, setEndDate] = useState<Date | null>(null);
 
   const getJoin2SaveDetails = async (joinToSaveId: string): Promise<Join2SaveApiResponse> => {
-    return await Api.externalApi
-      .url(`join-to-save/get-join-to-save-details/${joinToSaveId}`)
-      .get()
-      .json((result: any) => {
-        return {
-          status: result.status,
-          message: result.msg,
-          data: {
-            joinToSave: result.data.joinToSave || [],
-            pagination: result.data.pagination
-          }
-        };
-      });
+    const result: any = await productsApi.getJoin2SaveDetails(joinToSaveId);
+    return {
+      status: result?.status,
+      message: result?.msg ?? result?.message,
+      data: {
+        joinToSave: result?.data?.joinToSave || [],
+        pagination: result?.data?.pagination,
+      },
+    };
   };
 
   useEffect(() => {
@@ -108,7 +104,7 @@ const CoBuyerScreen = () => {
           // If product is a string ID, fetch product details
           if (typeof group.product === 'string') {
             try {
-              const productResponse = await Api.getProductDetail(group.product);
+              const productResponse = await productsApi.getProductDetail(group.product);
               if (productResponse && productResponse.product) {
                 setProductData(productResponse);
               }
@@ -205,10 +201,7 @@ const CoBuyerScreen = () => {
           onPress: async () => {
             try {
               setLoading(true);
-              const response: any = await Api.externalApi
-                .url(`join-to-save/leave-joinToSave/${groupId}`)
-                .post()
-                .json();
+              const response: any = await productsApi.leaveJoin2Save(groupId);
                 
               if (response.status) {
                 Alert.alert('Success', 'Join to save cancelled successfully');

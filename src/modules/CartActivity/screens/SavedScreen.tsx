@@ -3,27 +3,15 @@ import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from
 import { useInfiniteQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Share from '../../../../assets/svg/shareArrow.svg';
-import Api from '../../../services/Api';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import Toast from 'react-native-toast-message';
+import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
 
 const SavedScreen = () => {
   const navigation = useNavigation();
-  const abortController = new AbortController();
   const dispatch = useDispatch();
-
-  async function getData(url = '', signal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
 
   // Fetch bookmark data using useInfiniteQuery
   const {
@@ -37,12 +25,15 @@ const SavedScreen = () => {
   } = useInfiniteQuery({
     queryKey: ['bookmarks'],
     queryFn: async ({ pageParam = 1 }: any) => {
-      const url = Api.baseUrl + `bookmark/?entityType=product&page=${pageParam}&limit=10`;
-      const response = await getData(url, abortController.signal);
+      const response: any = await bookmarksApi.getBookmarks({
+        entityType: 'product',
+        page: pageParam,
+        limit: 10,
+      });
       return {
-        data: response.data.bookmark,
-        pagination: response.data.pagination,
-        nextPage: response.data.pagination.hasNextPage ? pageParam + 1 : undefined
+        data: response?.data?.bookmark ?? response?.data ?? [],
+        pagination: response?.data?.pagination,
+        nextPage: response?.data?.pagination?.hasNextPage ? pageParam + 1 : undefined,
       };
     },
     initialPageParam: 1,
@@ -56,7 +47,7 @@ const SavedScreen = () => {
   // Function to handle remove bookmark
   const removeTheBookmark = async (bookmarkId) => {
     try {
-      const result = await Api.removeBookmark(bookmarkId);
+      const result: any = await bookmarksApi.removeBookmark({ entity: bookmarkId, entityType: 'product' });
       console.log(result, bookmarkId, 'result');
       if (result.status) {
         // Successfully removed bookmark

@@ -2,7 +2,6 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import Toast from 'react-native-toast-message';
 import {useDispatch, useSelector} from 'react-redux';
-import Api from '../../../services/Api';
 import {userSelector} from '../../../store/auth/userSelectors';
 import {setUserInfo} from '../../../store/auth/userSlice';
 import {
@@ -15,6 +14,7 @@ import {
   setVerificationData,
 } from '../../../store/userReference/userReferenceSlice';
 import {debounce} from 'lodash';
+import { referencesApi } from '../../../api/references/references.api';
 
 export const useRequestReferenceAction = () => {
   const navigation = useNavigation();
@@ -57,15 +57,18 @@ export const useRequestReferenceAction = () => {
       setLoading(true);
     }
     try {
-      const result = await Api.searchUsers({
+      const payload: any = await referencesApi.searchUsers({
         searchText: value !== '' ? value : '',
         page,
       });
-      dispatch(setTotalPages(result.pagination.totalPages));
+
+      const result = payload?.data ?? payload;
+
+      dispatch(setTotalPages(result?.pagination?.totalPages));
       if (page === 1) {
-        dispatch(setInitialSearchUser(result.data));
+        dispatch(setInitialSearchUser(result?.data ?? []));
       } else {
-        dispatch(setSearchUsers(result.data));
+        dispatch(setSearchUsers(result?.data ?? []));
       }
       setLoading(false);
     } catch (error) {
@@ -127,12 +130,10 @@ export const useRequestReferenceAction = () => {
           basicVerification: verificationData,
         };
 
-        const verificationResult = await Api.basicVerification(
-          verificationData,
-        );
+        const verificationResult: any = await referencesApi.basicVerification(verificationData);
         console.log(verificationResult, 'verificationResult');
         if (
-          verificationResult.status 
+          verificationResult?.status 
         ) {
           navigation.navigate('VerificationComplete');
           dispatch(setUserInfo(updatedUserData));

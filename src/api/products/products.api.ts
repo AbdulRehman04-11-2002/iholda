@@ -68,4 +68,29 @@ export const productsApi = {
       message: payload?.msg ?? payload?.message,
     };
   },
+
+  getWishlist: async ({ page = 1, limit = 10 }: { page?: number; limit?: number }) => {
+    const response = await api.get('/wishlist', { params: { page, limit } });
+    return response.data;
+  },
+
+  joinToSaveGroup: async (joinToSaveId: string, shopId: string) => {
+    const response = await api.post('/join-to-save/join', { joinToSaveId, shop: shopId });
+    return response.data;
+  },
+
+  createJoin2Save: async (productId: string, shopId: string) => {
+    const response = await api.post('/join-to-save/', { shop: shopId, product: productId });
+    return response.data;
+  },
+
+  getJoin2SaveDetails: async (joinToSaveId: string) => {
+    const response = await api.get(`/join-to-save/get-join-to-save-details/${joinToSaveId}`);
+    return response.data;
+  },
+
+  leaveJoin2Save: async (joinToSaveId: string) => {
+    const response = await api.post(`/join-to-save/leave-joinToSave/${joinToSaveId}`);
+    return response.data;
+  },
 };

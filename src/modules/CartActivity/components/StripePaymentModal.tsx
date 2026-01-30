@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useStripe } from '@stripe/stripe-react-native';
-import Api from '../../../services/Api';
+import { paymentsApi } from '../../../api/payments/payments.api';
 
 interface StripePaymentModalProps {
   visible: boolean;
@@ -44,7 +44,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       console.log('Creating payment intent for amount:', amount, currency);
 
       // Create payment intent
-      const response = await Api.createPaymentIntent({
+      const response = await paymentsApi.createPaymentIntent({
         amount: Math.round(amount * 100), // Convert to cents
         currency: currency.toLowerCase(),
       });

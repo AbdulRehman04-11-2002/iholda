@@ -123,6 +123,17 @@ export const treeApi = {
     const response = await api.put('/tree/apples-exchange', reqBody);
     return response.data;
   },
+
+  acceptOrRejectSeedRequest: async ({
+    notificationId,
+    requestStatus,
+  }: {
+    notificationId: string;
+    requestStatus: 'accept' | 'reject';
+  }) => {
+    const response = await api.put(`/tree/seed-request/${notificationId}`, { requestStatus });
+    return response.data;
+  },
 };
 
 export const walletApi = {
@@ -175,4 +186,3 @@ export const profileContentApi = {
     return response.data;
   },
 };
-

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import Api from '../../../services/Api';
+import { leaderboardApi } from '../../../api/leaderboard/leaderboard.api';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { RankItemType } from '../../../types/LeaderBoardTypes';
 
@@ -13,7 +13,7 @@ export const useCommunityRank = (pair = false) => {
     refetch: metLeaderRefetch,
   } = useQuery({
     queryKey: ['communityRank'],
-    queryFn: Api.getMetLeaderboard,
+    queryFn: leaderboardApi.getMetLeaderboard,
   });
   const {
     data: metPairLeaderData,
@@ -21,7 +21,7 @@ export const useCommunityRank = (pair = false) => {
     refetch: metPairLeaderRefetch,
   } = useQuery({
     queryKey: ['communityPairRank'],
-    queryFn: Api.getMetPairLeaderboard,
+    queryFn: leaderboardApi.getMetPairLeaderboard,
   });
 
   const data: any = pair ? metPairLeaderData : metLeaderData;

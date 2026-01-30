@@ -1,11 +1,11 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import Api from '../../services/Api';
+import { chatApi } from '../../api/chat/chat.api';
 
 export const fetchChats = createAsyncThunk(
   'chat/fetchChats',
   async (currentPage, { rejectWithValue }) => {
     try {
-      const response = await Api.getReelChats(currentPage);
+      const response: any = await chatApi.getReelChats(currentPage as any);
       if (!response || !response.data) {
         return rejectWithValue('No data found');
       }
@@ -20,7 +20,7 @@ export const fetchMessages = createAsyncThunk(
   'chat/fetchMessages',
   async ({ userId, page }, { rejectWithValue }) => {
     try {
-      const response = await Api.getReelMessages({ userId, page });
+      const response: any = await chatApi.getReelMessages({ userId, page });
       console.log(response, 'messsageResponse');
       if (!response || !response.data) {
         return rejectWithValue('No data found');

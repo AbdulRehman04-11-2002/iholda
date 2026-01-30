@@ -10,8 +10,6 @@ import PlasticCollectionScreen from './screens/PlasticCollectionScan';
 import ModifyConfirmPlastic from './screens/ModifyOrConfirmPlastics';
 import PlasticApproveScreen from './screens/PlasticApproveScreen';
 import AgentPlasticApprovedScreen from '../../modules/agentPlastic/screens/AgentPlasticApprovedScreen';
-import {useQuery} from '@tanstack/react-query';
-import Api from '../../services/Api';
 import {useSelector} from 'react-redux';
 import {userSelector} from '../../store/auth/userSelectors';
 

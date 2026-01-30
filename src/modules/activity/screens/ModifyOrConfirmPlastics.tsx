@@ -3,11 +3,11 @@ import { NavigationProp } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import {useAppNavigation} from '../../../hooks/useAppNavigation';
 import {useMutation} from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import {text} from '../../../theme/text';
 import {units} from '../../../utils/helpers';
 import PlasticCounter from '../components/PlasticCounter';
 import {useState} from 'react';
+import { plasticApi } from '../../../api/plastic/plastic.api';
 const Bottle = require('../../../../assets/images/bottleLabel.png');
 const DefaultImage = require('../../../../assets/images/bottle.png');
 const BiggerBottle = require('../../../../assets/images/biggerBottle.png');
@@ -44,7 +44,7 @@ const ModifyConfirmPlastic = ({route}: any) => {
   //   const totalPlastic = useSelector(plasticCountTotalSelector);
   const {navigate} = useAppNavigation<NavigationProp<any>>();
 
-  const {mutateAsync} = useMutation({ mutationFn: Api.approvedPlasticDelivery });
+  const {mutateAsync} = useMutation({ mutationFn: plasticApi.approvePlasticDelivery });
 
   const getImageForSize = (size: '1L' | '1.5L' | '5L') => {
     if (size === '1L') {
@@ -99,7 +99,7 @@ const ModifyConfirmPlastic = ({route}: any) => {
       {
         queryId: scannedData._id,
         plastics: plastics,
-        plasticId: scannedData?.plasticAgent,
+        plasticAgent: scannedData?.plasticAgent,
       },
       
       {

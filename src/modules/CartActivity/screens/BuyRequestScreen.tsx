@@ -2,25 +2,12 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Api from '../../../services/Api';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { cartApi } from '../../../api/cart/cart.api';
 
 const BuyRequestScreen = () => {
   const navigation = useNavigation();
-  const abortController = new AbortController();
-
-  // Helper function to fetch data
-  async function getData(url = '', signal) {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-      signal,
-    });
-    return { ...(await response.json()), status: response.status };
-  }
 
   // Fetch friend order requests data
   const {
@@ -31,9 +18,8 @@ const BuyRequestScreen = () => {
   } = useQuery({
     queryKey: ['friendOrderRequests'],
     queryFn: async () => {
-      const url = Api.baseUrl + 'user/get-Friend-orders';
-      const response = await getData(url, abortController.signal);
-      return response.data.friendOrderRequests;
+      const response: any = await cartApi.getFriendOrders();
+      return response?.data?.friendOrderRequests ?? response?.friendOrderRequests ?? response;
     },
     onError: (error) => {
       console.error('Error fetching friend order requests:', error);
@@ -43,7 +29,7 @@ const BuyRequestScreen = () => {
   // Function to handle friend order status toggle (accept/reject)
   const handleToggleStatus = async (orderId, status) => {
     try {
-      const response = await Api.toggleFriendOrderStatus({
+      const response: any = await cartApi.toggleFriendOrderStatus({
         orderId,
         status
       });

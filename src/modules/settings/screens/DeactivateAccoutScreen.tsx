@@ -6,7 +6,6 @@ import { RadioButton } from 'react-native-radio-buttons-group';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { height } from '../../../utils/helpers';
 import { useMutation } from '@tanstack/react-query';
-import Api from '../../../services/Api';
 import { storage } from '../../../storage/storage';
 import { useDispatch } from 'react-redux';
 import { setInvitees } from '../../../store/settings/inviteeSlice';
@@ -14,13 +13,14 @@ import { clearUser } from '../../../store/userDataSlice';
 import { resetToken } from '../../../store/auth/userSlice';
 import Toast from 'react-native-toast-message';
 import { CommonActions } from '@react-navigation/native';
+import { settingsApi } from '../../../api/settings/settings.api';
+import { clearStoredTokens } from '../../../api/client/authToken';
 
 export const DeactivateAccountScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 680;
   const [visible, setVisible] = useState(false);
   const dispatch = useDispatch();
-  const { mutateAsync, isLoading } = useMutation({ mutationFn: Api.deactivateAccount });
-  const {mutate} = useMutation({ mutationFn: Api.deleteAccount });
+  const { mutateAsync, isPending: isLoading } = useMutation({ mutationFn: settingsApi.deactivateAccount });
   const radioButtons = useMemo(
     () => [
       {
@@ -55,7 +55,12 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
           dispatch(clearUser());
           dispatch(setInvitees({}));
           dispatch(resetToken());
-          storage.delete('tokensAndQueryId');
+          try {
+            (storage as any).delete?.('tokensAndQueryId');
+          } catch {
+            storage.set('tokensAndQueryId', '');
+          }
+          clearStoredTokens();
           navigation.dispatch(
             CommonActions.reset({
               index: 1,

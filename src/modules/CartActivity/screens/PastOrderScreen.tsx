@@ -3,25 +3,13 @@ import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from
 import { useQuery } from '@tanstack/react-query';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Share from '../../../../assets/svg/shareArrow.svg';
-import Api from '../../../services/Api';
 import { useNavigation } from '@react-navigation/native';
+import { cartApi } from '../../../api/cart/cart.api';
 
 // Function to fetch past orders
 const fetchPastOrders = async () => {
-  try {
-    const response = await fetch(Api.baseUrl + 'user/orders', {
-      method: 'GET',
-      headers: {
-        ...Api._getAuthorization(),
-      },
-    });
-    
-    const data = await response.json();
-    return data.data; // Assuming the orders are in data.data array
-  } catch (error) {
-    console.error('Error fetching past orders:', error);
-    throw error;
-}
+  const response: any = await cartApi.getUserOrders();
+  return response?.data ?? response;
 };
 
 const PastOrderItem = ({ item }) => {
@@ -76,15 +64,13 @@ const PastOrderItem = ({ item }) => {
 
 export default function PastOrderScreen() {
   
-  const { data: orders, isLoading, isError, refetch } = useQuery(
-    'pastOrders', 
-    fetchPastOrders,
-    {
-      onError: (error) => {
-        console.error('Error fetching past orders:', error);
-      }
-    }
-  );
+  const { data: orders, isLoading, isError, refetch } = useQuery({
+    queryKey: ['pastOrders'],
+    queryFn: fetchPastOrders,
+    onError: (error) => {
+      console.error('Error fetching past orders:', error);
+    },
+  });
 
   // Loading state
   if (isLoading) {

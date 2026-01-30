@@ -4,7 +4,7 @@ import { View, Text, Image, TouchableOpacity, ScrollView, Alert } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
-import Api from '../../../services/Api'; // Adjust import path as needed
+import { productsApi } from '../../../api/products/products.api';
 
 const Join2SaveCartScreen = ({route, navigation}: any) => {
   const {productData, selectedVariant, joinToSaveId} = route.params;
@@ -49,7 +49,7 @@ const Join2SaveCartScreen = ({route, navigation}: any) => {
         return;
       }
       
-      const response = await Api.joinToSaveGroup(joinToSaveId, shopId);
+      const response: any = await productsApi.joinToSaveGroup(joinToSaveId, shopId);
       console.log(response, 'responseData');
   
       // Add safer navigation with optional chaining and fallback

@@ -94,13 +94,14 @@ export const ProductDetailsModal = ({route}) => {
     queryFn: () => productsApi.getProductDetail(productId),
     enabled: !!productId,
     gcTime: 0,
-    onSuccess: (data: any) => {
-      // When data is loaded, select the first variant by default
-      if (data?.variants && data.variants.length > 0) {
-        setSelectedVariant(data.variants[0]);
-      }
-    },
   });
+
+  // Default to first variant when product loads (React Query v5 has no `onSuccess` on queries)
+  useEffect(() => {
+    if (selectedVariant) return;
+    const firstVariant = productData?.variants?.[0];
+    if (firstVariant) setSelectedVariant(firstVariant);
+  }, [productData?.variants, selectedVariant]);
 
   const handleAddToCart = () => {
     if (!selectedVariant) {

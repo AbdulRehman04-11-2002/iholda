@@ -67,9 +67,6 @@ export default function PastOrderScreen() {
   const { data: orders, isLoading, isError, refetch } = useQuery({
     queryKey: ['pastOrders'],
     queryFn: fetchPastOrders,
-    onError: (error) => {
-      console.error('Error fetching past orders:', error);
-    },
   });
 
   // Loading state

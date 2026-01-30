@@ -110,12 +110,6 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
     queryKey: ['minsUsageIncrementInfluence'],
     queryFn: () => usageApi.minsUsageIncrementInfluence(userData?.user?._id),
     enabled: false,
-    onSuccess: data => {
-      console.log('Influence API hit successfully', data);
-    },
-    onError: error => {
-      console.error('Failed to hit influence API:', error);
-    },
   });
 
   useEffect(() => {
@@ -209,7 +203,13 @@ export default function MainNavigator({ fcmToken, contactList }: any) {
             const newTime = prevTime + 1;
             storage.set('activeTime', newTime);
             if (newTime === 1800) {
-              refetchInfluenceApi();
+              void refetchInfluenceApi()
+                .then(result => {
+                  console.log('Influence API hit successfully', result.data);
+                })
+                .catch(error => {
+                  console.error('Failed to hit influence API:', error);
+                });
             }
             return newTime;
           });

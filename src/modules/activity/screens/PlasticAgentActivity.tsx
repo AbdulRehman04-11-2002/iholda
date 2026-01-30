@@ -29,29 +29,23 @@ const PlasticActivityScreen = () => {
     user?.plasticAgent
   );
   const [upcomingDropOff, setUpcomingDropOff] = useState<{ data: any[] } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [socketPlasticCount, setSocketPlasticCount] = useState<{
+    todaysCount: number;
+    totalCount: number;
+  } | null>(null);
 
-  const [plasticCount, setPlasticCount] = useState({
-    todaysCount: 0,
-    totalCount: 0,
-  });
-
-  const { refetch } = useQuery({
+  const agentCountQuery = useQuery({
     queryKey: ['agentcount', user?.plasticAgent?._id],
     queryFn: () => plasticApi.checkUserIsAgent(user?.plasticAgent?._id as string),
-    onSuccess: (data: any) => {
-      setPlasticCount(data);
-      setIsLoading(false);
-    },
     refetchOnMount: true,
-    onSettled: () => setIsLoading(false),
     enabled: !!user?.plasticAgent?._id,
   });
-
-  useEffect(() => {
-    setIsLoading(true);
-    refetch();
-  }, [user?.plasticAgent?._id]);
+  const plasticCount =
+    socketPlasticCount ??
+    (agentCountQuery.data as any) ?? {
+      todaysCount: 0,
+      totalCount: 0,
+    };
 
   // const isFocused = useIsFocused();
 
@@ -72,7 +66,7 @@ const PlasticActivityScreen = () => {
     setUpcomingDropOff(prevDropOffs => ({
       data: [data.plastic, ...(prevDropOffs?.data ?? [])],
     }));
-    setPlasticCount(data?.plasticCount);
+    setSocketPlasticCount(data?.plasticCount ?? null);
   };
 
   useEffect(() => {
@@ -152,7 +146,7 @@ const PlasticActivityScreen = () => {
       </View>
 
       <Text className={text({ type: 'r15', class: 'mb-5' })}>Upcoming drop offs</Text>
-      {isLoading ? (
+      {agentCountQuery.isFetching && !upcomingDropOff ? (
         <ActivityIndicator size="large" color="black" style={{ marginTop: '40%' }} />
       ) : (
         <FlatList
@@ -212,7 +206,7 @@ const PlasticActivityScreen = () => {
         />
       )}
 
-      {!isLoading && (
+      {!agentCountQuery.isFetching && (
         <View
           style={{
             backgroundColor: 'white',

@@ -21,9 +21,6 @@ const BuyRequestScreen = () => {
       const response: any = await cartApi.getFriendOrders();
       return response?.data?.friendOrderRequests ?? response?.friendOrderRequests ?? response;
     },
-    onError: (error) => {
-      console.error('Error fetching friend order requests:', error);
-    },
   });
 
   // Function to handle friend order status toggle (accept/reject)

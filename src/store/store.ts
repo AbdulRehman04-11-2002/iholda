@@ -7,7 +7,6 @@ import userPlasticSlice from './plastic/userPlasticSlice';
 import userReferenceSlice from './userReference/userReferenceSlice';
 import notificationSlice from './notification/notificationSlice';
 import userDataSlice from './userDataSlice';
-import inviteeSlice from './settings/inviteeSlice';
 import restaurantReviewSlice from './restaurant/restaurantSlice';
 import modalSlice from './modal/modalSlice';
 import uiSlice from './uiSlice';
@@ -28,7 +27,6 @@ export const store = configureStore({
     userReference: userReferenceSlice,
     notification: notificationSlice,
     userData: userDataSlice,
-    invitee: inviteeSlice,
     restaurantReview: restaurantReviewSlice,
     retaurantDatail: retaurantDatailSlice,
     modal: modalSlice,

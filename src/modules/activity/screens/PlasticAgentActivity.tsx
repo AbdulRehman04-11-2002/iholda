@@ -60,7 +60,6 @@ const PlasticActivityScreen = () => {
 
   // const isFocused = useIsFocused();
 
-  // const { data: upcomingDropOff, isLoading } = useQuery('upcommingDropOff', Api.getPlasticsFuture);
 
   const getPlasticCounts = (plastics: any) => {
     let count = 0;

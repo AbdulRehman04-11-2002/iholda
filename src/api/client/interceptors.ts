@@ -7,10 +7,12 @@ export const attachInterceptors = (client: AxiosInstance): void => {
   client.interceptors.request.use(config => {
     const accessToken = getAccessToken();
     if (accessToken) {
-      config.headers = {
-        ...(config.headers || {}),
-        accessToken,
-      };
+      const headers: any = config.headers;
+      if (headers && typeof headers.set === 'function') {
+        headers.set('accessToken', accessToken);
+      } else {
+        config.headers = { ...(headers || {}), accessToken } as any;
+      }
     }
     return config;
   });
@@ -26,4 +28,3 @@ export const attachInterceptors = (client: AxiosInstance): void => {
     }
   );
 };
-

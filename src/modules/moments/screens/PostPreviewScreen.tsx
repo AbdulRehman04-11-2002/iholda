@@ -64,7 +64,6 @@ import { Video as VideoCompressor } from 'react-native-compressor';
 import { useUserFollowersQuery } from '../../../api/profile/profile.query';
 import { profileContentApi } from '../../../api/profile/profile.api';
 import { hashtagApi } from '../../../api/hashtag/hashtag.api';
-import { API_BASE_URL } from '../../../api/client/baseUrl';
 
 const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
@@ -317,119 +316,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
-
-  // Modify startUpload to accept an existing uploadId parameter
-  const startUpload = async (fileData, mediaType, uploadId) => {
-    console.log('startUpload function called with:', { fileData, mediaType, uploadId });
-    try {
-      // Use the passed uploadId instead of generating a new one
-      const trackingId = uploadId || generateUniqueId();
-      
-      // Only create progress tracking if not already created
-      if (!uploadId) {
-        dispatch(
-          addPost({
-            thumbnail: fileData.uri,
-            id: trackingId,
-            isCompleted: false,
-            progress: 0,
-          })
-        );
-      }
-      
-      // Update progress to show upload started
-      dispatch(
-        updateProgress({
-          id: trackingId,
-          progress: 10, // Starting progress
-        })
-      );
-      
-      // Create form data for the file
-      const formData = new FormData();
-      formData.append('file', {
-        uri: fileData.uri,
-        type: fileData.type,
-        name: fileData.name,
-      });
-      
-      // Determine the endpoint based on media type
-      let endpoint = '';
-      if (mediaType === 'image') {
-        endpoint = 'media/image';
-      } else if (mediaType === 'video') {
-        endpoint = 'media/video';
-      } else if (mediaType === 'thumbnail') {
-        endpoint = 'media/image'; // Thumbnails use the images endpoint
-      }
-      
-      // Make the API request
-      const response = await fetch(API_BASE_URL + endpoint, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          'Authorization': `Bearer ${storage.getString('accessToken')}`,
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      
-      const responseData = await response.json();
-      
-      if (responseData.code !== 200 && responseData.code !== undefined) {
-        // For errors, complete the progress with error flag
-        dispatch(completeProgress({ id: trackingId }));
-        return {
-          status: responseData.code || 500,
-          message: responseData.msg || 'Upload failed',
-          id: trackingId,
-          mediaType: mediaType
-        };
-      }
-      
-      // Update progress as upload completes - only if this is the final step
-      if (mediaType !== 'thumbnail') {
-        dispatch(
-          updateProgress({
-            id: trackingId,
-            progress: 100, // Complete the progress
-          })
-        );
-      } else {
-        // For thumbnail, we're in a multi-step process, so don't show 100% yet
-        dispatch(
-          updateProgress({
-            id: trackingId,
-            progress: 60,
-          })
-        );
-      }
-      
-      // Always return the same ID that was used for tracking
-      return {
-        status: responseData.code || 200,
-        data: responseData.data,
-        message: responseData.msg || 'Upload successful',
-        id: trackingId,
-        mediaType: mediaType
-      };
-      
-    } catch (error) {
-      console.error('Upload error:', error);
-      // Complete the progress to remove it on error
-      if (uploadId) {
-        dispatch(completeProgress({ id: uploadId }));
-      }
-      return {
-        status: 500,
-        message: 'Upload failed: ' + error.message,
-        error: error.message,
-        id: uploadId || generateUniqueId(),
-        mediaType: mediaType
-      };
-    }
-  };
-
-  
 
   function onProgress({ item, event }: OnProgressData<UploadItemI>) {
     const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;

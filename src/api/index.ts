@@ -61,3 +61,5 @@ export * from './payments/payments.api';
 export * from './plastic/plastic.api';
 export * from './references/references.api';
 export * from './settings/settings.api';
+export * from './settings/settings.keys';
+export * from './settings/settings.query';

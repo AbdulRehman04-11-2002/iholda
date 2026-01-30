@@ -21,7 +21,7 @@ import { useDispatch } from 'react-redux';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
 import Toast from 'react-native-toast-message';
 import socketService from '../../../services/Socket';
-import { businessApi } from '../../../api/business/business.api';
+import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
 
 const GoLive = ({ navigation, route }: any) => {
   console.log('🚀 ~ GoLive ~ route:', route.params);
@@ -39,6 +39,7 @@ const GoLive = ({ navigation, route }: any) => {
   const devices = useCameraDevice(rotateCamera);
   const device = devices;
   const dispatch = useDispatch();
+  const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
    useEffect(() => {
      socketService.on('create-stream', (data: any) => {
         console.log('🚀 ~ GoliveCameraStart ~ data:', data);
@@ -69,10 +70,11 @@ const GoLive = ({ navigation, route }: any) => {
 
   const getAllLinkedSTore = async () => {
       try {
-        const response: any = await businessApi.getLinkedBusinesses();
-        if (response?.data.length) {
+        const result = await linkedBusinessesQuery.refetch();
+        const linkedStore = result.data?.data ?? [];
+        if (linkedStore.length) {
           navigation.navigate('LinkStore', {
-            linkedStore: response?.data,
+            linkedStore,
           });
         }
       } catch (error: any) {

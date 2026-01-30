@@ -21,7 +21,6 @@ import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import { StripeProvider } from '@stripe/stripe-react-native';
 
 import { notificationPermission } from './src/utils/permissions';
-import Api from './src/services/Api';
 
 export const storage = new MMKV();
 
@@ -162,4 +161,3 @@ const App = () => {
 };
 
 export default __DEV__ ? App : Sentry.wrap(App);
-

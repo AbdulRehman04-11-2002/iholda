@@ -425,7 +425,6 @@ const LiveScreen = ({ navigation, route }: any) => {
   const callRequestForCohost = async () => {
     try {
       console.log('callingcohost');
-      // const response: any = await Api.requestForCohost({ channelName });
       socketService.emit('request-for-cohost', {
         channelName: channelName,
         userId: user?._id,
@@ -623,7 +622,6 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
   // const leaveStream = async () => {
   //   agoraEngineRef.current?.leaveChannel();
-  //   const response: any = await Api.leaveStram({ channelName });
   //   console.log('🚀 ~ endStream ~ response:', response);
   //   if (response?.statusCode === 200) {
   //     navigation.goBack();

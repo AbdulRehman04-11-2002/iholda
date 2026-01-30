@@ -98,7 +98,6 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
 
   const getAllPendingRequest = async () => {
     try {
-      // const response: any = await Api.getPendingRequest({ channelName });
 
       socketService.emit('get-pending-requests', {
         channelName: channelName,

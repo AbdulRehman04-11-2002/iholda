@@ -6,7 +6,6 @@ type Data = { name: string; filename: string; type: string; data: string }[];
 type OnSuccess = (data: any, id: any) => void;
 
 // const uploadFileInChunks = async (filePath: string) => {
-//   const uploadUrl = Api.baseUrl + 'post/upload';
 //   const chunkSize = 10023; //READ THE POINTS BELOW THE CODE
 
 //   try {
@@ -24,7 +23,6 @@ type OnSuccess = (data: any, id: any) => void;
 //         method: 'POST',
 //         url: uploadUrl,
 //         headers: {
-//           ...Api._getAuthorization(Api.token),
 //           'Content-Type': 'multipart/form-data', // since we are sending base64 in JSON format
 //         },
 //         data: formData,
@@ -262,7 +260,6 @@ export const uploadFile = async (
 //   token: any,
 //   isNotif?: boolean
 // ) => {
-//   const uploadUrl = `${Api.baseUrl}post/upload`;
 
 //   const result = storage.getString('tokensAndQueryId');
 //   const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
@@ -272,7 +269,6 @@ export const uploadFile = async (
 //     files: data,
 //     method: 'POST',
 //     headers: {
-//       ...Api._getAuthorization(accessToken),
 //       // 'Content-Type': 'multipart/form-data',
 //     },
 //     begin: () => {

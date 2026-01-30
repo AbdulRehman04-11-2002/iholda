@@ -7,7 +7,6 @@ const LinkStore = ({ navigation, route }: any) => {
   // const [linkedStore, setLinkedStore] = useState<any>([]);
   // const getAllLinkedSTore = async () => {
   //   try {
-  //     const response: any = await Api.getLinkedBusiness();
   //     setLinkedStore(response?.data);
   //   } catch (error) {
   //     console.log('🚀 ~ getAllLinkedSTore ~ error:', error);

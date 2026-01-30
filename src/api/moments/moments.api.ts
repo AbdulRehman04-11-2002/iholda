@@ -1,6 +1,13 @@
 import { api } from '../client/api';
 
 export const momentsApi = {
+  createMetMultipart: async (formData: FormData) => {
+    const response = await api.post('/met', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
   postMeetupFromQr: async ({ queryId }: { queryId: string }) => {
     const response = await api.get('/user/qr', { params: { q: queryId } });
     return response.data;
@@ -40,4 +47,3 @@ export const momentsApi = {
     return response.data;
   },
 };
-

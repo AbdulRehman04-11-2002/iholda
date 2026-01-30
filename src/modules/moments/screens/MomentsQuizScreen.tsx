@@ -289,7 +289,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
               Alert.alert('Error', errorMessage);
             });
 
-          // const postResData = await postData(Api.baseUrl + 'met', postFormData);
           // console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
           // if (data.status !== 200) {
           //   setIsLoading(false);
@@ -303,7 +302,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           Alert.alert('Error', errorMessage);
         });
 
-      // const resData = await postData(Api.baseUrl + 'quiz/attempt', formdata);
       // const response = await resData.json();
       // console.log('🚀 ~ postQuiz ~ response:', response);
 

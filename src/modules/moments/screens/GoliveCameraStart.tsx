@@ -48,7 +48,7 @@ import CreatorErrorModal from '../components/CreatorErrorModal';
 import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import Toast from 'react-native-toast-message';
-import { businessApi } from '../../../api/business/business.api';
+import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -134,6 +134,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
+  const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
   const renderCount = useRef(0);
 
   const onFlipCameraPressed = useCallback(() => {
@@ -322,10 +323,11 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
 
   const getAllLinkedSTore = async () => {
     try {
-      const response: any = await businessApi.getLinkedBusinesses();
-      if (response?.data.length) {
+      const result = await linkedBusinessesQuery.refetch();
+      const linkedStore = result.data?.data ?? [];
+      if (linkedStore.length) {
         navigate('LinkStore', {
-          linkedStore: response?.data,
+          linkedStore,
         });
       }
     } catch (error: any) {

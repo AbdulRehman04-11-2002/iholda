@@ -10,25 +10,34 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
 import Toast from 'react-native-toast-message';
-import { selectPendingInvitees } from '../../../store/settings/inviteeSlice';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
-import { useUserProfileActions } from '../../settings/hooks/useUserProfileActions';
 import { useWithdrawFromWalletMutation } from '../../../api/profile/profile.mutation';
 import { getApiErrorMessage } from '../../../api/client/error';
+import { useInviteesQuery } from '../../../api/settings/settings.query';
 
 const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '.'];
 
 export const CashoutProfileScreen = ({ navigation, route }: any) => {
   const [withdrawAmmount, setWithdrawAmmount] = useState('');
-  const { handleGetInvitees } = useUserProfileActions();
-  const pendingInvitees = useSelector(selectPendingInvitees) || [];
+  const inviteesQuery = useInviteesQuery();
+  const pendingInvitees = (() => {
+    const payload: any = inviteesQuery.data;
+    const pending = payload?.data?.pendingInvitees ?? payload?.pendingInvitees;
+    if (Array.isArray(pending)) return pending;
+    const invitees =
+      (Array.isArray(payload?.data) ? payload.data : undefined) ??
+      (Array.isArray(payload?.data?.data) ? payload.data.data : undefined) ??
+      (Array.isArray(payload) ? payload : undefined) ??
+      [];
+    return invitees.filter((u: any) => !u?.isInviterRewarded);
+  })();
   const [account, setAccount] = useState('');
   const [pendingModal, setPendingModal] = useState(false);
   const { user } = useSelector(userSelector);
 
   useEffect(() => {
-    handleGetInvitees();
-  }, []);
+    inviteesQuery.refetch();
+  }, [inviteesQuery.refetch]);
 
   const withdrawMutation = useWithdrawFromWalletMutation();
   const isLoading = withdrawMutation.isPending;

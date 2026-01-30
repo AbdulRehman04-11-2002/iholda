@@ -31,7 +31,6 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 };
 
 function ActivityStackNavigator() {
-  // const { data: user } = useQuery('currentUserProfile', () => Api.getUserProfile());
   // console.log("🚀 ~ file: ActivityStackNavigator.tsx:35 ~ ActivityStackNavigator ~ user:", user)
   const user = useSelector(userSelector);
 

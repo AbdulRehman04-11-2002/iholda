@@ -16,8 +16,7 @@ import { MomentsMoodParams } from '../../../types/MomentsTypes';
 import { getImageLink } from '../helpers/imageHelpers';
 import { EMOTIONS } from '../constants';
 import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
-import { API_BASE_URL } from '../../../api/client/baseUrl';
-import { getAccessToken } from '../../../api/client/authToken';
+import { useCreateMetMultipartMutation } from '../../../api/moments/moments.mutation';
 
 const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -26,30 +25,16 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
   const pressedBtn = useRef<'SKIP' | 'DONE'>();
   const matchedUser = route?.params.matchedUser;
 
-  // const { mutate, isLoading } = useMutation(Api.postMoments);
   const postMomentsParams = useSelector(postMomentsParamsSelector);
   const { data } = useCurrentUserProfileQuery();
   const { reset } = useNavigation<NavigationProp<MomentsStackParamList>>();
-
-  async function postData(url = '', data: FormData) {
-    setIsLoading(true);
-    const accessToken = getAccessToken();
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        // 'Content-Type': 'multipart/form-data',
-        ...(accessToken ? { accessToken } : null),
-      },
-      body: data,
-    });
-    setIsLoading(false);
-    // console.log("🚀 ~ file: MomentsMoodScreen.tsx:43 ~ postData ~ response.json():", await  response.text())
-    return { ...(await response.json()), status: response.status };
-  }
+  const { mutateAsync: createMetMultipartAsync } = useCreateMetMultipartMutation();
 
   const goToMomentsUpload = async () => {
     if (!matchedUser || !data) return;
     if (isLoading) return;
+
+    setIsLoading(true);
 
     let formdata = new FormData();
     const metMedia = postMomentsParams.moments;
@@ -111,26 +96,19 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
     // formdata.append('users', users);
     formdata.append('mood', (moodScale < 0 ? 1 : moodScale).toString());
 
-    const resData = await postData(`${API_BASE_URL}met`, formdata);
+    try {
+      await createMetMultipartAsync(formdata);
+      reset({
+        index: 0,
+        routes: [{ name: 'MomentsUpload', params: matchedUser }],
+      });
+      dispatch(resetState());
+    } catch {
+      alert('Something went wrong');
+    } finally {
+      setIsLoading(false);
+    }
 
-    if (resData.status !== 200) return alert('Something went wrong');
-    reset({
-      index: 0,
-      routes: [{ name: 'MomentsUpload', params: matchedUser }],
-    });
-    dispatch(resetState());
-
-    return;
-
-    // mutate(formdata, {
-    //   onSuccess: data => {
-    //     reset({
-    //       index: 0,
-    //       routes: [{ name: 'MomentsUpload' }],
-    //     });
-    //     dispatch(resetState());
-    //   },
-    // });
   };
 
   return (

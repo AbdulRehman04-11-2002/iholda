@@ -584,7 +584,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   //     channelName,
   //     role: 'publisher',
   //   };
-  //   const response: any = await Api.agoraToken(payload);
   //   console.log(response, 'agora')
   //   dispatch(setStreamToken(response?.data));
   //   setupVideoSDKEngineAndJoin(response?.data);

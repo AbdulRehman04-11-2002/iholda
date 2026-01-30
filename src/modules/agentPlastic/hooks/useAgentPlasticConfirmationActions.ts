@@ -34,7 +34,6 @@ export const useAgentPlasticConfirmationActions = () => {
   const {plasticId, queryId, username} = useSelector(
     plasticsOwnerInformationSelector,
   );
-  // const { mutate, isLoading } = useMutation(Api.decodeQrCode);
   const updatePlasticsSizes = useMutation({ mutationFn: plasticApi.updatePlasticsSizes });
   const approvedPlasticDelivery = useMutation({ mutationFn: plasticApi.approvePlasticDelivery });
 

@@ -24,7 +24,6 @@ const AgentCollectionsScreen = () => {
   const { navigate } = useNavigation<NavigationProp<AgentPlasticStackParamList>>();
   const locationId = agentUser.data?.dropoff_locations?.[0]?.id;
   // const getPlasticsFuture = useQuery(['getPlasticsFuture', locationId], () =>
-  //   Api.getPlasticsFuture({ locationId }),
   // );
   const getPlasticsFuture = useQuery({
     queryKey: ['getPlasticsFuture', locationId],

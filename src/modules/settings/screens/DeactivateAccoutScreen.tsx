@@ -8,7 +8,6 @@ import { height } from '../../../utils/helpers';
 import { useMutation } from '@tanstack/react-query';
 import { storage } from '../../../storage/storage';
 import { useDispatch } from 'react-redux';
-import { setInvitees } from '../../../store/settings/inviteeSlice';
 import { clearUser } from '../../../store/userDataSlice';
 import { resetToken } from '../../../store/auth/userSlice';
 import Toast from 'react-native-toast-message';
@@ -53,7 +52,6 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
       mutateAsync(null)
         .then(() => {
           dispatch(clearUser());
-          dispatch(setInvitees({}));
           dispatch(resetToken());
           try {
             (storage as any).delete?.('tokensAndQueryId');

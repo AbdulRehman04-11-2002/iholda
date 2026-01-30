@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView } from 'react-native';
 import Header from '../../../components/Header/Header';
 import { View, Text, TouchableOpacity } from 'react-native';
@@ -13,18 +13,47 @@ import { selectUser } from '../../../store/userDataSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import { selectInvitedInvitees, selectPendingInvitees } from '../../../store/settings/inviteeSlice';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import Share from 'react-native-share';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
+import { useInviteesQuery } from '../../../api/settings/settings.query';
 
 export const ReferralScreen = ({ navigation }) => {
-  const { handleGetInvitees, handleReferralCopy } = useUserProfileActions();
-  const invitedInvitees = (useSelector(selectInvitedInvitees) || []).slice(0, 5);
-  const pendingInvitees = (useSelector(selectPendingInvitees) || []).slice(0, 5);
+  const { handleReferralCopy } = useUserProfileActions();
+  const inviteesQuery = useInviteesQuery();
+  const { invitedInvitees, pendingInvitees } = useMemo(() => {
+    const payload: any = inviteesQuery.data;
+    const invited =
+      payload?.data?.invitedInvitees ??
+      payload?.invitedInvitees ??
+      [];
+    const pending =
+      payload?.data?.pendingInvitees ??
+      payload?.pendingInvitees ??
+      [];
+
+    if (Array.isArray(invited) || Array.isArray(pending)) {
+      return {
+        invitedInvitees: (Array.isArray(invited) ? invited : []).slice(0, 5),
+        pendingInvitees: (Array.isArray(pending) ? pending : []).slice(0, 5),
+      };
+    }
+
+    const invitees =
+      (Array.isArray(payload?.data) ? payload.data : undefined) ??
+      (Array.isArray(payload?.data?.data) ? payload.data.data : undefined) ??
+      (Array.isArray(payload) ? payload : undefined) ??
+      [];
+
+    return {
+      invitedInvitees: invitees.filter((u: any) => !!u?.isInviterRewarded).slice(0, 5),
+      pendingInvitees: invitees.filter((u: any) => !u?.isInviterRewarded).slice(0, 5),
+    };
+  }, [inviteesQuery.data]);
+
   const invitedInviteesWithEmptyObjects = [...invitedInvitees];
   const pendingInviteesWithEmptyObjects = [...pendingInvitees];
   const [pendingModal, setPendingModal] = useState(false);
@@ -80,9 +109,12 @@ export const ReferralScreen = ({ navigation }) => {
       });
   };
 
-  useEffect(() => {
-    handleGetInvitees();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      inviteesQuery.refetch();
+      return undefined;
+    }, [inviteesQuery.refetch])
+  );
 
   const userData = useSelector(userSelector)?.user;
   return (

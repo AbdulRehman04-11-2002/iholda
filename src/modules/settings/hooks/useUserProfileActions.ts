@@ -2,7 +2,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import { resetToken } from '../../../store/auth/userSlice';
-import { setInvitees } from '../../../store/settings/inviteeSlice';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { storage } from '../../../storage/storage';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -78,7 +77,6 @@ export const useUserProfileActions = () => {
       if (response.success) {
         // Clear user data from Redux store
        dispatch(clearUser());
-    dispatch(setInvitees({}));
     dispatch(resetToken());
     navigation.dispatch(
       CommonActions.reset({
@@ -120,7 +118,6 @@ export const useUserProfileActions = () => {
       
       // Clear user data regardless of response (logout should always clear local data)
       dispatch(clearUser());
-      dispatch(setInvitees({}));
       dispatch(resetToken());
       
       // Delete tokens from storage
@@ -156,7 +153,6 @@ export const useUserProfileActions = () => {
       
       // Even if API call fails, clear local data and navigate to Auth
       dispatch(clearUser());
-      dispatch(setInvitees({}));
       dispatch(resetToken());
       
       // Delete tokens from storage
@@ -182,22 +178,6 @@ export const useUserProfileActions = () => {
       );
       
       return false;
-    }
-  };
-
-  const handleGetInvitees = async () => {
-    try {
-      const response: any = await settingsApi.getInvitees();
-      const invitedInvitees = response?.data?.data?.filter(
-        invitee => invitee.isInviterRewarded === true
-      );
-      const pendingInvitees = response?.data?.data?.filter(
-        invitee => invitee.isInviterRewarded === false
-      );
-      dispatch(setInvitees({ invitedInvitees, pendingInvitees }));
-      console.log('Invitees:', response);
-    } catch (error) {
-      console.error('API Error:', error);
     }
   };
 
@@ -240,7 +220,6 @@ export const useUserProfileActions = () => {
     handleSubmit,
     handleReferralCopy,
     handleDeleteAccount,
-    handleGetInvitees,
     handleAddPaymentAccount,
     logout,
     isLoading,

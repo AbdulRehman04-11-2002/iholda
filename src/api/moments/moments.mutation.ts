@@ -3,6 +3,18 @@ import { authKeys } from '../auth/auth.keys';
 import { momentsApi } from './moments.api';
 import { momentsKeys } from './moments.keys';
 
+export const useCreateMetMultipartMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: momentsApi.createMetMultipart,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: authKeys.currentUserProfile() });
+      queryClient.invalidateQueries({ queryKey: momentsKeys.all() });
+    },
+  });
+};
+
 export const usePostMeetupFromQrMutation = () =>
   useMutation({
     mutationFn: momentsApi.postMeetupFromQr,
@@ -29,4 +41,3 @@ export const useAttemptQuizMutation = () => {
     },
   });
 };
-

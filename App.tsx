@@ -17,7 +17,6 @@ import Contacts from 'react-native-contacts';
 import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import { Platform, PermissionsAndroid } from 'react-native';
 import { notificationPermission } from './src/utils/permissions';
-import Api from './src/services/Api';
 import * as Sentry from '@sentry/react-native';
 import { queryClient } from './src/query/queryClient';
 import { initializeStorage } from './src/storage/storage';

@@ -89,19 +89,18 @@ export const ProductDetailsModal = ({route}) => {
   },[route?.params?.selectedMethod])
 
   // Fetch product details using React Query
-  const { data: productData, isLoading } = useQuery(
-    ['productDetail', productId],
-    () => productsApi.getProductDetail(productId),
-    {
-      gcTime: 0,
-      onSuccess: (data) => {
-        // When data is loaded, select the first variant by default
-        if (data.variants && data.variants.length > 0) {
-          setSelectedVariant(data.variants[0]);
-        }
+  const { data: productData, isLoading } = useQuery({
+    queryKey: ['productDetail', productId],
+    queryFn: () => productsApi.getProductDetail(productId),
+    enabled: !!productId,
+    gcTime: 0,
+    onSuccess: (data: any) => {
+      // When data is loaded, select the first variant by default
+      if (data?.variants && data.variants.length > 0) {
+        setSelectedVariant(data.variants[0]);
       }
-    }
-  );
+    },
+  });
 
   const handleAddToCart = () => {
     if (!selectedVariant) {

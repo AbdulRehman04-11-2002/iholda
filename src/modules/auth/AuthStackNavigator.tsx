@@ -24,8 +24,6 @@ import BuyRequestScreen from '../CartActivity/screens/BuyRequestScreen';
 import GiftScreen from '../CartActivity/screens/GiftScreen';
 import ProductDetailScreen from '../feed/screens/ProductDetailScreen';
 import CheckoutScreen from '../CartActivity/components/CheckoutScreen';
-import Join2SaveScreen from './screens/Join2SaveScreen';
-import Join2SaveDetails from './screens/Join2SaveDetails';
 
 export type AuthStackParamList = {
   Welcome: undefined;

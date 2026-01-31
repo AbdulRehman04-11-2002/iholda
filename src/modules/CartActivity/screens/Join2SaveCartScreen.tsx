@@ -5,8 +5,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 import { productsApi } from '../../../api/products/products.api';
 
-const Join2SaveCartScreen = ({route, navigation}: any) => {
-  const {productData, selectedVariant, joinToSaveId} = route.params;
+const Join2SaveCartScreen = ({ route, navigation }: any) => {
+  const { productData, selectedVariant, joinToSaveId } = route.params;
   const [quantity, setQuantity] = useState(1);
   const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
 
@@ -34,28 +34,29 @@ const Join2SaveCartScreen = ({route, navigation}: any) => {
       Alert.alert('Terms', 'Please agree to the terms before proceeding');
       return;
     }
-  
+
     try {
       // Extract shop ID - handle both string and Shop object
-      const shopId = typeof productData?.product?.shop === 'string' 
-        ? productData.product.shop 
-        : productData?.product?.shop?._id;
-      
-      console.log(joinToSaveId, shopId, 'params')
-      
+      const shopId =
+        typeof productData?.product?.shop === 'string'
+          ? productData.product.shop
+          : productData?.product?.shop?._id;
+
+      console.log(joinToSaveId, shopId, 'params');
+
       if (!joinToSaveId) {
         Alert.alert('Error', 'Join2Save group ID is missing');
         return;
       }
-      
+
       const response: any = await productsApi.joinToSaveGroup(joinToSaveId, shopId);
       console.log(response, 'responseData');
-  
+
       // Add safer navigation with optional chaining and fallback
       if (response.status && response.joinToSaveItem) {
         Alert.alert('Success', response.message);
-        navigation.navigate('Join2SaveGroupScreen', { 
-          selectedVariant: selectedVariant?._id
+        navigation.navigate('Join2SaveGroupScreen', {
+          selectedVariant: selectedVariant?._id,
         });
       } else {
         Alert.alert('Error', response.message || 'Failed to join Join2Save group');
@@ -82,18 +83,18 @@ const Join2SaveCartScreen = ({route, navigation}: any) => {
         <ScrollView className="flex-1">
           {/* Product Item */}
           <View className="flex-row p-4 border-b border-gray-200">
-            <Image 
-              source={{ uri: selectedVariant?.image?.[0] || 'https://picsum.photos/200' }} 
-              className="w-20 h-20 mr-4 rounded-md" 
+            <Image
+              source={{ uri: selectedVariant?.image?.[0] || 'https://picsum.photos/200' }}
+              className="w-20 h-20 mr-4 rounded-md"
               resizeMode="cover"
             />
-            <View className='flex-1 justify-between my-1'>
+            <View className="flex-1 justify-between my-1">
               <View className="flex-row justify-between">
                 <Text className="text-base font-semibold">
                   {productData?.product?.name || 'Product'}
                 </Text>
                 <View className="">
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     className="bg-red-600 p-[1px] rounded-full"
                     onPress={handleRemoveProduct}
                   >
@@ -102,18 +103,16 @@ const Join2SaveCartScreen = ({route, navigation}: any) => {
                 </View>
               </View>
               <View className="flex-row justify-between">
-                <Text className="text-base font-semibold">
-                  {selectedVariant?.price || 0} CFA
-                </Text>
-                <View className="flex-row space-x-2">
-                  <TouchableOpacity 
+                <Text className="text-base font-semibold">{selectedVariant?.price || 0} CFA</Text>
+                <View className="flex-row items-center">
+                  <TouchableOpacity
                     onPress={() => handleQuantityChange(quantity - 1)}
                     className="p-1 border border-gray-300 rounded-full"
                   >
                     <Icon name="remove" color="black" size={16} />
                   </TouchableOpacity>
-                  <Text className="text-base">{quantity}</Text>
-                  <TouchableOpacity 
+                  <Text className="text-base mx-2">{quantity}</Text>
+                  <TouchableOpacity
                     onPress={() => handleQuantityChange(quantity + 1)}
                     className="p-1 border border-gray-300 rounded-full"
                   >
@@ -124,7 +123,7 @@ const Join2SaveCartScreen = ({route, navigation}: any) => {
             </View>
           </View>
         </ScrollView>
-        
+
         {/* Fixed Bottom Section */}
         <View className="absolute bottom-0 left-0 right-0">
           {/* Payment Method */}
@@ -141,26 +140,38 @@ const Join2SaveCartScreen = ({route, navigation}: any) => {
 
           {/* Terms Checkbox */}
           <View className="p-4 border-b border-gray-200 bg-white">
-            <TouchableOpacity 
+            <TouchableOpacity
               className="flex-row items-center"
               onPress={() => setIsAgreedToTerms(!isAgreedToTerms)}
             >
-              <View 
+              <View
                 className={`w-5 h-5 items-center justify-center border border-gray-300 mr-2 ${
                   isAgreedToTerms ? 'bg-blue-500' : 'bg-white'
                 }`}
               >
-                {isAgreedToTerms && <MaterialIcon name='check' size={18}/>}
-               </View> 
+                {isAgreedToTerms && <MaterialIcon name="check" size={18} />}
+              </View>
               <Text>By ticking this box, you agree to these terms.</Text>
             </TouchableOpacity>
-            
+
             <View className="mt-2 space-y-1">
-              <Text className="text-xs text-gray-600">1. Your payment secures and starts the group buy but does not guarantee the advertised discount.</Text>
-              <Text className="text-xs text-gray-600">2. The discount applies only when the required number of participants join within the buying period.</Text>
-              <Text className="text-xs text-gray-600">3. If the group size isn't met, all payments will be fully refunded.</Text>
-              <Text className="text-xs text-gray-600">4. Join2Save Price does not include delivery fee.</Text>
-              <Text className="text-xs text-gray-600">5. Group creators are responsible for inviting others to join. Read more</Text>
+              <Text className="text-xs text-gray-600">
+                1. Your payment secures and starts the group buy but does not guarantee the
+                advertised discount.
+              </Text>
+              <Text className="text-xs text-gray-600">
+                2. The discount applies only when the required number of participants join within
+                the buying period.
+              </Text>
+              <Text className="text-xs text-gray-600">
+                3. If the group size isn't met, all payments will be fully refunded.
+              </Text>
+              <Text className="text-xs text-gray-600">
+                4. Join2Save Price does not include delivery fee.
+              </Text>
+              <Text className="text-xs text-gray-600">
+                5. Group creators are responsible for inviting others to join. Read more
+              </Text>
             </View>
           </View>
 
@@ -180,16 +191,12 @@ const Join2SaveCartScreen = ({route, navigation}: any) => {
             </View>
 
             {/* Pay & Start Join2Save Button */}
-            <TouchableOpacity 
-              className={`mt-4 p-4 rounded-full ${
-                isAgreedToTerms ? 'bg-black' : 'bg-gray-300'
-              }`}
+            <TouchableOpacity
+              className={`mt-4 p-4 rounded-full ${isAgreedToTerms ? 'bg-black' : 'bg-gray-300'}`}
               disabled={!isAgreedToTerms}
               onPress={handleStartJoin2Save}
             >
-              <Text className="text-center text-white font-semibold">
-                Pay & start Join2Save
-              </Text>
+              <Text className="text-center text-white font-semibold">Pay & start Join2Save</Text>
             </TouchableOpacity>
           </View>
         </View>

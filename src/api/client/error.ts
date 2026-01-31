@@ -5,6 +5,9 @@ export const getApiErrorMessage = (error: unknown, fallback = 'Something went wr
     const data = error.response?.data as any;
     if (typeof data === 'string' && data.trim().length) return data;
     if (data?.message) return String(data.message);
+    if (typeof data?.data === 'string' && data.data.trim().length) return String(data.data);
+    if (data?.data?.message) return String(data.data.message);
+    if (data?.data?.msg) return String(data.data.msg);
     if (data?.msg) return String(data.msg);
     return fallback;
   }
@@ -21,4 +24,3 @@ export const getApiErrorMessage = (error: unknown, fallback = 'Something went wr
 
   return fallback;
 };
-

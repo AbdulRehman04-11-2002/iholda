@@ -5,7 +5,6 @@ import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { text } from '../../../theme/text';
-import { getHitSlop, parseApiError } from '../../../utils/helpers';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';

@@ -34,7 +34,7 @@ const DiscountUserSelect = ({ route, navigation }: any) => {
         <View key={i} className="flex-row items-center mb-5">
           <Image
             source={{
-              uri: getImageLink(item?.user?.photo?.mediaId),
+              uri: item?.user?.photo,
             }}
             resizeMode="cover"
             className="h-14 w-14 rounded-full"

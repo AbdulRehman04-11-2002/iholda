@@ -78,14 +78,17 @@ const BasketScreen = ({ }) => {
   };
 
   const renderItem = ({ item }) => {
+    console.log(item, 'itemCheck');
     return(
     <View className="flex-row items-center rounded-2xl py-2 px-4 border-b border-gray-200 bg-[#F4F4F4] mb-3">
       {/* Selection Radio Button */}
       <TouchableOpacity 
         onPress={() => handleToggleSelectItem(item._id, item.variantId)} 
-        className="mr-4"
+        className="mr-4 w-6 h-6 justify-center items-center"
       >
-        <View className={`w-6 h-6 rounded-full border border-gray-400 ${item.selected ? "bg-black" : "bg-white"}`} />
+        <View className="w-6 h-6 rounded-full border-2 border-gray-400 justify-center items-center bg-white">
+          {item.selected && <View className="w-3 h-3 rounded-full bg-black" />}
+        </View>
       </TouchableOpacity>
 
       {/* Product Image */}
@@ -143,7 +146,9 @@ const BasketScreen = ({ }) => {
 
         {/* Select All Radio Button */}
         <TouchableOpacity onPress={handleToggleSelectAll} className="flex-row items-center p-4">
-          <View className={`w-6 h-6 rounded-full border border-gray-400 mr-2 ${selectAll ? "bg-black" : "bg-white"}`} />
+          <View className="w-6 h-6 rounded-full border-2 border-gray-400 justify-center items-center mr-2 bg-white">
+            {selectAll && <View className="w-3 h-3 rounded-full bg-black" />}
+          </View>
           <Text className="text-lg font-bold">All</Text>
         </TouchableOpacity>
 

@@ -27,7 +27,7 @@ import { setOtherUserProfileId } from '../../../store/uiSlice';
 import FriendTreeActivity from '../components/FriendTreeActivity';
 import LiveUsersList from '../components/LiveUsersList';
 import { sW } from '../../../utils/helpers';
-import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import Modal from 'react-native-modal';
 import Icons from '../../../components/Icons';
 import { Calendar } from 'react-native-calendars';
 import AntDesign from 'react-native-vector-icons/AntDesign';
@@ -603,9 +603,7 @@ const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filteredOrders, setFilteredOrders] = useState([]);
-
-  const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => ['45%', '50%'], []);
+  const [calendarVisible, setCalendarVisible] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -631,11 +629,14 @@ const Orders = () => {
     try {
       setLoading(true);
       const response: any = await cartApi.getUserOrders();
-      const data = response?.data ?? response;
+      // API returns { statusCode, message, data: [ orders ] }
+      const data = Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : [];
       setOrders(data);
       setFilteredOrders(data);
     } catch (error) {
       console.error('Error fetching orders:', error);
+      setOrders([]);
+      setFilteredOrders([]);
     } finally {
       setLoading(false);
     }
@@ -684,17 +685,17 @@ const Orders = () => {
     }
   };
 
-  const handleOpenBottomSheet = useCallback(() => {
-    bottomSheetModalRef.current?.present();
+  const handleOpenCalendar = useCallback(() => {
+    setCalendarVisible(true);
   }, []);
 
-  const handleCloseBottomSheet = useCallback(() => {
-    bottomSheetModalRef.current?.dismiss();
+  const handleCloseCalendar = useCallback(() => {
+    setCalendarVisible(false);
   }, []);
 
   const handleDayPress = (day: any) => {
     setSelectedDate(day.dateString);
-    handleCloseBottomSheet();
+    setCalendarVisible(false);
   };
 
   const handleViewPress = orderId => {
@@ -758,19 +759,17 @@ const Orders = () => {
           {getOrderIcon(orderType)}
           <View className="ml-2">
             <Text className="text-[#5d5d5d] text-20 font-semibold">
-              {
-                orderType === 'Gift Order'
-                  ? 'Gift Order 🎁'
-                  : orderType === 'Wish Granted'
+              {orderType === 'Gift Order'
+                ? 'Gift Order 🎁'
+                : orderType === 'Wish Granted'
                   ? 'Wish Granted ⭐'
                   : orderType === 'Join2Save'
-                  ? 'Join2Save'
-                  : null
-                //  `Order #${item.orderNumber.toString().padStart(4, '0')}`
-              }
+                    ? 'Join2Save'
+                    : `Order #${item.orderNumber != null ? String(item.orderNumber).padStart(4, '0') : item._id?.slice(-6) ?? '—'}`}
             </Text>
             <Text className="text-[#5d5d5d] text-10">
-              Your order has been placed
+              {item.orderStatus ?? 'Your order has been placed'}
+              {item.items?.length ? ` · ${item.items.length} item${item.items.length !== 1 ? 's' : ''}` : ''}
               <Text className="text-[#FD0000]"> {timeAgo}</Text>
             </Text>
           </View>
@@ -802,70 +801,76 @@ const Orders = () => {
   };
 
   return (
-    <BottomSheetModalProvider>
-      <View>
-        <View className="flex-row justify-between items-center content-center my-3">
-          <Text className="mt-2">{formatDate()}</Text>
-          <View className="flex-row justify-between items-center content-center">
-            <Text className="text-[#B5B5B5]">{!selectedDate ? 'select date' : selectedDate}</Text>
-            <TouchableOpacity
-              onPress={handleOpenBottomSheet}
-              style={{ backgroundColor: '#389DD6', padding: 4, marginLeft: 5, borderRadius: 4 }}
-            >
-              <AntDesign name="down" color={'#fff'} size={6} />
+    <View>
+      <View className="flex-row justify-between items-center content-center my-3">
+        <Text className="mt-2">{formatDate()}</Text>
+        <TouchableOpacity
+          onPress={handleOpenCalendar}
+          activeOpacity={0.8}
+          className="flex-row justify-between items-center content-center"
+          hitSlop={{ top: 16, bottom: 16, left: 16, right: 16 }}
+        >
+          <Text className="text-[#B5B5B5]">{!selectedDate ? 'select date' : selectedDate}</Text>
+          <View style={{ backgroundColor: '#389DD6', padding: 4, marginLeft: 5, borderRadius: 4 }}>
+            <AntDesign name="down" color="#fff" size={6} />
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      {loading ? (
+        <ActivityIndicator color="#30C04F" size="large" style={{ marginTop: 20 }} />
+      ) : filteredOrders?.length === 0 ? (
+        <View className="items-center justify-center py-8">
+          <Text className="text-[#5d5d5d] text-16">No orders found for this date</Text>
+        </View>
+      ) : (
+        <FlatList
+          keyExtractor={item => item._id}
+          data={filteredOrders}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchOrders} />}
+        />
+      )}
+
+      <Modal
+        isVisible={calendarVisible}
+        onBackdropPress={handleCloseCalendar}
+        onBackButtonPress={handleCloseCalendar}
+        style={{ margin: 20, justifyContent: 'center' }}
+        backdropOpacity={0.5}
+      >
+        <View style={{ backgroundColor: '#fff', borderRadius: 12, padding: 20 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: 12,
+            }}
+          >
+            <View />
+            <Text style={{ fontSize: 16, fontWeight: '600', color: 'black' }}>Choose Date</Text>
+            <TouchableOpacity onPress={handleCloseCalendar} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+              <Icons.CrossIcon height={20} />
             </TouchableOpacity>
           </View>
-        </View>
-
-        {loading ? (
-          <ActivityIndicator color="#30C04F" size="large" style={{ marginTop: 20 }} />
-        ) : filteredOrders?.length === 0 ? (
-          <View className="items-center justify-center py-8">
-            <Text className="text-[#5d5d5d] text-16">No orders found for this date</Text>
-          </View>
-        ) : (
-          <FlatList
-            keyExtractor={item => item._id}
-            data={filteredOrders}
-            renderItem={renderItem}
-            showsVerticalScrollIndicator={false}
-            refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchOrders} />}
+          <Calendar
+            onDayPress={handleDayPress}
+            markedDates={
+              selectedDate
+                ? {
+                    [selectedDate]: {
+                      selected: true,
+                      selectedColor: '#389DD6',
+                      selectedTextColor: '#fff',
+                    },
+                  }
+                : undefined
+            }
           />
-        )}
-
-        <BottomSheetModal
-          ref={bottomSheetModalRef}
-          snapPoints={snapPoints}
-          handleIndicatorStyle={{ display: 'none' }}
-          backgroundStyle={{ backgroundColor: '#fff', marginHorizontal: 8, borderRadius: 12 }}
-        >
-          <View style={{ paddingHorizontal: 20 }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View />
-              <Text style={{ fontSize: 10, fontWeight: '600', color: 'black' }}>Choose Date</Text>
-              <TouchableOpacity onPress={handleCloseBottomSheet}>
-                <Icons.CrossIcon height={20} />
-              </TouchableOpacity>
-            </View>
-            <Calendar
-              onDayPress={handleDayPress}
-              markedDates={{
-                [selectedDate]: {
-                  selected: true,
-                  disableTouchEvent: true,
-                  selectedDotColor: 'orange',
-                },
-              }}
-            />
-          </View>
-        </BottomSheetModal>
-      </View>
-    </BottomSheetModalProvider>
+        </View>
+      </Modal>
+    </View>
   );
 };

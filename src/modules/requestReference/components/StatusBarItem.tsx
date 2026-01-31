@@ -37,41 +37,56 @@ const StatusBarItem: React.FC<StatusBarItemProps> = ({
     }
   };
 
+  const content = (
+    <>
+      {subText ? (
+        <View className="flex-row items-center gap-[18px]">
+          <Text>{title}</Text>
+          <Text
+            className={`text-[15px] ${
+              subTextColor ? `text-[${subTextColor}]` : 'text-[#FF0000]'
+            }`}>
+            {subText}
+          </Text>
+        </View>
+      ) : (
+        <Text>{title}</Text>
+      )}
+      {loading ? (
+        <ActivityIndicator size="small" color="#0000ff" />
+      ) : status === 'completed' ? (
+        <Octicons name="check-circle-fill" color="#01d34f" size={24} />
+      ) : status === 'pending' ? (
+        <Text className="italic text-[#fe822f]">Pending</Text>
+      ) : crossIcon ? (
+        <AntDesign name="closecircle" color="#4a4a4a" size={24} />
+      ) : (
+        <View className={`${opacity && 'opacity-[0.5]'}`}>
+          <AntDesign name="rightcircle" color="#4a4a4a" size={24} />
+        </View>
+      )}
+    </>
+  );
+
   return (
     <>
       {!lock ? (
-        <Pressable
-          className={`bg-gray-200 justify-between flex-row h-20 items-center px-5 mb-2 ${
-            spacing ? `mt-[${spacing}px]` : 'my-2'
-          } rounded-xl`}
-          onPress={handlePress}>
-          {subText ? (
-            <View className="flex-row items-center gap-[18px]">
-              <Text>{title}</Text>
-              <Text
-                className={`text-[15px] ${
-                  subTextColor ? `text-[${subTextColor}]` : 'text-[#FF0000]'
-                }`}>
-                {subText}
-              </Text>
-            </View>
-          ) : (
-            <Text>{title}</Text>
-          )}
-          {loading ? (
-            <ActivityIndicator size="small" color="#0000ff" />
-          ) : status === 'completed' ? (
-            <Octicons name="check-circle-fill" color="#01d34f" size={24} />
-          ) : status === 'pending' ? (
-            <Text className="italic text-[#fe822f]">Pending</Text>
-          ) : crossIcon ? (
-            <AntDesign name="closecircle" color="#4a4a4a" size={24} />
-          ) : (
-            <View className={`${opacity && 'opacity-[0.5]'}`}>
-              <AntDesign name="rightcircle" color="#4a4a4a" size={24} />
-            </View>
-          )}
-        </Pressable>
+        onPress != null ? (
+          <Pressable
+            className={`bg-gray-200 justify-between flex-row h-20 items-center px-5 mb-2 ${
+              spacing ? `mt-[${spacing}px]` : 'my-2'
+            } rounded-xl`}
+            onPress={handlePress}>
+            {content}
+          </Pressable>
+        ) : (
+          <View
+            className={`bg-gray-200 justify-between flex-row h-20 items-center px-5 mb-2 ${
+              spacing ? `mt-[${spacing}px]` : 'my-2'
+            } rounded-xl`}>
+            {content}
+          </View>
+        )
       ) : (
         <Pressable
           className="bg-gray-200 justify-between flex-row h-20 items-center px-5 my-2 rounded-xl opacity-[0.5]"

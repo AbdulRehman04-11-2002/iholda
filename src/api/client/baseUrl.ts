@@ -1,6 +1,6 @@
 import { BASE_URL } from '@env';
 
-const DEFAULT_BASE = 'https://ihold.yameenyousuf.com';
+const DEFAULT_BASE = 'https://iholda-staging.scalethemod.online';
 
 const ensureTrailingSlash = (value: string) => (value.endsWith('/') ? value : `${value}/`);
 

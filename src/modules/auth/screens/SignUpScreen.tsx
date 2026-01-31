@@ -63,13 +63,17 @@ const SignUpScreen = ({ route }: any) => {
           }
         },
         onError: (error: any) => {
+          console.log(error, 'error');
           if (error.message === 'cannot generate OTP within 10 minutes') {
             const updatedAt = error.data?.updatedAt;
-
             navigate('ConfirmOtp', {
               email,
               updatedAt,
               otp: error.data?.otp,
+            });
+          } else if(error.message === 'Email is already registered') {
+            navigate('SignIn', {
+              email,
             });
           } else {
             setErrorText(error.message);

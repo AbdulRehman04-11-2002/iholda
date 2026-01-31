@@ -116,6 +116,7 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
               title="Continue"
               customContainerClass={'w-60 py-2 border-0 bg-black'}
               customTextClass={'text-white font-normal'}
+              extraStyles={{ backgroundColor: '#000', borderColor: '#000' }}
               onPress={() => {
                 setVisible(true);
               }}
@@ -143,21 +144,25 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
                   ? 'Are you sure you want to deactivate your account?'
                   : 'Are you sure you want to delete your account?'}
               </Text>
-              <View className="flex-row w-full justify-between">
-                <CustomReferenceButton
-                  title="CANCEL"
-                  customContainerClass={'w-32 px-0'}
-                  extraStyles={{ borderWidth: 3, borderColor: 'black' }}
-                  customTextClass={'text-base'}
+              <View className="flex-row w-full justify-between mt-6 gap-4">
+                <TouchableOpacity
                   onPress={onClose}
-                />
-                <CustomReferenceButton
-                  title="YES"
-                  customContainerClass={'w-32 px-0 bg-black'}
-                  extraStyles={{ borderWidth: 0, borderColor: 'none' }}
-                  customTextClass={'text-base text-white'}
+                  activeOpacity={0.8}
+                  className="flex-1 items-center justify-center py-3 rounded-full border-2 border-black bg-white"
+                >
+                  <Text className="text-base font-semibold text-black" numberOfLines={1}>
+                    CANCEL
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
                   onPress={handleYesPress}
-                />
+                  activeOpacity={0.8}
+                  className="flex-1 items-center justify-center py-3 rounded-full bg-black"
+                >
+                  <Text className="text-base font-semibold text-white" numberOfLines={1}>
+                    YES
+                  </Text>
+                </TouchableOpacity>
               </View>
             </Animated.View>
           </View>

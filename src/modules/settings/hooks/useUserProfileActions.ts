@@ -10,6 +10,8 @@ import { clearUser } from '../../../store/userDataSlice';
 import { useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '../../../api/settings/settings.api';
 import { clearStoredTokens } from '../../../api/client/authToken';
+import { getApiErrorMessage } from '../../../api/client/error';
+import axios from 'axios';
 import { authKeys } from '../../../api/auth/auth.keys';
 
 export const useUserProfileActions = () => {
@@ -38,16 +40,18 @@ export const useUserProfileActions = () => {
       }
     } catch (err) {
       console.log('🚀 ~ handleSubmit ~ err:', err);
-      const error = JSON.parse(err.message);
-      if (error.message === 'Old password is incorrect') {
-        toast.error('Current Pin is incorrect');
-      } else {
-        toast.error(
-          error.message?.includes('contains an invalid value')
+      const message = getApiErrorMessage(err, 'Unexpected error occurred');
+      const apiData = axios.isAxiosError(err) ? (err.response?.data as any) : undefined;
+      const dataMessage = apiData?.data?.message ?? apiData?.message ?? message;
+      const displayMessage =
+        dataMessage === 'Invalid old password' || dataMessage === 'Old password is incorrect'
+          ? 'Current password is incorrect'
+          : dataMessage?.includes('contains an invalid value')
             ? 'Password is too basic'
-            : 'Unexpected error occurred'
-        );
-      }
+            : typeof dataMessage === 'string' && dataMessage.trim()
+              ? dataMessage
+              : 'Unexpected error occurred';
+      toast.error(displayMessage);
     }
   };
 

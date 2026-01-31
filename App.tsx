@@ -13,7 +13,6 @@ import { StripeProvider } from '@stripe/stripe-react-native';
 import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
-import { createMMKV, MMKV } from 'react-native-mmkv';
 import { notificationPermission } from './src/utils/permissions';
 import * as Sentry from '@sentry/react-native';
 import { queryClient } from './src/query/queryClient';

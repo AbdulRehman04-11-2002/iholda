@@ -14,7 +14,7 @@ import { treeApi } from '../../../api/profile/profile.api';
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId, notification }: any = params || {};
-  
+
   const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
   console.log(selectedNotification, 'selectedNotification');
   const isSmallScreen = height < 700;
@@ -28,12 +28,12 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         });
         // console.log("result reject",result)
         if (status === 'rejected') {
-         navigation.goBack()
+          navigation.goBack();
           return;
         }
         navigation.navigate('PlantFriendTree', { treeId, notification });
         return;
-      } catch (error:any) {
+      } catch (error: any) {
         console.log('🚀 ~ handleStatusPress ~ error:', error);
         let errorMessage = 'Something went wrong, try again.';
         const errorObject = JSON.parse(error?.message || '');
@@ -64,17 +64,13 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         }
       />
       <View
-        className={`flex-1 items-center justify-between ${
-          isSmallScreen ? 'my-16' : 'mt-32 mb-36'
-        }`}>
+        className={`flex-1 items-center justify-between ${isSmallScreen ? 'my-16' : 'mt-32 mb-36'}`}
+      >
         <View>
           <Text className="text-center text-2xl font-bold mb-10">Do you know</Text>
           <View>
             <CustomProfileAvatar
-              photo={
-                selectedNotification?.sender?.photo &&
-                selectedNotification?.sender?.photo
-              }
+              photo={selectedNotification?.sender?.photo && selectedNotification?.sender?.photo}
               size={140}
               userName={selectedNotification.sender.userName}
               extraStyles={{ borderWidth: 4, borderColor: 'rgb(54 83 20)' }}
@@ -91,13 +87,13 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
           <View className="flex-row justify-center">
             <CustomReferenceButton
               title={'Reject'}
-              customContainerClass={'bg-red-900 border-0 px-10 mr-4 py-1.5'}
+              customContainerClass={'bg-[#7e1e1c] border-0 px-10 mr-4 py-1.5'}
               customTextClass={'text-white text-sm py-0 my-0 font-normal'}
               onPress={() => handleStatusPress('rejected')}
             />
             <CustomReferenceButton
               title={'Accept'}
-              customContainerClass={'bg-lime-900 border-0 px-8 ml-4 py-1.5'}
+              customContainerClass={'bg-[#365213] border-0 px-8 ml-4 py-1.5'}
               customTextClass={'text-white text-sm py-0 my-0 font-normal'}
               onPress={() => handleStatusPress('accepted')}
             />

@@ -8,6 +8,7 @@ import { useBookmarksInfiniteQuery, useUserMomentsInfiniteQuery, useUserPostsInf
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useIsFocused } from '@react-navigation/native';
+import { text } from '../../../theme/text';
 
 interface Props {
   followers: string;
@@ -141,6 +142,11 @@ const Profile = ({
           />
           <View className="border-[0.5px] border-black-o-10" />
           <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={handlePressTabItem} />
+          {activeIndex === 2 ? (
+            <Text className={text({ type: 'b16', class: 'px-4 pt-3 pb-2 font-semibold text-gray-500' })}>
+              {userName ? `@${userName}'s Wish list` : 'Wish list'}
+            </Text>
+          ) : null}
         </>
       }
       ListEmptyComponent={renderEmptyComponent}

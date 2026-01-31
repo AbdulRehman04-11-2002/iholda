@@ -1,6 +1,6 @@
 import { storage } from '../../storage/storage';
 
-export type StoredTokens = { accessToken: string; refreshToken: string };
+type StoredTokens = { accessToken: string; refreshToken: string };
 
 const TOKENS_KEY = 'tokensAndQueryId';
 

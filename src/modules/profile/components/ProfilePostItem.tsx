@@ -25,6 +25,25 @@ const ProfilePostItem = ({
 }: Props) => {
   const navigation = useNavigation(); // Use navigation hook
 
+  const firstImageValue = (imageField: any): string | undefined => {
+    if (!imageField) return undefined;
+    if (typeof imageField === 'string') return imageField;
+    if (Array.isArray(imageField) && imageField.length > 0) {
+      const first = imageField[0];
+      if (typeof first === 'string') return first;
+      if (first && typeof first === 'object' && typeof first.mediaId === 'string') return first.mediaId;
+    }
+    if (typeof imageField === 'object' && typeof imageField.mediaId === 'string') return imageField.mediaId;
+    return undefined;
+  };
+
+  const resolveImageUri = (value?: string) => {
+    if (!value) return getImageLink();
+    // If it's already a URL, use it directly. Otherwise treat it as a Cloudflare image id.
+    if (/^https?:\/\//i.test(value)) return value;
+    return getImageLink(value);
+  };
+
   // Handle product detail navigation for wishlist
   const handleProductDetailNavigation = (data: any) => {
     console.log(userName , 'userName')
@@ -37,25 +56,20 @@ const ProfilePostItem = ({
 
   // Wishlist specific rendering
   if (activeIndex === 2) {
-    // Determine the product details
-    const productDetails = item?.product?.product || item?.product;
-    const productImage = productDetails?.image?.mediaId || '';
-    const productName = productDetails?.name || 'Wishlist Item';
-    const productPrice = item?.product?.price || 'N/A';
+    // API shape varies: `item.product` is often a variant with `.product` as the product entity.
+    const productVariant = item?.product;
+    const productDetails = productVariant?.product || item?.product;
+
+    const imageCandidate =
+      firstImageValue(productVariant?.image) ??
+      firstImageValue(productDetails?.image) ??
+      firstImageValue(productVariant?.product?.image);
+
+    const productName = productDetails?.name || productVariant?.product?.name || 'Wishlist Item';
+    const productPrice = productVariant?.price ?? item?.product?.price ?? 'N/A';
 
     return (
       <View>
-        {userName ? (
-          <Text 
-            className={text({ type: 'b16', class: 'px-4 pb-2 font-semibold text-gray-500' })}
-          >
-            @{userName}'s Wish list
-          </Text>
-        ) : <Text 
-        className={text({ type: 'b16', class: 'px-4 pb-2 font-semibold text-gray-500' })}
-      >
-        Wish list
-      </Text>}
         <View
           style={[
             {
@@ -83,7 +97,7 @@ const ProfilePostItem = ({
               <Image
                 className="h-full w-full rounded-lg"
                 source={{
-                  uri: getImageLink(productImage),
+                  uri: resolveImageUri(imageCandidate),
                 }}
                 resizeMode="cover"
               />

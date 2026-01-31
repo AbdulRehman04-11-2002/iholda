@@ -37,6 +37,7 @@ import MessageModal from "../components/MessageModal";
 import StripePaymentModal from "../components/StripePaymentModal";
 import PaystackPaymentModal from "../components/PaystackPaymentModal";
 import { userSelector } from "../../../store/auth/userSelectors";
+import { getImageLink } from "../../moments/helpers/imageHelpers";
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -76,6 +77,11 @@ const CheckoutScreen = ({ route }) => {
     }
   }, [directPurchase, directProduct]);
 
+  const resolveImageUri = (value?: string) => {
+    if (!value) return getImageLink();
+    if (/^https?:\/\//i.test(value)) return value;
+    return getImageLink(value);
+  };
 
   
   // Determine which items to show
@@ -341,7 +347,7 @@ const CheckoutScreen = ({ route }) => {
   const renderProduct = (item, index) => (
     <View key={`${item._id || index}-${item.variantId || index}`} className="flex-row items-center p-3 border-b border-gray-200 bg-[#F4F4F4] mb-3 rounded-2xl">
       {/* Product Image */}
-      <Image source={{ uri: item.image }} className="w-20 h-20 rounded-lg mr-4" />
+      <Image source={{ uri: resolveImageUri(item.image) }} className="w-20 h-20 rounded-lg mr-4" />
       
       {/* Product Info */}
       <View className="flex-1">

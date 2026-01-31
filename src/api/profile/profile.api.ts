@@ -1,8 +1,11 @@
 import { api } from '../client/api';
+import type { UserProfileResponseType } from '../../types/AuthTypes';
 
 export const profileApi = {
   getUserProfile: async (userId?: string) => {
-    const response = await api.get('/user', { params: userId ? { userId } : undefined });
+    const response = await api.get<UserProfileResponseType>('/user', {
+      params: userId ? { userId } : undefined,
+    });
     return response.data;
   },
 

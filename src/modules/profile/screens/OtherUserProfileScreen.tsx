@@ -10,7 +10,6 @@ import Community from '../containers/Community';
 import Profile from '../containers/Profile';
 import Shared from '../containers/Shared';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { SignInResponseType } from '../../../types/AuthTypes';
 import { Slide } from '../containers/Slide';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
@@ -38,7 +37,7 @@ const OtherUserProfileScreen = () => {
   const isFocused = useIsFocused();
   console.log(otherUserProfileId, 'otherUserProfileId');
   const userQuery = useUserProfileQuery(otherUserProfileId);
-  const data = userQuery.data as SignInResponseType | undefined;
+  const data = userQuery.data;
   const userNotFound = (userQuery.error as any)?.response?.status === 404;
 
   useEffect(() => {

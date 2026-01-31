@@ -17,79 +17,105 @@ export enum VerifyOTPMessage {
   OTP_NOT_FOUND = 'OTP not found',
 }
 
-export type SignInResponseType = {
-  accessToken: string;
-  code: number;
-  data: SignInResponseDataType;
-  msg: string;
-  refreshToken: string;
-  status: boolean;
+export type GeoPoint = {
+  type: 'Point';
+  coordinates: [number, number];
 };
 
-type SignInResponseDataType = {
-  isReferred: boolean;
-  user: User;
+export type BasicVerificationType = {
+  isVerified?: boolean;
+  verifiedAt?: string;
+  [key: string]: unknown;
+} | null;
+
+export type LinkedPaymentAccount = {
+  id?: string;
+  number?: string;
+  default?: string | boolean;
+  confirmNumber?: string;
+  provider?: string;
+};
+
+export type UserSocialLink = {
+  platform: string;
+  link: string | null;
 };
 
 export type User = {
   _id: string;
-  address: string | null;
-  basicVerification: { isVerified: boolean } | null;
-  bio: string | null;
-  blockedUsers: string[];
-  bookmarkedCartpoShops: string[];
-  bookmarks: string[];
-  countryCode: string;
-  cowries: number;
-  cp: number;
-  createdAt: string;
-  dateJoined: string;
-  deactivated: boolean;
+  userName: string;
   email: string;
   firstName: string | null;
-  followers: string[];
-  followersCount: number;
-  following: string[];
-  followingCount: number;
-  influences: number;
-  invitedBy: string | null;
+  lastName: string | null;
+  bio: string | null;
+  photo?: string | null;
+  selfieUrl: string | null;
+  userQrCode: string;
+  role: string;
+  address: string | null;
+  countryCode: string;
+  location: GeoPoint;
+  online: boolean;
   isActive: boolean;
-  isCommunityVerified: string | null;
+  deactivated: boolean;
   isDeleted: boolean;
   isInviterRewarded: boolean;
-  isLocalCreator: string | null;
   isReferred: boolean;
-  lastCp: number;
-  lastLogin: string;
-  lastLogout: string | null;
-  lastName: string | null;
-  linkedPaymentAccounts: Array<{
-    number?: string;
-    default?: string;
-    confirmNumber?: string;
-  }>;
-  location: {
-    type: string;
-    coordinates: number[];
-  };
+  invitedBy: string | null;
+  referralCode: string;
+  basicVerification: BasicVerificationType;
+  socialLinks: UserSocialLink[];
+  linkedPaymentAccounts: LinkedPaymentAccount[];
+  blockedUsers: string[];
+  bookmarks: string[];
+  bookmarkedCartpoShops: string[];
+  profileViews: string[];
+  followers?: string[];
+  following?: string[];
+  followersCount: number;
+  followingCount: number;
+  influences: number;
   metCount: number;
   metPeopleCount: number;
-  online: boolean;
-  password: string;
+  cp: number;
+  lastCp: number;
+  cowries: number;
   pendingReward: number;
-  photo: string | undefined;
-  profileViews: string[];
-  referralCode: string;
   rewardPaid: number;
-  role: string;
-  selfieUrl: string | null;
-  socialLinks: Array<{
-    platform: string;
-    link: string | null;
-  }>;
-  subscription: string;
-  updatedAt: string;
   usd: number;
-  userName: string;
-  userQrCode: string;
+  createdAt: string;
+  updatedAt: string;
+  dateJoined: string;
+  lastLogin: string;
+  lastLogout: string | null;
+  subscription: string;
+  stripeCustomerId: string;
+  wallet: string;
+  isCommunityVerified: boolean | null;
+  isLocalCreator: boolean | null;
+};
+
+type SignInResponseDataType = {
+  user: User;
+  isReferred: boolean;
+  isFollowing?: boolean | null;
+};
+
+export type SignInResponseType = {
+  accessToken: string;
+  refreshToken: string;
+  code: number;
+  status: boolean;
+  msg: string;
+  data: SignInResponseDataType;
+};
+
+export type UserProfileResponseType = {
+  code: number;
+  msg: string;
+  status: boolean;
+  data: {
+    user: User;
+    isFollowing: boolean | null;
+  };
 };

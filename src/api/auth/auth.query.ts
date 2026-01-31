@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { authApi } from './auth.api';
 import { authKeys } from './auth.keys';
+import type { UserProfileResponseType } from '../../types/AuthTypes';
 
 export const useCurrentUserProfileQuery = ({
   enabled = true,
@@ -9,7 +10,7 @@ export const useCurrentUserProfileQuery = ({
   enabled?: boolean;
   refetchOnMount?: boolean;
 } = {}) =>
-  useQuery({
+  useQuery<UserProfileResponseType>({
     queryKey: authKeys.currentUserProfile(),
     queryFn: authApi.getCurrentUserProfile,
     refetchOnMount,

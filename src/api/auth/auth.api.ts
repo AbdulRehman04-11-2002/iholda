@@ -1,4 +1,8 @@
-import type { LoginParameters, SignInResponseType } from '../../types/AuthTypes';
+import type {
+  LoginParameters,
+  SignInResponseType,
+  UserProfileResponseType,
+} from '../../types/AuthTypes';
 import axios from 'axios';
 import { api } from '../client/api';
 import { getApiErrorMessage } from '../client/error';
@@ -37,8 +41,8 @@ export const authApi = {
       throw err;
     }
   },
-  getCurrentUserProfile: async (): Promise<SignInResponseType> => {
-    const response = await api.get<SignInResponseType>('/user');
+  getCurrentUserProfile: async (): Promise<UserProfileResponseType> => {
+    const response = await api.get<UserProfileResponseType>('/user');
     return response.data;
   },
   getWaitingNumber: async (accessToken: string): Promise<any> => {

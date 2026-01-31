@@ -9,9 +9,10 @@ import {
   walletApi,
 } from './profile.api';
 import { profileKeys } from './profile.keys';
+import type { UserProfileResponseType } from '../../types/AuthTypes';
 
 export const useUserProfileQuery = (userId: string | undefined) =>
-  useQuery({
+  useQuery<UserProfileResponseType>({
     queryKey: userId ? profileKeys.user(userId) : profileKeys.all(),
     queryFn: () => profileApi.getUserProfile(userId),
     enabled: !!userId,

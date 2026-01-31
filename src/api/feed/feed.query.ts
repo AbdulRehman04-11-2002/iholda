@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { feedApi } from './feed.api';
 import { feedKeys } from './feed.keys';
+import type { FeedPage } from '../../types/FeedTypes';
 
 export const useFeedInfiniteQuery = ({ feedType }: { feedType: string }) =>
-  useInfiniteQuery({
+  useInfiniteQuery<FeedPage>({
     queryKey: feedKeys.list(feedType),
     queryFn: ({ pageParam = 1 }) =>
       feedApi.getFeed({ pageParam, feedType }),

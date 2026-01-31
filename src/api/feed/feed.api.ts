@@ -1,4 +1,5 @@
 import { api } from '../client/api';
+import type { FeedPage, FeedResponse } from '../../types/FeedTypes';
 
 export const feedApi = {
   getFeed: async ({
@@ -7,17 +8,18 @@ export const feedApi = {
   }: {
     pageParam?: number;
     feedType?: string;
-  }): Promise<{ posts: any[]; nextPage: number | null; hasNextPage: boolean }> => {
-    const response = await api.get<{
-      data: { posts: any[]; pagination: { nextPage: number | null; hasNextPage: boolean } };
-    }>('/post/', {
+  }): Promise<FeedPage> => {
+    const response = await api.get<FeedResponse>('/post/', {
       params: { page: pageParam, feedType },
     });
 
+    const pagination = response.data.data.pagination;
+
     return {
       posts: response.data.data.posts,
-      nextPage: response.data.data.pagination.nextPage,
-      hasNextPage: response.data.data.pagination.hasNextPage,
+      nextPage: pagination.nextPage,
+      hasNextPage: pagination.hasNextPage,
+      pagination,
     };
   },
   sharePost: async (reqBody: { postId: string; receiver: string }): Promise<any> => {

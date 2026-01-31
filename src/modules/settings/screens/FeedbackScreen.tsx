@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Header from '../../../components/Header/Header';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
-import { View, Text, TextInput, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, ScrollView, ActivityIndicator } from 'react-native';
 import { height } from '../../../utils/helpers';
 import { moderateScale } from '../../../utils/helpers';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';

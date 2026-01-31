@@ -120,7 +120,7 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
     } catch (error) {
       console.log('🚀 ~ handleConvert ~ error:', error);
       toast.error('Conversion failed', {
-        description: getApiErrorMessage(error, 'An error occurred'),
+        description: getApiErrorMessage(error),
       });
     }
   };

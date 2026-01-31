@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ActivityIndicator, View, Text, Linking, Alert } from 'react-native';
+import { ActivityIndicator, View, Text, Linking } from 'react-native';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import {
   createNativeStackNavigator,

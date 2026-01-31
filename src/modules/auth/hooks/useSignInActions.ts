@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { NavigationProp, RouteProp, useRoute } from '@react-navigation/native';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
@@ -12,6 +11,7 @@ import messaging from '@react-native-firebase/messaging';
 import { authApi } from '../../../api/auth/auth.api';
 import { setStoredTokens } from '../../../api/client/authToken';
 import { getApiErrorMessage } from '../../../api/client/error';
+import { toast } from 'sonner-native';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
@@ -120,7 +120,7 @@ export const useSignInActions = () => {
           });
         },
         onError: (err: unknown) => {
-          const rawMessage = getApiErrorMessage(err, 'Try again');
+          const rawMessage = getApiErrorMessage(err);
           console.log('🚀 ~ onSignIn ~ rawMessage:', rawMessage);
 
           if (rawMessage?.includes('waiting list')) {
@@ -157,7 +157,7 @@ export const useSignInActions = () => {
                 user: userData?.user,
               });
             } else {
-              Alert.alert('Informing', 'Please try again.');
+              toast.error('Please try again.');
             }
           } else {
             let message = rawMessage;
@@ -195,7 +195,7 @@ export const useSignInActions = () => {
         onError: (error: any) => {
           setShowConfirmationModal(false);
           console.log(error, 'error');
-          const rawMessage = getApiErrorMessage(error, 'Failed to generate OTP. Please try again');
+          const rawMessage = getApiErrorMessage(error);
           let errorMessage = rawMessage;
           let errorData: any;
 

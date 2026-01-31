@@ -149,7 +149,7 @@ const Harvesting = ({ navigation }: any) => {
         toast.success(response.message);
       }
     } catch (error) {
-      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
+      const errorMessage = getApiErrorMessage(error);
       if (errorMessage === 'You do not have enough community points to increase harvest capacity') {
         toast.error('Insufficient Community Points', {
           description: 'You do not have enough CP to increase the harvest capacity.',
@@ -173,7 +173,7 @@ const Harvesting = ({ navigation }: any) => {
         toast.success(response.message);
       }
     } catch (error) {
-      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
+      const errorMessage = getApiErrorMessage(error);
       if (errorMessage === 'You do not have enough community points to increase harvest speed') {
         toast.error('Insufficient Community Points', {
           description: 'You do not have enough CP to increase the harvest speed.',
@@ -199,7 +199,7 @@ const Harvesting = ({ navigation }: any) => {
       }
     } catch (error) {
       console.log('🚀 ~ handleHarvest ~ error:', error);
-      toast.error(getApiErrorMessage(error, 'Something went wrong, try again.'));
+      toast.error(getApiErrorMessage(error));
     }
   };
  const disableCollectAll:any =  progress !== 100 || !HARVESTABLE_APPLES || isTimerActive

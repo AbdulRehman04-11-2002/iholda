@@ -5,11 +5,12 @@ import {
   Text,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { useStripe } from '@stripe/stripe-react-native';
 import { paymentsApi } from '../../../api/payments/payments.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 interface StripePaymentModalProps {
   visible: boolean;
@@ -96,7 +97,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       await presentPayment();
     } catch (error: any) {
       console.error('Error initializing payment:', error);
-      Alert.alert('Error', error.message || 'Failed to initialize payment');
+      toast.error(getApiErrorMessage(error));
       setInitializing(false);
       setLoading(false);
       onClose();
@@ -112,10 +113,10 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       if (error) {
         if (error.code === 'Canceled') {
           console.log('Payment cancelled by user');
-          Alert.alert('Payment Cancelled', 'You cancelled the payment.');
+          toast.info('Payment cancelled');
         } else {
           console.error('Error presenting payment sheet:', error);
-          Alert.alert('Payment Failed', error.message || 'Payment was not completed');
+          toast.error(error.message || 'Payment was not completed');
         }
         setLoading(false);
         onClose();
@@ -131,7 +132,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       onSuccess();
     } catch (error: any) {
       console.error('Error presenting payment sheet:', error);
-      Alert.alert('Error', error.message || 'Failed to process payment');
+      toast.error(getApiErrorMessage(error));
       setLoading(false);
       onClose();
     }

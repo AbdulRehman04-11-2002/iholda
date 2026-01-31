@@ -20,7 +20,7 @@ const BorrowSeed = ({ navigation, route }: any) => {
         });
       }
     } catch (error: any) {
-      toast.error(getApiErrorMessage(error, 'Something went wrong.'));
+      toast.error(getApiErrorMessage(error));
     }
   };
   return (

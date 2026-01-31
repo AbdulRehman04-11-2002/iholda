@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { api } from '../client/api';
 import { getApiErrorMessage } from '../client/error';
 
@@ -21,7 +20,11 @@ export const mediaApi = {
         payload?.success === true;
 
       if (!isOk) {
-        const message = payload?.msg ?? payload?.message ?? 'Failed to upload image';
+        const message =
+          (typeof payload?.data === 'string' && payload.data.trim().length ? payload.data : undefined) ??
+          payload?.msg ??
+          payload?.message ??
+          'Failed to upload image';
         throw new Error(message);
       }
 
@@ -30,17 +33,17 @@ export const mediaApi = {
         payload?.data?.data?.[0] ??
         (Array.isArray(payload?.data) ? payload.data[0] : undefined);
 
-      if (!url) throw new Error(payload?.msg ?? payload?.message ?? 'Failed to upload image');
+      if (!url) {
+        throw new Error(
+          (typeof payload?.data === 'string' && payload.data.trim().length ? payload.data : undefined) ??
+            payload?.msg ??
+            payload?.message ??
+            'Failed to upload image'
+        );
+      }
       return url;
     } catch (error) {
-      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
-      const message =
-        (typeof data === 'string' && data.trim().length ? data : undefined) ??
-        data?.message ??
-        data?.msg ??
-        getApiErrorMessage(error, 'Failed to upload image');
-      throw new Error(message);
+      throw new Error(getApiErrorMessage(error));
     }
   },
 };
-

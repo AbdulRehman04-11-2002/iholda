@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '../../../api/settings/settings.api';
 import { clearStoredTokens } from '../../../api/client/authToken';
 import { authKeys } from '../../../api/auth/auth.keys';
+import { getApiErrorMessage, UNEXPECTED_ERROR_MESSAGE } from '../../../api/client/error';
 
 export const useUserProfileActions = () => {
   const userInfo = useSelector(userSelector);
@@ -34,19 +35,17 @@ export const useUserProfileActions = () => {
         toast.success('Password changed successfully');
         navigation.goBack();
       } else {
-        toast.error('Unexpected error occurred');
+        toast.error(UNEXPECTED_ERROR_MESSAGE);
       }
     } catch (err) {
       console.log('🚀 ~ handleSubmit ~ err:', err);
-      const error = JSON.parse(err.message);
-      if (error.message === 'Old password is incorrect') {
+      const message = getApiErrorMessage(err);
+      if (message === 'Old password is incorrect') {
         toast.error('Current Pin is incorrect');
+      } else if (message?.includes('contains an invalid value')) {
+        toast.error('Password is too basic');
       } else {
-        toast.error(
-          error.message?.includes('contains an invalid value')
-            ? 'Password is too basic'
-            : 'Unexpected error occurred'
-        );
+        toast.error(message);
       }
     }
   };
@@ -85,7 +84,7 @@ export const useUserProfileActions = () => {
       console.log("Error in handleDeleteAccount:", error);
       return { 
         success: false, 
-        error: error.message || 'An unexpected error occurred. Please try again.'
+        error: getApiErrorMessage(error)
       };
     }
   };

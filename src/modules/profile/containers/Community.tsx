@@ -179,7 +179,7 @@ const Community = () => {
         });
       }
     } catch (error: any) {
-      const errorMessage = getApiErrorMessage(error, 'Unexpected error occurred');
+      const errorMessage = getApiErrorMessage(error);
       if (errorMessage === 'A tree already exists between this user and friend') {
         toast.error('Error', { description: 'A tree already exists between you and your friend' });
         setStartTreeModalVisible(false);

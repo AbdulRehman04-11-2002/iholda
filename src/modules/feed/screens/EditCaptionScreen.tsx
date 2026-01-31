@@ -7,7 +7,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Video, { ResizeMode } from 'react-native-video'; // Assuming you use react-native-video for video handling
@@ -17,6 +16,7 @@ import Icons from '../../../components/Icons';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
 import { toast } from 'sonner-native';
 import { feedApi } from '../../../api/feed/feed.api';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const EditPostCaptionScreen = ({ route }) => {
   const navigation = useNavigation();
@@ -37,9 +37,7 @@ const EditPostCaptionScreen = ({ route }) => {
       navigation.goBack(); // Optionally navigate back after successful update
     } catch (error) {
       console.error('API Error:', error);
-      toast.error('Failed to Update Caption', {
-        description: `Details: ${error?.message || 'Unknown error'}`,
-      });
+      toast.error(getApiErrorMessage(error));
       navigation.goBack();
     }
   };

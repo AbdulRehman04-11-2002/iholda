@@ -5,8 +5,7 @@ import {
   TouchableOpacity, 
   Image, 
   ScrollView,
-  TextInput,
-  Alert
+  TextInput
 } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import Icon from 'react-native-vector-icons/Feather';
@@ -28,16 +27,16 @@ import {
 } from "../../../store/shopping/checkoutslice";
 import type { RootState } from "../../../store/store";
 import { useNavigation } from "@react-navigation/native";
-import axios from 'axios';
 import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
 import { cartApi } from '../../../api/cart/cart.api';
-import SuccessModal from "../components/SuccessOrderModal";
-import RequiredInfoModal from "../components/RequiredInfoModal";
 import MessageModal from "../components/MessageModal";
 import StripePaymentModal from "../components/StripePaymentModal";
 import PaystackPaymentModal from "../components/PaystackPaymentModal";
 import { userSelector } from "../../../store/auth/userSelectors";
 import { getImageLink } from "../../moments/helpers/imageHelpers";
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
+import AppModal from '../../../components/AppModal';
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -59,8 +58,6 @@ const CheckoutScreen = ({ route }) => {
   // Check if we're coming from product detail with direct purchase
   const directPurchase = route.params?.directPurchase;
   const directProduct = route.params?.product;
-  const [visible, setVisible] = useState(false)
-  const [requiredInfoModal, showRequiredInfoModal] = useState(false)
   const [messageModal, showMessageModal] = useState(false)
   const [messageModalNo, setMessageModalNo] = useState (1)
   // State for submitting order
@@ -70,6 +67,11 @@ const CheckoutScreen = ({ route }) => {
   // Payment modal states
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
+  const [pendingRemoval, setPendingRemoval] = useState<
+    | null
+    | { type: 'directPurchase'; index: number }
+    | { type: 'cart'; productId: any; variantId: any }
+  >(null);
   // Initialize direct purchase from route params if needed
   useEffect(() => {
     if (directPurchase && directProduct && directPurchaseItems.length === 0) {
@@ -140,57 +142,43 @@ const CheckoutScreen = ({ route }) => {
       if (currentQuantity > 1) {
         dispatch(updateDirectPurchaseQuantity({ index, quantity: currentQuantity - 1 }));
       } else {
-        // If quantity would be 0, ask if user wants to remove
-        Alert.alert(
-          "Remove Item",
-          "Do you want to remove this item?",
-          [
-            { text: "Cancel", style: "cancel" },
-            { 
-              text: "Remove", 
-              style: "destructive", 
-              onPress: () => {
-                dispatch(removeDirectPurchaseItem(index));
-                if (directPurchaseItems.length <= 1) {
-                  // If all items removed, go back
-                  navigation.goBack();
-                }
-              } 
-            }
-          ]
-        );
+        setPendingRemoval({ type: 'directPurchase', index });
       }
     }
   };
 
-   const handleBookmark = async (productId: any) => {
-      try {
-        const response: any = await bookmarksApi.addBookmark({ entity: productId, entityType: 'product' });
-        
-        const ok =
-          response?.status === true ||
-          response?.success === true ||
-          response?.statusCode === 200;
+	   const handleBookmark = async (productId: any) => {
+	      try {
+	        const response: any = await bookmarksApi.addBookmark({ entity: productId, entityType: 'product' });
+	        
+	        const ok =
+	          response?.status === true ||
+	          response?.success === true ||
+	          response?.statusCode === 200;
 
-        if (ok) {
-          // Bookmark was created successfully
-          Alert.alert("Success", "Item saved for later");
-        } else {
-          // Handle existing bookmark or other error
-          // If it's just an existing bookmark, we can show a milder message
-          if (response.message === "Bookmark Already Exist") {
-            Alert.alert("Info", "This item is already saved");
-          } else {
-            Alert.alert("Error", response?.message || response?.msg || "Failed to save item for later");
-          }
-        }
-      } catch (error) {
-        const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
-        const message = data?.data || data?.message || data?.msg || (error as any)?.message;
-        console.error("Error saving bookmark:", error);
-        Alert.alert("Error", message || "Something went wrong. Please try again.");
-      }
-    };
+	        if (ok) {
+	          // Bookmark was created successfully
+	          toast.success("Item saved for later");
+	        } else {
+	          // Handle existing bookmark or other error
+	          // If it's just an existing bookmark, we can show a milder message
+	          if (response.message === "Bookmark Already Exist") {
+	            toast.info("This item is already saved");
+	          } else {
+	            toast.error(
+	              typeof response?.message === 'string' && response.message.trim().length
+	                ? response.message
+	                : typeof response?.msg === 'string' && response.msg.trim().length
+	                  ? response.msg
+	                  : "Failed to save item for later"
+	            );
+	          }
+	        }
+	      } catch (error) {
+	        console.error("Error saving bookmark:", error);
+	        toast.error(getApiErrorMessage(error));
+	      }
+	    };
 
   // Handle quantity updates for cart items
   const handleCartQuantityUpdate = (productId, variantId, action) => {
@@ -198,25 +186,7 @@ const CheckoutScreen = ({ route }) => {
     
     if (item) {
       if (action === "decrease" && item.quantity <= 1) {
-        // If quantity would be 0, ask if user wants to remove
-        Alert.alert(
-          "Remove Item",
-          "Do you want to remove this item?",
-          [
-            { text: "Cancel", style: "cancel" },
-            { 
-              text: "Remove", 
-              style: "destructive", 
-              onPress: () => {
-                dispatch(removeFromCart({ productId, variantId }));
-                // If this was the last item, go back
-                if (cartItems.length <= 1) {
-                  navigation.goBack();
-                }
-              } 
-            }
-          ]
-        );
+        setPendingRemoval({ type: 'cart', productId, variantId });
       } else {
         const newQuantity = action === "increase" 
           ? item.quantity + 1 
@@ -277,16 +247,20 @@ const CheckoutScreen = ({ route }) => {
 
       if (ok) {
         // Order was successful
-        setVisible(true)
-        // Modals are already closed by the payment components on success
+        toast.success('Order placed successfully');
+        navigation.navigate("FeedStack");
       } else {
         console.log(response, 'responseData')
         // API returned failure status
-        Alert.alert("Error", response.message || "There was a problem placing your order. Please try again.");
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : "There was a problem placing your order. Please try again."
+        );
       }
     } catch (error: any) {
       console.error("Order error:", error);
-      Alert.alert("Error", error.message || "Failed to place order");
+      toast.error(getApiErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -295,17 +269,17 @@ const CheckoutScreen = ({ route }) => {
   // Handle Order Now button press
   const handleOrderNow = async () => {
     if (!selectedUserId) {
-     showRequiredInfoModal(true)
+      toast.error('Please select who to deliver to');
       return;
     }
   
     if (!delivery.deliveryAddress) {
-      showRequiredInfoModal(true)
+      toast.error('Please add a delivery address');
       return;
     }
 
     if (!paymentMethod) {
-      showRequiredInfoModal(true)
+      toast.error('Please select a payment method');
       return;
     }
 
@@ -330,15 +304,6 @@ const CheckoutScreen = ({ route }) => {
     // For other payment methods, place order directly
     await handlePlaceOrder();
   };
-
-  const onCLose = () =>{
-    setVisible(false)
-    navigation.navigate("FeedStack");
-  }
-
-  const requiredModalClose = () => {
-    showRequiredInfoModal(false)
-  }
 
   const messageModalClose = () => {
     showMessageModal(false)
@@ -392,16 +357,46 @@ const CheckoutScreen = ({ route }) => {
     </View>
   );
 
-  return (
-    <View className="flex-1 bg-white">
-      <SuccessModal visible={visible} onClose={onCLose} user={user}/>
-      <RequiredInfoModal visible={requiredInfoModal} onClose={requiredModalClose}/>
-      <MessageModal visible={messageModal} onClose={messageModalClose} setMessageModalNo={setMessageModalNo}/>
-      <StripePaymentModal
-        visible={stripePaymentModalVisible}
-        onClose={() => setStripePaymentModalVisible(false)}
-        onSuccess={handlePlaceOrder}
-        amount={finalTotal}
+		  return (
+		    <View className="flex-1 bg-white">
+		      <MessageModal visible={messageModal} onClose={messageModalClose} setMessageModalNo={setMessageModalNo}/>
+		      <AppModal
+	        visible={pendingRemoval !== null}
+	        setVisible={(value) => {
+	          if (!value) setPendingRemoval(null);
+	        }}
+	        btn1Txt="Cancel"
+	        btn2Txt="Remove"
+	        text="Do you want to remove this item?"
+	        onPressBtn1={() => setPendingRemoval(null)}
+	        onPressBtn2={() => {
+	          if (!pendingRemoval) return;
+	          if (pendingRemoval.type === 'directPurchase') {
+	            dispatch(removeDirectPurchaseItem(pendingRemoval.index));
+	            toast.success('Item removed');
+	            if (directPurchaseItems.length <= 1) {
+	              navigation.goBack();
+	            }
+	          } else {
+	            dispatch(
+	              removeFromCart({
+	                productId: pendingRemoval.productId,
+	                variantId: pendingRemoval.variantId,
+	              })
+	            );
+	            toast.success('Item removed');
+	            if (cartItems.length <= 1) {
+	              navigation.goBack();
+	            }
+	          }
+	          setPendingRemoval(null);
+	        }}
+	      />
+	      <StripePaymentModal
+	        visible={stripePaymentModalVisible}
+	        onClose={() => setStripePaymentModalVisible(false)}
+	        onSuccess={handlePlaceOrder}
+	        amount={finalTotal}
         currency="xof"
       />
       <PaystackPaymentModal

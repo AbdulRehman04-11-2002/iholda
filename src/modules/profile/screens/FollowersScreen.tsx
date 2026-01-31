@@ -65,7 +65,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
     try {
       await toggleFollowMutation.mutateAsync({ userId, followed });
     } catch (error) {
-      const errorMessage = getApiErrorMessage(error, 'Something went wrong.');
+      const errorMessage = getApiErrorMessage(error);
       console.error('Error following/unfollowing user:', errorMessage);
     }
   };

@@ -54,7 +54,7 @@ function BottomTabsNavigator() {
      
     } catch (error:any) {
       console.log('🚀 ~ isViewerLive ~ error:', error);
-      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
+      const errorMessage = getApiErrorMessage(error);
       toast.error(errorMessage);
       return;
     }

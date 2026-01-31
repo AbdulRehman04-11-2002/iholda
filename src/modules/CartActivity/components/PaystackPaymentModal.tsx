@@ -5,11 +5,12 @@ import {
   Text,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   StyleSheet,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { paymentsApi } from '../../../api/payments/payments.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 interface PaystackPaymentModalProps {
   visible: boolean;
@@ -79,7 +80,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       setLoading(false);
     } catch (error: any) {
       console.error('Error initializing Paystack payment:', error);
-      Alert.alert('Error', error.message || 'Failed to initialize payment');
+      toast.error(getApiErrorMessage(error));
       setInitializing(false);
       setLoading(false);
     }
@@ -101,11 +102,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
     if (isRetry && retryCountRef.current >= maxRetries) {
       console.log('Max retries reached, stopping status checks');
       setIsCheckingStatus(false);
-      Alert.alert(
-        'Payment Verification',
-        'Payment verification is taking longer than expected. Please check your payment status manually or contact support.',
-        [{ text: 'OK', onPress: () => onClose() }]
-      );
+      toast.info('Payment verification is taking longer than expected.', {
+        description: 'Please check your payment status manually or contact support.',
+      });
+      onClose();
       return;
     }
 
@@ -138,7 +138,11 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         hasCheckedStatusRef.current = true; // Prevent further checks
         shouldStopChecking = true;
         setIsCheckingStatus(false);
-        Alert.alert('Payment Failed', statusResponse.message || 'Your payment was not completed. Please try again.');
+        toast.error(
+          typeof statusResponse?.message === 'string' && statusResponse.message.trim().length
+            ? statusResponse.message
+            : 'Your payment was not completed. Please try again.'
+        );
         onClose();
         return;
       } else {
@@ -160,11 +164,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         }, retryDelay);
       } else {
         setIsCheckingStatus(false);
-        Alert.alert(
-          'Verification Error',
-          'Unable to verify payment status. Please check your payment status manually or contact support.',
-          [{ text: 'OK', onPress: () => onClose() }]
-        );
+        toast.error('Unable to verify payment status.', {
+          description: 'Please check your payment status manually or contact support.',
+        });
+        onClose();
       }
     }
   };

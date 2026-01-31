@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { productsApi } from '../../../api/products/products.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 interface Group {
   id: string;
@@ -70,7 +72,7 @@ const Join2SaveGroupScreen = () => {
       }
     } catch (error) {
       console.error('Fetch groups error:', error);
-      Alert.alert('Error', 'Failed to fetch groups.');
+      toast.error(getApiErrorMessage(error));
       setGroups([]);
     } finally {
       setLoading(false);
@@ -90,18 +92,22 @@ const Join2SaveGroupScreen = () => {
       
       if (response.status) {
         // Successfully joined the group
-        Alert.alert('Success', 'You have successfully joined the group!');
+        toast.success('You have successfully joined the group!');
         // Refresh the groups list
         await fetchGroups();
         // Navigate to the group view
         (navigation as any).navigate('CoBuyersScreen', { groupId });
       } else {
         // Failed to join
-        Alert.alert('Error', response.message || 'Failed to join the group');
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : 'Failed to join the group'
+        );
       }
     } catch (error) {
-      Alert.alert('Error', 'An unexpected error occurred. Please try again.');
       console.error('Join group error:', error);
+      toast.error(getApiErrorMessage(error));
     } finally {
       setLoading(false);
     }

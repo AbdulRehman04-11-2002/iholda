@@ -36,12 +36,12 @@ import { allMomentsSelector } from '../../../store/moments/momentsSelectors';
 import mime from 'mime';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
-import { Alert } from 'react-native';
 import { locationPermission } from '../../../utils/permissions';
 import { QUIZ_ID } from '../constants';
 import { useAttemptQuizMutation, useCreateMetMutation } from '../../../api/moments/moments.mutation';
 import { useQuizQuery } from '../../../api/moments/moments.query';
 import { postsApi } from '../../../api/posts/posts.api';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [currentQuestionIndex, setCQuestionIndex] = useState(0);
@@ -215,15 +215,17 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       formdata.append('recording', videoObject);
     }
 
-    postsApi.uploadPostMedia(formdata).then(({ status, data: resData }) => {
-      if (status === 400) {
-        Alert.alert('Error', 'Unable to upload, your quiz contains inappropriate content.');
-        return;
-      }
-      if (status !== 200) {
-        Alert.alert('Error', 'Something went wrong.');
-        return;
-      }
+	    postsApi.uploadPostMedia(formdata).then(({ status, data: resData }) => {
+	      if (status === 400) {
+	        toast.error('Unable to upload', {
+	          description: 'Your quiz contains inappropriate content.',
+	        });
+	        return;
+	      }
+	      if (status !== 200) {
+	        toast.error('Something went wrong.');
+	        return;
+	      }
 
       const refIntervals = intervalsRef.current;
 
@@ -273,15 +275,13 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
             },
           };
 
-          createMetAsync(createMetData)
-            .then((createQuizData) => {
-              console.log('🚀 ~ postData ~ createQuizData:', createQuizData);
-            })
-            .catch((err: any) => {
-              const errorMessageObject = JSON.parse(err?.message);
-              const errorMessage = errorMessageObject?.message;
-              Alert.alert('Error', errorMessage);
-            });
+	          createMetAsync(createMetData)
+	            .then((createQuizData) => {
+	              console.log('🚀 ~ postData ~ createQuizData:', createQuizData);
+	            })
+	            .catch((err: any) => {
+	              toast.error(getApiErrorMessage(err));
+	            });
 
           // console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
           // if (data.status !== 200) {
@@ -289,12 +289,10 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           //   alert(data?.resData?.message ?? 'Something went wrong');
           //   return;
           // }
-        })
-        .catch((err: any) => {
-          const errorMessageObject = JSON.parse(err?.message);
-          const errorMessage = errorMessageObject?.message;
-          Alert.alert('Error', errorMessage);
-        });
+	        })
+	        .catch((err: any) => {
+	          toast.error(getApiErrorMessage(err));
+	        });
 
       // const response = await resData.json();
       // console.log('🚀 ~ postQuiz ~ response:', response);

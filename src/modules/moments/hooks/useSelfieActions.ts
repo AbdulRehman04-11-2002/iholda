@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { useCameraDevice, Camera, PhotoFile, VideoFile } from 'react-native-vision-camera';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
@@ -13,6 +13,7 @@ import { MomentType } from '../../../types/MomentsTypes';
 import { sH, wH } from '../../../utils/helpers';
 import { useHardwarePermission } from './useHardwarePermission';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { toast } from 'sonner-native';
 
 export const useSelfieActions = (defaultVideoDuration = 5 * 60, device) => {
   const timerRef = useRef(0);
@@ -106,7 +107,7 @@ export const useSelfieActions = (defaultVideoDuration = 5 * 60, device) => {
 
   const onPressRecordButton = (cb, cb2) => {
     if (!device) {
-      Alert.alert('Device not ready', 'The camera is not ready yet.');
+      toast.info('Device not ready', { description: 'The camera is not ready yet.' });
       return;
     }
     if (mediaType === 'PHOTO') {

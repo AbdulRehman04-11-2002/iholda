@@ -252,7 +252,7 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
                 { amount: Number(withdrawAmmount), phone: user?.phone },
                 {
                   onSuccess: () => navigation.navigate('WithdrawSuccessful', { withdrawAmmount }),
-                  onError: (error: any) => alert1(getApiErrorMessage(error, 'Something went wrong')),
+                  onError: (error: any) => alert1(getApiErrorMessage(error)),
                 }
               );
             }}

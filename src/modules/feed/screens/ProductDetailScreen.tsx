@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, BackHandler, Alert } from 'react-native';
+import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, BackHandler } from 'react-native';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -18,6 +18,7 @@ import { productsApi } from '../../../api/products/products.api';
 import { useProductDetailQuery } from '../../../api/products/products.query';
 import { useRecommendedShoppingQuery } from '../../../api/met/met.query';
 import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
+import { getApiErrorMessage } from '../../../api/client/error';
 interface Variant {
   _id: string;
   color: string;
@@ -88,7 +89,7 @@ const ProductDetailScreen = ({ route }: any) => {
 
   const handleOrderNow = () => {
     if (!selectedVariant) {
-      Alert.alert('Please select a variant', 'You need to select color and size before ordering');
+      toast.error('Please select a variant', { description: 'You need to select color and size before ordering' });
       return;
     }
     // Extract shop ID - handle both string and Shop object
@@ -137,7 +138,7 @@ const ProductDetailScreen = ({ route }: any) => {
   }, [selectedVariant]);
   const handleAddToCart = () => {
     if (!selectedVariant) {
-      Alert.alert('Please select a variant', 'You need to select color and size before adding to cart');
+      toast.error('Please select a variant', { description: 'You need to select color and size before adding to cart' });
       return;
     }
     
@@ -170,18 +171,17 @@ const ProductDetailScreen = ({ route }: any) => {
 
   const handleJoin2Save = async (productData: any, selectedVariant: any) => {
     try {
-      // Check if a variant is selected
-      // if (!selectedVariant) {
-      //   Alert.alert('Select Variant', 'Please select a color and size first');
-      //   return;
-      // }
     console.log(productData, 'productId')
       // Call the Join 2 Save API
       const response = await productsApi.getJoin2SaveForVariant(selectedVariant?._id);
   
       // Check if the API call was successful
       if (!response.status) {
-        Alert.alert('Error', response.message || 'Failed to fetch Join 2 Save information');
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : 'Failed to fetch Join2Save information'
+        );
         return;
       }
       console.log(response.data, 'responseData')
@@ -215,7 +215,7 @@ const ProductDetailScreen = ({ route }: any) => {
       }
     } catch (error) {
       console.error('Join 2 Save Error:', error);
-      Alert.alert('Error', 'An unexpected error occurred');
+      toast.error(getApiErrorMessage(error));
     }
   };
   // Extract shop ID - handle both string and Shop object
@@ -298,7 +298,9 @@ const ProductDetailScreen = ({ route }: any) => {
 
   const handleWishlist = async () => {
     if (!selectedVariant) {
-      Alert.alert('Please select a variant', 'You need to select color and size before adding to wishlist');
+      toast.error('Please select a variant', {
+        description: 'You need to select color and size before adding to wishlist',
+      });
       return;
     }
     
@@ -329,9 +331,13 @@ const ProductDetailScreen = ({ route }: any) => {
           //   // Update the cached data if you have a way to do so
           //   // This is a workaround if you can't use queryClient
           // }
-          Alert.alert('Success', 'Product removed from wishlist');
+          toast.success('Product removed from wishlist');
         } else {
-          Alert.alert('Error', response.message || 'Failed to remove from wishlist');
+          toast.error(
+            typeof response?.message === 'string' && response.message.trim().length
+              ? response.message
+              : 'Failed to remove from wishlist'
+          );
         }
       } else {
         // If not in wishlist, add it
@@ -348,9 +354,13 @@ const ProductDetailScreen = ({ route }: any) => {
             };
             // Update the cached data if you have a way to do so
           }
-          Alert.alert('Success', 'Product added to wishlist');
+          toast.success('Product added to wishlist');
         } else {
-          Alert.alert('Error', response.message || 'Failed to add to wishlist');
+          toast.error(
+            typeof response?.message === 'string' && response.message.trim().length
+              ? response.message
+              : 'Failed to add to wishlist'
+          );
         }
       }
       refetch();
@@ -359,7 +369,7 @@ const ProductDetailScreen = ({ route }: any) => {
       
     } catch (error) {
       console.error('Wishlist operation failed:', error);
-      Alert.alert('Error', 'Failed to update wishlist');
+      toast.error(getApiErrorMessage(error));
     }
   };
 

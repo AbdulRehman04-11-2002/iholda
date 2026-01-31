@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, Image, FlatList, Share, Alert } from 'react-native';
+import { Text, TouchableOpacity, View, Image, FlatList, Share } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';

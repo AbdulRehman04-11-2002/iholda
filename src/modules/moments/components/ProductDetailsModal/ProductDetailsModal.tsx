@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Image,
   ScrollView,
-  Alert,
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
@@ -103,7 +102,9 @@ export const ProductDetailsModal = ({route}) => {
 
   const handleAddToCart = () => {
     if (!selectedVariant) {
-      Alert.alert('Please select a variant', 'You need to select size before adding to cart');
+      toast.error('Please select a variant', {
+        description: 'You need to select size before adding to cart',
+      });
       return;
     }
     

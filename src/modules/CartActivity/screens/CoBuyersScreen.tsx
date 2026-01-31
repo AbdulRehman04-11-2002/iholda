@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Share as RNShare, Alert } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Share as RNShare } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useSelector } from 'react-redux';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { productsApi } from '../../../api/products/products.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
+import AppModal from '../../../components/AppModal';
 
 // Define the response type interfaces
 interface UserDetail {
@@ -76,6 +79,7 @@ const CoBuyerScreen = () => {
     expired: false
   });
   const [endDate, setEndDate] = useState<Date | null>(null);
+  const [cancelModalVisible, setCancelModalVisible] = useState(false);
 
   const getJoin2SaveDetails = async (joinToSaveId: string): Promise<Join2SaveApiResponse> => {
     const result: any = await productsApi.getJoin2SaveDetails(joinToSaveId);
@@ -126,7 +130,7 @@ const CoBuyerScreen = () => {
         }
       } catch (err: any) {
         setError(err.message || 'Failed to fetch group details');
-        Alert.alert('Error', 'Failed to load co-buyers information');
+        toast.error(getApiErrorMessage(err));
       } finally {
         setLoading(false);
       }
@@ -181,43 +185,12 @@ const CoBuyerScreen = () => {
         message: 'Join our shopping group to save! Use this link to join our Join2Save group.',
       });
     } catch (error) {
-      Alert.alert('Error', 'Failed to share group');
+      toast.error('Failed to share group');
     }
   };
 
   const handleCancel = () => {
-    Alert.alert(
-      'Cancel Join2Save',
-      'Are you sure you want to cancel your participation?',
-      [
-        {
-          text: 'No',
-          style: 'cancel',
-        },
-        {
-          text: 'Yes',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setLoading(true);
-              const response: any = await productsApi.leaveJoin2Save(groupId);
-                
-              if (response.status) {
-                Alert.alert('Success', 'Join to save cancelled successfully');
-                navigation.goBack();
-              } else {
-                Alert.alert('Error', response.msg || 'Failed to leave the group');
-              }
-            } catch (error) {
-              Alert.alert('Error', 'Failed to leave the group');
-              console.error('Error leaving group:', error);
-            } finally {
-              setLoading(false);
-            }
-          }
-        }
-      ]
-    );
+    setCancelModalVisible(true);
   };
 
   const formatTimeLeft = (): string => {
@@ -388,6 +361,41 @@ const CoBuyerScreen = () => {
           <Text className="text-center text-white font-bold">Share</Text>
         </TouchableOpacity>
       </View>
+
+      <AppModal
+        visible={cancelModalVisible}
+        setVisible={setCancelModalVisible}
+        btn1Txt="No"
+        btn2Txt="Yes"
+        text="Are you sure you want to cancel your participation?"
+        onPressBtn1={() => setCancelModalVisible(false)}
+        onPressBtn2={async () => {
+          setCancelModalVisible(false);
+          if (!groupId) {
+            toast.error('Join2Save group ID is missing');
+            return;
+          }
+          try {
+            setLoading(true);
+            const response: any = await productsApi.leaveJoin2Save(groupId);
+            if (response?.status) {
+              toast.success('Join2Save cancelled successfully');
+              navigation.goBack();
+            } else {
+              toast.error(
+                typeof response?.msg === 'string' && response.msg.trim().length
+                  ? response.msg
+                  : 'Failed to leave the group'
+              );
+            }
+          } catch (e) {
+            console.error('Error leaving group:', e);
+            toast.error(getApiErrorMessage(e));
+          } finally {
+            setLoading(false);
+          }
+        }}
+      />
     </View>
   );
 };

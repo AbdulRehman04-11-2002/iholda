@@ -1,9 +1,10 @@
-import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity, ScrollView, Alert } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 import { productsApi } from '../../../api/products/products.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const Join2SaveCartScreen = ({ route, navigation }: any) => {
   const { productData, selectedVariant, joinToSaveId } = route.params;
@@ -31,7 +32,7 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
 
   const handleStartJoin2Save = async () => {
     if (!isAgreedToTerms) {
-      Alert.alert('Terms', 'Please agree to the terms before proceeding');
+      toast.error('Please agree to the terms before proceeding');
       return;
     }
 
@@ -45,7 +46,7 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
       console.log(joinToSaveId, shopId, 'params');
 
       if (!joinToSaveId) {
-        Alert.alert('Error', 'Join2Save group ID is missing');
+        toast.error('Join2Save group ID is missing');
         return;
       }
 
@@ -54,16 +55,20 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
 
       // Add safer navigation with optional chaining and fallback
       if (response.status && response.joinToSaveItem) {
-        Alert.alert('Success', response.message);
+        toast.success(typeof response?.message === 'string' ? response.message : 'Joined successfully');
         navigation.navigate('Join2SaveGroupScreen', {
           selectedVariant: selectedVariant?._id,
         });
       } else {
-        Alert.alert('Error', response.message || 'Failed to join Join2Save group');
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : 'Failed to join Join2Save group'
+        );
       }
     } catch (error) {
       console.error('Join2Save Error:', error);
-      Alert.alert('Error', 'An unexpected error occurred');
+      toast.error(getApiErrorMessage(error));
     }
   };
 

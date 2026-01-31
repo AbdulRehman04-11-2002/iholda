@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, FlatList, Image, Alert } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, Image } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -10,8 +10,9 @@ import {
 } from "../../../store/shopping/shoppingslice";
 import type { RootState } from "../../../store/store";
 import { useNavigation } from "@react-navigation/native";
-import axios from 'axios';
 import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const BasketScreen = ({ }) => {
   const dispatch = useDispatch();
@@ -33,21 +34,25 @@ const BasketScreen = ({ }) => {
 
               if (ok) {
                 // Bookmark was created successfully
-                Alert.alert("Success", "Item saved for later");
+                toast.success("Item saved for later");
               } else {
                 // Handle existing bookmark or other error
                 // If it's just an existing bookmark, we can show a milder message
                 if (response.message === "Bookmark Already Exist") {
-                  Alert.alert("Info", "This item is already saved");
+                  toast.info("This item is already saved");
                 } else {
-                  Alert.alert("Error", response?.message || response?.msg || "Failed to save item for later");
+                  toast.error(
+                    typeof response?.message === 'string' && response.message.trim().length
+                      ? response.message
+                      : typeof response?.msg === 'string' && response.msg.trim().length
+                        ? response.msg
+                        : "Failed to save item for later"
+                  );
                 }
               }
             } catch (error) {
-              const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
-              const message = data?.data || data?.message || data?.msg || (error as any)?.message;
               console.error("Error saving bookmark:", error);
-              Alert.alert("Error", message || "Something went wrong. Please try again.");
+              toast.error(getApiErrorMessage(error));
             }
           };
 
@@ -70,7 +75,7 @@ const BasketScreen = ({ }) => {
 
   const handleCheckout = () => {
     if (totalSelectedItems === 0) {
-      Alert.alert("No items selected", "Please select at least one item to proceed to checkout");
+      toast.error("Please select at least one item to proceed to checkout");
       return;
     }
     

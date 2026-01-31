@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   ActivityIndicator,
   Platform,
   BackHandler,
@@ -32,6 +31,7 @@ import { generateUniqueId } from '../../../utils/helpers';
 import { uploadFile } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { useCreatePostMutation } from '../../../api/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -154,13 +154,15 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     
     // Handle errors
     if (filesData?.status === 400) {
-      Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
+      toast.error('Unable to upload', {
+        description: 'Your post contains inappropriate content.',
+      });
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
     
     if (filesData?.status !== 200 && filesData?.statusCode !== 200) {
-      Alert.alert('Error', 'Something went wrong.');
+      toast.error('Something went wrong.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
@@ -225,14 +227,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         toast.success('Success', { description: 'Your video has been sent.', duration: 2000 });
       })
       .catch((err: any) => {
-        try {
-          console.log(err, 'post')
-          const errorMessageObject = JSON.parse(err?.message);
-          const errorMessage = errorMessageObject?.message || 'Failed to create post';
-          Alert.alert('Error', errorMessage);
-        } catch (parseError) {
-          Alert.alert('Error', 'Failed to create post');
-        }
+        toast.error(getApiErrorMessage(err));
         dispatch(completeProgress({ id: filesData?.id }));
       });
   };

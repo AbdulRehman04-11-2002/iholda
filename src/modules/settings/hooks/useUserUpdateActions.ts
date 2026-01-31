@@ -11,6 +11,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useUpdateCurrentUserMutation } from '../../../api/auth/auth.mutation';
 import mime from 'mime';
 import { mediaApi } from '../../../api/media/media.api';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 export const useUserUpdateActions = () => {
   const userInfo = useSelector(userSelector);
@@ -202,30 +203,21 @@ export const useUserUpdateActions = () => {
       toast.success('Profile Updated Successfully');
     } catch (error) {
       console.log('Original error:', error);
-      let errorText;
-      try {
-        errorText = JSON.parse(error.message);
-      } catch (parseError) {
-        console.log('Error parsing error message:', error.message);
-        errorText = { message: error.message };
-      }
-      console.log('Error details:', errorText);
+      const message = getApiErrorMessage(error);
       
       // Rest of your error handling code
-      if (errorText.message === 'Username already exist') {
+      if (message === 'Username already exist') {
         toast.error('Username Already Exists', {
           description: 'This username already exists. Please try again',
         });
       } else if (
-        errorText.message === '"bio" length must be less than or equal to 30 characters long'
+        message === '"bio" length must be less than or equal to 30 characters long'
       ) {
         toast.error('Bio length not correct', {
           description: 'Bio length must be less than 30 characters long',
         });
       } else {
-        toast.error('Unexpected error occurred', {
-          description: errorText.message,
-        });
+        toast.error(message);
       }
     } finally {
     }

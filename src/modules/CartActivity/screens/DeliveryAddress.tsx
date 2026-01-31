@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, ScrollView, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Image, ScrollView } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import Info from 'react-native-vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';
 import { useDeliveryAddress } from '../hooks/useDeliveryAddress';
+import { toast } from 'sonner-native';
 
 const DeliveryAddressScreen = () => {
   const navigation = useNavigation();
@@ -68,22 +69,22 @@ const DeliveryAddressScreen = () => {
 
   const validateForm = () => {
     if (!addressLine1) {
-      Alert.alert('Error', 'Please enter your address');
+      toast.error('Please enter your address');
       return false;
     }
     
     if (!city) {
-      Alert.alert('Error', 'Please enter your city');
+      toast.error('Please enter your city');
       return false;
     }
     
     if (!postalCode) {
-      Alert.alert('Error', 'Please enter your postal code');
+      toast.error('Please enter your postal code');
       return false;
     }
     
     if (!phoneNumber) {
-      Alert.alert('Error', 'Please enter your phone number');
+      toast.error('Please enter your phone number');
       return false;
     }
     
@@ -117,7 +118,7 @@ const DeliveryAddressScreen = () => {
         }
       }
     } else {
-      Alert.alert('Error', 'Please select a delivery method');
+      toast.error('Please select a delivery method');
     }
   };
 

@@ -1,5 +1,4 @@
 import {
-  Alert,
   Animated,
   FlatList,
   Image,
@@ -38,6 +37,7 @@ import FoodProductModal from '../components/FoodProductModal';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { BrowseItems } from '../components/BrowseItems';
 import SendFruit from '../components/SendFruit';
+import { toast } from 'sonner-native';
 import { ShopIcon } from '../../../../assets';
 import Share from '../../../../assets/svg/Share.svg';
 import AppleWithBg from '../../../../assets/svg/ApplewithBg.svg';
@@ -342,7 +342,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       console.log('Join channel result:', res);
       if (res !== 0) {
         console.error('Failed to join channel with error code:', res);
-        Alert.alert('Failed to join channel with error code:' + res);
+        toast.error('Failed to join channel', { description: `Error code: ${res}` });
       }
     } catch (e) {
       console.error('Error joining channel:', e);
@@ -381,7 +381,7 @@ const LiveScreen = ({ navigation, route }: any) => {
   // Display message
   function showMessage(msg: string) {
     console.log('🚀 ~ showMessage ~ msg:', msg);
-    // setMessage(msg);
+    toast.info(msg);
   }
 
   useEffect(() => {

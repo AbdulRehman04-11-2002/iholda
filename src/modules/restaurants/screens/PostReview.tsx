@@ -4,7 +4,6 @@ import {
   Image,
   Text,
   TouchableOpacity,
-  Alert,
   TouchableWithoutFeedback,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,6 +31,8 @@ import { uploadFile, uploadWithNotif } from '../../../services/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { Platform } from 'react-native';
 import { useCreateRatingMutation } from '../../../api/rating/rating.mutation';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../api/client/error';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -148,12 +149,14 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         console.log('🚀 ~ makePost ~ d:', d);
         if (d?.statusCode === 400) {
           setIsLoading(false);
-          Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
+          toast.error('Unable to upload', {
+            description: 'Your post contains inappropriate content.',
+          });
           return;
         }
         if (d?.statusCode !== 200) {
           setIsLoading(false);
-          Alert.alert('Error', 'Something went wrong.');
+          toast.error('Something went wrong.');
           return;
         }
 
@@ -187,9 +190,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           .catch((err: any) => {
             setIsLoading(false);
             setPostProgress(0);
-            const errorMessageObject = JSON.parse(err?.message);
-            const errorMessage = errorMessageObject?.message;
-            Alert.alert('Error', errorMessage);
+            toast.error(getApiErrorMessage(err));
           });
       },
       id,

@@ -124,7 +124,7 @@ const HealthFriendTree = ({ navigation }: any) => {
         });
       } catch (error) {
         console.log('🚀 ~ handleModal ~ error:', error);
-        toast.error(getApiErrorMessage(error, 'Something went wrong, please try again.'));
+        toast.error(getApiErrorMessage(error));
       }
     }
   };

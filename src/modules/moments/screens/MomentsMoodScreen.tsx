@@ -17,6 +17,7 @@ import { getImageLink } from '../helpers/imageHelpers';
 import { EMOTIONS } from '../constants';
 import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
 import { useCreateMetMultipartMutation } from '../../../api/moments/moments.mutation';
+import { toast } from 'sonner-native';
 
 const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -104,7 +105,7 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
       });
       dispatch(resetState());
     } catch {
-      alert('Something went wrong');
+      toast.error('Something went wrong.');
     } finally {
       setIsLoading(false);
     }

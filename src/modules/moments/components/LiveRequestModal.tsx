@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from 'react';
-import { Text, TouchableOpacity, View, Pressable, FlatList, Image, Alert } from 'react-native';
+import { Text, TouchableOpacity, View, Pressable, FlatList, Image } from 'react-native';
 import Modal from 'react-native-modal';
 import Icons from '../../../components/Icons';
 import { SendRequestModal } from './SendRequestModal';

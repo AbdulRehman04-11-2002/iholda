@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
-  Alert,
   ScrollView,
   Text,
   View,
@@ -33,6 +32,7 @@ import LocationErrorMOdal from '../components/LocationErrorModal';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserUpdateActions } from '../../settings/hooks/useUserUpdateActions';
 import { usePostMeetupFromQrMutation } from '../../../api/moments/moments.mutation';
+import { toast } from 'sonner-native';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -149,10 +149,14 @@ const MomentsQrScanScreen = () => {
 
   const onSuccessMet = (data: any) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
-    if (!data) return Alert.alert('Error', 'Invalid QR Code');
+    if (!data) {
+      toast.error('Invalid QR Code');
+      return;
+    }
     if (data?.data?.qrUser?._id === user?._id) {
       setIsErrror(false);
-      return Alert.alert('Error', 'Please scan a different QR Code');
+      toast.error('Please scan a different QR Code');
+      return;
     }
     if (!data?.data?.isMetBefore) {
       navigate('MomentsMatch', {

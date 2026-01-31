@@ -49,7 +49,7 @@ const PlantFriendTree = ({ navigation }: any) => {
       });
       setIsModal(!isModal);
     } catch (error:any) {
-      const errorMessage = getApiErrorMessage(error, 'Something went wrong, try again.');
+      const errorMessage = getApiErrorMessage(error);
       toast.error(errorMessage);
     }
   };

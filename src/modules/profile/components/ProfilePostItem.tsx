@@ -1,11 +1,12 @@
 import React from 'react';
-import { Image, Text, View, TouchableOpacity, Alert } from 'react-native';
+import { Image, Text, View, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native'; // Import navigation hook
 import { text } from '../../../theme/text';
 import { width } from '../../../utils/helpers';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { User } from '../../../types/AuthTypes';
 import Favourite from '../../../../assets/svg/Favourite';
+import { toast } from 'sonner-native';
 
 type Props = {
   sendData?: boolean;
@@ -128,7 +129,7 @@ const ProfilePostItem = ({
                   console.log('Product Details:', productDetails);
                   
                   if (!productDetails || !productVariant) {
-                    Alert.alert('Error', 'Unable to load product details');
+                    toast.error('Unable to load product details');
                     return;
                   }
                   

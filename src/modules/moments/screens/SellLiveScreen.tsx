@@ -1,5 +1,4 @@
 import {
-  Alert,
   Animated,
   FlatList,
   Image,
@@ -117,7 +116,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   console.log('🚀 ~ SellLiveScreen ~ isJoined:', isJoined);
   const [remoteUids, setRemoteUids] = useState<any>([]); // Remote user UID
   const [selectedRemoteUser, setSelectedRemoteUser] = useState<any>();
-  const [message, setMessage] = useState(''); // User prompt message
   const [inputFocus, setInputFocus] = useState(false);
   const [commentReply, setCommentReply] = useState<any>();
   const [handleInput, setHandleInput] = useState<any>();
@@ -376,7 +374,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       console.log('Join channel result:', res);
       if (res !== 0) {
         console.error('Failed to join channel with error code:', res);
-        Alert.alert('Failed to join channel with error code:' + res);
+        toast.error('Failed to join channel', { description: `Error code: ${res}` });
       }
     } catch (e) {
       console.error('Error joining channel:', e);
@@ -416,7 +414,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   // Display message
   function showMessage(msg: string) {
-    setMessage(msg);
+    toast.info(msg);
   }
 
 

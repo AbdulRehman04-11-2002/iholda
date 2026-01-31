@@ -1,6 +1,5 @@
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -54,6 +53,7 @@ import { uploadFile } from '../../../services/Upload';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import RNFetchBlob from 'react-native-blob-util';
 import { useCreateMetMutation } from '../../../api/moments/moments.mutation';
+import { getApiErrorMessage } from '../../../api/client/error';
 type LocationAddress = {
   country: any;
   city: any;
@@ -179,14 +179,16 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   
     // Error handling for inappropriate content
     if (filesData?.status === 400) {
-      Alert.alert('Error', 'Unable to upload, your met contains inappropriate content.');
+      toast.error('Unable to upload', {
+        description: 'Your met contains inappropriate content.',
+      });
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
     
     // General error handling
     if (filesData?.status !== 200) {
-      Alert.alert('Error', 'Something went wrong.');
+      toast.error('Something went wrong.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
@@ -321,16 +323,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       dispatch(saveNewPost(formattedData));
       
     } catch (err: any) {
-      let errorMessage = 'Something went wrong';
-      
-      try {
-        const errorMessageObject = JSON.parse(err?.message);
-        errorMessage = errorMessageObject?.message || errorMessage;
-      } catch (parseErr) {
-        console.error('Error parsing error message:', parseErr);
-      }
-      
-      Alert.alert('Error', errorMessage);
+      toast.error(getApiErrorMessage(err));
       dispatch(completeProgress({ id: filesData?.id }));
     }
   };

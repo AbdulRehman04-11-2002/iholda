@@ -35,7 +35,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         return;
       } catch (error: any) {
         console.log('🚀 ~ handleStatusPress ~ error:', error);
-        toast.error(getApiErrorMessage(error, 'Something went wrong, try again.'));
+        toast.error(getApiErrorMessage(error));
         return;
       }
     }
@@ -50,7 +50,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         toast.error('Unexpected error occured', { description: 'Please try later' });
       }
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Something went wrong, try again.'));
+      toast.error(getApiErrorMessage(error));
     }
   };
 

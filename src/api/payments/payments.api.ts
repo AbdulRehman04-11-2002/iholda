@@ -27,10 +27,9 @@ export const paymentsApi = {
       });
       return response.data;
     } catch (error) {
-      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
       return {
         status: false,
-        msg: data?.msg ?? data?.message ?? getApiErrorMessage(error, 'Failed to create payment intent'),
+        msg: getApiErrorMessage(error),
       };
     }
   },
@@ -57,10 +56,9 @@ export const paymentsApi = {
       });
       return response.data;
     } catch (error) {
-      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
       return {
-        statusCode: data?.statusCode ?? 500,
-        message: data?.message ?? data?.msg ?? getApiErrorMessage(error, 'Failed to initiate payment'),
+        statusCode: axios.isAxiosError(error) ? (error.response?.data as any)?.statusCode ?? 500 : 500,
+        message: getApiErrorMessage(error),
       };
     }
   },
@@ -76,12 +74,10 @@ export const paymentsApi = {
       const response = await api.get(`/paystack/verify/${reference}`);
       return response.data;
     } catch (error) {
-      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
       return {
         status: false,
-        message: data?.message ?? data?.msg ?? getApiErrorMessage(error, 'Failed to verify payment'),
+        message: getApiErrorMessage(error),
       };
     }
   },
 };
-

@@ -1,78 +1,3 @@
-import { AuthStackParamList } from '../modules/auth/AuthStackNavigator';
-
-type _User = {
-  created_at: string;
-  friends: [];
-  id: number;
-  image: Image;
-  invited_by: InvitedBy;
-  invitees: [];
-  is_blood_donor: boolean;
-  is_visible: boolean;
-  iv: string;
-  location?: object;
-  location_name: string;
-  momo_number: string;
-  qr_code: string;
-  referral_data?: string;
-  updated_at: string;
-  user: UserDetails;
-  user_media: [];
-  user_profile_image: UserProfileImage;
-};
-
-type Image = {
-  id: number;
-  image: string;
-  uploaded_at: string;
-};
-
-type InvitedBy = {
-  friends: [];
-  id: number;
-  invited_by: string;
-  location_name: string;
-  user: [];
-  user_profile_image: [];
-};
-
-type UserDetails = {
-  date_joined: string;
-  date_of_birth: string;
-  date_updated: string;
-  email: string;
-  first_name: string;
-  gender: string;
-  id: number;
-  is_active: boolean;
-  is_online: boolean;
-  is_referred: boolean;
-  is_verified: boolean;
-  last_login: string;
-  last_logout: string;
-  last_name: string;
-  max_referrals: number;
-  otp: number;
-  phone: string;
-  query_id: string;
-  username: string;
-};
-
-type UserProfileImage = {
-  id: number;
-  image: string;
-  uploaded_at: string;
-};
-
-export type LoginResponse = {
-  accessToken: string;
-  phone: string;
-  query_id: string;
-  refreshToken: string;
-  status: number;
-  user: User;
-};
-
 export type LoginParameters = {
   password: string;
   email: string;
@@ -86,57 +11,11 @@ export type CountryCodeType = {
   emoji: string;
 };
 
-export type SignUpResponse = {
-  accessToken: string;
-  date_joined: string;
-  date_of_birth?: string;
-  date_updated: string;
-  email?: string;
-  first_name?: string;
-  gender: string;
-  id: number;
-  is_active: boolean;
-  is_online: boolean;
-  is_referred: boolean;
-  is_verified: boolean;
-  last_login?: string;
-  last_logout?: string;
-  last_name?: string;
-  max_referrals: number;
-  otp: number;
-  phone: string;
-  query_id: string;
-  refreshToken: string;
-  username: string;
-};
-
-// NEW API
-export type AuthStackParamKeys = keyof AuthStackParamList;
-
-export type VerifyEmailBeforeRegisterResponse = {
-  message?: string;
-  data?: {
-    email: string;
-    role: string;
-    otp: number;
-    type: string;
-    _id: string;
-    createdAt: string;
-    updatedAt: string;
-  };
-  navigateTo?: AuthStackParamKeys;
-};
-
 export enum VerifyOTPMessage {
   OTP_VERIFIED = 'OTP verified successfully. Proceed with registration.',
   OTP_VERIFIED_USER_NOT_REGISTERED = 'otp verified but user is not registered',
   OTP_NOT_FOUND = 'OTP not found',
 }
-
-export type VerifyOTPResponse = {
-  msg: string;
-  navigateTo?: AuthStackParamList;
-};
 
 export type SignInResponseType = {
   accessToken: string;
@@ -147,27 +26,9 @@ export type SignInResponseType = {
   status: boolean;
 };
 
-export type SignInResponseDataType = {
+type SignInResponseDataType = {
   isReferred: boolean;
   user: User;
-};
-
-type PlasticAgent = {
-  dropoffLocation: {
-    type: string;
-    coordinates: [number, number];
-    address: string;
-  };
-  _id: string;
-  agentId: string;
-  name: string;
-  openingHour: string;
-  closingHour: string;
-  days: any[]; // You might want to specify a more specific type for days
-  isAvailable: boolean;
-  createdAt: string;
-  updatedAt: string;
-  __v: number;
 };
 
 export type User = {
@@ -231,9 +92,4 @@ export type User = {
   usd: number;
   userName: string;
   userQrCode: string;
-};
-
-type LocationType = {
-  type: string;
-  coordinates: number[];
 };

@@ -27,6 +27,17 @@ const verificationSchema = Yup.object().shape({
       const selectedDate = new Date(year, month - 1, day);
       return selectedDate instanceof Date && !isNaN(selectedDate) && selectedDate <= currentDate;
     })
+    .test('min-age', 'You must be at least 18 years old', function (value) {
+      if (!value) return true;
+      const [day, month, year] = value.split('/').map(Number);
+      const birthDate = new Date(year, month - 1, day);
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      const dayDiff = today.getDate() - birthDate.getDate();
+      if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) age -= 1;
+      return age >= 18;
+    })
     .required('Date is required'),
   email: Yup.string()
     .required('Email address is required')

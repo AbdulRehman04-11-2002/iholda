@@ -44,10 +44,10 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
         <CustomSettingOption option="Balance" onPress={() => navigation.navigate('Balance')} />
         <CustomSettingOption option="Link business" onPress={() => setBusinessCardModal(true)} />
         <CustomSettingOption option="Edit work profile" />
-        <CustomSettingOption
+        {/* <CustomSettingOption
           option="Link payment account"
           onPress={() => navigation.navigate('MobileMoney')}
-        />
+        /> */}
         <CustomSettingOption
           option="Manage account"
           onPress={() => navigation.navigate('ManageAccount')}

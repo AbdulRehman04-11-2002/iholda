@@ -10,14 +10,10 @@ import { useUserProfileActions } from '../hooks/useUserProfileActions';
 const validationSchema = Yup.object().shape({
   oldPassword: Yup.string()
     .required('Current password is required')
-    .min(5, 'Password must be at least 8 characters'),
+    .min(7, 'Password must be at least 7 characters'),
   newPassword: Yup.string()
     .required('New password is required')
-    .min(5, 'Password must be at least 8 characters')
-    .matches(
-      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/,
-      'Password must contain at least one letter, one number and one special character'
-    )
+    .min(7, 'Password must be at least 7 characters')
     .test('not-same', 'New password cannot be same as the current password', function (value) {
       return value !== this.parent.oldPassword;
     }),

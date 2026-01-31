@@ -46,7 +46,7 @@ const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) =
           <>
             <View>
               <TouchableOpacity
-                onPress={() => navigate('BrowseCatalogScreen')}
+                onPress={() => navigate('UnifiedSearch', { initialTab: 'shopping' })}
                 className="justify-start items-center self-start"
               >
                 <Icons.PlasticLineIcon />

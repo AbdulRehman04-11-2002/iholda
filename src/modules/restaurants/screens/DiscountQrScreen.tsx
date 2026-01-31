@@ -51,6 +51,8 @@ const DiscountQrScreen = ({ route }: any) => {
   };
   console.log(route.params.merchantId, 'route.params.merchantId');
   console.log(route.params.metId, 'route.params.metId');
+  console.log(user, 'user');
+  console.log(matchedUser, 'matchedUser');
   const { isLoading, error, data: discountData } = useCalculateDiscountQuery({
     merchantId: route.params.merchantId,
     userId: user?._id,
@@ -96,11 +98,11 @@ const DiscountQrScreen = ({ route }: any) => {
       </Text>
       <View className="flex-row self-center mb-2 mt-4">
         <View className="overflow-hidden border-white rounded-2xl border-4  -rotate-30 ">
-          <Image source={{ uri: getImageLink(user?.photo.mediaId) }} className="w-16 h-16" />
+          <Image source={{ uri: user?.photo }} className="w-16 h-16" />
         </View>
         <View className="overflow-hidden border-white  rounded-2xl border-4 -left-8 top-2 rotate-30">
           <Image
-            source={{ uri: getImageLink(matchedUser?.photo?.mediaId) }}
+            source={{ uri: matchedUser?.photo }}
             className="w-16 h-16"
           />
         </View>

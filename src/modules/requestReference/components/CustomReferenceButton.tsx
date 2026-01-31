@@ -18,7 +18,7 @@ export const CustomReferenceButton = ({
   return (
     <TouchableOpacity
       onPress={onPress}
-      className={`bg-transparent px-12 py-2 items-center justify-center mt-4 rounded-full ${customContainerClass}`}
+      className={`px-12 py-2 items-center justify-center mt-4 rounded-full ${customContainerClass ?? 'bg-transparent'}`}
       style={[{ borderWidth: 5, borderColor: 'rgb(2 132 199)' }, extraStyles]}
     >
       <Text className={`text-black text-center text-lg font-medium ${customTextClass}`}>

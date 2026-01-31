@@ -115,15 +115,20 @@ const UserAvatarAndUsernameUpdate = () => {
     }
   };
 
-  const errorMessage = usernameUpdate.error 
-    ? (typeof usernameUpdate.error === 'string' 
-        ? usernameUpdate.error 
-        : (usernameUpdate.error as any)?.message?.message || (usernameUpdate.error as any)?.message || 'An error occurred')
+  const mutationError = 'error' in usernameUpdate ? usernameUpdate.error : undefined;
+  const errorMessage = mutationError
+    ? typeof mutationError === 'string'
+      ? mutationError
+      : (mutationError as any)?.response?.data?.data?.message ??
+        (mutationError as any)?.response?.data?.message ??
+        (mutationError as any)?.message?.message ??
+        (mutationError as any)?.message ??
+        'An error occurred'
     : undefined;
-  
+
   const confirmMutationErrorMessage =
-    errorMessage === '"username" length must be at least 5 characters long' 
-      ? '"username" length must be at least 5 characters long' 
+    errorMessage === 'User already exists'
+      ? 'This username is already taken. Please choose another.'
       : errorMessage;
   
   const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.uri;
@@ -137,7 +142,7 @@ const UserAvatarAndUsernameUpdate = () => {
       <View style={{ flex: 1, backgroundColor: colors.blue, paddingHorizontal: 28 }}>
         <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
           <View style={{ marginBottom: 40 }}>
-            <Header showBackIcon backIconColor="white" isBackText={false} />
+            <Header showBackIcon backIconColor="white" />
           </View>
           
           <View style={{ width: '100%' }}>

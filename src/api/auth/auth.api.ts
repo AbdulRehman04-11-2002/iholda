@@ -21,7 +21,7 @@ export const authApi = {
     try {
       const response = await api.post('/otp/generate', { email, role: 'user', type: 'REGISTER' });
       const payload = response.data as any;
-
+      console.log(payload, 'payload');
       return {
         message: payload?.msg ?? payload?.message,
         data: payload?.data,
@@ -50,11 +50,12 @@ export const authApi = {
         (typeof data === 'string' && data.trim().length ? data : undefined) ??
         data?.data?.message ??
         data?.message ??
-        data?.msg ??
+        data?.data ??
         getApiErrorMessage(error);
 
       const err: any = new Error(message);
       err.data = data?.data ?? data;
+      console.log(err, 'err');
       throw err;
     }
   },
@@ -120,11 +121,11 @@ export const authApi = {
       const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
       const message =
         (typeof data === 'string' && data.trim().length ? data : undefined) ??
-        data?.data ??
+        data?.data?.message ??
         data?.message ??
         data?.msg ??
         getApiErrorMessage(error);
-      throw new Error(message);
+      throw new Error(typeof message === 'string' ? message : JSON.stringify(message));
     }
   },
   setReferralCode: async ({

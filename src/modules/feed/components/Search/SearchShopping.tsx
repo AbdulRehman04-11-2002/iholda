@@ -19,13 +19,13 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
   const handleAddToCart = () => {
     // Get the first variant or use a default if none exists
     const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
-    
+    console.log(variant.image[0], 'variant');
     if (variant) {
       dispatch(addToCart({
         product: {
           _id: item._id,
           name: item.name || "Product",
-          image: variant.image?.[0] || item.image || 'https://picsum.photos/200',
+          image: variant.image[0],
           shopId: item.shop,
         },
         variant: {

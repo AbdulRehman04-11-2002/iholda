@@ -9,7 +9,7 @@ import {
   RefreshControl,
   Platform,
 } from 'react-native';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
@@ -66,10 +66,23 @@ const shuffleArray = (array: any[]) => {
   return array;
 };
 
+const restaurantCategory = categories.find(c => c.slug === 'restaurant')!;
+const shoppingCategory = categories.find(c => c.slug === 'shopping')!;
+
+const getInitialSearchType = (initialTab?: string): Categories => {
+  if (initialTab === 'restaurant') return restaurantCategory;
+  if (initialTab === 'shopping') return shoppingCategory;
+  return categories[0];
+};
+
 const FeedMomentsSearchScreen = () => {
   const navigation: any = useNavigation();
+  const route = useRoute();
+  const params = (route.params as { initialTab?: string } | undefined);
   const dispatch = useDispatch();
-  const [searchType, setSearchType] = useState<Categories>(categories[0]);
+  const [searchType, setSearchType] = useState<Categories>(
+    getInitialSearchType(params?.initialTab),
+  );
   const [searchTxt, setSearchTxt] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [shuffledData, setShuffledData] = useState<any[]>([]);

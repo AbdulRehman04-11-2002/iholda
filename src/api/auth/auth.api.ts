@@ -29,6 +29,23 @@ export const authApi = {
       };
     } catch (error) {
       const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
+
+      const statusCode = axios.isAxiosError(error) ? error.response?.status : undefined;
+      const apiCode = data?.code;
+      const conflictMessageRaw = data?.data ?? data?.message ?? data?.msg;
+      const conflictMessage = typeof conflictMessageRaw === 'string' ? conflictMessageRaw : '';
+      const isAlreadyRegistered =
+        conflictMessage.toLowerCase().includes('already registered') ||
+        conflictMessage.toLowerCase().includes('already exist');
+
+      if ((statusCode === 409 || apiCode === 409) && isAlreadyRegistered) {
+        return {
+          message: conflictMessage || 'Email is already registered',
+          data: data?.data ?? data,
+          navigateTo: 'SignIn',
+        };
+      }
+
       const message =
         (typeof data === 'string' && data.trim().length ? data : undefined) ??
         data?.data?.message ??

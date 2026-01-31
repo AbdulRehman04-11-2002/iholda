@@ -116,7 +116,11 @@ const SignUpScreen = ({ route }: any) => {
               OTPSender.mutate(
                 { email },
                 {
-                  onSuccess: () => {
+                  onSuccess: (result: any) => {
+                    if (result?.navigateTo === 'SignIn') {
+                      navigate('SignIn', { email });
+                      return;
+                    }
                     route?.params?.resetTimer();
                     goBack();
                   },

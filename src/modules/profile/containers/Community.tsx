@@ -33,7 +33,7 @@ import {
 import { useStartFriendTreeMutation } from '../../../api/profile/profile.mutation';
 
 type Props = {
-  count: number;
+  count: number | string;
   title: string;
   subTitle: string;
   onPress?: () => void;
@@ -67,29 +67,43 @@ export const formatNumberInUnits = (number: any) => {
   }
 };
 
-const CommunityItem = ({ count, title, subTitle, onPress, k, percent, otherUser }: Props) => (
-  <Pressable
-    onPress={onPress}
-    className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4"
-  >
-    <View className="flex-row items-center">
-      <View
-        className={`w-8 h-8 justify-center items-center ${
-          otherUser ? 'bg-[#00F635]' : 'bg-saffron'
-        }  rounded-full mr-3`}
-      >
-        <Text className={text({ class: 'text-black' })}>{count}</Text>
+const CommunityItem = ({ count, title, subTitle, onPress, k, percent, otherUser }: Props) => {
+  const countLabel = (() => {
+    if (percent || (typeof count === 'string' && count.includes('%'))) return String(count);
+
+    const numericCount = typeof count === 'number' ? count : Number(count);
+    if (!Number.isFinite(numericCount)) return String(count);
+
+    const shouldFormat = k || Math.abs(numericCount) >= 1000;
+    return shouldFormat ? formatNumberInUnits(numericCount) : String(count);
+  })();
+
+  return (
+    <Pressable
+      onPress={onPress}
+      className="bg-slate-600 flex-row items-center px-6 py-5 rounded-xl justify-between mb-4"
+    >
+      <View className="flex-row items-center">
+        <View
+          className={`min-w-8 h-8 px-2 shrink-0 justify-center items-center ${
+            otherUser ? 'bg-[#00F635]' : 'bg-saffron'
+          }  rounded-full mr-3`}
+        >
+          <Text numberOfLines={1} className={text({ type: 'b10', class: 'text-black' })}>
+            {countLabel}
+          </Text>
+        </View>
+        <View>
+          <Text className={text({ class: 'text-white' })}>{title}</Text>
+          <Text className={text({ class: 'text-white-o-60' })}>{subTitle}</Text>
+        </View>
       </View>
       <View>
-        <Text className={text({ class: 'text-white' })}>{title}</Text>
-        <Text className={text({ class: 'text-white-o-60' })}>{subTitle}</Text>
+        <Icons.CaretRightIcon />
       </View>
-    </View>
-    <View>
-      <Icons.CaretRightIcon />
-    </View>
-  </Pressable>
-);
+    </Pressable>
+  );
+};
 
 const Community = () => {
   const navigation: any = useNavigation();

@@ -4,13 +4,13 @@ import Entypo from 'react-native-vector-icons/Entypo';
 import { text } from '../../../theme/text';
 import { useRoute } from '@react-navigation/native';
 import Screen from '../../../components/Screen';
-import { useTreeByIdQuery } from '../../../api/profile/profile.query';
+import { useTreeByIdQuery } from '../../../services/profile/profile.query';
 
 const TreeProductionLevelHealth = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId }: any = params || {};
   const [list, setList] = React.useState<number | null>(null);
-console.log('treeeId',treeId)
+  console.log('treeeId', treeId);
   const treeQuery = useTreeByIdQuery(treeId);
   useEffect(() => {
     if (treeQuery.data?.data?.level !== undefined) setList(treeQuery.data.data.level);
@@ -21,21 +21,21 @@ console.log('treeeId',treeId)
   };
 
   const data = [
-    { "ID": 1, "Level": 0, "Health": '<1000', "Production": '0/h' },
-    { "ID": 2, "Level": 1, "Health": '1000', "Production": '60/h' },
-    { "ID": 3, "Level": 2, "Health": '2300', "Production": '120/h' },
-    { "ID": 4, "Level": 3, "Health": '3300', "Production": '180/h' },
-    { "ID": 5, "Level": 4, "Health": '4300', "Production": '240/h' },
-    { "ID": 6, "Level": 5, "Health": '5300', "Production": '300/h' },
-    { "ID": 7, "Level": 6, "Health": '6300', "Production": '360/h' },
-    { "ID": 8, "Level": 7, "Health": '7300', "Production": '420/h' },
-    { "ID": 9, "Level": 8, "Health": '8300', "Production": '480/h' },
-    { "ID": 10, "Level": 9, "Health": '9300', "Production": '540/h' },
-    { "ID": 11, "Level": 10, "Health": '10k+', "Production": '750/h' }
+    { ID: 1, Level: 0, Health: '<1000', Production: '0/h' },
+    { ID: 2, Level: 1, Health: '1000', Production: '60/h' },
+    { ID: 3, Level: 2, Health: '2300', Production: '120/h' },
+    { ID: 4, Level: 3, Health: '3300', Production: '180/h' },
+    { ID: 5, Level: 4, Health: '4300', Production: '240/h' },
+    { ID: 6, Level: 5, Health: '5300', Production: '300/h' },
+    { ID: 7, Level: 6, Health: '6300', Production: '360/h' },
+    { ID: 8, Level: 7, Health: '7300', Production: '420/h' },
+    { ID: 9, Level: 8, Health: '8300', Production: '480/h' },
+    { ID: 10, Level: 9, Health: '9300', Production: '540/h' },
+    { ID: 11, Level: 10, Health: '10k+', Production: '750/h' },
   ];
 
   return (
-    <Screen background='#3b3b3b'>
+    <Screen background="#3b3b3b">
       <View className="pt-8 pb-3 px-5">
         <Entypo name="cross" size={30} color={'#fff'} onPress={() => navigation.goBack()} />
       </View>
@@ -59,8 +59,11 @@ console.log('treeeId',treeId)
                     onPress={() => handleList(item.Level)}
                     className={`flex-row justify-between items-center ${
                       item.Level === list ? 'bg-[#7a6728]' : 'bg-[#4e4e4e]'
-                    } px-4 py-4 mb-2 rounded-full`}>
-                    <Text className={`${text({ type: 'r14' })} font-[500] text-white`}>{item.Level}</Text>
+                    } px-4 py-4 mb-2 rounded-full`}
+                  >
+                    <Text className={`${text({ type: 'r14' })} font-[500] text-white`}>
+                      {item.Level}
+                    </Text>
                     <Text className={`${text({ type: 'r14' })} font-[500] text-white`}>
                       {item.Health}
                     </Text>
@@ -80,7 +83,8 @@ console.log('treeeId',treeId)
             </Text>
             <Pressable
               onPress={() => navigation.navigate('IncreaseTreeHealth')}
-              className="bg-[#ff0000] items-center w-1/2 py-3 px-8 rounded-full my-3">
+              className="bg-[#ff0000] items-center w-1/2 py-3 px-8 rounded-full my-3"
+            >
               <Text className={`${text({ type: 'b16' })} text-white font-black`}>Learn More</Text>
             </Pressable>
           </View>

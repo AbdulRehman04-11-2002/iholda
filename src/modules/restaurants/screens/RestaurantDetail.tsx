@@ -19,12 +19,12 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import PastOrder from '../../moments/components/PastOrderSheet';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 import {
   useBookmarkRestaurantMutation,
   useCheckRestaurantVisitStatusMutation,
   useLikeRestaurantMutation,
-} from '../../../api/restaurants/restaurants.mutation';
+} from '../../../services/restaurants/restaurants.mutation';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useCurrentUserProfileQuery();
@@ -134,7 +134,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
       name: 'whatsapp',
       color: '#0AC332',
       displayName: 'Whatsapp',
-    },    
+    },
     {
       id: '1',
       name: 'instagram',
@@ -153,7 +153,6 @@ const RestaurentDetail = ({ route, navigation }: any) => {
       color: '#0468E5',
       displayName: 'Facebook',
     },
-    
   ];
 
   return (
@@ -235,7 +234,8 @@ const RestaurentDetail = ({ route, navigation }: any) => {
             ref={bottomSheetModalRef}
             snapPoints={snapPoints}
             handleIndicatorStyle={{ display: 'none' }}
-            backgroundStyle={{ backgroundColor: '#fff', borderRadius: 12 }}>
+            backgroundStyle={{ backgroundColor: '#fff', borderRadius: 12 }}
+          >
             <View style={{}}>
               <View
                 style={{
@@ -244,7 +244,8 @@ const RestaurentDetail = ({ route, navigation }: any) => {
                   justifyContent: 'space-between',
                   paddingHorizontal: 20,
                   paddingBottom: 20,
-                }}>
+                }}
+              >
                 <View />
                 <Text style={{ fontSize: 16, fontWeight: '600', color: 'black' }}>Share to</Text>
                 <TouchableOpacity onPress={handleCloseBottomSheet}>
@@ -284,7 +285,8 @@ const RestaurentDetail = ({ route, navigation }: any) => {
               marginBottom: 20,
               elevation: 5,
             }}
-            className="h-[69px] px-[39px] absolute bottom-10 left-0 right-0 mx-[23px] justify-center rounded-[100px] bg-white border border-black">
+            className="h-[69px] px-[39px] absolute bottom-10 left-0 right-0 mx-[23px] justify-center rounded-[100px] bg-white border border-black"
+          >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
                 <View className="w-[34px] h-[34px] justify-center items-center rounded-full bg-[#ECECEC]">
@@ -304,7 +306,8 @@ const RestaurentDetail = ({ route, navigation }: any) => {
               </View>
               <TouchableOpacity
                 className="bg-black flex-row justify-center px-[21px] py-[8px] items-center rounded-[33px]"
-                onPress={() => navigation.navigate('MyCart')}>
+                onPress={() => navigation.navigate('MyCart')}
+              >
                 <Text className="font-black text-[13px] leading-[24.8] text-white">checkout</Text>
                 <MaterialIcons name="keyboard-arrow-right" color={'#fff'} size={20} />
               </TouchableOpacity>

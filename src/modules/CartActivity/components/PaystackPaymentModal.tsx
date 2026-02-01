@@ -1,15 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  StyleSheet,
-} from 'react-native';
+import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { paymentsApi } from '../../../api/payments/payments.api';
+import { paymentsApi } from '../../../services/payments/payments.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 interface PaystackPaymentModalProps {
   visible: boolean;
@@ -58,9 +52,9 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
     try {
       setInitializing(true);
       setLoading(true);
-      
+
       console.log('Initiating Paystack payment for amount:', amount, currency);
-      
+
       // Initiate Paystack payment
       const response = await paymentsApi.initiatePaystackPayment({
         amount: Math.round(amount * 100), // Convert to cents/kobo
@@ -79,7 +73,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       setLoading(false);
     } catch (error: any) {
       console.error('Error initializing Paystack payment:', error);
-      Alert.alert('Error', error.message || 'Failed to initialize payment');
+      toast.error(getApiErrorMessage(error));
       setInitializing(false);
       setLoading(false);
     }
@@ -93,7 +87,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
 
     // Prevent multiple simultaneous checks (unless it's a retry)
     if (!isRetry && (isCheckingStatus || hasCheckedStatusRef.current)) {
-      console.log('Skipping status check:', { isCheckingStatus, hasChecked: hasCheckedStatusRef.current });
+      console.log('Skipping status check:', {
+        isCheckingStatus,
+        hasChecked: hasCheckedStatusRef.current,
+      });
       return;
     }
 
@@ -101,11 +98,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
     if (isRetry && retryCountRef.current >= maxRetries) {
       console.log('Max retries reached, stopping status checks');
       setIsCheckingStatus(false);
-      Alert.alert(
-        'Payment Verification',
-        'Payment verification is taking longer than expected. Please check your payment status manually or contact support.',
-        [{ text: 'OK', onPress: () => onClose() }]
-      );
+      toast.info('Payment verification is taking longer than expected.', {
+        description: 'Please check your payment status manually or contact support.',
+      });
+      onClose();
       return;
     }
 
@@ -117,8 +113,12 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       if (!isRetry) {
         hasCheckedStatusRef.current = true;
       }
-      
-      console.log(`Verifying payment for reference: ${paymentReference} (Attempt ${retryCountRef.current + 1})`);
+
+      console.log(
+        `Verifying payment for reference: ${paymentReference} (Attempt ${
+          retryCountRef.current + 1
+        })`
+      );
       statusResponse = await paymentsApi.verifyPaystackPayment(paymentReference);
       console.log('Payment verification response:', JSON.stringify(statusResponse, null, 2));
 
@@ -138,7 +138,11 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         hasCheckedStatusRef.current = true; // Prevent further checks
         shouldStopChecking = true;
         setIsCheckingStatus(false);
-        Alert.alert('Payment Failed', statusResponse.message || 'Your payment was not completed. Please try again.');
+        toast.error(
+          typeof statusResponse?.message === 'string' && statusResponse.message.trim().length
+            ? statusResponse.message
+            : 'Your payment was not completed. Please try again.'
+        );
         onClose();
         return;
       } else {
@@ -160,11 +164,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         }, retryDelay);
       } else {
         setIsCheckingStatus(false);
-        Alert.alert(
-          'Verification Error',
-          'Unable to verify payment status. Please check your payment status manually or contact support.',
-          [{ text: 'OK', onPress: () => onClose() }]
-        );
+        toast.error('Unable to verify payment status.', {
+          description: 'Please check your payment status manually or contact support.',
+        });
+        onClose();
       }
     }
   };
@@ -172,24 +175,24 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   const handleWebViewNavigationStateChange = (navState: any) => {
     const url = navState.url || '';
     console.log('WebView URL:', url);
-    
+
     // Check if URL indicates payment completion (Paystack callback URL)
     if (url && paymentReference && !hasCheckedStatusRef.current) {
       const urlLower = url.toLowerCase();
-      
+
       // Check if URL is a Paystack callback URL
       // Pattern: https://cartpo.com/paystack/callback?trxref=...&reference=...
-      const isCallbackUrl = urlLower.includes('/paystack/callback') || 
-                           (urlLower.includes('/callback') && (url.includes('trxref') || url.includes('reference')));
-      
+      const isCallbackUrl =
+        urlLower.includes('/paystack/callback') ||
+        (urlLower.includes('/callback') && (url.includes('trxref') || url.includes('reference')));
+
       // Also check for other success indicators
-      const isSuccessIndicator = urlLower.includes('success') || 
-                                 urlLower.includes('verify');
-      
+      const isSuccessIndicator = urlLower.includes('success') || urlLower.includes('verify');
+
       // Check if we've left the Paystack checkout domain
-      const isNotCheckoutDomain = !urlLower.includes('checkout.paystack.com') && 
-                                  !urlLower.includes('standard.paystack.co');
-      
+      const isNotCheckoutDomain =
+        !urlLower.includes('checkout.paystack.com') && !urlLower.includes('standard.paystack.co');
+
       if (isCallbackUrl || (isSuccessIndicator && isNotCheckoutDomain)) {
         console.log('Payment callback detected, hiding WebView and checking status...');
         // Hide WebView immediately to prevent showing error pages
@@ -209,10 +212,12 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   const handleShouldStartLoadWithRequest = (request: any) => {
     const url = request.url || '';
     const urlLower = url.toLowerCase();
-    
+
     // Prevent loading callback URLs - we'll handle status check instead
-    if (urlLower.includes('/paystack/callback') || 
-        (urlLower.includes('/callback') && (url.includes('trxref') || url.includes('reference')))) {
+    if (
+      urlLower.includes('/paystack/callback') ||
+      (urlLower.includes('/callback') && (url.includes('trxref') || url.includes('reference')))
+    ) {
       console.log('Preventing WebView from loading callback URL:', url);
       if (!hasCheckedStatusRef.current) {
         setShouldHideWebView(true);
@@ -222,17 +227,12 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       }
       return false; // Prevent navigation
     }
-    
+
     return true; // Allow navigation
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.header}>

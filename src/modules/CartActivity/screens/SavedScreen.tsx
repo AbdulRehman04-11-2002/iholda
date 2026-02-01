@@ -6,28 +6,24 @@ import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
-import { bookmarksApi } from '../../../api/bookmarks/bookmarks.api';
-import { useEntityBookmarksInfiniteQuery } from '../../../api/bookmarks/bookmarks.query';
+import { bookmarksApi } from '../../../services/bookmarks/bookmarks.api';
+import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/bookmarks.query';
 
 const SavedScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
 
   // Fetch bookmark data using useInfiniteQuery
-  const {
-    data,
-    isLoading,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    refetch
-  } = useEntityBookmarksInfiniteQuery({ entityType: 'product' });
+  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
+    useEntityBookmarksInfiniteQuery({ entityType: 'product' });
 
   // Function to handle remove bookmark
-  const removeTheBookmark = async (bookmarkId) => {
+  const removeTheBookmark = async bookmarkId => {
     try {
-      const result: any = await bookmarksApi.removeBookmark({ entity: bookmarkId, entityType: 'product' });
+      const result: any = await bookmarksApi.removeBookmark({
+        entity: bookmarkId,
+        entityType: 'product',
+      });
       console.log(result, bookmarkId, 'result');
       if (result.status) {
         // Successfully removed bookmark
@@ -42,27 +38,30 @@ const SavedScreen = () => {
   };
 
   // Function to add item to cart
-  const handleAddToCart = (item) => {
+  const handleAddToCart = item => {
     const productDetails = item.entityDetails;
     const product = item?.productDetails;
-    dispatch(addToCart({
-      product: {
-        _id: productDetails.product, // Main product ID
-        name: product?.name || "Product", // May need additional API data
-        image: Array.isArray(productDetails.image) && productDetails.image.length > 0 
-          ? productDetails.image[0] 
-          : 'https://picsum.photos/200',
-        shopId: productDetails.shop,
-      },
-      variant: {
-        _id: productDetails._id, // Variant ID
-        price: productDetails.price,
-        size: productDetails.size,
-        color: productDetails.color,
-        stock: productDetails.stock,
-      },
-      quantity: 1,
-    }));
+    dispatch(
+      addToCart({
+        product: {
+          _id: productDetails.product, // Main product ID
+          name: product?.name || 'Product', // May need additional API data
+          image:
+            Array.isArray(productDetails.image) && productDetails.image.length > 0
+              ? productDetails.image[0]
+              : 'https://picsum.photos/200',
+          shopId: productDetails.shop,
+        },
+        variant: {
+          _id: productDetails._id, // Variant ID
+          price: productDetails.price,
+          size: productDetails.size,
+          color: productDetails.color,
+          stock: productDetails.stock,
+        },
+        quantity: 1,
+      })
+    );
     toast.success('Item added to cart');
   };
 
@@ -80,7 +79,7 @@ const SavedScreen = () => {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <Text className="text-red-500">Failed to load bookmarks</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
           onPress={() => refetch()}
         >
@@ -92,7 +91,7 @@ const SavedScreen = () => {
 
   // Flatten all pages data
   const bookmarkItems = data?.pages.flatMap(page => page.data) || [];
-  
+
   // Handle empty bookmarks
   if (bookmarkItems.length === 0) {
     return (
@@ -103,7 +102,7 @@ const SavedScreen = () => {
   }
 
   // Helper function to get a valid image URI
-  const getImageUri = (imageData) => {
+  const getImageUri = imageData => {
     // Check if imageData is an array and has items
     if (Array.isArray(imageData) && imageData.length > 0) {
       return { uri: imageData[0] };
@@ -120,7 +119,7 @@ const SavedScreen = () => {
   const renderBookmarkItem = ({ item }) => {
     const productDetails = item?.entityDetails;
     const productName = item?.productDetails?.name;
-    
+
     // Safety check for productDetails - prevent app crash if data is malformed
     if (!productDetails) {
       return null;
@@ -128,35 +127,36 @@ const SavedScreen = () => {
 
     return (
       <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
-        <Image 
-          resizeMode="cover" 
+        <Image
+          resizeMode="cover"
           source={getImageUri(productDetails?.image)}
           className="w-36 h-36 rounded-lg"
         />
         <View className="flex-1 px-3 py-3">
           <Text numberOfLines={2} className="text-black font-semibold">
-            {productName || "Product Name"}
+            {productName || 'Product Name'}
           </Text>
           <Text className="text-gray-500">Price: {productDetails?.price || '0'} CFA</Text>
           <Text className="text-gray-500">
-            Size: {Array.isArray(productDetails?.size) && productDetails.size.length > 0 
-              ? productDetails.size[0] 
-              : (productDetails?.size || 'N/A')}
+            Size:{' '}
+            {Array.isArray(productDetails?.size) && productDetails.size.length > 0
+              ? productDetails.size[0]
+              : productDetails?.size || 'N/A'}
           </Text>
           <Text className="text-green-600 font-medium text-xs mt-1">
             {productDetails?.stock > 0 ? 'Still in stock' : 'Out of stock'}
           </Text>
-          
+
           <View className="flex-row items-center justify-between mt-2">
-            <TouchableOpacity 
+            <TouchableOpacity
               className="py-1 px-3 bg-[#000000] rounded-full"
               onPress={() => removeTheBookmark(item?.entity)}
             >
               <Icon name="bookmark" color="white" size={16} />
             </TouchableOpacity>
-            
+
             <View className="flex-row space-x-1">
-              <TouchableOpacity 
+              <TouchableOpacity
                 className="p-2 px-3 bg-gray-200 rounded-full"
                 onPress={() => handleAddToCart(item)}
                 disabled={productDetails?.stock <= 0}
@@ -177,7 +177,7 @@ const SavedScreen = () => {
     <View className="flex-1 bg-white">
       <FlatList
         data={bookmarkItems}
-        keyExtractor={(item) => item._id}
+        keyExtractor={item => item._id}
         renderItem={renderBookmarkItem}
         onEndReached={() => {
           if (hasNextPage && !isFetchingNextPage) {

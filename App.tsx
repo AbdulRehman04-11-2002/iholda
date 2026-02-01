@@ -4,7 +4,6 @@ import { LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import MainNavigator from './src/navigators/MainNavigator';
-// Re-enabling step by step
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import { store } from './src/store/store';
@@ -30,7 +29,6 @@ if (!__DEV__) {
 }
 
 const App = () => {
-  const [fcmToken, setFcmToken] = React.useState('');
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
 
   const checkNetworkStatus = async () => {
@@ -63,7 +61,7 @@ const App = () => {
             onClose={checkNetworkStatus}
             buttonTitle="Try Again"
           />
-          <MainNavigator fcmToken={fcmToken} />
+          <MainNavigator />
         </SafeAreaView>
       </QueryClientProvider>
       <Toaster richColors />

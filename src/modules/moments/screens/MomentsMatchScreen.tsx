@@ -9,7 +9,7 @@ import { text } from '../../../theme/text';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
 import { getImageLink } from '../helpers/imageHelpers';
-import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 
 const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   // const matchedUser = useSelector(matchedUserSelector);
@@ -28,7 +28,8 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
             className={text({
               type: 'b34',
               class: 'text-white-o-80 text-center',
-            })}>
+            })}
+          >
             Met each other
           </Text>
           <Text className={text({ type: 'b34', class: 'text-white text-center' })}>
@@ -37,11 +38,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
         </View>
         <View className="flex-row self-center mb-20">
           <View className="overflow-hidden border-white rounded-3xl border-4  -rotate-30 ">
-            <Image
-              source={{ uri: profilePhoto }}
-              className="w-28 h-28"
-              resizeMode="cover"
-            />
+            <Image source={{ uri: profilePhoto }} className="w-28 h-28" resizeMode="cover" />
           </View>
           <View className="overflow-hidden border-white  rounded-3xl border-4   -left-8 top-2 rotate-30">
             <Image

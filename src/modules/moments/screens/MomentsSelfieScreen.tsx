@@ -1,6 +1,5 @@
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -50,10 +49,11 @@ import { MatchedUserType } from '../../../types/MomentsTypes';
 import { storage } from '../../../storage/storage';
 import Screen from '../../../components/Screen';
 import { saveNewPost } from '../../../store/uiSlice';
-import { uploadFile } from '../../../services/Upload';
+import { uploadFile } from '../../../services/client/Upload';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import RNFetchBlob from 'react-native-blob-util';
-import { useCreateMetMutation } from '../../../api/moments/moments.mutation';
+import { useCreateMetMutation } from '../../../services/moments/moments.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
 type LocationAddress = {
   country: any;
   city: any;
@@ -176,57 +176,65 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-  
+
     // Error handling for inappropriate content
     if (filesData?.status === 400) {
-      Alert.alert('Error', 'Unable to upload, your met contains inappropriate content.');
+      toast.error('Unable to upload', {
+        description: 'Your met contains inappropriate content.',
+      });
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-    
+
     // General error handling
     if (filesData?.status !== 200) {
-      Alert.alert('Error', 'Something went wrong.');
+      toast.error('Something went wrong.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-  
+
     // Update progress to 98% during API call preparation
     dispatch(updateProgress({ id: filesData?.id, progress: 98 }));
-    
+
     // Helper function to get media data
     const getMedia = () => {
       // For video files
       if (filesData?.resData.data?.data?.video && filesData.resData.data.data.video.length > 0) {
-        return filesData.resData.data.data.video.map((videoUrl) => {
+        return filesData.resData.data.data.video.map(videoUrl => {
           return {
             mediaType: 'video/mp4',
-            mediaId: videoUrl
-          }
+            mediaId: videoUrl,
+          };
         });
       }
       // For photo files
-      else if (filesData?.resData.data?.data?.photo && filesData.resData.data.data.photo.length > 0) {
-        return filesData.resData.data.data.photo.map((photoUrl) => {
+      else if (
+        filesData?.resData.data?.data?.photo &&
+        filesData.resData.data.data.photo.length > 0
+      ) {
+        return filesData.resData.data.data.photo.map(photoUrl => {
           return {
             mediaType: 'image/jpeg',
-            mediaId: photoUrl
-          }
+            mediaId: photoUrl,
+          };
         });
       }
       // Fallback to thumbnail if available
-      else if (filesData?.resData.data?.data?.thumbnail && filesData.resData.data.data.thumbnail.length > 0) {
-        return filesData.resData.data.data.thumbnail.map((thumbnailUrl) => {
+      else if (
+        filesData?.resData.data?.data?.thumbnail &&
+        filesData.resData.data.data.thumbnail.length > 0
+      ) {
+        return filesData.resData.data.data.thumbnail.map(thumbnailUrl => {
           return {
             mediaType: 'image/jpeg',
-            mediaId: thumbnailUrl
-          }
+            mediaId: thumbnailUrl,
+          };
         });
       }
       // Return empty array if no media found
       return [];
     };
-  
+
     const reqobj: any = {
       post: {
         visibility: 'Public',
@@ -240,21 +248,22 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         coordinates: [l?.longitude, l?.latitude],
       },
     };
-    
+
     if (postMomentsParams.caption) reqobj['post']['text'] = postMomentsParams.caption;
-    
+
     const videothumbnail = filesData?.resData.data?.data?.thumbnail?.[0];
-    if (videothumbnail) reqobj.post['thumbnail'] = {mediaType:'image/jpeg', mediaId:videothumbnail};
-    
+    if (videothumbnail)
+      reqobj.post['thumbnail'] = { mediaType: 'image/jpeg', mediaId: videothumbnail };
+
     // Update progress to 99% before API call
     dispatch(updateProgress({ id: filesData?.id, progress: 99 }));
-  
+
     try {
       const response = await mutateAsync(reqobj);
       const responseData = response.data.met;
       const metUsers = responseData?.metUsers || [];
       const createdByUser = metUsers.find(user => user._id === responseData?.createdBy) || {};
-  
+
       const formattedData = {
         _id: responseData?.post?._id,
         user: {
@@ -315,22 +324,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         likeCount: 0,
         commentCount: 0,
       };
-  
+
       // Finally complete progress after everything is done
       dispatch(completeProgress({ id: filesData?.id }));
       dispatch(saveNewPost(formattedData));
-      
     } catch (err: any) {
-      let errorMessage = 'Something went wrong';
-      
-      try {
-        const errorMessageObject = JSON.parse(err?.message);
-        errorMessage = errorMessageObject?.message || errorMessage;
-      } catch (parseErr) {
-        console.error('Error parsing error message:', parseErr);
-      }
-      
-      Alert.alert('Error', errorMessage);
+      toast.error(getApiErrorMessage(err));
       dispatch(completeProgress({ id: filesData?.id }));
     }
   };
@@ -371,17 +370,17 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
   const compressAndUploadAssets = async (adrs: { country: string; city: string }, l: any) => {
     if (!matchedUser || !user?.user?._id) return setIsLoading(false);
-  
+
     const assets = postMomentsParams.moments;
     if (!assets || assets.length === 0) return setIsLoading(false);
-  
+
     const id = generateUniqueId();
     const media = assets[0]; // Assuming only one media for now
     const mediaUri = media.file;
-  
+
     const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
     let uploadData: any[] = [];
-  
+
     dispatch(
       addPost({
         thumbnail: 'file://' + mediaUri,
@@ -390,20 +389,20 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         progress: 0,
       })
     );
-  
+
     setIsLoading(false);
     reset({
       index: 0,
       routes: [{ name: 'MomentsUpload', params: matchedUser }],
     });
     dispatch(resetState());
-  
+
     try {
       let resultUri = mediaUri;
-  
+
       if (isVideo) {
         dispatch(updateProgress({ id, progress: 5 }));
-  
+
         resultUri = await VideoCompressor.compress(
           mediaUri,
           { compressionMethod: 'auto' },
@@ -412,16 +411,16 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             dispatch(updateProgress({ id, progress: scaledProgress }));
           }
         );
-  
+
         dispatch(updateProgress({ id, progress: 40 }));
-  
+
         const thumbnail = await createThumbnail({
           url: resultUri,
           timeStamp: 1000,
         });
-  
+
         dispatch(updateProgress({ id, progress: 45 }));
-  
+
         uploadData = [
           {
             name: 'media',
@@ -450,7 +449,7 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           },
         ];
       }
-  
+
       uploadFile(
         uploadData,
         (data, responseId) => {
@@ -463,10 +462,10 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
               toast.error('Upload failed', { description: 'Server returned an error.' });
               return;
             }
-            
+
             // Only update progress to 100 if we're sure handleCreateMet will be called
             dispatch(updateProgress({ id: responseId || id, progress: 95 }));
-            
+
             // Now call handleCreateMet which will handle completion
             handleCreateMet(
               {
@@ -502,7 +501,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
       toast.error('Upload failed', { description: 'There was an error uploading your media.' });
     }
   };
-  
 
   const goToMomentsUpload = async () => {
     if (isLoading) return;
@@ -546,7 +544,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
         <View className="flex-1 bg-black px-4" style={{ paddingBottom: sizes.bottom }}>
           <View
             // style={{ marginTop: sizes.top }}
-            className="overflow-hidden rounded-[40px]  mt-4 border-white border-2">
+            className="overflow-hidden rounded-[40px]  mt-4 border-white border-2"
+          >
             <MomentCameraHeader
               goBack={() => {
                 if (selectedMoment) {
@@ -564,7 +563,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
             {isLoading ? (
               <View
                 style={{ zIndex: 9999 }}
-                className=" absolute h-full w-full justify-center items-center z-[999999]">
+                className=" absolute h-full w-full justify-center items-center z-[999999]"
+              >
                 <ActivityIndicator color={colors.saffron} size={'large'} />
               </View>
             ) : null}
@@ -576,7 +576,8 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
                     right: 0,
                     width: '100%',
                     height: '100%',
-                  }}>
+                  }}
+                >
                   {device && (
                     <Camera
                       style={

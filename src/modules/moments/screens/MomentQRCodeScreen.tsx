@@ -7,8 +7,8 @@ import { text } from '../../../theme/text';
 import QRCode from 'react-native-qrcode-svg';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { getImageLink } from '../helpers/imageHelpers';
-import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
-import { useCalculateDiscountQuery } from '../../../api/discount/discount.query';
+import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
+import { useCalculateDiscountQuery } from '../../../services/discount/discount.query';
 
 const MomentsQRCodeScreen = () => {
   const [viewHeight, setViewHeight] = useState(0);
@@ -75,7 +75,8 @@ const MomentsQRCodeScreen = () => {
             className={text({
               type: 'r15',
               class: 'text-center text-black-o-50',
-            })}>
+            })}
+          >
             {merchantId
               ? 'Scan the QR code to get your discount'
               : 'Scan the QR code to meet me on iHolda'}
@@ -84,7 +85,8 @@ const MomentsQRCodeScreen = () => {
             className={text({
               type: 'b18',
               class: 'text-center text-black-o-50 mt-4',
-            })}>
+            })}
+          >
             iHolda
           </Text>
         </View>

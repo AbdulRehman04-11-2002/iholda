@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { View, Text, Image, TouchableOpacity, Modal, Alert } from 'react-native';
+import { View, Text, Image, TouchableOpacity, Modal } from 'react-native';
 import ArrowDown from '../../../../../assets/svg/ArrowDown.svg';
 import AntIcon from 'react-native-vector-icons/AntDesign'
 import Favourite from '../../../../../assets/svg/Favourite';
@@ -9,6 +9,7 @@ import { addToCart } from '../../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../../store/shopping/checkoutslice';
 import { useNavigation } from '@react-navigation/native';
 import CartBagIcon from '../../../../components/CartBagIcon';
+import { toast } from 'sonner-native';
 
 interface Variant {
   _id: string;
@@ -90,7 +91,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
 
   const handleAddToCart = () => {
     if (!selectedVariant) {
-      Alert.alert('Please select a variant');
+      toast.error('Please select a variant');
       return;
     }
     
@@ -103,7 +104,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
 
   const handleOrderNow = () => {
     if (!selectedVariant) {
-      Alert.alert('Please select a variant');
+      toast.error('Please select a variant');
       return;
     }
     

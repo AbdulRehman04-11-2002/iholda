@@ -14,14 +14,14 @@ import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
 import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
-import { goLiveApi } from '../../../api/golive/golive.api';
+import { goLiveApi } from '../../../services/golive/golive.api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectNotification } from '../../../store/notification/notificationSlice';
 import { selectUser } from '../../../store/userDataSlice';
 import colors from '../../../theme/colors';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import FriendTreeActivity from '../components/FriendTreeActivity';
@@ -34,8 +34,8 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
 import { toast } from 'sonner-native';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
-import { cartApi } from '../../../api/cart/cart.api';
-import { useNotificationsInfiniteQuery } from '../../../api/notifications/notifications.query';
+import { cartApi } from '../../../services/cart/cart.api';
+import { useNotificationsInfiniteQuery } from '../../../services/notifications/notifications.query';
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
@@ -630,7 +630,11 @@ const Orders = () => {
       setLoading(true);
       const response: any = await cartApi.getUserOrders();
       // API returns { statusCode, message, data: [ orders ] }
-      const data = Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : [];
+      const data = Array.isArray(response?.data)
+        ? response.data
+        : Array.isArray(response)
+        ? response
+        : [];
       setOrders(data);
       setFilteredOrders(data);
     } catch (error) {
@@ -762,14 +766,20 @@ const Orders = () => {
               {orderType === 'Gift Order'
                 ? 'Gift Order 🎁'
                 : orderType === 'Wish Granted'
-                  ? 'Wish Granted ⭐'
-                  : orderType === 'Join2Save'
-                    ? 'Join2Save'
-                    : `Order #${item.orderNumber != null ? String(item.orderNumber).padStart(4, '0') : item._id?.slice(-6) ?? '—'}`}
+                ? 'Wish Granted ⭐'
+                : orderType === 'Join2Save'
+                ? 'Join2Save'
+                : `Order #${
+                    item.orderNumber != null
+                      ? String(item.orderNumber).padStart(4, '0')
+                      : item._id?.slice(-6) ?? '—'
+                  }`}
             </Text>
             <Text className="text-[#5d5d5d] text-10">
               {item.orderStatus ?? 'Your order has been placed'}
-              {item.items?.length ? ` · ${item.items.length} item${item.items.length !== 1 ? 's' : ''}` : ''}
+              {item.items?.length
+                ? ` · ${item.items.length} item${item.items.length !== 1 ? 's' : ''}`
+                : ''}
               <Text className="text-[#FD0000]"> {timeAgo}</Text>
             </Text>
           </View>
@@ -851,7 +861,10 @@ const Orders = () => {
           >
             <View />
             <Text style={{ fontSize: 16, fontWeight: '600', color: 'black' }}>Choose Date</Text>
-            <TouchableOpacity onPress={handleCloseCalendar} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+            <TouchableOpacity
+              onPress={handleCloseCalendar}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            >
               <Icons.CrossIcon height={20} />
             </TouchableOpacity>
           </View>

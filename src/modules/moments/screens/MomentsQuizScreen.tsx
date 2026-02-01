@@ -16,7 +16,6 @@ import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { wW } from '../../../utils/helpers';
 import { useEffect, useRef, useState } from 'react';
-import { Video } from 'react-native-compressor';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import Geolocation from 'react-native-geolocation-service';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
@@ -36,12 +35,15 @@ import { allMomentsSelector } from '../../../store/moments/momentsSelectors';
 import mime from 'mime';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
-import { Alert } from 'react-native';
 import { locationPermission } from '../../../utils/permissions';
 import { QUIZ_ID } from '../constants';
-import { useAttemptQuizMutation, useCreateMetMutation } from '../../../api/moments/moments.mutation';
-import { useQuizQuery } from '../../../api/moments/moments.query';
-import { postsApi } from '../../../api/posts/posts.api';
+import {
+  useAttemptQuizMutation,
+  useCreateMetMutation,
+} from '../../../services/moments/moments.mutation';
+import { useQuizQuery } from '../../../services/moments/moments.query';
+import { postsApi } from '../../../services/posts/posts.api';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [currentQuestionIndex, setCQuestionIndex] = useState(0);
@@ -114,9 +116,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const startStopRecording = (fn?: any) => {
     if (fn) onPressRecordButton(undefined, fn);
     else onPressRecordButton();
-
-    // onPressRecordButton(undefined, fn);
-    // navigate('MomentsMood', matchedUser && { matchedUser, selectedQA });
   };
 
   const getLocation = async () => {
@@ -217,11 +216,13 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
 
     postsApi.uploadPostMedia(formdata).then(({ status, data: resData }) => {
       if (status === 400) {
-        Alert.alert('Error', 'Unable to upload, your quiz contains inappropriate content.');
+        toast.error('Unable to upload', {
+          description: 'Your quiz contains inappropriate content.',
+        });
         return;
       }
       if (status !== 200) {
-        Alert.alert('Error', 'Something went wrong.');
+        toast.error('Something went wrong.');
         return;
       }
 
@@ -257,7 +258,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       });
 
       mutateAsync(attempQuizData)
-        .then((ddata) => {
+        .then(ddata => {
           console.log('🚀 ~ quizData69 ~ data:', ddata?.data);
 
           const createMetData = {
@@ -274,13 +275,11 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           };
 
           createMetAsync(createMetData)
-            .then((createQuizData) => {
+            .then(createQuizData => {
               console.log('🚀 ~ postData ~ createQuizData:', createQuizData);
             })
             .catch((err: any) => {
-              const errorMessageObject = JSON.parse(err?.message);
-              const errorMessage = errorMessageObject?.message;
-              Alert.alert('Error', errorMessage);
+              toast.error(getApiErrorMessage(err));
             });
 
           // console.log('🚀 ~ postQuiz ~ postResData:', await postResData.json());
@@ -291,9 +290,7 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           // }
         })
         .catch((err: any) => {
-          const errorMessageObject = JSON.parse(err?.message);
-          const errorMessage = errorMessageObject?.message;
-          Alert.alert('Error', errorMessage);
+          toast.error(getApiErrorMessage(err));
         });
 
       // const response = await resData.json();
@@ -391,7 +388,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         <Animated.View
           style={{ maxWidth: 250 }}
           className="bg-white rounded-sm py-2 px-3 pt-5"
-          entering={SlideInDown}>
+          entering={SlideInDown}
+        >
           <View>
             <Text className={themeText({ type: 'm20' })} style={{ color: '#000' }}>
               Do you want to cancel quiz?
@@ -405,10 +403,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
                     goBack();
                   }, 100);
                 }}
-                style={{ width: '50%' }}>
+                style={{ width: '50%' }}
+              >
                 <Text
                   className={themeText({ type: 'm20', class: 'mt-8' })}
-                  style={{ color: '#000' }}>
+                  style={{ color: '#000' }}
+                >
                   Yes .
                 </Text>
               </TouchableOpacity>
@@ -418,7 +418,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
                     type: 'm20',
                     class: 'mt-8 text-center',
                   })}
-                  style={{ color: '#000' }}>
+                  style={{ color: '#000' }}
+                >
                   No
                 </Text>
               </TouchableOpacity>
@@ -451,7 +452,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
                       ? 'bg-fuchsia-700'
                       : 'bg-gray-600'
                   } py-3 rounded-full items-center`}
-                  style={{ width: optionW }}>
+                  style={{ width: optionW }}
+                >
                   <Text className={text({ type: 'r18', class: 'text-white' })}>
                     {option.optionText}
                   </Text>
@@ -473,7 +475,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
         <Text className={text({ type: 'b30', class: 'text-center mt-12' })}>Done!!</Text>
         <Text
           className={text({ type: 'm15', class: 'mt-4 mb-8 text-center' })}
-          style={{ color: 'grey' }}>
+          style={{ color: 'grey' }}
+        >
           Click on post to see results
         </Text>
       </View>
@@ -482,10 +485,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           onPress={() => {
             setShowScore(true);
             setQuiizCompleted(false);
-          }}>
+          }}
+        >
           <View
             className={`bg-black py-3 rounded-full items-center self-center mb-4`}
-            style={{ width: optionW }}>
+            style={{ width: optionW }}
+          >
             <Text className={text({ type: 'r18', class: 'text-white' })}>Post</Text>
           </View>
         </TouchableWithoutFeedback>
@@ -501,7 +506,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
       <View>
         <Text
           className={text({ type: 'r20', class: 'text-center mt-2' })}
-          style={{ color: 'grey' }}>
+          style={{ color: 'grey' }}
+        >
           Your score
         </Text>
       </View>
@@ -512,7 +518,8 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
           fontSize: 65,
           fontWeight: 'bold',
           textAlign: 'center',
-        }}>
+        }}
+      >
         {correctAnswers}/{quizQuestions?.length}
       </Text>
 
@@ -524,10 +531,12 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
               setIsLoading(true);
               stopRecording();
             }
-          }}>
+          }}
+        >
           <View
             className={`bg-black py-3 rounded-full items-center self-center mb-4`}
-            style={{ width: optionW }}>
+            style={{ width: optionW }}
+          >
             {!isLoading ? (
               <Text className={text({ type: 'r18', class: 'text-white' })}>Done</Text>
             ) : (

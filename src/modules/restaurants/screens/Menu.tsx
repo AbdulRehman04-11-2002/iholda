@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 import { text } from '../../../theme/text';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import MenuItem from './MenuItem';
-import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
+import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 
 interface Props {
   id: string;

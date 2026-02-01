@@ -7,7 +7,7 @@ import { storage } from '../storage/storage';
 import RNBootSplash from 'react-native-bootsplash';
 import { useSelector } from 'react-redux';
 import { tokensSelector } from '../store/auth/userSelectors';
-import { useCurrentUserProfileQuery } from '../api/auth/auth.query';
+import { useCurrentUserProfileQuery } from '../services/auth/auth.query';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();

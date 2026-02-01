@@ -7,7 +7,6 @@ import {
 import MomentDetailsScreen from './screens/MomentDetailsScreen';
 import MomentsQRCodeScreen from './screens/MomentQRCodeScreen';
 import MomentsMatchScreen from './screens/MomentsMatchScreen';
-import MomentsMoodScreen from './screens/MomentsMoodScreen';
 import MomentsQrScanScreen from './screens/MomentsQrScanScreen';
 import MomentsQuizScreen from './screens/MomentsQuizScreen';
 import MomentsSelfieScreen from './screens/MomentsSelfieScreen';
@@ -32,7 +31,6 @@ import SellLiveScreen from './screens/SellLiveScreen';
 export type MomentsStackParamList = {
   PostCamera: undefined;
   PostPreview: undefined | PostScreenParams;
-  MomentsMood: undefined | MomentsMoodParams;
   MomentsQuiz: undefined | MatchedUserType;
   MomentsMatch: undefined | MatchedUserType;
   MomentsQrScan: undefined;
@@ -88,11 +86,6 @@ export default function MomentsStackNavigator() {
         name="MomentsSelfie"
         options={commonOptions}
         component={MomentsSelfieScreen}
-      />
-      <MomentsStack.Screen
-        name="MomentsMood"
-        options={commonOptions}
-        component={MomentsMoodScreen}
       />
       <MomentsStack.Screen
         name="MomentsUpload"

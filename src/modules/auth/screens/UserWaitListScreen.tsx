@@ -9,7 +9,7 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
 import { horizontalScale, verticalScale, moderateScale } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { useWaitingNumberQuery } from '../../../api/auth/auth.query';
+import { useWaitingNumberQuery } from '../../../services/auth/auth.query';
 
 const UserWaitListScreen = ({ route }) => {
   const { accessToken } = route.params;
@@ -26,7 +26,8 @@ const UserWaitListScreen = ({ route }) => {
             style={{
               marginTop: verticalScale(80),
               marginBottom: verticalScale(30),
-            }}>
+            }}
+          >
             <Image
               source={{
                 uri: user.userImage ? user.userImage : getImageLink(user.user?.photo),
@@ -48,7 +49,8 @@ const UserWaitListScreen = ({ route }) => {
                 borderWidth: 2,
                 justifyContent: 'space-between',
                 paddingHorizontal: horizontalScale(18),
-              }}>
+              }}
+            >
               <Text className={text({ type: 'r12', class: 'text-white-o-60' })}>Your username</Text>
               <TouchableOpacity
                 className="flex-row"
@@ -56,7 +58,8 @@ const UserWaitListScreen = ({ route }) => {
                   copyToClipboard(
                     user.username !== '' ? `@${user.username}` : `@${user?.user?.userName}`
                   )
-                }>
+                }
+              >
                 <Text className={text({ type: 'b13', class: 'text-white mr-1' })}>
                   {user.username !== '' && user?.username?.startsWith('@')
                     ? user.username
@@ -71,7 +74,8 @@ const UserWaitListScreen = ({ route }) => {
           <View className="self-center" style={{ paddingTop: verticalScale(50) }}>
             <Text
               className={text({ class: 'text-white text-center' })}
-              style={{ fontSize: moderateScale(26), fontWeight: '500' }}>
+              style={{ fontSize: moderateScale(26), fontWeight: '500' }}
+            >
               You are currently Number
             </Text>
             <View className="border-b1 self-center px-6 py-2 rounded-2xl my-5 border-coolGreen">
@@ -79,7 +83,8 @@ const UserWaitListScreen = ({ route }) => {
               {!isLoading ? (
                 <Text
                   className="text-white text-center"
-                  style={{ fontSize: moderateScale(48), fontWeight: '500' }}>
+                  style={{ fontSize: moderateScale(48), fontWeight: '500' }}
+                >
                   {Number.isInteger(data?.data?.waitingNumber)
                     ? data.data.waitingNumber + 1023
                     : 1023}
@@ -91,7 +96,8 @@ const UserWaitListScreen = ({ route }) => {
 
             <Text
               className={text({ class: 'text-white text-center' })}
-              style={{ fontSize: moderateScale(22), fontWeight: '500' }}>
+              style={{ fontSize: moderateScale(22), fontWeight: '500' }}
+            >
               on the waiting list
             </Text>
           </View>
@@ -99,12 +105,14 @@ const UserWaitListScreen = ({ route }) => {
             style={{
               marginTop: verticalScale(30),
               paddingTop: verticalScale(30),
-            }}>
+            }}
+          >
             <Text
               className={text({
                 class: 'text-white mb-8 text-center',
                 type: 'm13',
-              })}>
+              })}
+            >
               If you don’t have a referral code, you can wait for full launch or request a referral
               code from an iHolda user.
             </Text>

@@ -19,21 +19,15 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
-import { useInviteesQuery } from '../../../api/settings/settings.query';
+import { useInviteesQuery } from '../../../services/settings/settings.query';
 
 export const ReferralScreen = ({ navigation }) => {
   const { handleReferralCopy } = useUserProfileActions();
   const inviteesQuery = useInviteesQuery();
   const { invitedInvitees, pendingInvitees } = useMemo(() => {
     const payload: any = inviteesQuery.data;
-    const invited =
-      payload?.data?.invitedInvitees ??
-      payload?.invitedInvitees ??
-      [];
-    const pending =
-      payload?.data?.pendingInvitees ??
-      payload?.pendingInvitees ??
-      [];
+    const invited = payload?.data?.invitedInvitees ?? payload?.invitedInvitees ?? [];
+    const pending = payload?.data?.pendingInvitees ?? payload?.pendingInvitees ?? [];
 
     if (Array.isArray(invited) || Array.isArray(pending)) {
       return {
@@ -66,7 +60,8 @@ export const ReferralScreen = ({ navigation }) => {
         onPress={() => {
           dispatch(setOtherUserProfileId(userId));
           navigation.navigate('OtherUserProfileMain');
-        }}>
+        }}
+      >
         {avatar ? (
           <Userpic size={56} source={{ uri: avatar }} />
         ) : name ? (
@@ -134,11 +129,17 @@ export const ReferralScreen = ({ navigation }) => {
               Invite a friend and get 25CP with them
             </Text>
             <View className="flex-row items-center mt-4 mx-3 gap-3" style={{ minWidth: 0 }}>
-              <View className="flex-1 border-black rounded-xl py-3 min-w-0" style={{ borderWidth: 1 }}>
+              <View
+                className="flex-1 border-black rounded-xl py-3 min-w-0"
+                style={{ borderWidth: 1 }}
+              >
                 <Text className="text-center text-base font-bold">{userData?.rewardPaid} CP</Text>
                 <Text className="text-xs font-normal text-center">Total reward paid</Text>
               </View>
-              <View className="flex-1 border-black rounded-xl py-3 min-w-0" style={{ borderWidth: 1 }}>
+              <View
+                className="flex-1 border-black rounded-xl py-3 min-w-0"
+                style={{ borderWidth: 1 }}
+              >
                 <Text className="text-center text-base font-bold">
                   {userData?.pendingReward} CP
                 </Text>
@@ -154,7 +155,8 @@ export const ReferralScreen = ({ navigation }) => {
           <TouchableOpacity
             className="flex-row items-center bg-neutral-200 justify-between rounded-md py-4 pr-6 pl-4"
             style={{ width: '75%' }}
-            onPress={handleReferralCopy}>
+            onPress={handleReferralCopy}
+          >
             <Text style={{ textAlign: 'center' }}>Your Referral code</Text>
             <View className="flex-row items-center gap-2">
               <Text>{userData?.referralCode}</Text>
@@ -166,14 +168,16 @@ export const ReferralScreen = ({ navigation }) => {
           <TouchableOpacity
             className="flex-row items-center justify-center rounded-lg py-4 h-full bg-[#ECEFE3] w-1/2"
             style={{ marginRight: '1%' }}
-            onPress={handleReferralCopy}>
+            onPress={handleReferralCopy}
+          >
             <Text className="text-center mr-2">Share Referral link</Text>
             <LinkIcon />
           </TouchableOpacity>
           <TouchableOpacity
             className="flex-row items-center justify-center rounded-lg py-4 h-full bg-[#ECEFE3] w-1/2"
             style={{ marginLeft: '1%' }}
-            onPress={shareToMessenger}>
+            onPress={shareToMessenger}
+          >
             <FacebookIcon />
             <Text className="text-center ml-2">Share to</Text>
           </TouchableOpacity>
@@ -183,7 +187,8 @@ export const ReferralScreen = ({ navigation }) => {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ marginVertical: 10 }}>
+            contentContainerStyle={{ marginVertical: 10 }}
+          >
             {invitedInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={index}
@@ -204,7 +209,8 @@ export const ReferralScreen = ({ navigation }) => {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ marginVertical: 3 }}>
+            contentContainerStyle={{ marginVertical: 3 }}
+          >
             {pendingInviteesWithEmptyObjects.map((invitee, index) => (
               <InvitedUser
                 key={index}

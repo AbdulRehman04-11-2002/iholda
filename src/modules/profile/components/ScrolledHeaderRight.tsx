@@ -11,11 +11,11 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner-native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUser } from '../../../store/userDataSlice';
-import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 import {
   useToggleBlockUserMutation,
   useToggleFollowUserMutation,
-} from '../../../api/profile/profile.mutation';
+} from '../../../services/profile/profile.mutation';
 
 type Props = {
   top: number;
@@ -25,7 +25,13 @@ type Props = {
   isFollowed: boolean;
 };
 
-const ScrolledHeaderRight = ({ top, activeY, isCurrentUser, user: otherUser, isFollowed }: Props) => {
+const ScrolledHeaderRight = ({
+  top,
+  activeY,
+  isCurrentUser,
+  user: otherUser,
+  isFollowed,
+}: Props) => {
   const navigation: any = useNavigation();
   // const { user } = otherUser ? { user: otherUser } : useSelector(userSelector);
   const { user: user1 } = useSelector(userSelector);

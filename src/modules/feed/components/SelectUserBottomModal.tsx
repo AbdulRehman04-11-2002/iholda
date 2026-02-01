@@ -13,8 +13,8 @@ import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
-import { useUserFollowingQuery } from '../../../api/social/social.query';
-import { useSearchUsersInfiniteQuery } from '../../../api/users/users.query';
+import { useUserFollowingQuery } from '../../../services/social/social.query';
+import { useSearchUsersInfiniteQuery } from '../../../services/users/users.query';
 
 interface Props {
   isVisible: boolean;
@@ -34,17 +34,16 @@ export const SelectUserBottomModal = ({
   setIsVisible,
   SharePostModal,
   modalOpen = true,
-  }: Props) => {
+}: Props) => {
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-  const {
-    data: followingData,
-    refetch: refetchFollowing,
-  } = useUserFollowingQuery({ enabled: false });
-  
+  const { data: followingData, refetch: refetchFollowing } = useUserFollowingQuery({
+    enabled: false,
+  });
+
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
     useSearchUsersInfiniteQuery({ searchText: debouncedSearchText, enabled: isVisible });
-    console.log(followingData?.data?.users, 'followingData')
+  console.log(followingData?.data?.users, 'followingData');
   const userData =
     debouncedSearchText === ''
       ? followingData?.data?.users
@@ -95,7 +94,8 @@ export const SelectUserBottomModal = ({
     ({ item: e }: any) => (
       <TouchableOpacity
         onPress={() => onPressItem(e)}
-        className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center justify-between pr-4">
+        className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center justify-between pr-4"
+      >
         <View className="flex-row items-center">
           <View
             style={{
@@ -106,7 +106,8 @@ export const SelectUserBottomModal = ({
               borderWidth: 2,
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             {selectedUsers.some((user: any) => user._id === e._id) && (
               <View
                 style={{
@@ -138,12 +139,18 @@ export const SelectUserBottomModal = ({
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      style={styles.modal}>
+      style={styles.modal}
+    >
       {SharePostModal ? <SharePostModal /> : null}
       <View style={styles.modalContainer}>
         <View style={styles.contentContainer}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => {setIsVisible(false); setSelectedUsers([])}}>
+            <TouchableOpacity
+              onPress={() => {
+                setIsVisible(false);
+                setSelectedUsers([]);
+              }}
+            >
               <AntDesign name="close" size={20} color="black" />
             </TouchableOpacity>
             <Text style={styles.title}>Select user</Text>

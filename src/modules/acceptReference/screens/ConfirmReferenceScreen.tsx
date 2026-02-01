@@ -8,15 +8,15 @@ import { useSelector } from 'react-redux';
 import { text } from '../../../theme/text';
 import { height } from '../../../utils/helpers';
 import { useRoute } from '@react-navigation/native';
-import { referencesApi } from '../../../api/references/references.api';
-import { treeApi } from '../../../api/profile/profile.api';
+import { referencesApi } from '../../../services/references/references.api';
+import { treeApi } from '../../../services/profile/profile.api';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();
   const { treeId, notification }: any = params || {};
 
   const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
-  console.log(selectedNotification, 'selectedNotification');
   const isSmallScreen = height < 700;
 
   const handleStatusPress = async (status: string) => {
@@ -35,21 +35,22 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
         return;
       } catch (error: any) {
         console.log('🚀 ~ handleStatusPress ~ error:', error);
-        let errorMessage = 'Something went wrong, try again.';
-        const errorObject = JSON.parse(error?.message || '');
-        errorMessage = errorObject?.message || errorMessage;
-        toast.error(errorMessage);
+        toast.error(getApiErrorMessage(error));
         return;
       }
     }
-    const result = await referencesApi.referenceResponse(selectedNotification.sender._id, status);
-    if (status === 'accepted') {
-      navigation.navigate('ReferenceComplete', { type: 'accept' });
-    } else if (status === 'rejected') {
-      navigation.navigate('ReferenceComplete', { type: 'reject' });
-    } else {
-      toast.error('Unexpected error occured', { description: 'Please try later' });
-      return;
+    try {
+      const result = await referencesApi.referenceResponse(selectedNotification.sender._id, status);
+      console.log(result, 'reference response result');
+      if (status === 'accepted') {
+        navigation.navigate('ReferenceComplete', { type: 'accept' });
+      } else if (status === 'rejected') {
+        navigation.navigate('ReferenceComplete', { type: 'reject' });
+      } else {
+        toast.error('Unexpected error occured', { description: 'Please try later' });
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
     }
   };
 

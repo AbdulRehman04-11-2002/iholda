@@ -1,17 +1,10 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  ActivityIndicator,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { addMessage, resetUnreadMessages } from '../../../store/chat/chatSlice';
 import { format, parseISO } from 'date-fns';
 import { progressState } from '../../../store/chat/chatProgressSlice';
@@ -25,25 +18,29 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   const loggedInUserData = useSelector(selectUser);
   const reversedMessages = useMemo(() => messages.data.slice().reverse(), [messages.data]);
   const chatProgress = useSelector((state: any) => state.chatProgress);
-  
+
   // Use useMemo to prevent unnecessary recalculations
-  const isUploading = useMemo(() => 
-    chatProgress.some(
-      progress => !progress.isCompleted && progress.userId === selectedUserData?._id
-    ), 
+  const isUploading = useMemo(
+    () =>
+      chatProgress.some(
+        progress => !progress.isCompleted && progress.userId === selectedUserData?._id
+      ),
     [chatProgress, selectedUserData?._id]
   );
 
   // Use useMemo for filtered progress items
-  const activeProgress = useMemo(() => 
-    chatProgress.filter(p => !p.isCompleted && p.userId === selectedUserData?._id),
+  const activeProgress = useMemo(
+    () => chatProgress.filter(p => !p.isCompleted && p.userId === selectedUserData?._id),
     [chatProgress, selectedUserData?._id]
   );
 
-  const handleNewMessage = useCallback(newMessage => {
-    dispatch(addMessage(newMessage));
-    dispatch(resetUnreadMessages(reelId));
-  }, [dispatch, reelId]);
+  const handleNewMessage = useCallback(
+    newMessage => {
+      dispatch(addMessage(newMessage));
+      dispatch(resetUnreadMessages(reelId));
+    },
+    [dispatch, reelId]
+  );
 
   useEffect(() => {
     if (reelId) {
@@ -70,56 +67,60 @@ const Chat = React.memo(({ reelId, userName }: any) => {
     });
   }, [loggedInUserData?._id, selectedUserData?._id]);
 
-  const renderMessageItem = useCallback(({ item }) => {
-    const isReceiver = item?.sender?._id === selectedUserData?._id;
-    const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
-    const formattedDate = item?.post?.updatedAt
-      ? format(parseISO(item.post.updatedAt), 'HH:mm')
-      : '00:00';
-    return (
-      <TouchableOpacity
-        onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
-        className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
-        <View className="h-full w-full">
-          {isVideo ? (
-            <View className="h-full w-full">
+  const renderMessageItem = useCallback(
+    ({ item }) => {
+      const isReceiver = item?.sender?._id === selectedUserData?._id;
+      const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
+      const formattedDate = item?.post?.updatedAt
+        ? format(parseISO(item.post.updatedAt), 'HH:mm')
+        : '00:00';
+      return (
+        <TouchableOpacity
+          onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
+          className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}
+        >
+          <View className="h-full w-full">
+            {isVideo ? (
+              <View className="h-full w-full">
+                <Image
+                  source={{
+                    uri: item?.post?.thumbnail?.mediaId,
+                  }}
+                  className="w-full rounded-t-md h-full bg-black"
+                />
+                <AntDesign
+                  name="play"
+                  size={24}
+                  color="#FFF"
+                  style={{
+                    position: 'absolute',
+                    left: '50%',
+                    top: '50%',
+                    marginLeft: -12,
+                    marginTop: -12,
+                  }}
+                />
+              </View>
+            ) : (
               <Image
-                source={{
-                  uri: item?.post?.thumbnail?.mediaId,
-                }}
+                source={{ uri: item?.post?.media[0]?.mediaId }}
                 className="w-full rounded-t-md h-full bg-black"
               />
-              <AntDesign
-                name="play"
-                size={24}
-                color="#FFF"
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  top: '50%',
-                  marginLeft: -12,
-                  marginTop: -12,
-                }}
-              />
-            </View>
-          ) : (
-            <Image
-              source={{ uri: item?.post?.media[0]?.mediaId }}
-              className="w-full rounded-t-md h-full bg-black"
-            />
-          )}
-        </View>
-        {item?.post?.subText && (
-          <View className="bg-[#e2e3e2] rounded-b-md">
-            <Text className="text-black p-2">{item?.post?.subText}</Text>
+            )}
           </View>
-        )}
-        <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
-          {formattedDate}
-        </Text>
-      </TouchableOpacity>
-    );
-  }, [navigation, selectedUserData?._id]);
+          {item?.post?.subText && (
+            <View className="bg-[#e2e3e2] rounded-b-md">
+              <Text className="text-black p-2">{item?.post?.subText}</Text>
+            </View>
+          )}
+          <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+            {formattedDate}
+          </Text>
+        </TouchableOpacity>
+      );
+    },
+    [navigation, selectedUserData?._id]
+  );
 
   return (
     <View style={styles.container}>
@@ -140,7 +141,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
           </View>
         )}
       </View>
-      
+
       {/* Progress indicator section at bottom */}
       {isUploading && (
         <View style={styles.progressSection}>

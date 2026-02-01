@@ -7,7 +7,7 @@ import colors from '../../theme/colors';
 import { units } from '../../utils/helpers';
 
 import BottomNavigationItem from './BottomNavigationItem';
-import socketService from '../../services/Socket';
+import socketService from '../../services/client/Socket';
 import { useDispatch, useSelector } from 'react-redux';
 import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
 import { User } from '../../types/AuthTypes';
@@ -45,13 +45,13 @@ const BottomNavigation = ({
   const playNotificationSound = async () => {
     try {
       const soundUrl = getAudioLink('82fdab05-eb3d-4fc7-8157-f5e2a908846f-notification.mp3');
-      const sound = new Sound(soundUrl, '', (error) => {
+      const sound = new Sound(soundUrl, '', error => {
         if (error) {
           console.error('Failed to load sound', error);
           return;
         }
         sound.setVolume(1.0);
-        sound.play((success) => {
+        sound.play(success => {
           if (!success) {
             console.error('Playback failed');
           }
@@ -65,7 +65,7 @@ const BottomNavigation = ({
 
   useEffect(() => {
     if (!user?._id) return;
-    
+
     socketService.emit('reel-chats');
     socketService.on(`reel-chats/${user._id}`, handleNewMessage);
     return () => {
@@ -99,11 +99,7 @@ const BottomNavigation = ({
     };
   }, [user?._id]);
 
-  if (
-    isRecordButtonVisible ||
-    activeRoute === 'FeedMomentsSearch'
-  )
-    return null;
+  if (isRecordButtonVisible || activeRoute === 'FeedMomentsSearch') return null;
 
   return (
     <View className="border-t-b1 border-t-gray-200 bg-white" style={{ height: units.vh * 8 }}>
@@ -114,7 +110,8 @@ const BottomNavigation = ({
             android: bottom + 16,
             ios: bottom === 0 ? bottom + 16 : bottom,
           }),
-        }}>
+        }}
+      >
         {state?.routeNames.map((route, index) => {
           const isActive = state.index === index;
           console.log(route, 'route');

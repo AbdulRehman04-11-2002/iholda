@@ -19,7 +19,7 @@ import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import SearchRestaurant from '../../feed/components/Search/SearchRestaurant';
-import { useRestaurantsInfiniteQuery } from '../../../api/restaurants/restaurants.query';
+import { useRestaurantsInfiniteQuery } from '../../../services/restaurants/restaurants.query';
 
 const RestaurantSingleUserList = () => {
   const navigation: any = useNavigation();
@@ -98,7 +98,8 @@ const RestaurantSingleUserList = () => {
           centerComponent={
             <View
               className="my-4 flex-1 border border-[#cecece] ml-1 mt-5 rounded-3xl px-5 flex-row items-center"
-              style={Platform.OS === 'ios' ? { paddingVertical: 8 } : {}}>
+              style={Platform.OS === 'ios' ? { paddingVertical: 8 } : {}}
+            >
               <TextInput
                 value={searchTxt}
                 onChangeText={setSearchTxt}
@@ -149,7 +150,8 @@ const RestaurantSingleUserList = () => {
         visible={isModalVisible}
         animationType="slide"
         onRequestClose={toggleModal}
-        style={{ backgroundColor: 'black' }}>
+        style={{ backgroundColor: 'black' }}
+      >
         <View style={{ flex: 1 }}>
           <View style={{ flex: 1 }}>
             <View style={{ alignSelf: 'flex-end' }}>
@@ -158,7 +160,8 @@ const RestaurantSingleUserList = () => {
                   marginHorizontal: 16,
                   marginVertical: 16,
                 }}
-                onPress={toggleModal}>
+                onPress={toggleModal}
+              >
                 <Ionicons name="close-a" size={20} color="black" />
               </TouchableOpacity>
             </View>

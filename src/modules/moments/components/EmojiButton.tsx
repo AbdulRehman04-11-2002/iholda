@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, Image, Animated, Dimensions, StyleSheet } from 'react-native';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 
 const EmojiButton = ({ source, emoji }: any) => {
   const { user }: any = useSelector(userSelector);
   const { channelName } = useSelector((state: any) => state.goLive);
-  const translateYAnim = useRef(new Animated.Value(0)).current; 
-  const translateXAnim = useRef(new Animated.Value(0)).current; 
-  const opacityAnim = useRef(new Animated.Value(1)).current; 
+  const translateYAnim = useRef(new Animated.Value(0)).current;
+  const translateXAnim = useRef(new Animated.Value(0)).current;
+  const opacityAnim = useRef(new Animated.Value(1)).current;
   const [emojiName, setEmojiName] = useState('');
   const [socketEmojiSource, setSocketEmojiSource] = useState<any>(null);
   const [isAnimating, setIsAnimating] = useState(false); // State to control visibility
@@ -92,7 +92,8 @@ const EmojiButton = ({ source, emoji }: any) => {
               transform: [{ translateY: translateYAnim }, { translateX: translateXAnim }],
               opacity: opacityAnim,
             },
-          ]}>
+          ]}
+        >
           <Image source={socketEmojiSource || source} style={styles.staticImage} />
         </Animated.View>
       )}

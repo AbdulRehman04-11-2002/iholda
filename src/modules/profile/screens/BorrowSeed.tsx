@@ -4,8 +4,8 @@ import { text } from '../../../theme/text';
 import FreindTreeHeader from '../components/friendTree/FreindTreeHeader';
 import { toast } from 'sonner-native';
 import Screen from '../../../components/Screen';
-import { useBorrowSeedMutation } from '../../../api/profile/profile.mutation';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { useBorrowSeedMutation } from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const BorrowSeed = ({ navigation, route }: any) => {
   const { otherUser } = route?.params;
@@ -20,7 +20,7 @@ const BorrowSeed = ({ navigation, route }: any) => {
         });
       }
     } catch (error: any) {
-      toast.error(getApiErrorMessage(error, 'Something went wrong.'));
+      toast.error(getApiErrorMessage(error));
     }
   };
   return (

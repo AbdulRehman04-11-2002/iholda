@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   TextInput,
   TouchableOpacity,
   FlatList,
@@ -30,7 +29,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addMoment, replaceMoments, resetState } from '../../../store/moments/momentsSlice';
 import { PostScreenParams } from '../../../types/MomentsTypes';
-import { useCreatePostMutation } from '../../../api/profile/profile.mutation';
+import { useCreatePostMutation } from '../../../services/profile/profile.mutation';
 import { TEXT_POST_COLOR } from '../constants';
 import { toast } from 'sonner-native';
 import Video, { ResizeMode } from 'react-native-video';
@@ -39,7 +38,7 @@ import Video, { ResizeMode } from 'react-native-video';
 
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import PostVisiblityBottom from '../../feed/components/PostVisiblityBottom';
-import { uploadFile } from '../../../services/Upload';
+import { uploadFile } from '../../../services/client/Upload';
 import {
   addPost,
   completeProgress,
@@ -48,6 +47,7 @@ import {
 } from '../../../store/postProgress/progressSlice';
 import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
+import { getApiErrorMessage } from '../../../services/client/error';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
@@ -59,8 +59,8 @@ import { saveNewPost } from '../../../store/uiSlice';
 import { getImageLink } from '../helpers/imageHelpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideoCompressor } from 'react-native-compressor';
-import { useUserFollowersQuery } from '../../../api/profile/profile.query';
-import { hashtagApi } from '../../../api/hashtag/hashtag.api';
+import { useUserFollowersQuery } from '../../../services/profile/profile.query';
+import { hashtagApi } from '../../../services/hashtag/hashtag.api';
 
 const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
@@ -235,14 +235,16 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     // Handle errors and inappropriate content
     if (filesData?.status === 400) {
-      Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
+      toast.error('Unable to upload', {
+        description: 'Your post contains inappropriate content.',
+      });
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
 
     if (filesData?.status !== 200 && filesData?.statusCode !== 200) {
       const errorMessage = filesData?.message || 'Something went wrong.';
-      Alert.alert('Error', errorMessage);
+      toast.error(errorMessage);
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
@@ -325,13 +327,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       })
       .catch(err => {
         console.log(err, 'errs');
-        try {
-          const errorMessageObject = JSON.parse(err?.message);
-          const errorMessage = errorMessageObject?.message || 'Failed to create post';
-          Alert.alert('Error', errorMessage);
-        } catch (parseError) {
-          Alert.alert('Error', 'Failed to create post');
-        }
+        toast.error(getApiErrorMessage(err));
         dispatch(completeProgress({ id: filesData?.id }));
       });
   };
@@ -511,7 +507,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     } catch (error) {
       console.log('makePost error:', error);
       setIsLoading(false);
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      toast.error('Something went wrong. Please try again.');
     }
   };
 

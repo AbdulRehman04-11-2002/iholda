@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
-  Alert,
   ScrollView,
   Text,
   View,
@@ -35,7 +34,8 @@ import LocationErrorMOdal from '../../moments/components/LocationErrorModal';
 import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
 import { userSelector } from '../../../store/auth/userSelectors';
 import TrialModalCard from '../components/TrialCardModal';
-import { usePostMeetupFromQrMutation } from '../../../api/moments/moments.mutation';
+import { usePostMeetupFromQrMutation } from '../../../services/moments/moments.mutation';
+import { toast } from 'sonner-native';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -114,10 +114,14 @@ const ScanDiscountCode = () => {
 
   const onSuccessMet = (data: any) => {
     console.log('🚀 ~ onSuccessMet ~ data:', data);
-    if (!data) return Alert.alert('Error', 'Invalid QR Code');
+    if (!data) {
+      toast.error('Invalid QR Code');
+      return;
+    }
     if (data.data.user._id === user?._id) {
       setIsErrror(false);
-      return Alert.alert('Error', 'Please scan a different QR Code');
+      toast.error('Please scan a different QR Code');
+      return;
     }
     if (!data.data.metBefore) {
       navigate('MomentsMatch', {
@@ -234,7 +238,8 @@ const ScanDiscountCode = () => {
           <Header showBackIcon backIconColor="white" />
           <View
             style={sizes}
-            className="overflow-hidden w-[300px] h-[300px] rounded-xl self-center mt-4 justify-center items-center">
+            className="overflow-hidden w-[300px] h-[300px] rounded-xl self-center mt-4 justify-center items-center"
+          >
             <Image
               source={require('../../../../assets/images/scan.png')}
               className="z-50 absolute"

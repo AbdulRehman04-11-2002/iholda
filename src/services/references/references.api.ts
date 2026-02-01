@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { api } from '../client/api';
 import { getApiErrorMessage } from '../client/error';
 
@@ -71,11 +70,7 @@ export const referencesApi = {
       });
       return response.data;
     } catch (error) {
-      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
-      const message =
-        data?.message ?? data?.msg ?? getApiErrorMessage(error, 'Failed to verify selfie');
-      throw new Error(message);
+      throw new Error(getApiErrorMessage(error));
     }
   },
 };
-

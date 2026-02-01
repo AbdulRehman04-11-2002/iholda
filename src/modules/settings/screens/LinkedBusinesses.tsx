@@ -7,7 +7,7 @@ import BusinessImage from '../../../../assets/svg/BusinessImage.svg';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { useDispatch } from 'react-redux';
-import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
+import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
 
 const LinkedBusinesses = ({ navigation }: any) => {
   const [businessDetails, setBusinessDetails] = React.useState<any>([]);
@@ -28,7 +28,8 @@ const LinkedBusinesses = ({ navigation }: any) => {
             <TouchableOpacity
               activeOpacity={0.9}
               onPress={() => navigation.navigate('SearchBusiness')}
-              className="py-[38px] flex-row items-center">
+              className="py-[38px] flex-row items-center"
+            >
               <View className="absolute left-[18px] z-50">
                 <AntDesign name="search1" size={18} />
               </View>
@@ -44,7 +45,8 @@ const LinkedBusinesses = ({ navigation }: any) => {
             </TouchableOpacity>
             <TouchableOpacity
               activeOpacity={0.9}
-              onPress={() => navigation.navigate('SearchBusiness')}>
+              onPress={() => navigation.navigate('SearchBusiness')}
+            >
               <View className="py-[38px] flex-row items-center w-[92%]">
                 <View className="absolute left-[18px] z-50">
                   <AntDesign name="search1" size={18} />
@@ -69,13 +71,13 @@ const LinkedBusinesses = ({ navigation }: any) => {
               data={businessDetails}
               keyExtractor={(_, index) => index.toLocaleString()}
               renderItem={({ item }) => {
-                console.log(item?.photos[0], 'Item.photos[0]')
+                console.log(item?.photos[0], 'Item.photos[0]');
                 return (
                   <View className="flex-row justify-between items-center mb-[23.33px]">
                     <View className="flex-row items-center gap-[5.1px]">
                       <Image
                         className="rounded-[9.8px] w-[58.89px] h-[58.89px]"
-                        source={{ uri: item?.photos[0]}}
+                        source={{ uri: item?.photos[0] }}
                       />
                       <View>
                         <Text className=" font-semibold text-[16.33px] leading-[16.9] text-black opacity-[0.7]">
@@ -90,7 +92,8 @@ const LinkedBusinesses = ({ navigation }: any) => {
                       onPress={() => {
                         dispatch(setSelectedRestaurant(item));
                         navigation.navigate('RestaurentDetail', { item, businessUnLink: true });
-                      }}>
+                      }}
+                    >
                       <Text>View</Text>
                     </TouchableOpacity>
                   </View>

@@ -11,7 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
-import { businessApi } from '../../../api/business/business.api';
+import { businessApi } from '../../../services/business/business.api';
 
 interface Props {
   data: Restaurant;
@@ -49,7 +49,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
     try {
       const response: any = await businessApi.unlinkBusiness({
         // userId: data?.merchant,
-        userId: user?._id ,
+        userId: user?._id,
         businessId: data?._id,
       });
       if (response?.statusCode === 200) {
@@ -66,7 +66,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
         <Animated.View
           style={{ maxWidth: 320 }}
           className="bg-white py-2 px-3 pt-10 rounded-2xl"
-          entering={SlideInDown}>
+          entering={SlideInDown}
+        >
           <View>
             <Text className={text({ type: 'm20', class: 'text-center' })} style={{ color: '#000' }}>
               Discount Notice
@@ -75,7 +76,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
               className={text({
                 type: 'r18',
                 class: 'text-center text-black mt-2',
-              })}>
+              })}
+            >
               This restaurant requires a minimum of 2 people to apply discount.
             </Text>
             <View
@@ -85,15 +87,18 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
                 marginBottom: 20,
                 marginTop: 40,
                 justifyContent: 'space-around',
-              }}>
+              }}
+            >
               <TouchableOpacity
                 onPress={() => setDiscountNoticeVisible(false)}
-                className="bg-white border-2 rounded-md py-2 px-3">
+                className="bg-white border-2 rounded-md py-2 px-3"
+              >
                 <Text
                   className={text({
                     type: 'r16',
                     class: 'text-black uppercase font-[700]',
-                  })}>
+                  })}
+                >
                   close
                 </Text>
               </TouchableOpacity>
@@ -105,12 +110,14 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
                     merchantId: data.merchant,
                   })
                 )}
-                className="bg-black rounded-md py-2 px-3">
+                className="bg-black rounded-md py-2 px-3"
+              >
                 <Text
                   className={text({
                     type: 'r16',
                     class: 'text-white uppercase',
-                  })}>
+                  })}
+                >
                   continue
                 </Text>
               </TouchableOpacity>
@@ -127,7 +134,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
         backgroundColor: '#f9f9f9',
         paddingTop: 20,
         paddingHorizontal: 10,
-      }}>
+      }}
+    >
       {discountNotice()}
       <Text className={text({ type: 'b26', class: 'pb-2' })}>{data.name}</Text>
       <Text className={text({ type: 'r14', class: 'py-2' })} style={{ color: 'grey' }}>
@@ -168,13 +176,15 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
               flexDirection: 'row',
               justifyContent: 'space-between',
               gap: 50,
-            }}>
+            }}
+          >
             <View>
               {data?.opening?.days?.map((day, index) => (
                 <Text
                   key={index}
                   className={text({ type: 'r14' })}
-                  style={{ color: 'black', marginTop: 5 }}>
+                  style={{ color: 'black', marginTop: 5 }}
+                >
                   {day}
                 </Text>
               ))}
@@ -184,7 +194,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
                 <Text
                   key={index}
                   className={text({ type: 'r14' })}
-                  style={{ color: 'black', marginTop: 5 }}>
+                  style={{ color: 'black', marginTop: 5 }}
+                >
                   {data?.opening?.from} to {data?.opening?.to}
                 </Text>
               ))}
@@ -195,7 +206,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
 
       <Text
         className={text({ type: 'r14', class: 'py-2' })}
-        style={{ color: '#000', fontWeight: 'bold' }}>
+        style={{ color: '#000', fontWeight: 'bold' }}
+      >
         Restaurant Overview
       </Text>
 
@@ -206,7 +218,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
       {data?.photos?.length > 1 && (
         <Text
           className={text({ type: 'r14', class: 'py-2' })}
-          style={{ color: 'grey', fontWeight: 'bold', fontSize: 12 }}>
+          style={{ color: 'grey', fontWeight: 'bold', fontSize: 12 }}
+        >
           Featured images
         </Text>
       )}
@@ -228,7 +241,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
                 width: '40%',
                 paddingLeft: 10,
                 justifyContent: 'space-between',
-              }}>
+              }}
+            >
               <Image
                 style={{
                   width: '100%',
@@ -259,7 +273,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
           marginTop: 50,
           alignItems: 'center',
           justifyContent: 'center',
-        }}>
+        }}
+      >
         {!businessLink && !businessUnLink ? (
           <TouchableOpacity
             onPress={() => {
@@ -282,7 +297,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
               flexDirection: 'row',
               gap: 5,
               elevation: 2,
-            }}>
+            }}
+          >
             <Text style={{ color: 'white' }}>Get discount code</Text>
           </TouchableOpacity>
         ) : !businessUnLink ? (
@@ -298,7 +314,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
               flexDirection: 'row',
               gap: 5,
               elevation: 2,
-            }}>
+            }}
+          >
             <Text style={{ color: 'white' }}>Link Business</Text>
           </TouchableOpacity>
         ) : (
@@ -314,7 +331,8 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
               flexDirection: 'row',
               gap: 5,
               elevation: 2,
-            }}>
+            }}
+          >
             <Text style={{ color: 'white' }}>Unlink Businesse</Text>
           </TouchableOpacity>
         )}

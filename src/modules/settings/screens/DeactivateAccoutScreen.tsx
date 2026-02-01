@@ -11,8 +11,8 @@ import { clearUser } from '../../../store/userDataSlice';
 import { resetToken } from '../../../store/auth/userSlice';
 import { toast } from 'sonner-native';
 import { CommonActions } from '@react-navigation/native';
-import { clearStoredTokens } from '../../../api/client/authToken';
-import { useDeactivateAccountMutation } from '../../../api/settings/settings.mutation';
+import { clearStoredTokens } from '../../../services/client/authToken';
+import { useDeactivateAccountMutation } from '../../../services/settings/settings.mutation';
 
 export const DeactivateAccountScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 680;

@@ -6,8 +6,8 @@ import Header from '../../../components/Header/Header';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useIsFocused } from '@react-navigation/native';
 import { useEffect } from 'react';
-import { useRecentMetsQuery } from '../../../api/met/met.query';
-import { useUpdateMetDiscountMutation } from '../../../api/met/met.mutation';
+import { useRecentMetsQuery } from '../../../services/met/met.query';
+import { useUpdateMetDiscountMutation } from '../../../services/met/met.mutation';
 
 const DiscountUserSelect = ({ route, navigation }: any) => {
   const { data, isLoading, refetch } = useRecentMetsQuery();
@@ -54,12 +54,14 @@ const DiscountUserSelect = ({ route, navigation }: any) => {
                 metId: item?.metId,
               });
             }}
-            className="bg-white border-2 rounded-full py-2 px-3">
+            className="bg-white border-2 rounded-full py-2 px-3"
+          >
             <Text
               className={text({
                 type: 'r15',
                 class: 'text-black uppercase font-[700]',
-              })}>
+              })}
+            >
               Select
             </Text>
           </TouchableOpacity>

@@ -11,9 +11,9 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
 import { toast } from 'sonner-native';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
-import { useWithdrawFromWalletMutation } from '../../../api/profile/profile.mutation';
-import { getApiErrorMessage } from '../../../api/client/error';
-import { useInviteesQuery } from '../../../api/settings/settings.query';
+import { useWithdrawFromWalletMutation } from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
+import { useInviteesQuery } from '../../../services/settings/settings.query';
 
 const numbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '.'];
 
@@ -85,7 +85,8 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
             </Text>
             <TouchableOpacity
               className="absolute right-0 top-0"
-              onPress={() => setPendingModal(true)}>
+              onPress={() => setPendingModal(true)}
+            >
               <MaterialIcons
                 name="error"
                 color="red"
@@ -109,7 +110,8 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <TextInput
               value={withdrawAmmount}
               onChangeText={val => {
@@ -156,7 +158,8 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
                 fontSize: 16,
                 alignSelf: 'flex-end',
                 marginBottom: 8,
-              }}>
+              }}
+            >
               {' '}
               cfa
             </Text>
@@ -192,7 +195,8 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
                 className={text({
                   type: 'r18',
                   class: 'text-center text-white',
-                })}>
+                })}
+              >
                 Add a payment account first
               </Text>
             </View>
@@ -226,7 +230,8 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
                       justifyContent: 'flex-end',
                       paddingRight: 30,
                       paddingLeft: 0,
-                    }}>
+                    }}
+                  >
                     <Icon name="keyboard-arrow-down" style={{ fontSize: 28 }} color="white" />
                   </View>
                 );
@@ -252,7 +257,7 @@ export const CashoutProfileScreen = ({ navigation, route }: any) => {
                 { amount: Number(withdrawAmmount), phone: user?.phone },
                 {
                   onSuccess: () => navigation.navigate('WithdrawSuccessful', { withdrawAmmount }),
-                  onError: (error: any) => alert1(getApiErrorMessage(error, 'Something went wrong')),
+                  onError: (error: any) => alert1(getApiErrorMessage(error)),
                 }
               );
             }}

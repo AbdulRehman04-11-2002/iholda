@@ -9,7 +9,10 @@ import { AgentPlasticStackParamList } from '../AgentPlasticNavigator';
 import UpcomingDropOffItem from '../components/UpcomingDropOffItem';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { useCheckUserIsAgentQuery, useUpcomingPlasticsQuery } from '../../../api/plastic/plastic.query';
+import {
+  useCheckUserIsAgentQuery,
+  useUpcomingPlasticsQuery,
+} from '../../../services/plastic/plastic.query';
 
 const AgentCollectionsScreen = () => {
   const { user }: any = useSelector(userSelector);

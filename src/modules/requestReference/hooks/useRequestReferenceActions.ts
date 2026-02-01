@@ -1,9 +1,9 @@
-import {useNavigation, useRoute} from '@react-navigation/native';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner-native';
-import {useDispatch, useSelector} from 'react-redux';
-import {userSelector} from '../../../store/auth/userSelectors';
-import {setUserInfo} from '../../../store/auth/userSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { setUserInfo } from '../../../store/auth/userSlice';
 import {
   setClearUsers,
   setGender,
@@ -13,8 +13,8 @@ import {
   setTotalPages,
   setVerificationData,
 } from '../../../store/userReference/userReferenceSlice';
-import {debounce} from 'lodash';
-import { referencesApi } from '../../../api/references/references.api';
+import { debounce } from 'lodash';
+import { referencesApi } from '../../../services/references/references.api';
 
 export const useRequestReferenceAction = () => {
   const navigation = useNavigation();
@@ -22,16 +22,10 @@ export const useRequestReferenceAction = () => {
   const [searchText, setSearchText] = useState('');
   const dispatch = useDispatch();
   const userData = useSelector(userSelector)?.user;
-  const userReferenceData = useSelector(
-    (state: any) => state.userReference.verificationData,
-  );
-  const totalPages = useSelector(
-    (state: any) => state.userReference.totalPages,
-  );
+  const userReferenceData = useSelector((state: any) => state.userReference.verificationData);
+  const totalPages = useSelector((state: any) => state.userReference.totalPages);
   const userGender = useSelector((state: any) => state.userReference.gender);
-  const userReferences = useSelector(
-    (state: any) => state.userReference.referenceUsers,
-  );
+  const userReferences = useSelector((state: any) => state.userReference.referenceUsers);
   const [isLoading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const selectOption = (option: any) => {
@@ -42,7 +36,7 @@ export const useRequestReferenceAction = () => {
     debounce(async value => {
       await handleSearchUsers(value);
     }, 400),
-    [],
+    []
   );
 
   const handleChangeText = async (value: any) => {
@@ -93,18 +87,18 @@ export const useRequestReferenceAction = () => {
   const handleAddReference1 = () => {
     const index = 0;
     if (index < userReferences.length) {
-      navigation.navigate('AddReference', {index});
+      navigation.navigate('AddReference', { index });
     } else if (userReferences.length < 2) {
-      navigation.navigate('AddReference', {index});
+      navigation.navigate('AddReference', { index });
     }
   };
 
   const handleAddReference2 = () => {
     const index = 1;
     if (index < userReferences.length) {
-      navigation.navigate('AddReference', {index});
+      navigation.navigate('AddReference', { index });
     } else if (userReferences.length < 2) {
-      navigation.navigate('AddReference', {index});
+      navigation.navigate('AddReference', { index });
     }
   };
 
@@ -132,9 +126,7 @@ export const useRequestReferenceAction = () => {
 
         const verificationResult: any = await referencesApi.basicVerification(verificationData);
         console.log(verificationResult, 'verificationResult');
-        if (
-          verificationResult?.status 
-        ) {
+        if (verificationResult?.status) {
           navigation.navigate('VerificationComplete');
           dispatch(setUserInfo(updatedUserData));
         } else {
@@ -162,7 +154,7 @@ export const useRequestReferenceAction = () => {
   };
 
   const updateReference = (data, index) => {
-    dispatch(setReferences({index, data}));
+    dispatch(setReferences({ index, data }));
   };
 
   return {

@@ -46,12 +46,7 @@ export const authApi = {
         };
       }
 
-      const message =
-        (typeof data === 'string' && data.trim().length ? data : undefined) ??
-        data?.data?.message ??
-        data?.message ??
-        data?.data ??
-        getApiErrorMessage(error);
+      const message = getApiErrorMessage(error);
 
       const err: any = new Error(message);
       err.data = data?.data ?? data;
@@ -118,14 +113,7 @@ export const authApi = {
       const response = await api.post('/user/check-username', { userName: username });
       return response.data;
     } catch (error) {
-      const data = axios.isAxiosError(error) ? (error.response?.data as any) : undefined;
-      const message =
-        (typeof data === 'string' && data.trim().length ? data : undefined) ??
-        data?.data?.message ??
-        data?.message ??
-        data?.msg ??
-        getApiErrorMessage(error);
-      throw new Error(typeof message === 'string' ? message : JSON.stringify(message));
+      throw new Error(getApiErrorMessage(error));
     }
   },
   setReferralCode: async ({

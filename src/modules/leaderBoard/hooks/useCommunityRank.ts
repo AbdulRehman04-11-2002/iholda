@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
-import { leaderboardApi } from '../../../api/leaderboard/leaderboard.api';
+import { leaderboardApi } from '../../../services/leaderboard/leaderboard.api';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { RankItemType } from '../../../types/LeaderBoardTypes';
 

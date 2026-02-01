@@ -1,5 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, Image, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  TextInput,
+  FlatList,
+  ActivityIndicator,
+} from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Feather from 'react-native-vector-icons/Feather';
@@ -9,7 +17,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
-import { useProductsInfiniteQuery } from '../../../api/products/products.query';
+import { useProductsInfiniteQuery } from '../../../services/products/products.query';
 
 const BrowseCatalogScreen = () => {
   const navigation = useNavigation();
@@ -29,37 +37,32 @@ const BrowseCatalogScreen = () => {
   }, [searchInput]);
 
   // Fetch products using useInfiniteQuery
-  const {
-    data,
-    isLoading,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    refetch
-  } = useProductsInfiniteQuery({ search: searchQuery });
+  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
+    useProductsInfiniteQuery({ search: searchQuery });
 
   // Handle adding to cart
-  const handleAddToCart = (item) => {
+  const handleAddToCart = item => {
     const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
     if (variant) {
-      dispatch(addToCart({
-        product: {
-          _id: item._id,
-          name: item.name || "Product",
-          image: item.image || 'https://picsum.photos/200',
-          shopId: item.shop,
-        },
-        variant: {
-          _id: variant._id,
-          price: variant.price,
-          size: variant.size,
-          color: variant.color,
-          stock: variant.stock,
-        },
-        quantity: 1,
-      }));
-      
+      dispatch(
+        addToCart({
+          product: {
+            _id: item._id,
+            name: item.name || 'Product',
+            image: item.image || 'https://picsum.photos/200',
+            shopId: item.shop,
+          },
+          variant: {
+            _id: variant._id,
+            price: variant.price,
+            size: variant.size,
+            color: variant.color,
+            stock: variant.stock,
+          },
+          quantity: 1,
+        })
+      );
+
       toast.success('Item added to cart');
     } else {
       toast.error('Cannot add to cart', { description: 'Product variant not available' });
@@ -70,7 +73,7 @@ const BrowseCatalogScreen = () => {
   const products = data?.pages.flatMap(page => page.data) || [];
 
   // Handle search input
-  const handleSearch = (text) => {
+  const handleSearch = text => {
     setSearchInput(text);
   };
 
@@ -100,10 +103,7 @@ const BrowseCatalogScreen = () => {
     return (
       <View className="flex-1 justify-center items-center py-10">
         <Text className="text-red-500 mb-2">Failed to load products</Text>
-        <TouchableOpacity 
-          className="px-4 py-2 bg-gray-200 rounded-full"
-          onPress={() => refetch()}
-        >
+        <TouchableOpacity className="px-4 py-2 bg-gray-200 rounded-full" onPress={() => refetch()}>
           <Text>Retry</Text>
         </TouchableOpacity>
       </View>
@@ -115,12 +115,12 @@ const BrowseCatalogScreen = () => {
     if (isLoading && !isFetchingNextPage) {
       return renderProductsLoading();
     }
-    
+
     return (
       <View className="flex-1 justify-center items-center p-4">
         <Text className="text-gray-500 text-lg">No products found</Text>
         {searchQuery ? (
-          <TouchableOpacity 
+          <TouchableOpacity
             className="mt-2 px-4 py-2 bg-gray-200 rounded-full"
             onPress={clearSearch}
           >
@@ -173,7 +173,7 @@ const BrowseCatalogScreen = () => {
         <FlatList
           data={products}
           renderItem={renderItem}
-          keyExtractor={(item) => item._id}
+          keyExtractor={item => item._id}
           numColumns={2}
           columnWrapperStyle={{ justifyContent: 'space-between', paddingHorizontal: 16 }}
           showsVerticalScrollIndicator={false}
@@ -204,11 +204,11 @@ const ProductCard = ({ item, onAddToCart }) => {
   const navigation = useNavigation();
   const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
   const hasDiscount = variant && variant.discount;
-  console.log(item.variants[0].image[0], 'itemImage')
+  console.log(item.variants[0].image[0], 'itemImage');
   const handleProductPress = () => {
-    navigation.navigate('ProductDetailScreen', { 
-      item: item, 
-      previousScreen: 'BrowseCatalogScreen' 
+    navigation.navigate('ProductDetailScreen', {
+      item: item,
+      previousScreen: 'BrowseCatalogScreen',
     });
   };
 
@@ -217,31 +217,27 @@ const ProductCard = ({ item, onAddToCart }) => {
   const isBookmarked = variant && variant.isBookmarked;
 
   return (
-    <TouchableOpacity 
-      onPress={handleProductPress} 
+    <TouchableOpacity
+      onPress={handleProductPress}
       className="w-[48%] bg-white rounded-lg mb-4 overflow-hidden"
     >
       {/* Product Image */}
       <View className="relative">
-        <Image
-          source={{ uri: imageUri }}
-          className="w-full h-52 rounded-t-lg"
-          resizeMode="cover"
-        />
-        
+        <Image source={{ uri: imageUri }} className="w-full h-52 rounded-t-lg" resizeMode="cover" />
+
         {/* Rating Badge */}
         <View className="absolute top-2 right-2 bg-gray-200 rounded-full px-2 py-1 flex-row items-center">
           <Text className="text-xs mr-1">4.0</Text>
           <AntDesign name="star" size={10} color="#FFD700" />
         </View>
-        
+
         {/* Discount Badge */}
         {hasDiscount && (
           <View className="absolute bottom-0 left-0 right-0 bg-red-600 py-1">
             <Text className="text-white text-xs text-center font-medium">Join&Save 10%</Text>
           </View>
         )}
-        
+
         {/* Bookmark Badge */}
         {isBookmarked && (
           <View className="absolute top-2 left-2">
@@ -259,10 +255,7 @@ const ProductCard = ({ item, onAddToCart }) => {
           <Text className="text-red-500 font-medium text-sm">
             {typeof price === 'number' ? `${price} CFA` : price}
           </Text>
-          <TouchableOpacity 
-            className="bg-green-800 rounded-full p-1"
-            onPress={onAddToCart}
-          >
+          <TouchableOpacity className="bg-green-800 rounded-full p-1" onPress={onAddToCart}>
             <Entypo name="plus" size={16} color="#FFD700" />
           </TouchableOpacity>
         </View>

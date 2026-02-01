@@ -9,14 +9,14 @@ import {
   FlatList,
   StatusBar,
   ActivityIndicator,
-  BackHandler
+  BackHandler,
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { useSelector, useDispatch } from 'react-redux';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { RootState } from '../../../store/store';
-import { useFollowingInfiniteQuery } from '../../../api/moments/moments.query';
+import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 
 const DeliverySelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -29,16 +29,16 @@ const DeliverySelectScreen = () => {
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  
+
   // Debounce search query to avoid too many API calls
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery);
     }, 500);
-    
+
     return () => clearTimeout(timer);
   }, [searchQuery]);
-  
+
   // Fetch following users data using useInfiniteQuery
   const {
     data,
@@ -48,7 +48,7 @@ const DeliverySelectScreen = () => {
     hasNextPage,
     isFetchingNextPage,
     refetch,
-    isFetching
+    isFetching,
   } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
 
   // Refetch when search query changes
@@ -77,7 +77,7 @@ const DeliverySelectScreen = () => {
   );
 
   // Handle selecting a user
-  const handleSelectUser = (user) => {
+  const handleSelectUser = user => {
     setLocalSelectedUserId(user._id);
     setLocalSelectedUser(user);
   };
@@ -91,31 +91,31 @@ const DeliverySelectScreen = () => {
 
   // Flatten all pages data
   const followingUsers = data?.pages.flatMap((page: any) => page?.data?.users ?? []) || [];
-  
+
   // Combine current user with following users for the list
   const allUsers = [
-    { 
-      _id: id, 
-      userName: 'Me', 
-      photo: avatar || 'https://i.pravatar.cc/100?img=1' 
+    {
+      _id: id,
+      userName: 'Me',
+      photo: avatar || 'https://i.pravatar.cc/100?img=1',
     },
-    ...followingUsers
+    ...followingUsers,
   ];
 
   // Render a user item
   const renderUserItem = ({ item }) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       className="flex-row items-center justify-between px-4 py-2"
       onPress={() => handleSelectUser(item)}
     >
       <View className="flex-row items-center">
-        <Image 
-          source={{ uri: item.photo || 'https://i.pravatar.cc/100?img=1' }} 
-          className="w-10 h-10 rounded-full mr-3" 
+        <Image
+          source={{ uri: item.photo || 'https://i.pravatar.cc/100?img=1' }}
+          className="w-10 h-10 rounded-full mr-3"
         />
         <Text className="text-base font-medium">{item?.userName}</Text>
       </View>
-      
+
       {localSelectedUserId === item._id ? (
         <View className="bg-green-600 px-3 py-1 rounded-full">
           <Text className="text-white text-xs font-medium">SELECTED</Text>
@@ -147,16 +147,19 @@ const DeliverySelectScreen = () => {
   return (
     <View className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" backgroundColor="white" />
-      
+
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full">
-        <TouchableOpacity onPress={handleConfirmSelection} className="pr-4 flex-row items-center absolute left-4 z-10">
+        <TouchableOpacity
+          onPress={handleConfirmSelection}
+          className="pr-4 flex-row items-center absolute left-4 z-10"
+        >
           <ArrowLeft size={28} name="chevron-left" />
           <Text className="text-black text-[17px] mb-[1px] -ml-1">Back</Text>
         </TouchableOpacity>
         <Text className="text-[18px] font-medium flex-1 text-center">Delivery to</Text>
       </View>
-      
+
       {/* Search Bar */}
       <View className="px-8 py-3">
         <TextInput
@@ -172,7 +175,7 @@ const DeliverySelectScreen = () => {
           </View>
         )}
       </View>
-      
+
       {/* User List */}
       {isLoading ? (
         <View className="flex-1 justify-center items-center">
@@ -181,7 +184,7 @@ const DeliverySelectScreen = () => {
       ) : (
         <FlatList
           data={allUsers}
-          keyExtractor={(item) => item._id}
+          keyExtractor={item => item._id}
           renderItem={renderUserItem}
           showsVerticalScrollIndicator={false}
           onEndReached={() => {
@@ -202,16 +205,11 @@ const DeliverySelectScreen = () => {
           onRefresh={refetch}
         />
       )}
-      
+
       {/* Confirm Button */}
       <View className="p-4 border-t border-gray-200">
-        <TouchableOpacity 
-          onPress={handleConfirmSelection}
-          className="bg-red-500 p-4 rounded-full"
-        >
-          <Text className="text-white text-center font-bold">
-            Confirm Selection
-          </Text>
+        <TouchableOpacity onPress={handleConfirmSelection} className="bg-red-500 p-4 rounded-full">
+          <Text className="text-white text-center font-bold">Confirm Selection</Text>
         </TouchableOpacity>
       </View>
     </View>

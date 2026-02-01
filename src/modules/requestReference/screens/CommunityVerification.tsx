@@ -7,8 +7,8 @@ import BusinessCardModal from '../../settings/components/BusinessCardModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { referencesApi } from '../../../api/references/references.api';
-import { useCommunityVerificationQuery } from '../../../api/references/references.query';
+import { referencesApi } from '../../../services/references/references.api';
+import { useCommunityVerificationQuery } from '../../../services/references/references.query';
 
 const CommunityVerification = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -90,14 +90,16 @@ const CommunityVerification = ({ navigation }: any) => {
       <View className="flex-1 items-center justify-end mb-[18%]">
         <TouchableOpacity
           className="rounded-full border-[5px] border-[#389de04d] py-[12.27px] px-[50px] justify-center items-center"
-          onPress={handleSubmit}>
+          onPress={handleSubmit}
+        >
           {isSubmitting ? (
             <ActivityIndicator size="large" color="black" />
           ) : (
             <Text
               className={`text-[18.4px] tracking-[0.71px] text-black ${
                 isCommunityVerified !== 'enable' ? 'opacity-[0.30]' : ''
-              }`}>
+              }`}
+            >
               Submit
             </Text>
           )}

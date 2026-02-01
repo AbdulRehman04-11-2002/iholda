@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { getImageLink } from '../../../moments/helpers/imageHelpers';
-import { useToggleFollowUserMutation } from '../../../../api/profile/profile.mutation';
+import { useToggleFollowUserMutation } from '../../../../services/profile/profile.mutation';
 
 export default function UserItem({
   onPress,
@@ -22,24 +22,24 @@ export default function UserItem({
     try {
       console.log(userId, 'userId');
       await toggleFollowMutation.mutateAsync({ userId, followed: isFollowed });
-  
+
       // Create a deep copy of the search results array
       const updatedResults = [...searchResult];
-      
+
       // Find the user in the array
       const userIndex = updatedResults.findIndex((d: any) => d._id === userId);
-      
+
       if (userIndex !== -1) {
         // Update the isFollowed state to reflect the new state
-        updatedResults[userIndex] = { 
-          ...updatedResults[userIndex], 
-          isFollowed: !isFollowed 
+        updatedResults[userIndex] = {
+          ...updatedResults[userIndex],
+          isFollowed: !isFollowed,
         };
-        
+
         // Update state with the modified array
         setSearchResult(updatedResults);
       }
-      
+
       // If we need to refresh the data completely
       refetch();
     } catch (error) {
@@ -74,7 +74,8 @@ export default function UserItem({
             paddingVertical: 5,
             paddingHorizontal: 15,
             borderRadius: 5,
-          }}>
+          }}
+        >
           <Text style={{ fontSize: 13 }}>{isFollowed ? 'Following' : 'Follow'}</Text>
         </TouchableOpacity>
       </View>

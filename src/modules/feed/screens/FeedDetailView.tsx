@@ -23,8 +23,11 @@ import { toast } from 'sonner-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
-import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../api/feed/feed.mutation';
-import { metProfileApi } from '../../../api/profile/profile.api';
+import {
+  useFeedBookmarkMutation,
+  useFeedShareMutation,
+} from '../../../services/feed/feed.mutation';
+import { metProfileApi } from '../../../services/profile/profile.api';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -234,21 +237,27 @@ const FeedDetailView = ({ route, navigation }: any) => {
       const userObj = Array.isArray(u.user) ? u.user[0] : u.user;
       return { user: userObj };
     });
-    const itemMedia = item?.post?.media ? item?.post?.media : item?.entityDetails?.media ? item?.entityDetails?.media : [];
+    const itemMedia = item?.post?.media
+      ? item?.post?.media
+      : item?.entityDetails?.media
+      ? item?.entityDetails?.media
+      : [];
     const metCount = index + 1;
-    const post = item?.post?.entityDetails ? item?.post?.entityDetails : item?.post
-    console.log(item?.post, 'postiii')
+    const post = item?.post?.entityDetails ? item?.post?.entityDetails : item?.post;
+    console.log(item?.post, 'postiii');
     return (
       <View
         style={{
           width,
           paddingHorizontal: !showOnlyPost ? 10 : 0,
           display: index === activeIndex ? 'flex' : 'none',
-        }}>
+        }}
+      >
         <View
           className={`flex-1 ${
             !showOnlyPost ? 'border-white rounded-3xl mt-4 border-2 overflow-hidden' : ''
-          }`}>
+          }`}
+        >
           <FeedItem
             createdByMe={createdBy === user?._id}
             currentIndex={activeIndex}
@@ -291,7 +300,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
         {showOnlyPost && (
           <TouchableOpacity
             className="absolute top-8 left-3 z-[9999999]"
-            onPress={() => navigation.goBack()}>
+            onPress={() => navigation.goBack()}
+          >
             <Ionicons name="arrow-back" size={30} color="white" />
           </TouchableOpacity>
         )}
@@ -316,7 +326,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
                       className="w-[65] h-[80] bg-black border-2 rounded-xl ml-4 overflow-hidden justify-center items-center"
                       style={{
                         borderColor: activeIndex === index ? '#87ff28' : 'white',
-                      }}>
+                      }}
+                    >
                       {item.post?.media[0]?.mediaType.includes('video') ? (
                         <Video
                           paused={true}
@@ -355,7 +366,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
                       className={text({
                         type: 'r12',
                         class: 'text-white pl-4 mt-1',
-                      })}>
+                      })}
+                    >
                       {getTimeDifference(data[0]?.post?.createdAt)}
                     </Text>
                   </TouchableOpacity>
@@ -396,7 +408,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
             onSwipeComplete={() => setSharePostModalVisible(false)}
             swipeDirection={['down']}
             onBackdropPress={() => setSharePostModalVisible(false)}
-            style={styles.modal}>
+            style={styles.modal}
+          >
             <View style={styles.modalContent}>
               <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
                 <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>

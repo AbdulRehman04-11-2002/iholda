@@ -17,8 +17,8 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { PROFILE_PLACEHOLDER_IMG } from '../../../utils/constants';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useEffect, useState } from 'react';
-import socketService from '../../../services/Socket';
-import { useCheckUserIsAgentQuery } from '../../../api/plastic/plastic.query';
+import socketService from '../../../services/client/Socket';
+import { useCheckUserIsAgentQuery } from '../../../services/plastic/plastic.query';
 
 const PlasticActivityScreen = () => {
   const navigation: any = useNavigation();
@@ -34,15 +34,13 @@ const PlasticActivityScreen = () => {
   } | null>(null);
 
   const agentCountQuery = useCheckUserIsAgentQuery(user?.plasticAgent?._id);
-  const plasticCount =
-    socketPlasticCount ??
+  const plasticCount = socketPlasticCount ??
     (agentCountQuery.data as any) ?? {
       todaysCount: 0,
       totalCount: 0,
     };
 
   // const isFocused = useIsFocused();
-
 
   const getPlasticCounts = (plastics: any) => {
     let count = 0;
@@ -104,7 +102,8 @@ const PlasticActivityScreen = () => {
           gap: 10,
           marginBottom: 50,
           paddingHorizontal: 10,
-        }}>
+        }}
+      >
         <View
           style={{
             borderWidth: 1,
@@ -115,7 +114,8 @@ const PlasticActivityScreen = () => {
             alignItems: 'center',
             paddingVertical: 10,
             paddingHorizontal: 5,
-          }}>
+          }}
+        >
           <Text style={{ fontSize: 18, color: 'black' }}>Total</Text>
           <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
             {plasticCount?.totalCount}
@@ -131,7 +131,8 @@ const PlasticActivityScreen = () => {
             alignItems: 'center',
             paddingVertical: 10,
             paddingHorizontal: 5,
-          }}>
+          }}
+        >
           <Text style={{ fontSize: 18, color: 'black' }}>Today</Text>
           <Text style={{ fontSize: 21, color: '#595959', fontWeight: '800' }}>
             {plasticCount?.todaysCount}
@@ -157,7 +158,8 @@ const PlasticActivityScreen = () => {
                 flexDirection: 'row',
                 marginBottom: 10,
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <Image
                 style={{ height: 45, width: 45, borderRadius: 50 }}
                 source={{
@@ -172,13 +174,15 @@ const PlasticActivityScreen = () => {
                   flexDirection: 'row',
                   flexShrink: 1,
                   alignItems: 'center',
-                }}>
+                }}
+              >
                 <Text
                   className={text({
                     type: 'r15',
                     class: 'ml-4 flex-1 font-Medium',
                   })}
-                  style={{ color: '#595959' }}>
+                  style={{ color: '#595959' }}
+                >
                   {item.user?.userName}
                 </Text>
                 <Text className={text({ type: 'r15', class: 'ml-4' })}>
@@ -209,7 +213,8 @@ const PlasticActivityScreen = () => {
             width: '100%',
             paddingBottom: 10,
             paddingTop: 10,
-          }}>
+          }}
+        >
           <TouchableOpacity
             onPress={() => {
               navigation.navigate('PlasticColllectionScan');
@@ -221,7 +226,8 @@ const PlasticActivityScreen = () => {
               borderRadius: 10,
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <Text style={{ color: 'white', fontSize: 18, fontWeight: '500' }}>Scan code</Text>
           </TouchableOpacity>
         </View>

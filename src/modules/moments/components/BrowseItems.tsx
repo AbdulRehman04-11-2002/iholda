@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { sW } from '../../../utils/helpers';
-import { useProductsInfiniteQuery } from '../../../api/products/products.query';
+import { useProductsInfiniteQuery } from '../../../services/products/products.query';
 
 interface Props {
   isVisible: boolean;
@@ -35,40 +35,35 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
   }, [searchInput]);
 
   // Fetch products using useInfiniteQuery
-  const {
-    data,
-    isLoading,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    refetch
-  } = useProductsInfiniteQuery({ search: searchQuery, enabled: isVisible });
+  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
+    useProductsInfiniteQuery({ search: searchQuery, enabled: isVisible });
 
   // Flatten all pages data
   const products = data?.pages.flatMap(page => page.data) || [];
 
   // Handle adding to cart
-  const handleAddToCart = (item) => {
+  const handleAddToCart = item => {
     const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
     if (variant) {
-      dispatch(addToCart({
-        product: {
-          _id: item._id,
-          name: item.name || "Product",
-          image: item.image || 'https://picsum.photos/200',
-          shopId: item.shop,
-        },
-        variant: {
-          _id: variant._id,
-          price: variant.price,
-          size: variant.size,
-          color: variant.color,
-          stock: variant.stock,
-        },
-        quantity: 1,
-      }));
-      
+      dispatch(
+        addToCart({
+          product: {
+            _id: item._id,
+            name: item.name || 'Product',
+            image: item.image || 'https://picsum.photos/200',
+            shopId: item.shop,
+          },
+          variant: {
+            _id: variant._id,
+            price: variant.price,
+            size: variant.size,
+            color: variant.color,
+            stock: variant.stock,
+          },
+          quantity: 1,
+        })
+      );
+
       toast.success('Item added to cart');
     } else {
       toast.error('Cannot add to cart', { description: 'Product variant not available' });
@@ -82,50 +77,49 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
   }, []);
 
   // Render product item
-  const renderItem = useCallback(
-    ({ item }) => {
-      const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
-      const imageUri = item.image || 'https://picsum.photos/200';
-      const price = variant ? variant.price : '0';
-      
-      return (
-        <TouchableOpacity
+  const renderItem = useCallback(({ item }) => {
+    const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
+    const imageUri = item.image || 'https://picsum.photos/200';
+    const price = variant ? variant.price : '0';
+
+    return (
+      <TouchableOpacity
+        style={{
+          width: ItemWidth,
+        }}
+        className="rounded-[15px] border-2 border-[#0000001a]"
+      >
+        <Image
+          source={{ uri: imageUri }}
+          style={{ height: ItemWidth, width: ItemWidth, borderRadius: 15 }}
+          resizeMode="cover"
+        />
+        <View
           style={{
-            width: ItemWidth,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: '100%',
+            paddingHorizontal: SPACING / 2,
+            alignContent: 'center',
+            alignItems: 'center',
+            paddingVertical: SPACING / 2,
           }}
-          className="rounded-[15px] border-2 border-[#0000001a]">
-          <Image
-            source={{ uri: imageUri }}
-            style={{ height: ItemWidth, width: ItemWidth, borderRadius: 15 }}
-            resizeMode="cover"
-          />
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              width: '100%',
-              paddingHorizontal: SPACING / 2,
-              alignContent: 'center',
-              alignItems: 'center',
-              paddingVertical: SPACING / 2,
-            }}>
-            <View>
-              <Text className="text-black font-[200] text-[10px]" numberOfLines={1}>
-                {item.name}
-              </Text>
-              <Text style={{ color: '#000', fontWeight: 'bold', marginTop: SPACING / 2 }}>
-                {typeof price === 'number' ? `${price} CFA` : price}
-              </Text>
-            </View>
-            <TouchableOpacity onPress={() => handleAddToCart(item)}>
-              <AntDesign name="pluscircle" size={30} color="black" />
-            </TouchableOpacity>
+        >
+          <View>
+            <Text className="text-black font-[200] text-[10px]" numberOfLines={1}>
+              {item.name}
+            </Text>
+            <Text style={{ color: '#000', fontWeight: 'bold', marginTop: SPACING / 2 }}>
+              {typeof price === 'number' ? `${price} CFA` : price}
+            </Text>
           </View>
-        </TouchableOpacity>
-      );
-    },
-    []
-  );
+          <TouchableOpacity onPress={() => handleAddToCart(item)}>
+            <AntDesign name="pluscircle" size={30} color="black" />
+          </TouchableOpacity>
+        </View>
+      </TouchableOpacity>
+    );
+  }, []);
 
   // Render empty list component
   const renderEmptyList = () => {
@@ -137,12 +131,12 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
         </View>
       );
     }
-    
+
     return (
       <View className="flex-1 justify-center items-center p-4">
         <Text className="text-gray-500 text-lg">No products found</Text>
         {searchQuery ? (
-          <TouchableOpacity 
+          <TouchableOpacity
             className="mt-2 px-4 py-2 bg-gray-200 rounded-full"
             onPress={clearSearch}
           >
@@ -157,10 +151,7 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
   const renderError = () => (
     <View className="flex-1 justify-center items-center py-10">
       <Text className="text-red-500 mb-2">Failed to load products</Text>
-      <TouchableOpacity 
-        className="px-4 py-2 bg-gray-200 rounded-full"
-        onPress={() => refetch()}
-      >
+      <TouchableOpacity className="px-4 py-2 bg-gray-200 rounded-full" onPress={() => refetch()}>
         <Text>Retry</Text>
       </TouchableOpacity>
     </View>
@@ -171,7 +162,8 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      className="flex-1 m-0">
+      className="flex-1 m-0"
+    >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white p-[20px] w-full rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View className="flex-row justify-between items-center">
@@ -209,7 +201,7 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
               <Text className="text-xs text-gray-500 mt-1 ml-2">Searching...</Text>
             )}
           </View>
-          
+
           {isError ? (
             renderError()
           ) : (
@@ -217,7 +209,7 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
               data={products}
               numColumns={2}
               showsVerticalScrollIndicator={false}
-              keyExtractor={(item) => item._id || Math.random().toString()}
+              keyExtractor={item => item._id || Math.random().toString()}
               renderItem={renderItem}
               onEndReached={() => hasNextPage && fetchNextPage()}
               onEndReachedThreshold={0.7}

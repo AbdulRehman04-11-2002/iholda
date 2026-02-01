@@ -7,8 +7,8 @@ import { useSelector } from 'react-redux';
 import { TextInput } from 'react-native';
 import { ScrollView } from 'react-native';
 import SelectItemList from './SelectItemList';
-import socketService from '../../../services/Socket';
-import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
+import socketService from '../../../services/client/Socket';
+import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 
 interface Props {
   isVisible: boolean;
@@ -27,32 +27,34 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   const { channelName } = useSelector((state: any) => state.goLive);
 
   const { data, isLoading } = useRestaurantMenuQuery(menuID);
-  console.log(menuID, 'menuUd')
-  console.log(data, 'menuKelie')
+  console.log(menuID, 'menuUd');
+  console.log(data, 'menuKelie');
   const menus = data?.data?.products || [];
-  console.log(menus, 'selectProducts')
+  console.log(menus, 'selectProducts');
   // Get placeholder image based on item name
-  const getPlaceholderImage = (name) => {
+  const getPlaceholderImage = name => {
     const placeholders = {
-      'mobile': 'https://placehold.co/200x200/gray/white?text=Mobile',
-      'jeans': 'https://placehold.co/200x200/blue/white?text=Jeans',
-      'shirt': 'https://placehold.co/200x200/green/white?text=Shirt',
+      mobile: 'https://placehold.co/200x200/gray/white?text=Mobile',
+      jeans: 'https://placehold.co/200x200/blue/white?text=Jeans',
+      shirt: 'https://placehold.co/200x200/green/white?text=Shirt',
     };
-    
-    return placeholders[name.toLowerCase()] || 'https://placehold.co/200x200/gray/white?text=Product';
+
+    return (
+      placeholders[name.toLowerCase()] || 'https://placehold.co/200x200/gray/white?text=Product'
+    );
   };
 
   const handlePress = (item: any) => {
     // Use _id instead of id for consistency
     const itemId = item._id;
-    
+
     setGlobalClickCount((prevCount: any) => prevCount + 1);
     setItemClickNumbers((prevNumbers: any) => {
       const newNumbers: any = { ...prevNumbers };
       newNumbers[itemId] = globalClickCount + 1;
       return newNumbers;
     });
-    
+
     // Check if item is already selected to avoid duplicates
     if (!selectedItemIds.includes(itemId)) {
       setSelectedItems((prevItems: any) => [...prevItems, item]);
@@ -63,7 +65,7 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   const handleRemove = (itemId: any) => {
     setSelectedItems((prevItems: any) => prevItems.filter((item: any) => item._id !== itemId));
     setSelectedItemIds((prevIds: any) => prevIds.filter((id: any) => id !== itemId));
-    
+
     // Remove from click numbers as well
     setItemClickNumbers((prevNumbers: any) => {
       const newNumbers: any = { ...prevNumbers };
@@ -77,12 +79,12 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   );
 
   const addMenu = () => {
-    console.log(selectedItemIds, 'aDDEd')
+    console.log(selectedItemIds, 'aDDEd');
     const menuData = {
       channelName: channelName,
       menuId: selectedItemIds, // Use the array of selected IDs
     };
-    console.log(menuData, 'AddmenuData')
+    console.log(menuData, 'AddmenuData');
     socketService.emit(`add-menu`, menuData);
     setIsVisible(false);
     SellBrowseModals(false);
@@ -99,7 +101,8 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
         setIsVisible(false);
         SellBrowseModals(false);
       }}
-      className="flex-1 m-0">
+      className="flex-1 m-0"
+    >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white w-full rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View style={{ paddingHorizontal: 26, paddingTop: 15 }}>
@@ -108,7 +111,8 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
                 onPress={() => {
                   setIsVisible(false);
                   SellBrowseModals(false);
-                }}>
+                }}
+              >
                 <AntDesign name="close" size={20} color="black" />
               </TouchableOpacity>
               <Text className="w-1/2 text-center text-[#000] text-[15px] tracking-[0.2px] font-bold">
@@ -140,12 +144,12 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
                 filteredMenus.map((item: any) => {
                   const clickNumber = itemClickNumbers[item._id];
                   const isSelected = selectedItemIds.includes(item._id);
-                  
+
                   return (
-                    <TouchableOpacity 
-                      key={item._id} 
-                      style={{ 
-                        width: '30%', 
+                    <TouchableOpacity
+                      key={item._id}
+                      style={{
+                        width: '30%',
                         marginBottom: 20,
                         borderWidth: isSelected ? 2 : 0,
                         borderColor: isSelected ? '#00B2EB' : 'transparent',
@@ -156,26 +160,33 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
                     >
                       <View className="items-center">
                         <Image
-                          source={{ 
-                            uri: item?.photos?.[0]?.mediaId 
-                              ? getImageLink(item.photos[0].mediaId) 
-                              : getPlaceholderImage(item.name)
+                          source={{
+                            uri: item?.photos?.[0]?.mediaId
+                              ? getImageLink(item.photos[0].mediaId)
+                              : getPlaceholderImage(item.name),
                           }}
                           style={{ width: 80, height: 80, borderRadius: 8 }}
                           resizeMode="cover"
                         />
-                        
-                        <Text className="text-black text-center mt-2 font-medium text-[12px]" numberOfLines={1}>
+
+                        <Text
+                          className="text-black text-center mt-2 font-medium text-[12px]"
+                          numberOfLines={1}
+                        >
                           {item?.name}
                         </Text>
-                        
+
                         <Text className="text-black text-center font-bold text-[11px]">
-                          {item?.variants?.[0]?.price ? `$${item.variants[0].price.toFixed(2)}` : ''}
+                          {item?.variants?.[0]?.price
+                            ? `$${item.variants[0].price.toFixed(2)}`
+                            : ''}
                         </Text>
-                        
+
                         {isSelected && (
                           <View className="absolute top-1 right-1 bg-[#00B2EB] rounded-full w-6 h-6 justify-center items-center">
-                            <Text className="text-white font-bold">{selectedItemIds.indexOf(item._id) + 1}</Text>
+                            <Text className="text-white font-bold">
+                              {selectedItemIds.indexOf(item._id) + 1}
+                            </Text>
                           </View>
                         )}
                       </View>
@@ -189,11 +200,13 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
               )}
             </View>
           </ScrollView>
-          
+
           {selectedItems.length > 0 && (
             <View style={styles.selectedItemsContainer}>
               <View className="bg-[#F2F2F2] p-[25px]">
-                <Text className="text-black font-bold mb-2">Selected Items ({selectedItems.length})</Text>
+                <Text className="text-black font-bold mb-2">
+                  Selected Items ({selectedItems.length})
+                </Text>
                 <FlatList
                   data={selectedItems}
                   keyExtractor={item => item?._id}
@@ -205,23 +218,27 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
                         <View className="bg-white w-[60px] rounded-[8px] p-[2px] overflow-hidden">
                           <TouchableOpacity
                             onPress={() => handleRemove(item?._id)}
-                            className="w-[20px] h-[20px] rounded-full absolute z-50 right-0 top-0 bg-white justify-center items-center border border-black">
+                            className="w-[20px] h-[20px] rounded-full absolute z-50 right-0 top-0 bg-white justify-center items-center border border-black"
+                          >
                             <Text className="text-black text-center">×</Text>
                           </TouchableOpacity>
-                          
+
                           <Image
-                            source={{ 
-                              uri: item?.photos?.[0]?.mediaId 
-                                ? getImageLink(item.photos[0].mediaId) 
-                                : getPlaceholderImage(item.name)
+                            source={{
+                              uri: item?.photos?.[0]?.mediaId
+                                ? getImageLink(item.photos[0].mediaId)
+                                : getPlaceholderImage(item.name),
                             }}
                             style={{ width: 56, height: 56, borderRadius: 4 }}
                             resizeMode="cover"
                           />
-                          
+
                           <View className="py-[4px] flex-row justify-between items-center">
                             <View className="gap-[1.89px] items-center w-full">
-                              <Text className="font-medium text-[10px] text-[#000] text-center" numberOfLines={1}>
+                              <Text
+                                className="font-medium text-[10px] text-[#000] text-center"
+                                numberOfLines={1}
+                              >
                                 {item?.name}
                               </Text>
                               <Text className="font-bold text-[8px] text-[#00B2EB]">
@@ -235,11 +252,12 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
                   }}
                 />
               </View>
-              
+
               <View className="bg-[#000] py-[23.15px] justify-center items-center">
                 <TouchableOpacity
                   onPress={addMenu}
-                  className="py-[12px] px-[60px] bg-white rounded-[20.21px]">
+                  className="py-[12px] px-[60px] bg-white rounded-[20.21px]"
+                >
                   <Text className="text-black font-medium text-[13.22px]">Confirm Items</Text>
                 </TouchableOpacity>
               </View>
@@ -256,5 +274,5 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     height: 'auto',
     backgroundColor: '#000',
-  }
+  },
 });

@@ -4,7 +4,6 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
   ActivityIndicator,
   Platform,
   BackHandler,
@@ -29,9 +28,10 @@ import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import { addPost, completeProgress, updateProgress } from '../../../store/chat/chatProgressSlice';
 import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { generateUniqueId } from '../../../utils/helpers';
-import { uploadFile } from '../../../services/Upload';
+import { uploadFile } from '../../../services/client/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
-import { useCreatePostMutation } from '../../../api/profile/profile.mutation';
+import { useCreatePostMutation } from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -151,32 +151,34 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   const { mutateAsync } = useCreatePostMutation();
   const createPost = (filesData: any) => {
     console.log(filesData.id, 'filesData ID');
-    
+
     // Handle errors
     if (filesData?.status === 400) {
-      Alert.alert('Error', 'Unable to upload, your post contains inappropriate content.');
+      toast.error('Unable to upload', {
+        description: 'Your post contains inappropriate content.',
+      });
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-    
+
     if (filesData?.status !== 200 && filesData?.statusCode !== 200) {
-      Alert.alert('Error', 'Something went wrong.');
+      toast.error('Something went wrong.');
       dispatch(completeProgress({ id: filesData?.id }));
       return;
     }
-    
+
     // Prepare request object
     const reqObj: any = {
       visibility: 'Private',
       receiver: selectedUserId,
     };
-    
+
     // Extract media IDs from response
     let mediaId, thumbnailId;
-    
+
     try {
       const responseData = filesData.resData?.data;
-      console.log(responseData, 'responseData')
+      console.log(responseData, 'responseData');
       if (responseData) {
         // Handle video and thumbnail from response
         if (responseData.data && responseData.data.video) {
@@ -184,7 +186,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         } else if (responseData.data && responseData.data.media) {
           mediaId = responseData.data.media;
         }
-        
+
         if (responseData.data && responseData.data.thumbnail) {
           thumbnailId = responseData.data.thumbnail;
         }
@@ -192,27 +194,27 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     } catch (error) {
       console.error('Error extracting media IDs:', error);
     }
-    
+
     // Add media and thumbnail to request
     if (mediaId) {
       reqObj['media'] = [{ mediaId: mediaId[0], mediaType: 'video/mp4' }];
     }
-    
+
     if (thumbnailId) {
       reqObj['thumbnail'] = { mediaId: thumbnailId[0], mediaType: 'image/png' };
     }
-  
+
     console.log('Post request object:', reqObj);
-    
+
     // Call API to create post
     const receiverUserId = selectedUserId;
     mutateAsync(reqObj)
       .then((data: any) => {
         console.log('Post created successfully:', data);
-        
+
         // Complete progress
         dispatch(completeProgress({ id: filesData?.id }));
-        
+
         // Refresh chat list so this conversation appears at top
         dispatch(fetchChats(1));
         // Refresh messages for this chat so the new message is visible
@@ -220,136 +222,132 @@ export const SlideRecordScreen = ({ navigation }: any) => {
           dispatch(resetPagination('messages'));
           dispatch(fetchMessages({ userId: receiverUserId, page: 1 }));
         }
-        
+
         // Show success toast
         toast.success('Success', { description: 'Your video has been sent.', duration: 2000 });
       })
       .catch((err: any) => {
-        try {
-          console.log(err, 'post')
-          const errorMessageObject = JSON.parse(err?.message);
-          const errorMessage = errorMessageObject?.message || 'Failed to create post';
-          Alert.alert('Error', errorMessage);
-        } catch (parseError) {
-          Alert.alert('Error', 'Failed to create post');
-        }
+        toast.error(getApiErrorMessage(err));
         dispatch(completeProgress({ id: filesData?.id }));
       });
   };
   // In the uploadVideo function, modify the progress handling
 
-const uploadVideo = async () => {
-  if (isLoading) return;
-	  if (ongoingUpload) {
-	    toast.error('An upload is already in progress.', {
-	      description: 'Please wait until it completes before trying again.',
-	      duration: 2000,
-	    });
-	    return;
-	  }
-  
-  // Generate tracking ID
-  const id = generateUniqueId();
-
-  // Add progress tracking
-  dispatch(
-    addPost({
-      thumbnail: recordedVideo,
-      id: id,
-      isCompleted: false,
-      progress: 0,
-      userId: selectedUserId,
-    })
-  );
-
-  // Navigate back
-  navigation.goBack();
-  
-  try {
-    // Compress video first
-    const result = await VideoCompressor.compress(
-      recordedVideo,
-      { compressionMethod: 'auto' },
-      cProgress => {
-        // Compression takes first 40% of the total progress
-        const progress = Math.min(40, (cProgress * 40));
-        dispatch(updateProgress({ id, progress }));
-      }
-    );
-
-    let newVideoUri = result;
-    
-    // Create thumbnail
-    const thumbnailResult = await createThumbnail({
-      url: result,
-      timeStamp: 1000,
-    });
-    
-    // Update progress after thumbnail creation (45%)
-    dispatch(updateProgress({ id, progress: 45 }));
-
-    // Prepare upload data array
-    const uploadData = [];
-    
-    // Add video
-    uploadData.push({
-      name: 'media',
-      filename: newVideoUri?.split('/')?.pop(),
-      type: mime.getType(newVideoUri),
-      data: RNFetchBlob.wrap(Platform.OS === 'ios' 
-        ? newVideoUri.replace('file://', '').replace('/var', '/private/var')
-        : newVideoUri),
-    });
-    
-    // Add thumbnail
-    if (thumbnailResult?.path) {
-      uploadData.push({
-        name: 'thumbnail',
-        filename: thumbnailResult.path?.split('/')?.pop(),
-        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-        data: RNFetchBlob.wrap(thumbnailResult.path),
+  const uploadVideo = async () => {
+    if (isLoading) return;
+    if (ongoingUpload) {
+      toast.error('An upload is already in progress.', {
+        description: 'Please wait until it completes before trying again.',
+        duration: 2000,
       });
+      return;
     }
 
-    // Call uploadFile function with modified progress handler
-    uploadFile(
-      uploadData,
-      (d, rId) => {
-        createPost({
-          status: d?.statusCode,
-          resData: d,
-          id: rId,
-        });
-      },
-      id,
-      (postId, uploadProgress) => {
-        // Network upload takes remaining 55% of the total progress
-        const totalProgress = 45 + (uploadProgress * 0.55);
-        dispatch(
-          updateProgress({
-            id: postId,
-            progress: totalProgress,
-          })
-        );
-      },
-      token
+    // Generate tracking ID
+    const id = generateUniqueId();
+
+    // Add progress tracking
+    dispatch(
+      addPost({
+        thumbnail: recordedVideo,
+        id: id,
+        isCompleted: false,
+        progress: 0,
+        userId: selectedUserId,
+      })
     );
-	  } catch (error) {
-	    console.error('Video upload error:', error);
-	    dispatch(completeProgress({ id }));
-	    toast.error('Upload failed', {
-	      description: 'There was an error uploading your video.',
-	      duration: 2000,
-	    });
-	  }
-	};
+
+    // Navigate back
+    navigation.goBack();
+
+    try {
+      // Compress video first
+      const result = await VideoCompressor.compress(
+        recordedVideo,
+        { compressionMethod: 'auto' },
+        cProgress => {
+          // Compression takes first 40% of the total progress
+          const progress = Math.min(40, cProgress * 40);
+          dispatch(updateProgress({ id, progress }));
+        }
+      );
+
+      let newVideoUri = result;
+
+      // Create thumbnail
+      const thumbnailResult = await createThumbnail({
+        url: result,
+        timeStamp: 1000,
+      });
+
+      // Update progress after thumbnail creation (45%)
+      dispatch(updateProgress({ id, progress: 45 }));
+
+      // Prepare upload data array
+      const uploadData = [];
+
+      // Add video
+      uploadData.push({
+        name: 'media',
+        filename: newVideoUri?.split('/')?.pop(),
+        type: mime.getType(newVideoUri),
+        data: RNFetchBlob.wrap(
+          Platform.OS === 'ios'
+            ? newVideoUri.replace('file://', '').replace('/var', '/private/var')
+            : newVideoUri
+        ),
+      });
+
+      // Add thumbnail
+      if (thumbnailResult?.path) {
+        uploadData.push({
+          name: 'thumbnail',
+          filename: thumbnailResult.path?.split('/')?.pop(),
+          type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+          data: RNFetchBlob.wrap(thumbnailResult.path),
+        });
+      }
+
+      // Call uploadFile function with modified progress handler
+      uploadFile(
+        uploadData,
+        (d, rId) => {
+          createPost({
+            status: d?.statusCode,
+            resData: d,
+            id: rId,
+          });
+        },
+        id,
+        (postId, uploadProgress) => {
+          // Network upload takes remaining 55% of the total progress
+          const totalProgress = 45 + uploadProgress * 0.55;
+          dispatch(
+            updateProgress({
+              id: postId,
+              progress: totalProgress,
+            })
+          );
+        },
+        token
+      );
+    } catch (error) {
+      console.error('Video upload error:', error);
+      dispatch(completeProgress({ id }));
+      toast.error('Upload failed', {
+        description: 'There was an error uploading your video.',
+        duration: 2000,
+      });
+    }
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: 'black' }}>
       <View className="flex-1 bg-black">
         <View
           style={{ marginTop: 20, flex: 1 }}
-          className="overflow-hidden rounded-[30px] mt-4 border-white border relative">
+          className="overflow-hidden rounded-[30px] mt-4 border-white border relative"
+        >
           {isActive &&
           device &&
           !recordedVideo &&
@@ -386,7 +384,8 @@ const uploadVideo = async () => {
               </TouchableOpacity>
               <TouchableOpacity
                 style={{ marginVertical: 16, marginHorizontal: 20 }}
-                onPress={onFlipCameraPressed}>
+                onPress={onFlipCameraPressed}
+              >
                 <FontAwesome6 name="sync" size={22} color="#fff" />
               </TouchableOpacity>
             </View>
@@ -403,19 +402,22 @@ const uploadVideo = async () => {
             justifyContent: 'center',
             marginVertical: 16,
             marginHorizontal: 16,
-          }}>
+          }}
+        >
           {!recordedVideo && (
             <TouchableOpacity
               disabled={!cameraPermission.hasPermission || !microphonePermission.hasPermission}
               className="w-20 h-20 bg-transparent border border-white rounded-full flex items-center justify-center"
-              onPress={handleRecordPress}>
+              onPress={handleRecordPress}
+            >
               <View className={`w-8 h-8 bg-red-500 ${!isRecording ? 'rounded-full' : 'w-6 h-6'}`} />
             </TouchableOpacity>
           )}
           {recordedVideo && !isLoading && (
             <TouchableOpacity
               className="bg-[#01e1f7] w-[70%] flex-row justify-center items-center py-2.5 rounded-3xl mb-2.5 mt-5"
-              onPress={uploadVideo}>
+              onPress={uploadVideo}
+            >
               <Text className="text-xl font-bold mx-2">Send</Text>
               <SendIcon />
             </TouchableOpacity>

@@ -8,11 +8,12 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { useState } from 'react';
 import { clearUser } from '../../../store/userDataSlice';
 import { useQueryClient } from '@tanstack/react-query';
-import { settingsApi } from '../../../api/settings/settings.api';
-import { clearStoredTokens } from '../../../api/client/authToken';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { settingsApi } from '../../../services/settings/settings.api';
+import { clearStoredTokens } from '../../../services/client/authToken';
+import { getApiErrorMessage } from '../../../services/client/error';
 import axios from 'axios';
-import { authKeys } from '../../../api/auth/auth.keys';
+import { authKeys } from '../../../services/auth/auth.keys';
+import { getApiErrorMessage, UNEXPECTED_ERROR_MESSAGE } from '../../../services/client/error';
 
 export const useUserProfileActions = () => {
   const userInfo = useSelector(userSelector);
@@ -24,7 +25,7 @@ export const useUserProfileActions = () => {
 
   const handleSubmit = async (values: any) => {
     const { oldPassword, newPassword, confirmPassword } = values;
-    console.log(oldPassword, newPassword, confirmPassword, 'passwords')
+    console.log(oldPassword, newPassword, confirmPassword, 'passwords');
     try {
       const result: any = await settingsApi.changePassword({
         oldPassword: oldPassword,
@@ -36,22 +37,18 @@ export const useUserProfileActions = () => {
         toast.success('Password changed successfully');
         navigation.goBack();
       } else {
-        toast.error('Unexpected error occurred');
+        toast.error(UNEXPECTED_ERROR_MESSAGE);
       }
     } catch (err) {
       console.log('🚀 ~ handleSubmit ~ err:', err);
-      const message = getApiErrorMessage(err, 'Unexpected error occurred');
-      const apiData = axios.isAxiosError(err) ? (err.response?.data as any) : undefined;
-      const dataMessage = apiData?.data?.message ?? apiData?.message ?? message;
-      const displayMessage =
-        dataMessage === 'Invalid old password' || dataMessage === 'Old password is incorrect'
-          ? 'Current password is incorrect'
-          : dataMessage?.includes('contains an invalid value')
-            ? 'Password is too basic'
-            : typeof dataMessage === 'string' && dataMessage.trim()
-              ? dataMessage
-              : 'Unexpected error occurred';
-      toast.error(displayMessage);
+      const message = getApiErrorMessage(err);
+      if (message === 'Old password is incorrect') {
+        toast.error('Current Pin is incorrect');
+      } else if (message?.includes('contains an invalid value')) {
+        toast.error('Password is too basic');
+      } else {
+        toast.error(message);
+      }
     }
   };
 
@@ -67,29 +64,29 @@ export const useUserProfileActions = () => {
       console.log(response, 'Responsedelete account');
       if (response.success) {
         // Clear user data from Redux store
-       dispatch(clearUser());
-    dispatch(resetToken());
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: 'Auth' }],
-      })
-    );
-        
+        dispatch(clearUser());
+        dispatch(resetToken());
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: 'Auth' }],
+          })
+        );
+
         return { success: true };
       } else {
         // Return the error from API
-        console.log("Delete account failed:", response.error);
-        return { 
-          success: false, 
-          error: response.error || 'Failed to delete account. Please try again.' 
+        console.log('Delete account failed:', response.error);
+        return {
+          success: false,
+          error: response.error || 'Failed to delete account. Please try again.',
         };
       }
     } catch (error) {
-      console.log("Error in handleDeleteAccount:", error);
-      return { 
-        success: false, 
-        error: error.message || 'An unexpected error occurred. Please try again.'
+      console.log('Error in handleDeleteAccount:', error);
+      return {
+        success: false,
+        error: getApiErrorMessage(error),
       };
     }
   };
@@ -102,15 +99,15 @@ export const useUserProfileActions = () => {
     const requestBody = {
       fcmToken: userInfo.fcmToken,
     };
-    
+
     try {
       const response = await settingsApi.logout(requestBody, accessToken);
       console.log('Logout response:', response);
-      
+
       // Clear user data regardless of response (logout should always clear local data)
       dispatch(clearUser());
       dispatch(resetToken());
-      
+
       // Delete tokens from storage
       try {
         (storage as any).delete('tokensAndQueryId');
@@ -123,12 +120,12 @@ export const useUserProfileActions = () => {
           console.error('Failed to clear storage:', e);
         }
       }
-      
+
       clearStoredTokens();
-      
+
       setLoading(false);
       queryClient.clear();
-      
+
       // Navigate to Auth screen using CommonActions.reset (same as delete account)
       navigation.dispatch(
         CommonActions.reset({
@@ -136,16 +133,16 @@ export const useUserProfileActions = () => {
           routes: [{ name: 'Auth' }],
         })
       );
-      
+
       return true;
     } catch (error) {
       setLoading(false);
       console.error('An error occurred during logout:', error);
-      
+
       // Even if API call fails, clear local data and navigate to Auth
       dispatch(clearUser());
       dispatch(resetToken());
-      
+
       // Delete tokens from storage
       try {
         (storage as any).delete('tokensAndQueryId');
@@ -157,17 +154,17 @@ export const useUserProfileActions = () => {
           console.error('Failed to clear storage:', e);
         }
       }
-      
+
       clearStoredTokens();
       queryClient.clear();
-      
+
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
           routes: [{ name: 'Auth' }],
         })
       );
-      
+
       return false;
     }
   };

@@ -19,7 +19,7 @@ import { text } from '../../../theme/text';
 import { toast } from 'sonner-native';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Input from '../../../components/Input';
-import { useVerifyEmailBeforeRegisterMutation } from '../../../api/auth/auth.mutation';
+import { useVerifyEmailBeforeRegisterMutation } from '../../../services/auth/auth.mutation';
 
 const SignUpScreen = ({ route }: any) => {
   const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
@@ -28,7 +28,7 @@ const SignUpScreen = ({ route }: any) => {
   const [errorText, setErrorText] = useState('');
   const isVisibleKeyboard = useKeyboardVisible();
   const isSelectScreen = route?.params?.isSelectScreen;
-  const [email, setEmail] = useState<string>(route?.params?.email ?? '')
+  const [email, setEmail] = useState<string>(route?.params?.email ?? '');
   const dispatch = useAppDispatch();
   const isSmallScreen = height < 700;
 
@@ -37,12 +37,9 @@ const SignUpScreen = ({ route }: any) => {
   const verifyEmailMutation = useVerifyEmailBeforeRegisterMutation();
   const { isPending: isLoading, mutate } = verifyEmailMutation;
 
-
   const onPressContinue = () => {
     setShowPhoneConfirmationModal(false);
-    dispatch(
-      setEmailData(email)
-    );
+    dispatch(setEmailData(email));
     mutate(
       { email },
       {
@@ -71,7 +68,7 @@ const SignUpScreen = ({ route }: any) => {
               updatedAt,
               otp: error.data?.otp,
             });
-          } else if(error.message === 'Email is already registered') {
+          } else if (error.message === 'Email is already registered') {
             navigate('SignIn', {
               email,
             });
@@ -91,19 +88,21 @@ const SignUpScreen = ({ route }: any) => {
         contentContainerStyle={{
           marginTop: isSmallScreen ? verticalScale(80) : verticalScale(120),
           flexGrow: 1,
-        }}>
+        }}
+      >
         <Text
           className="mb-16"
           style={{
             fontSize: isSmallScreen ? 42 : 48,
             color: 'white',
             fontWeight: '600',
-          }}>
+          }}
+        >
           Enter your{'\n'}Email
         </Text>
-        <Input 
-          onChangeText={(text)=>setEmail(text)}
-          placeholder='e.g example@mail.com'
+        <Input
+          onChangeText={text => setEmail(text)}
+          placeholder="e.g example@mail.com"
           value={email}
           editable={!isLoading}
         />
@@ -114,9 +113,7 @@ const SignUpScreen = ({ route }: any) => {
           isLoading={isSelectScreen ? OTPSender.isPending : isLoading}
           onPress={() => {
             if (isSelectScreen) {
-              dispatch(
-                setEmailData(email)
-              );
+              dispatch(setEmailData(email));
               OTPSender.mutate(
                 { email },
                 {
@@ -164,13 +161,15 @@ const SignUpScreen = ({ route }: any) => {
             <View className="flex-row justify-center">
               <Text
                 onPress={() => navigate('PrivacyPolicy')}
-                className="text-black text-center underline">
+                className="text-black text-center underline"
+              >
                 Privacy Policy
               </Text>
               <Text className="text-black text-center mx-1">|</Text>
               <Text
                 onPress={() => navigate('ContactUs')}
-                className="text-black text-center underline">
+                className="text-black text-center underline"
+              >
                 Contact us
               </Text>
             </View>

@@ -25,10 +25,10 @@ import HarvestButtonFilled from '../../../../assets/svg/HarvestButtonFilled.svg'
 import colors from '../../../theme/colors';
 import Screen from '../../../components/Screen';
 import { useQueryClient } from '@tanstack/react-query';
-import { useHarvestApplesMutation } from '../../../api/profile/profile.mutation';
-import { getApiErrorMessage } from '../../../api/client/error';
-import { useTreeByIdQuery } from '../../../api/profile/profile.query';
-import { profileKeys } from '../../../api/profile/profile.keys';
+import { useHarvestApplesMutation } from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
+import { useTreeByIdQuery } from '../../../services/profile/profile.query';
+import { profileKeys } from '../../../services/profile/profile.keys';
 
 const HealthFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -124,7 +124,7 @@ const HealthFriendTree = ({ navigation }: any) => {
         });
       } catch (error) {
         console.log('🚀 ~ handleModal ~ error:', error);
-        toast.error(getApiErrorMessage(error, 'Something went wrong, please try again.'));
+        toast.error(getApiErrorMessage(error));
       }
     }
   };
@@ -171,7 +171,8 @@ const HealthFriendTree = ({ navigation }: any) => {
           <Text
             className={`${text({
               type: 'b20',
-            })} font-black tracking-wide relative`}>
+            })} font-black tracking-wide relative`}
+          >
             {`${TreeData?.applesProduced}/${TreeData?.maxApples}`}
           </Text>
         ) : (
@@ -182,10 +183,11 @@ const HealthFriendTree = ({ navigation }: any) => {
   };
 
   return (
-    <Screen >
+    <Screen>
       {loading ? (
         <View
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}
+        >
           <ActivityIndicator size="large" color={colors.saffron} />
         </View>
       ) : (
@@ -240,7 +242,8 @@ const HealthFriendTree = ({ navigation }: any) => {
                       onPress={() =>
                         navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })
                       }
-                      className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md">
+                      className="bg-[#f6f6f6] items-center border border-gray-400 pr-1 rounded-md"
+                    >
                       <Text className={`${text({ type: 'r12' })}`}>Lv.{TreeData?.level}</Text>
                       <View className="flex-row items-center gap-1">
                         <View className="bg-white rounded-sm px-1 border border-gray-400">
@@ -257,7 +260,8 @@ const HealthFriendTree = ({ navigation }: any) => {
                         zIndex: 10,
                         left: '50%',
                         transform: [{ translateX: -50 }, { translateY: -50 }],
-                      }}>
+                      }}
+                    >
                       {handleRenderTreeLevel()}
                     </View>
                     <View className="mt-2 relative">
@@ -272,7 +276,8 @@ const HealthFriendTree = ({ navigation }: any) => {
                       onPress={() =>
                         navigation.navigate('TreeProductionLevelHealth', { treeId: treeId })
                       }
-                      className="px-2 mt-1 w-1/4">
+                      className="px-2 mt-1 w-1/4"
+                    >
                       <AddButton />
                     </Pressable>
                   </View>
@@ -286,7 +291,8 @@ const HealthFriendTree = ({ navigation }: any) => {
                     <Text
                       className={`${text({
                         type: 'r10',
-                      })} pt-4 text-center text-black font-Regular`}>
+                      })} pt-4 text-center text-black font-Regular`}
+                    >
                       You can harvest every 1 hour. Production will stop when cap is reached and
                       will only continue when you harvest.
                     </Text>

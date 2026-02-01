@@ -1,5 +1,4 @@
 import {
-  Alert,
   Animated,
   FlatList,
   Image,
@@ -30,7 +29,7 @@ import {
   AudienceLatencyLevelType,
   RtcSurfaceView,
 } from 'react-native-agora';
-import { appId, channelName, SPACING, uid } from '../../../utils/constants';
+import { appId, SPACING, uid } from '../../../utils/constants';
 import { sH, sW } from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Comments from '../components/Comments';
@@ -51,12 +50,12 @@ import SendIcon from '../../../../assets/svg/sendIcon.svg';
 import HostModal from '../components/HostModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import { getImageLink } from '../helpers/imageHelpers';
-import { goLiveApi } from '../../../api/golive/golive.api';
-import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
+import { goLiveApi } from '../../../services/golive/golive.api';
+import { restaurantsApi } from '../../../services/restaurants/restaurants.api';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import Crown from '../../../../assets/svg/crown.svg';
 import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
@@ -65,8 +64,8 @@ import CommentsActivity from '../components/CommentsActivity';
 import GiftActivity from '../components/GiftActivity';
 import { SellBrowseModal } from '../components/SellBrowseModal';
 import { toast } from 'sonner-native';
-import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
-import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
+import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
+import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 
 let joinLiveUsers = [
   {
@@ -89,7 +88,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
   const foodeItem = route?.params?.foodeItem;
   const menuID = route?.params?.menuID;
-  console.log(menuID, 'routeId')
+  console.log(menuID, 'routeId');
   const tokenOfAgora = route?.params?.tokenOfAgora;
   const { data } = useRestaurantMenuQuery(menuID);
   const menus = data?.data?.products || [];
@@ -114,10 +113,13 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [isJoined, setIsJoined] = useState(false); // Whether the local user has joined the channel// Remote user UID
   const isJoinedRef = useRef(isJoined);
   isJoinedRef.current = isJoined;
+  const didCleanupRef = useRef(false);
+  const joinInFlightRef = useRef(false);
+  const tokenRefreshInFlightRef = useRef(false);
+  const latestAgoraTokenRef = useRef<string | undefined>(undefined);
   console.log('🚀 ~ SellLiveScreen ~ isJoined:', isJoined);
   const [remoteUids, setRemoteUids] = useState<any>([]); // Remote user UID
   const [selectedRemoteUser, setSelectedRemoteUser] = useState<any>();
-  const [message, setMessage] = useState(''); // User prompt message
   const [inputFocus, setInputFocus] = useState(false);
   const [commentReply, setCommentReply] = useState<any>();
   const [handleInput, setHandleInput] = useState<any>();
@@ -193,9 +195,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     //       join();
     //     }, 3000);
     // }
-    return () => {
-     
-    };
+    return () => {};
   }, []);
 
   const setupVideoSDKEngineAndJoin = async (token?: any) => {
@@ -223,12 +223,65 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     return true;
   };
 
+  const destroyAgoraEngine = () => {
+    try {
+      agoraEngineRef.current?.leaveChannel();
+    } catch {}
+    try {
+      agoraEngineRef.current?.removeAllListeners();
+    } catch {}
+    try {
+      agoraEngineRef.current?.release?.(true);
+    } catch {}
+    agoraEngineRef.current = undefined;
+  };
+
+  const getRoleForToken = () => (isViewer ? 'subscriber' : 'publisher');
+
+  const getEffectiveAgoraToken = () => {
+    const candidate = tokenOfAgora ?? streamToken ?? undefined;
+    return typeof candidate === 'string' && candidate.length ? candidate : undefined;
+  };
+
+  const renewAgoraToken = async () => {
+    if (tokenRefreshInFlightRef.current) return;
+    if (!channelName) return;
+    tokenRefreshInFlightRef.current = true;
+    try {
+      const response = await goLiveApi.agoraToken({
+        channelName,
+        role: getRoleForToken(),
+        userId: user?._id,
+      });
+      const newToken = response?.data?.token;
+      if (typeof newToken === 'string' && newToken.length) {
+        latestAgoraTokenRef.current = newToken;
+        dispatch(setStreamToken(newToken));
+        try {
+          agoraEngineRef.current?.renewToken(newToken);
+        } catch (e) {
+          console.log('Error renewing Agora token:', e);
+        }
+      }
+    } catch (e) {
+      console.log('Failed to refresh Agora token:', e);
+    } finally {
+      tokenRefreshInFlightRef.current = false;
+    }
+  };
+
   const setupVideoSDKEngine = async (token?: any) => {
     try {
       // Create RtcEngine after checking and obtaining device permissions
       if (Platform.OS === 'android') {
-        await getPermission();
+        const granted = await getPermission();
+        if (!granted) {
+          toast.error('Camera/Microphone permission required');
+          return;
+        }
       }
+
+      destroyAgoraEngine();
 
       // Cleanup existing instance if present
       // if (agoraEngineRef.current) {
@@ -250,9 +303,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         console.log('🚀 ~ agoraEngine.addListener ~ connection:', connection);
         console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
         showMessage('Successfully joined the channel: ' + channelName);
-        // Enable video
         agoraEngine.enableVideo();
-        agoraEngineRef.current?.muteLocalAudioStream(true);
+        joinInFlightRef.current = false;
+
+        if (isViewer) {
+          agoraEngineRef.current?.muteLocalAudioStream(true);
+          agoraEngineRef.current?.muteLocalVideoStream(true);
+        } else {
+          agoraEngineRef.current?.muteLocalAudioStream(false);
+          setisMicEnabled(false);
+        }
         // Configure video encoder
         agoraEngine.setVideoEncoderConfiguration({
           dimensions: { width: 640, height: 360 },
@@ -264,15 +324,23 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       });
       agoraEngine.addListener('onUserOffline', (connection, Uid) => {
         showMessage('Remote user ' + Uid + ' has left the channel');
-        setRemoteUids(0);
+        setRemoteUids((prev: any[]) =>
+          Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
+        );
+        setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
       });
       agoraEngine.addListener('onUserJoined', (connection, Uid) => {
         showMessage('Remote user ' + Uid + ' has joined');
         handleUserJoin(Uid);
       });
-      agoraEngine.addListener('onError', (connection, elapsed) => {
-        console.log('🚀 ~ agoraEngine.addListener ~ elapsed ~ onError:', elapsed);
-        console.log('🚀 ~ agoraEngine.addListener ~ connection ~ onError:', connection);
+      agoraEngine.addListener('onError', (err, msg) => {
+        console.log('Agora onError:', err, msg);
+      });
+      agoraEngine.addListener('onRequestToken', () => {
+        void renewAgoraToken();
+      });
+      agoraEngine.addListener('onTokenPrivilegeWillExpire', () => {
+        void renewAgoraToken();
       });
 
       // IMPORTANT: Register event handlers BEFORE joining the channel
@@ -354,7 +422,22 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         return;
       }
 
-      console.log('Attempting to join channel:', channelName, 'with token:', token ? 'Yes' : 'No');
+      const effectiveToken = token ?? getEffectiveAgoraToken();
+      latestAgoraTokenRef.current = effectiveToken;
+      if (!effectiveToken) {
+        toast.error('Unable to join live', { description: 'Missing Agora token.' });
+        return;
+      }
+
+      if (joinInFlightRef.current || isJoinedRef.current) return;
+      joinInFlightRef.current = true;
+
+      console.log(
+        'Attempting to join channel:',
+        channelName,
+        'with token:',
+        effectiveToken ? 'Yes' : 'No'
+      );
 
       // Set the channel profile type
       agoraEngineRef.current.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
@@ -367,58 +450,85 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       console.log('Joining as:', isViewer ? 'Audience' : 'Broadcaster');
 
       // Join the channel with explicit error handling
-      const res = agoraEngineRef.current.joinChannelWithUserAccount(token, channelName, user?._id, {
-        clientRoleType: roleType,
-        audienceLatencyLevel: AudienceLatencyLevelType.AudienceLatencyLevelUltraLowLatency,
-        publishCameraTrack: true,
-      });
+      const res = agoraEngineRef.current.joinChannelWithUserAccount(
+        effectiveToken,
+        channelName,
+        user?._id,
+        {
+          clientRoleType: roleType,
+          audienceLatencyLevel: AudienceLatencyLevelType.AudienceLatencyLevelUltraLowLatency,
+          publishCameraTrack: !isViewer,
+          publishMicrophoneTrack: !isViewer,
+          autoSubscribeAudio: true,
+          autoSubscribeVideo: true,
+        }
+      );
 
       console.log('Join channel result:', res);
       if (res !== 0) {
         console.error('Failed to join channel with error code:', res);
-        Alert.alert('Failed to join channel with error code:' + res);
+        toast.error('Failed to join channel', { description: `Error code: ${res}` });
+        joinInFlightRef.current = false;
       }
     } catch (e) {
       console.error('Error joining channel:', e);
+      joinInFlightRef.current = false;
     }
   };
 
   // Define the leave method called after clicking the leave channel button
-  const leave = async () => {
-    console.log('leaveEntered')
+  const leave = async (opts?: { navigateBack?: boolean }) => {
+    console.log('leaveEntered');
     try {
+      if (didCleanupRef.current) {
+        if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
+        return;
+      }
+      didCleanupRef.current = true;
+
       // If this is the host, end the stream
       socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
         userId: user?._id,
         channelName: channelName,
       });
 
-      agoraEngineRef.current?.leaveChannel();
+      try {
+        agoraEngineRef.current?.leaveChannel();
+      } catch {}
+      try {
+        agoraEngineRef.current?.removeAllListeners();
+      } catch {}
+      try {
+        agoraEngineRef.current?.release?.(true);
+      } catch {}
+      agoraEngineRef.current = undefined;
 
       // Clear send request list in Redux
       const data: any = [];
       dispatch(setClearSendRequestList(data));
 
       // Reset state
-      setRemoteUids(0);
+      setRemoteUids([]);
+      setSelectedRemoteUser(undefined);
       setIsJoined(false);
       showMessage('Left the channel');
 
       // Navigate back
-      navigation.goBack();
+      cleanupSocketListeners();
+      if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     } catch (e) {
       console.log('Error leaving stream:', e);
       // Fallback - try to leave again in case of error
-      agoraEngineRef.current?.leaveChannel();
-      navigation.goBack();
+      destroyAgoraEngine();
+      cleanupSocketListeners();
+      if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     }
   };
 
   // Display message
   function showMessage(msg: string) {
-    setMessage(msg);
+    toast.info(msg);
   }
-
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -472,20 +582,17 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   useEffect(() => {
     // This effect will run whenever highlightMenuId or allMenus changes
-    const menuAlreadyHighlighted = allMenus.find(menu => menu?.isHighlighted)
+    const menuAlreadyHighlighted = allMenus.find(menu => menu?.isHighlighted);
     if (highlightMenuId && allMenus && allMenus.length > 0) {
       const highlightedItem = allMenus.find(menu => menu._id === highlightMenuId);
       setHighlightedItem(highlightedItem || null);
     } else if (menuAlreadyHighlighted) {
       const highlightedItem = allMenus.find(menu => menu?.isHighlighted);
       setHighlightedItem(highlightedItem);
-    }
-    else{
+    } else {
       setHighlightedItem(null);
     }
   }, [highlightMenuId, allMenus]);
-
-  
 
   const handleActivities = (activity: any) => {
     console.log('🚀 ~ handleActivities ~ activity:', activity);
@@ -502,7 +609,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     // console.log('🚀 ~ handleCowriesStream ~ cowries:', cowries);
     setCowriesCount(cowries?.cowriesCount);
     setMyAllActivityData((prev: any) => [...prev, cowries]);
-     console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
+    console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
   };
 
   const handleInviteCohost = (data: any) => {
@@ -515,7 +622,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const getAllMenu = (data: any) => {
     console.log(data, 'menuData');
-    console.log(data?.menuItems?.products, 'MenuItem')
+    console.log(data?.menuItems?.products, 'MenuItem');
     console.log(data?.menuItems?.products?.variants);
     setAllMenus(data?.menuItems?.products);
   };
@@ -552,7 +659,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     console.log('🚀 ~ listenAddMenu ~ data:', data);
     setAllMenus(data?.menu?.products);
   };
-  const listenHighlightMenu = (data) => {
+  const listenHighlightMenu = data => {
     console.log('🚀 ~ listenHighlightMenu ~ data:', data);
     if (data?.menu) {
       setHighlightMenuId(data?.menu?._id);
@@ -561,7 +668,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleOrderStatusUpdate = data => {
     console.log('🚀 ~ handleOrderStatusUpdate ~ data:', data);
-    setHighlightMenuId(data?.menu)
+    setHighlightMenuId(data?.menu);
     // Implementation to update UI based on order status changes
     // Could show a toast notification or update an orders list
   };
@@ -594,24 +701,15 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleEndStream = (data: any) => {
     console.log('🚀 ~ handleEndStream ~ Stream ended, ', data);
-
-    // Clean up resources
-    agoraEngineRef.current?.leaveChannel();
-
-    // Show a message to users
-    showMessage('Stream has ended');
-
-    // Navigate back
-    navigation.goBack();
+    void leave({ navigateBack: true });
   };
 
   const handleJoinStream = async (data: any) => {
-     console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
+    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
     try {
-     
-      if (isJoinedRef.current) return;
+      if (isJoinedRef.current || joinInFlightRef.current) return;
       // handleUserToken(user)
-      
+
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
         const response = await goLiveApi.agoraToken({
@@ -625,15 +723,22 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           channel: channelName,
         });
         socketService.emit('display-menu', { channel: channelName });
-      } else {
-        console.error('No token received from socket');
       }
 
       setDataFOrCohost(data);
 
       if (isViewer) {
-        // setIsJoined(true);
-        setupVideoSDKEngineAndJoin(tokenOfAgora);
+        const token = getEffectiveAgoraToken();
+        if (!token) {
+          const response = await goLiveApi.agoraToken({
+            channelName: channelName,
+            role: 'subscriber',
+            userId: user?._id,
+          });
+          setupVideoSDKEngineAndJoin(response?.data?.token);
+        } else {
+          setupVideoSDKEngineAndJoin(token);
+        }
         socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
           channel: channelName,
         });
@@ -664,14 +769,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleLeaveStream = (data: any) => {
     console.log(data, 'handleleaveStream');
-    // Clean up resources
-    agoraEngineRef.current?.leaveChannel();
-
-    // Show a message to users
-    showMessage('Stream has ended');
-
-    // Navigate back
-    navigation.goBack();
+    void leave({ navigateBack: true });
     setDataFOrCohost(data);
   };
 
@@ -729,21 +827,12 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.END_STREAM}`, handleEndStream);
 
     // Stream interaction events
-    socketService.removeListener(
-      `${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}-${channelName}`,
-      handleNewLikes
-    );
-    socketService.removeListener(
-      `${GOLIVE_SOCKETS_EVENTS.SEND_COMMENT}-${channelName}`,
-      handleMyNewComments
-    );
-    socketService.removeListener(
-      `${GOLIVE_SOCKETS_EVENTS.ACTIVITIES}-${channelName}`,
-      handleActivities
-    );
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}`, handleNewLikes);
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.SEND_COMMENT}`, handleMyNewComments);
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.ACTIVITIES}`, handleActivities);
 
     // Cowries (virtual currency) events
-    socketService.removeListener(`cowries-stream-${channelName}`, handleNewCowriesStream);
+    socketService.removeListener(`cowries-stream`, handleNewCowriesStream);
 
     // Co-host and request events
     socketService.removeListener(`invite-for-cohost-${user?._id}`, handleInviteCohost);
@@ -768,7 +857,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
       // socketService.initializeSocket(user?.accessToken)
       // If user is creator of the stream, emit create-stream event
-      console.log('join stream emit', channelName, user?._id)
+      console.log('join stream emit', channelName, user?._id);
       socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
         channelName: channelName,
         userId: user?._id,
@@ -782,14 +871,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     // Cleanup function
     return () => {
       // Emit leave-stream when component unmounts
-
-      if (agoraEngineRef?.current && isJoinedRef.current) {
-        leave()
-        agoraEngineRef.current.removeAllListeners();
-      }
-        
-      // Clean up all listeners
-      cleanupSocketListeners();
+      void leave({ navigateBack: false });
     };
   }, []);
   const handleLike = () => {
@@ -878,7 +960,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     <ImageBackground
       className="flex-1 bg-black h-full w-full"
       style={isBackground ? { backgroundColor: isBackground } : { backgroundColor: 'transparent' }}
-      source={isBackground && require('../../../../assets/images/user-join.png')}>
+      source={isBackground && require('../../../../assets/images/user-join.png')}
+    >
       {isJoined ? (
         <>
           {isViewer && remoteUids?.length !== 0 && selectedRemoteUser && (
@@ -933,7 +1016,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                         <Text
                           className={`text-white text-[9.51px] ${
                             isViewer && 'ml-[5.72px]'
-                          } text-center`}>
+                          } text-center`}
+                        >
                           {item?.user?.userName}
                         </Text>
                         {/* )
@@ -943,7 +1027,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                       {isViewer && !followed ? (
                         <TouchableOpacity
                           onPress={followUnfollowUser}
-                          className="bg-[#52C3FF] ml-[5.72px] rounded-[24px] py-[4px] px-[10px]">
+                          className="bg-[#52C3FF] ml-[5.72px] rounded-[24px] py-[4px] px-[10px]"
+                        >
                           <Text className="font-medium text-[8px] text-white">Follow</Text>
                         </TouchableOpacity>
                       ) : (
@@ -976,7 +1061,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               onPress={() => {
                 // setIsViewRanking(true)
               }}
-              className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]">
+              className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]"
+            >
               <Text className="text-white">
                 {(dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0)}
               </Text>
@@ -1019,7 +1105,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                 transform: [{ scale: likeScale }],
                 opacity: likeOpacity,
                 zIndex: 1000,
-              }}>
+              }}
+            >
               <AntDesign name="heart" color="red" size={80} />
             </Animated.View>
           )}
@@ -1031,10 +1118,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               isSeller={isSeller}
               btnText={isViewer ? 'Items' : 'Inventory'}
               highlightMenu={hightlightMenu}
-              isViewer= {isViewer}
+              isViewer={isViewer}
               navigation={navigation}
               highlightedItem={highlightedItem}
-              chanelName= {channelName}
+              chanelName={channelName}
             />
           )}
           {/* add comment Messaeg ui  */}
@@ -1092,7 +1179,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               <TouchableOpacity
                 onPress={() => {
                   setShowSwipeBtn(!ShowSwipeBtn);
-                }}>
+                }}
+              >
                 <CommentsBubble width={30} height={30} />
                 <Text className="text-white text-8">comment</Text>
               </TouchableOpacity>
@@ -1103,15 +1191,15 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         {ShowSwipeBtn && isViewer ? (
           <SwipeButton
             onToggle={(state: boolean) => {
-                  //consider only true and neglect false
-                  if (!!state){
-                    highlightMenuId ?  navigation.navigate('ProductDetailsModal',{productId:highlightMenuId, channelName}) :
-
-                toast.error('No Item is displaying');
-
+              //consider only true and neglect false
+              if (!!state) {
+                highlightMenuId
+                  ? navigation.navigate('ProductDetailsModal', {
+                      productId: highlightMenuId,
+                      channelName,
+                    })
+                  : toast.error('No Item is displaying');
               }
-                
-                
             }}
           />
         ) : (
@@ -1152,14 +1240,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
         {!isViewer ? (
           !inputFocus && (
-            <TouchableOpacity onPress={() => {
-                                switchMic(isMicEnabled);
-                              }}>
-                              {isMicEnabled ? (
-                                <Ionicons name="mic-circle-outline" color="white" size={35} />
-                              ) : (
-                                <Mic />
-                              )}
+            <TouchableOpacity
+              onPress={() => {
+                switchMic(!isMicEnabled);
+              }}
+            >
+              {isMicEnabled ? (
+                <Ionicons name="mic-circle-outline" color="white" size={35} />
+              ) : (
+                <Mic />
+              )}
             </TouchableOpacity>
           )
         ) : (
@@ -1218,7 +1308,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         isVisible={isBrowseModal}
         setIsVisible={setIsBrowseModal}
       />
-      
+
       <SendFruit
         isVisibleSendFruit={isVisibleSendFruit}
         setIsVisibleSendFruit={setIsVisibleSendFruit}
@@ -1279,7 +1369,7 @@ const ProductsVerticalList = ({
   highlightedItem,
   isViewer,
   navigation,
-  chanelName
+  chanelName,
 }: any) => {
   const [isCollapsed, setIsCollapsed] = useState(true);
   const COMPONENT_WIDTH = SCREEN_WIDTH * (1 / 3) - SPACING;
@@ -1296,7 +1386,10 @@ const ProductsVerticalList = ({
         key={index}
         onPress={() => {
           if (isViewer) {
-            navigation.navigate('ProductDetailsModal', {productId: item?._id, channelName:chanelName})
+            navigation.navigate('ProductDetailsModal', {
+              productId: item?._id,
+              channelName: chanelName,
+            });
           } else {
             setIsFoodProductModal(true);
           }
@@ -1304,7 +1397,8 @@ const ProductsVerticalList = ({
         style={{
           ...styles.itemContainer,
           ...(isDiplay && { borderWidth: 4, borderColor: '#00A423', marginBottom: 5 }),
-        }}>
+        }}
+      >
         <Image source={{ uri: getImageLink(item?.photos?.[0]?.mediaId) }} style={styles.image} />
         <Text style={styles.text}>{`00${index + 1}`}</Text>
       </TouchableOpacity>
@@ -1320,7 +1414,8 @@ const ProductsVerticalList = ({
           zIndex: 2,
           height: isCollapsed ? (inputFocus ? '90%' : '70%') : '90%',
           bottom: 50,
-        }}>
+        }}
+      >
         <TouchableOpacity onPress={toogleCollapse} activeOpacity={0.7}>
           <View
             style={{
@@ -1329,19 +1424,22 @@ const ProductsVerticalList = ({
               borderWidth: 1,
               borderColor: '#fefefe',
               padding: 5,
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: '#fff',
                 alignSelf: 'center',
-              }}>
+              }}
+            >
               {btnText}
             </Text>
           </View>
           <View
             style={{
               alignSelf: 'center',
-            }}>
+            }}
+          >
             <Entypo name={isCollapsed ? 'chevron-up' : 'chevron-down'} size={30} color="#fff" />
           </View>
         </TouchableOpacity>
@@ -1370,7 +1468,8 @@ const ProductsVerticalList = ({
               borderTopColor: '#fff',
               borderBottomColor: '#fff',
               marginBottom: SPACING,
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: '#fff',
@@ -1382,7 +1481,8 @@ const ProductsVerticalList = ({
                 paddingHorizontal: SPACING,
                 paddingVertical: 3,
                 borderRadius: 100,
-              }}>
+              }}
+            >
               Displaying
             </Text>
             {renderItem({ item: highlightedItem, index: 0, isDiplay: true })}

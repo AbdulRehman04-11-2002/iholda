@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, Alert } from 'react-native';
+import { View, Text, TextInput } from 'react-native';
 import { Formik } from 'formik';
 import * as yup from 'yup';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';

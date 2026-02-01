@@ -23,14 +23,14 @@ import { selectUser } from '../../../store/userDataSlice';
 import CommunityPoints from '../components/CommunityPoints';
 import { Harvest, TreeHealth } from '../components/friendTree/HarvestTreeHealth';
 import { toast } from 'sonner-native';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { getApiErrorMessage } from '../../../services/client/error';
 import {
   useAlreadyMetLast7DaysQuery,
   useFriendsTreeQuery,
   useTreesQuery,
   useUserActivityStatusQuery,
-} from '../../../api/profile/profile.query';
-import { useStartFriendTreeMutation } from '../../../api/profile/profile.mutation';
+} from '../../../services/profile/profile.query';
+import { useStartFriendTreeMutation } from '../../../services/profile/profile.mutation';
 
 type Props = {
   count: number | string;
@@ -179,7 +179,7 @@ const Community = () => {
         });
       }
     } catch (error: any) {
-      const errorMessage = getApiErrorMessage(error, 'Unexpected error occurred');
+      const errorMessage = getApiErrorMessage(error);
       if (errorMessage === 'A tree already exists between this user and friend') {
         toast.error('Error', { description: 'A tree already exists between you and your friend' });
         setStartTreeModalVisible(false);

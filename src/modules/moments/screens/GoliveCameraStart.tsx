@@ -17,7 +17,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 // import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import {
   Camera,
@@ -44,10 +44,15 @@ import SellLiveModal from '../components/SellLiveModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
-import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
+import {
+  setChannelName,
+  setStreamCreatedBy,
+  setStreamId,
+  setStreamToken,
+} from '../../../store/golive';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
-import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
+import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -115,7 +120,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const [linkedStore, setLinkedStore] = useState<any>([]);
   const [activeSellLiveButton, setActiveSellLiveButton] = useState(false);
   const { user }: any = useSelector(userSelector);
-  const {token}: any = useSelector(tokensSelector);
+  const { token }: any = useSelector(tokensSelector);
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
     []
@@ -187,51 +192,58 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     handleProceed();
   }, [moments, handleProceed]);
 
-  console.log(menuID, 'menuIdPassed')
+  console.log(menuID, 'menuIdPassed');
   useEffect(() => {
-    socketService.on('create-stream', (data: any) => {
+    const onCreateStream = (data: any) => {
       console.log('🚀 ~ GoliveCameraStart ~ data:', data);
-      
+
       // Check for error in golive response
-      if (data?.golive?.statusCode && data?.golive?.statusCode !== 200 && data?.golive?.statusCode !== 201) {
+      if (
+        data?.golive?.statusCode &&
+        data?.golive?.statusCode !== 200 &&
+        data?.golive?.statusCode !== 201
+      ) {
         setLoading(false);
         setActiveButton('');
         toast.error(data?.golive?.message || 'Failed to start live stream', { duration: 3000 });
         return;
       }
-      
+
       if (data?.golive?.channelName) {
         setLoading(false);
         dispatch(setChannelName(data?.golive?.channelName));
         dispatch(setStreamToken(data?.golive?.streamToken));
         dispatch(setStreamCreatedBy(data?.golive?.createdBy));
         dispatch(setStreamId(data?.golive?._id));
-        
+
         // Log the menuID value right before navigation
         console.log('menuID before navigation:', menuID);
-        
-        if(data?.golive?.streamType === 'sell'){ 
+
+        if (data?.golive?.streamType === 'sell') {
           // Pass menuID explicitly with consistent naming
-          navigation.navigate('GoLiveCountDown', { 
-            sellLive: true, 
-            menuID: menuID 
+          navigation.navigate('GoLiveCountDown', {
+            sellLive: true,
+            menuID: menuID,
           });
-        }
-        else {
+        } else {
           // Pass menuID explicitly with consistent naming
-          navigation.navigate('GoLiveCountDown', { 
+          navigation.navigate('GoLiveCountDown', {
             sellLive: false,
-            menuID: menuID 
+            menuID: menuID,
           });
         }
-      }
-      else{
+      } else {
         console.log('setUpError');
         setLoading(false);
         toast.error('Failed to set up live stream', { duration: 3000 });
       }
-    });
-  }, [menuID, navigation]);
+    };
+
+    socketService.on('create-stream', onCreateStream);
+    return () => {
+      socketService.removeListener('create-stream', onCreateStream);
+    };
+  }, [dispatch, menuID, navigation]);
 
   useEffect(() => {
     if (!pickedImage) return;
@@ -286,7 +298,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   }, []);
 
   const CreatGoLive = async () => {
-    if(activeButton === ''){
+    if (activeButton === '') {
       toast.error('Please select type of live casual or sell', { duration: 3000 });
       return;
     }
@@ -294,11 +306,16 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     const data = {
       text: liveTextValue,
       visibility: 'Public',
-      media: [{ mediaType: 'image/jpeg', mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg' }],
+      media: [
+        {
+          mediaType: 'image/jpeg',
+          mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg',
+        },
+      ],
       userId: user?._id,
       streamType: 'casual',
     };
-    console.log(data, 'createstreamm')
+    console.log(data, 'createstreamm');
     socketService.emit('create-stream', data);
   };
 
@@ -307,24 +324,28 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     const data = {
       text: liveTextValue,
       visibility: 'Public',
-      media: [{ mediaType: 'image/jpeg', mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg' }],
+      media: [
+        {
+          mediaType: 'image/jpeg',
+          mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg',
+        },
+      ],
       streamType: 'sell',
       linkedShop: menuID,
       menu: menuId,
-      userId: user?._id
+      userId: user?._id,
     };
-   
-    console.log(data, 'Streamdata')
-   
+
+    console.log(data, 'Streamdata');
+
     socketService.emit('create-stream', data);
 
- 
     //   dispatch(setChannelName(response?.data?.channelName));
     //   dispatch(setStreamToken(response?.data?.streamToken));
     //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
     //   dispatch(setStreamId(response?.data?._id));
     //   navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
-    
+
     // console.log('🚀 ~ CreatGoLive ~ response:', response);
   };
 
@@ -338,20 +359,20 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
         });
       }
     } catch (error: any) {
-            console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
-          
-            let errorMessage = 'Something went wrong';
-          
-            try {
-              const parsedError = JSON.parse(error.message);
-              errorMessage = parsedError.message || errorMessage;
-            } catch (parseError) {
-              // fallback if error.message isn't a JSON string
-              errorMessage = error.message || errorMessage;
-            }
-            setActiveButton('')
-            toast.error(errorMessage, { duration: 3000 });
-          }
+      console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
+
+      let errorMessage = 'Something went wrong';
+
+      try {
+        const parsedError = JSON.parse(error.message);
+        errorMessage = parsedError.message || errorMessage;
+      } catch (parseError) {
+        // fallback if error.message isn't a JSON string
+        errorMessage = error.message || errorMessage;
+      }
+      setActiveButton('');
+      toast.error(errorMessage, { duration: 3000 });
+    }
   };
   return (
     <View className="flex-1 bg-black">
@@ -384,7 +405,8 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
                     menuId,
                   });
                 }
-              }}>
+              }}
+            >
               <Text className="text-[10px] text-black">Add Cover</Text>
               <Image source={require('../../../../assets/images/cover-icon.png')} />
             </TouchableOpacity>
@@ -399,7 +421,8 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
                 <Text
                   className="text-white text-center -tracking-tight"
                   numberOfLines={1}
-                  ellipsizeMode="tail">
+                  ellipsizeMode="tail"
+                >
                   {liveTextValue}
                 </Text>
               </View>
@@ -410,7 +433,8 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           {activeButton === 'Casual' ? (
             <TouchableOpacity
               onPress={CreatGoLive}
-              className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center">
+              className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center"
+            >
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black">Go Live</Text>
             </TouchableOpacity>
@@ -420,7 +444,8 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
                 // navigate('GoLiveCountDown', { foodeItem })
                 CreatSellLive();
               }}
-              className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center">
+              className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center"
+            >
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
             </TouchableOpacity>
@@ -429,7 +454,8 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             <TouchableOpacity
               onPress={() => {
                 setActiveButton('Casual');
-              }}>
+              }}
+            >
               <Text className={`text-white ${activeButton === 'Casual' && 'text-[#383838]'}`}>
                 Casual
               </Text>
@@ -441,7 +467,8 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
                 // setCreatorModal(true);
                 setActiveButton('Sell');
                 getAllLinkedSTore();
-              }}>
+              }}
+            >
               <Text className={`text-white ${activeButton === 'Sell' && 'text-[#383838]'}`}>
                 Sell
               </Text>

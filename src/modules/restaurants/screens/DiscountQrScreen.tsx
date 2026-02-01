@@ -18,7 +18,7 @@ import { formatDateDifference, units, width } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import QRCode from 'react-native-qrcode-svg';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { useCalculateDiscountQuery } from '../../../api/discount/discount.query';
+import { useCalculateDiscountQuery } from '../../../services/discount/discount.query';
 
 const DiscountQrScreen = ({ route }: any) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -53,7 +53,11 @@ const DiscountQrScreen = ({ route }: any) => {
   console.log(route.params.metId, 'route.params.metId');
   console.log(user, 'user');
   console.log(matchedUser, 'matchedUser');
-  const { isLoading, error, data: discountData } = useCalculateDiscountQuery({
+  const {
+    isLoading,
+    error,
+    data: discountData,
+  } = useCalculateDiscountQuery({
     merchantId: route.params.merchantId,
     userId: user?._id,
     metId: route.params.metId,
@@ -80,19 +84,22 @@ const DiscountQrScreen = ({ route }: any) => {
       contentContainerStyle={{
         paddingTop: top + 16,
         paddingBottom: bottom === 0 ? 16 : bottom,
-      }}>
+      }}
+    >
       <Text
         className={text({
           type: 'b44',
           class: 'text-white mt-10 text-center px-10 mb-3',
-        })}>
+        })}
+      >
         {discountData ? `${discountData.data.discount}% OFF` : 'Loading Discount...'}
       </Text>
       <Text
         className={text({
           type: 'r14',
           class: 'text-white text-center px-10 mb-3',
-        })}>
+        })}
+      >
         Scan this code at the restaurant to get{' '}
         {discountData ? `${discountData.data.discount}%` : ''} OFF with @{matchedUser.userName}
       </Text>
@@ -101,10 +108,7 @@ const DiscountQrScreen = ({ route }: any) => {
           <Image source={{ uri: user?.photo }} className="w-16 h-16" />
         </View>
         <View className="overflow-hidden border-white  rounded-2xl border-4 -left-8 top-2 rotate-30">
-          <Image
-            source={{ uri: matchedUser?.photo }}
-            className="w-16 h-16"
-          />
+          <Image source={{ uri: matchedUser?.photo }} className="w-16 h-16" />
         </View>
       </View>
 
@@ -118,7 +122,8 @@ const DiscountQrScreen = ({ route }: any) => {
             className={text({
               type: 'r15',
               class: 'text-center text-black-o-50',
-            })}>
+            })}
+          >
             Scan the QR code to meet me on iHolda
           </Text>
         </View>
@@ -128,7 +133,8 @@ const DiscountQrScreen = ({ route }: any) => {
         className={text({
           type: 'r13',
           class: 'text-center text-white-o-60 mt-5',
-        })}>
+        })}
+      >
         This code is valid for 24 hours and can be used only in the restaurant that you have
         selected.
       </Text>

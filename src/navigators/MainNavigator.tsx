@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ActivityIndicator, View, Text, Linking, Alert } from 'react-native';
+import { ActivityIndicator, View, Text, Linking } from 'react-native';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
@@ -14,9 +14,9 @@ import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavig
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../store/auth/userSelectors';
-import socketService from '../services/Socket';
+import socketService from '../services/client/Socket';
 import colors from '../theme/colors';
-import { useMinsUsageIncrementInfluenceQuery } from '../api/usage/usage.query';
+import { useMinsUsageIncrementInfluenceQuery } from '../services/usage/usage.query';
 
 import BottomTabsNavigator from './BottomTabsNavigator';
 import RequestReferenceStackNavigator from '../modules/requestReference/RequestReferenceNavigator';
@@ -58,7 +58,7 @@ import ProductDetail from '../modules/restaurants/screens/ProductDetail';
 import MyCart from '../modules/restaurants/screens/MyCart';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
-import { setChannelName, setStreamRole, setStreamToken } from '../store/golive';
+import { setChannelName, setIsDeepLink, setStreamRole, setStreamToken } from '../store/golive';
 import ProductDetailScreen from '../modules/feed/screens/ProductDetailScreen';
 import { ShopActivity } from '../modules/CartActivity/ShopActivityStack';
 import CheckoutScreen from '../modules/CartActivity/screens/CheckoutScreen';
@@ -491,7 +491,4 @@ export default function MainNavigator({ fcmToken }: any) {
       <DeletePostModal />
     </>
   );
-}
-function setIsDeepLink(arg0: boolean): any {
-  throw new Error('Function not implemented.');
 }

@@ -5,7 +5,7 @@ import Icons from '../../../components/Icons';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useDispatch } from 'react-redux';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
-import { metApi } from '../../../api/met/met.api';
+import { metApi } from '../../../services/met/met.api';
 
 const SearchBusiness = ({ navigation }: any) => {
   const [isSearchValue, setIsSearchValue] = useState<any>('');
@@ -71,7 +71,8 @@ const SearchBusiness = ({ navigation }: any) => {
                     navigation.navigate('RestaurentDetail', { item, businessLink: true });
                   }}
                   key={item?._id}
-                  className="w-[49%] pb-[20.6px]">
+                  className="w-[49%] pb-[20.6px]"
+                >
                   <View>
                     <TouchableOpacity className="p-[4.5px] bg-red-500 absolute right-[8px] top-[8px] z-50 rounded-[5px] rounded-bl-none">
                       <Text className="font-bold text-[9.3px] tracking-[0.23px] text-white">

@@ -3,22 +3,22 @@ import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from
 import Icon from 'react-native-vector-icons/Ionicons';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
-import { useUserOrdersQuery } from '../../../api/cart/cart.query';
+import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 
 const PastOrderItem = ({ item }) => {
   // Format date from createdAt
-  const formatDate = (dateString) => {
+  const formatDate = dateString => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-GB', {
       day: '2-digit',
       month: 'short',
-      year: '2-digit'
+      year: '2-digit',
     });
   };
 
   const navigation = useNavigation();
-  const handleViewPress = (orderId) => {
-    console.log(orderId, 'orderId')
+  const handleViewPress = orderId => {
+    console.log(orderId, 'orderId');
     navigation.navigate('MomentsStackNav', {
       screen: 'OrderDetails',
       params: { orderId },
@@ -26,24 +26,29 @@ const PastOrderItem = ({ item }) => {
   };
   return (
     <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start">
-      <Image 
-        resizeMode='cover' 
+      <Image
+        resizeMode="cover"
         source={{ uri: 'https://picsum.photos/200' }} // Placeholder as no image in API
-        className="w-[142px] h-full rounded-lg" 
+        className="w-[142px] h-full rounded-lg"
       />
       <View className="flex-1 px-3 py-3 justify-between">
         <Text className="text-black font-semibold">Order #{item.orderNumber}</Text>
-        <Text className="text-gray-500 text-xs">Amount: {item.amount} {item.currencyUnit}</Text>
+        <Text className="text-gray-500 text-xs">
+          Amount: {item.amount} {item.currencyUnit}
+        </Text>
         <Text className="text-gray-500 text-xs">Delivery Address: {item.deliveryAddress}</Text>
         <Text className="text-green-600 font-medium text-xs mt-1">{item.orderStatus}</Text>
-        
+
         <View className="flex-row items-center justify-between mt-1">
-          <Text className='text-[10px] text-[#000000] mr-1'>
+          <Text className="text-[10px] text-[#000000] mr-1">
             Date: {formatDate(item.createdAt)}
           </Text>
-          <View className='flex-row '>
-            <TouchableOpacity onPress={()=>handleViewPress(item?._id)} className="py-2 px-3 bg-[#000000] rounded-full">
-              <Text className='text-white text-[10px]'>Review Order</Text>
+          <View className="flex-row ">
+            <TouchableOpacity
+              onPress={() => handleViewPress(item?._id)}
+              className="py-2 px-3 bg-[#000000] rounded-full"
+            >
+              <Text className="text-white text-[10px]">Review Order</Text>
             </TouchableOpacity>
             <TouchableOpacity>
               <Share />
@@ -51,12 +56,11 @@ const PastOrderItem = ({ item }) => {
           </View>
         </View>
       </View>
-  </View>
+    </View>
   );
 };
 
 export default function PastOrderScreen() {
-  
   const { data: orders, isLoading, isError, refetch } = useUserOrdersQuery();
 
   // Loading state
@@ -73,10 +77,7 @@ export default function PastOrderScreen() {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <Text className="text-red-500">Failed to load past orders</Text>
-        <TouchableOpacity 
-          className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
-          onPress={refetch}
-        >
+        <TouchableOpacity className="mt-4 px-4 py-2 bg-gray-200 rounded-full" onPress={refetch}>
           <Text>Retry</Text>
         </TouchableOpacity>
       </View>
@@ -96,7 +97,7 @@ export default function PastOrderScreen() {
     <View className="flex-1 bg-white">
       <FlatList
         data={orders}
-        keyExtractor={(item) => item._id}
+        keyExtractor={item => item._id}
         renderItem={({ item }) => <PastOrderItem item={item} />}
         refreshing={isLoading}
         onRefresh={refetch}

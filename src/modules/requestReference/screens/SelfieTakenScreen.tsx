@@ -16,7 +16,7 @@ import { useSelector } from 'react-redux';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
 import { Image as ImageCompressor } from 'react-native-compressor';
-import { referencesApi } from '../../../api/references/references.api';
+import { referencesApi } from '../../../services/references/references.api';
 
 const SelfieTakenScreen = ({ navigation }: any) => {
   const [cameraPermission, setCameraPermission] = useState<boolean>(false);
@@ -127,7 +127,8 @@ const SelfieTakenScreen = ({ navigation }: any) => {
           <TouchableOpacity
             className="bg-[#00D9F5] h-10 w-40 rounded-full flex-row justify-center items-center"
             onPress={uploadPhoto}
-            disabled={isUploading}>
+            disabled={isUploading}
+          >
             {isUploading ? (
               <ActivityIndicator size="small" color="black" />
             ) : (

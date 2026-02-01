@@ -16,7 +16,6 @@
   "dependencies": {
     "@dr.pogodin/react-native-fs": "2.36.2",
     "@gorhom/bottom-sheet": "^5.1.0",
-    "@miblanchard/react-native-slider": "2.6.0",
     "@react-native-camera-roll/camera-roll": "^7.10.0",
     "@react-native-clipboard/clipboard": "^1.16.3",
     "@react-native-community/datetimepicker": "^8.2.0",

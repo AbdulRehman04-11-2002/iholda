@@ -29,15 +29,15 @@ import {
   setSelectedPost,
 } from '../../../store/restaurant/restaurantSlice';
 import PostOptionsBottom from '../components/PostOptionsBottom';
-import {
-  removeOldPosts,
-  setRecordButtonFalse,
-} from '../../../store/uiSlice.ts';
+import { removeOldPosts, setRecordButtonFalse } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { ProductDetailsModal } from '../components/ProductDetailsModal.tsx';
-import { feedKeys } from '../../../api/feed/feed.keys';
-import { useFeedInfiniteQuery } from '../../../api/feed/feed.query';
-import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../api/feed/feed.mutation';
+import { feedKeys } from '../../../services/feed/feed.keys.ts';
+import { useFeedInfiniteQuery } from '../../../services/feed/feed.query.ts';
+import {
+  useFeedBookmarkMutation,
+  useFeedShareMutation,
+} from '../../../services/feed/feed.mutation.ts';
 const FIVE_MINUTES = 5 * 60 * 1000;
 
 const shuffleArray = (array: any[]) => {
@@ -170,13 +170,13 @@ const FeedScreen = () => {
     try {
       // Reset query data before refetching to ensure we get fresh data
       queryClient.resetQueries({ queryKey: feedKeys.list(searchQuery) });
-      
+
       // Refetch data
       await refetch();
-      
+
       // Scroll to top after refresh completes
       toTop();
-      
+
       // Reset current index to show first item
       setIndex(0);
     } catch (error) {
@@ -192,7 +192,7 @@ const FeedScreen = () => {
       fetchNextPage();
     }
   };
-  
+
   useEffect(() => {
     if (newPost.length > 0) {
       console.log(newPost, 'newPost');
@@ -208,37 +208,37 @@ const FeedScreen = () => {
 
   const renderItem = ({ item, index }) => {
     if (!item) return null;
-    
+
     const isMet = item.met;
     let users = [];
-  
+
     // Process user data
     if (item?.met?._id && Array.isArray(item.met.metUsers)) {
-      users = item.met.metUsers.map((u) => ({ user: u }));
+      users = item.met.metUsers.map(u => ({ user: u }));
     } else if (item.met && Array.isArray(item.metUsers)) {
-      users = item.metUsers.map((u) => ({ user: u }));
+      users = item.metUsers.map(u => ({ user: u }));
     } else if (
       item?.userQuiz &&
       Array.isArray(item.userQuiz.users) &&
       typeof item.userQuiz.users[0] !== 'string'
     ) {
-      users = item.userQuiz.users.map((u) => ({ user: u }));
+      users = item.userQuiz.users.map(u => ({ user: u }));
     } else if (Array.isArray(item?.users)) {
-      users = item.users.map((u) => ({ user: u }));
+      users = item.users.map(u => ({ user: u }));
     } else if (item?.user) {
       users = [{ user: item.user }];
     }
-    
+
     const itemMedia = isMet && item.met._id ? item?.met?.post?.media : item?.media;
     console.log(itemMedia, 'itemMedia');
     const quizzData = item?.userQuiz?.rawQuizData;
-    
+
     // Always render posts with media, product posts, and join2save posts
     const shouldRender = true; // We'll handle visibility inside the FeedItem component
-    
+
     if (!shouldRender) return null;
     return (
-	      <Pressable
+      <Pressable
         key={item._id}
         style={{
           width: '100%',
@@ -246,8 +246,9 @@ const FeedScreen = () => {
             ios: ITEM_HEIGHT,
             android: ITEM_HEIGHT,
           }),
-        }}>
-	        <FeedItem
+        }}
+      >
+        <FeedItem
           createdByMe={item?.met?.createdBy === user?._id}
           currentIndex={currentIndex}
           data={item}
@@ -255,8 +256,8 @@ const FeedScreen = () => {
           id={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
           index={index}
           isMet={isMet}
-	          loggedInUser={user}
-	          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia || []}
+          loggedInUser={user}
+          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia || []}
           metCount={item?.met?.metCount}
           onPressLike={() => refetch()}
           onPressPostOpts={openPostSheet}
@@ -276,13 +277,12 @@ const FeedScreen = () => {
 
   const getNewData = useCallback(async () => {
     if (isLoading || refreshing) return; // Prevent concurrent requests
-    
+
     setRefreshing(true);
     try {
       await refetch();
       toTop();
       setIndex(0);
-      
     } catch (error) {
       toast.error('Failed to refresh feed', { description: 'Please try again later' });
     } finally {
@@ -305,7 +305,7 @@ const FeedScreen = () => {
 
   return (
     <>
-      <FeedHeader refetch={refetch} setSearchQuery={setSearchQuery} searchQuery={searchQuery}/>
+      <FeedHeader refetch={refetch} setSearchQuery={setSearchQuery} searchQuery={searchQuery} />
       {isLoading ||
         (refreshing && Platform.OS === 'ios' ? (
           <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">
@@ -328,14 +328,16 @@ const FeedScreen = () => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 opacity: 0.9,
-              }}>
+              }}
+            >
               <Text
                 style={{
                   fontSize: 16,
                   color: 'black',
                   width: '70%',
                   textAlign: 'center',
-                }}>
+                }}
+              >
                 Follow some users or make post to get started.
               </Text>
             </View>
@@ -350,7 +352,9 @@ const FeedScreen = () => {
                 />
               }
               ref={flatListRef}
-              data={selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedData}
+              data={
+                selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedData
+              }
               className="bg-black"
               renderItem={renderItem}
               windowSize={Platform.select({
@@ -410,7 +414,8 @@ const FeedScreen = () => {
               onSwipeComplete={() => setSharePostModalVisible(false)}
               swipeDirection={['down']}
               onBackdropPress={() => setSharePostModalVisible(false)}
-              style={styles.modal}>
+              style={styles.modal}
+            >
               <View style={styles.modalContent}>
                 <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
                   <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
@@ -420,7 +425,10 @@ const FeedScreen = () => {
           )}
         />
       </View>
-      <ProductDetailsModal isVisible={productDetailsModalVisible} setIsVisible={setProductDetailsModalVisible}/>
+      <ProductDetailsModal
+        isVisible={productDetailsModalVisible}
+        setIsVisible={setProductDetailsModalVisible}
+      />
     </>
   );
 };

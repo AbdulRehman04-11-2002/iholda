@@ -15,7 +15,7 @@ import { getAudioLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useRef, useState } from 'react';
 import MomentCameraHeader from '../../../modules/moments/components/MomentCameraHeader';
 import { useDispatch, useSelector } from 'react-redux';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { Comment } from '../types/feedTypes';
 import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
 import { Pressable } from 'react-native';
@@ -29,9 +29,9 @@ import {
   useFeedBookmarkMutation,
   useFeedUnbookmarkMutation,
   useLikeUnlikePostMutation,
-} from '../../../api/feed/feed.mutation';
-import { usePostCommentsQuery } from '../../../api/feed/feed.query';
-import { feedApi } from '../../../api';
+} from '../../../services/feed/feed.mutation';
+import { usePostCommentsQuery } from '../../../services/feed/feed.query';
+import { feedApi } from '../../../services';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -333,9 +333,7 @@ const FeedItem = ({
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={ev => {
                 const pageWidth = canGoBack ? wW - 22 : wW;
-                setActiveIndex0(
-                  Math.round(ev.nativeEvent.contentOffset.x / pageWidth)
-                );
+                setActiveIndex0(Math.round(ev.nativeEvent.contentOffset.x / pageWidth));
               }}
               renderItem={({ item, index }) => {
                 return (

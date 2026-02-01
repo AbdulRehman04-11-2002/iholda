@@ -10,9 +10,9 @@ import { getHitSlop, verticalScale } from '../../../utils/helpers';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import OTPInput from '../components/OTPInput';
 import { useSelector } from 'react-redux';
-import { userEmailSelector} from '../../../store/auth/userSelectors';
+import { userEmailSelector } from '../../../store/auth/userSelectors';
 import { VerifyOTPMessage } from '../../../types/AuthTypes';
-import { useVerifyOtpMutation } from '../../../api/auth/auth.mutation';
+import { useVerifyOtpMutation } from '../../../services/auth/auth.mutation';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
@@ -72,25 +72,23 @@ const ConfirmOtpScreen = ({ route }: any) => {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ marginTop: verticalScale(120) }}>
+        contentContainerStyle={{ marginTop: verticalScale(120) }}
+      >
         <View className="mb-20">
-          <Text className={text({ type: 'b44', class: 'text-white' })}>
-            Confirm  Email OTP code
-          </Text>
+          <Text className={text({ type: 'b44', class: 'text-white' })}>Confirm Email OTP code</Text>
           <View className="flex-row items-center">
             <Text
               className={text({
                 type: 'l13',
                 class: 'text-white opacity-80 mr-2',
-              })}>
-              sent to {email} 
+              })}
+            >
+              sent to {email}
             </Text>
           </View>
           {__DEV__ && generatedOtp != null ? (
             <View className="mt-3 bg-white/15 rounded-xl px-4 py-3">
-              <Text className={text({ type: 'l13', class: 'text-white opacity-80' })}>
-                Dev OTP
-              </Text>
+              <Text className={text({ type: 'l13', class: 'text-white opacity-80' })}>Dev OTP</Text>
               <Text className={text({ type: 'b20', class: 'text-white mt-1' })}>
                 {String(generatedOtp)}
               </Text>
@@ -104,15 +102,17 @@ const ConfirmOtpScreen = ({ route }: any) => {
             navigate('ChooseAuthMethod', {
               isSelectScreen: true,
               resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
-              email
+              email,
             });
           }}
-          disabled={remainingTime > 0}>
+          disabled={remainingTime > 0}
+        >
           <Text
             className={text({
               type: 'r15',
               class: 'text-center text-white mb-8',
-            })}>
+            })}
+          >
             {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
           </Text>
         </Pressable>

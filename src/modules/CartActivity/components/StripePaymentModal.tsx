@@ -1,15 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  StyleSheet,
-} from 'react-native';
+import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { useStripe } from '@stripe/stripe-react-native';
-import { paymentsApi } from '../../../api/payments/payments.api';
+import { paymentsApi } from '../../../services/payments/payments.api';
+import { toast } from 'sonner-native';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 interface StripePaymentModalProps {
   visible: boolean;
@@ -96,7 +90,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       await presentPayment();
     } catch (error: any) {
       console.error('Error initializing payment:', error);
-      Alert.alert('Error', error.message || 'Failed to initialize payment');
+      toast.error(getApiErrorMessage(error));
       setInitializing(false);
       setLoading(false);
       onClose();
@@ -112,10 +106,10 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       if (error) {
         if (error.code === 'Canceled') {
           console.log('Payment cancelled by user');
-          Alert.alert('Payment Cancelled', 'You cancelled the payment.');
+          toast.info('Payment cancelled');
         } else {
           console.error('Error presenting payment sheet:', error);
-          Alert.alert('Payment Failed', error.message || 'Payment was not completed');
+          toast.error(error.message || 'Payment was not completed');
         }
         setLoading(false);
         onClose();
@@ -126,24 +120,19 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       console.log('Payment completed successfully');
       setLoading(false);
       onClose();
-      
+
       // Call success callback to place the order
       onSuccess();
     } catch (error: any) {
       console.error('Error presenting payment sheet:', error);
-      Alert.alert('Error', error.message || 'Failed to process payment');
+      toast.error(getApiErrorMessage(error));
       setLoading(false);
       onClose();
     }
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.header}>

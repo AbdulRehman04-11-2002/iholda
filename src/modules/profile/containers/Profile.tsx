@@ -4,7 +4,12 @@ import Animated from 'react-native-reanimated';
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
-import { useBookmarksInfiniteQuery, useUserMomentsInfiniteQuery, useUserPostsInfiniteQuery, useWishlistInfiniteQuery } from '../../../api/profile/profile.query';
+import {
+  useBookmarksInfiniteQuery,
+  useUserMomentsInfiniteQuery,
+  useUserPostsInfiniteQuery,
+  useWishlistInfiniteQuery,
+} from '../../../services/profile/profile.query';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useIsFocused } from '@react-navigation/native';
@@ -20,7 +25,7 @@ interface Props {
   description: string;
   otherUser?: any;
   onPressProductDetail?: any;
-  lastcp?: string
+  lastcp?: string;
 }
 
 const Profile = ({
@@ -33,7 +38,7 @@ const Profile = ({
   description,
   otherUser,
   onPressProductDetail,
-  lastcp
+  lastcp,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const { user } = useSelector(userSelector);
@@ -73,17 +78,24 @@ const Profile = ({
         break;
     }
 
-    if (postsQuery.isLoading || momentsQuery.isLoading || wishlistQuery.isLoading || bookmarksQuery.isLoading) {
+    if (
+      postsQuery.isLoading ||
+      momentsQuery.isLoading ||
+      wishlistQuery.isLoading ||
+      bookmarksQuery.isLoading
+    ) {
       return (
         <View
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}>
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}
+        >
           <ActivityIndicator size="large" color="black" />
         </View>
       );
     }
     return (
       <View
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}>
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}
+      >
         <Text>{message}</Text>
       </View>
     );
@@ -97,11 +109,21 @@ const Profile = ({
     .flatMap((page: any) => page?.data?.posts ?? [])
     .filter((post: any) => !post?.met);
   const moments = (momentsQuery.data?.pages ?? []).flatMap((page: any) => page?.data?.data ?? []);
-  const wishlists = (wishlistQuery.data?.pages ?? []).flatMap((page: any) => page?.data?.wishlists ?? []);
-  const bookmarks = (bookmarksQuery.data?.pages ?? []).flatMap((page: any) => page?.data?.bookmark ?? []);
+  const wishlists = (wishlistQuery.data?.pages ?? []).flatMap(
+    (page: any) => page?.data?.wishlists ?? []
+  );
+  const bookmarks = (bookmarksQuery.data?.pages ?? []).flatMap(
+    (page: any) => page?.data?.bookmark ?? []
+  );
 
   const displayData =
-    activeIndex === 0 ? posts : activeIndex === 1 ? moments : activeIndex === 2 ? wishlists : bookmarks;
+    activeIndex === 0
+      ? posts
+      : activeIndex === 1
+      ? moments
+      : activeIndex === 2
+      ? wishlists
+      : bookmarks;
 
   // Determine which fetch next page function to use based on active tab
   const handleLoadMore = () => {
@@ -143,7 +165,9 @@ const Profile = ({
           <View className="border-[0.5px] border-black-o-10" />
           <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={handlePressTabItem} />
           {activeIndex === 2 ? (
-            <Text className={text({ type: 'b16', class: 'px-4 pt-3 pb-2 font-semibold text-gray-500' })}>
+            <Text
+              className={text({ type: 'b16', class: 'px-4 pt-3 pb-2 font-semibold text-gray-500' })}
+            >
               {userName ? `@${userName}'s Wish list` : 'Wish list'}
             </Text>
           ) : null}

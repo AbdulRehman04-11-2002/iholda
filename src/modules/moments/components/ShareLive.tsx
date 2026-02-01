@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, Image, FlatList, Share, Alert } from 'react-native';
+import { Text, TouchableOpacity, View, Image, FlatList, Share } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
-import { goLiveApi } from '../../../api/golive/golive.api';
+import { goLiveApi } from '../../../services/golive/golive.api';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
@@ -12,7 +12,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
-import { useUserFollowersQuery } from '../../../api/profile/profile.query';
+import { useUserFollowersQuery } from '../../../services/profile/profile.query';
 
 interface Props {
   isVisible: boolean;
@@ -52,7 +52,8 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      className="justify-end m-0">
+      className="justify-end m-0"
+    >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white w-full p-[20px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View className="flex-row justify-between items-center">
@@ -153,7 +154,8 @@ const ShareBtn = ({ e }: any) => {
       <TouchableOpacity
         disabled={shared}
         className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
-        onPress={() => shareUserLive(e?._id)}>
+        onPress={() => shareUserLive(e?._id)}
+      >
         <Text className="text-white text-[11.2px]">{shared ? 'Shared' : 'Share'}</Text>
       </TouchableOpacity>
     </TouchableOpacity>

@@ -8,10 +8,10 @@ import Geolocation from 'react-native-geolocation-service';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import { locationPermission } from '../../../utils/permissions';
 import { useMutation } from '@tanstack/react-query';
-import { useUpdateCurrentUserMutation } from '../../../api/auth/auth.mutation';
+import { useUpdateCurrentUserMutation } from '../../../services/auth/auth.mutation';
 import mime from 'mime';
-import { mediaApi } from '../../../api/media/media.api';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { mediaApi } from '../../../services/media/media.api';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 export const useUserUpdateActions = () => {
   const userInfo = useSelector(userSelector);
@@ -26,53 +26,48 @@ export const useUserUpdateActions = () => {
       if (!imageUri) {
         throw new Error('No image selected');
       }
-      
+
       const name = imageUri.split('/').pop() || `image_${Date.now()}.jpg`;
       const type = (mime.getType(imageUri) || 'image/jpeg') as string;
 
       return mediaApi.uploadImage({ uri: imageUri, type, name });
     },
-    onSuccess: (cloudinaryUrl) => {
+    onSuccess: cloudinaryUrl => {
       console.log('Image uploaded successfully:', cloudinaryUrl);
       handleUpdateSetting({ image: cloudinaryUrl });
     },
-    onError: (error) => {
+    onError: error => {
       console.error('Error uploading image:', error);
       toast.error('Failed to upload image', {
         description: error instanceof Error ? error.message : undefined,
       });
-    }
+    },
   });
 
   const isLoading = useMemo(
     () => uploadImage.isPending || updateUser.isPending,
     [uploadImage.isPending, updateUser.isPending]
   );
-  
+
   // Enhanced pick image function
   const pickImage = async () => {
     try {
-      
-      
       const result = await launchImageLibrary({
         mediaType: 'photo',
         includeBase64: false,
         quality: 1,
       });
-  
+
       if (!result.didCancel && result.assets) {
         const imageUri = result.assets[0].uri;
         console.log(imageUri, 'imageUri');
-        
+
         // Upload the image instead of directly passing the URI
         await uploadImage.mutateAsync(imageUri);
       } else {
-     
       }
     } catch (error) {
       console.error('Error picking image:', error);
-      
-    
     }
   };
 
@@ -88,10 +83,9 @@ export const useUserUpdateActions = () => {
   };
 
   const handleNamePress = async values => {
-    
     const trimmedName = values.firstName.trim();
-    console.log("Values passed to handleNamePress:", values);
-    console.log("Trimmed firstName:", trimmedName); 
+    console.log('Values passed to handleNamePress:', values);
+    console.log('Trimmed firstName:', trimmedName);
     await handleUpdateSetting({ firstName: trimmedName });
     navigation.goBack();
   };
@@ -155,7 +149,7 @@ export const useUserUpdateActions = () => {
     firstName,
   }: any) => {
     console.log(username, 'username');
-    console.log(userLinks, 'userLinks');  
+    console.log(userLinks, 'userLinks');
     const fallbackCoordinates = userData?.location?.coordinates ?? [0, 0];
     // Create JSON data object instead of FormData
     const requestData = {
@@ -166,53 +160,51 @@ export const useUserUpdateActions = () => {
       userName: username ? username : userData.userName,
       photo: image ? image : userData.photo ? userData?.photo : '',
       location: {
-        type: "Point",
+        type: 'Point',
         coordinates: [
           location?.longitude || location?.coordinates?.[0] || fallbackCoordinates[0],
-          location?.latitude || location?.coordinates?.[1] || fallbackCoordinates[1]
-        ]
+          location?.latitude || location?.coordinates?.[1] || fallbackCoordinates[1],
+        ],
       },
-      socialLinks: []
+      socialLinks: [],
     };
-    
+
     // Handle social links
     const existingSocialLinks = userData?.socialLinks ?? [];
     const maxLinks = Math.max(existingSocialLinks.length, userLinks?.socialLinks?.length || 0);
-	for (let i = 0; i < maxLinks; i++) {
-  // Check if this index exists in userLinks
-  if (userLinks?.socialLinks?.[i] !== undefined) {
-    // Use userLinks values regardless of whether they're empty
-    requestData.socialLinks.push({
-      platform: userLinks.socialLinks[i].platform || '',
-      link: userLinks.socialLinks[i].link || ''
-    });
-  } else {
-    // Fall back to userData only if the index doesn't exist in userLinks
-	    requestData.socialLinks.push({
-	      platform: existingSocialLinks[i]?.platform || '',
-	      link: existingSocialLinks[i]?.link || ''
-	    });
-	  }
-	}
-    console.log(requestData.socialLinks, 'maxLinks')
+    for (let i = 0; i < maxLinks; i++) {
+      // Check if this index exists in userLinks
+      if (userLinks?.socialLinks?.[i] !== undefined) {
+        // Use userLinks values regardless of whether they're empty
+        requestData.socialLinks.push({
+          platform: userLinks.socialLinks[i].platform || '',
+          link: userLinks.socialLinks[i].link || '',
+        });
+      } else {
+        // Fall back to userData only if the index doesn't exist in userLinks
+        requestData.socialLinks.push({
+          platform: existingSocialLinks[i]?.platform || '',
+          link: existingSocialLinks[i]?.link || '',
+        });
+      }
+    }
+    console.log(requestData.socialLinks, 'maxLinks');
     // Log the complete JSON request for debugging
     console.log('Complete JSON request:', JSON.stringify(requestData, null, 2));
-    
+
     try {
       await updateUser.mutateAsync(requestData);
       toast.success('Profile Updated Successfully');
     } catch (error) {
       console.log('Original error:', error);
       const message = getApiErrorMessage(error);
-      
+
       // Rest of your error handling code
       if (message === 'Username already exist') {
         toast.error('Username Already Exists', {
           description: 'This username already exists. Please try again',
         });
-      } else if (
-        message === '"bio" length must be less than or equal to 30 characters long'
-      ) {
+      } else if (message === '"bio" length must be less than or equal to 30 characters long') {
         toast.error('Bio length not correct', {
           description: 'Bio length must be less than 30 characters long',
         });

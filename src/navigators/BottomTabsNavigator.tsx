@@ -17,8 +17,8 @@ import { toast } from 'sonner-native';
 import { setChannelName, setStreamToken } from '../store/golive';
 import { useNavigation } from '@react-navigation/native';
 import JoinLiveModal from '../modules/moments/components/JoinLiveModal';
-import { goLiveApi } from '../api/golive/golive.api';
-import { getApiErrorMessage } from '../api/client/error';
+import { goLiveApi } from '../services/golive/golive.api';
+import { getApiErrorMessage } from '../services/client/error';
 
 const Tab = createBottomTabNavigator();
 
@@ -30,15 +30,15 @@ const commonOptions: BottomTabNavigationOptions = {
 function BottomTabsNavigator() {
   const { user } = useSelector(userSelector);
   const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
-  const { channelName ,isDeepLink,streamRole} = useSelector((state: any) => state.goLive);
+  const { channelName, isDeepLink, streamRole } = useSelector((state: any) => state.goLive);
   const dispatch = useDispatch();
-  let navigation :any = useNavigation()
+  let navigation: any = useNavigation();
 
-  const isViewerLive= async (channelName: string,role:string) => {
-    console.log('channelNamechannelName',channelName)
+  const isViewerLive = async (channelName: string, role: string) => {
+    console.log('channelNamechannelName', channelName);
     const data = {
       channelName,
-      role: role
+      role: role,
     };
     try {
       const response: any = await goLiveApi.agoraToken(data);
@@ -51,8 +51,7 @@ function BottomTabsNavigator() {
       }
       dispatch(setChannelName(channelName));
       dispatch(setStreamToken(response?.data?.token));
-     
-    } catch (error:any) {
+    } catch (error: any) {
       console.log('🚀 ~ isViewerLive ~ error:', error);
       const errorMessage = getApiErrorMessage(error);
       toast.error(errorMessage);
@@ -60,29 +59,29 @@ function BottomTabsNavigator() {
     }
   };
   React.useEffect(() => {
-    if (channelName && isDeepLink ) {
-       isViewerLive(channelName,'subscriber')
+    if (channelName && isDeepLink) {
+      isViewerLive(channelName, 'subscriber');
     }
   }, [channelName]);
 
   return (
     <>
-    <Tab.Navigator
-      screenOptions={commonOptions}
-      tabBar={props => (
-        <BottomNavigation user={user} isRecordButtonVisible={isRecordButtonVisible} {...props} />
-      )}>
-      <Tab.Screen name="FeedStack" component={FeedStackNavigator} />
-      <Tab.Screen name="FeedMomentsSearch" component={FeedMomentsSearchScreen} />
-      <Tab.Screen
-        name="MomentsStack"
-        options={{ headerShown: false }}
-        component={MomentsStackNavigator}
-      />
-      <Tab.Screen name="ActivityStack" component={ActivityStackNavigator} />
-      <Tab.Screen name="ProfileStack" component={ProfileStackNavigator} />
-    </Tab.Navigator>
-      
+      <Tab.Navigator
+        screenOptions={commonOptions}
+        tabBar={props => (
+          <BottomNavigation user={user} isRecordButtonVisible={isRecordButtonVisible} {...props} />
+        )}
+      >
+        <Tab.Screen name="FeedStack" component={FeedStackNavigator} />
+        <Tab.Screen name="FeedMomentsSearch" component={FeedMomentsSearchScreen} />
+        <Tab.Screen
+          name="MomentsStack"
+          options={{ headerShown: false }}
+          component={MomentsStackNavigator}
+        />
+        <Tab.Screen name="ActivityStack" component={ActivityStackNavigator} />
+        <Tab.Screen name="ProfileStack" component={ProfileStackNavigator} />
+      </Tab.Navigator>
     </>
   );
 }

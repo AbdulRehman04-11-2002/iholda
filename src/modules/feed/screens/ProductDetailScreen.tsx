@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, BackHandler } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  FlatList,
+  ScrollView,
+  BackHandler,
+} from 'react-native';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -8,17 +16,17 @@ import Join2SaveModal from '../../auth/screens/Join2SaveModal';
 import { ProductCard } from '../../auth/screens/ProductGrid';
 import { SearchShopping } from '../components/Search/SearchShopping';
 import ProductModal from '../components/Search/ProductModal';
-import {useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
-import { productsApi } from '../../../api/products/products.api';
-import { useProductDetailQuery } from '../../../api/products/products.query';
-import { useRecommendedShoppingQuery } from '../../../api/met/met.query';
-import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { productsApi } from '../../../services/products/products.api';
+import { useProductDetailQuery } from '../../../services/products/products.query';
+import { useRecommendedShoppingQuery } from '../../../services/met/met.query';
+import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
+import { getApiErrorMessage } from '../../../services/client/error';
 interface Variant {
   _id: string;
   color: string;
@@ -37,14 +45,12 @@ interface ProductDetail {
   measurementUnit: string[];
 }
 
-
-
 const ProductDetailScreen = ({ route }: any) => {
   const { item, initialVariant, Wishlist } = route.params;
   const productId = item._id;
-   const navigation: any = useNavigation();
-   const isMounted = React.useRef(true);
-   const dispatch = useDispatch(); 
+  const navigation: any = useNavigation();
+  const isMounted = React.useRef(true);
+  const dispatch = useDispatch();
   // Consolidated state
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
@@ -63,7 +69,11 @@ const ProductDetailScreen = ({ route }: any) => {
   const [joinToSaveId, setJoinToSaveId] = useState<string | null>(null);
   const [join2SaveGroupData, setJoin2SaveGroupData] = useState<any>(null);
   // Query for product details
-  const { data: productData, isLoading: isProductLoading, refetch } = useProductDetailQuery({
+  const {
+    data: productData,
+    isLoading: isProductLoading,
+    refetch,
+  } = useProductDetailQuery({
     productId,
     gcTime: 0,
   });
@@ -72,12 +82,11 @@ const ProductDetailScreen = ({ route }: any) => {
   useEffect(() => {
     if (productData && isMounted.current) {
       // If coming from wishlist, select the specific variant
-      console.log(productData, 'productData')
+      console.log(productData, 'productData');
       if (initialVariant) {
         const matchingVariant = productData.variants.find(
-          (variant: Variant) => 
-            variant.color === initialVariant.color && 
-            variant.size === initialVariant.size
+          (variant: Variant) =>
+            variant.color === initialVariant.color && variant.size === initialVariant.size
         );
         setSelectedVariant(matchingVariant || productData.variants[0]);
       } else {
@@ -89,35 +98,46 @@ const ProductDetailScreen = ({ route }: any) => {
 
   const handleOrderNow = () => {
     if (!selectedVariant) {
-      toast.error('Please select a variant', { description: 'You need to select color and size before ordering' });
+      toast.error('Please select a variant', {
+        description: 'You need to select color and size before ordering',
+      });
       return;
     }
     // Extract shop ID - handle both string and Shop object
-    const shopId = typeof productData?.product?.shop === 'string' 
-      ? productData.product.shop 
-      : productData?.product?.shop?._id;
-    
+    const shopId =
+      typeof productData?.product?.shop === 'string'
+        ? productData.product.shop
+        : productData?.product?.shop?._id;
+
     const productToOrder = {
       _id: productData?.product?._id,
       name: productData?.product?.name,
       shopId: shopId,
-      image: selectedVariant?.image?.[0] || productData?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200',
+      image:
+        selectedVariant?.image?.[0] ||
+        productData?.variants?.[0]?.image?.[0] ||
+        'https://picsum.photos/200',
       price: selectedVariant.price,
       quantity: quantity,
       size: selectedVariant.size,
       color: selectedVariant.color,
       variantId: selectedVariant._id,
-      ...(Wishlist && { isWishlist: Wishlist }) // Add Wishlist property if applicable
+      ...(Wishlist && { isWishlist: Wishlist }), // Add Wishlist property if applicable
     };
-    
+
     // Dispatch the action to set direct purchase mode and product
     dispatch(setDirectPurchase(productToOrder));
     // Navigate to checkout with the current product details
-    navigation.navigate("CheckoutScreen");
+    navigation.navigate('CheckoutScreen');
   };
   // Ensure 0th variant is selected by default when productData loads
   useEffect(() => {
-    if (productData?.variants && productData.variants.length > 0 && !selectedVariant && !initialVariant) {
+    if (
+      productData?.variants &&
+      productData.variants.length > 0 &&
+      !selectedVariant &&
+      !initialVariant
+    ) {
       setSelectedVariant(productData.variants[0]);
     }
   }, [productData?.variants]);
@@ -125,12 +145,10 @@ const ProductDetailScreen = ({ route }: any) => {
   useEffect(() => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
     if (productData?.wishlist && selectedVariant) {
-      const isInWishlist = productData.wishlist.some(
-        item => item.product === selectedVariant._id
-      );
+      const isInWishlist = productData.wishlist.some(item => item.product === selectedVariant._id);
       setIsWishlist(isInWishlist);
     }
-    
+
     return () => {
       backHandler.remove();
       isMounted.current = false;
@@ -138,15 +156,19 @@ const ProductDetailScreen = ({ route }: any) => {
   }, [selectedVariant]);
   const handleAddToCart = () => {
     if (!selectedVariant) {
-      toast.error('Please select a variant', { description: 'You need to select color and size before adding to cart' });
+      toast.error('Please select a variant', {
+        description: 'You need to select color and size before adding to cart',
+      });
       return;
     }
-    
-    dispatch(addToCart({
-      product: productData?.product,
-      variant: selectedVariant,
-      quantity: quantity
-    }));
+
+    dispatch(
+      addToCart({
+        product: productData?.product,
+        variant: selectedVariant,
+        quantity: quantity,
+      })
+    );
     toast.success('Item added to cart');
     // Show success feedback
     setAddToCartSuccess(true);
@@ -157,11 +179,11 @@ const ProductDetailScreen = ({ route }: any) => {
   const handleBackPress = () => {
     // The same navigation logic as in the close button
     if (route.params?.previousScreen === 'FeedMomentsSearchScreen') {
-      navigation.navigate('BottomTabs', { 
+      navigation.navigate('BottomTabs', {
         screen: 'FeedMomentsSearch',
-        params: { 
-          previousScreen: 'FeedMomentsSearchScreen' 
-        }
+        params: {
+          previousScreen: 'FeedMomentsSearchScreen',
+        },
       });
     } else {
       navigation.goBack();
@@ -171,10 +193,10 @@ const ProductDetailScreen = ({ route }: any) => {
 
   const handleJoin2Save = async (productData: any, selectedVariant: any) => {
     try {
-    console.log(productData, 'productId')
+      console.log(productData, 'productId');
       // Call the Join 2 Save API
       const response = await productsApi.getJoin2SaveForVariant(selectedVariant?._id);
-  
+
       // Check if the API call was successful
       if (!response.status) {
         toast.error(
@@ -184,10 +206,10 @@ const ProductDetailScreen = ({ route }: any) => {
         );
         return;
       }
-      console.log(response.data, 'responseData')
+      console.log(response.data, 'responseData');
       // Check if there are any existing Join 2 Save groups
       const joinToSaveGroups = response.data.joinToSave;
-      
+
       // Check if no groups exist or creator is null for the 0th index item
       if (joinToSaveGroups.length === 0 || joinToSaveGroups[0]?.users.length === 0) {
         // Store the joinToSaveId and group data if group exists with null creator
@@ -203,15 +225,16 @@ const ProductDetailScreen = ({ route }: any) => {
       } else {
         // Creator exists, navigate to Join2SaveGroupScreen
         // Extract shop ID - handle both string and Shop object
-        const shopIdForJoin2Save = typeof productData?.product?.shop === 'string' 
-          ? productData.product.shop 
-          : productData?.product?.shop?._id;
-       
+        const shopIdForJoin2Save =
+          typeof productData?.product?.shop === 'string'
+            ? productData.product.shop
+            : productData?.product?.shop?._id;
+
         navigation.navigate('Join2SaveGroupScreen', {
           selectedVariant: selectedVariant?._id,
-          shopId: shopIdForJoin2Save
+          shopId: shopIdForJoin2Save,
         });
-        return
+        return;
       }
     } catch (error) {
       console.error('Join 2 Save Error:', error);
@@ -221,13 +244,16 @@ const ProductDetailScreen = ({ route }: any) => {
   // Extract shop ID - handle both string and Shop object
   const shopId = React.useMemo(() => {
     if (!productData?.product?.shop) return null;
-    return typeof productData.product.shop === 'string' 
-      ? productData.product.shop 
+    return typeof productData.product.shop === 'string'
+      ? productData.product.shop
       : productData.product.shop._id;
   }, [productData?.product?.shop]);
 
   // Query for seller products
-  const { data: sellerMenuPayload, isLoading: isSellerLoading } = useRestaurantMenuQuery(shopId, !!shopId);
+  const { data: sellerMenuPayload, isLoading: isSellerLoading } = useRestaurantMenuQuery(
+    shopId,
+    !!shopId
+  );
   const sellerProducts = sellerMenuPayload?.data?.products || [];
 
   // Organize variants by color
@@ -243,11 +269,12 @@ const ProductDetailScreen = ({ route }: any) => {
   }, [productData?.variants]);
 
   // Get unique colors
-  const colors = React.useMemo(() => 
-    Object.keys(variantsByColor).map(color => ({
-      name: color,
-      code: color
-    })),
+  const colors = React.useMemo(
+    () =>
+      Object.keys(variantsByColor).map(color => ({
+        name: color,
+        code: color,
+      })),
     [variantsByColor]
   );
 
@@ -269,20 +296,23 @@ const ProductDetailScreen = ({ route }: any) => {
   };
 
   // Get available sizes for selected color
-  const availableSizes = React.useMemo(() => 
-    variantsByColor[selectedVariant?.color || '']?.map(v => v.size) || [],
+  const availableSizes = React.useMemo(
+    () => variantsByColor[selectedVariant?.color || '']?.map(v => v.size) || [],
     [selectedVariant?.color, variantsByColor]
   );
 
   const renderColorItem = ({ item }: { item: { name: string; code: string } }) => {
     const colorVariants = variantsByColor[item.name];
     const variantImage = colorVariants?.[0]?.image?.[0] || 'https://picsum.photos/203';
-    
+
     return (
       <TouchableOpacity
         onPress={() => handleColorSelect(item.name)}
-        className={`mr-2 border-2 ${selectedVariant?.color === item.name ? 'border-blue-500' : 'border-gray-300'}`}>
-        <Image source={{uri: variantImage}} className="w-12 h-16 flex-1" />
+        className={`mr-2 border-2 ${
+          selectedVariant?.color === item.name ? 'border-blue-500' : 'border-gray-300'
+        }`}
+      >
+        <Image source={{ uri: variantImage }} className="w-12 h-16 flex-1" />
         <Text className="text-xs text-center mt-1 text-black">{item.name}</Text>
       </TouchableOpacity>
     );
@@ -291,8 +321,13 @@ const ProductDetailScreen = ({ route }: any) => {
   const renderSizeItem = ({ item }: { item: string }) => (
     <TouchableOpacity
       onPress={() => handleSizeSelect(item)}
-      className={`mx-1 px-4 py-2 rounded-lg justify-center ${selectedVariant?.size === item ? 'bg-[#156319]' : 'bg-gray-200'}`}>
-      <Text className={`${selectedVariant?.size === item ? 'text-white' : 'text-black'}`}>{item}</Text>
+      className={`mx-1 px-4 py-2 rounded-lg justify-center ${
+        selectedVariant?.size === item ? 'bg-[#156319]' : 'bg-gray-200'
+      }`}
+    >
+      <Text className={`${selectedVariant?.size === item ? 'text-white' : 'text-black'}`}>
+        {item}
+      </Text>
     </TouchableOpacity>
   );
 
@@ -303,15 +338,15 @@ const ProductDetailScreen = ({ route }: any) => {
       });
       return;
     }
-    
+
     try {
       // Check if current variant is in wishlist array
       const wishlistItem = productData?.wishlist?.find(
         item => item.product === selectedVariant._id
       );
-      
+
       const isInWishlist = !!wishlistItem;
-      
+
       if (isInWishlist && wishlistItem) {
         // If in wishlist, remove it using the wishlist item's _id
         const response = await productsApi.removeFromWishList(wishlistItem._id);
@@ -350,7 +385,7 @@ const ProductDetailScreen = ({ route }: any) => {
             // Create a new productData object with updated wishlist
             const updatedProductData = {
               ...productData,
-              wishlist: updatedWishlist
+              wishlist: updatedWishlist,
             };
             // Update the cached data if you have a way to do so
           }
@@ -366,7 +401,6 @@ const ProductDetailScreen = ({ route }: any) => {
       refetch();
       // Without queryClient, you might need to manually refetch
       // or use a different approach to update your UI
-      
     } catch (error) {
       console.error('Wishlist operation failed:', error);
       toast.error(getApiErrorMessage(error));
@@ -402,26 +436,26 @@ const ProductDetailScreen = ({ route }: any) => {
     }
 
     return (
-      <ScrollView 
-        contentContainerStyle={{ 
-          flexDirection: 'row', 
-          flexWrap: 'wrap', 
-          justifyContent: 'space-between' 
+      <ScrollView
+        contentContainerStyle={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
         }}
       >
-        {products?.map((item:ProductDetail) => (
+        {products?.map((item: ProductDetail) => (
           <SearchShopping
-                  key={item._id}
-                    item={item}
-                    onPress={() => {
-                      navigation.navigate('ProductDetailScreen', { item });
-                    }}
-                    setModalVisible={() => {
-                      // Navigate to ProductDetailScreen instead of using modal
-                      // since ProductDetail doesn't have variants/shop structure
-                      navigation.navigate('ProductDetailScreen', { item });
-                    }}
-                  />
+            key={item._id}
+            item={item}
+            onPress={() => {
+              navigation.navigate('ProductDetailScreen', { item });
+            }}
+            setModalVisible={() => {
+              // Navigate to ProductDetailScreen instead of using modal
+              // since ProductDetail doesn't have variants/shop structure
+              navigation.navigate('ProductDetailScreen', { item });
+            }}
+          />
         ))}
       </ScrollView>
     );
@@ -431,17 +465,19 @@ const ProductDetailScreen = ({ route }: any) => {
     <View className="px-4 py-2 border-t border-gray-200 pb-12">
       {/* Tab Headers */}
       <View className="flex-row border-b border-gray-200">
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => setActiveTab('recommended')}
-          className={`mr-4 flex-1 items-center pb-2 ${activeTab === 'recommended' ? 'border-b-2 border-black' : ''}`}
+          className={`mr-4 flex-1 items-center pb-2 ${
+            activeTab === 'recommended' ? 'border-b-2 border-black' : ''
+          }`}
         >
-          <Text className={`${activeTab === 'recommended' ? 'font-bold' : ''}`}>
-            Recommended
-          </Text>
+          <Text className={`${activeTab === 'recommended' ? 'font-bold' : ''}`}>Recommended</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => setActiveTab('seller')}
-          className={`pb-2 flex-1 items-center ${activeTab === 'seller' ? 'border-b-2 border-black' : ''}`}
+          className={`pb-2 flex-1 items-center ${
+            activeTab === 'seller' ? 'border-b-2 border-black' : ''
+          }`}
         >
           <Text className={`${activeTab === 'seller' ? 'font-bold' : ''}`}>
             More from this seller
@@ -450,9 +486,7 @@ const ProductDetailScreen = ({ route }: any) => {
       </View>
 
       {/* Products Grid */}
-      <View className="flex-row flex-wrap justify-between mt-4">
-        {renderProducts()}
-      </View>
+      <View className="flex-row flex-wrap justify-between mt-4">{renderProducts()}</View>
     </View>
   );
 
@@ -462,25 +496,41 @@ const ProductDetailScreen = ({ route }: any) => {
         <View className="flex-1 bg-white">
           {/* Main product image */}
           <View className="relative bg-gray- z-0">
-            <Image 
-              source={{ uri: selectedVariant?.image?.[0] || productData?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200' }} 
-              className="w-full h-96 object-cover" 
+            <Image
+              source={{
+                uri:
+                  selectedVariant?.image?.[0] ||
+                  productData?.variants?.[0]?.image?.[0] ||
+                  'https://picsum.photos/200',
+              }}
+              className="w-full h-96 object-cover"
             />
             <View className="absolute top-[5%] flex-row space-x-2 z-10">
               <View className="flex-row justify-between w-full px-4">
-                <TouchableOpacity onPress={handleBackPress}  className="rounded-full p-1 bg-gray-500 opacity-80">
-                  <AntIcon name='close' size={35} color={'white'} />
+                <TouchableOpacity
+                  onPress={handleBackPress}
+                  className="rounded-full p-1 bg-gray-500 opacity-80"
+                >
+                  <AntIcon name="close" size={35} color={'white'} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="rounded-full">
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('ShopActivity')}
+                  className="rounded-full"
+                >
                   <CartBagIcon />
                 </TouchableOpacity>
               </View>
             </View>
           </View>
           {productData?.join2save && productData?.join2save?.isValid && (
-            <TouchableOpacity onPress={()=>handleJoin2Save(productData, selectedVariant)} className='bg-[#035244] p-2 px-3 flex-row justify-between'>
-              <Text className='text-[#FFD000] font-bold'>Join2Save {productData?.join2save?.discount}%</Text>
-              <AntIcon  name='caretright' size={15} color={'#FFD000'}/>
+            <TouchableOpacity
+              onPress={() => handleJoin2Save(productData, selectedVariant)}
+              className="bg-[#035244] p-2 px-3 flex-row justify-between"
+            >
+              <Text className="text-[#FFD000] font-bold">
+                Join2Save {productData?.join2save?.discount}%
+              </Text>
+              <AntIcon name="caretright" size={15} color={'#FFD000'} />
             </TouchableOpacity>
           )}
           {/* Color Options */}
@@ -511,26 +561,23 @@ const ProductDetailScreen = ({ route }: any) => {
                 <View className="flex-row items-center">
                   <TouchableOpacity
                     onPress={() => quantity > 1 && setQuantity(quantity - 1)}
-                    className="">
-                    <Icon name='minus-circle' size={25} />
+                    className=""
+                  >
+                    <Icon name="minus-circle" size={25} />
                   </TouchableOpacity>
                   <Text className="mx-3 text-lg">{quantity}</Text>
-                  <TouchableOpacity 
-                    onPress={() => setQuantity(quantity + 1)} 
-                    className="">
-                    <Icon name='plus-circle' size={25} />
+                  <TouchableOpacity onPress={() => setQuantity(quantity + 1)} className="">
+                    <Icon name="plus-circle" size={25} />
                   </TouchableOpacity>
                 </View>
               </View>
-              <Text className="text-gray-600 mt-4">
-                {productData?.product?.description}
-              </Text>
+              <Text className="text-gray-600 mt-4">{productData?.product?.description}</Text>
             </View>
 
             {/* Size Measurement */}
-            <View className='flex-row items-center mt-4'>
-              <View className='bg-[#F6F6F6] p-2 rounded-full justify-center mr-3'>
-                <Text className='text-black font-bold'>Measurement</Text>
+            <View className="flex-row items-center mt-4">
+              <View className="bg-[#F6F6F6] p-2 rounded-full justify-center mr-3">
+                <Text className="text-black font-bold">Measurement</Text>
               </View>
               <FlatList
                 horizontal
@@ -545,23 +592,26 @@ const ProductDetailScreen = ({ route }: any) => {
             {/* Rest of your UI components... */}
           </View>
           <View className="px-4 py-2 border-t border-gray-200">
-          <View className='bg-[#F6F6F6] p-2 px-3 rounded-full self-start'>
-              <Text className='text-black font-bold text-xs'>About the seller</Text>
+            <View className="bg-[#F6F6F6] p-2 px-3 rounded-full self-start">
+              <Text className="text-black font-bold text-xs">About the seller</Text>
             </View>
             <View className="flex-row items-center justify-between mt-2">
               <View className="flex-row items-center">
                 <Image
-                  source={{ 
-                    uri: (typeof productData?.product?.shop === 'object' && productData?.product?.shop?.coverImage) 
-                      ? productData.product.shop.coverImage 
-                      : 'https://picsum.photos/50' 
+                  source={{
+                    uri:
+                      typeof productData?.product?.shop === 'object' &&
+                      productData?.product?.shop?.coverImage
+                        ? productData.product.shop.coverImage
+                        : 'https://picsum.photos/50',
                   }}
                   className="w-10 h-10 rounded-full"
                 />
                 <View className="ml-2">
                   <Text className="font-semibold">
-                    {(typeof productData?.product?.shop === 'object' && productData?.product?.shop?.name) 
-                      ? productData.product.shop.name 
+                    {typeof productData?.product?.shop === 'object' &&
+                    productData?.product?.shop?.name
+                      ? productData.product.shop.name
                       : 'Shop name'}
                   </Text>
                   <View className="flex-row items-center">
@@ -577,33 +627,33 @@ const ProductDetailScreen = ({ route }: any) => {
           </View>
 
           {/* Security and Privacy */}
-            <View className="px-4 py-2 border-t border-gray-200">
-            <View className='bg-[#F6F6F6] p-2 px-3 rounded-full self-start'>
-              <Text className='text-black font-bold'>Security and Privacy</Text>
+          <View className="px-4 py-2 border-t border-gray-200">
+            <View className="bg-[#F6F6F6] p-2 px-3 rounded-full self-start">
+              <Text className="text-black font-bold">Security and Privacy</Text>
             </View>
-            <View className='flex-row justify-between py-1'>
+            <View className="flex-row justify-between py-1">
               <View className="flex-1">
-              <View className="flex-row items-center flex-shrink py-1">
-                <Text className='text-xs'>On time Delivery</Text>
-                <TickCircle />
-              </View>
-              <View className="flex-row items-center flex-shrink py-1">
-                <Text className='text-xs'>Safe and secure payment</Text>
-                <TickCircle />
-              </View>
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">On time Delivery</Text>
+                  <TickCircle />
+                </View>
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">Safe and secure payment</Text>
+                  <TickCircle />
+                </View>
               </View>
               <View className="flex-1">
-              <View className="flex-row items-center flex-shrink py-1">
-                <Text className='text-xs'>Free return if item damaged</Text>
-                <TickCircle />
-              </View>
-              <View className="flex-row items-center flex-shrink py-1">
-                <Text className='text-xs'>100% Transparent reviews and ratings</Text>
-                <TickCircle />
-              </View>
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">Free return if item damaged</Text>
+                  <TickCircle />
+                </View>
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">100% Transparent reviews and ratings</Text>
+                  <TickCircle />
+                </View>
               </View>
             </View>
-            </View>
+          </View>
 
           {/* Reviews with Videos */}
           <View className="px-4 py-2 border-t border-gray-200">
@@ -629,38 +679,46 @@ const ProductDetailScreen = ({ route }: any) => {
           </View>
 
           {/* Tabs and Products Section */}
-         <TabsAndProductsSection />
-        <ProductModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        product={selectedProduct}
-      />
-      <Join2SaveModal 
-      productData={productData}
-      selectedVariant={selectedVariant}
-      joinToSaveId={joinToSaveId}
-      join2SaveGroupData={join2SaveGroupData}
-      visible={isJoin2SaveModalVisible}
-      onClose={() => setIsJoin2SaveModalVisible(false)} />
-        
-      
+          <TabsAndProductsSection />
+          <ProductModal
+            visible={modalVisible}
+            onClose={() => setModalVisible(false)}
+            product={selectedProduct}
+          />
+          <Join2SaveModal
+            productData={productData}
+            selectedVariant={selectedVariant}
+            joinToSaveId={joinToSaveId}
+            join2SaveGroupData={join2SaveGroupData}
+            visible={isJoin2SaveModalVisible}
+            onClose={() => setIsJoin2SaveModalVisible(false)}
+          />
 
-            {/* Rest of your existing UI components */}
-          </View>
-        
-      
+          {/* Rest of your existing UI components */}
+        </View>
       </ScrollView>
 
       {/* Bottom Buttons */}
       <View className="flex-row p-4 border-t border-gray-200 absolute bottom-0 left-0 right-0 bg-white">
-        <TouchableOpacity onPress={handleWishlist} className={`px-4 border-[#FF04F2] border-[1px] mr-2 py-2 rounded-full items-center ${isWishlist ? 'bg-[#FF04F2]' : 'bg-white'}`}>
+        <TouchableOpacity
+          onPress={handleWishlist}
+          className={`px-4 border-[#FF04F2] border-[1px] mr-2 py-2 rounded-full items-center ${
+            isWishlist ? 'bg-[#FF04F2]' : 'bg-white'
+          }`}
+        >
           <Favourite height={20} width={20} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleAddToCart}  className="flex-1 bg-gray-200 mr-2 py-2 rounded-full items-center">
+        <TouchableOpacity
+          onPress={handleAddToCart}
+          className="flex-1 bg-gray-200 mr-2 py-2 rounded-full items-center"
+        >
           <Text>Add to cart</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={handleOrderNow} className="flex-1 bg-red-500 ml-2 py-2 rounded-full items-center">
-          <Text className="text-white">{Wishlist ? 'Buy & send Gift' : "Order now"}</Text>
+        <TouchableOpacity
+          onPress={handleOrderNow}
+          className="flex-1 bg-red-500 ml-2 py-2 rounded-full items-center"
+        >
+          <Text className="text-white">{Wishlist ? 'Buy & send Gift' : 'Order now'}</Text>
         </TouchableOpacity>
       </View>
     </View>

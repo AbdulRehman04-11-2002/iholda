@@ -8,16 +8,14 @@ import { useMutation } from '@tanstack/react-query';
 import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { parseApiError } from '../../../utils/helpers';
 import messaging from '@react-native-firebase/messaging';
-import { authApi } from '../../../api/auth/auth.api';
-import { setStoredTokens } from '../../../api/client/authToken';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { authApi } from '../../../services/auth/auth.api';
+import { setStoredTokens } from '../../../services/client/authToken';
+import { getApiErrorMessage } from '../../../services/client/error';
 import { toast } from 'sonner-native';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-
-
 
 export const useSignInActions = () => {
   const dispatch = useAppDispatch();
@@ -82,17 +80,17 @@ export const useSignInActions = () => {
       fcmToken = '1234567';
     }
     console.log('🚀 ~ onSignIn ~ fcmToken:', fcmToken);
-   
+
     mutate(
       {
         password,
         email: userInfo.email,
-        countryCode:'+91',
+        countryCode: '+91',
         fcmToken: fcmToken,
       },
       {
         onSuccess: result => {
-          console.log(result, 'outputresult')
+          console.log(result, 'outputresult');
           setStoredTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
           dispatch(
             setTokensAndQueryId({
@@ -100,7 +98,7 @@ export const useSignInActions = () => {
               refreshToken: result?.refreshToken,
             })
           );
-          console.log({...result.data.user}, 'result.data.user');
+          console.log({ ...result.data.user }, 'result.data.user');
           dispatch(
             setUserInfo({
               ...result.data.user,
@@ -139,7 +137,10 @@ export const useSignInActions = () => {
               };
             };
 
-            setStoredTokens({ accessToken: userData.accessToken, refreshToken: userData.refreshToken });
+            setStoredTokens({
+              accessToken: userData.accessToken,
+              refreshToken: userData.refreshToken,
+            });
             dispatch(
               setUserInfo({
                 email: userInfo.email,
@@ -168,7 +169,9 @@ export const useSignInActions = () => {
               // keep rawMessage
             }
 
-            setErrorText(message?.toLowerCase?.().includes('invalid') ? 'Invalid Password' : String(message));
+            setErrorText(
+              message?.toLowerCase?.().includes('invalid') ? 'Invalid Password' : String(message)
+            );
             setModalVisible(true);
             // if(err.message.includes('Invalid password')){
 

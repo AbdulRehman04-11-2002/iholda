@@ -1,12 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  Image,
-  ScrollView,
-} from 'react-native';
+import { Text, TouchableOpacity, View, StyleSheet, Image, ScrollView } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
 import { SliderBox } from 'react-native-image-slider-box';
@@ -27,9 +20,9 @@ import { calculateDiagonal, sH, sW, width } from '../../../../utils/helpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
-import socketService from '../../../../services/Socket';
+import socketService from '../../../../services/client/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
-import { useProductDetailQuery } from '../../../../api/products/products.query';
+import { useProductDetailQuery } from '../../../../services/products/products.query';
 
 interface Props {
   isVisible: boolean;
@@ -45,34 +38,32 @@ interface Variant {
   stock: number;
 }
 
-export const ProductDetailsModal = ({route}) => {
-  const {productId} = route?.params
-  const user = useSelector(userSelector)
-  console.log(productId, 'prId')
+export const ProductDetailsModal = ({ route }) => {
+  const { productId } = route?.params;
+  const user = useSelector(userSelector);
+  console.log(productId, 'prId');
   const [orderSuccessModal, setOrderSuccessModal] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [localSelectedUser, setLocalSelectedUser] = useState()
+  const [localSelectedUser, setLocalSelectedUser] = useState();
   const [deliveryAddress, setDeliveryAddress] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState(null);
-  const [chanelName, setchannelName] = useState(null)
+  const [chanelName, setchannelName] = useState(null);
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  useEffect(()=>{
-    if(route?.params?.localSelectedUser){
-      console.log(localSelectedUser, 'loccc')
-    setLocalSelectedUser(route?.params?.localSelectedUser)
+  useEffect(() => {
+    if (route?.params?.localSelectedUser) {
+      console.log(localSelectedUser, 'loccc');
+      setLocalSelectedUser(route?.params?.localSelectedUser);
     }
-      
-  },[route.params?.localSelectedUser])
+  }, [route.params?.localSelectedUser]);
 
-  useEffect(()=>{
-    if(route?.params?.channelName){
-      console.log(route?.params?.channelName, 'gotChannel')
-      setchannelName(route?.params?.channelName)
+  useEffect(() => {
+    if (route?.params?.channelName) {
+      console.log(route?.params?.channelName, 'gotChannel');
+      setchannelName(route?.params?.channelName);
     }
-
-  }, [route?.params?.channelName])
+  }, [route?.params?.channelName]);
   useEffect(() => {
     // Handle incoming delivery address data
     if (route?.params?.deliveryAddress) {
@@ -80,11 +71,11 @@ export const ProductDetailsModal = ({route}) => {
     }
   }, [route.params?.deliveryAddress]);
 
-  useEffect(()=>{
-    if(route?.params?.selectedMethod){
-      setPaymentMethod(route?.params?.selectedMethod)
+  useEffect(() => {
+    if (route?.params?.selectedMethod) {
+      setPaymentMethod(route?.params?.selectedMethod);
     }
-  },[route?.params?.selectedMethod])
+  }, [route?.params?.selectedMethod]);
 
   // Fetch product details using React Query
   const { data: productData, isLoading } = useProductDetailQuery({
@@ -107,35 +98,35 @@ export const ProductDetailsModal = ({route}) => {
       });
       return;
     }
-    
-    dispatch(addToCart({
-      product: productData?.product,
-      variant: selectedVariant,
-      quantity: quantity
-    }));
-    
+
+    dispatch(
+      addToCart({
+        product: productData?.product,
+        variant: selectedVariant,
+        quantity: quantity,
+      })
+    );
+
     toast.success('Item added to cart');
-    
-   
   };
 
-  useEffect(()=>{
-    socketService.on(`place-order-${chanelName}`,handleOrderSuccess)
-  })
+  useEffect(() => {
+    socketService.on(`place-order-${chanelName}`, handleOrderSuccess);
+  });
 
-  const handleOrderSuccess = (data) => {
-    console.log(data, 'orderrrr')
-    setOrderSuccessModal(true)
-  }
+  const handleOrderSuccess = data => {
+    console.log(data, 'orderrrr');
+    setOrderSuccessModal(true);
+  };
 
   const handleOrder = () => {
     if (!selectedVariant) {
       toast.error('Please select a variant, You need to select size before ordering');
       return;
     }
-    if (!localSelectedUser){
+    if (!localSelectedUser) {
       toast.error('Please Select who to deliver');
-        return;
+      return;
     }
     if (!deliveryAddress) {
       toast.error('Delivery Address Required, Please add a delivery address before ordering');
@@ -144,16 +135,26 @@ export const ProductDetailsModal = ({route}) => {
 
     if (!paymentMethod) {
       toast.error('Please Select Payment Method');
-       return;
-     }
-     console.log(chanelName, 'cnl')
-     console.log(selectedVariant, 'varData')
-     console.log(productData, 'prodData')
-     const data = {channel:chanelName, menuId:selectedVariant?._id, liveSeller: true, shopId: productData?.product?.shop, quantity, paymentMethod, deliveryAddress, deliveredTo: localSelectedUser?._id, totalAmount: selectedVariant?.price * quantity}
+      return;
+    }
+    console.log(chanelName, 'cnl');
+    console.log(selectedVariant, 'varData');
+    console.log(productData, 'prodData');
+    const data = {
+      channel: chanelName,
+      menuId: selectedVariant?._id,
+      liveSeller: true,
+      shopId: productData?.product?.shop,
+      quantity,
+      paymentMethod,
+      deliveryAddress,
+      deliveredTo: localSelectedUser?._id,
+      totalAmount: selectedVariant?.price * quantity,
+    };
 
-     console.log(data, 'createOrder')
-     socketService.emit('place-order', data)
-     return
+    console.log(data, 'createOrder');
+    socketService.emit('place-order', data);
+    return;
     // Close this modal and show order success
     // setOrderSuccessModal(true);
   };
@@ -161,7 +162,7 @@ export const ProductDetailsModal = ({route}) => {
   const handleIncrementQuantity = () => {
     setQuantity(prev => prev + 1);
   };
-  
+
   const handleDecrementQuantity = () => {
     if (quantity > 1) {
       setQuantity(prev => prev - 1);
@@ -171,14 +172,13 @@ export const ProductDetailsModal = ({route}) => {
   // Generate images array for slider from product data
   const productImages = productData?.product?.images || [];
   // If no images are available, use placeholder
-  const images = productImages.length > 0 
-    ? productImages.map((img: string) => img) 
-    : ['https://picsum.photos/200', 'https://picsum.photos/200'];
+  const images =
+    productImages.length > 0
+      ? productImages.map((img: string) => img)
+      : ['https://picsum.photos/200', 'https://picsum.photos/200'];
 
   return (
-    <View
-     
-      style={styles.modal}>
+    <View style={styles.modal}>
       <View style={styles.modalContainer}>
         <View style={styles.contentContainer}>
           <View style={styles.header}>
@@ -187,7 +187,7 @@ export const ProductDetailsModal = ({route}) => {
             </TouchableOpacity>
             <View />
           </View>
-          
+
           {isLoading ? (
             <View style={styles.loadingContainer}>
               <Text>Loading product details...</Text>
@@ -195,32 +195,32 @@ export const ProductDetailsModal = ({route}) => {
           ) : (
             <ScrollView>
               <ProductImage images={images} />
-              <ProductTitle 
-                name={productData?.product?.name || 'Product Name'} 
-                price={selectedVariant?.price || 0} 
+              <ProductTitle
+                name={productData?.product?.name || 'Product Name'}
+                price={selectedVariant?.price || 0}
               />
-              <Description 
-                description={productData?.product?.description || 'No description available'} 
+              <Description
+                description={productData?.product?.description || 'No description available'}
                 quantity={quantity}
                 onIncrement={handleIncrementQuantity}
                 onDecrement={handleDecrementQuantity}
               />
               <SeperatorLine />
-              <Measurment 
+              <Measurment
                 variants={productData?.variants || []}
                 selectedVariant={selectedVariant}
-                onSelectVariant={(variant) => {
+                onSelectVariant={variant => {
                   setSelectedVariant(variant);
                   // Reset quantity when changing variants
                   setQuantity(1);
                 }}
               />
               <SeperatorLine />
-              <Delivery localSelectedUser={localSelectedUser} productId= {productId}/>
+              <Delivery localSelectedUser={localSelectedUser} productId={productId} />
               <SeperatorLine />
-              <DeliveryAddress deliveryAddress={deliveryAddress} productId= {productId}/>
+              <DeliveryAddress deliveryAddress={deliveryAddress} productId={productId} />
               <SeperatorLine />
-              <PaymentMethod paymentMethod={paymentMethod} productId= {productId}/>
+              <PaymentMethod paymentMethod={paymentMethod} productId={productId} />
               <SeperatorLine />
               <View
                 style={{
@@ -230,21 +230,27 @@ export const ProductDetailsModal = ({route}) => {
                   width: '100%',
                   justifyContent: 'space-around',
                   marginTop: SPACING,
-                }}>
-                <PillBtn style={{borderColor:'#B2B2B2'}}
-                lbl="Cancel" bg="#fff" tClr="#7b7b7b" onPress={() => navigation.goBack()} />
+                }}
+              >
                 <PillBtn
-                  lbl="Order"
-                  bg="#000"
-                  tClr="#fff"
-                  onPress={handleOrder}
+                  style={{ borderColor: '#B2B2B2' }}
+                  lbl="Cancel"
+                  bg="#fff"
+                  tClr="#7b7b7b"
+                  onPress={() => navigation.goBack()}
                 />
+                <PillBtn lbl="Order" bg="#000" tClr="#fff" onPress={handleOrder} />
               </View>
             </ScrollView>
           )}
         </View>
       </View>
-      <OrderSuccessfullModal isVisible={orderSuccessModal} setIsVisible={setOrderSuccessModal} navigation={navigation} user={user}/>
+      <OrderSuccessfullModal
+        isVisible={orderSuccessModal}
+        setIsVisible={setOrderSuccessModal}
+        navigation={navigation}
+        user={user}
+      />
     </View>
   );
 };
@@ -280,7 +286,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: SPACING * 2
+    padding: SPACING * 2,
   },
   centeredTextContainer: {
     flex: 1,
@@ -304,7 +310,8 @@ const ProductImage = ({ images }: { images: string[] }) => {
     <View
       style={{
         width: sW,
-      }}>
+      }}
+    >
       <SliderBox
         images={images}
         currentImageEmitter={(index: any) => console.warn(`current pos is: ${index}`)}
@@ -322,7 +329,8 @@ const ProductImage = ({ images }: { images: string[] }) => {
           position: 'absolute',
           right: 0,
           bottom: SPACING,
-        }}>
+        }}
+      >
         <Icon imgSrc={PRODUCT_SHARE} text={'14'} onPress={() => {}} />
         <Icon imgSrc={PRODUCT_HEART} text={'14'} onPress={() => {}} />
         <Icon imgSrc={PRODUCT_BOOKMARK} text={'14'} onPress={() => {}} />
@@ -331,7 +339,7 @@ const ProductImage = ({ images }: { images: string[] }) => {
   );
 };
 
-const ProductTitle = ({ name, price }: { name: string, price: number }) => {
+const ProductTitle = ({ name, price }: { name: string; price: number }) => {
   return (
     <View
       style={{
@@ -343,13 +351,15 @@ const ProductTitle = ({ name, price }: { name: string, price: number }) => {
         flexWrap: 'wrap',
         paddingHorizontal: SPACING / 2,
         marginVertical: SPACING,
-      }}>
+      }}
+    >
       <Text
         style={{
           fontSize: 23,
           fontWeight: '400',
           width: '60%',
-        }}>
+        }}
+      >
         {name}
       </Text>
       <Text
@@ -357,62 +367,62 @@ const ProductTitle = ({ name, price }: { name: string, price: number }) => {
           fontSize: 23,
           fontWeight: 'bold',
           color: '#30C04F',
-        }}>
+        }}
+      >
         {price}NGN
       </Text>
     </View>
   );
 };
 
-const Description = ({ 
-  description, 
-  quantity, 
-  onIncrement, 
-  onDecrement 
-}: { 
-  description: string, 
-  quantity: number,
-  onIncrement: () => void,
-  onDecrement: () => void
+const Description = ({
+  description,
+  quantity,
+  onIncrement,
+  onDecrement,
+}: {
+  description: string;
+  quantity: number;
+  onIncrement: () => void;
+  onDecrement: () => void;
 }) => {
   return (
     <View
       style={{
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
           alignContent: 'flex-start',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <PillSectionTitle title="Description" />
-        <IncrementDecrement 
-          onIncrement={onIncrement} 
-          onDecrement={onDecrement} 
-          count={quantity}
-        />
+        <IncrementDecrement onIncrement={onIncrement} onDecrement={onDecrement} count={quantity} />
       </View>
       <Text
         style={{
           color: '#000',
           fontWeight: '300',
-        }}>
+        }}
+      >
         {description}
       </Text>
     </View>
   );
 };
 
-const Measurment = ({ 
+const Measurment = ({
   variants,
-  selectedVariant, 
-  onSelectVariant 
-}: { 
-  variants: any[],
-  selectedVariant: any, 
-  onSelectVariant: (variant: any) => void 
+  selectedVariant,
+  onSelectVariant,
+}: {
+  variants: any[];
+  selectedVariant: any;
+  onSelectVariant: (variant: any) => void;
 }) => {
   const [diagonal, setDiagonal] = useState(0);
   const [sizeModalDetails, setSizeModalDetails] = useState({
@@ -425,31 +435,31 @@ const Measurment = ({
 
   // Group variants by size to handle different colors with same size
   const uniqueSizes = Array.from(new Set(variants.map(variant => variant.size)));
-  
+
   // For each unique size, find if any variant of that size has stock > 0
   const sizeItems = uniqueSizes.map(size => {
     const variantsWithSize = variants.filter(v => v.size === size);
     const hasStock = variantsWithSize.some(v => v.stock > 0);
     const firstLetter = size.charAt(0).toUpperCase();
-    
+
     return {
-      size: size,           // Full size name (e.g., "medium")
+      size: size, // Full size name (e.g., "medium")
       display: firstLetter, // First letter for display (e.g., "M")
-      available: hasStock   // Available if any variant of this size has stock > 0
+      available: hasStock, // Available if any variant of this size has stock > 0
     };
   });
 
   const handleSetSizeModalDetails = () => {
     if (!selectedVariant) return;
-    
+
     const obj: any = {
       isVisible: true,
       heading: 'Size guide',
       imageSrc: MEDIUM_CUP, // Default
       refText: 'Size reference',
-      subRef: 'measurement'
+      subRef: 'measurement',
     };
-    
+
     // Set the appropriate image and text based on selected size
     switch (selectedVariant.size) {
       case 'small':
@@ -492,11 +502,11 @@ const Measurment = ({
 
   const handleSizeSelect = (sizeItem: any) => {
     if (!sizeItem.available) return;
-    
+
     // Find the first variant with this size that has stock > 0
     const variantsWithSize = variants.filter(v => v.size === sizeItem.size);
     const availableVariant = variantsWithSize.find(v => v.stock > 0);
-    
+
     if (availableVariant) {
       onSelectVariant(availableVariant);
     }
@@ -507,25 +517,28 @@ const Measurment = ({
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View className="flex-row content-center items-center">
         <PillSectionTitle title="Measurement" />
         <TouchableOpacity
           style={{ marginBottom: SPACING / 2, padding: 2 }}
           className={`bg-[#0D99FF] rounded-3xl ml-2`}
-          onPress={handleSetSizeModalDetails}>
+          onPress={handleSetSizeModalDetails}
+        >
           <AntDesign name="exclamation" size={15} color="#fff" />
         </TouchableOpacity>
       </View>
-      
+
       <View
         style={{
           flexDirection: 'row',
           alignContent: 'flex-end',
           alignItems: 'flex-end',
           justifyContent: 'flex-end',
-        }}>
-        {sizeItems.map((item) => (
+        }}
+      >
+        {sizeItems.map(item => (
           <TouchableOpacity
             key={item.size}
             disabled={!item.available}
@@ -544,7 +557,8 @@ const Measurment = ({
               const { width, height } = event.nativeEvent.layout;
               if (diagonal !== 0) return; // prevents rerendering onLayout
               setDiagonal(calculateDiagonal(width, height));
-            }}>
+            }}
+          >
             <Text>{item.display}</Text>
             {!item.available && (
               <View
@@ -561,7 +575,7 @@ const Measurment = ({
           </TouchableOpacity>
         ))}
       </View>
-      
+
       <MeasurmentDetailModal
         isVisible={sizeModalDetails?.isVisible}
         setIsVisible={toggleMeasurmentModal}
@@ -574,33 +588,38 @@ const Measurment = ({
   );
 };
 
-const Delivery = ({localSelectedUser, productId}) => {
+const Delivery = ({ localSelectedUser, productId }) => {
   const navigation: any = useNavigation();
   return (
     <View
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignContent: 'flex-end',
-        }}>
+        }}
+      >
         <PillSectionTitle title="Delivery" />
         <View
           style={{
             flexDirection: 'row',
             alignContent: 'center',
             alignItems: 'center',
-          }}>
-          <TouchableOpacity onPress={() => {
-           
-            navigation.navigate('DeliveryTo',{productId})
-          }
-            }>
-            <Text className='text-black mr-2'>{localSelectedUser ? localSelectedUser?.userName : 'Select'}</Text>
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate('DeliveryTo', { productId });
+            }}
+          >
+            <Text className="text-black mr-2">
+              {localSelectedUser ? localSelectedUser?.userName : 'Select'}
+            </Text>
           </TouchableOpacity>
           <AntDesign name="right" size={20} color="black" />
         </View>
@@ -609,7 +628,7 @@ const Delivery = ({localSelectedUser, productId}) => {
   );
 };
 
-const DeliveryAddress = ({deliveryAddress, productId}) => {
+const DeliveryAddress = ({ deliveryAddress, productId }) => {
   const navigation: any = useNavigation();
 
   return (
@@ -617,29 +636,31 @@ const DeliveryAddress = ({deliveryAddress, productId}) => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
           alignContent: 'center',
           alignItems: 'center',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <PillSectionTitle title="Delivery address" />
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate('DeliveryAddress', {productId})
-           
+            navigation.navigate('DeliveryAddress', { productId });
           }}
           style={{
             flexDirection: 'row',
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'space-between',
-          }}>
-          <View className='mr-2'>          
+          }}
+        >
+          <View className="mr-2">
             <Text>{deliveryAddress ? deliveryAddress?.addressLine1 : 'select'}</Text>
-            <Text>{deliveryAddress ? deliveryAddress?.townCity : ''}</Text>   
+            <Text>{deliveryAddress ? deliveryAddress?.townCity : ''}</Text>
           </View>
           <AntDesign name="right" size={20} color="black" />
         </TouchableOpacity>
@@ -648,7 +669,7 @@ const DeliveryAddress = ({deliveryAddress, productId}) => {
   );
 };
 
-const PaymentMethod = ({paymentMethod, productId}) => {
+const PaymentMethod = ({ paymentMethod, productId }) => {
   const navigation: any = useNavigation();
 
   return (
@@ -656,26 +677,29 @@ const PaymentMethod = ({paymentMethod, productId}) => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
           alignContent: 'center',
           alignItems: 'center',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <PillSectionTitle title="Payment method" />
         <TouchableOpacity
-          onPress={() =>{
-            navigation.navigate('PaymentMethod',{productId})
+          onPress={() => {
+            navigation.navigate('PaymentMethod', { productId });
           }}
           style={{
             flexDirection: 'row',
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'space-between',
-          }}>
-          <Text className='text-black mr-2'>{paymentMethod ? paymentMethod : 'Add'}</Text>
+          }}
+        >
+          <Text className="text-black mr-2">{paymentMethod ? paymentMethod : 'Add'}</Text>
           <AntDesign name="right" size={20} color="black" />
         </TouchableOpacity>
       </View>
@@ -689,7 +713,8 @@ const OrderSuccessfullModal = ({ isVisible, setIsVisible, navigation, user }: an
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      style={styles.modal}>
+      style={styles.modal}
+    >
       <View style={styles.modalContainer}>
         <View
           style={{
@@ -698,23 +723,26 @@ const OrderSuccessfullModal = ({ isVisible, setIsVisible, navigation, user }: an
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-          }}>
+          }}
+        >
           <Text
             style={{
               fontSize: 20,
               fontWeight: 'bold',
               color: '#30C04F',
               marginBottom: SPACING * 2,
-            }}>
+            }}
+          >
             Order Successful
           </Text>
           <Text>Yay, {user?.user?.userName}</Text>
           <Text>Your order has been successfully placed</Text>
 
-         <GREENBAG/>
+          <GREENBAG />
 
           <TouchableOpacity
-            onPress={() => {setIsVisible(false);
+            onPress={() => {
+              setIsVisible(false);
               navigation.goBack();
             }}
             style={{
@@ -726,12 +754,14 @@ const OrderSuccessfullModal = ({ isVisible, setIsVisible, navigation, user }: an
               borderRadius: 50,
               paddingVertical: SPACING / 2,
               borderWidth: 1,
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: '#fff',
                 fontSize: 15,
-              }}>
+              }}
+            >
               Return to Live
             </Text>
           </TouchableOpacity>
@@ -747,13 +777,15 @@ const Icon = ({ imgSrc, text, onPress }: any) => {
   return (
     <TouchableOpacity
       style={{ marginTop: 10, alignContent: 'center', alignItems: 'center' }}
-      onPress={onPress}>
+      onPress={onPress}
+    >
       <Image source={imgSrc} />
       <Text
         style={{
           color: '#fff',
           marginTop: -10,
-        }}>
+        }}
+      >
         {text}
       </Text>
     </TouchableOpacity>
@@ -771,7 +803,8 @@ const PillSectionTitle = ({ title }: any) => {
         borderRadius: 50,
         alignSelf: 'flex-start',
         marginBottom: SPACING / 2,
-      }}>
+      }}
+    >
       {title}
     </Text>
   );
@@ -785,7 +818,8 @@ const IncrementDecrement = ({ onIncrement, onDecrement, count = 1 }: any) => {
         flexDirection: 'row',
         alignContent: 'center',
         alignItems: 'center',
-      }}>
+      }}
+    >
       <TouchableOpacity onPress={onDecrement} disabled={!canDecrement}>
         <AntDesign name="minuscircleo" size={20} color={canDecrement ? '#000' : '#a0a0a0'} />
       </TouchableOpacity>
@@ -794,7 +828,8 @@ const IncrementDecrement = ({ onIncrement, onDecrement, count = 1 }: any) => {
         style={{
           color: '#000',
           marginHorizontal: SPACING / 2,
-        }}>
+        }}
+      >
         {count}
       </Text>
       <TouchableOpacity onPress={onIncrement}>
@@ -830,20 +865,23 @@ const MeasurmentDetailModal = ({
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      style={styles.modal}>
+      style={styles.modal}
+    >
       <View
         style={{
           ...styles.modalContainer,
           justifyContent: 'center',
           flex: 0.5,
-        }}>
+        }}
+      >
         <View
           style={{
             ...styles.contentContainer,
             borderTopLeftRadius: 0,
             borderTopRightRadius: 0,
             justifyContent: 'space-around',
-          }}>
+          }}
+        >
           <View style={styles.header}>
             <TouchableOpacity onPress={() => setIsVisible(false)}>
               <AntDesign name="close" size={20} color="black" />

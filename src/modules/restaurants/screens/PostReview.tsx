@@ -27,12 +27,12 @@ import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import RNFetchBlob from 'react-native-blob-util';
-import { uploadFile, uploadWithNotif } from '../../../services/Upload';
+import { uploadFile, uploadWithNotif } from '../../../services/client/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { Platform } from 'react-native';
-import { useCreateRatingMutation } from '../../../api/rating/rating.mutation';
+import { useCreateRatingMutation } from '../../../services/rating/rating.mutation';
 import { toast } from 'sonner-native';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -174,7 +174,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         setPostProgress(100);
 
         mutateAsync(reqData)
-          .then((data) => {
+          .then(data => {
             console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
             setIsLoading(false);
 
@@ -263,14 +263,16 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                 <>
                   <View
                     style={{ backgroundColor: TEXT_POST_COLOR }}
-                    className={`w-full h-full justify-center items-center`}>
+                    className={`w-full h-full justify-center items-center`}
+                  >
                     <Text
                       style={{
                         zIndex: 9999,
                         fontSize: 19,
                         color: 'black',
                         textAlign: 'center',
-                      }}>
+                      }}
+                    >
                       {text}
                     </Text>
                   </View>
@@ -283,14 +285,16 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                   left: 0,
                   width: '100%',
                   height: '100%',
-                }}>
+                }}
+              >
                 <View className="px-6">
                   <Header showBackIcon backIconColor="white" />
                 </View>
                 <View
                   className={`bottom-${
                     isKeyboardVisible ? 0 : 2
-                  } absolute w-full justify-center items-center px-${isKeyboardVisible ? 0 : 5}`}>
+                  } absolute w-full justify-center items-center px-${isKeyboardVisible ? 0 : 5}`}
+                >
                   <View className="flex-row justify-center gap-2 bottom-4">
                     {[1, 2, 3, 4, 5].map(e => (
                       <TouchableOpacity onPress={() => setSelectedRating(e)}>
@@ -307,7 +311,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                     <View className={'w-full bg-white rounded-t-2xl px-2 pb-10'}>
                       <TouchableOpacity
                         // onPress={Keyboard.dismiss}
-                        onPress={() => setIsKeyboardVisible(false)}>
+                        onPress={() => setIsKeyboardVisible(false)}
+                      >
                         <Icons.CrossIcon className="ml-1 mt-2 mb-3" />
                       </TouchableOpacity>
                       <View className={'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'}>
@@ -325,12 +330,14 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                           {['service', 'food', 'hygiene'].map(c => (
                             <TouchableOpacity
                               onPress={() => setSelectedCategory(c)}
-                              className="bg-[#740ef5] py-2 px-3 rounded-md items-center justify-center flex-row flex-1">
+                              className="bg-[#740ef5] py-2 px-3 rounded-md items-center justify-center flex-row flex-1"
+                            >
                               <Text
                                 className={themeText({
                                   type: 'm16',
                                   class: `text-white capitalize`,
-                                })}>
+                                })}
+                              >
                                 {c}
                               </Text>
                               <View className="border border-white items-center justify-center rounded-full h-[14] w-[14] overflow-hidden ml-2">
@@ -354,7 +361,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                             //  setTimeout(() => {
                             //    ref_input?.current?.focus();
                             //  }, 100);
-                          }}>
+                          }}
+                        >
                           <View
                             style={{
                               borderWidth: 1,
@@ -362,7 +370,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                               paddingHorizontal: 20,
                               paddingVertical: 15,
                               borderRadius: 50,
-                            }}>
+                            }}
+                          >
                             <Text className="w-full px-0 py-0 text-white">
                               {caption.trim() ? caption : 'Write review here'}
                             </Text>
@@ -379,15 +388,18 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         {!isKeyboardVisible && (
           <View
             className="flex-row w-full px-6 bg-black justify-center"
-            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
+          >
             <Pressable
               onPress={handlePostRestaurantReview}
-              className="bg-white rounded-full px-8 h-12 items-center justify-center">
+              className="bg-white rounded-full px-8 h-12 items-center justify-center"
+            >
               <Text
                 className={themeText({
                   type: 'm16',
                   class: `text-center text-black`,
-                })}>
+                })}
+              >
                 Post Review
               </Text>
             </Pressable>

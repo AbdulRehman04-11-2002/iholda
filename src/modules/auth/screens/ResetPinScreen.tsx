@@ -12,7 +12,7 @@ import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { text } from '../../../theme/text';
 import { parseApiError } from '../../../utils/helpers';
-import { useResetPinCodeFromCodeMutation } from '../../../api/auth/auth.mutation';
+import { useResetPinCodeFromCodeMutation } from '../../../services/auth/auth.mutation';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 
@@ -46,7 +46,9 @@ const ResetPinScreen = () => {
         {/* <KeyboardAvoidingView behavior="position"> */}
         <View style={{ gap: 50 }}>
           <View className="">
-            <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>Reset your password</Text>
+            <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>
+              Reset your password
+            </Text>
             <Input
               placeholder="Password"
               onChangeText={setPassword}

@@ -22,8 +22,8 @@ import { setUserImageAndUsername } from '../../../store/auth/userSlice';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
-import { useCheckUsernameMutation } from '../../../api/auth/auth.mutation';
-import { useUploadImageMutation } from '../../../api/media/media.mutation';
+import { useCheckUsernameMutation } from '../../../services/auth/auth.mutation';
+import { useUploadImageMutation } from '../../../services/media/media.mutation';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
@@ -36,7 +36,7 @@ const UserAvatarAndUsernameUpdate = () => {
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const { navigate } = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const { pickImage, pickedImage, pickingLoading } = usePickImage();
-  
+
   const isVisibleKeyboard = useKeyboardVisible();
   const { Spacing } = useAnimatedComponentStyle({
     customSize: 176,
@@ -49,9 +49,9 @@ const UserAvatarAndUsernameUpdate = () => {
       setUsername(newUsername);
     }
   };
-  
+
   const uploadImage = useUploadImageMutation();
-  
+
   const usernameUpdate = useCheckUsernameMutation();
 
   const onContinue = async () => {
@@ -68,7 +68,7 @@ const UserAvatarAndUsernameUpdate = () => {
       });
 
       setUploadedImageUrl(cloudinaryUrl);
-      
+
       // Only proceed if image upload was successful
       if (cloudinaryUrl) {
         // After successful image upload, update the username
@@ -99,7 +99,8 @@ const UserAvatarAndUsernameUpdate = () => {
       console.error('Error in onContinue:', error);
       // Error is already handled by the mutation's onError callback
       // But we can add additional handling here if needed
-      const errorMessage = typeof error === 'string' ? error : error?.message || 'An error occurred';
+      const errorMessage =
+        typeof error === 'string' ? error : error?.message || 'An error occurred';
       setImagePickerError(errorMessage);
     }
   };
@@ -110,7 +111,10 @@ const UserAvatarAndUsernameUpdate = () => {
       await pickImage();
     } catch (error: any) {
       console.log('Image picker error:', error);
-      const errorMessage = typeof error === 'string' ? error : error?.message || 'Failed to pick image. Please try again.';
+      const errorMessage =
+        typeof error === 'string'
+          ? error
+          : error?.message || 'Failed to pick image. Please try again.';
       setImagePickerError(errorMessage);
     }
   };
@@ -130,12 +134,12 @@ const UserAvatarAndUsernameUpdate = () => {
     errorMessage === 'User already exists'
       ? 'This username is already taken. Please choose another.'
       : errorMessage;
-  
+
   const isContinueButtonDisabled = !username || /\s/.test(username) || !pickedImage?.uri;
   const isLoading = uploadImage.isPending || usernameUpdate.isPending;
-  
+
   return (
-    <KeyboardAvoidingView 
+    <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={{ flex: 1 }}
     >
@@ -144,17 +148,19 @@ const UserAvatarAndUsernameUpdate = () => {
           <View style={{ marginBottom: 40 }}>
             <Header showBackIcon backIconColor="white" />
           </View>
-          
+
           <View style={{ width: '100%' }}>
-            <Text 
+            <Text
               className={text({ type: 'b20' })}
-              style={{ textAlign: 'center', marginBottom: 24, color: 'white' }}>
+              style={{ textAlign: 'center', marginBottom: 24, color: 'white' }}
+            >
               Profile picture
             </Text>
-            
+
             <Pressable
               onPress={handlePickImage}
-              style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}>
+              style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
+            >
               <View
                 style={{
                   borderWidth: 4,
@@ -167,13 +173,14 @@ const UserAvatarAndUsernameUpdate = () => {
                   alignSelf: 'center',
                   justifyContent: 'center',
                   alignItems: 'center',
-                }}>
+                }}
+              >
                 {!pickedImage?.uri && (
                   <View style={{ padding: isVisibleKeyboard ? 16 : 40 }}>
-                    <Icons.AvatarEditIcon  />
+                    <Icons.AvatarEditIcon />
                   </View>
                 )}
-                
+
                 {(pickingLoading || uploadImage.isPending) && (
                   <View
                     style={{
@@ -189,7 +196,7 @@ const UserAvatarAndUsernameUpdate = () => {
                     <ActivityIndicator size={'large'} color={'white'} />
                   </View>
                 )}
-                
+
                 {pickedImage?.uri && (
                   <Image
                     style={{ width: '100%', height: '100%' }}
@@ -199,20 +206,21 @@ const UserAvatarAndUsernameUpdate = () => {
                 )}
               </View>
             </Pressable>
-            
+
             {imagePickerError && (
               <Text style={{ color: 'red', textAlign: 'center', marginTop: 8 }}>
                 {imagePickerError}
               </Text>
             )}
           </View>
-          
+
           <Spacing />
-          
+
           <View>
-            <Text 
+            <Text
               className={text({ type: 'l20' })}
-              style={{ textAlign: 'center', marginBottom: 16, color: 'white' }}>
+              style={{ textAlign: 'center', marginBottom: 16, color: 'white' }}
+            >
               Username
             </Text>
             <Input
@@ -223,9 +231,9 @@ const UserAvatarAndUsernameUpdate = () => {
               placeholderTextColor={colors['white-o-60']}
             />
           </View>
-          
+
           <View style={{ marginBottom: isVisibleKeyboard ? units.vh * 5 : 80 }} />
-          
+
           <Button
             title="Continue"
             onPress={onContinue}
@@ -235,11 +243,11 @@ const UserAvatarAndUsernameUpdate = () => {
             isLoading={isLoading}
             customContainer={`self-center mt-4`}
           />
-          
+
           <View style={{ marginBottom: 40 }} />
           <Spacing />
         </ScrollView>
-        
+
         <ErrorModal errorText={errorMessage ? confirmMutationErrorMessage : undefined} />
       </View>
     </KeyboardAvoidingView>

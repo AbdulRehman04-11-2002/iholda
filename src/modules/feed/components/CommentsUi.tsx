@@ -22,14 +22,14 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { useKeyboard } from '../../../hooks/useKeyboard';
 import {
   useAddCommentMutation,
   useFetchPostCommentsMutation,
   useLikeCommentMutation,
   useUnlikeCommentMutation,
-} from '../../../api/feed/feed.mutation';
+} from '../../../services/feed/feed.mutation';
 
 // Updated Comment type to match new API response
 type CommentResponse = {
@@ -130,16 +130,15 @@ const countTotalComments = (comments: NormalizedComment[]): number => {
   return comments.reduce((total, comment) => {
     // Count this comment
     let commentCount = 1;
-    
+
     // Add all nested comments
     if (comment.nestedComments && comment.nestedComments.length > 0) {
       commentCount += countTotalComments(comment.nestedComments);
     }
-    
+
     return total + commentCount;
   }, 0);
 };
-
 
 // Helper to convert API response format to internal format
 const normalizeComment = (comment: CommentResponse): NormalizedComment => {
@@ -187,11 +186,11 @@ const Commentsui = ({
 
   // Add comment mutation
   const { mutate: addComment } = useAddCommentMutation();
-  
+
   // Like comment mutation
   const { mutate: likeCommentMutation } = useLikeCommentMutation();
   const { mutate: unlikeCommentMutation } = useUnlikeCommentMutation();
-  
+
   const fetchCommentMutation = useFetchPostCommentsMutation();
 
   // Initialize data from comments prop
@@ -212,7 +211,7 @@ const Commentsui = ({
       if (comment._id === commentId) {
         return updateFn(comment);
       }
-      
+
       if (comment.nestedComments && comment.nestedComments.length > 0) {
         return {
           ...comment,
@@ -234,11 +233,11 @@ const Commentsui = ({
       text: inp,
       parent: selectedComment ? selectedComment._id : undefined,
     };
-    
+
     addComment(commentReqBody, {
       onSuccess: response => {
         const createdComment = response.data.comment;
-        
+
         // Create normalized comment from response
         const normalizedComment: NormalizedComment = {
           _id: createdComment._id,
@@ -261,16 +260,12 @@ const Commentsui = ({
 
         if (selectedComment) {
           // Add comment as a reply to selected comment
-          const updatedCommentsData = updateComment(
-            data, 
-            selectedComment._id,
-            comment => ({
-              ...comment,
-              nestedComments: [...comment.nestedComments, normalizedComment],
-              repliesCount: comment.repliesCount + 1
-            })
-          );
-          
+          const updatedCommentsData = updateComment(data, selectedComment._id, comment => ({
+            ...comment,
+            nestedComments: [...comment.nestedComments, normalizedComment],
+            repliesCount: comment.repliesCount + 1,
+          }));
+
           setData(updatedCommentsData);
           setVisibleReplies(prev => ({ ...prev, [selectedComment._id]: true }));
         } else {
@@ -282,7 +277,7 @@ const Commentsui = ({
             animated: true,
           });
         }
-        
+
         setInp('');
         setSelectedComment(null);
         setIsLoading(false);
@@ -324,18 +319,14 @@ const Commentsui = ({
   // Handle liking a comment
   const handleLikeComment = (comment: NormalizedComment) => {
     // Update UI optimistically
-    const updatedCommentsData = updateComment(
-      data, 
-      comment._id,
-      c => ({
-        ...c,
-        isLiked: !c.isLiked,
-        likesCount: c.isLiked ? c.likesCount - 1 : c.likesCount + 1
-      })
-    );
-    
+    const updatedCommentsData = updateComment(data, comment._id, c => ({
+      ...c,
+      isLiked: !c.isLiked,
+      likesCount: c.isLiked ? c.likesCount - 1 : c.likesCount + 1,
+    }));
+
     setData(updatedCommentsData);
-  
+
     // Call the appropriate API based on current like status
     if (!comment.isLiked) {
       likeCommentMutation(comment._id, {
@@ -346,7 +337,7 @@ const Commentsui = ({
           console.error('Error liking comment:', error);
           // Revert UI change on error
           setData(data);
-        }
+        },
       });
     } else {
       unlikeCommentMutation(comment._id, {
@@ -357,7 +348,7 @@ const Commentsui = ({
           console.error('Error unliking comment:', error);
           // Revert UI change on error
           setData(data);
-        }
+        },
       });
     }
   };
@@ -370,7 +361,7 @@ const Commentsui = ({
     notShowVerticalLine = false
   ) => {
     const isReply = !item?.parent;
-    
+
     return (
       <View key={item._id} className="flex-row mb-4 mr-4">
         <View style={{ marginRight: 10, alignItems: 'center' }}>
@@ -406,11 +397,12 @@ const Commentsui = ({
           <View className="flex-row mt-2 items-center" style={{ marginBottom: isReply ? 15 : 0 }}>
             <TouchableOpacity
               className="flex-row items-center"
-              onPress={() => handleLikeComment(item)}>
-              <Ionicons 
-                name={item.isLiked ? 'heart' : 'heart-outline'} 
-                color={'#dd191d'} 
-                size={16} 
+              onPress={() => handleLikeComment(item)}
+            >
+              <Ionicons
+                name={item.isLiked ? 'heart' : 'heart-outline'}
+                color={'#dd191d'}
+                size={16}
               />
               <Text className={themeText({ type: 'r16', class: 'font-Bold text-black' })}>
                 {' '}
@@ -422,7 +414,8 @@ const Commentsui = ({
                 onPress={() => {
                   inpRef?.current?.focus();
                   setSelectedComment(item);
-                }}>
+                }}
+              >
                 <Text className={themeText({ type: 'r14', class: 'text-gray-500' })}>
                   {'  '} Reply
                 </Text>
@@ -436,7 +429,8 @@ const Commentsui = ({
             <TouchableOpacity
               onPress={() => handleViewMore(item._id)}
               activeOpacity={0.7}
-              className="bg-gray-200 py-1.5 px-4 rounded-lg mt-1 w-full items-center justify-center">
+              className="bg-gray-200 py-1.5 px-4 rounded-lg mt-1 w-full items-center justify-center"
+            >
               <Text className={themeText({ type: 'r14', class: 'text-blue-600' })}>
                 View Replies
               </Text>
@@ -473,7 +467,8 @@ const Commentsui = ({
               : !useTabHeight
               ? 0
               : tabBarHeight - 16,
-        }}>
+        }}
+      >
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={{ flex: 1 }} />
         </TouchableWithoutFeedback>
@@ -486,7 +481,8 @@ const Commentsui = ({
               borderColor: '#f9f9f9',
               paddingBottom: 10,
               paddingHorizontal: 5,
-            }}>
+            }}
+          >
             <View className="flex-row gap-1">
               <Image
                 source={{
@@ -507,7 +503,8 @@ const Commentsui = ({
             ref={scrollViewRef}
             onContentSizeChange={(_, contentHeight) => set_scrollToBottomY(contentHeight)}
             keyboardShouldPersistTaps={'always'}
-            style={{ maxHeight: 350 }}>
+            style={{ maxHeight: 350 }}
+          >
             {data.map(item => renderComment(item))}
           </ScrollView>
           <View className="mt-5">

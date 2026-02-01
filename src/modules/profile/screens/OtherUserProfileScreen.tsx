@@ -20,8 +20,7 @@ import {
 import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import { useUserProfileQuery } from '../../../api/profile/profile.query';
-
+import { useUserProfileQuery } from '../../../services/profile/profile.query';
 
 const OtherUserProfileScreen = () => {
   const navigation = useNavigation();
@@ -133,7 +132,7 @@ const OtherUserProfileScreen = () => {
         />,
         <Community
           otherUser={data?.data?.user}
-          cp={data?.data?.user?.cp}  
+          cp={data?.data?.user?.cp}
           lastcp={data?.data?.user?.lastCp}
           key={1}
         />,
@@ -216,7 +215,8 @@ const OtherUserProfileScreen = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingVertical: 20,
-              }}>
+              }}
+            >
               <ActivityIndicator size="large" color="black" />
             </View>
           )}
@@ -228,10 +228,12 @@ const OtherUserProfileScreen = () => {
                 justifyContent: 'center',
                 borderWidth: 0.8,
                 borderColor: '#DDDDDD',
-              }}>
+              }}
+            >
               <TouchableOpacity
                 className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
-                onPress={() => navigation.navigate('SlideRecord')}>
+                onPress={() => navigation.navigate('SlideRecord')}
+              >
                 <View className="w-9 h-9 bg-red-500 rounded-full" />
               </TouchableOpacity>
             </View>

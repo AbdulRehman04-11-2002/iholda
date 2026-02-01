@@ -10,8 +10,8 @@ import OTPInput from '../components/OTPInput';
 import { horizontalScale, verticalScale } from '../../../utils/helpers';
 import { useDispatch } from 'react-redux';
 import { setTokensAndQueryId } from '../../../store/auth/userSlice';
-import { setStoredTokens } from '../../../api/client/authToken';
-import { useResetPinCodeConfirmMutation } from '../../../api/auth/auth.mutation';
+import { setStoredTokens } from '../../../services/client/authToken';
+import { useResetPinCodeConfirmMutation } from '../../../services/auth/auth.mutation';
 
 const EnterOptScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');

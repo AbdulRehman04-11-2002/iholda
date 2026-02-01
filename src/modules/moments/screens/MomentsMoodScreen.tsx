@@ -15,8 +15,8 @@ import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MomentsMoodParams } from '../../../types/MomentsTypes';
 import { getImageLink } from '../helpers/imageHelpers';
 import { EMOTIONS } from '../constants';
-import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
-import { useCreateMetMultipartMutation } from '../../../api/moments/moments.mutation';
+import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
+import { useCreateMetMultipartMutation } from '../../../services/moments/moments.mutation';
 import { toast } from 'sonner-native';
 
 const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } }) => {
@@ -109,7 +109,6 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
     } finally {
       setIsLoading(false);
     }
-
   };
 
   return (
@@ -120,7 +119,8 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
             className={text({
               type: 'r16',
               class: 'text-white text-center px-10',
-            })}>
+            })}
+          >
             You met @{matchedUser?.user.userName} in person{' '}
             {!matchedUser?.metBefore ? 'for the first time' : ''}. {'\n \n'}
           </Text>
@@ -132,7 +132,8 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
             className={text({
               class: 'text-white text-center mt-7',
               type: 'm28',
-            })}>
+            })}
+          >
             <Text className="text-white-o-70">1x</Text>🎉
           </Text>
           <View className="flex-row self-center mb-20 mt-10">
@@ -157,7 +158,8 @@ const MomentsMoodScreen = ({ route }: { route?: { params: MomentsMoodParams } })
             className={text({
               type: 'b26',
               class: 'text-white text-center px-10',
-            })}>
+            })}
+          >
             Mood
           </Text>
           <MoodSlider onChangeMood={mood => dispatch(setMood(mood))} />

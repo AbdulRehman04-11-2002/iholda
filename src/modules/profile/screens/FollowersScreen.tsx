@@ -25,9 +25,9 @@ import {
   useUserFollowersQuery,
   useUserMetsQuery,
   useUserSuggestionsQuery,
-} from '../../../api/profile/profile.query';
-import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
-import { getApiErrorMessage } from '../../../api/client/error';
+} from '../../../services/profile/profile.query';
+import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const FollowersScreen = ({ route, navigation }: any) => {
   const [tabIndex, setTabIndex] = useState<0 | 1 | 2>(route.params.index);
@@ -36,7 +36,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
   const otherUserId = route.params?.userId;
   const otherUsername = route.params?.userName;
   const dispatch = useDispatch();
-  
+
   // Determine which user ID to use for API calls
   const targetUserId = otherUserId || user?._id;
   const isMe = (id: string) => id === user?._id;
@@ -49,10 +49,10 @@ const FollowersScreen = ({ route, navigation }: any) => {
 
   const rawData =
     tabIndex === 0
-      ? (followersQuery.data?.data?.users ?? [])
+      ? followersQuery.data?.data?.users ?? []
       : tabIndex === 1
-      ? (metsQuery.data?.data?.users ?? metsQuery.data?.data?.data ?? [])
-      : (suggestionsQuery.data?.data?.users ?? suggestionsQuery.data?.data?.data ?? []);
+      ? metsQuery.data?.data?.users ?? metsQuery.data?.data?.data ?? []
+      : suggestionsQuery.data?.data?.users ?? suggestionsQuery.data?.data?.data ?? [];
 
   const data = !searchQuery
     ? rawData
@@ -60,7 +60,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
         const username = d?.userName || d?.username || '';
         return username.toLowerCase().includes(searchQuery.toLowerCase());
       });
-  
+
   const followUnfollowUser = async (userId: string, followed: boolean) => {
     try {
       await toggleFollowMutation.mutateAsync({ userId, followed });
@@ -71,7 +71,11 @@ const FollowersScreen = ({ route, navigation }: any) => {
   };
 
   const isLoading =
-    tabIndex === 0 ? followersQuery.isLoading : tabIndex === 1 ? metsQuery.isLoading : suggestionsQuery.isLoading;
+    tabIndex === 0
+      ? followersQuery.isLoading
+      : tabIndex === 1
+      ? metsQuery.isLoading
+      : suggestionsQuery.isLoading;
 
   return (
     <View className="bg-white flex-1">
@@ -131,11 +135,12 @@ const FollowersScreen = ({ route, navigation }: any) => {
             const firstName = item?.firstName || item?.first_name || item?.name || '';
             const photo = item?.photo || item?.profilePic || item?.avatar || '';
             const userId = item?._id || item?.userId || '';
-            const isFollowed = item?.isFollowed || (item?.followers && item?.followers.includes(user?._id));
+            const isFollowed =
+              item?.isFollowed || (item?.followers && item?.followers.includes(user?._id));
             const isFollowingMe = item?.following && item?.following.includes(user?._id);
-            
+
             if (!userName) return null;
-            
+
             return (
               <TouchableOpacity
                 onPress={() => {
@@ -145,10 +150,13 @@ const FollowersScreen = ({ route, navigation }: any) => {
                   }
                   navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
                 }}
-                className="p-2 flex-row items-center px-4">
+                className="p-2 flex-row items-center px-4"
+              >
                 <Image
                   source={{
-                    uri: photo || 'https://www.bsn.eu/wp-content/uploads/2016/12/user-icon-image-placeholder.jpg',
+                    uri:
+                      photo ||
+                      'https://www.bsn.eu/wp-content/uploads/2016/12/user-icon-image-placeholder.jpg',
                   }}
                   resizeMode="cover"
                   style={{
@@ -174,13 +182,10 @@ const FollowersScreen = ({ route, navigation }: any) => {
                         paddingVertical: 5,
                         paddingHorizontal: 15,
                         borderRadius: 5,
-                      }}>
+                      }}
+                    >
                       <Text style={{ fontSize: 13 }}>
-                        {isFollowed
-                          ? 'Following'
-                          : isFollowingMe
-                          ? 'Follow back'
-                          : 'Follow'}
+                        {isFollowed ? 'Following' : isFollowingMe ? 'Follow back' : 'Follow'}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -189,7 +194,9 @@ const FollowersScreen = ({ route, navigation }: any) => {
             );
           }}
           ListEmptyComponent={() => (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: 50 }}>
+            <View
+              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', marginTop: 50 }}
+            >
               <Text style={{ fontSize: 16, color: 'black' }}>No users found</Text>
             </View>
           )}

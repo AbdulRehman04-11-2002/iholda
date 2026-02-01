@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useRoute } from '@react-navigation/native';
 import Screen from '../../../components/Screen';
-import { useMetUserListQuery, useMetsForUsersQuery } from '../../../api/profile/profile.query';
+import { useMetUserListQuery, useMetsForUsersQuery } from '../../../services/profile/profile.query';
 
 const Meetups = () => {
   const { user2 }: any = useRoute()?.params || {};
@@ -16,7 +16,9 @@ const Meetups = () => {
   const metsForUsersQuery = useMetsForUsersQuery(user?._id, user2?._id, !!user2?._id);
   const metUserListQuery = useMetUserListQuery(user?._id, !user2?._id);
 
-  const data = user2?._id ? (metsForUsersQuery.data?.data?.data ?? []) : (metUserListQuery.data?.data?.data ?? []);
+  const data = user2?._id
+    ? metsForUsersQuery.data?.data?.data ?? []
+    : metUserListQuery.data?.data?.data ?? [];
   return (
     <Screen>
       <View className="px-5 pt-7 flex-1">

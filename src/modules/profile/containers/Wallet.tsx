@@ -6,7 +6,10 @@ import { height } from '../../../utils/helpers';
 import TransactionInOut from '../components/TransactionInOut';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useEffect } from 'react';
-import { useWalletBalanceQuery, useWalletTransactionsQuery } from '../../../api/profile/profile.query';
+import {
+  useWalletBalanceQuery,
+  useWalletTransactionsQuery,
+} from '../../../services/profile/profile.query';
 
 const Wallet = () => {
   const navigation: any = useNavigation();

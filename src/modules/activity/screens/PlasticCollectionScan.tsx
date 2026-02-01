@@ -17,7 +17,7 @@ import {
   useCameraPermission,
   useCodeScanner,
 } from 'react-native-vision-camera';
-import { useAgentScanMutation } from '../../../api/plastic/plastic.mutation';
+import { useAgentScanMutation } from '../../../services/plastic/plastic.mutation';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -84,7 +84,8 @@ const PlasticCollectionScreen = () => {
         />
         <View
           style={sizes}
-          className="overflow-hidden rounded-xl self-center mt-4 border-white border-b1">
+          className="overflow-hidden rounded-xl self-center mt-4 border-white border-b1"
+        >
           {hasPermission && device ? (
             <Camera style={sizes} device={device} isActive={true} codeScanner={codeScanner} />
           ) : (
@@ -103,14 +104,16 @@ const PlasticCollectionScreen = () => {
             className={text({
               type: 'b34',
               class: 'text-center mb-3',
-            })}>
+            })}
+          >
             Plastic Collection
           </Text>
           <Text
             className={text({
               type: 'r15',
               class: 'text-center',
-            })}>
+            })}
+          >
             Scan the user's QR code to check and confirm their plastic drop off.
           </Text>
         </View>
@@ -141,7 +144,8 @@ const PlasticCollectionScreen = () => {
             justifyContent: 'center',
             alignItems: 'center',
             alignSelf: 'center',
-          }}>
+          }}
+        >
           <Text style={{ color: 'white', fontSize: 18, fontWeight: '500' }}>Scan code</Text>
         </TouchableOpacity>
       </View>

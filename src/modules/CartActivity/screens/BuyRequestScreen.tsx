@@ -3,33 +3,28 @@ import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { toast } from 'sonner-native';
-import { cartApi } from '../../../api/cart/cart.api';
-import { useFriendOrdersQuery } from '../../../api/cart/cart.query';
+import { cartApi } from '../../../services/cart/cart.api';
+import { useFriendOrdersQuery } from '../../../services/cart/cart.query';
 
 const BuyRequestScreen = () => {
   const navigation = useNavigation();
 
   // Fetch friend order requests data
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch
-  } = useFriendOrdersQuery();
+  const { data, isLoading, isError, refetch } = useFriendOrdersQuery();
 
   // Function to handle friend order status toggle (accept/reject)
   const handleToggleStatus = async (orderId, status) => {
     try {
       const response: any = await cartApi.toggleFriendOrderStatus({
         orderId,
-        status
+        status,
       });
-      
+
       if (response.success) {
         toast.success(
           status === 'accepted' ? 'Order accepted successfully' : 'Order rejected successfully'
         );
-        
+
         // Refetch data after status change
         refetch();
       } else {
@@ -55,7 +50,7 @@ const BuyRequestScreen = () => {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <Text className="text-red-500">Failed to load friend order requests</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
           onPress={() => refetch()}
         >
@@ -78,31 +73,35 @@ const BuyRequestScreen = () => {
   const BuyRequestItem = ({ item }) => {
     const [expanded, setExpanded] = useState(false);
     const product = item.variants.product;
-    
+
     return (
       <View className="flex-1 bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start pt-2">
         <View className="flex-row">
-          <Image 
-            resizeMode="cover" 
-            source={{ uri: product.image || 'https://picsum.photos/200' }} 
-            className="w-[142px] h-full rounded-l-xl" 
+          <Image
+            resizeMode="cover"
+            source={{ uri: product.image || 'https://picsum.photos/200' }}
+            className="w-[142px] h-full rounded-l-xl"
           />
           <View className="flex-1 px-3 py-3 justify-between">
-            <Text className="text-black font-semibold" numberOfLines={2}>{product.name}</Text>
-            <Text className="text-gray-500 text-xs">Price: {item.variants.price || '1500 CFA'}</Text>
+            <Text className="text-black font-semibold" numberOfLines={2}>
+              {product.name}
+            </Text>
+            <Text className="text-gray-500 text-xs">
+              Price: {item.variants.price || '1500 CFA'}
+            </Text>
             <Text className="text-gray-500 text-xs">Size: {item.variants.size || 'M'}</Text>
             <Text className="text-green-600 font-medium text-xs mt-3">
               {item.variants.stock > 0 ? 'Still in stock' : 'Out of stock'}
             </Text>
-            
+
             <View className="flex-row items-center justify-between mt-1 w-full">
-              <TouchableOpacity 
+              <TouchableOpacity
                 className="flex-1 py-2 bg-[#EBEBEB] rounded-full mr-1"
                 onPress={() => handleToggleStatus(item._id, 'rejected')}
               >
                 <Text className="text-black text-sm text-center">Reject</Text>
               </TouchableOpacity>
-              <TouchableOpacity 
+              <TouchableOpacity
                 className="flex-1 py-2 bg-[#FF3A3A] rounded-full ml-1"
                 onPress={() => handleToggleStatus(item._id, 'accepted')}
               >
@@ -111,15 +110,15 @@ const BuyRequestScreen = () => {
             </View>
           </View>
         </View>
-        
+
         <View className="flex-row items-center mt-3 mx-3">
-          <Image 
-            source={{ uri: item.sender.photo || 'https://picsum.photos/200' }} 
-            className="w-10 h-10 rounded-full" 
+          <Image
+            source={{ uri: item.sender.photo || 'https://picsum.photos/200' }}
+            className="w-10 h-10 rounded-full"
           />
           <Text className="ml-2 font-medium">@{item.sender.userName}</Text>
         </View>
-        
+
         {/* Message Section - replace with actual message when available in API */}
         {/* <Text className="mt-2 text-gray-700 mx-3 mb-3">
           {expanded ? (
@@ -146,7 +145,7 @@ const BuyRequestScreen = () => {
     <View className="flex-1 bg-white">
       <FlatList
         data={data.friendsOrders}
-        keyExtractor={(item) => item._id}
+        keyExtractor={item => item._id}
         renderItem={({ item }) => <BuyRequestItem item={item} />}
         refreshing={isLoading}
         onRefresh={refetch}

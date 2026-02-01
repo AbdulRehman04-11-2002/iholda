@@ -34,7 +34,7 @@ import LocationErrorMOdal from '../../moments/components/LocationErrorModal';
 import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
 import { userSelector } from '../../../store/auth/userSelectors';
 import TrialModalCard from '../components/TrialCardModal';
-import { usePostMeetupFromQrMutation } from '../../../api/moments/moments.mutation';
+import { usePostMeetupFromQrMutation } from '../../../services/moments/moments.mutation';
 import { toast } from 'sonner-native';
 
 const throttle = (func: any, delay: number) => {
@@ -238,7 +238,8 @@ const ScanDiscountCode = () => {
           <Header showBackIcon backIconColor="white" />
           <View
             style={sizes}
-            className="overflow-hidden w-[300px] h-[300px] rounded-xl self-center mt-4 justify-center items-center">
+            className="overflow-hidden w-[300px] h-[300px] rounded-xl self-center mt-4 justify-center items-center"
+          >
             <Image
               source={require('../../../../assets/images/scan.png')}
               className="z-50 absolute"

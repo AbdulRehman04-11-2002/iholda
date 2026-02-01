@@ -22,7 +22,7 @@ import {
 } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
+import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 const selectChatPagination = state => ({
   currentPage: state.chat.chats.currentPage,
   totalPages: state.chat.chats.totalPages,
@@ -33,7 +33,7 @@ const selectMessagePagination = state => ({
   totalPages: state.chat.messages.totalPages,
 });
 
-const ProfileScreen = ({ route}: any) => {
+const ProfileScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
@@ -55,7 +55,7 @@ const ProfileScreen = ({ route}: any) => {
   const data = currentUserQuery.data;
   const refetch = currentUserQuery.refetch;
   // if(isSuccess){
-  //   dispatch(setUser(data?.data));  
+  //   dispatch(setUser(data?.data));
   //   dispatch(setUserInfo({
   //     ...data?.data,
   //     plasticAgent: data?.plasticAgent,
@@ -127,14 +127,14 @@ const ProfileScreen = ({ route}: any) => {
   const onPressTabItem = (value: number) => () => {
     setIndex(value);
   };
-  
+
   const scrollHandler = useAnimatedScrollHandler(event => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
   });
 
   const handleRefresh = () => {
     setRefreshing(true);
-    refetch().then(() =>  setRefreshing(false));
+    refetch().then(() => setRefreshing(false));
   };
   console.log(data?.data?.user?.followersCount, 'followersCount');
   const AgentRenderedComponent =
@@ -142,7 +142,9 @@ const ProfileScreen = ({ route}: any) => {
       <Profile
         description={data?.data.user?.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
-        followers={data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'}
+        followers={
+          data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
+        }
         cp={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
         lastcp={data?.data?.user?.lastCp ? data?.data?.user?.lastCp : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
@@ -154,13 +156,15 @@ const ProfileScreen = ({ route}: any) => {
       <Wallet key={2} />,
       <Slide key={3} />,
     ]?.[index] || [];
-    console.log(data?.data, 'profile data');
+  console.log(data?.data, 'profile data');
   const RenderedComponent =
     [
       <Profile
         description={data?.data.user?.bio ?? ''}
         onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
-        followers={data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'}
+        followers={
+          data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
+        }
         cp={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
         metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
         lastcp={data?.data?.user?.lastCp ? data?.data?.user?.lastCp : '0'}
@@ -215,7 +219,7 @@ const ProfileScreen = ({ route}: any) => {
                 verified={user?.basicVerification?.isVerified ?? false}
                 top={top}
                 isCurrentUser={isCurrentUser}
-                avatar={avatar?? ''}
+                avatar={avatar ?? ''}
                 activeY={activeY}
                 username={username}
                 activeIndex={index}
@@ -242,10 +246,12 @@ const ProfileScreen = ({ route}: any) => {
             }),
             borderTopWidth: 0.7,
             borderColor: '#DDDDDD',
-          }}>
+          }}
+        >
           <TouchableOpacity
             className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
-            onPress={() => navigation.navigate('SlideRecord')}>
+            onPress={() => navigation.navigate('SlideRecord')}
+          >
             <View className="w-8 h-8 bg-red-500 rounded-full" />
           </TouchableOpacity>
         </View>

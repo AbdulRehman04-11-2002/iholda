@@ -16,8 +16,8 @@ import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
-import { useAuthRegisterMutation } from '../../../api/auth/auth.mutation';
-import { setStoredTokens } from '../../../api/client/authToken';
+import { useAuthRegisterMutation } from '../../../services/auth/auth.mutation';
+import { setStoredTokens } from '../../../services/client/authToken';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useMemo } from 'react';
@@ -381,14 +381,14 @@ const CreateUnlockPinScreen = () => {
   };
 
   const onConfirm = async () => {
-    console.log(userInfo)
+    console.log(userInfo);
     mutate(
       {
         username: userInfo.username,
         email: userInfo.email,
         password: password,
         fcmToken: userInfo?.fcmToken?.length > 0 ? userInfo.fcmToken : '1234567',
-        photo: userInfo?.userImage
+        photo: userInfo?.userImage,
       },
       {
         onSuccess: result => {
@@ -427,8 +427,7 @@ const CreateUnlockPinScreen = () => {
               errorMessage === '"ERROR_SERVER'
               ? errorMessageObject.message
               : errorMessageObject.message ||
-              errorMessage === 'Account already registered' &&
-              errorMessage
+                  (errorMessage === 'Account already registered' && errorMessage)
           );
           setModalVisible(true);
         },
@@ -443,7 +442,8 @@ const CreateUnlockPinScreen = () => {
         flexGrow: 1,
         justifyContent: 'center',
         backgroundColor: '#009ad6',
-      }}>
+      }}
+    >
       <View className="flex-1 px-7">
         <KeyboardAvoid>
           {/* mb-20 */}
@@ -452,11 +452,12 @@ const CreateUnlockPinScreen = () => {
               className={text({
                 type: isVisibleKeyboard ? 'b32' : 'b44',
                 class: 'text-white mb-10',
-              })}>
+              })}
+            >
               Create your unlock password
             </Text>
             <Input
-              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined} 
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
               placeholder="Password"
               onChangeText={e => setPassword(e)}
               customInputClass="text-white mb-7 py-5 text-18"
@@ -485,7 +486,8 @@ const CreateUnlockPinScreen = () => {
             and{' '}
             <Text
               onPress={() => onPenSheet('PrivacyPolicy')}
-              className="font-Bold text-black underline ">
+              className="font-Bold text-black underline "
+            >
               Privacy policies
             </Text>
             . iHolda will not tolerate any objectionable content or users with abusive behaviours on
@@ -527,7 +529,8 @@ const CreateUnlockPinScreen = () => {
           <View style={styles.contentContainer}>
             <TouchableOpacity
               onPress={closeSheet}
-              className="bg-[#F1F1F1] rounded-full p-[2px] mt-5 ml-7">
+              className="bg-[#F1F1F1] rounded-full p-[2px] mt-5 ml-7"
+            >
               <Ionicons size={25} name="close-outline" color="#545454" />
             </TouchableOpacity>
             <Text style={styles.containerHeadline}>{TitleToRender}</Text>

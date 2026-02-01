@@ -5,7 +5,7 @@ import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet
 import Icons from '../../../components/Icons';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { ordersApi } from '../../../api/orders/orders.api';
+import { ordersApi } from '../../../services/orders/orders.api';
 
 const OrderDetails = ({ navigation, route }: any) => {
   const { orderId } = route.params;
@@ -17,7 +17,7 @@ const OrderDetails = ({ navigation, route }: any) => {
     const fetchOrderDetails = async () => {
       try {
         const response = await ordersApi.getOrderDetails(orderId);
-        
+
         if (response.status === 200) {
           setOrderData(response.orderData);
         } else {
@@ -35,7 +35,7 @@ const OrderDetails = ({ navigation, route }: any) => {
   }, [orderId]);
 
   // Format date for display
-  const formatDate = (dateString) => {
+  const formatDate = dateString => {
     if (!dateString) return '';
     const date = new Date(dateString);
     const hours = date.getHours();
@@ -46,7 +46,7 @@ const OrderDetails = ({ navigation, route }: any) => {
     const day = date.getDate();
     const month = date.getMonth() + 1;
     const year = date.getFullYear().toString().slice(-2);
-    
+
     return `${formattedHours}:${formattedMinutes}${ampm}, ${day}/${month}/${year}`;
   };
 
@@ -88,31 +88,36 @@ const OrderDetails = ({ navigation, route }: any) => {
 
       <View className="bg-white p-3 w-[90%] self-center rounded-lg">
         <View className="flex-row items-center content-center justify-between">
-          <Text className='text-black font-bold'>
-            {orderData?.merchant?._id ? `Seller ID: ${orderData.merchant._id.slice(0, 8)}...` : 'Seller name'}
+          <Text className="text-black font-bold">
+            {orderData?.merchant?._id
+              ? `Seller ID: ${orderData.merchant._id.slice(0, 8)}...`
+              : 'Seller name'}
           </Text>
-          <Text className='text-[#6B6E82] underline'>order No #{orderData?.orderNumber}</Text>
+          <Text className="text-[#6B6E82] underline">order No #{orderData?.orderNumber}</Text>
         </View>
-        <Text className='text-black mt-3'>
-          Delivery Address : <Text className='text-[#001AFF] underline'>{orderData?.deliveryAddress}</Text>
+        <Text className="text-black mt-3">
+          Delivery Address :{' '}
+          <Text className="text-[#001AFF] underline">{orderData?.deliveryAddress}</Text>
         </Text>
-        <Text className='text-black mt-3'>Order date : {formatDate(orderData?.createdAt)}</Text>
+        <Text className="text-black mt-3">Order date : {formatDate(orderData?.createdAt)}</Text>
         <View className="flex-row items-center content-center justify-start mt-3">
-          <Text className='text-[#6B6E82] text-16'>{orderData?.items?.length || 0} Items</Text>
+          <Text className="text-[#6B6E82] text-16">{orderData?.items?.length || 0} Items</Text>
           <View className="border-l h-[100%] border-[#CACCDA] mx-3" />
-          <Text className='text-black font-bold'>{orderData?.amount?.toFixed(2)} {orderData?.currencyUnit}</Text>
+          <Text className="text-black font-bold">
+            {orderData?.amount?.toFixed(2)} {orderData?.currencyUnit}
+          </Text>
         </View>
 
         {orderData?.items?.map((item, idx) => (
-          <Text className='text-black mt-3' key={idx}>{`${item.quantity}x Item ID: ${item.itemId.slice(0, 8)}...`}</Text>
+          <Text className="text-black mt-3" key={idx}>{`${
+            item.quantity
+          }x Item ID: ${item.itemId.slice(0, 8)}...`}</Text>
         ))}
         <Stepper orderStatus={orderData?.orderStatus} />
       </View>
 
-      <View className='border border-black-o-40 self-center rounded-3xl absolute bottom-8'>
-        <Text className='text-black font-bold py-2 px-10'>
-          Cancel
-        </Text>
+      <View className="border border-black-o-40 self-center rounded-3xl absolute bottom-8">
+        <Text className="text-black font-bold py-2 px-10">Cancel</Text>
       </View>
     </View>
   );
@@ -122,9 +127,9 @@ export default OrderDetails;
 
 const Stepper = ({ orderStatus }) => {
   const [dashedLineWidth, setDashedLineWidth] = useState(0);
-  
+
   // Determine which steps are active based on order status
-  const determineActiveSteps = (status) => {
+  const determineActiveSteps = status => {
     switch (status) {
       case 'New Order':
         return { orderPlaced: true, processing: false, orderReady: false };
@@ -137,7 +142,7 @@ const Stepper = ({ orderStatus }) => {
         return { orderPlaced: true, processing: false, orderReady: false };
     }
   };
-  
+
   const activeSteps = determineActiveSteps(orderStatus);
 
   const ProgressDot = ({ text, active, showDashed = true }: any) => {
@@ -180,7 +185,8 @@ const Stepper = ({ orderStatus }) => {
         onLayout={useCallback((event: any) => {
           const { width } = event.nativeEvent.layout;
           setDashedLineWidth(width / 4); //justify-evenly 3 dots means 4 sections
-        }, [])}>
+        }, [])}
+      >
         <ProgressDot text={'Order Placed'} active={activeSteps.orderPlaced} />
         <ProgressDot text={'Processing'} active={activeSteps.processing} />
         <ProgressDot text={'Order Ready'} active={activeSteps.orderReady} showDashed={false} />

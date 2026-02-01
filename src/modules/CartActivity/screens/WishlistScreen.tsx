@@ -7,28 +7,21 @@ import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
-import { productsApi } from '../../../api/products/products.api';
-import { useProductsWishlistInfiniteQuery } from '../../../api/products/products.query';
+import { productsApi } from '../../../services/products/products.api';
+import { useProductsWishlistInfiniteQuery } from '../../../services/products/products.query';
 
 const WishlistScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
 
   // Fetch wishlist data using useInfiniteQuery
-  const {
-    data,
-    isLoading,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    refetch
-  } = useProductsWishlistInfiniteQuery();
+  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
+    useProductsWishlistInfiniteQuery();
 
   // Function to handle remove from wishlist
-  const removeFromWishlist = async (wishlistId) => {
+  const removeFromWishlist = async wishlistId => {
     try {
-     await productsApi.removeFromWishList(wishlistId);
+      await productsApi.removeFromWishList(wishlistId);
       // Refetch the data after removal
       refetch();
     } catch (error) {
@@ -37,7 +30,7 @@ const WishlistScreen = () => {
   };
 
   // Function to get a valid image source
-  const getImageSource = (imageData) => {
+  const getImageSource = imageData => {
     // Check if imageData is an array and has items
     if (Array.isArray(imageData) && imageData.length > 0) {
       return { uri: imageData[0] };
@@ -51,28 +44,31 @@ const WishlistScreen = () => {
   };
 
   // Function to add item to cart
-  const handleAddToCart = (item) => {
+  const handleAddToCart = item => {
     const productData = item.product;
-    
-    dispatch(addToCart({
-      product: {
-        _id: productData.product._id,
-        name: productData.product.name || "Product",
-        image: Array.isArray(productData.image) && productData.image.length > 0 
-          ? productData.image[0] 
-          : 'https://picsum.photos/200',
-        shopId: productData.product.shop,
-      },
-      variant: {
-        _id: productData._id,
-        price: productData.price,
-        size: productData.size,
-        color: productData.color,
-        stock: productData.stock,
-      },
-      quantity: 1,
-    }));
-    
+
+    dispatch(
+      addToCart({
+        product: {
+          _id: productData.product._id,
+          name: productData.product.name || 'Product',
+          image:
+            Array.isArray(productData.image) && productData.image.length > 0
+              ? productData.image[0]
+              : 'https://picsum.photos/200',
+          shopId: productData.product.shop,
+        },
+        variant: {
+          _id: productData._id,
+          price: productData.price,
+          size: productData.size,
+          color: productData.color,
+          stock: productData.stock,
+        },
+        quantity: 1,
+      })
+    );
+
     toast.success('Item added to cart');
   };
 
@@ -90,7 +86,7 @@ const WishlistScreen = () => {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <Text className="text-red-500">Failed to load wishlist</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
           onPress={() => refetch()}
         >
@@ -115,34 +111,34 @@ const WishlistScreen = () => {
   // Render a wishlist item
   const renderWishlistItem = ({ item }) => {
     const product = item.product;
-    
+
     return (
       <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
-        <Image 
-          resizeMode="cover" 
+        <Image
+          resizeMode="cover"
           source={getImageSource(product.image)}
           className="w-36 h-36 rounded-lg"
         />
         <View className="flex-1 px-3 py-3">
           <Text numberOfLines={2} className="text-black font-semibold">
-            {product.product?.name || "Product"}
+            {product.product?.name || 'Product'}
           </Text>
           <Text className="text-gray-500">Price: {product.price || '1500 CFA'} CFA</Text>
           <Text className="text-gray-500">Size: {product.size || 'S'}</Text>
           <Text className="text-green-600 font-medium text-xs mt-1">
-            {product.stock > 0 ? "Still in stock" : "Out of stock"}
+            {product.stock > 0 ? 'Still in stock' : 'Out of stock'}
           </Text>
-          
+
           <View className="flex-row items-center justify-between mt-2">
-            <TouchableOpacity 
+            <TouchableOpacity
               className="p-2 px-3 bg-[#FF04F2] rounded-full"
               onPress={() => removeFromWishlist(item._id)}
             >
               <Favourite />
             </TouchableOpacity>
-            
+
             <View className="flex-row space-x-1">
-              <TouchableOpacity 
+              <TouchableOpacity
                 className="p-2 px-3 bg-gray-200 rounded-full"
                 onPress={() => handleAddToCart(item)}
                 disabled={product.stock <= 0}
@@ -164,7 +160,7 @@ const WishlistScreen = () => {
     <View className="flex-1 bg-white">
       <FlatList
         data={wishlistItems}
-        keyExtractor={(item) => item._id}
+        keyExtractor={item => item._id}
         renderItem={renderWishlistItem}
         onEndReached={() => {
           if (hasNextPage && !isFetchingNextPage) {

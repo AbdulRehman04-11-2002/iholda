@@ -14,9 +14,9 @@ import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavig
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../store/auth/userSelectors';
-import socketService from '../services/Socket';
+import socketService from '../services/client/Socket';
 import colors from '../theme/colors';
-import { useMinsUsageIncrementInfluenceQuery } from '../api/usage/usage.query';
+import { useMinsUsageIncrementInfluenceQuery } from '../services/usage/usage.query';
 
 import BottomTabsNavigator from './BottomTabsNavigator';
 import RequestReferenceStackNavigator from '../modules/requestReference/RequestReferenceNavigator';

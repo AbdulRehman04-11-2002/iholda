@@ -23,9 +23,9 @@ import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { setStoredTokens } from '../../../api/client/authToken';
-import { API_BASE_URL } from '../../../api/client/baseUrl';
-import { useSetReferralCodeMutation } from '../../../api/auth/auth.mutation';
+import { setStoredTokens } from '../../../services/client/authToken';
+import { API_BASE_URL } from '../../../services/client/baseUrl';
+import { useSetReferralCodeMutation } from '../../../services/auth/auth.mutation';
 
 const EnterReferralCodeScreen = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -144,7 +144,8 @@ const EnterReferralCodeScreen = ({ route }: any) => {
           <View
             className={
               'w-28 h-28 rounded-3xl border-4 border-white rotate-30 -left-8 top-2 bg-blue justify-center items-center'
-            }>
+            }
+          >
             <Text className="text-white text-36">?</Text>
           </View>
         </View>

@@ -50,12 +50,12 @@ import SendIcon from '../../../../assets/svg/sendIcon.svg';
 import HostModal from '../components/HostModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import { getImageLink } from '../helpers/imageHelpers';
-import { goLiveApi } from '../../../api/golive/golive.api';
-import { restaurantsApi } from '../../../api/restaurants/restaurants.api';
+import { goLiveApi } from '../../../services/golive/golive.api';
+import { restaurantsApi } from '../../../services/restaurants/restaurants.api';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import Crown from '../../../../assets/svg/crown.svg';
 import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
@@ -64,8 +64,8 @@ import CommentsActivity from '../components/CommentsActivity';
 import GiftActivity from '../components/GiftActivity';
 import { SellBrowseModal } from '../components/SellBrowseModal';
 import { toast } from 'sonner-native';
-import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
-import { useRestaurantMenuQuery } from '../../../api/restaurants/restaurants.query';
+import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
+import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 
 let joinLiveUsers = [
   {
@@ -88,7 +88,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
   const foodeItem = route?.params?.foodeItem;
   const menuID = route?.params?.menuID;
-  console.log(menuID, 'routeId')
+  console.log(menuID, 'routeId');
   const tokenOfAgora = route?.params?.tokenOfAgora;
   const { data } = useRestaurantMenuQuery(menuID);
   const menus = data?.data?.products || [];
@@ -191,9 +191,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     //       join();
     //     }, 3000);
     // }
-    return () => {
-     
-    };
+    return () => {};
   }, []);
 
   const setupVideoSDKEngineAndJoin = async (token?: any) => {
@@ -383,7 +381,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   // Define the leave method called after clicking the leave channel button
   const leave = async () => {
-    console.log('leaveEntered')
+    console.log('leaveEntered');
     try {
       // If this is the host, end the stream
       socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
@@ -416,7 +414,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   function showMessage(msg: string) {
     toast.info(msg);
   }
-
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -470,20 +467,17 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   useEffect(() => {
     // This effect will run whenever highlightMenuId or allMenus changes
-    const menuAlreadyHighlighted = allMenus.find(menu => menu?.isHighlighted)
+    const menuAlreadyHighlighted = allMenus.find(menu => menu?.isHighlighted);
     if (highlightMenuId && allMenus && allMenus.length > 0) {
       const highlightedItem = allMenus.find(menu => menu._id === highlightMenuId);
       setHighlightedItem(highlightedItem || null);
     } else if (menuAlreadyHighlighted) {
       const highlightedItem = allMenus.find(menu => menu?.isHighlighted);
       setHighlightedItem(highlightedItem);
-    }
-    else{
+    } else {
       setHighlightedItem(null);
     }
   }, [highlightMenuId, allMenus]);
-
-  
 
   const handleActivities = (activity: any) => {
     console.log('🚀 ~ handleActivities ~ activity:', activity);
@@ -500,7 +494,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     // console.log('🚀 ~ handleCowriesStream ~ cowries:', cowries);
     setCowriesCount(cowries?.cowriesCount);
     setMyAllActivityData((prev: any) => [...prev, cowries]);
-     console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
+    console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
   };
 
   const handleInviteCohost = (data: any) => {
@@ -513,7 +507,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const getAllMenu = (data: any) => {
     console.log(data, 'menuData');
-    console.log(data?.menuItems?.products, 'MenuItem')
+    console.log(data?.menuItems?.products, 'MenuItem');
     console.log(data?.menuItems?.products?.variants);
     setAllMenus(data?.menuItems?.products);
   };
@@ -550,7 +544,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     console.log('🚀 ~ listenAddMenu ~ data:', data);
     setAllMenus(data?.menu?.products);
   };
-  const listenHighlightMenu = (data) => {
+  const listenHighlightMenu = data => {
     console.log('🚀 ~ listenHighlightMenu ~ data:', data);
     if (data?.menu) {
       setHighlightMenuId(data?.menu?._id);
@@ -559,7 +553,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleOrderStatusUpdate = data => {
     console.log('🚀 ~ handleOrderStatusUpdate ~ data:', data);
-    setHighlightMenuId(data?.menu)
+    setHighlightMenuId(data?.menu);
     // Implementation to update UI based on order status changes
     // Could show a toast notification or update an orders list
   };
@@ -604,12 +598,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleJoinStream = async (data: any) => {
-     console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
+    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
     try {
-     
       if (isJoinedRef.current) return;
       // handleUserToken(user)
-      
+
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
         const response = await goLiveApi.agoraToken({
@@ -766,7 +759,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
       // socketService.initializeSocket(user?.accessToken)
       // If user is creator of the stream, emit create-stream event
-      console.log('join stream emit', channelName, user?._id)
+      console.log('join stream emit', channelName, user?._id);
       socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
         channelName: channelName,
         userId: user?._id,
@@ -782,10 +775,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       // Emit leave-stream when component unmounts
 
       if (agoraEngineRef?.current && isJoinedRef.current) {
-        leave()
+        leave();
         agoraEngineRef.current.removeAllListeners();
       }
-        
+
       // Clean up all listeners
       cleanupSocketListeners();
     };
@@ -876,7 +869,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     <ImageBackground
       className="flex-1 bg-black h-full w-full"
       style={isBackground ? { backgroundColor: isBackground } : { backgroundColor: 'transparent' }}
-      source={isBackground && require('../../../../assets/images/user-join.png')}>
+      source={isBackground && require('../../../../assets/images/user-join.png')}
+    >
       {isJoined ? (
         <>
           {isViewer && remoteUids?.length !== 0 && selectedRemoteUser && (
@@ -931,7 +925,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                         <Text
                           className={`text-white text-[9.51px] ${
                             isViewer && 'ml-[5.72px]'
-                          } text-center`}>
+                          } text-center`}
+                        >
                           {item?.user?.userName}
                         </Text>
                         {/* )
@@ -941,7 +936,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                       {isViewer && !followed ? (
                         <TouchableOpacity
                           onPress={followUnfollowUser}
-                          className="bg-[#52C3FF] ml-[5.72px] rounded-[24px] py-[4px] px-[10px]">
+                          className="bg-[#52C3FF] ml-[5.72px] rounded-[24px] py-[4px] px-[10px]"
+                        >
                           <Text className="font-medium text-[8px] text-white">Follow</Text>
                         </TouchableOpacity>
                       ) : (
@@ -974,7 +970,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               onPress={() => {
                 // setIsViewRanking(true)
               }}
-              className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]">
+              className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]"
+            >
               <Text className="text-white">
                 {(dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0)}
               </Text>
@@ -1017,7 +1014,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                 transform: [{ scale: likeScale }],
                 opacity: likeOpacity,
                 zIndex: 1000,
-              }}>
+              }}
+            >
               <AntDesign name="heart" color="red" size={80} />
             </Animated.View>
           )}
@@ -1029,10 +1027,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               isSeller={isSeller}
               btnText={isViewer ? 'Items' : 'Inventory'}
               highlightMenu={hightlightMenu}
-              isViewer= {isViewer}
+              isViewer={isViewer}
               navigation={navigation}
               highlightedItem={highlightedItem}
-              chanelName= {channelName}
+              chanelName={channelName}
             />
           )}
           {/* add comment Messaeg ui  */}
@@ -1090,7 +1088,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               <TouchableOpacity
                 onPress={() => {
                   setShowSwipeBtn(!ShowSwipeBtn);
-                }}>
+                }}
+              >
                 <CommentsBubble width={30} height={30} />
                 <Text className="text-white text-8">comment</Text>
               </TouchableOpacity>
@@ -1101,15 +1100,15 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         {ShowSwipeBtn && isViewer ? (
           <SwipeButton
             onToggle={(state: boolean) => {
-                  //consider only true and neglect false
-                  if (!!state){
-                    highlightMenuId ?  navigation.navigate('ProductDetailsModal',{productId:highlightMenuId, channelName}) :
-
-                toast.error('No Item is displaying');
-
+              //consider only true and neglect false
+              if (!!state) {
+                highlightMenuId
+                  ? navigation.navigate('ProductDetailsModal', {
+                      productId: highlightMenuId,
+                      channelName,
+                    })
+                  : toast.error('No Item is displaying');
               }
-                
-                
             }}
           />
         ) : (
@@ -1150,14 +1149,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
         {!isViewer ? (
           !inputFocus && (
-            <TouchableOpacity onPress={() => {
-                                switchMic(isMicEnabled);
-                              }}>
-                              {isMicEnabled ? (
-                                <Ionicons name="mic-circle-outline" color="white" size={35} />
-                              ) : (
-                                <Mic />
-                              )}
+            <TouchableOpacity
+              onPress={() => {
+                switchMic(isMicEnabled);
+              }}
+            >
+              {isMicEnabled ? (
+                <Ionicons name="mic-circle-outline" color="white" size={35} />
+              ) : (
+                <Mic />
+              )}
             </TouchableOpacity>
           )
         ) : (
@@ -1216,7 +1217,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         isVisible={isBrowseModal}
         setIsVisible={setIsBrowseModal}
       />
-      
+
       <SendFruit
         isVisibleSendFruit={isVisibleSendFruit}
         setIsVisibleSendFruit={setIsVisibleSendFruit}
@@ -1277,7 +1278,7 @@ const ProductsVerticalList = ({
   highlightedItem,
   isViewer,
   navigation,
-  chanelName
+  chanelName,
 }: any) => {
   const [isCollapsed, setIsCollapsed] = useState(true);
   const COMPONENT_WIDTH = SCREEN_WIDTH * (1 / 3) - SPACING;
@@ -1294,7 +1295,10 @@ const ProductsVerticalList = ({
         key={index}
         onPress={() => {
           if (isViewer) {
-            navigation.navigate('ProductDetailsModal', {productId: item?._id, channelName:chanelName})
+            navigation.navigate('ProductDetailsModal', {
+              productId: item?._id,
+              channelName: chanelName,
+            });
           } else {
             setIsFoodProductModal(true);
           }
@@ -1302,7 +1306,8 @@ const ProductsVerticalList = ({
         style={{
           ...styles.itemContainer,
           ...(isDiplay && { borderWidth: 4, borderColor: '#00A423', marginBottom: 5 }),
-        }}>
+        }}
+      >
         <Image source={{ uri: getImageLink(item?.photos?.[0]?.mediaId) }} style={styles.image} />
         <Text style={styles.text}>{`00${index + 1}`}</Text>
       </TouchableOpacity>
@@ -1318,7 +1323,8 @@ const ProductsVerticalList = ({
           zIndex: 2,
           height: isCollapsed ? (inputFocus ? '90%' : '70%') : '90%',
           bottom: 50,
-        }}>
+        }}
+      >
         <TouchableOpacity onPress={toogleCollapse} activeOpacity={0.7}>
           <View
             style={{
@@ -1327,19 +1333,22 @@ const ProductsVerticalList = ({
               borderWidth: 1,
               borderColor: '#fefefe',
               padding: 5,
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: '#fff',
                 alignSelf: 'center',
-              }}>
+              }}
+            >
               {btnText}
             </Text>
           </View>
           <View
             style={{
               alignSelf: 'center',
-            }}>
+            }}
+          >
             <Entypo name={isCollapsed ? 'chevron-up' : 'chevron-down'} size={30} color="#fff" />
           </View>
         </TouchableOpacity>
@@ -1368,7 +1377,8 @@ const ProductsVerticalList = ({
               borderTopColor: '#fff',
               borderBottomColor: '#fff',
               marginBottom: SPACING,
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: '#fff',
@@ -1380,7 +1390,8 @@ const ProductsVerticalList = ({
                 paddingHorizontal: SPACING,
                 paddingVertical: 3,
                 borderRadius: 100,
-              }}>
+              }}
+            >
               Displaying
             </Text>
             {renderItem({ item: highlightedItem, index: 0, isDiplay: true })}

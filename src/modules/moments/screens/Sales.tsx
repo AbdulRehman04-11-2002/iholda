@@ -11,7 +11,7 @@ import React, { useEffect } from 'react';
 import Header from '../../../components/Header/Header';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useSelector } from 'react-redux';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 
 const buttonText = [
   {
@@ -98,11 +98,13 @@ const Sales = ({ navigation }: any) => {
               onPress={() => setIsActiveText('pending')}
               className={`${
                 isActiveText === 'pending' && 'bg-[#000]'
-              } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}>
+              } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}
+            >
               <Text
                 className={`font-medium text-[16.67px] text-[#A8A8A8] ${
                   isActiveText === 'pending' && 'text-white'
-                }`}>
+                }`}
+              >
                 Pending Orders
               </Text>
             </TouchableOpacity>
@@ -110,11 +112,13 @@ const Sales = ({ navigation }: any) => {
               onPress={() => setIsActiveText('completed')}
               className={`${
                 isActiveText === 'completed' && 'bg-[#00B2EB]'
-              } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}>
+              } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}
+            >
               <Text
                 className={`font-medium text-[16.67px] text-[#A8A8A8] ${
                   isActiveText === 'completed' && 'text-white'
-                }`}>
+                }`}
+              >
                 Complete Orders
               </Text>
             </TouchableOpacity>
@@ -123,7 +127,8 @@ const Sales = ({ navigation }: any) => {
             {isActiveText === 'Complete Orders' ? (
               <View
                 style={styles.shadowProp}
-                className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center">
+                className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center"
+              >
                 <View className="gap-[12px]">
                   <Text className="text-black text-[12px] font-Regular">Number of Sales</Text>
                   <Text className="text-black text-[24px] font-Regular">
@@ -140,7 +145,8 @@ const Sales = ({ navigation }: any) => {
             ) : (
               <View
                 style={styles.shadowProp}
-                className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center">
+                className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center"
+              >
                 <View className="gap-[12px]">
                   <Text className="text-black text-[12px] font-Regular">Total Commission</Text>
                   <Text className="text-black text-[24px] font-Regular">
@@ -173,11 +179,13 @@ const Sales = ({ navigation }: any) => {
                         item?.id === '4' ? 'px-[14.5px]' : 'px-[40px]'
                       } py-[12px] rounded-[62px] ${
                         item?.id === isSelectButton ? 'bg-[#00B2EB]' : 'border border-[#A8A8A8]'
-                      } justify-center items-center`}>
+                      } justify-center items-center`}
+                    >
                       <Text
                         className={`font-medium text-[12.5px] ${
                           item?.id === isSelectButton ? 'text-[#424242]' : ' text-[#A8A8A8]'
-                        }`}>
+                        }`}
+                      >
                         {item?.text}
                       </Text>
                     </TouchableOpacity>

@@ -19,8 +19,8 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { formatNumberInUnits } from '../containers/Community';
 import Screen from '../../../components/Screen';
-import { useExchangeApplesMutation } from '../../../api/profile/profile.mutation';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { useExchangeApplesMutation } from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const numberData = [
   {
@@ -165,7 +165,7 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
   };
 
   return (
-    <Screen background='#f6f6f6'>
+    <Screen background="#f6f6f6">
       <View className="py-8 px-5">
         <View className="flex-row items-center justify-between">
           <Fontisto name="arrow-left-l" size={25} onPress={() => navigation.goBack()} />
@@ -239,7 +239,8 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
                 <TouchableOpacity
                   key={item.id}
                   onPress={() => handleValues(item?.item?.toString?.())}
-                  className="bg-white h-20 w-20 rounded-full justify-center items-center mb-1 flex-row">
+                  className="bg-white h-20 w-20 rounded-full justify-center items-center mb-1 flex-row"
+                >
                   {item?.icon ? (
                     item?.dot ? (
                       <Entypo name="dot-single" size={24} />
@@ -255,7 +256,8 @@ const FriendTreeCalculateScreen = ({ navigation }: any) => {
             <View className="my-5 justify-center items-center">
               <TouchableOpacity
                 onPress={handleConvert}
-                className="justify-center items-center bg-[#006cff] w-[70%] py-4 px-5 rounded-lg">
+                className="justify-center items-center bg-[#006cff] w-[70%] py-4 px-5 rounded-lg"
+              >
                 <Text className={`${text({ type: 'r16' })} text-white font-black`}>Swap</Text>
               </TouchableOpacity>
             </View>

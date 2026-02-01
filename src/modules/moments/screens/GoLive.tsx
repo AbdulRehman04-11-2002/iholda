@@ -18,10 +18,15 @@ import SellLiveModal from '../components/SellLiveModal';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import { useDispatch } from 'react-redux';
-import { setChannelName, setStreamCreatedBy, setStreamId, setStreamToken } from '../../../store/golive';
+import {
+  setChannelName,
+  setStreamCreatedBy,
+  setStreamId,
+  setStreamToken,
+} from '../../../store/golive';
 import { toast } from 'sonner-native';
-import socketService from '../../../services/Socket';
-import { useLinkedBusinessesQuery } from '../../../api/moments/moments.query';
+import socketService from '../../../services/client/Socket';
+import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
 
 const GoLive = ({ navigation, route }: any) => {
   console.log('🚀 ~ GoLive ~ route:', route.params);
@@ -40,70 +45,65 @@ const GoLive = ({ navigation, route }: any) => {
   const device = devices;
   const dispatch = useDispatch();
   const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
-   useEffect(() => {
-     socketService.on('create-stream', (data: any) => {
-        console.log('🚀 ~ GoliveCameraStart ~ data:', data);
-         //   dispatch(setChannelName(response?.data?.channelName));
+  useEffect(() => {
+    socketService.on('create-stream', (data: any) => {
+      console.log('🚀 ~ GoliveCameraStart ~ data:', data);
+      //   dispatch(setChannelName(response?.data?.channelName));
       //   dispatch(setStreamToken(response?.data?.streamToken));
       //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
       //   dispatch(setStreamId(response?.data?._id));
-      console.log(data?.golive, 'Golivedata')
-        if (data?.golive?.channelName) {
-         
-          dispatch(setChannelName(data?.golive?.channelName));
-          dispatch(setStreamToken(data?.golive?.streamToken));
-          dispatch(setStreamCreatedBy(data?.golive?.createdBy));
-          dispatch(setStreamId(data?.golive?._id));
-          if(data?.golive?.streamType === 'sell'){
-            navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
-          }
-          else {
-            navigation.navigate('GoLiveCountDown', { menuID });
-          }
-          
+      console.log(data?.golive, 'Golivedata');
+      if (data?.golive?.channelName) {
+        dispatch(setChannelName(data?.golive?.channelName));
+        dispatch(setStreamToken(data?.golive?.streamToken));
+        dispatch(setStreamCreatedBy(data?.golive?.createdBy));
+        dispatch(setStreamId(data?.golive?._id));
+        if (data?.golive?.streamType === 'sell') {
+          navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+        } else {
+          navigation.navigate('GoLiveCountDown', { menuID });
         }
-        else{
-          console.log('setUpError')
-        }
-      });
-    }, []);
+      } else {
+        console.log('setUpError');
+      }
+    });
+  }, []);
 
   const getAllLinkedSTore = async () => {
-      try {
-        const result = await linkedBusinessesQuery.refetch();
-        const linkedStore = result.data?.data ?? [];
-        if (linkedStore.length) {
-          navigation.navigate('LinkStore', {
-            linkedStore,
-          });
-        }
-        } catch (error: any) {
-          console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
-      
-        let errorMessage = 'Something went wrong';
-      
-        try {
-          const parsedError = JSON.parse(error.message);
-          errorMessage = parsedError.message || errorMessage;
-        } catch (parseError) {
-          // fallback if error.message isn't a JSON string
-          errorMessage = error.message || errorMessage;
-        }
-      
-        toast.error('Error', {
-          description: errorMessage,
-          position: 'bottom-center',
-          duration: 3000,
+    try {
+      const result = await linkedBusinessesQuery.refetch();
+      const linkedStore = result.data?.data ?? [];
+      if (linkedStore.length) {
+        navigation.navigate('LinkStore', {
+          linkedStore,
         });
       }
-      
-    };
+    } catch (error: any) {
+      console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
+
+      let errorMessage = 'Something went wrong';
+
+      try {
+        const parsedError = JSON.parse(error.message);
+        errorMessage = parsedError.message || errorMessage;
+      } catch (parseError) {
+        // fallback if error.message isn't a JSON string
+        errorMessage = error.message || errorMessage;
+      }
+
+      toast.error('Error', {
+        description: errorMessage,
+        position: 'bottom-center',
+        duration: 3000,
+      });
+    }
+  };
 
   const CreatGoLive = async () => {
-	     if(activeButton === ''){
-	          toast.error('Please select type of live casual or sell', { duration: 3000 });
-	          return;
-	        }
+    if (activeButton === '') {
+      toast.error('Please select type of live casual or sell', { duration: 3000 });
+      return;
+    }
     const data = {
       text: liveTextValue,
       visibility: 'Public',
@@ -111,7 +111,6 @@ const GoLive = ({ navigation, route }: any) => {
     };
 
     socketService.emit('create-stream', data);
-    
   };
 
   React.useEffect(() => {
@@ -157,7 +156,6 @@ const GoLive = ({ navigation, route }: any) => {
     };
     console.log('🚀 ~ CreatSellLive ~ data:', data);
     socketService.emit('create-stream', data);
-
   };
 
   return (
@@ -185,7 +183,8 @@ const GoLive = ({ navigation, route }: any) => {
           {!sellLive ? (
             <TouchableOpacity
               onPress={CreatGoLive}
-              className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center">
+              className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center"
+            >
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black">Go Live</Text>
             </TouchableOpacity>
@@ -195,7 +194,8 @@ const GoLive = ({ navigation, route }: any) => {
                 // navigate('GoLiveCountDown', { foodeItem })
                 CreatSellLive();
               }}
-              className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center">
+              className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center"
+            >
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
             </TouchableOpacity>
@@ -204,7 +204,8 @@ const GoLive = ({ navigation, route }: any) => {
             <TouchableOpacity
               onPress={() => {
                 setActiveButton('Casual');
-              }}>
+              }}
+            >
               <Text className={`text-[#383838] ${activeButton === 'Casual' && 'text-white'}`}>
                 Casual
               </Text>
@@ -215,7 +216,8 @@ const GoLive = ({ navigation, route }: any) => {
                 // setIsVisibleSellLiveModal(true);
                 setCreatorModal(true);
                 setActiveButton('Sell');
-              }}>
+              }}
+            >
               <Text className={`text-[#383838] ${activeButton === 'Sell' && 'text-white'}`}>
                 Sell
               </Text>

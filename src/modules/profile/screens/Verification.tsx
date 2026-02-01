@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useRoute } from '@react-navigation/native';
 import Screen from '../../../components/Screen';
-import { useVerificationStatusQuery } from '../../../api/profile/profile.query';
+import { useVerificationStatusQuery } from '../../../services/profile/profile.query';
 
 const Verification = () => {
   const { user } = useSelector(userSelector);

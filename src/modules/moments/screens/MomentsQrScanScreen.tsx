@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  StyleSheet,
-  ScrollView,
-  Text,
-  View,
-  ActivityIndicator,
-  AppState,
-} from 'react-native';
+import { StyleSheet, ScrollView, Text, View, ActivityIndicator, AppState } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
@@ -31,7 +24,7 @@ import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import LocationErrorMOdal from '../components/LocationErrorModal';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserUpdateActions } from '../../settings/hooks/useUserUpdateActions';
-import { usePostMeetupFromQrMutation } from '../../../api/moments/moments.mutation';
+import { usePostMeetupFromQrMutation } from '../../../services/moments/moments.mutation';
 import { toast } from 'sonner-native';
 
 const throttle = (func: any, delay: number) => {

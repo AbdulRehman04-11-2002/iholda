@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View, ScrollView} from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, ScrollView } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { text } from '../../../theme/text';
 import Entypo from 'react-native-vector-icons/Entypo';
@@ -6,7 +6,7 @@ import HarvestCapacityandSpeedModal from '../components/friendTree/HarvestCapaci
 import { toast } from 'sonner-native';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
-import {setUser, selectUser } from '../../../store/userDataSlice';
+import { setUser, selectUser } from '../../../store/userDataSlice';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import UpgradeHarvestButton from '../../../../assets/svg/UpgradeHarvestButton.svg';
@@ -19,14 +19,14 @@ import {
   useHarvestApplesMutation,
   useUpgradeHarvestCapacityMutation,
   useUpgradeHarvestSpeedMutation,
-} from '../../../api/profile/profile.mutation';
-import { getApiErrorMessage } from '../../../api/client/error';
-import { profileKeys } from '../../../api/profile/profile.keys';
+} from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
+import { profileKeys } from '../../../services/profile/profile.keys';
 
 enum HARVESTING_MESSAGE {
-STARTED = '',
-PROGRESS = 'Harvesting already in progress',
-COMPLETED = 'Harvesting completed'
+  STARTED = '',
+  PROGRESS = 'Harvesting already in progress',
+  COMPLETED = 'Harvesting completed',
 }
 
 const Harvesting = ({ navigation }: any) => {
@@ -34,7 +34,7 @@ const Harvesting = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { TreeData: treeData }: any = params || {};
   const [TreeData, setTreeData] = useState(treeData);
-  console.log("treeeeData",TreeData)
+  console.log('treeeeData', TreeData);
   const userData = useSelector(selectUser);
 
   const [isModalvisible, setIsmodalVisible] = React.useState(false);
@@ -43,7 +43,7 @@ const Harvesting = ({ navigation }: any) => {
   const [formattedTime, setFormattedTime] = React.useState('00:00:00');
   const [isTimerActive, setIsTimerActive] = useState(false); // State to track if the timer is active
   const intervalIdRef = React.useRef<any>(null); // Ref to store the interval ID
-  
+
   const {
     _id: treeId,
     harvestCapacity: HARVEST_CAPACITY,
@@ -69,7 +69,7 @@ const Harvesting = ({ navigation }: any) => {
       END_TIME,
       TreeData
     );
-    handleTimer()
+    handleTimer();
     return () => clearInterval(intervalIdRef?.current); // Cleanup on unmount
   }, [START_TIME, END_TIME]);
 
@@ -94,10 +94,10 @@ const Harvesting = ({ navigation }: any) => {
         const currentTime = new Date().getTime();
 
         if (currentTime >= endTime) {
-          const response:any = await harvestMutation.mutateAsync();
-          if(response?.message !== HARVESTING_MESSAGE.COMPLETED || progress === 100){
+          const response: any = await harvestMutation.mutateAsync();
+          if (response?.message !== HARVESTING_MESSAGE.COMPLETED || progress === 100) {
             // backend timer not completed do not set progress completed
-            return
+            return;
           }
           // Timer completed
           setProgress(100);
@@ -126,13 +126,13 @@ const Harvesting = ({ navigation }: any) => {
           .padStart(2, '0');
         setFormattedTime(`${hours}:${minutes}:${seconds}`);
       }, 5000);
-    }else if(START_TIME && !END_TIME) {
-        setProgress(100);
-        setFormattedTime('00:00:00');
-        setIsTimerActive(false);
-        return;
+    } else if (START_TIME && !END_TIME) {
+      setProgress(100);
+      setFormattedTime('00:00:00');
+      setIsTimerActive(false);
+      return;
     }
-  }
+  };
 
   const handleModal = () => {
     setIsmodalVisible(true);
@@ -188,12 +188,14 @@ const Harvesting = ({ navigation }: any) => {
 
   const handleCollectApples = async () => {
     try {
-      const response :any = await collectApplesMutation.mutateAsync();
+      const response: any = await collectApplesMutation.mutateAsync();
       console.log(response, 'response');
       if (response?.statusCode === 200) {
         setTreeData(response?.data);
         queryClient.setQueryData(profileKeys.treeById(treeId), response);
-        dispatch(setUserInfo({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
+        dispatch(
+          setUserInfo({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES })
+        );
         dispatch(setUser({ ...userData, appleCount: userData?.appleCount + HARVESTABLE_APPLES }));
         toast.success('Successfully collected all of the apples');
       }
@@ -202,7 +204,7 @@ const Harvesting = ({ navigation }: any) => {
       toast.error(getApiErrorMessage(error));
     }
   };
- const disableCollectAll:any =  progress !== 100 || !HARVESTABLE_APPLES || isTimerActive
+  const disableCollectAll: any = progress !== 100 || !HARVESTABLE_APPLES || isTimerActive;
   return (
     <Screen>
       <View className="pt-2 pb-2 px-5">
@@ -225,9 +227,9 @@ const Harvesting = ({ navigation }: any) => {
               Harvest capacity: {`${HARVESTED_APPLES_COUNT}/${HARVEST_CAPACITY}`}
             </Text>
             {/* {HARVEST_CAPACITY === 1500 && ( */}
-              <Pressable onPress={handleModal} className="mb-1.5 mx-1">
-                <UpgradeHarvestButton />
-              </Pressable>
+            <Pressable onPress={handleModal} className="mb-1.5 mx-1">
+              <UpgradeHarvestButton />
+            </Pressable>
             {/* )} */}
           </View>
           <View className="border h-5 rounded-md">
@@ -274,9 +276,11 @@ const Harvesting = ({ navigation }: any) => {
             </View>
             <Text className={`text-[24px] text-center text-gray-500`}>Harvested</Text>
           </View>
-          <Pressable style={{opacity:disableCollectAll?0.45:1}} onPress={handleCollectApples}
-           disabled={disableCollectAll}
-           >
+          <Pressable
+            style={{ opacity: disableCollectAll ? 0.45 : 1 }}
+            onPress={handleCollectApples}
+            disabled={disableCollectAll}
+          >
             <CollectAllButton />
           </Pressable>
         </View>

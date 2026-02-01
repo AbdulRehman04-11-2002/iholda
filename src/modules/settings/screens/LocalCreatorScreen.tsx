@@ -7,8 +7,8 @@ import NoticeCardModal from '../components/NoticModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { referencesApi } from '../../../api/references/references.api';
-import { useLocalCreatorQuery } from '../../../api/references/references.query';
+import { referencesApi } from '../../../services/references/references.api';
+import { useLocalCreatorQuery } from '../../../services/references/references.query';
 
 const LocalCreatorScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -36,8 +36,8 @@ const LocalCreatorScreen = ({ navigation }: any) => {
       }
     }
   };
-  console.log(data, 'basicData')
-  const { metCount, cp, localReviewCount, followersCount }:any = data ? data.data : {};
+  console.log(data, 'basicData');
+  const { metCount, cp, localReviewCount, followersCount }: any = data ? data.data : {};
 
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
@@ -57,7 +57,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
           status={user?.isCommunityVerified !== 'verified' ? '' : 'completed'}
           crossIcon={true}
           title={'Community verification'}
-          onPress={()=>navigation.navigate('CommunityVerification')}
+          onPress={() => navigation.navigate('CommunityVerification')}
         />
         <StatusBarItem
           spacing={5}
@@ -111,7 +111,8 @@ const LocalCreatorScreen = ({ navigation }: any) => {
               <TouchableOpacity
                 className={`py-[12.27px] px-[90px] rounded-[38px] bg-[#dbdbda]`}
                 onPress={handleSubmit}
-                disabled={user?.isLocalCreator !== 'enable'}>
+                disabled={user?.isLocalCreator !== 'enable'}
+              >
                 <Text className="text-[18.4px] tracking-[0.71px] text-white text-center">
                   Apply
                 </Text>
@@ -134,7 +135,8 @@ const LocalCreatorScreen = ({ navigation }: any) => {
         onpress={() => setCommunityPoints(false)}
         visible={communityPoints}
         onClose={() => setCommunityPoints(false)}
-        onpress2={() => {setCommunityPoints(false);
+        onpress2={() => {
+          setCommunityPoints(false);
           navigation.navigate('Community');
         }}
         title="Notice!"

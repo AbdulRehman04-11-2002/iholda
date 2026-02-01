@@ -24,8 +24,8 @@ import { getImageLink } from '../helpers/imageHelpers';
 import { useEffect, useState } from 'react';
 import { Restaurant } from '../../../modules/restaurants/types';
 import { locationPermission } from '../../../utils/permissions';
-import { useCurrentUserProfileQuery } from '../../../api/auth/auth.query';
-import { useNearbyRestaurantsQuery } from '../../../api/restaurants/restaurants.query';
+import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
+import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
 
 const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [moments, setMoments] = useState<Restaurant[]>([]);
@@ -96,34 +96,31 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
       contentContainerStyle={{
         paddingTop: top + 16,
         paddingBottom: bottom === 0 ? 16 : bottom,
-      }}>
+      }}
+    >
       <Text
         className={text({
           type: 'b44',
           class: 'text-white-o-70 text-center px-10 mb-3',
-        })}>
+        })}
+      >
         All Done!
       </Text>
       <Text
         className={text({
           type: 'r16',
           class: 'text-white text-center px-10 mb-3',
-        })}>
+        })}
+      >
         You met {matchedUser?.user.userName} in person{' '}
         {!matchedUser?.metBefore ? 'for the first time' : ''}.
       </Text>
       <View className="flex-row self-center mb-2 mt-4">
         <View className="overflow-hidden border-white rounded-2xl border-4  -rotate-30 ">
-          <Image
-            source={{ uri: data?.data?.user.photo }}
-            className="w-16 h-16"
-          />
+          <Image source={{ uri: data?.data?.user.photo }} className="w-16 h-16" />
         </View>
         <View className="overflow-hidden border-white  rounded-2xl border-4 -left-8 top-2 rotate-30">
-          <Image
-            source={{ uri: matchedUser?.user_profile_image.image }}
-            className="w-16 h-16"
-          />
+          <Image source={{ uri: matchedUser?.user_profile_image.image }} className="w-16 h-16" />
         </View>
       </View>
       <View className="h-3 bg-white rounded-full overflow-hidden  my-8 mx-10">
@@ -148,7 +145,8 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
           renderItem={({ item }) => (
             <TouchableOpacity
               onPress={() => onPressRestaurant(item)}
-              style={{ width: width / 2.1, marginRight: 15 }}>
+              style={{ width: width / 2.1, marginRight: 15 }}
+            >
               <View style={styles.image} className="rounded-3xl overflow-hidden border-4 mr-10">
                 <Image
                   resizeMode="cover"
@@ -159,7 +157,8 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
               <View className="flex-row justify-between px-2">
                 <Text
                   style={{ width: '70%' }}
-                  className={text({ type: 'r16', class: 'text-white' })}>
+                  className={text({ type: 'r16', class: 'text-white' })}
+                >
                   {item?.name}
                 </Text>
                 <Text className={text({ type: 'b16', class: 'text-white' })}>

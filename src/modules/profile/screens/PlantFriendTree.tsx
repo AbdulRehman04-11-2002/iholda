@@ -11,10 +11,9 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { selectUser } from '../../../store/userDataSlice';
 import AcceptAndPlant from '../../../../assets/svg/AcceptAndPlant.svg';
 import Screen from '../../../components/Screen';
-import { useAlreadyMetLast7DaysQuery } from '../../../api/profile/profile.query';
-import { usePlantSeedMutation } from '../../../api/profile/profile.mutation';
-import { getApiErrorMessage } from '../../../api/client/error';
-
+import { useAlreadyMetLast7DaysQuery } from '../../../services/profile/profile.query';
+import { usePlantSeedMutation } from '../../../services/profile/profile.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const PlantFriendTree = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -27,7 +26,11 @@ const PlantFriendTree = ({ navigation }: any) => {
   //consts
   const USER_ID = user?._id;
   const OTHER_USER_ID = notification?.sender?._id;
-  const alreadyMetQuery = useAlreadyMetLast7DaysQuery(USER_ID, OTHER_USER_ID, !!USER_ID && !!OTHER_USER_ID);
+  const alreadyMetQuery = useAlreadyMetLast7DaysQuery(
+    USER_ID,
+    OTHER_USER_ID,
+    !!USER_ID && !!OTHER_USER_ID
+  );
   const ALREADY_MET = alreadyMetQuery.data?.data?.met === true;
   const OTHER_USER_NAME = notification?.sender?.firstName;
 
@@ -48,20 +51,20 @@ const PlantFriendTree = ({ navigation }: any) => {
         otherUserId: OTHER_USER_ID,
       });
       setIsModal(!isModal);
-    } catch (error:any) {
+    } catch (error: any) {
       const errorMessage = getApiErrorMessage(error);
       toast.error(errorMessage);
     }
   };
 
-  const handleOncloseModal =() =>{
-    navigation.navigate("ActivityStack")
-    setIsModal(false)
-  }
+  const handleOncloseModal = () => {
+    navigation.navigate('ActivityStack');
+    setIsModal(false);
+  };
 
   return (
     <Screen>
-      <FreindTreeHeader label={ALREADY_MET? "Start a friend tree":"Plant a friend tree"} />
+      <FreindTreeHeader label={ALREADY_MET ? 'Start a friend tree' : 'Plant a friend tree'} />
       <View className="flex-1">
         <View className="mt-1 px-8 items-center">
           <Text className={`${text({ type: 'r12' })} text-center`}>
@@ -94,22 +97,24 @@ const PlantFriendTree = ({ navigation }: any) => {
           <View className="w-full h-2 bg-[#537c2b]" />
           <View className="w-full h-40 mb-3 bg-[#3c1f1b]" />
         </View>
-       
+
         <View className="justify-end flex-1 mt-5 mb-3 ">
           <View className="items-center px-8 gap-4">
-            <Pressable
-              onPress={handleModal}>
-              <AcceptAndPlant/>
+            <Pressable onPress={handleModal}>
+              <AcceptAndPlant />
             </Pressable>
-           { ALREADY_MET?
-            <Text className={`${text({ type: 'r10' })} text-center text-[#9d9d9d]`}>
-            The seed you receive when you meet someone new is damaged within 7 days if not planted on time.
-          </Text>:
-           <Text className={`${text({ type: 'r10' })} text-center text-[#9d9d9d]`}>
-              Because you both haven’t met physically,{' '}
-              <Text className="font-black text-[#7b7b7b]">50cp</Text> will be deducted from both
-              your accounts and will be refunded when you meet each other.
-            </Text>}
+            {ALREADY_MET ? (
+              <Text className={`${text({ type: 'r10' })} text-center text-[#9d9d9d]`}>
+                The seed you receive when you meet someone new is damaged within 7 days if not
+                planted on time.
+              </Text>
+            ) : (
+              <Text className={`${text({ type: 'r10' })} text-center text-[#9d9d9d]`}>
+                Because you both haven’t met physically,{' '}
+                <Text className="font-black text-[#7b7b7b]">50cp</Text> will be deducted from both
+                your accounts and will be refunded when you meet each other.
+              </Text>
+            )}
           </View>
         </View>
       </View>
@@ -121,7 +126,7 @@ const PlantFriendTree = ({ navigation }: any) => {
         modalText={`Your friend tree has now been planted and it will be fun to watch it grow as your friendship with ${OTHER_USER_NAME} grows. It should start producing soon. Click on learn more to see how to grow your tree.`}
         buttonText="Close"
         buttonText1="Learn More"
-        onPressButton={()=>handleOncloseModal()}
+        onPressButton={() => handleOncloseModal()}
         onPressButton1={() => {
           navigation.navigate('HealthFriendTree', { notification, treeId });
           setIsModal(false);

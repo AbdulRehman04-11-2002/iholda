@@ -20,7 +20,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import Icons from '../../../components/Icons';
 import { setSendRequestList, setUserList } from '../../../store/golive';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 
 interface Props {
   isVisible: boolean;
@@ -40,11 +40,11 @@ export const SendRequestModal = ({
   const [sendInvite, setSendInvite] = useState(false);
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
   const { channelName } = useSelector((state: any) => state.goLive);
-  
+
   // CORRECTION: Explicitly type the state and initialize it
   const [receiverName, setReceiver] = useState<string | undefined>(undefined);
-  
-  const [sentStatus, setSentStatus] = useState<number[]>([]); 
+
+  const [sentStatus, setSentStatus] = useState<number[]>([]);
   const { user } = useSelector(userSelector);
   const { sendRequestList } = useSelector((state: any) => state.goLive);
   const { userList } = useSelector((state: any) => state.goLive);
@@ -53,12 +53,12 @@ export const SendRequestModal = ({
   const invitCohost = async (receiver: string) => {
     // CORRECTION: Directly set the receiver as a string
     setReceiver(receiver);
-    
+
     try {
       socketService.emit('invite-cohost', {
         channelName: channelName,
         userId: user?._id,
-        receiver: receiver
+        receiver: receiver,
       });
     } catch (error) {
       console.log('🚀 ~ invitCohost ~ error:', error);
@@ -68,12 +68,12 @@ export const SendRequestModal = ({
   const handleInviteCohost = (response: any) => {
     console.log('Receiver Name:', receiverName);
     console.log('Response:', response);
-    
+
     if (response && receiverName) {
       const updatedUserList = userList?.map((user: any) => {
         return user?._id === receiverName ? { ...user, isInvited: true } : user;
       });
-      
+
       dispatch(setUserList(updatedUserList));
       dispatch(setSendRequestList(receiverName));
     }
@@ -82,7 +82,7 @@ export const SendRequestModal = ({
   useEffect(() => {
     // Add event listener for socket
     socketService.on('invite-cohost', handleInviteCohost);
-    
+
     // Cleanup listener on component unmount
     return () => {
       socketService.removeListener('invite-cohost', handleInviteCohost);
@@ -91,8 +91,7 @@ export const SendRequestModal = ({
 
   const renderItem = useCallback(
     ({ item: e, index }: any) => (
-      <TouchableOpacity
-        className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-4 mt-4 items-center justify-between pr-4">
+      <TouchableOpacity className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-4 mt-4 items-center justify-between pr-4">
         <View className="flex-row items-center">
           <Image
             source={{ uri: e?.photo }}
@@ -108,7 +107,8 @@ export const SendRequestModal = ({
           className={`${
             e?.isInvited ? 'bg-[#E2E2E2]' : 'bg-[#00A423]'
           } rounded-md w-[77px] justify-center items-center py-1`}
-          onPress={() => invitCohost(e?._id)}>
+          onPress={() => invitCohost(e?._id)}
+        >
           <Text className={`${e?.isInvited ? 'text-black' : 'text-white'}`}>
             {e?.isInvited ? 'Sent' : 'Invite'}
           </Text>
@@ -129,7 +129,8 @@ export const SendRequestModal = ({
         setIsVisible(false);
         setIsVisibleLiveRequest(false);
       }}
-      className="justify-end m-0">
+      className="justify-end m-0"
+    >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white w-full p-[20px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View className="flex-row justify-between items-center">
@@ -137,7 +138,8 @@ export const SendRequestModal = ({
               onPress={() => {
                 setIsVisible(false);
                 setIsVisibleLiveRequest(false);
-              }}>
+              }}
+            >
               <Icons.CrossIcon color="#000" />
             </TouchableOpacity>
             <Text className="text-[15px] font-bold text-black leading-[16] tracking-[0.2]">

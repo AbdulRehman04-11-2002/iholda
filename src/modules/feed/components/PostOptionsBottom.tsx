@@ -13,8 +13,8 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { useDeleteUserPostMutation } from '../../../api/feed/feed.mutation';
-import { useDeleteMetMutation } from '../../../api/met/met.mutation';
+import { useDeleteUserPostMutation } from '../../../services/feed/feed.mutation';
+import { useDeleteMetMutation } from '../../../services/met/met.mutation';
 
 interface Props {
   backdropDisappearsIndex?: number;

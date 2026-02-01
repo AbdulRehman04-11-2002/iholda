@@ -5,9 +5,9 @@ import Icons from '../../../components/Icons';
 import { SendRequestModal } from './SendRequestModal';
 import { useSelector } from 'react-redux';
 import { getImageLink } from '../helpers/imageHelpers';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { goLiveApi } from '../../../api/golive/golive.api';
+import { goLiveApi } from '../../../services/golive/golive.api';
 const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => {
   const [isVisible, setIsVisible] = React.useState(false);
   const [isLiveRequest, setIsLiveRequest] = React.useState(false);
@@ -15,36 +15,35 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
   const { user }: any = useSelector(userSelector);
   const { channelName } = useSelector((state: any) => state.goLive);
 
-  useEffect(()=> {
-    socketService.on('get-pending-requests', handlePendingRequests)
-  },[])
+  useEffect(() => {
+    socketService.on('get-pending-requests', handlePendingRequests);
+  }, []);
 
-  const handlePendingRequests = (data:any) => {
-      console.log(data?.pendingRequests, 'pendingReqss')
+  const handlePendingRequests = (data: any) => {
+    console.log(data?.pendingRequests, 'pendingReqss');
     if (data?.pendingRequests?.length > 0) {
-        setPendingRequest(data?.pendingRequests || []);
-        setIsLiveRequest(true);
-      } else {
-        setIsLiveRequest(false);
-      }
-  }
+      setPendingRequest(data?.pendingRequests || []);
+      setIsLiveRequest(true);
+    } else {
+      setIsLiveRequest(false);
+    }
+  };
 
   const acceptRequestUser = async (id: string) => {
     const sender = id;
-    
+
     try {
-    
-    socketService.emit('accept-request', {
-      channelName: channelName,
-      sender: sender,
-      userId: user?.id
-    })
-     setPendingRequest((prevState: any[]) =>
-             prevState.filter((request: any) => request._id !== sender)
-          );
-     } catch (error) {
-       console.log('🚀 ~ acceptRequestUser ~ error:', error);
-     }
+      socketService.emit('accept-request', {
+        channelName: channelName,
+        sender: sender,
+        userId: user?.id,
+      });
+      setPendingRequest((prevState: any[]) =>
+        prevState.filter((request: any) => request._id !== sender)
+      );
+    } catch (error) {
+      console.log('🚀 ~ acceptRequestUser ~ error:', error);
+    }
   };
   const rejectRequestUser = async (id: string) => {
     const sender = id;
@@ -64,7 +63,8 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
     ({ item: e }: any) => (
       <TouchableOpacity
         // onPress={() => onPressItem(e)}
-        className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-1 mt-4 items-center justify-between">
+        className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-1 mt-4 items-center justify-between"
+      >
         <View className="flex-row items-center">
           <Image
             source={{ uri: e?.photo }}
@@ -78,12 +78,14 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
         <View className="flex-row items-center gap-2">
           <TouchableOpacity
             className="bg-[#eeeeee] rounded-md w-[77px] justify-center items-center py-1"
-            onPress={() => rejectRequestUser(e?._id)}>
+            onPress={() => rejectRequestUser(e?._id)}
+          >
             <Text className="text-black text-[11.2px]">Reject</Text>
           </TouchableOpacity>
           <TouchableOpacity
             className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
-            onPress={() => acceptRequestUser(e?._id)}>
+            onPress={() => acceptRequestUser(e?._id)}
+          >
             <Text className="text-white text-[11.2px]">Accept</Text>
           </TouchableOpacity>
         </View>
@@ -98,13 +100,11 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
 
   const getAllPendingRequest = async () => {
     try {
-
       socketService.emit('get-pending-requests', {
         channelName: channelName,
-        userId: user?._id
-      })
+        userId: user?._id,
+      });
       // console.log('🚀 ~ getAllPendingRequest ~ response:', response?.data?.pendingRequests);
-      
     } catch (error) {
       // console.log('🚀 ~ getAllPendingRequest ~ error:', error);
     }
@@ -114,7 +114,8 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
       isVisible={isVisibleLiveRequest}
       //   onBackdropPress={() => setIsVisible(false)}
       //   onBackButtonPress={() => setIsVisible(false)}
-      className="justify-end m-0">
+      className="justify-end m-0"
+    >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white w-full py-[20px]  px-[10px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View className="flex-row items-center w-full">
@@ -150,7 +151,8 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
               </Text>
               <TouchableOpacity
                 className="mt-40 bg-black rounded-full w-[174px] justify-center items-center py-[11px]"
-                onPress={() => setIsVisible(true)}>
+                onPress={() => setIsVisible(true)}
+              >
                 <Text className="text-white text-[13px]">Send Invite</Text>
               </TouchableOpacity>
             </View>

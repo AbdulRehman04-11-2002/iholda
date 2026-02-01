@@ -50,10 +50,10 @@ import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
 import Union from '../../../../assets/svg/Union.svg';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import HostModal from '../components/HostModal';
-import { goLiveApi } from '../../../api/golive/golive.api';
+import { goLiveApi } from '../../../services/golive/golive.api';
 import RequestSentModal from '../components/RequestSentModal';
 import { useDispatch, useSelector } from 'react-redux';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import CommentsActivity from '../components/CommentsActivity';
@@ -67,8 +67,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Dimensions } from 'react-native';
 import CardSheet from '../components/CardSheet';
 import ReachargeSheet from '../components/RechargeSheet';
-import { useUserFollowersQuery } from '../../../api/profile/profile.query';
-import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
+import { useUserFollowersQuery } from '../../../services/profile/profile.query';
+import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
 
 const LiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
@@ -147,10 +147,7 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   useEffect(() => {
     const users =
-      followersPayload?.data?.users ??
-      followersPayload?.data?.data ??
-      followersPayload?.data ??
-      [];
+      followersPayload?.data?.users ?? followersPayload?.data?.data ?? followersPayload?.data ?? [];
 
     if (!Array.isArray(users) || !users.length) return;
 
@@ -701,15 +698,15 @@ const LiveScreen = ({ navigation, route }: any) => {
     // Stream interaction events
     socketService.removeListener(
       `${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}-${channelName}`,
-      handleNewLikes,
+      handleNewLikes
     );
     socketService.removeListener(
       `${GOLIVE_SOCKETS_EVENTS.SEND_COMMENT}-${channelName}`,
-      handleMyNewComments,
+      handleMyNewComments
     );
     socketService.removeListener(
       `${GOLIVE_SOCKETS_EVENTS.ACTIVITIES}-${channelName}`,
-      handleActivities,
+      handleActivities
     );
 
     // Cowries (virtual currency) events
@@ -961,12 +958,12 @@ const LiveScreen = ({ navigation, route }: any) => {
                 <ScrollView contentContainerStyle={{ alignItems: 'flex-end' }}>
                   <FlatList
                     data={[dataForCohost.host].concat(
-                      dataForCohost.cohost?.map((cohost: any) => cohost.user) || [],
+                      dataForCohost.cohost?.map((cohost: any) => cohost.user) || []
                     )}
                     keyExtractor={item => item?._id}
                     renderItem={({ item }) => {
                       const joinedUser = agoraEngineRef.current?.getUserInfoByUserAccount(
-                        item?._id,
+                        item?._id
                       );
                       console.log('userJoined', item?._id);
                       const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0; // Default to 0 if ID not found
@@ -979,7 +976,7 @@ const LiveScreen = ({ navigation, route }: any) => {
                               'userJoined.....',
                               joinedUser,
                               selectedRemoteUser,
-                              item?._id,
+                              item?._id
                             );
                           }}
                           className={`w-[76.08px] z-40 mt-2 h-[118.4px] rounded-[4px] justify-center items-center border border-gray-300`}

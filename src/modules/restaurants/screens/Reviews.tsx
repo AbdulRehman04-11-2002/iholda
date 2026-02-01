@@ -19,7 +19,7 @@ import { useDispatch } from 'react-redux';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedPost } from '../../../store/restaurant/restaurantSlice';
 import Icon from 'react-native-vector-icons/Entypo';
-import { ratingApi } from '../../../api/rating/rating.api';
+import { ratingApi } from '../../../services/rating/rating.api';
 
 type ReviewType = 'all' | 'service' | 'food' | 'hygiene';
 
@@ -102,12 +102,14 @@ export default function Reviews({ id = '' }) {
                 elevation: 3,
 
                 backgroundColor: reviewType === c ? '#0584fa' : '#f2f2f2',
-              }}>
+              }}
+            >
               <Text
                 className={text({
                   type: 'm16',
                   class: `text-center ${reviewType !== c ? 'text-black' : 'text-white'} capitalize`,
-                })}>
+                })}
+              >
                 {c}
               </Text>
             </TouchableOpacity>
@@ -133,7 +135,8 @@ export default function Reviews({ id = '' }) {
                   dispatch(setSelectedPost({ video: c.post, rating: c.star }));
                   navigation.navigate('Feed');
                 }}
-                className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3">
+                className="h-[200] w-[150] rounded-md overflow-hidden justify-center items-center mt-2 mr-3"
+              >
                 {c.post.media[0]?.mediaType?.includes('video') ? (
                   <View className="absolute h-full w-full">
                     <Video
@@ -193,7 +196,8 @@ export default function Reviews({ id = '' }) {
                   dispatch(setSelectedPost({ video: c.post, rating: c.star }));
                   navigation.navigate('Feed');
                 }}
-                className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3">
+                className="h-[280] flex-1 rounded overflow-hidden justify-center items-center mt-2 mr-3"
+              >
                 {/* <TouchableOpacity
               onPress={() => {
                 dispatch(setSelectedPost({ video: c.post, rating: c.star }));
@@ -256,7 +260,8 @@ export default function Reviews({ id = '' }) {
             visible={isModalVisible}
             animationType="slide"
             onRequestClose={toggleModal}
-            style={{ backgroundColor: 'black' }}>
+            style={{ backgroundColor: 'black' }}
+          >
             <View style={{ flex: 1 }}>
               <View style={{ flex: 1 }}>
                 <View style={{ alignSelf: 'flex-end' }}>
@@ -265,7 +270,8 @@ export default function Reviews({ id = '' }) {
                       marginHorizontal: 16,
                       marginVertical: 16,
                     }}
-                    onPress={toggleModal}>
+                    onPress={toggleModal}
+                  >
                     <Ionicons name="close-a" size={20} color="black" />
                   </TouchableOpacity>
                 </View>

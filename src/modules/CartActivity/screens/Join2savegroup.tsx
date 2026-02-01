@@ -4,9 +4,9 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
-import { productsApi } from '../../../api/products/products.api';
+import { productsApi } from '../../../services/products/products.api';
 import { toast } from 'sonner-native';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 interface Group {
   id: string;
@@ -34,10 +34,10 @@ const Join2SaveGroupScreen = () => {
       // Check the correct response structure: response.data.joinToSave (array)
       if (response.status && response.data && response.data.joinToSave) {
         const joinToSaveGroups = response.data.joinToSave;
-        
+
         // Filter out groups where creator is null (those should show modal instead)
         const availableGroups = joinToSaveGroups.filter((group: any) => group.creator !== null);
-        
+
         if (availableGroups.length === 0) {
           setGroups([]);
           return;
@@ -53,7 +53,7 @@ const Join2SaveGroupScreen = () => {
           const users = group.users || [];
           const condition = group.product?.discount?.condition || '2p';
           const totalSlots = parsePeopleCount(condition);
-          
+
           return {
             id: group._id,
             profiles: users.length,
@@ -62,10 +62,10 @@ const Join2SaveGroupScreen = () => {
               user.photo ? { uri: user.photo } : { uri: 'https://i.pravatar.cc/150?img=1' }
             ),
             usernames: users.map((user: any) => user.userName || user.email || 'User'),
-            userIds: users.map((user: any) => user._id)
+            userIds: users.map((user: any) => user._id),
           };
         });
-        
+
         setGroups(groupsData);
       } else {
         setGroups([]);
@@ -89,7 +89,7 @@ const Join2SaveGroupScreen = () => {
     try {
       setLoading(true);
       const response: any = await productsApi.joinToSaveGroup(groupId, shopId);
-      
+
       if (response.status) {
         // Successfully joined the group
         toast.success('You have successfully joined the group!');
@@ -155,7 +155,7 @@ const Join2SaveGroupScreen = () => {
         </View>
       ) : (
         <ScrollView>
-          {groups.map((group) => (
+          {groups.map(group => (
             <View
               key={group.id}
               className="flex-row items-center bg-green-100 rounded-lg px-2 p-3 mb-4"

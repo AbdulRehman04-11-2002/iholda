@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
-import { productsApi } from '../../../api/products/products.api';
+import { productsApi } from '../../../services/products/products.api';
 import { toast } from 'sonner-native';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const Join2SaveCartScreen = ({ route, navigation }: any) => {
   const { productData, selectedVariant, joinToSaveId } = route.params;
@@ -55,7 +55,9 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
 
       // Add safer navigation with optional chaining and fallback
       if (response.status && response.joinToSaveItem) {
-        toast.success(typeof response?.message === 'string' ? response.message : 'Joined successfully');
+        toast.success(
+          typeof response?.message === 'string' ? response.message : 'Joined successfully'
+        );
         navigation.navigate('Join2SaveGroupScreen', {
           selectedVariant: selectedVariant?._id,
         });

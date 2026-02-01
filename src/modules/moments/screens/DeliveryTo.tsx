@@ -1,4 +1,14 @@
-import { FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View, ActivityIndicator, StatusBar } from 'react-native';
+import {
+  FlatList,
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  ActivityIndicator,
+  StatusBar,
+} from 'react-native';
 import React, { useState, useEffect, useCallback } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
@@ -9,33 +19,33 @@ import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/chec
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { RootState } from '../../../store/store';
 import { BackHandler } from 'react-native';
-import { useFollowingInfiniteQuery } from '../../../api/moments/moments.query';
+import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 
-const DeliveryTo = ({route}) => {
+const DeliveryTo = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const {productId} = route?.params
+  const { productId } = route?.params;
   // Get user data from Redux store
   const { id, avatar } = useSelector(userCommonInformationSelector);
   const { user } = useSelector(userSelector);
   const savedSelectedUserId = useSelector((state: RootState) => state.checkout.selectedUserId);
   const savedSelectedUser = useSelector((state: RootState) => state.checkout.selectedUser);
-  
+
   // Local state
   const [localSelectedUserId, setLocalSelectedUserId] = useState(null); // Initialize as null
   const [localSelectedUser, setLocalSelectedUser] = useState(null); // Initialize as null
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
-  
+
   // Debounce search query
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery);
     }, 500);
-    
+
     return () => clearTimeout(timer);
   }, [searchQuery]);
-  
+
   // Fetch following users data using useInfiniteQuery
   const {
     data,
@@ -45,7 +55,7 @@ const DeliveryTo = ({route}) => {
     hasNextPage,
     isFetchingNextPage,
     refetch,
-    isFetching
+    isFetching,
   } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
 
   // Handle back button press
@@ -54,7 +64,7 @@ const DeliveryTo = ({route}) => {
       const handleBackPress = () => {
         navigation.navigate('ProductDetailsModal', {
           localSelectedUser: localSelectedUser || null,
-          productId: productId
+          productId: productId,
         });
         return true;
       };
@@ -70,7 +80,7 @@ const DeliveryTo = ({route}) => {
   );
 
   // Handle selecting a user
-  const handleSelectUser = (user) => {
+  const handleSelectUser = user => {
     setLocalSelectedUserId(user._id);
     setLocalSelectedUser(user);
   };
@@ -79,33 +89,34 @@ const DeliveryTo = ({route}) => {
   const handleConfirmSelection = () => {
     navigation.navigate('ProductDetailsModal', {
       localSelectedUser: localSelectedUser || null,
-      productId:productId
+      productId: productId,
     });
   };
 
   // Flatten all pages data
   const followingUsers = data?.pages.flatMap((page: any) => page?.data?.users ?? []) || [];
-  
+
   // Combine current user with following users for the list
   const allUsers = [
-    { 
-      _id: id, 
-      userName: 'Me', 
-      photo: avatar || 'https://i.pravatar.cc/100?img=1' 
+    {
+      _id: id,
+      userName: 'Me',
+      photo: avatar || 'https://i.pravatar.cc/100?img=1',
     },
-    ...followingUsers
+    ...followingUsers,
   ];
 
   // Render a user item
   const renderItem = ({ item }) => {
     const isSelected = localSelectedUserId === item._id;
-    
+
     return (
       <TouchableOpacity
         onPress={() => handleSelectUser(item)}
         className={`flex-row py-3 rounded-lg mt-2 items-center justify-between px-4 ${
           isSelected && 'bg-[#F8F8F8]'
-        }`}>
+        }`}
+      >
         <View className="flex-row items-center">
           <Image
             source={{ uri: item.photo || 'https://i.pravatar.cc/100?img=1' }}
@@ -120,9 +131,7 @@ const DeliveryTo = ({route}) => {
             isSelected ? 'bg-[#30C04F]' : 'bg-white border border-gray-300'
           }`}
         >
-          <Text 
-            className={`${isSelected ? 'text-white' : 'text-gray-600'} text-xs font-medium`}
-          >
+          <Text className={`${isSelected ? 'text-white' : 'text-gray-600'} text-xs font-medium`}>
             {isSelected ? 'SELECTED' : 'SELECT'}
           </Text>
         </TouchableOpacity>
@@ -149,7 +158,7 @@ const DeliveryTo = ({route}) => {
   return (
     <View className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" backgroundColor="white" />
-      
+
       <View className="bg-white py-5 w-full rounded-t-3xl h-full">
         {/* Header */}
         <View className="flex-row justify-between items-center mx-4 mb-2">
@@ -166,7 +175,7 @@ const DeliveryTo = ({route}) => {
         </View>
 
         <View className="my-4 h-[1px] bg-gray-300" />
-        
+
         {/* Search Bar */}
         <View className="mx-4 mb-2">
           <TextInput
@@ -182,7 +191,7 @@ const DeliveryTo = ({route}) => {
             </View>
           )}
         </View>
-        
+
         {/* User List */}
         {isLoading ? (
           <View className="flex-1 justify-center items-center">
@@ -191,7 +200,7 @@ const DeliveryTo = ({route}) => {
         ) : (
           <FlatList
             data={allUsers}
-            keyExtractor={(item) => item._id}
+            keyExtractor={item => item._id}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
             onEndReached={() => {
@@ -212,16 +221,14 @@ const DeliveryTo = ({route}) => {
             onRefresh={refetch}
           />
         )}
-        
+
         {/* Confirm Button */}
         <View className="p-4 border-t border-gray-200">
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={handleConfirmSelection}
             className="bg-red-500 p-4 rounded-full"
           >
-            <Text className="text-white text-center font-bold">
-              Confirm Selection
-            </Text>
+            <Text className="text-white text-center font-bold">Confirm Selection</Text>
           </TouchableOpacity>
         </View>
       </View>

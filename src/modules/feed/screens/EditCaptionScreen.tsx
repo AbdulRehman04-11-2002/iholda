@@ -15,8 +15,8 @@ import { getVideoLink, getImageLink } from '../../moments/helpers/imageHelpers';
 import Icons from '../../../components/Icons';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
 import { toast } from 'sonner-native';
-import { feedApi } from '../../../api/feed/feed.api';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { feedApi } from '../../../services/feed/feed.api';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 const EditPostCaptionScreen = ({ route }) => {
   const navigation = useNavigation();

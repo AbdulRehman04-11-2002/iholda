@@ -1,24 +1,18 @@
 import React from 'react';
 import Header from '../../../components/Header/Header';
-import {CustomReferenceButton} from '../../../modules/requestReference/components/CustomReferenceButton';
-import {useMemo, useState} from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  TextInput,
-} from 'react-native';
-import {RadioButton} from 'react-native-radio-buttons-group';
-import {height} from '../../../utils/helpers';
+import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
+import { useMemo, useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { RadioButton } from 'react-native-radio-buttons-group';
+import { height } from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Button from '../../../components/Button';
 import { toast } from 'sonner-native';
-import { useReportPostMutation } from '../../../api/feed/feed.mutation';
+import { useReportPostMutation } from '../../../services/feed/feed.mutation';
 
-export default function ReportPost({navigation, route}: any) {
+export default function ReportPost({ navigation, route }: any) {
   const isSmallScreen = height < 700;
-  const {mutate, isPending: isLoading} = useReportPostMutation();
+  const { mutate, isPending: isLoading } = useReportPostMutation();
 
   const postId = route?.params?.postId;
   const otherUser = route?.params?.otherUser;
@@ -61,7 +55,7 @@ export default function ReportPost({navigation, route}: any) {
         value: 'Other',
       },
     ],
-    [],
+    []
   );
 
   const [selectedId, setSelectedId] = useState('');
@@ -70,7 +64,7 @@ export default function ReportPost({navigation, route}: any) {
     if (isLoading) return;
 
     const reason = radioButtons.find(e => e.id === selectedId)?.value ?? '';
-    const reqObj: any = {reason};
+    const reqObj: any = { reason };
     if (otherUser) reqObj['reportedUser'] = otherUser._id;
     else reqObj['post'] = postId;
 
@@ -88,29 +82,28 @@ export default function ReportPost({navigation, route}: any) {
 
   return (
     <ScrollView
-      contentContainerStyle={{flexGrow: 1, backgroundColor: 'white'}}
-      showsVerticalScrollIndicator={false}>
+      contentContainerStyle={{ flexGrow: 1, backgroundColor: 'white' }}
+      showsVerticalScrollIndicator={false}
+    >
       <View className="flex-1 px-6">
         <Header
           onPressLeft={navigation.goBack}
           showBackIcon
           leftComponent={<Icons.CrossIcon />}
           centerComponent={
-            <Text style={{fontSize: 16, fontWeight: '700', marginTop: 2}}>
+            <Text style={{ fontSize: 16, fontWeight: '700', marginTop: 2 }}>
               Report {otherUser ? 'user' : 'content'}
             </Text>
           }
         />
-        <View
-          className={`flex-1 justify-between mt-14 ${
-            isSmallScreen ? 'mb-24' : 'mb-36'
-          }`}>
+        <View className={`flex-1 justify-between mt-14 ${isSmallScreen ? 'mb-24' : 'mb-36'}`}>
           <View className="gap-4">
             {radioButtons.map(button => (
               <TouchableOpacity
                 onPress={() => setSelectedId(button.id)}
                 key={button.id}
-                className="flex-row items-center rounded-2xl ">
+                className="flex-row items-center rounded-2xl "
+              >
                 <RadioButton
                   id={button.id}
                   selected={selectedId === button.id}
@@ -123,7 +116,7 @@ export default function ReportPost({navigation, route}: any) {
             {selectedId === '7' ? (
               <View className="px-8 pt-2">
                 <TextInput
-                  style={{textAlignVertical: 'top'}}
+                  style={{ textAlignVertical: 'top' }}
                   multiline={true}
                   numberOfLines={10}
                   placeholder="Type details here"
@@ -142,14 +135,12 @@ export default function ReportPost({navigation, route}: any) {
             <Button
               title="Report"
               type="borderedSolid"
-              extraStyles={{borderWidth: 5, borderColor: 'white', width: '70%'}}
+              extraStyles={{ borderWidth: 5, borderColor: 'white', width: '70%' }}
               isLoading={isLoading}
               // onPress={navigation.goBack}
               onPress={reportPost}
               disabled={selectedId === ''}
-              customContainer={`self-center mt-20 ${
-                selectedId === '' && ' opacity-40'
-              } `}
+              customContainer={`self-center mt-20 ${selectedId === '' && ' opacity-40'} `}
             />
           </View>
         </View>

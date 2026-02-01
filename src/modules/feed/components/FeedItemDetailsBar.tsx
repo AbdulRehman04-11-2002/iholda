@@ -6,7 +6,7 @@ import { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
-import { useToggleFollowUserMutation } from '../../../api/profile/profile.mutation';
+import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
 
 type FeedItemDetailsBarProps = {
   dispatch: any;

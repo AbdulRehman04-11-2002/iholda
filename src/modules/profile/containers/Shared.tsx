@@ -7,7 +7,10 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
 import { useNavigation } from '@react-navigation/native';
-import { useMetAndFriendRankQuery, useMetsForUsersQuery } from '../../../api/profile/profile.query';
+import {
+  useMetAndFriendRankQuery,
+  useMetsForUsersQuery,
+} from '../../../services/profile/profile.query';
 
 const Shared = ({
   userId,
@@ -150,7 +153,8 @@ const SharedItem = ({ item, loginUserId }: { item: any; loginUserId: string }) =
             className={text({
               type: 'r12',
               class: 'mt-2 font-bold text-gray-500',
-            })}>
+            })}
+          >
             <Text className="font-normal">{item?.location?.address}</Text>
           </Text>
         </View>

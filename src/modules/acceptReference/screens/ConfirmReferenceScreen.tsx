@@ -8,9 +8,9 @@ import { useSelector } from 'react-redux';
 import { text } from '../../../theme/text';
 import { height } from '../../../utils/helpers';
 import { useRoute } from '@react-navigation/native';
-import { referencesApi } from '../../../api/references/references.api';
-import { treeApi } from '../../../api/profile/profile.api';
-import { getApiErrorMessage } from '../../../api/client/error';
+import { referencesApi } from '../../../services/references/references.api';
+import { treeApi } from '../../../services/profile/profile.api';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();

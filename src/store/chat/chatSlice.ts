@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { chatApi } from '../../api/chat/chat.api';
+import { chatApi } from '../../services/chat/chat.api';
 
 export const fetchChats = createAsyncThunk(
   'chat/fetchChats',

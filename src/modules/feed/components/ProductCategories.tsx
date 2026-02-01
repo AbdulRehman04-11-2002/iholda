@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { FlatList, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import colors from '../../../theme/colors';
-import { useCategoriesQuery } from '../../../api/categories/categories.query';
+import { useCategoriesQuery } from '../../../services/categories/categories.query';
 
 const ProductCategories = ({ onSelectCategory, selectedCategoryId }) => {
   const { data: categories, isLoading } = useCategoriesQuery({
@@ -12,10 +12,7 @@ const ProductCategories = ({ onSelectCategory, selectedCategoryId }) => {
   });
 
   // Add "All" category at the beginning
-  const allCategories = categories ? [
-    { _id: null, name: 'For you' },
-    ...categories
-  ] : [];
+  const allCategories = categories ? [{ _id: null, name: 'For you' }, ...categories] : [];
 
   if (isLoading) {
     return (
@@ -31,7 +28,7 @@ const ProductCategories = ({ onSelectCategory, selectedCategoryId }) => {
         data={allCategories}
         horizontal
         showsHorizontalScrollIndicator={false}
-        keyExtractor={(item) => item._id || 'all'}
+        keyExtractor={item => item._id || 'all'}
         renderItem={({ item }) => (
           <TouchableOpacity
             className={`px-4 py-1 mx-[1px] rounded-full ${

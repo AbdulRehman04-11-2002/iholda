@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../components/BusinessCardModal';
-import socketService from '../../../services/Socket';
+import socketService from '../../../services/client/Socket';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 
@@ -50,14 +50,15 @@ const RequestBusinessSent = ({ navigation, route }: any) => {
       </View>
       <View className="pt-[92px]">
         <Text className={'text-center text-[14px] px-[30px] text-[#00000066]'}>
-          Your request have now been submitted to {response?.data?.name}. You will receive a confirmation
-          when they respond.
+          Your request have now been submitted to {response?.data?.name}. You will receive a
+          confirmation when they respond.
         </Text>
       </View>
       <View className="flex-1 items-center justify-end mb-[80.47px]">
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          className="rounded-[38px] border-[5px] border-[#389DD6] py-[12.27px] px-[50px] justify-center items-center">
+          className="rounded-[38px] border-[5px] border-[#389DD6] py-[12.27px] px-[50px] justify-center items-center"
+        >
           <Text className="text-[18.4px] tracking-[0.71px] text-black">Close</Text>
         </TouchableOpacity>
       </View>

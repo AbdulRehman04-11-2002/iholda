@@ -9,12 +9,12 @@ import {
   FlatList,
   StatusBar,
   ActivityIndicator,
-  BackHandler
+  BackHandler,
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
-import { useFollowingInfiniteQuery } from '../../../api/moments/moments.query';
+import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 
 const FriendSelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -23,22 +23,22 @@ const FriendSelectScreen = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const navigation = useNavigation();
-  
+
   // Debounce search query to avoid too many API calls
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchQuery(searchQuery);
     }, 500);
-    
+
     return () => clearTimeout(timer);
   }, [searchQuery]);
-  
+
   // Handle navigation back
   const handleNavigateBack = useCallback(() => {
     navigation.navigate('CheckoutScreen', { friendId: selectedUserId, friendData: selectedUser });
     return true;
   }, [navigation, selectedUserId, selectedUser]);
-  
+
   // Set up back button handler
   useFocusEffect(
     useCallback(() => {
@@ -58,7 +58,7 @@ const FriendSelectScreen = () => {
     hasNextPage,
     isFetchingNextPage,
     refetch,
-    isFetching
+    isFetching,
   } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
 
   // Refetch when search query changes
@@ -67,7 +67,7 @@ const FriendSelectScreen = () => {
   }, [debouncedSearchQuery, refetch]);
 
   // Handle selecting a user
-  const handleSelectUser = (user) => {
+  const handleSelectUser = user => {
     setSelectedUserId(user._id);
     setSelectedUser(user);
   };
@@ -79,38 +79,38 @@ const FriendSelectScreen = () => {
 
   // Flatten all pages data
   const followingUsers = data?.pages.flatMap((page: any) => page?.data?.users ?? []) || [];
-  
+
   // Create a user object for myself
-  const myUserData = { 
-    _id: id, 
-    userName: 'Me', 
-    photo: avatar || 'https://i.pravatar.cc/100?img=1' 
+  const myUserData = {
+    _id: id,
+    userName: 'Me',
+    photo: avatar || 'https://i.pravatar.cc/100?img=1',
   };
-  
+
   // Set initial selected user to myself if not set
   useEffect(() => {
     if (!selectedUser && id) {
       setSelectedUser(myUserData);
     }
   }, [id]);
-  
+
   // Combine current user with following users for the list
   const allUsers = [myUserData, ...followingUsers];
 
   // Render a user item
   const renderUserItem = ({ item }) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       className="flex-row items-center justify-between px-4 py-2"
       onPress={() => handleSelectUser(item)}
     >
       <View className="flex-row items-center">
-        <Image 
-          source={{ uri: item.photo || 'https://i.pravatar.cc/100?img=1' }} 
-          className="w-10 h-10 rounded-full mr-3" 
+        <Image
+          source={{ uri: item.photo || 'https://i.pravatar.cc/100?img=1' }}
+          className="w-10 h-10 rounded-full mr-3"
         />
         <Text className="text-base font-medium">{item?.userName}</Text>
       </View>
-      
+
       {selectedUserId === item._id ? (
         <View className="bg-green-600 px-3 py-1 rounded-full">
           <Text className="text-white text-xs font-medium">SELECTED</Text>
@@ -122,7 +122,7 @@ const FriendSelectScreen = () => {
       )}
     </TouchableOpacity>
   );
-  
+
   // Empty list component
   const renderEmptyList = () => (
     <View className="flex-1 justify-center items-center py-10">
@@ -142,10 +142,10 @@ const FriendSelectScreen = () => {
   return (
     <View className="flex-1 bg-white">
       <StatusBar barStyle="dark-content" backgroundColor="white" />
-      
+
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full">
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={handleNavigateBack}
           className="pr-4 flex-row items-center absolute left-4 z-10"
         >
@@ -154,7 +154,7 @@ const FriendSelectScreen = () => {
         </TouchableOpacity>
         <Text className="text-[18px] font-medium flex-1 text-center">Select Friend</Text>
       </View>
-      
+
       {isLoading && !isFetchingNextPage && !debouncedSearchQuery ? (
         <View className="flex-1 justify-center items-center bg-white">
           <ActivityIndicator size="large" color="#FF04F2" />
@@ -162,7 +162,7 @@ const FriendSelectScreen = () => {
       ) : isError ? (
         <View className="flex-1 justify-center items-center bg-white">
           <Text className="text-red-500">Failed to load friends list</Text>
-          <TouchableOpacity 
+          <TouchableOpacity
             className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
             onPress={() => refetch()}
           >
@@ -186,11 +186,11 @@ const FriendSelectScreen = () => {
               </View>
             )}
           </View>
-          
+
           {/* User List */}
           <FlatList
             data={allUsers}
-            keyExtractor={(item) => item._id}
+            keyExtractor={item => item._id}
             renderItem={renderUserItem}
             showsVerticalScrollIndicator={false}
             onEndReached={() => {
@@ -210,16 +210,14 @@ const FriendSelectScreen = () => {
             refreshing={isLoading}
             onRefresh={refetch}
           />
-          
+
           {/* Confirm Button */}
           <View className="p-4 border-t border-gray-200">
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={handleConfirmSelection}
               className="bg-red-500 p-4 rounded-full"
             >
-              <Text className="text-white text-center font-bold">
-                Confirm Selection
-              </Text>
+              <Text className="text-white text-center font-bold">Confirm Selection</Text>
             </TouchableOpacity>
           </View>
         </>

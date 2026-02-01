@@ -58,7 +58,7 @@ import ProductDetail from '../modules/restaurants/screens/ProductDetail';
 import MyCart from '../modules/restaurants/screens/MyCart';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
-import { setChannelName, setStreamRole, setStreamToken } from '../store/golive';
+import { setChannelName, setIsDeepLink, setStreamRole, setStreamToken } from '../store/golive';
 import ProductDetailScreen from '../modules/feed/screens/ProductDetailScreen';
 import { ShopActivity } from '../modules/CartActivity/ShopActivityStack';
 import CheckoutScreen from '../modules/CartActivity/screens/CheckoutScreen';
@@ -491,7 +491,4 @@ export default function MainNavigator({ fcmToken }: any) {
       <DeletePostModal />
     </>
   );
-}
-function setIsDeepLink(arg0: boolean): any {
-  throw new Error('Function not implemented.');
 }

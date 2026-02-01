@@ -29,7 +29,7 @@ import {
   AudienceLatencyLevelType,
   RtcSurfaceView,
 } from 'react-native-agora';
-import { appId, channelName, SPACING, uid } from '../../../utils/constants';
+import { appId, SPACING, uid } from '../../../utils/constants';
 import { sH, sW } from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Comments from '../components/Comments';
@@ -113,6 +113,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [isJoined, setIsJoined] = useState(false); // Whether the local user has joined the channel// Remote user UID
   const isJoinedRef = useRef(isJoined);
   isJoinedRef.current = isJoined;
+  const didCleanupRef = useRef(false);
+  const joinInFlightRef = useRef(false);
+  const tokenRefreshInFlightRef = useRef(false);
+  const latestAgoraTokenRef = useRef<string | undefined>(undefined);
   console.log('🚀 ~ SellLiveScreen ~ isJoined:', isJoined);
   const [remoteUids, setRemoteUids] = useState<any>([]); // Remote user UID
   const [selectedRemoteUser, setSelectedRemoteUser] = useState<any>();
@@ -219,12 +223,65 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     return true;
   };
 
+  const destroyAgoraEngine = () => {
+    try {
+      agoraEngineRef.current?.leaveChannel();
+    } catch {}
+    try {
+      agoraEngineRef.current?.removeAllListeners();
+    } catch {}
+    try {
+      agoraEngineRef.current?.release?.(true);
+    } catch {}
+    agoraEngineRef.current = undefined;
+  };
+
+  const getRoleForToken = () => (isViewer ? 'subscriber' : 'publisher');
+
+  const getEffectiveAgoraToken = () => {
+    const candidate = tokenOfAgora ?? streamToken ?? undefined;
+    return typeof candidate === 'string' && candidate.length ? candidate : undefined;
+  };
+
+  const renewAgoraToken = async () => {
+    if (tokenRefreshInFlightRef.current) return;
+    if (!channelName) return;
+    tokenRefreshInFlightRef.current = true;
+    try {
+      const response = await goLiveApi.agoraToken({
+        channelName,
+        role: getRoleForToken(),
+        userId: user?._id,
+      });
+      const newToken = response?.data?.token;
+      if (typeof newToken === 'string' && newToken.length) {
+        latestAgoraTokenRef.current = newToken;
+        dispatch(setStreamToken(newToken));
+        try {
+          agoraEngineRef.current?.renewToken(newToken);
+        } catch (e) {
+          console.log('Error renewing Agora token:', e);
+        }
+      }
+    } catch (e) {
+      console.log('Failed to refresh Agora token:', e);
+    } finally {
+      tokenRefreshInFlightRef.current = false;
+    }
+  };
+
   const setupVideoSDKEngine = async (token?: any) => {
     try {
       // Create RtcEngine after checking and obtaining device permissions
       if (Platform.OS === 'android') {
-        await getPermission();
+        const granted = await getPermission();
+        if (!granted) {
+          toast.error('Camera/Microphone permission required');
+          return;
+        }
       }
+
+      destroyAgoraEngine();
 
       // Cleanup existing instance if present
       // if (agoraEngineRef.current) {
@@ -246,9 +303,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         console.log('🚀 ~ agoraEngine.addListener ~ connection:', connection);
         console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
         showMessage('Successfully joined the channel: ' + channelName);
-        // Enable video
         agoraEngine.enableVideo();
-        agoraEngineRef.current?.muteLocalAudioStream(true);
+        joinInFlightRef.current = false;
+
+        if (isViewer) {
+          agoraEngineRef.current?.muteLocalAudioStream(true);
+          agoraEngineRef.current?.muteLocalVideoStream(true);
+        } else {
+          agoraEngineRef.current?.muteLocalAudioStream(false);
+          setisMicEnabled(false);
+        }
         // Configure video encoder
         agoraEngine.setVideoEncoderConfiguration({
           dimensions: { width: 640, height: 360 },
@@ -260,15 +324,23 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       });
       agoraEngine.addListener('onUserOffline', (connection, Uid) => {
         showMessage('Remote user ' + Uid + ' has left the channel');
-        setRemoteUids(0);
+        setRemoteUids((prev: any[]) =>
+          Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
+        );
+        setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
       });
       agoraEngine.addListener('onUserJoined', (connection, Uid) => {
         showMessage('Remote user ' + Uid + ' has joined');
         handleUserJoin(Uid);
       });
-      agoraEngine.addListener('onError', (connection, elapsed) => {
-        console.log('🚀 ~ agoraEngine.addListener ~ elapsed ~ onError:', elapsed);
-        console.log('🚀 ~ agoraEngine.addListener ~ connection ~ onError:', connection);
+      agoraEngine.addListener('onError', (err, msg) => {
+        console.log('Agora onError:', err, msg);
+      });
+      agoraEngine.addListener('onRequestToken', () => {
+        void renewAgoraToken();
+      });
+      agoraEngine.addListener('onTokenPrivilegeWillExpire', () => {
+        void renewAgoraToken();
       });
 
       // IMPORTANT: Register event handlers BEFORE joining the channel
@@ -350,7 +422,22 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         return;
       }
 
-      console.log('Attempting to join channel:', channelName, 'with token:', token ? 'Yes' : 'No');
+      const effectiveToken = token ?? getEffectiveAgoraToken();
+      latestAgoraTokenRef.current = effectiveToken;
+      if (!effectiveToken) {
+        toast.error('Unable to join live', { description: 'Missing Agora token.' });
+        return;
+      }
+
+      if (joinInFlightRef.current || isJoinedRef.current) return;
+      joinInFlightRef.current = true;
+
+      console.log(
+        'Attempting to join channel:',
+        channelName,
+        'with token:',
+        effectiveToken ? 'Yes' : 'No'
+      );
 
       // Set the channel profile type
       agoraEngineRef.current.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
@@ -363,50 +450,78 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       console.log('Joining as:', isViewer ? 'Audience' : 'Broadcaster');
 
       // Join the channel with explicit error handling
-      const res = agoraEngineRef.current.joinChannelWithUserAccount(token, channelName, user?._id, {
-        clientRoleType: roleType,
-        audienceLatencyLevel: AudienceLatencyLevelType.AudienceLatencyLevelUltraLowLatency,
-        publishCameraTrack: true,
-      });
+      const res = agoraEngineRef.current.joinChannelWithUserAccount(
+        effectiveToken,
+        channelName,
+        user?._id,
+        {
+          clientRoleType: roleType,
+          audienceLatencyLevel: AudienceLatencyLevelType.AudienceLatencyLevelUltraLowLatency,
+          publishCameraTrack: !isViewer,
+          publishMicrophoneTrack: !isViewer,
+          autoSubscribeAudio: true,
+          autoSubscribeVideo: true,
+        }
+      );
 
       console.log('Join channel result:', res);
       if (res !== 0) {
         console.error('Failed to join channel with error code:', res);
         toast.error('Failed to join channel', { description: `Error code: ${res}` });
+        joinInFlightRef.current = false;
       }
     } catch (e) {
       console.error('Error joining channel:', e);
+      joinInFlightRef.current = false;
     }
   };
 
   // Define the leave method called after clicking the leave channel button
-  const leave = async () => {
+  const leave = async (opts?: { navigateBack?: boolean }) => {
     console.log('leaveEntered');
     try {
+      if (didCleanupRef.current) {
+        if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
+        return;
+      }
+      didCleanupRef.current = true;
+
       // If this is the host, end the stream
       socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
         userId: user?._id,
         channelName: channelName,
       });
 
-      agoraEngineRef.current?.leaveChannel();
+      try {
+        agoraEngineRef.current?.leaveChannel();
+      } catch {}
+      try {
+        agoraEngineRef.current?.removeAllListeners();
+      } catch {}
+      try {
+        agoraEngineRef.current?.release?.(true);
+      } catch {}
+      agoraEngineRef.current = undefined;
 
       // Clear send request list in Redux
       const data: any = [];
       dispatch(setClearSendRequestList(data));
 
       // Reset state
-      setRemoteUids(0);
+      setRemoteUids([]);
+      setSelectedRemoteUser(undefined);
       setIsJoined(false);
       showMessage('Left the channel');
 
       // Navigate back
-      navigation.goBack();
+      cleanupSocketListeners();
+      if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     } catch (e) {
       console.log('Error leaving stream:', e);
       // Fallback - try to leave again in case of error
-      agoraEngineRef.current?.leaveChannel();
-      navigation.goBack();
+      destroyAgoraEngine();
+      cleanupSocketListeners();
+      if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     }
   };
 
@@ -586,21 +701,13 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleEndStream = (data: any) => {
     console.log('🚀 ~ handleEndStream ~ Stream ended, ', data);
-
-    // Clean up resources
-    agoraEngineRef.current?.leaveChannel();
-
-    // Show a message to users
-    showMessage('Stream has ended');
-
-    // Navigate back
-    navigation.goBack();
+    void leave({ navigateBack: true });
   };
 
   const handleJoinStream = async (data: any) => {
     console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
     try {
-      if (isJoinedRef.current) return;
+      if (isJoinedRef.current || joinInFlightRef.current) return;
       // handleUserToken(user)
 
       if (!isViewer) {
@@ -616,15 +723,22 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           channel: channelName,
         });
         socketService.emit('display-menu', { channel: channelName });
-      } else {
-        console.error('No token received from socket');
       }
 
       setDataFOrCohost(data);
 
       if (isViewer) {
-        // setIsJoined(true);
-        setupVideoSDKEngineAndJoin(tokenOfAgora);
+        const token = getEffectiveAgoraToken();
+        if (!token) {
+          const response = await goLiveApi.agoraToken({
+            channelName: channelName,
+            role: 'subscriber',
+            userId: user?._id,
+          });
+          setupVideoSDKEngineAndJoin(response?.data?.token);
+        } else {
+          setupVideoSDKEngineAndJoin(token);
+        }
         socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
           channel: channelName,
         });
@@ -655,14 +769,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleLeaveStream = (data: any) => {
     console.log(data, 'handleleaveStream');
-    // Clean up resources
-    agoraEngineRef.current?.leaveChannel();
-
-    // Show a message to users
-    showMessage('Stream has ended');
-
-    // Navigate back
-    navigation.goBack();
+    void leave({ navigateBack: true });
     setDataFOrCohost(data);
   };
 
@@ -720,21 +827,12 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.END_STREAM}`, handleEndStream);
 
     // Stream interaction events
-    socketService.removeListener(
-      `${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}-${channelName}`,
-      handleNewLikes
-    );
-    socketService.removeListener(
-      `${GOLIVE_SOCKETS_EVENTS.SEND_COMMENT}-${channelName}`,
-      handleMyNewComments
-    );
-    socketService.removeListener(
-      `${GOLIVE_SOCKETS_EVENTS.ACTIVITIES}-${channelName}`,
-      handleActivities
-    );
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}`, handleNewLikes);
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.SEND_COMMENT}`, handleMyNewComments);
+    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.ACTIVITIES}`, handleActivities);
 
     // Cowries (virtual currency) events
-    socketService.removeListener(`cowries-stream-${channelName}`, handleNewCowriesStream);
+    socketService.removeListener(`cowries-stream`, handleNewCowriesStream);
 
     // Co-host and request events
     socketService.removeListener(`invite-for-cohost-${user?._id}`, handleInviteCohost);
@@ -773,14 +871,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     // Cleanup function
     return () => {
       // Emit leave-stream when component unmounts
-
-      if (agoraEngineRef?.current && isJoinedRef.current) {
-        leave();
-        agoraEngineRef.current.removeAllListeners();
-      }
-
-      // Clean up all listeners
-      cleanupSocketListeners();
+      void leave({ navigateBack: false });
     };
   }, []);
   const handleLike = () => {
@@ -1151,7 +1242,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           !inputFocus && (
             <TouchableOpacity
               onPress={() => {
-                switchMic(isMicEnabled);
+                switchMic(!isMicEnabled);
               }}
             >
               {isMicEnabled ? (

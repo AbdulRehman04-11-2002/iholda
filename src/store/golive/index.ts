@@ -64,6 +64,7 @@ export const {
   setStreamRole,
   setStreamCreatedBy,
   setStreamId,
+  setIsDeepLink,
 } = goLiveSlice.actions;
 
 export default goLiveSlice.reducer;

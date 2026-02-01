@@ -194,7 +194,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
 
   console.log(menuID, 'menuIdPassed');
   useEffect(() => {
-    socketService.on('create-stream', (data: any) => {
+    const onCreateStream = (data: any) => {
       console.log('🚀 ~ GoliveCameraStart ~ data:', data);
 
       // Check for error in golive response
@@ -237,8 +237,13 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
         setLoading(false);
         toast.error('Failed to set up live stream', { duration: 3000 });
       }
-    });
-  }, [menuID, navigation]);
+    };
+
+    socketService.on('create-stream', onCreateStream);
+    return () => {
+      socketService.removeListener('create-stream', onCreateStream);
+    };
+  }, [dispatch, menuID, navigation]);
 
   useEffect(() => {
     if (!pickedImage) return;

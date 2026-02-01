@@ -46,7 +46,7 @@ const GoLive = ({ navigation, route }: any) => {
   const dispatch = useDispatch();
   const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
   useEffect(() => {
-    socketService.on('create-stream', (data: any) => {
+    const onCreateStream = (data: any) => {
       console.log('🚀 ~ GoliveCameraStart ~ data:', data);
       //   dispatch(setChannelName(response?.data?.channelName));
       //   dispatch(setStreamToken(response?.data?.streamToken));
@@ -66,8 +66,13 @@ const GoLive = ({ navigation, route }: any) => {
       } else {
         console.log('setUpError');
       }
-    });
-  }, []);
+    };
+
+    socketService.on('create-stream', onCreateStream);
+    return () => {
+      socketService.removeListener('create-stream', onCreateStream);
+    };
+  }, [dispatch, navigation]);
 
   const getAllLinkedSTore = async () => {
     try {

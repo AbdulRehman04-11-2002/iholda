@@ -16,7 +16,6 @@ import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { wW } from '../../../utils/helpers';
 import { useEffect, useRef, useState } from 'react';
-import { Video } from 'react-native-compressor';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import Geolocation from 'react-native-geolocation-service';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
@@ -117,9 +116,6 @@ const MomentsQuizScreen = ({ route }: { route?: { params: MatchedUserType } }) =
   const startStopRecording = (fn?: any) => {
     if (fn) onPressRecordButton(undefined, fn);
     else onPressRecordButton();
-
-    // onPressRecordButton(undefined, fn);
-    // navigate('MomentsMood', matchedUser && { matchedUser, selectedQA });
   };
 
   const getLocation = async () => {

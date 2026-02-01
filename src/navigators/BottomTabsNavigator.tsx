@@ -14,7 +14,7 @@ import { userSelector } from '../store/auth/userSelectors';
 import { channelName } from '../utils/constants';
 import React from 'react';
 import { toast } from 'sonner-native';
-import { setChannelName, setStreamToken } from '../store/golive';
+import { setChannelName, setIsDeepLink, setStreamToken } from '../store/golive';
 import { useNavigation } from '@react-navigation/native';
 import JoinLiveModal from '../modules/moments/components/JoinLiveModal';
 import { goLiveApi } from '../services/golive/golive.api';
@@ -60,7 +60,9 @@ function BottomTabsNavigator() {
   };
   React.useEffect(() => {
     if (channelName && isDeepLink) {
-      isViewerLive(channelName, 'subscriber');
+      void isViewerLive(channelName, 'subscriber').finally(() => {
+        dispatch(setIsDeepLink(false));
+      });
     }
   }, [channelName]);
 

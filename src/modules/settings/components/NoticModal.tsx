@@ -29,24 +29,24 @@ const NoticeCardModal = ({
     <Modal visible={visible} onRequestClose={onClose} transparent>
       <View className="flex-1 justify-center items-center px-7 bg-black-o-50">
         <Animated.View
-          className="justify-center items-center bg-white rounded-[20px] py-[15px] w-full"
+          className="justify-center items-center bg-white rounded-[20px] w-full max-h-[80%]"
           entering={SlideInDown}>
           <View className="p-[24px] items-center gap-[24px]">
-            <Text className="font-medium text-[22ppx] leading-[23] text-black">{title}</Text>
-            <Text className="font-Regular text-center text-[16ppx] leading-[23] text-black">
+            <Text className="font-medium text-[22px] leading-[26px] text-black">{title}</Text>
+            <Text className="font-Regular text-center text-[16px] leading-[23px] text-black">
               {desc}
             </Text>
             {!isSingleBtn ? (
               <View className="flex-row items-center">
                 <TouchableOpacity
                   onPress={onpress}
-                  className={`justify-center mr-[5px] items-center rounded-[44px] w-1/2 py-[12px] bg-[#F0F0F0]`}>
-                  <Text className="uppercase font-bold text-[10px] text-[#747474]">{btnText1}</Text>
+                  className="justify-center mr-[12px] items-center rounded-[44px] px-[16px] py-[12px] bg-[#F0F0F0]">
+                  <Text className="font-bold text-[12px] text-[#747474]">{btnText1}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={onpress2}
-                  className={`justify-center items-center rounded-[44px] w-1/2 py-[12px] bg-[#00A3FF]`}>
-                  <Text className="uppercase font-bold text-[10px] text-[#fff]">{btnText2}</Text>
+                  className="justify-center ml-[12px] items-center rounded-[44px] px-[21px] py-[12px] bg-[#00A3FF]">
+                  <Text className="font-bold text-[12px] text-[#fff]">{btnText2}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -54,7 +54,7 @@ const NoticeCardModal = ({
                 <TouchableOpacity
                   onPress={onpress}
                   className="justify-center ml-[12px] items-center rounded-[44px] px-[45px] py-[12px] bg-[#00A3FF]">
-                  <Text className="uppercase font-bold text-[10px] text-[#fff]">{btnText1}</Text>
+                  <Text className="font-bold text-[12px] text-[#fff]">{btnText1}</Text>
                 </TouchableOpacity>
               </View>
             )}

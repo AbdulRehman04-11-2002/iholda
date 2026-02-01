@@ -129,17 +129,16 @@ export const ReferralScreen = ({ navigation }) => {
       </View>
       <View>
         <View className="px-5">
-          <View className="bg-gray-200 py-5 rounded-2xl my-6 w-full">
+          <View className="bg-gray-200 py-5 rounded-2xl my-6 w-full overflow-hidden">
             <Text className="text-center text-base mx-12 text-zinc-600 font-normal">
               Invite a friend and get 25CP with them
             </Text>
-            <View className="flex-row items-center justify-around mx-3 mt-4 px-2">
-              <View className="border-black rounded-xl py-3 w-1/2" style={{ borderWidth: 1 }}>
+            <View className="flex-row items-center mt-4 mx-3 gap-3" style={{ minWidth: 0 }}>
+              <View className="flex-1 border-black rounded-xl py-3 min-w-0" style={{ borderWidth: 1 }}>
                 <Text className="text-center text-base font-bold">{userData?.rewardPaid} CP</Text>
                 <Text className="text-xs font-normal text-center">Total reward paid</Text>
               </View>
-              <View className="w-10"></View>
-              <View className="border-black rounded-xl py-3 w-1/2" style={{ borderWidth: 1 }}>
+              <View className="flex-1 border-black rounded-xl py-3 min-w-0" style={{ borderWidth: 1 }}>
                 <Text className="text-center text-base font-bold">
                   {userData?.pendingReward} CP
                 </Text>

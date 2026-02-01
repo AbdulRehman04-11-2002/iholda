@@ -21,7 +21,7 @@ export const authApi = {
     try {
       const response = await api.post('/otp/generate', { email, role: 'user', type: 'REGISTER' });
       const payload = response.data as any;
-
+      console.log(payload, 'payload');
       return {
         message: payload?.msg ?? payload?.message,
         data: payload?.data,
@@ -50,6 +50,7 @@ export const authApi = {
 
       const err: any = new Error(message);
       err.data = data?.data ?? data;
+      console.log(err, 'err');
       throw err;
     }
   },

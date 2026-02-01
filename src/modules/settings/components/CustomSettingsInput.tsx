@@ -58,7 +58,14 @@ export const CustomSettingsInput = ({
 
       </View>
       <View className="h-5">
-        {props.error && <Text style={{ color: 'red' }}>{props.error}</Text>}
+        {props.error && (
+          <Text
+            style={{ color: 'red' }}
+            numberOfLines={1}
+            ellipsizeMode="tail">
+            {props.error}
+          </Text>
+        )}
       </View>
     </View>
   );

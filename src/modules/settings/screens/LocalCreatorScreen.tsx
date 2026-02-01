@@ -67,7 +67,6 @@ const LocalCreatorScreen = ({ navigation }: any) => {
           subTextColor={followersCount >= 500 ? 'black' : '#FF0000'}
           subText={`${followersCount}/500`}
           title={'Followers'}
-          onPress={() => navigation.navigate('PaymentCompleted')}
         />
         <StatusBarItem
           spacing={5}
@@ -147,7 +146,10 @@ const LocalCreatorScreen = ({ navigation }: any) => {
         onpress={() => setLocalBusiness(false)}
         visible={localBusiness}
         onClose={() => setLocalBusiness(false)}
-        onpress2={() => setCommunityPoints(false)}
+        onpress2={() => {
+          setLocalBusiness(false);
+          navigation.navigate('UnifiedSearch', { initialTab: 'restaurant' });
+        }}
         title="Notice!"
         desc="You need to have a local business reviews of five to get this requirement checked"
         btnText1="Cancel"

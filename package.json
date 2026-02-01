@@ -7,9 +7,11 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
+    "start:clean": "react-native start --reset-cache",
     "test": "jest",
     "postinstall": "patch-package",
-    "knip": "knip"
+    "knip": "knip",
+    "clean:worklets": "rm -rf node_modules/.cache /tmp/metro-* /tmp/haste-* 2>/dev/null; echo 'Caches cleared. Run: npm install && npm run start:clean'"
   },
   "dependencies": {
     "@dr.pogodin/react-native-fs": "2.36.2",
@@ -75,7 +77,7 @@
     "react-native-vision-camera": "^4.7.3",
     "react-native-walkthrough-tooltip": "^1.6.0",
     "react-native-webview": "^13.11.0",
-    "react-native-worklets": "^0.7.1",
+    "react-native-worklets": "0.7.1",
     "react-native-worklets-core": "^1.6.2",
     "react-redux": "^9.1.2",
     "socket.io-client": "^4.7.5",
@@ -107,6 +109,9 @@
     "react-test-renderer": "19.2.0",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "react-native-worklets": "0.7.1"
   },
   "engines": {
     "node": ">=20"

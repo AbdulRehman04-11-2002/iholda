@@ -127,6 +127,17 @@ const ArrowLeftIcon = (props: SvgProps) => (
   </Svg>
 );
 
+const ArrowRightIcon = (props: SvgProps) => (
+  <Svg width={23} height={16} fill="none" {...props}>
+    <G transform="translate(23, 0) scale(-1, 1)">
+      <Path
+        fill={props.color || '#000'}
+        d="M21.015 9a1 1 0 1 0 0-2v2ZM.308 7.293a1 1 0 0 0 0 1.414l6.364 6.364a1 1 0 0 0 1.414-1.414L2.429 8l5.657-5.657A1 1 0 0 0 6.67.93L.308 7.293ZM21.015 7h-20v2h20V7Z"
+      />
+    </G>
+  </Svg>
+);
+
 const TickIcon = (props: SvgProps) => (
   <Svg width={23} height={19} fill="none" {...props}>
     <Path
@@ -966,6 +977,7 @@ export default {
   InstagramIcon,
   TakePhotoIcon,
   ArrowLeftIcon,
+  ArrowRightIcon,
   CaretDownIcon,
   MagnitudeIcon,
   MusicSignIcon,

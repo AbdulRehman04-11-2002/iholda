@@ -44,6 +44,6 @@ export const useSetReferralCodeMutation = () =>
   });
 
 export const useCheckUsernameMutation = () =>
-  useMutation({
+  useMutation<any, Error, { username: string }>({
     mutationFn: authApi.checkUsername,
   });

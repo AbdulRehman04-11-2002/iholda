@@ -153,7 +153,7 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
                 <Image
                   resizeMode="cover"
                   className="w-full h-full"
-                  source={{ uri: item?.coverImage?.mediaId }}
+                  source={{ uri: item?.coverImage }}
                 />
               </View>
               <View className="flex-row justify-between px-2">

@@ -55,7 +55,7 @@ const MomentCameraBottom = ({
             onPress={onPressNext}
             className="w-12 h-12 justify-center items-center rounded-full bg-blue self-end"
             hitSlop={getHitSlop({ value: 12 })}>
-            <Icons.ArrowLeftIcon color={'white'} className="rotate-180" />
+            <Icons.ArrowRightIcon color="white" />
           </Pressable>
         </View>
       </View>

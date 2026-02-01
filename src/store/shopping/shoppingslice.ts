@@ -63,11 +63,17 @@ const cartSlice = createSlice({
         // If the item already exists in the cart, update its quantity
         state.items[existingItemIndex].quantity += quantity;
       } else {
+        // Use variant image first (e.g. variant.image[0] or variant.image), then product.image, then fallback
+        const variantWithImage = variant as Variant & { image?: string | string[] };
+        const image =
+          (Array.isArray(variantWithImage?.image) ? variantWithImage.image?.[0] : variantWithImage?.image) ??
+          product?.image ??
+          'https://picsum.photos/200';
         // If it's a new item, add it to the cart
         state.items.push({
           _id: product._id,
           name: product.name,
-          image: 'https://picsum.photos/200', // Replace with actual image from product
+          image: typeof image === 'string' ? image : 'https://picsum.photos/200',
           price: variant.price,
           quantity: quantity,
           selected: true,

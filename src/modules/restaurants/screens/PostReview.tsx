@@ -27,7 +27,7 @@ import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import RNFetchBlob from 'react-native-blob-util';
-import { uploadFile, uploadWithNotif } from '../../../services/client/Upload';
+import { uploadFile } from '../../../services/client/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { Platform } from 'react-native';
 import { useCreateRatingMutation } from '../../../services/rating/rating.mutation';

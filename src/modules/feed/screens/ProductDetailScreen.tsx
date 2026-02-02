@@ -191,6 +191,17 @@ const ProductDetailScreen = ({ route }: any) => {
     return true; // Prevents default behavior
   };
 
+  const handleViewSeller = React.useCallback(() => {
+    const shop = productData?.product?.shop;
+
+    if (shop && typeof shop === 'object' && (shop as any)?._id) {
+      navigation.navigate('RestaurentDetail', { item: shop, index: 1 });
+      return;
+    }
+
+    toast.error('Seller information not available');
+  }, [navigation, productData?.product?.shop]);
+
   const handleJoin2Save = async (productData: any, selectedVariant: any) => {
     try {
       console.log(productData, 'productId');
@@ -620,7 +631,7 @@ const ProductDetailScreen = ({ route }: any) => {
                   </View>
                 </View>
               </View>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={handleViewSeller}>
                 <Text className="text-blue-500">View more</Text>
               </TouchableOpacity>
             </View>

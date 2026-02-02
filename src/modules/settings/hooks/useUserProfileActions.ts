@@ -10,8 +10,6 @@ import { clearUser } from '../../../store/userDataSlice';
 import { useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '../../../services/settings/settings.api';
 import { clearStoredTokens } from '../../../services/client/authToken';
-import { getApiErrorMessage } from '../../../services/client/error';
-import axios from 'axios';
 import { authKeys } from '../../../services/auth/auth.keys';
 import { getApiErrorMessage, UNEXPECTED_ERROR_MESSAGE } from '../../../services/client/error';
 

@@ -1,31 +1,92 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import Share from '../../../../assets/svg/shareArrow.svg';
+import ShareIcon from '../../../../assets/svg/shareArrow.svg';
 import Favourite from '../../../../assets/svg/Favourite';
-import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { productsApi } from '../../../services/products/products.api';
 import { useProductsWishlistInfiniteQuery } from '../../../services/products/products.query';
+import RNShare from 'react-native-share';
+import { useQueryClient } from '@tanstack/react-query';
+import { productsKeys } from '../../../services/products/products.keys';
 
 const WishlistScreen = () => {
-  const navigation = useNavigation();
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
+
+  const toStableId = (value: any): string | null => {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed.length ? trimmed : null;
+    }
+    if (typeof value === 'number') return String(value);
+    if (value && typeof value === 'object') {
+      if (typeof value.$oid === 'string' && value.$oid.trim().length) return value.$oid.trim();
+      if (typeof value.toString === 'function') {
+        const asString = String(value.toString());
+        if (asString && asString !== '[object Object]') return asString;
+      }
+    }
+    return null;
+  };
+
+  const getWishlistRecordId = (item: any): string | null =>
+    toStableId(item?.wishlistId) ??
+    toStableId(item?.wishlist?._id) ??
+    toStableId(item?.wishlistItemId) ??
+    toStableId(item?._id);
+
+  const getVariantId = (item: any): string | null =>
+    toStableId(item?.product?._id) ??
+    toStableId(item?.productVariant?._id) ??
+    toStableId(item?.variant?._id) ??
+    toStableId(item?.product);
+
+  const getProductId = (item: any): string | null =>
+    toStableId(item?.product?.product?._id) ??
+    toStableId(item?.product?.product) ??
+    toStableId(item?.product?.productId) ??
+    toStableId(item?.productId) ??
+    null;
 
   // Fetch wishlist data using useInfiniteQuery
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useProductsWishlistInfiniteQuery();
 
   // Function to handle remove from wishlist
-  const removeFromWishlist = async wishlistId => {
+  const removeFromWishlist = async (item: any) => {
+    const variantId = getVariantId(item);
+    const productId = getProductId(item);
+    const wishlistRecordId = getWishlistRecordId(item);
+
     try {
-      await productsApi.removeFromWishList(wishlistId);
-      // Refetch the data after removal
-      refetch();
+      // If the list item `_id` is actually the variant id, resolve the wishlist record id via product detail.
+      let removalId = wishlistRecordId;
+      if ((!removalId || (variantId && removalId === variantId)) && productId && variantId) {
+        const detail = await productsApi.getProductDetail(productId);
+        const wishlist = detail?.wishlist ?? [];
+        const match = wishlist.find((w: any) => w?.product === variantId);
+        removalId = toStableId(match?._id) ?? removalId;
+      }
+
+      if (!removalId) {
+        toast.error('Unable to remove this item');
+        return;
+      }
+      const response: any = await productsApi.removeFromWishList(removalId);
+      if (response?.status === false) {
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : 'Failed to remove from wishlist'
+        );
+      }
+      queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
     } catch (error) {
       console.error('Error removing from wishlist:', error);
+      toast.error('Failed to remove from wishlist');
+      queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
     }
   };
 
@@ -43,8 +104,19 @@ const WishlistScreen = () => {
     return { uri: 'https://picsum.photos/200' };
   };
 
+  const handleShare = async item => {
+    try {
+      const product = item?.product;
+      const title = product?.product?.name || product?.name || 'Product';
+      const price = product?.price ? `Price: ${product.price} CFA` : '';
+      await RNShare.share({ message: `${title}${price ? `\n${price}` : ''}` });
+    } catch (error) {
+      toast.error('Failed to share');
+    }
+  };
+
   // Function to add item to cart
-  const handleAddToCart = item => {
+  const handleAddToCart = async item => {
     const productData = item.product;
 
     dispatch(
@@ -69,7 +141,11 @@ const WishlistScreen = () => {
       })
     );
 
-    toast.success('Item added to cart');
+    try {
+      await removeFromWishlist(item);
+    } finally {
+      toast.success('Item added to cart');
+    }
   };
 
   // Handle loading state
@@ -97,7 +173,20 @@ const WishlistScreen = () => {
   }
 
   // Flatten all pages data
-  const wishlistItems = data?.pages.flatMap(page => page.data) || [];
+  const wishlistItemsRaw = data?.pages.flatMap(page => page.data) || [];
+  const wishlistItems = (() => {
+    const seen = new Set<string>();
+    const result: any[] = [];
+    for (const row of wishlistItemsRaw) {
+      const recordId = getWishlistRecordId(row);
+      const variantId = getVariantId(row);
+      const key = recordId ?? variantId ?? `${result.length}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(row);
+    }
+    return result;
+  })();
 
   // Handle empty wishlist
   if (wishlistItems.length === 0) {
@@ -111,6 +200,7 @@ const WishlistScreen = () => {
   // Render a wishlist item
   const renderWishlistItem = ({ item }) => {
     const product = item.product;
+    const wishlistRecordId = getWishlistRecordId(item);
 
     return (
       <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
@@ -132,7 +222,9 @@ const WishlistScreen = () => {
           <View className="flex-row items-center justify-between mt-2">
             <TouchableOpacity
               className="p-2 px-3 bg-[#FF04F2] rounded-full"
-              onPress={() => removeFromWishlist(item._id)}
+              onPress={() => {
+                removeFromWishlist(item);
+              }}
             >
               <Favourite />
             </TouchableOpacity>
@@ -146,8 +238,8 @@ const WishlistScreen = () => {
               >
                 <Text>Add to Cart</Text>
               </TouchableOpacity>
-              <TouchableOpacity>
-                <Share />
+              <TouchableOpacity onPress={() => handleShare(item)}>
+                <ShareIcon />
               </TouchableOpacity>
             </View>
           </View>
@@ -160,7 +252,13 @@ const WishlistScreen = () => {
     <View className="flex-1 bg-white">
       <FlatList
         data={wishlistItems}
-        keyExtractor={item => item._id}
+        keyExtractor={(item, index) => {
+          const variantId = getVariantId(item);
+          if (variantId) return variantId;
+          const recordId = getWishlistRecordId(item);
+          if (recordId) return recordId;
+          return String(index);
+        }}
         renderItem={renderWishlistItem}
         onEndReached={() => {
           if (hasNextPage && !isFetchingNextPage) {

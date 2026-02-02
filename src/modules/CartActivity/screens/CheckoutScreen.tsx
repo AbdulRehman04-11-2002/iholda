@@ -29,7 +29,7 @@ import { cartApi } from '../../../services/cart/cart.api';
 import MessageModal from '../components/MessageModal';
 import StripePaymentModal from '../components/StripePaymentModal';
 import PaystackPaymentModal from '../components/PaystackPaymentModal';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
@@ -60,7 +60,7 @@ const CheckoutScreen = ({ route }) => {
   // State for submitting order
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
-  const user = useSelector(userSelector);
+  const { id: currentUserId } = useSelector(userCommonInformationSelector);
   // Payment modal states
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
@@ -119,6 +119,39 @@ const CheckoutScreen = ({ route }) => {
       dispatch(setDeliveryAddress(route.params.deliveryAddress));
     }
   }, [route.params?.deliveryAddress]);
+
+  const selectedUserName = typeof selectedUser?.userName === 'string' ? selectedUser.userName : '';
+  const normalizedSelectedUserName = selectedUserName.trim();
+  const isDeliveringToAnotherUser =
+    Boolean(selectedUserId) &&
+    Boolean(currentUserId) &&
+    selectedUserId !== currentUserId &&
+    normalizedSelectedUserName.length > 0 &&
+    normalizedSelectedUserName !== 'Me';
+
+  // If delivering to someone else, auto-fill the delivery address as "@<receiver username>"
+  useEffect(() => {
+    if (!isDeliveringToAnotherUser) {
+      if (delivery.deliveryAddress?.startsWith('@')) {
+        dispatch(setDeliveryAddress(''));
+      }
+      return;
+    }
+
+    const handle = normalizedSelectedUserName.startsWith('@')
+      ? normalizedSelectedUserName.slice(1)
+      : normalizedSelectedUserName;
+    const recipientTag = `@${handle}`;
+
+    if (delivery.deliveryAddress !== recipientTag) {
+      dispatch(setDeliveryAddress(recipientTag));
+    }
+  }, [
+    dispatch,
+    delivery.deliveryAddress,
+    isDeliveringToAnotherUser,
+    normalizedSelectedUserName,
+  ]);
 
   // Effect to get payment method from route params
   useEffect(() => {
@@ -497,13 +530,18 @@ const CheckoutScreen = ({ route }) => {
 
             {/* Delivery method options */}
             <TouchableOpacity
-              onPress={() => navigation.navigate('DeliveryAddressScreen')}
+              onPress={() => {
+                if (!isDeliveringToAnotherUser) navigation.navigate('DeliveryAddressScreen');
+              }}
+              disabled={isDeliveringToAnotherUser}
               className="p-4 border-t border-gray-200"
             >
               <View className="flex-row justify-between items-center mb-2">
                 <Text className="font-semibold">Delivery Address</Text>
                 <View className="flex-row items-center">
-                  <Text className="text-blue-500">Select</Text>
+                  <Text className="text-blue-500">
+                    {isDeliveringToAnotherUser ? 'Auto' : 'Select'}
+                  </Text>
                   <Icon name="chevron-right" size={20} className="mt-[1px]" />
                 </View>
               </View>

@@ -52,9 +52,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
   const sharePostMutation = useFeedShareMutation();
   const [selectedUsers, setSelectedUsers] = useState([]);
-  const snapPoints = useMemo(() => ['20%'], []);
-
-  const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
+  const [isPostOptionsVisible, setIsPostOptionsVisible] = useState(false);
   const bookmarkPostMutation = useFeedBookmarkMutation();
 
   const handleBookmarkResponse = (response: any) => {
@@ -96,7 +94,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   ) => {
     setMetId(metID);
     setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
-    postOptSheetRef.current?.snapToIndex(0);
+    setIsPostOptionsVisible(true);
 
     // bottomSheetRef.current?.expand();
   };
@@ -388,9 +386,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
             ? data?.[activeIndex]?.post
             : item0
         }
-        sheetRef={postOptSheetRef}
-        snapPoints={snapPoints}
-        postId={postId}
+        isVisible={isPostOptionsVisible}
+        onClose={() => setIsPostOptionsVisible(false)}
         bookmarkPost={handleBookmarkPost}
         openShareModal={setPostId}
       />

@@ -1,13 +1,14 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import Share from '../../../../assets/svg/shareArrow.svg';
+import ShareIcon from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { bookmarksApi } from '../../../services/bookmarks/bookmarks.api';
 import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/bookmarks.query';
+import RNShare from 'react-native-share';
 
 const SavedScreen = () => {
   const navigation = useNavigation();
@@ -63,6 +64,19 @@ const SavedScreen = () => {
       })
     );
     toast.success('Item added to cart');
+  };
+
+  const handleShare = async item => {
+    try {
+      const productDetails = item?.entityDetails;
+      const productName = item?.productDetails?.name;
+      const price = productDetails?.price ? `Price: ${productDetails.price} CFA` : '';
+      await RNShare.share({
+        message: `${productName || 'Product'}${price ? `\n${price}` : ''}`,
+      });
+    } catch (error) {
+      toast.error('Failed to share');
+    }
   };
 
   // Handle loading state
@@ -163,8 +177,8 @@ const SavedScreen = () => {
               >
                 <Text>Add to Cart</Text>
               </TouchableOpacity>
-              <TouchableOpacity>
-                <Share />
+              <TouchableOpacity onPress={() => handleShare(item)}>
+                <ShareIcon />
               </TouchableOpacity>
             </View>
           </View>

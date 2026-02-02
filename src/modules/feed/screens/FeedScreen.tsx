@@ -77,12 +77,11 @@ const FeedScreen = () => {
 
   const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
   const sharePostMutation = useFeedShareMutation();
-  const snapPoints = useMemo(() => ['20%'], []);
   const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
-  const postOptSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
   const [modalSelectedPost, setModalSelectedPost] = useState<any>(null);
+  const [isPostOptionsVisible, setIsPostOptionsVisible] = useState(false);
   const [productDetailsModalVisible, setProductDetailsModalVisible] = useState<boolean>(false);
   const bookmarkPostMutation = useFeedBookmarkMutation();
   console.log(data, 'feedData');
@@ -98,7 +97,7 @@ const FeedScreen = () => {
     setModalSelectedPost(data);
     setPostID(postID);
     setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
-    postOptSheetRef.current?.snapToIndex(0);
+    setIsPostOptionsVisible(true);
   };
 
   const handleBookmarkPost = postId => {
@@ -395,8 +394,8 @@ const FeedScreen = () => {
           showDelete={showDelete}
           callback={getNewData}
           post={modalSelectedPost}
-          sheetRef={postOptSheetRef}
-          snapPoints={snapPoints}
+          isVisible={isPostOptionsVisible}
+          onClose={() => setIsPostOptionsVisible(false)}
           bookmarkPost={handleBookmarkPost}
           openShareModal={() => setPostId(postId)}
         />

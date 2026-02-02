@@ -1,8 +1,6 @@
-import React, { useCallback } from 'react';
-import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import React from 'react';
 import { Text, TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
-import { BackdropPressBehavior } from '@gorhom/bottom-sheet/lib/typescript/components/bottomSheetBackdrop/types';
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import Modal from 'react-native-modal';
 import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
@@ -17,12 +15,8 @@ import { useDeleteUserPostMutation } from '../../../services/feed/feed.mutation'
 import { useDeleteMetMutation } from '../../../services/met/met.mutation';
 
 interface Props {
-  backdropDisappearsIndex?: number;
-  backdropAppearsIndex?: number;
-  backdropPressBehavior?: BackdropPressBehavior;
-  renderBackdrop?: boolean;
-  sheetRef: React.Ref<BottomSheetMethods>;
-  snapPoints: (string | number)[];
+  isVisible: boolean;
+  onClose: () => void;
   post: any;
   callback?: () => void;
   showDelete: boolean;
@@ -31,12 +25,8 @@ interface Props {
 }
 
 export default function PostOptionsBottom({
-  backdropDisappearsIndex = -1,
-  backdropAppearsIndex = 0,
-  backdropPressBehavior = 'close',
-  renderBackdrop = true,
-  sheetRef,
-  snapPoints,
+  isVisible,
+  onClose,
   post = {},
   callback,
   showDelete,
@@ -57,17 +47,6 @@ export default function PostOptionsBottom({
   } = post?.data || post?.bookmark || post?.bookmark?.post || post || {};
 
   const metId = met?._id || '';
-  const Backdrop = useCallback(
-    (props: any) => (
-      <BottomSheetBackdrop
-        {...props}
-        pressBehavior={backdropPressBehavior}
-        disappearsOnIndex={backdropDisappearsIndex}
-        appearsOnIndex={backdropAppearsIndex}
-      />
-    ),
-    []
-  );
 
   const closeModal = () => {
     dispatch(showModal(modalInitialState));
@@ -283,8 +262,7 @@ export default function PostOptionsBottom({
   };
 
   const onPressDelete = () => {
-    // @ts-ignore
-    sheetRef?.current?.close();
+    onClose();
 
     if (isLoading || isPostDeleteLoading) return;
 
@@ -301,93 +279,111 @@ export default function PostOptionsBottom({
   };
 
   return (
-    <BottomSheet
-      backdropComponent={renderBackdrop ? Backdrop : undefined}
-      enableContentPanningGesture={true}
-      ref={sheetRef}
-      index={-1}
-      snapPoints={snapPoints}
-      // onChange={handleSheetChanges}
-      handleIndicatorStyle={{ backgroundColor: 'black', height: 1.5, width: 80 }}
-      style={{
-        borderRadius: 25,
-        overflow: 'hidden',
-        zIndex: 9999999999,
-      }}
-      enablePanDownToClose
-      // index={0}
-      // snapPoints={snapPoints}
+    <Modal
+      isVisible={isVisible}
+      onBackdropPress={onClose}
+      onBackButtonPress={onClose}
+      onSwipeComplete={onClose}
+      swipeDirection={['down']}
+      style={styles.modal}
     >
-      <View style={styles.contentContainer}>
-        {showDelete ? (
+      <View style={styles.modalContent}>
+        <View style={styles.grabber} />
+        <View style={styles.contentContainer}>
+          {showDelete ? (
+            <View className="items-center">
+              <TouchableOpacity
+                onPress={() => {
+                  onClose();
+                  navigation.navigate('EditPostCaption', {
+                    postData: post?.data ? post?.data : post,
+                  });
+                }}
+                className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+              >
+                <Feather name="edit" color={'white'} size={20} />
+              </TouchableOpacity>
+              <Text className="text-black text-[14px] mt-2">Edit</Text>
+            </View>
+          ) : null}
           <View className="items-center">
             <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('EditPostCaption', {
-                  postData: post?.data ? post?.data : post,
-                })
-              }
+              onPress={() => {
+                onClose();
+                bookmarkPost(postId);
+              }}
               className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
             >
-              <Feather name="edit" color={'white'} size={20} />
+              <FontAwesome name="bookmark" color={'white'} size={20} />
             </TouchableOpacity>
-            <Text className="text-black text-[14px] mt-2">Edit</Text>
+            <Text className="text-black text-[14px] mt-2">Save</Text>
           </View>
-        ) : null}
-        <View className="items-center">
-          <TouchableOpacity
-            onPress={() => bookmarkPost(postId)}
-            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
-          >
-            <FontAwesome name="bookmark" color={'white'} size={20} />
-          </TouchableOpacity>
-          <Text className="text-black text-[14px] mt-2">Save</Text>
-        </View>
-        <View className="items-center">
-          <TouchableOpacity
-            onPress={processMedia}
-            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
-          >
-            <Feather name="download" color={'white'} size={20} />
-          </TouchableOpacity>
-          <Text className="text-black text-[14px] mt-2">Save video</Text>
-        </View>
-        <View className="items-center">
-          <TouchableOpacity
-            onPress={() => openShareModal()}
-            className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
-          >
-            <Feather name="share" color={'white'} size={20} />
-          </TouchableOpacity>
-          <Text className="text-black text-[14px] mt-2">Share to</Text>
-        </View>
-        {showDelete ? (
           <View className="items-center">
             <TouchableOpacity
-              onPress={onPressDelete}
+              onPress={() => {
+                onClose();
+                processMedia();
+              }}
               className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
             >
-              <MaterialCommunityIcons name="delete-outline" color={'white'} size={20} />
+              <Feather name="download" color={'white'} size={20} />
             </TouchableOpacity>
-            <Text className="text-black text-[14px] mt-2">Delete</Text>
+            <Text className="text-black text-[14px] mt-2">Save video</Text>
           </View>
-        ) : null}
+          <View className="items-center">
+            <TouchableOpacity
+              onPress={() => {
+                onClose();
+                openShareModal?.();
+              }}
+              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+            >
+              <Feather name="share" color={'white'} size={20} />
+            </TouchableOpacity>
+            <Text className="text-black text-[14px] mt-2">Share to</Text>
+          </View>
+          {showDelete ? (
+            <View className="items-center">
+              <TouchableOpacity
+                onPress={onPressDelete}
+                className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+              >
+                <MaterialCommunityIcons name="delete-outline" color={'white'} size={20} />
+              </TouchableOpacity>
+              <Text className="text-black text-[14px] mt-2">Delete</Text>
+            </View>
+          ) : null}
+        </View>
       </View>
-    </BottomSheet>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  modal: {
+    justifyContent: 'flex-end',
+    margin: 0,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 20,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+  },
+  grabber: {
+    width: 44,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(0,0,0,0.15)',
+    alignSelf: 'center',
+    marginBottom: 12,
   },
   contentContainer: {
-    flex: 1,
-    //     alignItems: 'flex-start',
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingHorizontal: 20,
-    marginTop: 25,
+    paddingHorizontal: 4,
   },
   containerHeadline: {
     fontSize: 14,

@@ -254,12 +254,14 @@ const ActivityScreen = () => {
       </View>
       {selectedTab === TABS[0] ? (
         <>
-          <LiveUsersList
-            onpress={isViewerLive}
-            data={liveStreamData}
-            onEndReached={handleLoadMoreLives}
-            isFetching={isFetchingLive}
-          />
+          {liveStreamData.length > 0 && (
+            <LiveUsersList
+              onpress={isViewerLive}
+              data={liveStreamData}
+              onEndReached={handleLoadMoreLives}
+              isFetching={isFetchingLive}
+            />
+          )}
           {!data?.pages[0]?.data?.length ? (
             <View
               style={{

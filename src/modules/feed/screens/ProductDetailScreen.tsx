@@ -154,7 +154,7 @@ const ProductDetailScreen = ({ route }: any) => {
       isMounted.current = false;
     };
   }, [selectedVariant]);
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!selectedVariant) {
       toast.error('Please select a variant', {
         description: 'You need to select color and size before adding to cart',
@@ -173,6 +173,23 @@ const ProductDetailScreen = ({ route }: any) => {
     // Show success feedback
     setAddToCartSuccess(true);
     setTimeout(() => setAddToCartSuccess(false), 2000);
+
+    // If user is viewing this product from their wishlist, remove it from wishlist after adding to cart.
+    if (Wishlist && productData?.wishlist && selectedVariant) {
+      const wishlistItem = productData.wishlist.find(item => item.product === selectedVariant._id);
+      if (wishlistItem?._id) {
+        try {
+          const response = await productsApi.removeFromWishList(wishlistItem._id);
+          if (response.status) {
+            setIsWishlist(false);
+            refetch();
+          }
+        } catch (error) {
+          // Keep cart addition successful; wishlist removal is best-effort here.
+          console.error('Failed to remove wishlist item after add to cart:', error);
+        }
+      }
+    }
   };
   const { data: recommendedData, isLoading: isRecommendedLoading } = useRecommendedShoppingQuery();
 

@@ -3,20 +3,27 @@ import { feedApi } from './feed.api';
 import { feedKeys } from './feed.keys';
 
 type InfiniteFeedData = {
-  pages: Array<{ posts: any[] }>;
+  pages: Array<{ posts?: any[] } & Record<string, any>>;
   pageParams: any[];
 };
 
+const isFeedListQueryKey = (queryKey: readonly unknown[]) =>
+  queryKey?.[0] === 'feeds' && queryKey?.[1] === 'list';
+
+const isInfiniteFeedData = (value: any): value is InfiniteFeedData =>
+  Boolean(value) && typeof value === 'object' && Array.isArray(value.pages);
+
 const updatePostInInfiniteFeed = (
-  oldData: InfiniteFeedData | undefined,
+  oldData: unknown,
   postId: string,
   updater: (post: any) => void
 ) => {
-  if (!oldData) return oldData;
-  let changed = false;
+  if (!isInfiniteFeedData(oldData)) return oldData;
 
+  let changed = false;
   const pages = oldData.pages.map(page => {
-    const posts = page.posts.map(post => {
+    const pagePosts = Array.isArray(page.posts) ? page.posts : [];
+    const posts = pagePosts.map(post => {
       const id = post?.met?.post?._id ? post.met.post._id : post?._id;
       if (id !== postId) return post;
       const nextPost = { ...post };
@@ -24,7 +31,7 @@ const updatePostInInfiniteFeed = (
       changed = true;
       return nextPost;
     });
-    return posts === page.posts ? page : { ...page, posts };
+    return posts === pagePosts ? page : { ...page, posts };
   });
 
   return changed ? { ...oldData, pages } : oldData;
@@ -36,12 +43,12 @@ export const useFeedBookmarkMutation = () => {
   return useMutation({
     mutationFn: (postId: string) => feedApi.bookmark({ entity: postId, entityType: 'post' }),
     onMutate: async postId => {
-      await queryClient.cancelQueries({ queryKey: feedKeys.all() });
-      const previous = queryClient.getQueriesData({ queryKey: feedKeys.all() });
+      await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
+      const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
 
       queryClient.setQueriesData(
-        { queryKey: feedKeys.all() },
-        (old: InfiniteFeedData | undefined) =>
+        { predicate: q => isFeedListQueryKey(q.queryKey) },
+        (old: unknown) =>
           updatePostInInfiniteFeed(old, postId, post => {
             const current = post?.isBookmarked ?? false;
             const currentCount = post?.bookmarkCount ?? 0;
@@ -67,12 +74,12 @@ export const useFeedUnbookmarkMutation = () => {
   return useMutation({
     mutationFn: (postId: string) => feedApi.unBookmark({ entity: postId, entityType: 'post' }),
     onMutate: async postId => {
-      await queryClient.cancelQueries({ queryKey: feedKeys.all() });
-      const previous = queryClient.getQueriesData({ queryKey: feedKeys.all() });
+      await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
+      const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
 
       queryClient.setQueriesData(
-        { queryKey: feedKeys.all() },
-        (old: InfiniteFeedData | undefined) =>
+        { predicate: q => isFeedListQueryKey(q.queryKey) },
+        (old: unknown) =>
           updatePostInInfiniteFeed(old, postId, post => {
             const current = post?.isBookmarked ?? false;
             const currentCount = post?.bookmarkCount ?? 0;
@@ -98,12 +105,12 @@ export const useFeedShareMutation = () => {
   return useMutation({
     mutationFn: (reqBody: { postId: string; receiver: string }) => feedApi.sharePost(reqBody),
     onMutate: async ({ postId }) => {
-      await queryClient.cancelQueries({ queryKey: feedKeys.all() });
-      const previous = queryClient.getQueriesData({ queryKey: feedKeys.all() });
+      await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
+      const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
 
       queryClient.setQueriesData(
-        { queryKey: feedKeys.all() },
-        (old: InfiniteFeedData | undefined) =>
+        { predicate: q => isFeedListQueryKey(q.queryKey) },
+        (old: unknown) =>
           updatePostInInfiniteFeed(old, postId, post => {
             post.shareCount = (post?.shareCount ?? 0) + 1;
           })

@@ -13,6 +13,7 @@ import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { useDeleteUserPostMutation } from '../../../services/feed/feed.mutation';
 import { useDeleteMetMutation } from '../../../services/met/met.mutation';
+import { feedApi } from '../../../services';
 
 interface Props {
   isVisible: boolean;

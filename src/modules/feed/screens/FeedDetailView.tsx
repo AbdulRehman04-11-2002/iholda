@@ -32,7 +32,8 @@ import { feedKeys } from '../../../services/feed/feed.keys';
 import { useMetsForUsersQuery } from '../../../services/profile/profile.query';
 import { profileKeys } from '../../../services/profile/profile.keys';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
-import type { FeedPostByIdResponse } from '../../../types/FeedTypes';
+import type { FeedPost, FeedPostByIdResponse } from '../../../types/FeedTypes';
+import type { MetForUsersItem, MetsForUsersResponse } from '../../../types/MetTypes';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -45,6 +46,13 @@ const toUserId = (value: unknown): string | undefined => {
     return typeof id === 'string' ? id : undefined;
   }
   return undefined;
+};
+
+type ShareBookmarkPatch = {
+  _id: string;
+  shareCount?: number;
+  bookmarkCount?: number;
+  isBookmarked?: boolean;
 };
 
 const FeedDetailView = ({ route, navigation }: any) => {
@@ -73,7 +81,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const metUserId2 = isMetPost ? toUserId(post?.metUsers?.[1]) : undefined;
 
   const metsQuery = useMetsForUsersQuery(metUserId1, metUserId2, isMetPost);
-  const metItems: any[] = useMemo(() => {
+  const metItems: MetForUsersItem[] = useMemo(() => {
     if (!isMetPost) return [];
     return metsQuery.data?.data?.data ?? [];
   }, [isMetPost, metsQuery.data]);
@@ -81,7 +89,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const showCarousel = isMetPost && metItems.length > 0;
   const showOnlyPost = !showCarousel;
 
-  const items: any[] = useMemo(() => {
+  const items: Array<MetForUsersItem | FeedPost> = useMemo(() => {
     if (showCarousel) return metItems;
     if (post) return [post];
     return [];
@@ -101,21 +109,23 @@ const FeedDetailView = ({ route, navigation }: any) => {
     setIsShareUserListVisible(true);
   };
 
-  const updatePostCaches = (targetPostId: string, updater: (post: any) => any) => {
+  const updatePostCaches = (targetPostId: string, updater: (post: ShareBookmarkPatch) => ShareBookmarkPatch) => {
     // Update post detail cache
     queryClient.setQueryData(feedKeys.detail(targetPostId), (old: FeedPostByIdResponse | undefined) => {
       if (!old?.data?._id) return old;
-      return { ...old, data: updater(old.data) };
+      const patch = updater(old.data as unknown as ShareBookmarkPatch);
+      return { ...old, data: { ...old.data, ...patch } as FeedPost };
     });
 
     // Update met carousel cache (only if we have both met users)
     if (metUserId1 && metUserId2) {
-      queryClient.setQueryData(profileKeys.metsForUsers(metUserId1, metUserId2), (old: any) => {
+      queryClient.setQueryData(profileKeys.metsForUsers(metUserId1, metUserId2), (old: MetsForUsersResponse | undefined) => {
         const list = old?.data?.data;
         if (!Array.isArray(list)) return old;
-        const nextList = list.map((m: any) => {
+        const nextList = list.map((m: MetForUsersItem) => {
           if (m?.post?._id !== targetPostId) return m;
-          return { ...m, post: updater(m.post) };
+          const patch = updater(m.post as unknown as ShareBookmarkPatch);
+          return { ...m, post: { ...m.post, ...patch } };
         });
         return { ...old, data: { ...old.data, data: nextList } };
       });
@@ -135,7 +145,10 @@ const FeedDetailView = ({ route, navigation }: any) => {
       {
         onSuccess() {
           toast.success('Post shared');
-          updatePostCaches(selectedPostId, (p: any) => ({ ...p, shareCount: (p?.shareCount ?? 0) + 1 }));
+          updatePostCaches(selectedPostId, (p: ShareBookmarkPatch) => ({
+            ...p,
+            shareCount: (p.shareCount ?? 0) + 1,
+          }));
           setSelectedUsers([]);
         },
       }
@@ -146,9 +159,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
     if (bookmarkMutation.isLoading) return;
     bookmarkMutation.mutate(targetPostId, {
       onSuccess() {
-        updatePostCaches(targetPostId, (p: any) => {
-          const current = Boolean(p?.isBookmarked);
-          const currentCount = Number(p?.bookmarkCount ?? 0);
+        updatePostCaches(targetPostId, (p: ShareBookmarkPatch) => {
+          const current = Boolean(p.isBookmarked);
+          const currentCount = Number(p.bookmarkCount ?? 0);
           return {
             ...p,
             isBookmarked: !current,
@@ -398,4 +411,3 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 0, 0, 0.1)',
   },
 });
-

@@ -11,6 +11,7 @@ import {
 import { profileKeys } from './profile.keys';
 import type { UserProfileResponseType } from '../../types/AuthTypes';
 import type { WishlistResponse } from '../../types/ProductTypes';
+import type { MetsForUsersResponse } from '../../types/MetTypes';
 
 export const useUserProfileQuery = (userId: string | undefined) =>
   useQuery<UserProfileResponseType>({
@@ -48,7 +49,7 @@ export const useMetAndFriendRankQuery = (userId: string | undefined) =>
   });
 
 export const useMetsForUsersQuery = (userId: string | undefined, userId2: string | undefined, enabled = true) =>
-  useQuery({
+  useQuery<MetsForUsersResponse>({
     queryKey: userId && userId2 ? profileKeys.metsForUsers(userId, userId2) : profileKeys.all(),
     queryFn: () => metProfileApi.getMetsForUsers(userId as string, userId2 as string),
     enabled: !!userId && !!userId2 && enabled,

@@ -1,6 +1,7 @@
 import { api } from '../client/api';
 import type { UserProfileResponseType } from '../../types/AuthTypes';
 import type { WishlistResponse } from '../../types/ProductTypes';
+import type { MetsForUsersResponse } from '../../types/MetTypes';
 
 export const profileApi = {
   getUserProfile: async (userId?: string) => {
@@ -44,8 +45,8 @@ export const metProfileApi = {
     return response.data;
   },
 
-  getMetsForUsers: async (userId: string, userId2: string) => {
-    const response = await api.get('/met', { params: { userId, userId2 } });
+  getMetsForUsers: async (userId: string, userId2: string): Promise<MetsForUsersResponse> => {
+    const response = await api.get<MetsForUsersResponse>('/met', { params: { userId, userId2 } });
     return response.data;
   },
 

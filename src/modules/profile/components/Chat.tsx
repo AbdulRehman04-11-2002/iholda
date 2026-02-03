@@ -9,6 +9,7 @@ import { addMessage, resetUnreadMessages } from '../../../store/chat/chatSlice';
 import { format, parseISO } from 'date-fns';
 import { progressState } from '../../../store/chat/chatProgressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
+import { toast } from 'sonner-native';
 import type { RootState } from '../../../store/store';
 import type { ReelChatUserSummary, ReelMessage } from '../../../types/ChatTypes';
 
@@ -84,13 +85,23 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
       const formattedDate = item?.post?.updatedAt
         ? format(parseISO(item.post.updatedAt), 'HH:mm')
         : '00:00';
+      const media0 = item?.post?.media?.[0];
       return (
         <TouchableOpacity
-          onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
+          onPress={() => {
+            const postId = item?.post?._id;
+            if (postId) {
+              navigation.navigate('FeedDetailView', { postId });
+              return;
+            }
+            toast.error('Unable to open this message');
+          }}
           className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}
         >
           <View className="h-full w-full">
-            {isVideo ? (
+            {!media0 ? (
+              <View className="h-full w-full bg-black rounded-t-md" />
+            ) : isVideo ? (
               <View className="h-full w-full">
                 <Image
                   source={{
@@ -113,7 +124,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
               </View>
             ) : (
               <Image
-                source={{ uri: item?.post?.media?.[0]?.mediaId }}
+                source={{ uri: media0.mediaId }}
                 className="w-full rounded-t-md h-full bg-black"
               />
             )}

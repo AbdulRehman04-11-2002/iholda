@@ -1,6 +1,6 @@
-import type { ApiEnvelope } from './ApiTypes';
+import type { ApiEnvelope, ApiPagination } from './ApiTypes';
 import type { GeoPoint, UserPublicProfile } from './AuthTypes';
-import type { FeedPost } from './FeedTypes';
+import type { FeedMedia, FeedPost } from './FeedTypes';
 import type { Category } from './CategoryTypes';
 
 export type MetSearchUser = UserPublicProfile & {
@@ -67,3 +67,47 @@ export type MetSearchData = {
 };
 
 export type MetSearchResponse = ApiEnvelope<MetSearchData>;
+
+export type MetForUsersUser = {
+  _id: string;
+  userName: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  photo?: string | null;
+  metCount?: number;
+  metPeopleCount?: number;
+};
+
+export type MetForUsersPost = {
+  _id: string;
+  media: FeedMedia[];
+  thumbnail?: FeedMedia | null;
+  comments?: unknown[];
+  met: string;
+  metUsers: string[];
+  isUploaded?: boolean;
+  isDeleted?: boolean;
+  createdAt?: string;
+};
+
+export type MetForUsersItem = {
+  _id: string; // met id
+  users: MetForUsersUser[];
+  post: MetForUsersPost;
+  metCount?: number;
+  location?: {
+    country?: string;
+    address?: string;
+    coordinates?: [number, number];
+    type?: string;
+  };
+  createdAt?: string;
+  createdBy?: string;
+};
+
+export type MetsForUsersData = {
+  data: MetForUsersItem[];
+  pagination: ApiPagination;
+};
+
+export type MetsForUsersResponse = ApiEnvelope<MetsForUsersData>;

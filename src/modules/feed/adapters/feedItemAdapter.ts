@@ -120,7 +120,13 @@ export const createFeedItemVM = (item: unknown, userId?: string): FeedItemVM | n
   const users = extractUsers(item);
   const metId = extractMetId(item);
   const i = item as any;
-  const createdByMe = Boolean(userId && i?.met?.createdBy && i.met.createdBy === userId);
+  const createdBy =
+    i?.met?.createdBy ??
+    i?.createdBy ??
+    i?.user?._id ??
+    i?.post?.createdBy ??
+    i?.post?.user?._id;
+  const createdByMe = Boolean(userId && createdBy && createdBy === userId);
 
   const media = extractMedia(item);
   const isProductPost = Boolean(i?.isJoinToSave || i?.product);

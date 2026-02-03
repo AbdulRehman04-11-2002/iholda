@@ -41,31 +41,22 @@ export default function PostOptionsBottom({
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();
 
-  const {
-    _id: postId = '',
-    met = {},
-    media = [],
-    user: { userName: username = 'DefaultUser' } = {},
-  } = post?.data || post?.bookmark || post?.bookmark?.post || post || {};
-
-  const metId = met?._id || '';
+  const postData = post ?? {};
+  const postId: string = postData?._id ?? '';
+  const media = Array.isArray(postData?.media) ? postData.media : [];
+  const username: string = postData?.user?.userName ?? 'DefaultUser';
+  const met = postData?.met;
+  const metId: string = typeof met === 'string' ? met : met?._id ?? '';
 
   const sharePostExternally = async () => {
-    const effectivePostId =
-      post?.data?._id ??
-      post?.bookmark?.post?._id ??
-      post?.bookmark?._id ??
-      post?.post?._id ??
-      postId;
-
-    if (!effectivePostId) {
+    if (!postId) {
       toast.error('Unable to share post.');
       return;
     }
 
     try {
       await Share.share({
-        message: createPostShareMessage({ postId: effectivePostId }),
+        message: createPostShareMessage({ postId }),
       });
     } catch (error) {
       console.log('External share error:', error);
@@ -165,10 +156,7 @@ export default function PostOptionsBottom({
   };
 
   const processMedia = async () => {
-    if (
-      (post?.bookmark?.post?.media && post?.bookmark?.post?.media?.length > 0) ||
-      (media && media.length > 0)
-    ) {
+    if (media && media.length > 0) {
       toast.info('Downloading Media', {
         description: 'Please wait until all media is downloaded.',
       });
@@ -321,7 +309,7 @@ export default function PostOptionsBottom({
                   onPress={() => {
                     onClose();
                     navigation.navigate('EditPostCaption', {
-                      postData: post?.data ? post?.data : post,
+                      postData: postData,
                     });
                   }}
                   className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"

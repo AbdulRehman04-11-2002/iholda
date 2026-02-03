@@ -330,7 +330,7 @@ const FeedItem = ({
       userId2,
       createdBy: !isMet ? true : createdByMe,
       metId,
-      data: { data: dataAny, index: activeIndex0 },
+      data: dataAny,
       activeMediaIndex: activeIndex0,
     });
   };

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -8,188 +8,159 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Modal from 'react-native-modal';
+import Video, { ResizeMode } from 'react-native-video';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useSelector } from 'react-redux';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner-native';
+
 import colors from '../../../theme/colors';
 import { width } from '../../../utils/helpers';
-import Modal from 'react-native-modal';
-import FeedItem from '../components/FeedItem';
-import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
 import { text } from '../../../theme/text';
-import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import Video, { ResizeMode } from 'react-native-video';
-import { toast } from 'sonner-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+
+import FeedItem from '../components/FeedItem';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
-import {
-  useFeedBookmarkMutation,
-  useFeedShareMutation,
-} from '../../../services/feed/feed.mutation';
-import { metProfileApi } from '../../../services/profile/profile.api';
 import { FeedActionsProvider } from '../context/FeedActionsContext';
 import { createFeedItemVM } from '../adapters/feedItemAdapter';
-import type { SocialUserSummary } from '../../../types/SocialTypes';
+
 import { usePostDetailQuery } from '../../../services/feed/feed.query';
+import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../services/feed/feed.mutation';
+import { feedKeys } from '../../../services/feed/feed.keys';
+import { useMetsForUsersQuery } from '../../../services/profile/profile.query';
+import { profileKeys } from '../../../services/profile/profile.keys';
+import type { SocialUserSummary } from '../../../types/SocialTypes';
+import type { FeedPostByIdResponse } from '../../../types/FeedTypes';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
 
+const toUserId = (value: unknown): string | undefined => {
+  if (!value) return undefined;
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object' && value !== null && '_id' in (value as any)) {
+    const id = (value as any)._id;
+    return typeof id === 'string' ? id : undefined;
+  }
+  return undefined;
+};
+
 const FeedDetailView = ({ route, navigation }: any) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [data, setData] = useState<any[]>([]);
-  const [err, setErr] = useState('');
+  const queryClient = useQueryClient();
   const { user } = useSelector(userSelector);
-  const routeParams = route?.params ?? {};
-  const routeData = routeParams.item;
-  const routePostId = routeParams.postId as string | undefined;
-  const inferredPostId =
-    routePostId ||
-    routeData?._id ||
-    routeData?.post?._id ||
-    routeData?.bookmark?._id ||
-    routeData?.bookmark?.post?._id;
-  const [postId, setPostID] = useState(inferredPostId);
-  const [metId, setMetId] = useState<string>();
+
+  const postId: string | undefined = route?.params?.postId;
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(postId ?? null);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
-  const [item0, setItem0] = useState<any>(routeData);
-  const fetchUsersData = item0?.users ? item0?.users : item0;
-  const [showDelete, setShowDelete] = useState(true);
-  const thumbRef: any = useRef();
-  const showOnlyPost = Boolean(routeData?.bookmark?.post || routePostId);
-
-  const sharePostMutation = useFeedShareMutation();
   const [selectedUsers, setSelectedUsers] = useState<
     Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
   >([]);
   const [isPostOptionsVisible, setIsPostOptionsVisible] = useState(false);
-  const bookmarkPostMutation = useFeedBookmarkMutation();
+  const [showDelete, setShowDelete] = useState(true);
 
-  const handleBookmarkResponse = (response: any) => {
-    const updatedItem0 = { ...item0 };
+  const thumbRef = useRef<FlatList<any> | null>(null);
 
-    const nextPost = response?.data?.post ?? response?.data ?? response?.post ?? null;
-    if (!nextPost) {
-      console.error('Unexpected response structure:', response);
-      return;
-    }
+  const postQuery = usePostDetailQuery(postId);
+  const post = postQuery.data?.data;
 
-    // FeedDetailView can be entered with either a "bookmark wrapper" or a raw post entity.
-    const currentPost = updatedItem0?.bookmark?.post ?? updatedItem0?.post ?? updatedItem0;
-    if (!currentPost) return;
+  const isMetPost = Boolean(post?.met) && Array.isArray(post?.metUsers) && post.metUsers.length >= 2;
+  const metUserId1 = isMetPost ? toUserId(post?.metUsers?.[0]) : undefined;
+  const metUserId2 = isMetPost ? toUserId(post?.metUsers?.[1]) : undefined;
 
-    if (updatedItem0?.bookmark?.post) {
-      updatedItem0.bookmark.post.bookmarkCount = nextPost.bookmarkCount ?? currentPost.bookmarkCount;
-      updatedItem0.bookmark.post.isBookmarked =
-        typeof nextPost.isBookmarked === 'boolean'
-          ? nextPost.isBookmarked
-          : !Boolean(currentPost.isBookmarked);
-    } else {
-      updatedItem0.bookmarkCount = nextPost.bookmarkCount ?? currentPost.bookmarkCount;
-      updatedItem0.isBookmarked =
-        typeof nextPost.isBookmarked === 'boolean'
-          ? nextPost.isBookmarked
-          : !Boolean(currentPost.isBookmarked);
-    }
+  const metsQuery = useMetsForUsersQuery(metUserId1, metUserId2, isMetPost);
+  const metItems: any[] = useMemo(() => {
+    if (!isMetPost) return [];
+    return metsQuery.data?.data?.data ?? [];
+  }, [isMetPost, metsQuery.data]);
 
-    setItem0(updatedItem0);
-  };
+  const showCarousel = isMetPost && metItems.length > 0;
+  const showOnlyPost = !showCarousel;
 
-  const isBookmarking = bookmarkPostMutation.isLoading;
+  const items: any[] = useMemo(() => {
+    if (showCarousel) return metItems;
+    if (post) return [post];
+    return [];
+  }, [showCarousel, metItems, post]);
 
-  const handleBookmarkPost = paramsPostId => {
-    if (isBookmarking) return;
-    bookmarkPostMutation.mutate(postId ? postId : paramsPostId, {
-      onSuccess: handleBookmarkResponse,
-      onError: error => {
-        console.error('Error in bookmarking post:', error);
-      },
-    });
-  };
+  useEffect(() => {
+    if (!showCarousel || !postId) return;
+    const idx = metItems.findIndex(m => m?.post?._id === postId);
+    if (idx >= 0) setActiveIndex(idx);
+  }, [showCarousel, postId, metItems]);
 
-  const openPostSheet = (
-    postID: string,
-    id1: any,
-    id2: any,
-    createdBy: boolean,
-    metID?: string
-  ) => {
-    setMetId(metID);
-    setPostID(postID);
-    setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
-    setIsPostOptionsVisible(true);
-
-    // bottomSheetRef.current?.expand();
-  };
+  const bookmarkMutation = useFeedBookmarkMutation();
+  const shareMutation = useFeedShareMutation();
 
   const openShare = (id: string) => {
-    setPostID(id);
+    setSelectedPostId(id);
     setIsShareUserListVisible(true);
   };
 
+  const updatePostCaches = (targetPostId: string, updater: (post: any) => any) => {
+    // Update post detail cache
+    queryClient.setQueryData(feedKeys.detail(targetPostId), (old: FeedPostByIdResponse | undefined) => {
+      if (!old?.data?._id) return old;
+      return { ...old, data: updater(old.data) };
+    });
+
+    // Update met carousel cache (only if we have both met users)
+    if (metUserId1 && metUserId2) {
+      queryClient.setQueryData(profileKeys.metsForUsers(metUserId1, metUserId2), (old: any) => {
+        const list = old?.data?.data;
+        if (!Array.isArray(list)) return old;
+        const nextList = list.map((m: any) => {
+          if (m?.post?._id !== targetPostId) return m;
+          return { ...m, post: updater(m.post) };
+        });
+        return { ...old, data: { ...old.data, data: nextList } };
+      });
+    }
+  };
+
   const sharePost = () => {
-    if (sharePostMutation.isLoading) return;
-    const effectivePostId = item0.bookmark?.post?._id ?? postId;
-    if (!effectivePostId) return;
+    if (shareMutation.isLoading) return;
+    if (!selectedPostId) return;
+    if (!selectedUsers[0]?._id) return;
+
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
-    sharePostMutation.mutate(
-      {
-        postId: effectivePostId,
-        receiver: selectedUsers[0]?._id,
-      },
+
+    shareMutation.mutate(
+      { postId: selectedPostId, receiver: selectedUsers[0]._id },
       {
         onSuccess() {
           toast.success('Post shared');
-          const updatedItem0 = { ...item0 };
-          if (updatedItem0.bookmark?.post) {
-            if (updatedItem0.bookmark?.post?.shareCount) {
-              updatedItem0.bookmark.post.shareCount += 1;
-            }
-            setItem0(updatedItem0);
-          } else {
-            console.error('Bookmark structure is incorrect or post data is missing');
-          }
+          updatePostCaches(selectedPostId, (p: any) => ({ ...p, shareCount: (p?.shareCount ?? 0) + 1 }));
+          setSelectedUsers([]);
         },
       }
     );
   };
 
-  async function getTwoUserMet() {
-    try {
-      if (item0?.bookmark?.post) {
-        setData([item0?.bookmark]);
-        setIsLoading(false);
-        return;
-      }
-      const userId1 = fetchUsersData[0]?.user?._id ? fetchUsersData[0]?.user?._id : user?._id;
-      const userId2 = fetchUsersData[1]?.user?._id ? fetchUsersData[1]?.user?._id : user?._id;
-      const res = await metProfileApi.getMetsForUsers(userId1, userId2);
-      if (!res?.data?.data) {
-        setIsLoading(false);
-        setErr('No moments found');
-
-        return;
-      }
-
-      if (!res?.data?.data?.length) setErr('No moments found');
-      setData(res.data.data);
-      setIsLoading(false);
-    } catch (error) {
-      console.error('getTwoUserMet error:', error);
-      setErr('Failed to load moments');
-      setIsLoading(false);
-    }
-  }
+  const bookmarkPost = (targetPostId: string) => {
+    if (bookmarkMutation.isLoading) return;
+    bookmarkMutation.mutate(targetPostId, {
+      onSuccess() {
+        updatePostCaches(targetPostId, (p: any) => {
+          const current = Boolean(p?.isBookmarked);
+          const currentCount = Number(p?.bookmarkCount ?? 0);
+          return {
+            ...p,
+            isBookmarked: !current,
+            bookmarkCount: current ? Math.max(0, currentCount - 1) : currentCount + 1,
+          };
+        });
+      },
+    });
+  };
 
   const scollToIndex = (index: number) => {
     setActiveIndex(index);
-    // topRef?.current?.scrollTo({
-    //   x: index * width,
-    //   animated: true,
-    //   y: 0,
-    // });
 
     if (index * (IMG_SIZE + SPACING) - IMG_SIZE / 2 > width / 2) {
       thumbRef.current?.scrollToOffset({
@@ -197,122 +168,41 @@ const FeedDetailView = ({ route, navigation }: any) => {
         animated: true,
       });
     } else {
-      thumbRef.current?.scrollToOffset({
-        offset: 0,
-        animated: true,
-      });
+      thumbRef.current?.scrollToOffset({ offset: 0, animated: true });
     }
   };
 
-  function getTimeDifference(dateString: string) {
+  const getTimeDifference = (dateString?: string) => {
+    if (!dateString) return '';
     const currentDate = new Date();
     const providedDate = new Date(dateString);
+    const timeDifferenceInSeconds = Math.floor((currentDate.valueOf() - providedDate.valueOf()) / 1000);
 
-    const timeDifferenceInSeconds = Math.floor(
-      (currentDate.valueOf() - providedDate.valueOf()) / 1000
-    );
+    if (timeDifferenceInSeconds <= 86400) return 'Today';
+    if (timeDifferenceInSeconds <= 86400 * 2) return 'Yesterday';
 
-    if (timeDifferenceInSeconds <= 86400) {
-      return 'Today';
-    }
-
-    if (timeDifferenceInSeconds <= 86400 * 2) {
-      return 'Yesterday';
-    }
-
-    if (timeDifferenceInSeconds < 60) {
-      return `${timeDifferenceInSeconds}s`;
-    } else if (timeDifferenceInSeconds < 3600) {
-      const minutes = Math.floor(timeDifferenceInSeconds / 60);
-      return `${minutes}m`;
-    } else if (timeDifferenceInSeconds < 86400) {
-      const hours = Math.floor(timeDifferenceInSeconds / 3600);
-      return `${hours}H`;
-    } else if (timeDifferenceInSeconds < 2592000) {
-      const days = Math.floor(timeDifferenceInSeconds / 86400);
-      return `${days} days ago`;
-    } else if (timeDifferenceInSeconds < 31536000) {
-      const months = Math.floor(timeDifferenceInSeconds / 2592000);
-      return `${months} month ago`;
-    } else {
-      const years = Math.floor(timeDifferenceInSeconds / 31536000);
-      return `${years} year ago`;
-    }
-  }
-
-  const {
-    data: postResponse,
-    isLoading: isPostLoading,
-    isFetching: isPostFetching,
-  } = usePostDetailQuery(inferredPostId);
-
-  useEffect(() => {
-    if (!postResponse) return;
-    const maybePost = postResponse.data;
-
-    if (!maybePost?._id) {
-      setErr('Post not found');
-      return;
-    }
-
-    const normalizedPost = {
-      ...maybePost,
-      users:
-        maybePost.users ??
-        (maybePost.user ? [{ user: maybePost.user }] : []) ??
-        (maybePost.metUsers
-          ? maybePost.metUsers.map((u: any) => ({ user: u }))
-          : []),
-    };
-
-    setItem0(normalizedPost);
-    setData([normalizedPost]);
-    setPostID(normalizedPost._id);
-    setErr('');
-  }, [postResponse]);
-
-  useEffect(() => {
-    if (inferredPostId) {
-      setIsLoading(false); // rely on query loader
-      return;
-    }
-
-    setIsLoading(true);
-    void getTwoUserMet();
-  }, [inferredPostId]);
+    if (timeDifferenceInSeconds < 60) return `${timeDifferenceInSeconds}s`;
+    if (timeDifferenceInSeconds < 3600) return `${Math.floor(timeDifferenceInSeconds / 60)}m`;
+    if (timeDifferenceInSeconds < 86400) return `${Math.floor(timeDifferenceInSeconds / 3600)}H`;
+    if (timeDifferenceInSeconds < 2592000) return `${Math.floor(timeDifferenceInSeconds / 86400)} days ago`;
+    if (timeDifferenceInSeconds < 31536000) return `${Math.floor(timeDifferenceInSeconds / 2592000)} month ago`;
+    return `${Math.floor(timeDifferenceInSeconds / 31536000)} year ago`;
+  };
 
   const renderItem = (item: any, index: number) => {
-    if (!item) return null;
-
-    const createdBy = item?.met?.createdBy ? item?.met?.createdBy : item?.createdBy;
-    const users = item?.users?.map((u: any) => {
-      const userObj = Array.isArray(u.user) ? u.user[0] : u.user;
-      return { user: userObj };
-    });
-
-    const vmBase = createFeedItemVM(item, user?._id);
-    if (!vmBase) return null;
-    const vm = {
-      ...vmBase,
-      data: item?.post ?? item,
-      users: users ?? vmBase.users,
-      metCount: index + 1,
-      createdByMe: createdBy === user?._id,
-      ratingData: item?.rating,
-    };
+    const vm = createFeedItemVM(item, user?._id);
+    if (!vm) return null;
 
     return (
       <View
         style={{
           width,
-          paddingHorizontal: !showOnlyPost ? 10 : 0,
+          paddingHorizontal: showOnlyPost ? 0 : 10,
           display: index === activeIndex ? 'flex' : 'none',
         }}
       >
         <View
-          className={`flex-1 ${
-            !showOnlyPost ? 'border-white rounded-3xl mt-4 border-2 overflow-hidden' : ''
-          }`}
+          className={`flex-1 ${showOnlyPost ? '' : 'border-white rounded-3xl mt-4 border-2 overflow-hidden'}`}
         >
           <FeedItem
             vm={vm}
@@ -326,58 +216,71 @@ const FeedDetailView = ({ route, navigation }: any) => {
     );
   };
 
-  const loading = isLoading || isPostLoading || isPostFetching;
+  const loading =
+    postQuery.isLoading ||
+    postQuery.isFetching ||
+    (isMetPost && (metsQuery.isLoading || metsQuery.isFetching));
+
+  const errorText =
+    !postId
+      ? 'Missing postId'
+      : postQuery.isError
+      ? 'Failed to load post'
+      : isMetPost && metsQuery.isError
+      ? 'Failed to load moments'
+      : '';
+
+  const currentItem: any = items[activeIndex];
+  const currentPost: any = showCarousel ? currentItem?.post : currentItem;
+  const currentPostId: string | undefined = currentPost?._id;
 
   return (
     <FeedActionsProvider
       value={{
-        openPostOptions: payload =>
-          openPostSheet(
-            payload.postId,
-            payload.userId1,
-            payload.userId2,
-            payload.createdBy,
-            payload.metId
-          ),
-        openShare,
+        openPostOptions: payload => {
+          setSelectedPostId(payload.postId);
+          setShowDelete(Boolean(payload.createdBy && (payload.userId1 === user?._id || payload.userId2 === user?._id)));
+          setIsPostOptionsVisible(true);
+        },
+        openShare: id => openShare(id),
       }}
     >
       <>
         <View className="absolute top-0 left-0 w-full h-full bg-black">
-          {loading || err ? (
+          {loading || errorText ? (
             <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
               {loading ? (
                 <ActivityIndicator color={colors.saffron} size={'large'} />
-              ) : err ? (
-                <Text className={text({ type: 'm14', class: 'text-white text-center' })}>
-                  {err}
-                </Text>
-              ) : null}
+              ) : (
+                <Text className={text({ type: 'm14', class: 'text-white text-center' })}>{errorText}</Text>
+              )}
             </View>
           ) : null}
-          {showOnlyPost && (
+
+          {showOnlyPost ? (
             <TouchableOpacity
               className="absolute top-8 left-3 z-[9999999]"
               onPress={() => navigation.goBack()}
             >
               <Ionicons name="arrow-back" size={30} color="white" />
             </TouchableOpacity>
-          )}
-          <View className="flex-1 flex-row">{data.map(renderItem)}</View>
+          ) : null}
 
-          {!showOnlyPost ? (
+          <View className="flex-1 flex-row">{items.map(renderItem)}</View>
+
+          {showCarousel ? (
             <View className="flex-row mt-3">
               <FlatList
                 ref={thumbRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                data={data}
-                keyExtractor={(e, i) => i.toString()}
+                data={items}
+                keyExtractor={(e: any, i) => (e?._id ? String(e._id) : String(i))}
                 renderItem={({ item, index }) => {
-                  // console.log('🚀 ~ item:', item?.post?.media);
                   const metCount = index + 1;
-                  // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
-                  // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
+                  const media0 = item?.post?.media?.[0];
+                  const createdAt = item?.post?.createdAt ?? item?.createdAt;
+
                   return (
                     <TouchableOpacity onPress={() => scollToIndex(index)} className="items-center">
                       <View
@@ -386,23 +289,18 @@ const FeedDetailView = ({ route, navigation }: any) => {
                           borderColor: activeIndex === index ? '#87ff28' : 'white',
                         }}
                       >
-                        {item.post?.media[0]?.mediaType.includes('video') ? (
+                        {media0?.mediaType?.includes('video') ? (
                           <Video
                             paused={true}
                             resizeMode={ResizeMode.COVER}
                             style={{ width: '100%', height: '100%' }}
-                            source={{
-                              uri: item?.post?.media[0]?.mediaId,
-                            }}
+                            source={{ uri: media0?.mediaId }}
                           />
                         ) : (
                           <Image
                             resizeMode="cover"
-                            // className="h-full w-full"
                             className="w-full h-full absolute"
-                            source={{
-                              uri: item?.post?.media[0]?.mediaId,
-                            }}
+                            source={{ uri: media0?.mediaId }}
                           />
                         )}
 
@@ -415,41 +313,30 @@ const FeedDetailView = ({ route, navigation }: any) => {
 
                         <View className="absolute w-full h-full justify-center items-center">
                           <Text className={text({ type: 'r32', class: 'text-white ml-[-5px]' })}>
-                            {' '}
                             {metCount}
                           </Text>
                         </View>
                       </View>
-                      <Text
-                        className={text({
-                          type: 'r12',
-                          class: 'text-white pl-4 mt-1',
-                        })}
-                      >
-                        {getTimeDifference(data[0]?.post?.createdAt)}
+                      <Text className={text({ type: 'r12', class: 'text-white pl-4 mt-1' })}>
+                        {getTimeDifference(createdAt)}
                       </Text>
                     </TouchableOpacity>
                   );
                 }}
               />
             </View>
-          ) : (
-            false
-          )}
+          ) : null}
         </View>
+
         <PostOptionsBottom
           showDelete={showDelete}
-          post={
-            data?.[activeIndex]?.met?._id
-              ? data?.[activeIndex]?.met?.post?.post
-              : data?.[activeIndex]?.post
-              ? data?.[activeIndex]?.post
-              : item0
-          }
+          post={currentPost}
           isVisible={isPostOptionsVisible}
           onClose={() => setIsPostOptionsVisible(false)}
-          bookmarkPost={handleBookmarkPost}
-          openShareModal={() => openShare(postId)}
+          bookmarkPost={bookmarkPost}
+          openShareModal={() => {
+            if (currentPostId) openShare(currentPostId);
+          }}
         />
 
         <SelectUserBottomModal
@@ -511,3 +398,4 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 0, 0, 0.1)',
   },
 });
+

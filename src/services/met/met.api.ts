@@ -1,4 +1,5 @@
 import { api } from '../client/api';
+import type { MetSearchResponse } from '../../types/MetTypes';
 
 export const metApi = {
   getRecentMets: async (): Promise<any> => {
@@ -27,8 +28,8 @@ export const metApi = {
     search?: string;
     productCategory?: string;
     signal?: AbortSignal;
-  }) => {
-    const response = await api.get('/met/all', {
+  }): Promise<MetSearchResponse> => {
+    const response = await api.get<MetSearchResponse>('/met/all', {
       params: {
         type,
         page,

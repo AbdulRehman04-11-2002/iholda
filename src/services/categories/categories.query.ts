@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { categoriesApi } from './categories.api';
 import { categoriesKeys } from './categories.keys';
+import type { CategoryListResponse } from '../../types/CategoryTypes';
 
 export const useCategoriesQuery = ({
   page = 1,
@@ -11,12 +12,11 @@ export const useCategoriesQuery = ({
   limit?: number;
   staleTime?: number;
 } = {}) =>
-  useQuery({
+  useQuery<CategoryListResponse>({
     queryKey: categoriesKeys.list(page, limit),
     queryFn: async () => {
       const payload = await categoriesApi.getCategories({ page, limit });
-      return payload?.data?.categories || payload?.data?.data?.categories || [];
+      return payload;
     },
     ...(typeof staleTime === 'number' ? { staleTime } : {}),
   });
-

@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { metApi } from './met.api';
 import { metKeys } from './met.keys';
+import type { MetSearchResponse, MetSearchData } from '../../types/MetTypes';
 
 export const useRecentMetsQuery = () =>
   useQuery({
@@ -21,10 +22,14 @@ export const useMetSearchAllInfiniteQuery = ({
   productCategory?: string;
   enabled?: boolean;
 }) =>
-  useInfiniteQuery({
+  useInfiniteQuery<{
+    data: MetSearchData;
+    nextPage?: number;
+    pageNumber: number;
+  }>({
     queryKey: metKeys.searchAll(type, search, productCategory),
     queryFn: async ({ pageParam = 1, signal }) => {
-      const payload = await metApi.searchAll({
+      const payload: MetSearchResponse = await metApi.searchAll({
         type,
         page: pageParam as number,
         limit,
@@ -33,26 +38,24 @@ export const useMetSearchAllInfiniteQuery = ({
         signal,
       });
 
-      const data = payload?.data ?? payload ?? {};
-
-      const responseData: any = typeof data === 'object' && data ? { ...(data as any) } : {};
-      responseData.users = Array.isArray(responseData.users) ? responseData.users : [];
-      responseData.restaurants = Array.isArray(responseData.restaurants) ? responseData.restaurants : [];
-      responseData.posts = Array.isArray(responseData.posts) ? responseData.posts : [];
-      responseData.shopping = Array.isArray(responseData.shopping) ? responseData.shopping : [];
-      responseData.metUsers = Array.isArray(responseData.metUsers) ? responseData.metUsers : [];
-      responseData.live = Array.isArray(responseData.live) ? responseData.live : [];
+      const responseData = payload?.data ?? {};
+      const users = Array.isArray(responseData.users) ? responseData.users : [];
+      const restaurants = Array.isArray(responseData.restaurants) ? responseData.restaurants : [];
+      const posts = Array.isArray(responseData.posts) ? responseData.posts : [];
+      const shopping = Array.isArray(responseData.shopping) ? responseData.shopping : [];
+      const metUsers = Array.isArray(responseData.metUsers) ? responseData.metUsers : [];
+      const live = Array.isArray(responseData.live) ? responseData.live : [];
 
       const isLastPage =
-        responseData.users.length === 0 &&
-        responseData.restaurants.length === 0 &&
-        responseData.posts.length === 0 &&
-        responseData.shopping.length === 0 &&
-        responseData.metUsers.length === 0 &&
-        responseData.live.length === 0;
+        users.length === 0 &&
+        restaurants.length === 0 &&
+        posts.length === 0 &&
+        shopping.length === 0 &&
+        metUsers.length === 0 &&
+        live.length === 0;
 
       return {
-        data: responseData,
+        data: { ...responseData, users, restaurants, posts, shopping, metUsers, live },
         nextPage: isLastPage ? undefined : (pageParam as number) + 1,
         pageNumber: pageParam,
       };

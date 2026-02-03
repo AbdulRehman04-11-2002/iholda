@@ -1,5 +1,6 @@
 import { api } from '../client/api';
 import type { FeedPage, FeedResponse } from '../../types/FeedTypes';
+import type { CommentsResponse } from '../../types/CommentTypes';
 
 export const feedApi = {
   getFeed: async ({
@@ -54,8 +55,14 @@ export const feedApi = {
     const response = await api.delete('/bookmark', { data: reqBody });
     return response.data;
   },
-  getPostComments: async ({ postId, parentId }: { postId: string; parentId?: string }) => {
-    const response = await api.get(`/comments/${postId}`, {
+  getPostComments: async ({
+    postId,
+    parentId,
+  }: {
+    postId: string;
+    parentId?: string;
+  }): Promise<CommentsResponse> => {
+    const response = await api.get<CommentsResponse>(`/comments/${postId}`, {
       params: parentId ? { parent: parentId } : undefined,
     });
     return response.data;

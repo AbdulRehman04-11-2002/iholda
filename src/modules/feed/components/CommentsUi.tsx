@@ -30,27 +30,7 @@ import {
   useLikeCommentMutation,
   useUnlikeCommentMutation,
 } from '../../../services/feed/feed.mutation';
-
-// Updated Comment type to match new API response
-type CommentResponse = {
-  _id: string;
-  user: {
-    userName: string;
-    firstName: string | null;
-    lastName: string | null;
-    photo: any | null;
-  };
-  text: string;
-  likeDetails: {
-    totalLikes: number;
-    isLiked: boolean;
-  };
-  createdAt?: string;
-  updatedAt?: string;
-  repliesCount: number;
-  parent?: string;
-  nestedComments?: CommentResponse[];
-};
+import type { CommentResponse } from '../../../types/CommentTypes';
 
 // Internal format for comments
 type NormalizedComment = {

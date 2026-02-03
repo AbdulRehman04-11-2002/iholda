@@ -3,15 +3,17 @@ import React, { useState, useEffect } from 'react';
 import { FlatList, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import colors from '../../../theme/colors';
 import { useCategoriesQuery } from '../../../services/categories/categories.query';
+import type { Category } from '../../../types/CategoryTypes';
 
 const ProductCategories = ({ onSelectCategory, selectedCategoryId }) => {
-  const { data: categories, isLoading } = useCategoriesQuery({
+  const { data: categoriesResponse, isLoading } = useCategoriesQuery({
     page: 1,
     limit: 20,
     staleTime: 300000, // 5 minutes
   });
 
   // Add "All" category at the beginning
+  const categories = categoriesResponse?.data?.categories as Category[] | undefined;
   const allCategories = categories ? [{ _id: null, name: 'For you' }, ...categories] : [];
 
   if (isLoading) {

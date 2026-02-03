@@ -51,8 +51,11 @@ const WishlistScreen = () => {
     const wishlistRecordId = getWishlistRecordId(item);
     try {
       let removalId = wishlistRecordId;
-      const response: any = await productsApi.removeFromWishList(removalId);
+      await productsApi.removeFromWishList(removalId);
       queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
+      queryClient.invalidateQueries({
+        queryKey: productsKeys.detail(item?.product?._id),
+      });
     } catch (error) {
       console.error('Error removing from wishlist:', error);
       toast.error('Failed to remove from wishlist');

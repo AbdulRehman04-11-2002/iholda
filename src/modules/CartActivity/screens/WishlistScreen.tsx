@@ -44,45 +44,14 @@ const WishlistScreen = () => {
     toStableId(item?.variant?._id) ??
     toStableId(item?.product);
 
-  const getProductId = (item: any): string | null =>
-    toStableId(item?.product?.product?._id) ??
-    toStableId(item?.product?.product) ??
-    toStableId(item?.product?.productId) ??
-    toStableId(item?.productId) ??
-    null;
-
-  // Fetch wishlist data using useInfiniteQuery
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useProductsWishlistInfiniteQuery();
 
-  // Function to handle remove from wishlist
   const removeFromWishlist = async (item: any) => {
-    const variantId = getVariantId(item);
-    const productId = getProductId(item);
     const wishlistRecordId = getWishlistRecordId(item);
-
     try {
-      // If the list item `_id` is actually the variant id, resolve the wishlist record id via product detail.
       let removalId = wishlistRecordId;
-      if ((!removalId || (variantId && removalId === variantId)) && productId && variantId) {
-        const detail = await productsApi.getProductDetail(productId);
-        const wishlist = detail?.wishlist ?? [];
-        const match = wishlist.find((w: any) => w?.product === variantId);
-        removalId = toStableId(match?._id) ?? removalId;
-      }
-
-      if (!removalId) {
-        toast.error('Unable to remove this item');
-        return;
-      }
       const response: any = await productsApi.removeFromWishList(removalId);
-      if (response?.status === false) {
-        toast.error(
-          typeof response?.message === 'string' && response.message.trim().length
-            ? response.message
-            : 'Failed to remove from wishlist'
-        );
-      }
       queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
     } catch (error) {
       console.error('Error removing from wishlist:', error);
@@ -201,8 +170,6 @@ const WishlistScreen = () => {
   // Render a wishlist item
   const renderWishlistItem = ({ item }: { item: WishlistEntry }) => {
     const product = item.product;
-    const wishlistRecordId = getWishlistRecordId(item);
-
     return (
       <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
         <Image

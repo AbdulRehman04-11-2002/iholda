@@ -1,6 +1,11 @@
 import { api } from '../client/api';
 import type { FeedPage, FeedResponse } from '../../types/FeedTypes';
 import type { CommentsResponse } from '../../types/CommentTypes';
+import type {
+  LikeUnlikePostResponse,
+  BookmarkResponse,
+  AddCommentResponse,
+} from '../../types/PostActionTypes';
 
 export const feedApi = {
   getFeed: async ({
@@ -27,7 +32,7 @@ export const feedApi = {
     const response = await api.get(`/post/${postId}`);
     return response.data;
   },
-  sharePost: async (reqBody: { postId: string; receiver: string }): Promise<any> => {
+  sharePost: async (reqBody: { postId: string; receiver: string }) => {
     const response = await api.post(`/post/share/${reqBody.postId}/${reqBody.receiver}`, reqBody);
     return response.data;
   },
@@ -47,12 +52,12 @@ export const feedApi = {
     const response = await api.post('/report', reqBody);
     return response.data;
   },
-  bookmark: async (reqBody: { entity: string; entityType: string }): Promise<any> => {
-    const response = await api.post('/bookmark/', reqBody);
+  bookmark: async (reqBody: { entity: string; entityType: string }): Promise<BookmarkResponse> => {
+    const response = await api.post<BookmarkResponse>('/bookmark/', reqBody);
     return response.data;
   },
-  unBookmark: async (reqBody: { entity: string; entityType: string }): Promise<any> => {
-    const response = await api.delete('/bookmark', { data: reqBody });
+  unBookmark: async (reqBody: { entity: string; entityType: string }): Promise<BookmarkResponse> => {
+    const response = await api.delete<BookmarkResponse>('/bookmark', { data: reqBody });
     return response.data;
   },
   getPostComments: async ({
@@ -68,13 +73,13 @@ export const feedApi = {
     return response.data;
   },
   addComment: async (reqBody: { post: string; parent?: string; text: string }) => {
-    const response = await api.post('/comments', reqBody);
+    const response = await api.post<AddCommentResponse>('/comments', reqBody);
     return response.data;
   },
   likeUnlikePost: async (req: { postId?: string; entity?: string } | string) => {
     const id = typeof req === 'string' ? req : req.postId ?? req.entity;
     if (!id) throw new Error('likeUnlikePost requires `postId` or `entity`');
-    const response = await api.put(`/post/boost-like/${id}`);
+    const response = await api.put<LikeUnlikePostResponse>(`/post/boost-like/${id}`);
     return response.data;
   },
   unlikeEntity: async (reqBody: { entity: string; entityType: string }) => {

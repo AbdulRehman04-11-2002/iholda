@@ -30,6 +30,7 @@ import {
   useLikeCommentMutation,
   useUnlikeCommentMutation,
 } from '../../../services/feed/feed.mutation';
+import type { AddCommentResponse } from '../../../types/PostActionTypes';
 import type { CommentResponse } from '../../../types/CommentTypes';
 
 // Internal format for comments
@@ -48,6 +49,7 @@ type NormalizedComment = {
   updatedAt: string;
   repliesCount: number;
   parent?: string;
+  post?: string;
   nestedComments: NormalizedComment[];
 };
 
@@ -121,11 +123,11 @@ const countTotalComments = (comments: NormalizedComment[]): number => {
 };
 
 // Helper to convert API response format to internal format
-const normalizeComment = (comment: CommentResponse): NormalizedComment => {
-  return {
-    _id: comment._id,
-    user: {
-      _id: '', // User ID is not included in the response
+  const normalizeComment = (comment: CommentResponse): NormalizedComment => {
+    return {
+      _id: comment._id,
+      user: {
+        _id: '', // User ID is not included in the response
       userName: comment.user.userName,
       photo: comment.user.photo,
     },
@@ -136,7 +138,7 @@ const normalizeComment = (comment: CommentResponse): NormalizedComment => {
     createdAt: comment.createdAt || new Date().toISOString(),
     updatedAt: comment.updatedAt || new Date().toISOString(),
     repliesCount: comment.repliesCount || 0,
-    parent: comment.parent,
+    parent: comment.parent ?? undefined,
     nestedComments: comment.nestedComments ? comment.nestedComments.map(normalizeComment) : [],
   };
 };
@@ -155,7 +157,7 @@ const Commentsui = ({
   const onClose = () => setVisible(false);
   const [selectedComment, setSelectedComment] = useState<NormalizedComment | null>(null);
   const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
-  const [visibleReplies, setVisibleReplies] = useState({});
+  const [visibleReplies, setVisibleReplies] = useState<Record<string, boolean>>({});
   const [inp, setInp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
@@ -215,7 +217,7 @@ const Commentsui = ({
     };
 
     addComment(commentReqBody, {
-      onSuccess: response => {
+      onSuccess: (response: AddCommentResponse) => {
         const createdComment = response.data.comment;
 
         // Create normalized comment from response
@@ -235,7 +237,7 @@ const Commentsui = ({
             photo: user.user?.photo,
             userName: user.user?.userName ?? '',
           },
-          parent: createdComment.parent,
+          parent: createdComment.parent ?? undefined,
         };
 
         if (selectedComment) {
@@ -250,7 +252,7 @@ const Commentsui = ({
           setVisibleReplies(prev => ({ ...prev, [selectedComment._id]: true }));
         } else {
           // Add comment to the root level
-          setData(prevData => [...prevData, normalizedComment]);
+          setData((prevData: NormalizedComment[]) => [...prevData, normalizedComment]);
           scrollViewRef.current?.scrollTo({
             x: 0,
             y: _scrollToBottomY,
@@ -270,7 +272,7 @@ const Commentsui = ({
   };
 
   // Handle viewing more replies for a comment
-  const handleViewMore = parentId => {
+  const handleViewMore = (parentId: string) => {
     fetchCommentMutation.mutate(
       { postId: postID, parentId },
       {
@@ -515,7 +517,10 @@ const Commentsui = ({
             <View className="flex-row items-center">
               <Image
                 source={{
-                  uri: user?.user?.photo,
+                  uri:
+                    typeof user?.user?.photo === 'string'
+                      ? user.user.photo
+                      : getImageLink((user?.user?.photo as any)?.mediaId),
                 }}
                 resizeMode="cover"
                 style={{

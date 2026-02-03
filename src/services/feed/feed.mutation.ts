@@ -1,6 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { feedApi } from './feed.api';
 import { feedKeys } from './feed.keys';
+import type {
+  AddCommentResponse,
+  BookmarkResponse,
+  LikeUnlikePostResponse,
+} from '../../types/PostActionTypes';
 
 type InfiniteFeedData = {
   pages: Array<{ posts?: any[] } & Record<string, any>>;
@@ -41,7 +46,8 @@ export const useFeedBookmarkMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (postId: string) => feedApi.bookmark({ entity: postId, entityType: 'post' }),
+    mutationFn: (postId: string): Promise<BookmarkResponse> =>
+      feedApi.bookmark({ entity: postId, entityType: 'post' }),
     onMutate: async postId => {
       await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
       const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
@@ -72,7 +78,8 @@ export const useFeedUnbookmarkMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (postId: string) => feedApi.unBookmark({ entity: postId, entityType: 'post' }),
+    mutationFn: (postId: string): Promise<BookmarkResponse> =>
+      feedApi.unBookmark({ entity: postId, entityType: 'post' }),
     onMutate: async postId => {
       await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
       const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
@@ -134,7 +141,9 @@ export const useDeleteUserPostMutation = () =>
 
 export const useLikeUnlikePostMutation = () =>
   useMutation({
-    mutationFn: feedApi.likeUnlikePost,
+    mutationFn: feedApi.likeUnlikePost as (
+      req: { postId?: string; entity?: string } | string
+    ) => Promise<LikeUnlikePostResponse>,
   });
 
 export const useReportPostMutation = () =>
@@ -144,7 +153,11 @@ export const useReportPostMutation = () =>
 
 export const useAddCommentMutation = () =>
   useMutation({
-    mutationFn: feedApi.addComment,
+    mutationFn: feedApi.addComment as (reqBody: {
+      post: string;
+      parent?: string;
+      text: string;
+    }) => Promise<AddCommentResponse>,
   });
 
 export const useLikeCommentMutation = () =>

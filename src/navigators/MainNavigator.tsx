@@ -99,7 +99,6 @@ export default function MainNavigator({ fcmToken }: any) {
   const pendingPostIdRef = React.useRef<string | null>(null);
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
-  const { user }: any = useSelector(userSelector);
   const dispatch = useDispatch();
   const { status } = userAppInit();
   const [activeTime, setActiveTime] = React.useState(storage.getNumber('activeTime') || 0);

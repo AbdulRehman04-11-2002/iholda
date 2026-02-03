@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
+import { Text, TouchableOpacity, View, StyleSheet, Platform, Share } from 'react-native';
 import Modal from 'react-native-modal';
 import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
@@ -14,6 +14,7 @@ import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { useDeleteUserPostMutation } from '../../../services/feed/feed.mutation';
 import { useDeleteMetMutation } from '../../../services/met/met.mutation';
 import { feedApi } from '../../../services';
+import { createPostShareMessage } from '../../../utils/deepLinks';
 
 interface Props {
   isVisible: boolean;
@@ -48,6 +49,28 @@ export default function PostOptionsBottom({
   } = post?.data || post?.bookmark || post?.bookmark?.post || post || {};
 
   const metId = met?._id || '';
+
+  const sharePostExternally = async () => {
+    const effectivePostId =
+      post?.data?._id ??
+      post?.bookmark?.post?._id ??
+      post?.bookmark?._id ??
+      post?.post?._id ??
+      postId;
+
+    if (!effectivePostId) {
+      toast.error('Unable to share post.');
+      return;
+    }
+
+    try {
+      await Share.share({
+        message: createPostShareMessage({ postId: effectivePostId }),
+      });
+    } catch (error) {
+      console.log('External share error:', error);
+    }
+  };
 
   const closeModal = () => {
     dispatch(showModal(modalInitialState));
@@ -280,83 +303,85 @@ export default function PostOptionsBottom({
   };
 
   return (
-    <Modal
-      isVisible={isVisible}
-      onBackdropPress={onClose}
-      onBackButtonPress={onClose}
-      onSwipeComplete={onClose}
-      swipeDirection={['down']}
-      style={styles.modal}
-    >
-      <View style={styles.modalContent}>
-        <View style={styles.grabber} />
-        <View style={styles.contentContainer}>
-          {showDelete ? (
+    <>
+      <Modal
+        isVisible={isVisible}
+        onBackdropPress={onClose}
+        onBackButtonPress={onClose}
+        onSwipeComplete={onClose}
+        swipeDirection={['down']}
+        style={styles.modal}
+      >
+        <View style={styles.modalContent}>
+          <View style={styles.grabber} />
+          <View style={styles.contentContainer}>
+            {showDelete ? (
+              <View className="items-center">
+                <TouchableOpacity
+                  onPress={() => {
+                    onClose();
+                    navigation.navigate('EditPostCaption', {
+                      postData: post?.data ? post?.data : post,
+                    });
+                  }}
+                  className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+                >
+                  <Feather name="edit" color={'white'} size={20} />
+                </TouchableOpacity>
+                <Text className="text-black text-[14px] mt-2">Edit</Text>
+              </View>
+            ) : null}
             <View className="items-center">
               <TouchableOpacity
                 onPress={() => {
                   onClose();
-                  navigation.navigate('EditPostCaption', {
-                    postData: post?.data ? post?.data : post,
-                  });
+                  bookmarkPost(postId);
                 }}
                 className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
               >
-                <Feather name="edit" color={'white'} size={20} />
+                <FontAwesome name="bookmark" color={'white'} size={20} />
               </TouchableOpacity>
-              <Text className="text-black text-[14px] mt-2">Edit</Text>
+              <Text className="text-black text-[14px] mt-2">Save</Text>
             </View>
-          ) : null}
-          <View className="items-center">
-            <TouchableOpacity
-              onPress={() => {
-                onClose();
-                bookmarkPost(postId);
-              }}
-              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
-            >
-              <FontAwesome name="bookmark" color={'white'} size={20} />
-            </TouchableOpacity>
-            <Text className="text-black text-[14px] mt-2">Save</Text>
-          </View>
-          <View className="items-center">
-            <TouchableOpacity
-              onPress={() => {
-                onClose();
-                processMedia();
-              }}
-              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
-            >
-              <Feather name="download" color={'white'} size={20} />
-            </TouchableOpacity>
-            <Text className="text-black text-[14px] mt-2">Save video</Text>
-          </View>
-          <View className="items-center">
-            <TouchableOpacity
-              onPress={() => {
-                onClose();
-                openShareModal?.();
-              }}
-              className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
-            >
-              <Feather name="share" color={'white'} size={20} />
-            </TouchableOpacity>
-            <Text className="text-black text-[14px] mt-2">Share to</Text>
-          </View>
-          {showDelete ? (
             <View className="items-center">
               <TouchableOpacity
-                onPress={onPressDelete}
+                onPress={() => {
+                  onClose();
+                  processMedia();
+                }}
                 className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
               >
-                <MaterialCommunityIcons name="delete-outline" color={'white'} size={20} />
+                <Feather name="download" color={'white'} size={20} />
               </TouchableOpacity>
-              <Text className="text-black text-[14px] mt-2">Delete</Text>
+              <Text className="text-black text-[14px] mt-2">Save video</Text>
             </View>
-          ) : null}
+            <View className="items-center">
+              <TouchableOpacity
+                onPress={() => {
+                  onClose();
+                  void sharePostExternally();
+                }}
+                className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+              >
+                <Feather name="share" color={'white'} size={20} />
+              </TouchableOpacity>
+            <Text className="text-black text-[14px] mt-2">Share to</Text>
+          </View>
+            {showDelete ? (
+              <View className="items-center">
+                <TouchableOpacity
+                  onPress={onPressDelete}
+                  className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+                >
+                  <MaterialCommunityIcons name="delete-outline" color={'white'} size={20} />
+                </TouchableOpacity>
+                <Text className="text-black text-[14px] mt-2">Delete</Text>
+              </View>
+            ) : null}
+          </View>
         </View>
-      </View>
-    </Modal>
+      </Modal>
+    </>
   );
 }
 

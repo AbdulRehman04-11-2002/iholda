@@ -28,6 +28,7 @@ import {
 import { metProfileApi } from '../../../services/profile/profile.api';
 import { FeedActionsProvider } from '../context/FeedActionsContext';
 import { createFeedItemVM } from '../adapters/feedItemAdapter';
+import { feedApi } from '../../../services/feed/feed.api';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -38,8 +39,12 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const [data, setData] = useState<any[]>([]);
   const [err, setErr] = useState('');
   const { user } = useSelector(userSelector);
-  const { item: routeData } = route.params;
-  const [postId, setPostID] = useState(routeData?.bookmark?._id || routeData?.bookmark?.post?._id);
+  const routeParams = route?.params ?? {};
+  const routeData = routeParams.item;
+  const routePostId = routeParams.postId as string | undefined;
+  const [postId, setPostID] = useState(
+    routePostId || routeData?.bookmark?._id || routeData?.bookmark?.post?._id
+  );
   const [metId, setMetId] = useState<string>();
   // const [postViewWidth, setPostViewWidth] = useState(wW - 10);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
@@ -48,7 +53,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const fetchUsersData = item0?.users ? item0?.users : item0;
   const [showDelete, setShowDelete] = useState(true);
   const thumbRef: any = useRef();
-  const showOnlyPost = routeData?.bookmark?.post;
+  const showOnlyPost = Boolean(routeData?.bookmark?.post || routePostId);
 
   const sharePostMutation = useFeedShareMutation();
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -222,10 +227,46 @@ const FeedDetailView = ({ route, navigation }: any) => {
     }
   }
 
-  useEffect(() => {
-    setIsLoading(true);
-    getTwoUserMet();
+  const loadPostById = useCallback(async (id: string) => {
+    try {
+      setIsLoading(true);
+      setErr('');
+
+      const res = await feedApi.getPostById(id);
+      const maybePost =
+        res?.data?.post ??
+        res?.data?.data?.post ??
+        res?.data ??
+        res?.post ??
+        res?.data?.entityDetails ??
+        res;
+
+      if (!maybePost?._id) {
+        setErr('Post not found');
+        setIsLoading(false);
+        return;
+      }
+
+      setItem0(maybePost);
+      setData([maybePost]);
+      setPostID(maybePost._id);
+      setIsLoading(false);
+    } catch (error) {
+      console.error('loadPostById error:', error);
+      setErr('Failed to load post');
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    if (routePostId) {
+      void loadPostById(routePostId);
+      return;
+    }
+
+    setIsLoading(true);
+    void getTwoUserMet();
+  }, [loadPostById, routePostId]);
 
   const renderItem = (item: any, index: number) => {
     if (!item) return null;

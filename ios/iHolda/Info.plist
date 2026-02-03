@@ -30,6 +30,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>app-1-620986393747-ios-9f7b35d8b2c57e46c1d966</string>
+				<string>iholda</string>
 			</array>
 		</dict>
 	</array>

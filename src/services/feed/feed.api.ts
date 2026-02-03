@@ -22,6 +22,10 @@ export const feedApi = {
       pagination,
     };
   },
+  getPostById: async (postId: string): Promise<any> => {
+    const response = await api.get(`/post/${postId}`);
+    return response.data;
+  },
   sharePost: async (reqBody: { postId: string; receiver: string }): Promise<any> => {
     const response = await api.post(`/post/share/${reqBody.postId}/${reqBody.receiver}`, reqBody);
     return response.data;

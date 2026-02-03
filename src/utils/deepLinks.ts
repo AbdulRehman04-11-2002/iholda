@@ -1,0 +1,59 @@
+const DEFAULT_DEEP_LINK_BASE_URL = 'https://iholdapp-2811f.web.app';
+const DEFAULT_SCHEME = 'iholda';
+
+export const deepLinkConfig = {
+  baseUrl: DEFAULT_DEEP_LINK_BASE_URL,
+  scheme: DEFAULT_SCHEME,
+};
+
+export function createPostAppLink(postId: string, baseUrl: string = deepLinkConfig.baseUrl) {
+  return `${baseUrl}/?postId=${encodeURIComponent(postId)}`;
+}
+
+export function createPostSchemeLink(postId: string, scheme: string = deepLinkConfig.scheme) {
+  return `${scheme}://?postId=${encodeURIComponent(postId)}`;
+}
+
+export function createUserProfileAppLink(userId: string, baseUrl: string = deepLinkConfig.baseUrl) {
+  return `${baseUrl}/?userId=${encodeURIComponent(userId)}`;
+}
+
+export function createUserProfileSchemeLink(
+  userId: string,
+  scheme: string = deepLinkConfig.scheme
+) {
+  return `${scheme}://?userId=${encodeURIComponent(userId)}`;
+}
+
+export function createPostShareMessage({
+  postId,
+  baseUrl = deepLinkConfig.baseUrl,
+  scheme = deepLinkConfig.scheme,
+}: {
+  postId: string;
+  baseUrl?: string;
+  scheme?: string;
+}) {
+  const appLink = createPostAppLink(postId, baseUrl);
+  const schemeLink = createPostSchemeLink(postId, scheme);
+
+  return `Check out this post on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
+}
+
+export function createUserProfileShareMessage({
+  userId,
+  username,
+  baseUrl = deepLinkConfig.baseUrl,
+  scheme = deepLinkConfig.scheme,
+}: {
+  userId: string;
+  username?: string;
+  baseUrl?: string;
+  scheme?: string;
+}) {
+  const appLink = createUserProfileAppLink(userId, baseUrl);
+  const schemeLink = createUserProfileSchemeLink(userId, scheme);
+  const display = username ? `@${username}` : 'this user';
+
+  return `Check out ${display} on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
+}

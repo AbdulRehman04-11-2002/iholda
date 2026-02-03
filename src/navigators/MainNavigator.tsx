@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ActivityIndicator, View, Text, Linking } from 'react-native';
-import { NavigationContainer, useNavigation } from '@react-navigation/native';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
@@ -80,6 +80,7 @@ import { ProductDetailsModal } from '../modules/moments/components/ProductDetail
 import DeliveryAddress from '../modules/moments/screens/DeliveryAddress';
 import PaymentMethod from '../modules/moments/screens/PaymentMethod';
 import { storage } from '../storage/storage';
+import { setOtherUserProfileId } from '../store/uiSlice';
 
 const MainStack = createNativeStackNavigator();
 
@@ -93,6 +94,9 @@ const commonScreenOptions: NativeStackNavigationOptions = {
 
 export default function MainNavigator({ fcmToken }: any) {
   const [forceRender, setForceRender] = React.useState(0);
+  const navigationRef = useNavigationContainerRef();
+  const pendingOtherUserProfileIdRef = React.useRef<string | null>(null);
+  const pendingPostIdRef = React.useRef<string | null>(null);
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
   const { user }: any = useSelector(userSelector);
@@ -149,30 +153,71 @@ export default function MainNavigator({ fcmToken }: any) {
     };
   }, []);
 
+  const tryConsumePendingDeepLinks = React.useCallback(() => {
+    if (!tokens.token) return;
+    if (!navigationRef.isReady()) return;
+
+    const postId = pendingPostIdRef.current;
+    if (postId) {
+      pendingPostIdRef.current = null;
+      (navigationRef as any).navigate('FeedDetailView', { postId });
+      return;
+    }
+
+    const otherUserProfileId = pendingOtherUserProfileIdRef.current;
+    if (otherUserProfileId) {
+      pendingOtherUserProfileIdRef.current = null;
+      dispatch(setOtherUserProfileId(otherUserProfileId));
+      (navigationRef as any).navigate('OtherUserProfileMain');
+    }
+  }, [dispatch, navigationRef, tokens.token]);
+
+  React.useEffect(() => {
+    tryConsumePendingDeepLinks();
+  }, [tryConsumePendingDeepLinks]);
+
   const handleDeepLink = (url: string) => {
-    const extractedChannelName = getChannelNameFromUrl(url);
+    const params = getParamsFromUrl(url);
+
+    const extractedChannelName = params['channelName'];
     if (extractedChannelName) {
       dispatch(setChannelName(extractedChannelName));
       dispatch(setIsDeepLink(true));
     }
+
+    const otherUserProfileId = params['userId'] || params['profileId'];
+    if (otherUserProfileId) {
+      pendingOtherUserProfileIdRef.current = otherUserProfileId;
+      tryConsumePendingDeepLinks();
+    }
+
+    const postId = params['postId'];
+    if (postId) {
+      pendingPostIdRef.current = postId;
+      tryConsumePendingDeepLinks();
+    }
   };
-  const getChannelNameFromUrl = (url: any) => {
+
+  const getParamsFromUrl = (url: any) => {
     try {
-      const queryString = url.split('?')[1];
-      if (!queryString) return null;
-      const params = queryString.split('&');
-      const paramsObj: any = {};
+      const queryString = String(url).split('?')[1];
+      if (!queryString) return {};
+      const stripped = queryString.split('#')[0];
+      if (!stripped) return {};
+
+      const params = stripped.split('&');
+      const paramsObj: Record<string, string> = {};
 
       params.forEach((param: any) => {
-        const [key, value] = param.split('=');
-        if (key && value) {
-          paramsObj[decodeURIComponent(key)] = decodeURIComponent(value);
-        }
+        const [rawKey, rawValue] = String(param).split('=');
+        if (!rawKey) return;
+        paramsObj[decodeURIComponent(rawKey)] = decodeURIComponent(rawValue ?? '');
       });
-      return paramsObj['channelName'] || null;
+
+      return paramsObj;
     } catch (error) {
       console.error('Error parsing URL:', error);
-      return null; // Return null if there's an error
+      return {}; // Return empty object if there's an error
     }
   };
   React.useEffect(() => {
@@ -225,7 +270,13 @@ export default function MainNavigator({ fcmToken }: any) {
   // initialRouteName={status === 'SUCCESS' ? 'BottomTabs' : 'Auth'}>
   return (
     <>
-      <NavigationContainer key={forceRender}>
+      <NavigationContainer
+        key={forceRender}
+        ref={navigationRef}
+        onReady={() => {
+          tryConsumePendingDeepLinks();
+        }}
+      >
         <MainStack.Navigator
           screenOptions={commonScreenOptions}
           initialRouteName={status === 'SUCCESS' && userData.accessToken ? 'BottomTabs' : 'Auth'}

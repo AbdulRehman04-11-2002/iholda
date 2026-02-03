@@ -154,3 +154,9 @@ export type FeedResponse = {
     pagination: FeedPagination;
   };
 };
+
+export type FeedPostByIdResponse = {
+  statusCode: number;
+  message: string;
+  data: FeedPost;
+};

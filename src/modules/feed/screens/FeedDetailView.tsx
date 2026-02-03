@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -28,8 +28,8 @@ import {
 import { metProfileApi } from '../../../services/profile/profile.api';
 import { FeedActionsProvider } from '../context/FeedActionsContext';
 import { createFeedItemVM } from '../adapters/feedItemAdapter';
-import { feedApi } from '../../../services/feed/feed.api';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
+import { usePostDetailQuery } from '../../../services/feed/feed.query';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -43,11 +43,14 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const routeParams = route?.params ?? {};
   const routeData = routeParams.item;
   const routePostId = routeParams.postId as string | undefined;
-  const [postId, setPostID] = useState(
-    routePostId || routeData?.bookmark?._id || routeData?.bookmark?.post?._id
-  );
+  const inferredPostId =
+    routePostId ||
+    routeData?._id ||
+    routeData?.post?._id ||
+    routeData?.bookmark?._id ||
+    routeData?.bookmark?.post?._id;
+  const [postId, setPostID] = useState(inferredPostId);
   const [metId, setMetId] = useState<string>();
-  // const [postViewWidth, setPostViewWidth] = useState(wW - 10);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
   const [item0, setItem0] = useState<any>(routeData);
@@ -66,18 +69,30 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const handleBookmarkResponse = (response: any) => {
     const updatedItem0 = { ...item0 };
 
-    if (response.data && response.data.post) {
-      const post = response.data.post;
-      if (updatedItem0.bookmark?.post) {
-        // Update the bookmark count and bookmarked status based on the response
-        updatedItem0.bookmark.post.bookmarkCount = post.bookmarkCount;
-        updatedItem0.bookmark.post.isBookmarked = !updatedItem0.bookmark.post.isBookmarked;
-      } else {
-        console.error('Bookmark structure is incorrect or post data is missing');
-      }
-    } else {
+    const nextPost = response?.data?.post ?? response?.data ?? response?.post ?? null;
+    if (!nextPost) {
       console.error('Unexpected response structure:', response);
+      return;
     }
+
+    // FeedDetailView can be entered with either a "bookmark wrapper" or a raw post entity.
+    const currentPost = updatedItem0?.bookmark?.post ?? updatedItem0?.post ?? updatedItem0;
+    if (!currentPost) return;
+
+    if (updatedItem0?.bookmark?.post) {
+      updatedItem0.bookmark.post.bookmarkCount = nextPost.bookmarkCount ?? currentPost.bookmarkCount;
+      updatedItem0.bookmark.post.isBookmarked =
+        typeof nextPost.isBookmarked === 'boolean'
+          ? nextPost.isBookmarked
+          : !Boolean(currentPost.isBookmarked);
+    } else {
+      updatedItem0.bookmarkCount = nextPost.bookmarkCount ?? currentPost.bookmarkCount;
+      updatedItem0.isBookmarked =
+        typeof nextPost.isBookmarked === 'boolean'
+          ? nextPost.isBookmarked
+          : !Boolean(currentPost.isBookmarked);
+    }
+
     setItem0(updatedItem0);
   };
 
@@ -126,11 +141,6 @@ const FeedDetailView = ({ route, navigation }: any) => {
       },
       {
         onSuccess() {
-          // ToastAndroid.showWithGravity(
-          //   'Post shared',
-          //   ToastAndroid.SHORT,
-          //   ToastAndroid.CENTER,
-          // );
           toast.success('Post shared');
           const updatedItem0 = { ...item0 };
           if (updatedItem0.bookmark?.post) {
@@ -230,46 +240,46 @@ const FeedDetailView = ({ route, navigation }: any) => {
     }
   }
 
-  const loadPostById = useCallback(async (id: string) => {
-    try {
-      setIsLoading(true);
-      setErr('');
-
-      const res = await feedApi.getPostById(id);
-      const maybePost =
-        res?.data?.post ??
-        res?.data?.data?.post ??
-        res?.data ??
-        res?.post ??
-        res?.data?.entityDetails ??
-        res;
-
-      if (!maybePost?._id) {
-        setErr('Post not found');
-        setIsLoading(false);
-        return;
-      }
-
-      setItem0(maybePost);
-      setData([maybePost]);
-      setPostID(maybePost._id);
-      setIsLoading(false);
-    } catch (error) {
-      console.error('loadPostById error:', error);
-      setErr('Failed to load post');
-      setIsLoading(false);
-    }
-  }, []);
+  const {
+    data: postResponse,
+    isLoading: isPostLoading,
+    isFetching: isPostFetching,
+  } = usePostDetailQuery(inferredPostId);
 
   useEffect(() => {
-    if (routePostId) {
-      void loadPostById(routePostId);
+    if (!postResponse) return;
+    const maybePost = postResponse.data;
+
+    if (!maybePost?._id) {
+      setErr('Post not found');
+      return;
+    }
+
+    const normalizedPost = {
+      ...maybePost,
+      users:
+        maybePost.users ??
+        (maybePost.user ? [{ user: maybePost.user }] : []) ??
+        (maybePost.metUsers
+          ? maybePost.metUsers.map((u: any) => ({ user: u }))
+          : []),
+    };
+
+    setItem0(normalizedPost);
+    setData([normalizedPost]);
+    setPostID(normalizedPost._id);
+    setErr('');
+  }, [postResponse]);
+
+  useEffect(() => {
+    if (inferredPostId) {
+      setIsLoading(false); // rely on query loader
       return;
     }
 
     setIsLoading(true);
     void getTwoUserMet();
-  }, [loadPostById, routePostId]);
+  }, [inferredPostId]);
 
   const renderItem = (item: any, index: number) => {
     if (!item) return null;
@@ -316,6 +326,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
     );
   };
 
+  const loading = isLoading || isPostLoading || isPostFetching;
+
   return (
     <FeedActionsProvider
       value={{
@@ -331,136 +343,138 @@ const FeedDetailView = ({ route, navigation }: any) => {
       }}
     >
       <>
-      <View className="absolute top-0 left-0 w-full h-full bg-black">
-        {isLoading || err ? (
-          <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
-            {isLoading ? (
-              <ActivityIndicator color={colors.saffron} size={'large'} />
-            ) : err ? (
-              <Text className={text({ type: 'm14', class: 'text-white text-center' })}>{err}</Text>
-            ) : null}
-          </View>
-        ) : null}
-        {showOnlyPost && (
-          <TouchableOpacity
-            className="absolute top-8 left-3 z-[9999999]"
-            onPress={() => navigation.goBack()}
-          >
-            <Ionicons name="arrow-back" size={30} color="white" />
-          </TouchableOpacity>
-        )}
-        <View className="flex-1 flex-row">{data.map(renderItem)}</View>
-
-        {!showOnlyPost ? (
-          <View className="flex-row mt-3">
-            <FlatList
-              ref={thumbRef}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              data={data}
-              keyExtractor={(e, i) => i.toString()}
-              renderItem={({ item, index }) => {
-                // console.log('🚀 ~ item:', item?.post?.media);
-                const metCount = index + 1;
-                // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
-                // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
-                return (
-                  <TouchableOpacity onPress={() => scollToIndex(index)} className="items-center">
-                    <View
-                      className="w-[65] h-[80] bg-black border-2 rounded-xl ml-4 overflow-hidden justify-center items-center"
-                      style={{
-                        borderColor: activeIndex === index ? '#87ff28' : 'white',
-                      }}
-                    >
-                      {item.post?.media[0]?.mediaType.includes('video') ? (
-                        <Video
-                          paused={true}
-                          resizeMode={ResizeMode.COVER}
-                          style={{ width: '100%', height: '100%' }}
-                          source={{
-                            uri: item?.post?.media[0]?.mediaId,
-                          }}
-                        />
-                      ) : (
-                        <Image
-                          resizeMode="cover"
-                          // className="h-full w-full"
-                          className="w-full h-full absolute"
-                          source={{
-                            uri: item?.post?.media[0]?.mediaId,
-                          }}
-                        />
-                      )}
-
-                      <View
-                        style={{
-                          ...StyleSheet.absoluteFillObject,
-                          backgroundColor: 'rgba(0,0,0,0.3)',
-                        }}
-                      />
-
-                      <View className="absolute w-full h-full justify-center items-center">
-                        <Text className={text({ type: 'r32', class: 'text-white ml-[-5px]' })}>
-                          {' '}
-                          {metCount}
-                        </Text>
-                      </View>
-                    </View>
-                    <Text
-                      className={text({
-                        type: 'r12',
-                        class: 'text-white pl-4 mt-1',
-                      })}
-                    >
-                      {getTimeDifference(data[0]?.post?.createdAt)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              }}
-            />
-          </View>
-        ) : (
-          false
-        )}
-      </View>
-      <PostOptionsBottom
-        showDelete={showDelete}
-        post={
-          data?.[activeIndex]?.met?._id
-            ? data?.[activeIndex]?.met?.post?.post
-            : data?.[activeIndex]?.post
-            ? data?.[activeIndex]?.post
-            : item0
-        }
-        isVisible={isPostOptionsVisible}
-        onClose={() => setIsPostOptionsVisible(false)}
-        bookmarkPost={handleBookmarkPost}
-        openShareModal={() => openShare(postId)}
-      />
-
-      <SelectUserBottomModal
-        selectedUsers={selectedUsers}
-        setSelectedUsers={setSelectedUsers}
-        isVisible={isShareUserListVisible}
-        setIsVisible={setIsShareUserListVisible}
-        setSharePostModal={setSharePostModalVisible}
-        SharePostModal={() => (
-          <Modal
-            isVisible={sharePostModalVisible}
-            backdropOpacity={0.1}
-            onSwipeComplete={() => setSharePostModalVisible(false)}
-            swipeDirection={['down']}
-            onBackdropPress={() => setSharePostModalVisible(false)}
-            style={styles.modal}
-          >
-            <View style={styles.modalContent}>
-              <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
-                <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
-              </TouchableOpacity>
+        <View className="absolute top-0 left-0 w-full h-full bg-black">
+          {loading || err ? (
+            <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
+              {loading ? (
+                <ActivityIndicator color={colors.saffron} size={'large'} />
+              ) : err ? (
+                <Text className={text({ type: 'm14', class: 'text-white text-center' })}>
+                  {err}
+                </Text>
+              ) : null}
             </View>
-          </Modal>
-        )}
-      />
+          ) : null}
+          {showOnlyPost && (
+            <TouchableOpacity
+              className="absolute top-8 left-3 z-[9999999]"
+              onPress={() => navigation.goBack()}
+            >
+              <Ionicons name="arrow-back" size={30} color="white" />
+            </TouchableOpacity>
+          )}
+          <View className="flex-1 flex-row">{data.map(renderItem)}</View>
+
+          {!showOnlyPost ? (
+            <View className="flex-row mt-3">
+              <FlatList
+                ref={thumbRef}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                data={data}
+                keyExtractor={(e, i) => i.toString()}
+                renderItem={({ item, index }) => {
+                  // console.log('🚀 ~ item:', item?.post?.media);
+                  const metCount = index + 1;
+                  // let metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
+                  // metCount = (metCount == 0 ? 1 : Number(metCount)) - (index + 1);
+                  return (
+                    <TouchableOpacity onPress={() => scollToIndex(index)} className="items-center">
+                      <View
+                        className="w-[65] h-[80] bg-black border-2 rounded-xl ml-4 overflow-hidden justify-center items-center"
+                        style={{
+                          borderColor: activeIndex === index ? '#87ff28' : 'white',
+                        }}
+                      >
+                        {item.post?.media[0]?.mediaType.includes('video') ? (
+                          <Video
+                            paused={true}
+                            resizeMode={ResizeMode.COVER}
+                            style={{ width: '100%', height: '100%' }}
+                            source={{
+                              uri: item?.post?.media[0]?.mediaId,
+                            }}
+                          />
+                        ) : (
+                          <Image
+                            resizeMode="cover"
+                            // className="h-full w-full"
+                            className="w-full h-full absolute"
+                            source={{
+                              uri: item?.post?.media[0]?.mediaId,
+                            }}
+                          />
+                        )}
+
+                        <View
+                          style={{
+                            ...StyleSheet.absoluteFillObject,
+                            backgroundColor: 'rgba(0,0,0,0.3)',
+                          }}
+                        />
+
+                        <View className="absolute w-full h-full justify-center items-center">
+                          <Text className={text({ type: 'r32', class: 'text-white ml-[-5px]' })}>
+                            {' '}
+                            {metCount}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text
+                        className={text({
+                          type: 'r12',
+                          class: 'text-white pl-4 mt-1',
+                        })}
+                      >
+                        {getTimeDifference(data[0]?.post?.createdAt)}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                }}
+              />
+            </View>
+          ) : (
+            false
+          )}
+        </View>
+        <PostOptionsBottom
+          showDelete={showDelete}
+          post={
+            data?.[activeIndex]?.met?._id
+              ? data?.[activeIndex]?.met?.post?.post
+              : data?.[activeIndex]?.post
+              ? data?.[activeIndex]?.post
+              : item0
+          }
+          isVisible={isPostOptionsVisible}
+          onClose={() => setIsPostOptionsVisible(false)}
+          bookmarkPost={handleBookmarkPost}
+          openShareModal={() => openShare(postId)}
+        />
+
+        <SelectUserBottomModal
+          selectedUsers={selectedUsers}
+          setSelectedUsers={setSelectedUsers}
+          isVisible={isShareUserListVisible}
+          setIsVisible={setIsShareUserListVisible}
+          setSharePostModal={setSharePostModalVisible}
+          SharePostModal={() => (
+            <Modal
+              isVisible={sharePostModalVisible}
+              backdropOpacity={0.1}
+              onSwipeComplete={() => setSharePostModalVisible(false)}
+              swipeDirection={['down']}
+              onBackdropPress={() => setSharePostModalVisible(false)}
+              style={styles.modal}
+            >
+              <View style={styles.modalContent}>
+                <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
+                  <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
+                </TouchableOpacity>
+              </View>
+            </Modal>
+          )}
+        />
       </>
     </FeedActionsProvider>
   );

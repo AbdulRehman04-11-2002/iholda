@@ -147,7 +147,10 @@ const ProfileScreen = ({ route }: any) => {
     [
       <Profile
         description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
+        onPressMet={(data: any) => {
+          const postId = data?._id ?? data?.post?._id ?? data?.entityDetails?._id;
+          if (postId) navigation.navigate('FeedDetailView', { postId });
+        }}
         followers={
           data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
         }
@@ -167,7 +170,10 @@ const ProfileScreen = ({ route }: any) => {
     [
       <Profile
         description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) => navigation.navigate('FeedDetailView', { item: data })}
+        onPressMet={(data: any) => {
+          const postId = data?._id ?? data?.post?._id ?? data?.entityDetails?._id;
+          if (postId) navigation.navigate('FeedDetailView', { postId });
+        }}
         followers={
           data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
         }

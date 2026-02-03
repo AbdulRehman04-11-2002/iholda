@@ -118,7 +118,10 @@ const OtherUserProfileScreen = () => {
           otherUser={data?.data?.user}
           userName={username}
           description={data?.data?.user?.bio ?? ''}
-          onPressMet={(data: any) => navigate('FeedDetailView', { item: data })}
+          onPressMet={(data: any) => {
+            const postId = data?._id ?? data?.post?._id ?? data?.entityDetails?._id;
+            if (postId) navigate('FeedDetailView', { postId });
+          }}
           followers={
             data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
           }

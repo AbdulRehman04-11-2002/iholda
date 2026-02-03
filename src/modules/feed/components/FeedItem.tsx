@@ -277,8 +277,7 @@ const FeedItem = ({
     });
   }, []);
 
-  const onSingleTap = () =>
-    !gotoDetailOnPress ? null : navigate('FeedDetailView', { item: users });
+  const onSingleTap = () => (!gotoDetailOnPress ? null : navigate('FeedDetailView', { postId }));
 
   const onDoubleTap = () =>
     likePost(

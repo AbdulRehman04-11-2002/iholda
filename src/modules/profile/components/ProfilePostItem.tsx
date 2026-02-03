@@ -17,24 +17,20 @@ type Props = {
   userName?: string;
 };
 
-const ProfilePostItem = ({ 
-  user, 
-  item, 
-  sendData, 
-  activeIndex, 
-  userName 
-}: Props) => {
+const ProfilePostItem = ({ user, item, sendData, activeIndex, userName }: Props) => {
   const navigation = useNavigation(); // Use navigation hook
-
+  console.log('Rendering ProfilePostItem with item:', item, 'and activeIndex:', activeIndex);
   const firstImageValue = (imageField: any): string | undefined => {
     if (!imageField) return undefined;
     if (typeof imageField === 'string') return imageField;
     if (Array.isArray(imageField) && imageField.length > 0) {
       const first = imageField[0];
       if (typeof first === 'string') return first;
-      if (first && typeof first === 'object' && typeof first.mediaId === 'string') return first.mediaId;
+      if (first && typeof first === 'object' && typeof first.mediaId === 'string')
+        return first.mediaId;
     }
-    if (typeof imageField === 'object' && typeof imageField.mediaId === 'string') return imageField.mediaId;
+    if (typeof imageField === 'object' && typeof imageField.mediaId === 'string')
+      return imageField.mediaId;
     return undefined;
   };
 
@@ -47,11 +43,11 @@ const ProfilePostItem = ({
 
   // Handle product detail navigation for wishlist
   const handleProductDetailNavigation = (data: any) => {
-    console.log(userName , 'userName')
-    navigation.navigate('ProductDetailScreen', { 
-      item: data, 
+    console.log(userName, 'userName');
+    navigation.navigate('ProductDetailScreen', {
+      item: data,
       initialVariant: data.variant,
-      Wishlist: data.Wishlist
+      Wishlist: data.Wishlist,
     });
   };
 
@@ -81,18 +77,18 @@ const ProfilePostItem = ({
             },
           ]}
         >
-          <View 
+          <View
             className="flex-row  bg-white rounded-lg shadow-md"
-            style={{ 
-              height: '100%', 
+            style={{
+              height: '100%',
               padding: 10,
             }}
           >
-            <View 
+            <View
               className="mr-4"
-              style={{ 
-                width: width / 2.5, 
-                height: '100%' 
+              style={{
+                width: width / 2.5,
+                height: '100%',
               }}
             >
               <Image
@@ -104,62 +100,59 @@ const ProfilePostItem = ({
               />
             </View>
             <View className="flex-1 mt-[7%]">
-              <Text 
-                numberOfLines={2} 
+              <Text
+                numberOfLines={2}
                 className={text({ type: 'b16', class: 'font-semibold mb-2' })}
               >
                 {productName}
               </Text>
-              <Text 
-                className={text({ type: 'b14', class: 'text-gray-600 mb-2' })}
-              >
+              <Text className={text({ type: 'b14', class: 'text-gray-600 mb-2' })}>
                 Price: {productPrice} CFA
               </Text>
-              <View className='flex-1 mb-4'>
-              <View className='flex-row justify-between items-center mt-auto'>
-                <View className='px-2 bg-[#FF04F2] rounded-full py-1.5'><Favourite height={18} width={18}/></View>
-              <TouchableOpacity 
-                onPress={() => {
-                  console.log('Wishlist Item Pressed:', item);
-                  
-                  const productVariant = item?.product;
-                  const productDetails = productVariant?.product;
-                  
-                  console.log('Product Variant:', productVariant);
-                  console.log('Product Details:', productDetails);
-                  
-                  if (!productDetails || !productVariant) {
-                    toast.error('Unable to load product details');
-                    return;
-                  }
-                  
-                  handleProductDetailNavigation({
-                    _id: productDetails?._id,
-                    name: productDetails?.name,
-                    description: productDetails?.description,
-                    shop: productDetails?.shop,
-                    variant: {
-                      _id: productVariant?._id,
-                      color: productVariant?.color,
-                      size: productVariant?.size,
-                      price: productVariant?.price,
-                      stock: productVariant?.stock
-                    },
-                    Wishlist: userName ? true : false
-                  });
-                }}
-                className="px-4 "
-              >
-                <Text 
-                  className={text({ type: 'b12', class: 'text-black font-bold' })}
-                >
-                  View
-                </Text>
-              </TouchableOpacity>
-              </View>
+              <View className="flex-1 mb-4">
+                <View className="flex-row justify-between items-center mt-auto">
+                  <View className="px-2 bg-[#FF04F2] rounded-full py-1.5">
+                    <Favourite height={18} width={18} />
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => {
+                      console.log('Wishlist Item Pressed:', item);
+
+                      const productVariant = item?.product;
+                      const productDetails = productVariant?.product;
+
+                      console.log('Product Variant:', productVariant);
+                      console.log('Product Details:', productDetails);
+
+                      if (!productDetails || !productVariant) {
+                        toast.error('Unable to load product details');
+                        return;
+                      }
+
+                      handleProductDetailNavigation({
+                        _id: productDetails?._id,
+                        name: productDetails?.name,
+                        description: productDetails?.description,
+                        shop: productDetails?.shop,
+                        variant: {
+                          _id: productVariant?._id,
+                          color: productVariant?.color,
+                          size: productVariant?.size,
+                          price: productVariant?.price,
+                          stock: productVariant?.stock,
+                        },
+                        Wishlist: userName ? true : false,
+                      });
+                    }}
+                    className="px-4 "
+                  >
+                    <Text className={text({ type: 'b12', class: 'text-black font-bold' })}>
+                      View
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
-            
           </View>
         </View>
       </View>
@@ -172,7 +165,7 @@ const ProfilePostItem = ({
     const entityDetails = item?.entityDetails || {};
     const bookmarkMedia = entityDetails?.media || [];
     const thumbnail = entityDetails?.thumbnail?.mediaId || null;
-    
+
     // Get user from entityDetails
     const postUser = entityDetails?.user || {};
 
@@ -180,11 +173,8 @@ const ProfilePostItem = ({
       <TouchableOpacity
         onPress={() => {
           // Navigate to FeedDetailView for bookmarks
-          navigation.navigate('FeedDetailView', { 
-            item: {
-              users: [{ user: postUser }],
-              bookmark: { ...item, post: entityDetails, users: [{ user: postUser }], media: bookmarkMedia }
-            }
+          navigation.navigate('FeedDetailView', {
+            postId: entityDetails?._id ?? entityDetails?.post?._id,
           });
         }}
         style={[
@@ -195,7 +185,8 @@ const ProfilePostItem = ({
             marginBottom: 2,
             overflow: 'hidden',
           },
-        ]}>
+        ]}
+      >
         {!bookmarkMedia || !bookmarkMedia[0] ? (
           <View className="h-full w-full bg-gray-300" />
         ) : bookmarkMedia[0]?.mediaType?.includes('image') ? (
@@ -209,11 +200,11 @@ const ProfilePostItem = ({
           <Image
             className="h-full w-full"
             source={{
-              uri: thumbnail
+              uri: thumbnail,
             }}
           />
         )}
-        
+
         {/* User info at bottom of bookmark item */}
         <View className="absolute z-20 bottom-0 left-0 pl-2 py-2 w-full flex-row overflow-hidden items-center bg-black-o-20">
           <View className="flex-row items-center">
@@ -258,18 +249,15 @@ const ProfilePostItem = ({
 
   const otherUser = users.find((e: any) => e?.user?._id !== user?._id);
 
-  const media = item?.entityDetails?.media ?? item?.media; 
-  
+  const media = item?.entityDetails?.media ?? item?.media;
+
   // Handle navigation for moments tab
   const handleNavigation = () => {
     if (activeIndex === 0) {
       // Navigate to FeedDetailView for moments tab
-      navigation.navigate('FeedDetailView', { 
-        item: {
-          users,
-          bookmark: sendData ? { ...item, post: item, users: users, media: media } : {},
-        }
-      });
+      console.log('Navigating to FeedDetailView with postId:', item?._id ?? item?.post?._id);
+      const targetPostId = item?._id ?? item?.post?._id ?? item?.entityDetails?._id;
+      if (targetPostId) navigation.navigate('FeedDetailView', { postId: targetPostId });
     }
   };
 
@@ -284,7 +272,8 @@ const ProfilePostItem = ({
           marginBottom: 2,
           overflow: 'hidden',
         },
-      ]}>
+      ]}
+    >
       {!media || !media[0] ? (
         <View className="h-full w-full bg-gray-300" />
       ) : media[0]?.mediaType?.includes('image') ? (
@@ -298,7 +287,7 @@ const ProfilePostItem = ({
         <Image
           className="h-full w-full"
           source={{
-            uri: item?.thumbnail?.mediaId || item?.entityDetails?.thumbnail?.mediaId 
+            uri: item?.thumbnail?.mediaId || item?.entityDetails?.thumbnail?.mediaId,
           }}
         />
       )}
@@ -309,12 +298,14 @@ const ProfilePostItem = ({
               fontSize: 26,
               color: 'white',
               fontWeight: '800',
-            }}>
+            }}
+          >
             {metCount}
           </Text>
           <Text
             style={{ fontWeight: '700' }}
-            className={text({ type: 'b12', class: 'text-white text-center' })}>
+            className={text({ type: 'b12', class: 'text-white text-center' })}
+          >
             Moments
           </Text>
         </View>
@@ -334,7 +325,8 @@ const ProfilePostItem = ({
           <Text
             numberOfLines={1}
             className={text({ type: 'b10', class: 'text-white ' })}
-            style={{ fontWeight: '700' }}>
+            style={{ fontWeight: '700' }}
+          >
             with {otherUser?.user?.userName}
           </Text>
         </View>

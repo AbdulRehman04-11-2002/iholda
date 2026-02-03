@@ -1,8 +1,6 @@
 import React from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
-import { getImageLink } from '../../../moments/helpers/imageHelpers';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { text } from '../../../../theme/text';
 import { Text } from 'react-native';
 
 const formatViewCount = (count: number) => {
@@ -23,26 +21,12 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
     <TouchableOpacity
       className="w-[49.8%] mb-1"
       onPress={() => {
-        const users = postUsers?.map((e: any) => ({
-          user: e,
-        }));
-        const met = !post?.met
-          ? undefined
-          : {
-              _id: post?.met ? post?.met : null,
-              users: postUsers,
-            };
-        const data = {
-          users: users,
-          bookmark: {
-            post: { ...post, users: users, met },
-            met,
-            users,
-            createdBy: post?.createdBy,
-          },
-        };
-        navigation.navigate('FeedDetailView', { item: data });
-      }}>
+        const targetPostId = post?._id ?? post?.post?._id ?? post?.met ?? post?.postId;
+        if (targetPostId) {
+          navigation.navigate('FeedDetailView', { postId: targetPostId });
+        }
+      }}
+    >
       <View className="relative w-[100%] h-[240px]">
         {postMedia[0]?.mediaType?.includes('video') ? (
           <Image
@@ -55,7 +39,7 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
         ) : (
           <Image
             source={{
-              uri:postMedia[0]?.mediaId,
+              uri: postMedia[0]?.mediaId,
             }}
             resizeMode="cover"
             className="w-[100%] h-[240px]"
@@ -71,13 +55,6 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
           </View>
         </View>
       </View>
-      {/* <Text className={text({ type: 'r12' })}>{post.metTitle}</Text>
-      <View className="flex-row justify-between mt-1">
-        <Text className={text({ type: 'r12' })} style={{ fontWeight: 'bold' }}>
-          @{postUsers ? postUsers[0]?.userName : ''}
-        </Text>
-        <Text className={text({ type: 'r12' })}>{post?.likes?.length} likes</Text>
-      </View> */}
     </TouchableOpacity>
   );
 }

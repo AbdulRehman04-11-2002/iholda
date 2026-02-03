@@ -1,5 +1,5 @@
 import { api } from '../client/api';
-import type { FeedPage, FeedResponse } from '../../types/FeedTypes';
+import type { FeedPage, FeedPostByIdResponse, FeedResponse } from '../../types/FeedTypes';
 import type { CommentsResponse } from '../../types/CommentTypes';
 import type {
   LikeUnlikePostResponse,
@@ -28,8 +28,8 @@ export const feedApi = {
       pagination,
     };
   },
-  getPostById: async (postId: string): Promise<any> => {
-    const response = await api.get(`/post/${postId}`);
+  getPostById: async (postId: string): Promise<FeedPostByIdResponse> => {
+    const response = await api.get<FeedPostByIdResponse>(`/post/${postId}`);
     return response.data;
   },
   sharePost: async (reqBody: { postId: string; receiver: string }) => {
@@ -56,7 +56,10 @@ export const feedApi = {
     const response = await api.post<BookmarkResponse>('/bookmark/', reqBody);
     return response.data;
   },
-  unBookmark: async (reqBody: { entity: string; entityType: string }): Promise<BookmarkResponse> => {
+  unBookmark: async (reqBody: {
+    entity: string;
+    entityType: string;
+  }): Promise<BookmarkResponse> => {
     const response = await api.delete<BookmarkResponse>('/bookmark', { data: reqBody });
     return response.data;
   },
@@ -91,7 +94,9 @@ export const feedApi = {
     return response.data;
   },
   unlikeComment: async (commentId: string) => {
-    const response = await api.delete('/like', { data: { entity: commentId, entityType: 'comment' } });
+    const response = await api.delete('/like', {
+      data: { entity: commentId, entityType: 'comment' },
+    });
     return response.data;
   },
   sendGift: async ({ postId, gift }: { postId: string; gift: string }) => {

@@ -3,6 +3,20 @@ import { restaurantsApi } from './restaurants.api';
 import { restaurantsKeys } from './restaurants.keys';
 import { api } from '../client/api';
 
+export const useRestaurantDetailQuery = ({
+  shopId,
+  enabled = true,
+}: {
+  shopId: string | undefined;
+  enabled?: boolean;
+}) =>
+  useQuery({
+    queryKey: restaurantsKeys.detail(shopId),
+    queryFn: () => restaurantsApi.getRestaurantDetail(shopId as string),
+    enabled: enabled && !!shopId,
+    gcTime: 0,
+  });
+
 export const useRestaurantMenuQuery = (sellerId: string | undefined, enabled = true) =>
   useQuery({
     queryKey: sellerId ? restaurantsKeys.menu(sellerId) : restaurantsKeys.all(),

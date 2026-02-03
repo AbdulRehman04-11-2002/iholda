@@ -19,7 +19,6 @@ import { FeedStackParamList } from '../FeedStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Ionicons2 from 'react-native-vector-icons/Ionicons';
-import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
@@ -219,7 +218,7 @@ const FeedMomentsSearchScreen = () => {
           item={item}
           onPress={() => {
             navigation.navigate('ProductDetailScreen', {
-              item,
+              itemId: item._id,
               previousScreen: 'FeedMomentsSearchScreen',
             });
           }}
@@ -260,8 +259,7 @@ const FeedMomentsSearchScreen = () => {
           likeCount={item.likeCount}
           mediaId={item.coverImage}
           onPress={() => {
-            dispatch(setSelectedRestaurant(item));
-            navigation.navigate('RestaurentDetail', { item });
+            navigation.navigate('RestaurentDetail', { shopId: item._id });
           }}
           index={index}
         />

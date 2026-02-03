@@ -23,13 +23,13 @@ export const productsApi = {
   getProductDetail: async (productId: string) => {
     const response = await api.get(`/products/${productId}`);
     const payload = response.data;
-    const data = payload?.data ?? payload;
+    const data = payload?.data ?? {};
 
     return {
-      product: data?.product ?? payload?.data?.product ?? payload?.product ?? null,
-      variants: data?.variants ?? payload?.data?.variants ?? payload?.variants ?? [],
-      wishlist: data?.wishlist ?? payload?.data?.wishlist ?? payload?.wishlist ?? [],
-      join2save: data?.join2save ?? payload?.data?.join2save ?? payload?.join2save,
+      product: data.product ?? null,
+      variants: data.variants ?? [],
+      wishlist: data.wishlist ?? [],
+      join2save: data.join2save,
       message: payload?.msg ?? payload?.message,
     };
   },

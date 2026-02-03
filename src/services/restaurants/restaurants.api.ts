@@ -35,4 +35,8 @@ export const restaurantsApi = {
     });
     return response.data;
   },
+  getRestaurantDetail: async (shopId: string): Promise<any> => {
+    const response = await api.get(`/cartpo/shop/${shopId}`);
+    return response.data;
+  },
 };

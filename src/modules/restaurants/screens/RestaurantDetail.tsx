@@ -25,17 +25,27 @@ import {
   useCheckRestaurantVisitStatusMutation,
   useLikeRestaurantMutation,
 } from '../../../services/restaurants/restaurants.mutation';
+import { useRestaurantDetailQuery } from '../../../services/restaurants/restaurants.query';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useCurrentUserProfileQuery();
-  const restaurantData: Restaurant = route?.params?.item;
+  const initialRestaurant: Restaurant | undefined = route?.params?.item;
+  const shopId: string | undefined = route?.params?.shopId ?? initialRestaurant?._id;
+  const { data: restaurantResponse, isLoading: isRestaurantLoading } = useRestaurantDetailQuery({
+    shopId,
+    enabled: !!shopId,
+  });
+  const restaurantData: Restaurant | undefined = useMemo(() => {
+    const payload = restaurantResponse?.data ?? restaurantResponse?.shop ?? restaurantResponse;
+    return (payload as Restaurant) ?? initialRestaurant;
+  }, [restaurantResponse, initialRestaurant]);
   const businessLink: boolean = route?.params?.businessLink;
   const businessUnLink: boolean = route?.params?.businessUnLink;
   const { singleUser = false } = route?.params;
   const { user } = useSelector(userSelector);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [spinner, setSpinner] = useState(false);
-  const [isLiked, setIsLiked] = useState(restaurantData?.likes?.includes(user?._id ?? ''));
+  const [isLiked, setIsLiked] = useState(false);
   const [isPastOrder, setIsPastOrder] = useState(false);
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
@@ -54,7 +64,10 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const { cardItems, totalCardItemPrice } = useSelector((state: any) => state.retaurantDatail);
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');
-  const avatar = getImageLink(restaurantData?.coverImage?.mediaId);
+  const avatar =
+    typeof restaurantData?.coverImage === 'string'
+      ? restaurantData.coverImage
+      : getImageLink(restaurantData?.coverImage?.mediaId);
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => ['30%', '50%'], []);
@@ -69,12 +82,18 @@ const RestaurentDetail = ({ route, navigation }: any) => {
 
   const dispatch = useDispatch();
 
+  useEffect(() => {
+    if (restaurantData?.likes && user?._id) {
+      setIsLiked(restaurantData.likes.includes(user._id));
+    }
+  }, [restaurantData?.likes, user?._id]);
+
   const closeModal = () => {
     dispatch(showModal(modalInitialState));
   };
 
-  const lat = restaurantData?.location?.coordinates[1];
-  const lng = restaurantData?.location?.coordinates[0];
+  const lat = restaurantData?.location?.coordinates?.[1] ?? 0;
+  const lng = restaurantData?.location?.coordinates?.[0] ?? 0;
 
   const scheme = Platform.select({ ios: 'maps://0,0?q=', android: 'geo:0,0?q=' });
   const latLng = `${lat},${lng}`;
@@ -93,7 +112,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   });
 
   const onPressBookmark = () => {
-    if (bookmarkRestaurant.isLoading) return;
+    if (!restaurantData || bookmarkRestaurant.isLoading) return;
     bookmarkRestaurant.mutate(restaurantData._id, {
       onSuccess: () => {
         setIsBookmarked(prev => !prev);
@@ -105,6 +124,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   };
 
   const onPressLike = () => {
+    if (!restaurantData) return;
     likeRestaurant(restaurantData._id, {
       onSuccess: () => {
         setIsLiked(prev => !prev);
@@ -116,9 +136,26 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   };
 
   useEffect(() => {
-    if (userData?.data.user?.bookmarkedCartpoShops?.includes(restaurantData._id))
+    if (restaurantData?._id && userData?.data.user?.bookmarkedCartpoShops?.includes(restaurantData._id))
       setIsBookmarked(true);
-  }, [userData]);
+  }, [userData, restaurantData?._id]);
+
+  if (!restaurantData) {
+    return (
+      <BottomSheetModalProvider>
+        <View className="flex-1 bg-white">
+          <Spinner
+            visible={isRestaurantLoading || spinner}
+            textContent={'Loading...'}
+            textStyle={{ color: 'white' }}
+          />
+          <View style={{ position: 'absolute', top: 0, left: 30 }}>
+            <Header backIconColor="#FFFF" showBackIcon />
+          </View>
+        </View>
+      </BottomSheetModalProvider>
+    );
+  }
 
   const RenderedComponent =
     [

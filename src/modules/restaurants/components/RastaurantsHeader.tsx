@@ -67,6 +67,10 @@ const RestaurantHeader = ({
   const navigation: any = useNavigation();
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
+  const headerImageUri =
+    typeof restaurantData?.coverImage === 'string'
+      ? restaurantData.coverImage
+      : getImageLink(restaurantData?.coverImage?.mediaId);
 
   const animatedTabsStyle = useAnimatedStyle(() => ({
     marginTop: interpolate(
@@ -90,7 +94,7 @@ const RestaurantHeader = ({
         style={[{ height: headerImageHeight }, animatedHeaderStyle]}
         className={'z-30 flex-row overflow-hidden w-full'}>
         <View className="absolute w-full h-full">
-          <Image className="w-full h-full bg-black" source={{ uri: restaurantData.coverImage }} />
+          <Image className="w-full h-full bg-black" source={{ uri: headerImageUri }} />
 
           <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.3)' }} />
         </View>

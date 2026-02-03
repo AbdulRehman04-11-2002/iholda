@@ -46,8 +46,8 @@ interface ProductDetail {
 }
 
 const ProductDetailScreen = ({ route }: any) => {
-  const { item, initialVariant, Wishlist } = route.params;
-  const productId = item._id;
+  const { item: routeItem, itemId: routeItemId, initialVariant, Wishlist } = route.params;
+  const productId = routeItemId ?? routeItem?._id;
   const navigation: any = useNavigation();
   const isMounted = React.useRef(true);
   const dispatch = useDispatch();

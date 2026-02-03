@@ -1,19 +1,18 @@
-import {Post} from '../../../modules/profile/types';
+import { Post } from '../../../modules/profile/types';
+
+type MediaObject = {
+  mediaType: string;
+  mediaId: string;
+};
 
 export interface Restaurant {
   _id: string;
-  merchant: string;
+  merchant: any;
   likes: string[];
   name: string;
   description: string;
-  coverImage: {
-    mediaType: string;
-    mediaId: string;
-  };
-  photos: {
-    mediaType: string;
-    mediaId: string;
-  }[];
+  coverImage: MediaObject | string;
+  photos: (MediaObject | string)[];
   opening: {
     days: string[];
     from: string;

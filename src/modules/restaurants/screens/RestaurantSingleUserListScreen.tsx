@@ -20,6 +20,7 @@ import VideoWithLoader from '../../../components/VideoWithLoader';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import SearchRestaurant from '../../feed/components/Search/SearchRestaurant';
 import { useRestaurantsInfiniteQuery } from '../../../services/restaurants/restaurants.query';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
 
 const RestaurantSingleUserList = () => {
   const navigation: any = useNavigation();
@@ -75,7 +76,11 @@ const RestaurantSingleUserList = () => {
         name={item.name}
         averageRating={item?.averageRating}
         likeCount={item?.likeCount}
-        mediaId={item?.coverImage?.mediaId}
+        mediaId={
+          typeof item?.coverImage === 'string'
+            ? item.coverImage
+            : getImageLink(item?.coverImage?.mediaId)
+        }
         onPress={() => {
           dispatch(setSelectedRestaurant(item));
           navigation.navigate('RestaurentDetail', { item, singleUser: true });

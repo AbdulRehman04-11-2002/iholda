@@ -5,9 +5,11 @@ import {
   Image,
   Text,
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   TextInput,
+  TouchableWithoutFeedback,
   TouchableOpacity,
   FlatList,
 } from 'react-native';
@@ -91,6 +93,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
   const [userList, setUserList] = useState<any>([]);
   console.log('🚀 ~ PostPreviewScreen ~ userList:', userList);
+  const captionInputRef = useRef<TextInput>(null);
 
   const handleAddHashtag = (hashText: any) => {
     setCaption((prev: any) => `${prev} #${hashText} `);
@@ -548,208 +551,226 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   };
   return (
     <>
-      <KeyboardAvoid>
-        <View className="flex-1 justify-center ">
-          <View style={{ flex: 1, width: '100%', zIndex: 0 }}>
-            {isLoading && (
-              <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
-                <ActivityIndicator size={'large'} color={'#FFF'} />
-              </View>
-            )}
-            {isFocused ? (
-              <View className="w-full h-full">
-                {moments[0]?.type === 'VIDEO' ? (
-                  <Video
-                    repeat
-                    paused={isLoading}
-                    // au
-                    style={{ width: '100%', height: '100%' }}
-                    resizeMode={ResizeMode.COVER}
-                    // useNativeControls
-                    source={source}
-                  />
-                ) : moments[0]?.type === 'PHOTO' ? (
-                  <Image resizeMode="cover" className="flex-1 w-full" source={source} />
-                ) : postType === 'Text' ? (
-                  <>
-                    <View
-                      style={{ backgroundColor: TEXT_POST_COLOR }}
-                      className={`w-full h-full justify-center items-center`}
-                    >
-                      <Text
-                        style={{
-                          zIndex: 9999,
-                          fontSize: 19,
-                          color: 'black',
-                          textAlign: 'center',
-                        }}
-                      >
-                        {text}
-                      </Text>
-                    </View>
-                  </>
-                ) : null}
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%',
-                  }}
-                >
-                  <View className="px-6">
-                    <Header showBackIcon backIconColor="white" />
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <View className="flex-1">
+          <KeyboardAvoid>
+            <View className="flex-1 justify-center ">
+              <View style={{ flex: 1, width: '100%', zIndex: 0 }}>
+                {isLoading && (
+                  <View className="w-full h-full justify-center items-center bg-[transparent] z-[99999] absolute">
+                    <ActivityIndicator size={'large'} color={'#FFF'} />
                   </View>
-                  {/* <View
-                    className="w-full px-6 absolute bottom-0"
-                    style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
-                    <PostPreviewSideActionBar
-                      isRecording={isRecording}
-                      onPressAudio={handleAudioPress}
-                    />
-                    <Input
-                      value={caption}
-                      onChangeText={setCaption}
-                      placeholder="Add caption"
-                      placeholderTextColor={'white'}
-                      customInputClass="flex-1 bg-black rounded-[15px] py-4"
-                    />
-                  </View> */}
-                  <KeyboardAvoidingView
-                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                    style={{ flex: 1 }}
-                  >
-                    <View
-                      className="w-full px-[13px] absolute bottom-0"
-                      style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
-                    >
-                      <View
-                        className={`w-full ${
-                          hashTagOrMention ? 'h-[542px]' : 'min-h-[191px]'
-                        } rounded-[20px] bg-white py-[21px] px-[23px] flex-1`}
-                      >
-                        <TextInput
-                          className="bg-white text-black text-[15px] min-h-[63px]"
-                          multiline
-                          placeholderTextColor="#000"
-                          placeholder="Add your text...."
-                          value={caption}
-                          onChangeText={onChangeHashTag}
-                        />
+                )}
+                {isFocused ? (
+                  <View className="w-full h-full">
+                    {moments[0]?.type === 'VIDEO' ? (
+                      <Video
+                        repeat
+                        paused={isLoading}
+                        // au
+                        style={{ width: '100%', height: '100%' }}
+                        resizeMode={ResizeMode.COVER}
+                        // useNativeControls
+                        source={source}
+                      />
+                    ) : moments[0]?.type === 'PHOTO' ? (
+                      <Image resizeMode="cover" className="flex-1 w-full" source={source} />
+                    ) : postType === 'Text' ? (
+                      <>
                         <View
-                          className={`flex-row items-center gap-[19px] justify-center ${
-                            !hashTagOrMention ? 'pt-[39px]' : 'pt-[59px]'
-                          }`}
+                          style={{ backgroundColor: TEXT_POST_COLOR }}
+                          className={`w-full h-full justify-center items-center`}
                         >
-                          <TouchableOpacity
-                            onPress={getAllHashTags}
-                            className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
-                              hashTagOrMention === 'hashtag' ? 'bg-[#000000]' : 'bg-[#585757]'
-                            } justify-center items-center`}
+                          <Text
+                            style={{
+                              zIndex: 9999,
+                              fontSize: 19,
+                              color: 'black',
+                              textAlign: 'center',
+                            }}
                           >
-                            <Text className="text-[15px] text-white tracking-[-0.64px]">
-                              #hashtags
-                            </Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            onPress={() => toggleListVisibility('mention')}
-                            className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
-                              hashTagOrMention === 'mention' ? 'bg-[#000000]' : 'bg-[#585757]'
-                            } justify-center items-center`}
-                          >
-                            <Text className="text-[15px] text-white tracking-[-0.64px]">
-                              @mention
-                            </Text>
-                          </TouchableOpacity>
+                            {text}
+                          </Text>
                         </View>
-                        <View className="pt-[26px] flex-1">
-                          {hashTagOrMention && <View className="bg-[#090808] h-[1px]" />}
-                          {hashTagOrMention === 'hashtag' && (
-                            <View className="pt-[18.5px] flex-1">
-                              <FlatList
-                                data={allHashtags}
-                                keyExtractor={item => item.id}
-                                showsVerticalScrollIndicator={false}
-                                renderItem={({ item }) => (
-                                  <TouchableOpacity
-                                    className="pb-[25px]"
-                                    onPress={() => handleAddHashtag(item?.name)}
-                                  >
-                                    <Text className="text-[#090909] text-[15px]">
-                                      {`#${item?.name}`}
-                                    </Text>
-                                  </TouchableOpacity>
-                                )}
-                                contentContainerStyle={{ paddingBottom: 25 }}
-                              />
+                      </>
+                    ) : null}
+                    <View
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                      }}
+                    >
+                      <View className="px-6">
+                        <Header showBackIcon backIconColor="white" />
+                      </View>
+                      {/* <View
+                        className="w-full px-6 absolute bottom-0"
+                        style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}>
+                        <PostPreviewSideActionBar
+                          isRecording={isRecording}
+                          onPressAudio={handleAudioPress}
+                        />
+                        <Input
+                          value={caption}
+                          onChangeText={setCaption}
+                          placeholder="Add caption"
+                          placeholderTextColor={'white'}
+                          customInputClass="flex-1 bg-black rounded-[15px] py-4"
+                        />
+                      </View> */}
+                      <KeyboardAvoidingView
+                        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                        style={{ flex: 1 }}
+                      >
+                        <View
+                          className="w-full px-[13px] absolute bottom-0"
+                          style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
+                        >
+                          <View
+                            className={`w-full ${
+                              hashTagOrMention ? 'h-[542px]' : 'min-h-[191px]'
+                            } rounded-[20px] bg-white py-[21px] px-[23px] flex-1`}
+                          >
+                            <TextInput
+                              ref={captionInputRef}
+                              className="bg-white text-black text-[15px] min-h-[63px]"
+                              multiline
+                              placeholderTextColor="#000"
+                              placeholder="Add your text...."
+                              value={caption}
+                              onChangeText={onChangeHashTag}
+                              returnKeyType="done"
+                              blurOnSubmit
+                              submitBehavior="blurAndSubmit"
+                              onSubmitEditing={() => {
+                                captionInputRef.current?.blur();
+                                Keyboard.dismiss();
+                              }}
+                            />
+                            <View
+                              className={`flex-row items-center gap-[19px] justify-center ${
+                                !hashTagOrMention ? 'pt-[39px]' : 'pt-[59px]'
+                              }`}
+                            >
+                              <TouchableOpacity
+                                onPress={getAllHashTags}
+                                className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
+                                  hashTagOrMention === 'hashtag' ? 'bg-[#000000]' : 'bg-[#585757]'
+                                } justify-center items-center`}
+                              >
+                                <Text className="text-[15px] text-white tracking-[-0.64px]">
+                                  #hashtags
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                onPress={() => toggleListVisibility('mention')}
+                                className={`w-[91px] h-[25px] rounded-[5px] p-[3px] ${
+                                  hashTagOrMention === 'mention' ? 'bg-[#000000]' : 'bg-[#585757]'
+                                } justify-center items-center`}
+                              >
+                                <Text className="text-[15px] text-white tracking-[-0.64px]">
+                                  @mention
+                                </Text>
+                              </TouchableOpacity>
                             </View>
-                          )}
-                          {hashTagOrMention === 'mention' && (
-                            <View className="pt-[18.5px] flex-1">
-                              <FlatList
-                                data={userList}
-                                keyExtractor={item => item.id}
-                                renderItem={({ item }) => (
-                                  <View className="pt-[19.79px]">
-                                    <View className="flex-row items-center justify-between">
-                                      <View className="flex-row items-center gap-[8.1px]">
-                                        <Image
-                                          source={{ uri: getImageLink(item?.photo?.mediaId) }}
-                                          className="h-[53.98px] w-[53.98px] rounded-full"
-                                        />
-                                        <View className="gap-[2.7px]">
-                                          <Text className="text-[#090909] text-[13.5px]">
-                                            {item?.userName}
-                                          </Text>
-                                          <Text className="text-[#090909] text-[10.8px]">
-                                            {`${item?.firstName}`}
-                                          </Text>
-                                        </View>
-                                      </View>
+                            <View className="pt-[26px] flex-1">
+                              {hashTagOrMention && <View className="bg-[#090808] h-[1px]" />}
+                              {hashTagOrMention === 'hashtag' && (
+                                <View className="pt-[18.5px] flex-1">
+                                  <FlatList
+                                    data={allHashtags}
+                                    keyExtractor={item => item.id}
+                                    showsVerticalScrollIndicator={false}
+                                    renderItem={({ item }) => (
                                       <TouchableOpacity
-                                        onPress={() => handleAddMention(item?.userName)}
-                                        className="w-[78.79px] h-[29.2px] border border-[#090909] rounded-full items-center justify-center"
+                                        className="pb-[25px]"
+                                        onPress={() => handleAddHashtag(item?.name)}
                                       >
-                                        <Text className="text-[#090909] text-[10.8px]">
-                                          @mention
+                                        <Text className="text-[#090909] text-[15px]">
+                                          {`#${item?.name}`}
                                         </Text>
                                       </TouchableOpacity>
-                                    </View>
-                                  </View>
-                                )}
-                                contentContainerStyle={{ paddingBottom: 25 }}
-                              />
+                                    )}
+                                    keyboardShouldPersistTaps="handled"
+                                    contentContainerStyle={{ paddingBottom: 25 }}
+                                  />
+                                </View>
+                              )}
+                              {hashTagOrMention === 'mention' && (
+                                <View className="pt-[18.5px] flex-1">
+                                  <FlatList
+                                    data={userList}
+                                    keyExtractor={item => item.id}
+                                    renderItem={({ item }) => (
+                                      <View className="pt-[19.79px]">
+                                        <View className="flex-row items-center justify-between">
+                                          <View className="flex-row items-center gap-[8.1px]">
+                                            <Image
+                                              source={{ uri: getImageLink(item?.photo?.mediaId) }}
+                                              className="h-[53.98px] w-[53.98px] rounded-full"
+                                            />
+                                            <View className="gap-[2.7px]">
+                                              <Text className="text-[#090909] text-[13.5px]">
+                                                {item?.userName}
+                                              </Text>
+                                              <Text className="text-[#090909] text-[10.8px]">
+                                                {`${item?.firstName}`}
+                                              </Text>
+                                            </View>
+                                          </View>
+                                          <TouchableOpacity
+                                            onPress={() => handleAddMention(item?.userName)}
+                                            className="w-[78.79px] h-[29.2px] border border-[#090909] rounded-full items-center justify-center"
+                                          >
+                                            <Text className="text-[#090909] text-[10.8px]">
+                                              @mention
+                                            </Text>
+                                          </TouchableOpacity>
+                                        </View>
+                                      </View>
+                                    )}
+                                    keyboardShouldPersistTaps="handled"
+                                    contentContainerStyle={{ paddingBottom: 25 }}
+                                  />
+                                </View>
+                              )}
                             </View>
-                          )}
+                          </View>
                         </View>
-                      </View>
+                      </KeyboardAvoidingView>
                     </View>
-                  </KeyboardAvoidingView>
-                </View>
+                  </View>
+                ) : null}
               </View>
-            ) : null}
-          </View>
-          <View
-            className="flex-row w-full px-6 bg-black"
-            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
-          >
-            <Pressable onPress={openPostSheet} hitSlop={12} className="w-1/2 items-center flex-row">
-              <Text className="text-[#999999]">To:</Text>
-              <Text className="text-white ml-3 justify-center">
-                {selectedUsers?.length > 0 ? selectedUsers[0].userName : 'Everyone'}
-              </Text>
-              <MaterialIcons name="keyboard-arrow-down" color="white" size={16} />
-            </Pressable>
-            <Pressable
-              onPress={makePost}
-              className="bg-white rounded-full py-2 w-1/2 items-center justify-center"
-            >
-              <Text className="text-black">Post</Text>
-            </Pressable>
-          </View>
+              <View
+                className="flex-row w-full px-6 bg-black"
+                style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
+              >
+                <Pressable
+                  onPress={openPostSheet}
+                  hitSlop={12}
+                  className="w-1/2 items-center flex-row"
+                >
+                  <Text className="text-[#999999]">To:</Text>
+                  <Text className="text-white ml-3 justify-center">
+                    {selectedUsers?.length > 0 ? selectedUsers[0].userName : 'Everyone'}
+                  </Text>
+                  <MaterialIcons name="keyboard-arrow-down" color="white" size={16} />
+                </Pressable>
+                <Pressable
+                  onPress={makePost}
+                  className="bg-white rounded-full py-2 w-1/2 items-center justify-center"
+                >
+                  <Text className="text-black">Post</Text>
+                </Pressable>
+              </View>
+            </View>
+          </KeyboardAvoid>
         </View>
-      </KeyboardAvoid>
+      </TouchableWithoutFeedback>
       <PostVisiblityBottom
         onPressTo={() => {
           // openSelectUserSheet();

@@ -1,9 +1,8 @@
-import { Image, View, FlatList, Text } from 'react-native';
-import { useEffect } from 'react';
+import { FlatList, Image, Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { units, wW } from '../../../utils/helpers';
-import AntDesign from 'react-native-vector-icons/AntDesign';
 // @ts-ignore
 import BorderedText from '../components/BorderedText';
 import FeedItemIndex from '../components/FeedItemIndex';
@@ -12,15 +11,12 @@ import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
 import Commentsui from './CommentsUi';
 import { getAudioLink } from '../../../modules/moments/helpers/imageHelpers';
-import { useRef, useState } from 'react';
 import MomentCameraHeader from '../../../modules/moments/components/MomentCameraHeader';
 import { useDispatch, useSelector } from 'react-redux';
 import socketService from '../../../services/client/Socket';
 import { Comment } from '../types/feedTypes';
 import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
-import { Pressable } from 'react-native';
 import Sound from 'react-native-sound';
-import React from 'react';
 import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
 import CardSheet from '../../moments/components/CardSheet';
@@ -32,45 +28,80 @@ import {
 } from '../../../services/feed/feed.mutation';
 import { usePostCommentsQuery } from '../../../services/feed/feed.query';
 import { feedApi } from '../../../services';
+import { useFeedActions } from '../context/FeedActionsContext';
+import type { FeedItemVM } from '../adapters/feedItemAdapter';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
 
-interface Props {
-  createdByMe: boolean;
-  currentIndex: number;
-  data?: any;
-  gotoDetailOnPress?: boolean;
-  id: string;
+type FeedItemProps = {
+  vm: FeedItemVM;
   index: number;
-  isMet: any;
-  loggedInUser: any;
-  media: {
-    mediaId: string;
-    mediaType: 'video' | 'image';
-  }[];
-  metCount: any;
-  onPressLike: (index: number) => void;
-  onPressPostOpts: (
-    id: string,
-    id1: any,
-    id2: any,
-    createdBy: boolean,
-    metId?: string,
-    data?: any
-  ) => void;
-  post: any;
-  postId: string;
-  quizzData: any;
-  ratingData: any;
-  setPostId: any;
+  currentIndex: number;
   showOnlyPost?: boolean;
   useTabHeight?: boolean;
-  usersData: any;
-  username?: string | any;
-  users?: any;
-  isProductPost?: boolean;
-}
+  username?: string;
+};
+
+type FeedItemViewProps = {
+  isProductPost: boolean;
+  canGoBack: boolean;
+  showCrossIcon: boolean;
+  goBack: () => void;
+  username?: string;
+  isMet: boolean;
+  metCount?: number;
+  media: { mediaId: string; mediaType: string }[];
+  activeIndex0: number;
+  onActiveIndexChange: (nextIndex: number) => void;
+  onPressMedia: (isVideo: boolean) => void;
+  isVideoLoaded: boolean;
+  setIsVideoLoaded: (next: boolean) => void;
+  audio?: string;
+  isFocused: boolean;
+  currentIndex: number;
+  index: number;
+  videoPaused: boolean;
+  postId: string;
+  likesCount: number;
+  useTabHeight: boolean;
+  commentModal: boolean;
+  toggleCommentModal: () => void;
+  comments: any;
+  totalCommentsCount: number;
+  commentData: Comment[];
+  setCommentData: React.Dispatch<React.SetStateAction<Comment[]>>;
+  user: any;
+  users: any;
+  dispatch: any;
+  navigate: any;
+  userId1: string;
+  userId2: string;
+  rating: number | null;
+  ratingData: any;
+  restaurantData: any;
+  caption: string;
+  subText: string;
+  userFirst: { emotion?: string; username: string; avatar: any };
+  userSecond: { emotion?: string; username: string; avatar: any };
+  isOtherUserFollowed: boolean;
+  liked: boolean;
+  bookmarked: boolean;
+  bookmarkCount: number;
+  appleCount: number;
+  shares: number;
+  onPressPostOpts: () => void;
+  onPressLike: () => void;
+  onPressShare: () => void;
+  onPressBookmark: () => void;
+  onPressApple: () => void;
+  isVisibleCardSheet: boolean;
+  setIsVisibleCardSheet: React.Dispatch<React.SetStateAction<boolean>>;
+  isVisibleRechargeSheet: boolean;
+  setIsVisibleRechargeSheet: React.Dispatch<React.SetStateAction<boolean>>;
+  onCloseRechargeSheet: () => void;
+};
 
 let timer: any = null;
 const TIMEOUT = 500;
@@ -91,51 +122,56 @@ const debounce = (onSingle: any, onDouble: any) => {
 Sound.setCategory('Playback');
 
 const FeedItem = ({
-  createdByMe,
-  currentIndex,
-  data,
-  gotoDetailOnPress = false,
-  id,
+  vm,
   index,
-  isMet,
-  loggedInUser: user,
-  media,
-  metCount,
-  onPressPostOpts,
-  post,
-  postId,
-  ratingData,
-  setPostId,
+  currentIndex,
   showOnlyPost,
   useTabHeight = true,
-  usersData,
   username,
-  users,
-  isProductPost,
-}: Props) => {
+}: FeedItemProps) => {
+  const { user } = useSelector(userSelector);
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
+
+  const { openPostOptions, openShare } = useFeedActions();
+
+  const {
+    id,
+    postId,
+    post,
+    data,
+    users,
+    media,
+    metId,
+    createdByMe,
+    metCount,
+    gotoDetailOnPress,
+    ratingData,
+    isProductPost,
+  } = vm;
+  const isMet = Boolean(metId);
+  const dataAny = data as any;
+
   const { audio: { mediaId: audio = undefined } = {} } = post && post.audio ? post : {};
   const { text: caption = '', shareCount: shares = 0, subText = '' } = post ? post : {};
-  const userId1 = usersData?.[0]?.user?._id || usersData?.user?._id;
-  const userId2 = usersData?.[1]?.user?._id || '';
-  const username1 = '@' + usersData?.[0]?.user?.userName;
-  const username2 = usersData?.[1] ? '@' + users?.[1]?.user.userName : '';
-  const userpic1 = usersData?.[0]?.user?.photo || usersData?.photo;
-  const userpic2 = usersData?.[1]?.user?.photo || '';
+  const userId1 = users?.[0]?.user?._id || '';
+  const userId2 = users?.[1]?.user?._id || '';
+  const username1 = '@' + (users?.[0]?.user?.userName ?? '');
+  const username2 = users?.[1]?.user?.userName ? '@' + users?.[1]?.user?.userName : '';
+  const userpic1 = users?.[0]?.user?.photo || null;
+  const userpic2 = users?.[1]?.user?.photo || null;
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const sound = useRef(isAudioPlaying);
   sound.current = isAudioPlaying;
   const canGoBack = !showOnlyPost;
   const showCrossIcon = !showOnlyPost;
   const { rating } = useSelector(restaurantReviewSelector);
-  const [liked, setLiked] = useState<boolean>(data?.isLiked || false);
-  console.log(data?.bookmarkDetails, 'data');
+  const [liked, setLiked] = useState<boolean>(dataAny?.isLiked || false);
   const [bookmarked, setBookmarked] = useState(
-    data?.isBookmarked || data?.bookmarkDetails?.isBookmarked || false
+    dataAny?.isBookmarked || dataAny?.bookmarkDetails?.isBookmarked || false
   );
   const [bookmarkCount, setBookmarkCount] = useState(
-    data?.bookmarkCount || data?.entityDetails?.bookmarkCount || 0
+    dataAny?.bookmarkCount || dataAny?.entityDetails?.bookmarkCount || 0
   );
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
@@ -186,10 +222,10 @@ const FeedItem = ({
   const { navigate, goBack } = useAppNavigation<NavigationProp<any>>();
   useEffect(() => {
     if (user) {
-      setLiked(data?.likeDetails?.isLiked);
-      setLikesCount(data?.likeDetails?.totalLikes || 0);
+      setLiked(dataAny?.likeDetails?.isLiked);
+      setLikesCount(dataAny?.likeDetails?.totalLikes || 0);
     }
-  }, [data?.likes, user]);
+  }, [dataAny?.likes, user]);
 
   const startPlayback = async () => {
     if (!audio) return;
@@ -275,11 +311,9 @@ const FeedItem = ({
   const sendGiftData = async () => {
     const gift = 'strawberry';
     try {
-      const response = await feedApi.sendGift({ postId, gift });
-      console.log('🚀 ~ sendGiftData ~ reponse:', response);
+      await feedApi.sendGift({ postId, gift });
       setAppleCount(prev => (AppleCount ? prev - 1 : prev + 1));
     } catch (error: any) {
-      console.log('🚀 ~ sendGiftData ~ error:', error);
       const parsedError = JSON.parse(error?.message || '');
       const message = parsedError.message;
       if (message === 'Insufficient cowries') {
@@ -287,7 +321,184 @@ const FeedItem = ({
       }
     }
   };
-  console.log(liked, 'likedPost');
+
+  const toggleCommentModal = () => setCommentModal(prev => !prev);
+
+  const onPressPostOpts = () => {
+    openPostOptions({
+      postId: id,
+      userId1,
+      userId2,
+      createdBy: !isMet ? true : createdByMe,
+      metId,
+      data: { data: dataAny, index: activeIndex0 },
+      activeMediaIndex: activeIndex0,
+    });
+  };
+
+  const onPressLike = () => {
+    setLikesCount(prev => (liked ? prev - 1 : prev + 1));
+    setLiked(prev => !prev);
+    likePost({ entity: id, entityType: 'post' });
+  };
+
+  const onPressShare = () => openShare(id);
+
+  const onPressBookmark = () => {
+    if (!bookmarked) {
+      bookmarkMutation.mutate(id, {
+        onSuccess: () => {
+          setBookmarkCount(prev => prev + 1);
+          setBookmarked(prev => !prev);
+        },
+        onError: error => {
+          console.error('Bookmark error:', error);
+        },
+      });
+      return;
+    }
+
+    unbookmarkMutation.mutate(id, {
+      onSuccess: () => {
+        setBookmarkCount(prev => prev - 1);
+        setBookmarked(prev => !prev);
+      },
+      onError: error => {
+        console.error('Bookmark error:', error);
+      },
+    });
+  };
+
+  return (
+    <FeedItemView
+      isProductPost={isProductPost ?? false}
+      canGoBack={canGoBack}
+      showCrossIcon={showCrossIcon}
+      goBack={goBack}
+      username={username}
+      isMet={isMet}
+      metCount={metCount}
+      media={media as any}
+      activeIndex0={activeIndex0}
+      onActiveIndexChange={setActiveIndex0}
+      onPressMedia={onPress}
+      isVideoLoaded={isVideoLoaded}
+      setIsVideoLoaded={setIsVideoLoaded}
+      audio={audio}
+      isFocused={isFocused}
+      currentIndex={currentIndex}
+      index={index}
+      videoPaused={videoPaused}
+      postId={postId}
+      likesCount={likesCount}
+      useTabHeight={useTabHeight}
+      commentModal={commentModal}
+      toggleCommentModal={toggleCommentModal}
+      comments={commentsData?.data?.data ?? null}
+      totalCommentsCount={totalCommentsCount}
+      commentData={commentData}
+      setCommentData={setCommentData}
+      user={user}
+      users={users}
+      dispatch={dispatch}
+      navigate={navigate}
+      userId1={userId1}
+      userId2={userId2}
+      rating={rating}
+      ratingData={ratingData}
+      restaurantData={ratingData?.to}
+      caption={caption}
+      subText={subText}
+      userFirst={{
+        emotion: '😄',
+        username: username1 || '@userFirst',
+        avatar: userpic1 || null,
+      }}
+      userSecond={{
+        emotion: '😍',
+        username: users?.[1]?.user?.userName ? username2 : '',
+        avatar: userpic2 || null,
+      }}
+      isOtherUserFollowed={dataAny?.isFollowed}
+      liked={liked}
+      bookmarked={bookmarked}
+      bookmarkCount={bookmarkCount}
+      appleCount={AppleCount}
+      shares={shares ? shares : dataAny?.shareCount}
+      onPressPostOpts={onPressPostOpts}
+      onPressLike={onPressLike}
+      onPressShare={onPressShare}
+      onPressBookmark={onPressBookmark}
+      onPressApple={sendGiftData}
+      isVisibleCardSheet={isVisibleCardSheet}
+      setIsVisibleCardSheet={setIsVisibleCardSheet}
+      isVisibleRechargeSheet={isVisibleRechargeSheet}
+      setIsVisibleRechargeSheet={setIsVisibleRechargeSheet}
+      onCloseRechargeSheet={onClose}
+    />
+  );
+};
+
+const FeedItemView = ({
+  isProductPost,
+  canGoBack,
+  showCrossIcon,
+  goBack,
+  username,
+  isMet,
+  metCount,
+  media,
+  activeIndex0,
+  onActiveIndexChange,
+  onPressMedia,
+  isVideoLoaded,
+  setIsVideoLoaded,
+  audio,
+  isFocused,
+  currentIndex,
+  index,
+  videoPaused,
+  postId,
+  likesCount,
+  useTabHeight,
+  commentModal,
+  toggleCommentModal,
+  comments,
+  totalCommentsCount,
+  commentData,
+  setCommentData,
+  user,
+  users,
+  dispatch,
+  navigate,
+  userId1,
+  userId2,
+  rating,
+  ratingData,
+  restaurantData,
+  caption,
+  subText,
+  userFirst,
+  userSecond,
+  isOtherUserFollowed,
+  liked,
+  bookmarked,
+  bookmarkCount,
+  appleCount,
+  shares,
+  onPressPostOpts,
+  onPressLike,
+  onPressShare,
+  onPressBookmark,
+  onPressApple,
+  isVisibleCardSheet,
+  setIsVisibleCardSheet,
+  isVisibleRechargeSheet,
+  setIsVisibleRechargeSheet,
+  onCloseRechargeSheet,
+}: FeedItemViewProps) => {
+  const isCurrentInList = isFocused && currentIndex === index;
+
   return (
     <>
       {isProductPost && (
@@ -316,13 +527,7 @@ const FeedItem = ({
         ) : null}
 
         {media.length === 0 ? (
-          <Image
-            resizeMode="cover"
-            className="w-full h-full"
-            source={{
-              uri: sampleImage,
-            }}
-          />
+          <Image resizeMode="cover" className="w-full h-full" source={{ uri: sampleImage }} />
         ) : (
           <View className="h-full ">
             <FlatList
@@ -333,9 +538,9 @@ const FeedItem = ({
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={ev => {
                 const pageWidth = canGoBack ? wW - 22 : wW;
-                setActiveIndex0(Math.round(ev.nativeEvent.contentOffset.x / pageWidth));
+                onActiveIndexChange(Math.round(ev.nativeEvent.contentOffset.x / pageWidth));
               }}
-              renderItem={({ item, index }) => {
+              renderItem={({ item, index: mediaIndex }) => {
                 return (
                   <Pressable
                     style={{
@@ -344,20 +549,15 @@ const FeedItem = ({
                       width: canGoBack ? wW - 22 : wW,
                       height: '100%',
                     }}
-                    onPress={() => onPress(item.mediaType.includes('video'))}
+                    onPress={() => onPressMedia(item.mediaType.includes('video'))}
                   >
                     {item.mediaType.includes('video') ? (
                       <VideoWithLoader
                         isLoaded={isVideoLoaded}
                         setIsLoaded={setIsVideoLoaded}
                         mediaId={item.mediaId}
-                        muted={audio ? true : false}
-                        paused={
-                          !isFocused ||
-                          indexRef.current !== currentIndex ||
-                          activeIndex0 !== index ||
-                          videoPaused
-                        }
+                        muted={Boolean(audio)}
+                        paused={!isCurrentInList || activeIndex0 !== mediaIndex || videoPaused}
                       />
                     ) : (
                       <ImageWithLoader
@@ -384,8 +584,8 @@ const FeedItem = ({
           likes={likesCount}
           useTabHeight={useTabHeight}
           visible={commentModal}
-          setVisible={() => setCommentModal(prev => !prev)}
-          comments={commentsData?.data?.data ?? null}
+          setVisible={toggleCommentModal}
+          comments={comments}
           commentsCount={totalCommentsCount}
           data={commentData}
           setData={setCommentData}
@@ -398,87 +598,38 @@ const FeedItem = ({
           userId2={userId2}
           navigate={navigate}
           rating={ratingData?.star ? ratingData?.star : rating}
-          restaurantData={ratingData?.to}
+          restaurantData={restaurantData}
           paddingBottom={canGoBack ? 30 : 12}
-          userFirst={{
-            emotion: '😄',
-            username: username1 || '@userFirst',
-            avatar: userpic1 || null,
-          }}
-          userSecond={{
-            emotion: '😍',
-            username: users?.[1]?.user.userName ? username2 : '',
-            avatar: userpic2 || null,
-          }}
+          userFirst={userFirst}
+          userSecond={userSecond}
           subText={subText}
           caption={caption}
-          isOtherUserFollowed={data?.isFollowed}
+          isOtherUserFollowed={isOtherUserFollowed}
         />
         <FeedItemActionBar
           liked={liked}
           bookmarked={bookmarked}
           bookmarks={bookmarkCount}
-          Apples={AppleCount}
-          shares={shares ? shares : data?.shareCount}
+          Apples={appleCount}
+          shares={shares}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
           isVisibleCardSheet={isVisibleCardSheet}
           setIsVisibleCardSheet={setIsVisibleCardSheet}
           comments={totalCommentsCount}
-          onPressPostOpts={() => {
-            console.log(data, 'date12');
-            onPressPostOpts(id, userId1, userId2, !isMet ? true : createdByMe, isMet, {
-              data: data,
-              index: activeIndex0,
-            });
-          }}
-          onPressLike={() => {
-            setLikesCount(prev => (liked ? prev - 1 : prev + 1));
-            setLiked(prev => !prev);
-            likePost(
-              { entity: id, entityType: 'post' },
-              {
-                onSuccess() {
-                  console.log('Success');
-                },
-              }
-            );
-          }}
-          onPressShare={() => {
-            setPostId(id);
-          }}
-          onPressComment={() => setCommentModal(prev => !prev)}
-          onPressBookmark={() =>
-            !bookmarked
-              ? bookmarkMutation.mutate(id, {
-                  onSuccess: data => {
-                    console.log(data, 'bookmarked');
-                    setBookmarkCount(prev => prev + 1);
-                    setBookmarked(prev => !prev);
-                  },
-                  onError: error => {
-                    console.error('Bookmark error:', error);
-                  },
-                })
-              : unbookmarkMutation.mutate(id, {
-                  onSuccess: data => {
-                    console.log(data, 'unbookmarked');
-                    setBookmarkCount(prev => prev - 1);
-                    setBookmarked(prev => !prev);
-                  },
-                  onError: error => {
-                    console.error('Bookmark error:', error);
-                  },
-                })
-          }
-          onPressApple={sendGiftData}
+          onPressPostOpts={onPressPostOpts}
+          onPressLike={onPressLike}
+          onPressShare={onPressShare}
+          onPressComment={toggleCommentModal}
+          onPressBookmark={onPressBookmark}
+          onPressApple={onPressApple}
         />
       </View>
       {isVisibleCardSheet && (
         <CardSheet
           isVisibleCardSheet={isVisibleCardSheet}
           setIsVisibleCardSheet={setIsVisibleCardSheet}
-          onClose={onClose}
+          onClose={onCloseRechargeSheet}
         />
       )}
       {isVisibleRechargeSheet && (

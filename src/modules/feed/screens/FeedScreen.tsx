@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -9,236 +9,64 @@ import {
   View,
   useWindowDimensions,
   StyleSheet,
-  BackHandler,
-  TouchableOpacity,
 } from 'react-native';
-import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import { useQueryClient } from '@tanstack/react-query';
 import colors from '../../../theme/colors';
-import BottomSheet from '@gorhom/bottom-sheet';
 import Modal from 'react-native-modal';
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
-import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { toast } from 'sonner-native';
-import {
-  restaurantReviewSelector,
-  setSelectedPost,
-} from '../../../store/restaurant/restaurantSlice';
 import PostOptionsBottom from '../components/PostOptionsBottom';
-import { removeOldPosts, setRecordButtonFalse } from '../../../store/uiSlice.ts';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
-import { ProductDetailsModal } from '../components/ProductDetailsModal.tsx';
-import { feedKeys } from '../../../services/feed/feed.keys.ts';
-import { useFeedInfiniteQuery } from '../../../services/feed/feed.query.ts';
-import {
-  useFeedBookmarkMutation,
-  useFeedShareMutation,
-} from '../../../services/feed/feed.mutation.ts';
-const FIVE_MINUTES = 5 * 60 * 1000;
-
-const shuffleArray = (array: any[]) => {
-  let m = array.length,
-    t,
-    i;
-
-  while (m) {
-    i = Math.floor(Math.random() * m--);
-    t = array[m];
-    array[m] = array[i];
-    array[i] = t;
-  }
-
-  return array;
-};
+import { FeedActionsProvider } from '../context/FeedActionsContext';
+import { useFeedScreenController } from '../hooks/useFeedScreenController';
 
 const FeedScreen = () => {
-  const [currentIndex, setIndex] = useState<any>(0);
-  const [refreshing, setRefreshing] = useState(false);
-  const [showDelete, setShowDelete] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [postId, setPostID] = useState('');
-  const [feedViewportHeight, setFeedViewportHeight] = useState(0);
-  const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
-  const { navigate }: any = useNavigation();
-  const { newPost } = useSelector(state => state.ui);
-  const { user } = useSelector(userSelector);
-  const hasInitiallyLoaded = useRef(false);
-  const queryClient = useQueryClient();
-  const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useFeedInfiniteQuery({
-    feedType: searchQuery,
-  });
-  const [selectedUsers, setSelectedUsers] = useState([]);
+  const {
+    searchQuery,
+    setSearchQuery,
+    listItems,
+    currentIndex,
+    setCurrentIndex,
+    refreshing,
+    isLoading,
+    refetch,
+    refreshFeed,
+    onRefresh,
+    onEndReached,
+    flatListRef,
+    feedViewportHeight,
+    setFeedViewportHeight,
+    openShare,
+    isShareUserListVisible,
+    setIsShareUserListVisible,
+    sharePostModalVisible,
+    setSharePostModalVisible,
+    selectedUsers,
+    setSelectedUsers,
+    sharePost,
+    openPostOptions,
+    isPostOptionsVisible,
+    setIsPostOptionsVisible,
+    showDelete,
+    modalSelectedPost,
+    handleBookmarkPost,
+    postId,
+  } = useFeedScreenController();
 
-  const dispatch = useAppDispatch();
-
-  const flatListRef: React.LegacyRef<FlatList<any>> = useRef(null);
-  const sharePostMutation = useFeedShareMutation();
-  const bottomSheetRef: React.Ref<BottomSheetMethods> = useRef<BottomSheet>(null);
-  const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
-  const [sharePostModalVisible, setSharePostModalVisible] = useState(false);
-  const [modalSelectedPost, setModalSelectedPost] = useState<any>(null);
-  const [isPostOptionsVisible, setIsPostOptionsVisible] = useState(false);
-  const [productDetailsModalVisible, setProductDetailsModalVisible] = useState<boolean>(false);
-  const bookmarkPostMutation = useFeedBookmarkMutation();
-  console.log(data, 'feedData');
-  const openPostSheet = (
-    postID: string,
-    id1: any,
-    id2: any,
-    createdBy: boolean,
-    metID?: string,
-    data?: any
-  ) => {
-    console.log(postID, 'pipiuy2376');
-    setModalSelectedPost(data);
-    setPostID(postID);
-    setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
-    setIsPostOptionsVisible(true);
-  };
-
-  const handleBookmarkPost = postId => {
-    if (bookmarkPostMutation.isLoading) return;
-    console.log(postId, 'pupipewe');
-    bookmarkPostMutation.mutate(postId, {
-      onError: () => {
-        toast.error('Bookmark Failed', {
-          description: 'Could not bookmark the post. Please try again.',
-        });
-      },
-    });
-  };
-
-  const closeSheet = () => {
-    bottomSheetRef.current?.close();
-  };
-
-  const setPostId = (id: string) => {
-    setIsShareUserListVisible(true);
-    setPostID(id);
-  };
-
-  const toTop = () => {
-    flatListRef?.current?.scrollToOffset({ animated: true, offset: 0 });
-  };
-
-  const sharePost = () => {
-    if (sharePostMutation.isLoading) return;
-    setSharePostModalVisible(false);
-    setIsShareUserListVisible(false);
-    console.log(postId, selectedUsers[0]?._id, 'reqobject');
-    sharePostMutation.mutate(
-      { postId: postId, receiver: selectedUsers[0]?._id },
-      {
-        onSuccess() {
-          toast.success('Post shared');
-          setSelectedUsers([]);
-        },
-        onError(error) {
-          console.log(error, 'share error');
-          toast.error('Failed to share post', { description: 'Please try again later' });
-        },
-      }
-    );
-  };
-
-  const isFocused = useIsFocused();
-
-  useEffect(() => {
-    const backAction = () => {
-      if (selectedPost && Object.keys(selectedPost).length > 0) {
-        dispatch(setSelectedPost({ video: null, rating: null }));
-        navigate('RestaurentDetail', { item: selectedRestaurant, index: 2 });
-        return true;
-      }
-      return false;
-    };
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-    return () => backHandler.remove();
-  }, [selectedPost, navigate, selectedRestaurant, dispatch]);
+  const actions = useMemo(
+    () => ({
+      openPostOptions,
+      openShare,
+    }),
+    [openPostOptions, openShare]
+  );
 
   const { height: newHeight } = useWindowDimensions();
 
   const ITEM_HEIGHT = feedViewportHeight || newHeight;
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    try {
-      // Reset query data before refetching to ensure we get fresh data
-      queryClient.resetQueries({ queryKey: feedKeys.list(searchQuery) });
-
-      // Refetch data
-      await refetch();
-
-      // Scroll to top after refresh completes
-      toTop();
-
-      // Reset current index to show first item
-      setIndex(0);
-    } catch (error) {
-      console.error('Refresh error:', error);
-      toast.error('Failed to refresh feed', { description: 'Please try again later' });
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  const onEndReached = () => {
-    if (hasNextPage && !isLoading) {
-      fetchNextPage();
-    }
-  };
-
-  useEffect(() => {
-    if (newPost.length > 0) {
-      console.log(newPost, 'newPost');
-      queryClient.setQueryData(feedKeys.list(searchQuery), oldData => {
-        if (!oldData) return;
-        const newData = { ...oldData };
-        if (!newData.pages?.length) return newData;
-        newData.pages[0].posts = [...newPost, ...newData.pages[0].posts];
-        return newData;
-      });
-    }
-  }, [newPost, queryClient, searchQuery]);
-
-  const renderItem = ({ item, index }) => {
-    if (!item) return null;
-
-    const isMet = item.met;
-    let users = [];
-
-    // Process user data
-    if (item?.met?._id && Array.isArray(item.met.metUsers)) {
-      users = item.met.metUsers.map(u => ({ user: u }));
-    } else if (item.met && Array.isArray(item.metUsers)) {
-      users = item.metUsers.map(u => ({ user: u }));
-    } else if (
-      item?.userQuiz &&
-      Array.isArray(item.userQuiz.users) &&
-      typeof item.userQuiz.users[0] !== 'string'
-    ) {
-      users = item.userQuiz.users.map(u => ({ user: u }));
-    } else if (Array.isArray(item?.users)) {
-      users = item.users.map(u => ({ user: u }));
-    } else if (item?.user) {
-      users = [{ user: item.user }];
-    }
-
-    const itemMedia = isMet && item.met._id ? item?.met?.post?.media : item?.media;
-    console.log(itemMedia, 'itemMedia');
-    const quizzData = item?.userQuiz?.rawQuizData;
-
-    // Always render posts with media, product posts, and join2save posts
-    const shouldRender = true; // We'll handle visibility inside the FeedItem component
-
-    if (!shouldRender) return null;
-    return (
+  const renderItem = useCallback(
+    ({ item, index }: any) => (
       <Pressable
-        key={item._id}
+        key={item.postId}
         style={{
           width: '100%',
           height: Platform.select({
@@ -247,188 +75,125 @@ const FeedScreen = () => {
           }),
         }}
       >
-        <FeedItem
-          createdByMe={item?.met?.createdBy === user?._id}
-          currentIndex={currentIndex}
-          data={item}
-          gotoDetailOnPress={users?.length > 1 ? true : false}
-          id={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
-          index={index}
-          isMet={isMet}
-          loggedInUser={user}
-          media={item?.userQuiz ? [item.userQuiz.recording] : itemMedia || []}
-          metCount={item?.met?.metCount}
-          onPressLike={() => refetch()}
-          onPressPostOpts={openPostSheet}
-          post={item?.met?.post?._id ? item.met.post : item}
-          showOnlyPost={true}
-          postId={item?.met?.post?._id ? item?.met?.post?._id : item?._id}
-          quizzData={quizzData}
-          ratingData={item?.rating}
-          setPostId={setPostId}
-          usersData={users}
-          users={users}
-          isProductPost={item?.isJoinToSave || !!item?.product}
-        />
+        <FeedItem vm={item} index={index} currentIndex={currentIndex} showOnlyPost />
       </Pressable>
-    );
-  };
-
-  const getNewData = useCallback(async () => {
-    if (isLoading || refreshing) return; // Prevent concurrent requests
-
-    setRefreshing(true);
-    try {
-      await refetch();
-      toTop();
-      setIndex(0);
-    } catch (error) {
-      toast.error('Failed to refresh feed', { description: 'Please try again later' });
-    } finally {
-      setRefreshing(false);
-    }
-  }, [isLoading, refreshing, refetch]);
-
-  useEffect(() => {
-    if (isFocused && !hasInitiallyLoaded.current) {
-      dispatch(setRecordButtonFalse());
-      getNewData();
-      hasInitiallyLoaded.current = true;
-    }
-  }, [isFocused]);
-
-  const feedData = useMemo(() => {
-    const posts = data?.pages?.flatMap(page => page?.posts) ?? [];
-    return [...posts];
-  }, [data, newPost]);
+    ),
+    [ITEM_HEIGHT, currentIndex]
+  );
 
   return (
-    <>
-      <FeedHeader refetch={refetch} setSearchQuery={setSearchQuery} searchQuery={searchQuery} />
-      {isLoading ||
-        (refreshing && Platform.OS === 'ios' ? (
-          <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">
-            <ActivityIndicator color={colors.saffron} size={'large'} />
-          </View>
-        ) : (
-          false
-        ))}
-
-      <View style={{ flex: 1, backgroundColor: 'black' }}>
-        <View
-          style={{ flex: 1 }}
-          onLayout={e => setFeedViewportHeight(e.nativeEvent.layout.height)}
-        >
-          {!refreshing && !isLoading && !feedData.length ? (
-            <View
-              style={{
-                flex: 1,
-                backgroundColor: 'white',
-                justifyContent: 'center',
-                alignItems: 'center',
-                opacity: 0.9,
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 16,
-                  color: 'black',
-                  width: '70%',
-                  textAlign: 'center',
-                }}
-              >
-                Follow some users or make post to get started.
-              </Text>
+    <FeedActionsProvider value={actions}>
+      <>
+        <FeedHeader refetch={refetch} setSearchQuery={setSearchQuery} searchQuery={searchQuery} />
+        {isLoading ||
+          (refreshing && Platform.OS === 'ios' ? (
+            <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">
+              <ActivityIndicator color={colors.saffron} size={'large'} />
             </View>
           ) : (
-            <FlatList
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={onRefresh}
-                  colors={[colors.saffron]} // For Android
-                  tintColor={colors.saffron} // For iOS
-                />
-              }
-              ref={flatListRef}
-              data={
-                selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedData
-              }
-              className="bg-black"
-              renderItem={renderItem}
-              windowSize={Platform.select({
-                ios: 8,
-                android: 2,
-              })}
-              initialNumToRender={Platform.select({
-                ios: 4,
-                android: 2,
-              })}
-              maxToRenderPerBatch={Platform.select({
-                ios: 4,
-                android: 2,
-              })}
-              viewabilityConfig={{
-                minimumViewTime: 100,
-                waitForInteraction: true,
-                itemVisiblePercentThreshold: 50,
-              }}
-              onMomentumScrollEnd={({ nativeEvent }) => {
-                const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
-                if (newIndex !== currentIndex && newIndex < feedData.length && newIndex >= 0) {
-                  setIndex(Math.round(newIndex));
-                  closeSheet();
-                }
-              }}
-              pagingEnabled
-              decelerationRate="fast"
-              snapToAlignment="start"
-              refreshing={refreshing}
-              onEndReached={onEndReached}
-              onEndReachedThreshold={0.5}
-            />
-          )}
-        </View>
+            false
+          ))}
 
-        <PostOptionsBottom
-          showDelete={showDelete}
-          callback={getNewData}
-          post={modalSelectedPost}
-          isVisible={isPostOptionsVisible}
-          onClose={() => setIsPostOptionsVisible(false)}
-          bookmarkPost={handleBookmarkPost}
-          openShareModal={() => setPostId(postId)}
-        />
-
-        <SelectUserBottomModal
-          selectedUsers={selectedUsers}
-          setSelectedUsers={setSelectedUsers}
-          isVisible={isShareUserListVisible}
-          setIsVisible={setIsShareUserListVisible}
-          setSharePostModal={setSharePostModalVisible}
-          SharePostModal={() => (
-            <Modal
-              isVisible={sharePostModalVisible}
-              backdropOpacity={0.1}
-              onSwipeComplete={() => setSharePostModalVisible(false)}
-              swipeDirection={['down']}
-              onBackdropPress={() => setSharePostModalVisible(false)}
-              style={styles.modal}
-            >
-              <View style={styles.modalContent}>
-                <TouchableOpacity className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
-                  <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
-                </TouchableOpacity>
+        <View style={{ flex: 1, backgroundColor: 'black' }}>
+          <View
+            style={{ flex: 1 }}
+            onLayout={e => setFeedViewportHeight(e.nativeEvent.layout.height)}
+          >
+            {!refreshing && !isLoading && !listItems.length ? (
+              <View
+                style={{
+                  flex: 1,
+                  backgroundColor: 'white',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  opacity: 0.9,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: 'black',
+                    width: '70%',
+                    textAlign: 'center',
+                  }}
+                >
+                  Follow some users or make post to get started.
+                </Text>
               </View>
-            </Modal>
-          )}
-        />
-      </View>
-      <ProductDetailsModal
-        isVisible={productDetailsModalVisible}
-        setIsVisible={setProductDetailsModalVisible}
-      />
-    </>
+            ) : (
+              <FlatList
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={[colors.saffron]}
+                    tintColor={colors.saffron}
+                  />
+                }
+                ref={flatListRef}
+                data={listItems}
+                className="bg-black"
+                renderItem={renderItem}
+                windowSize={Platform.select({ ios: 8, android: 2 })}
+                initialNumToRender={Platform.select({ ios: 4, android: 2 })}
+                maxToRenderPerBatch={Platform.select({ ios: 4, android: 2 })}
+                viewabilityConfig={{
+                  minimumViewTime: 100,
+                  waitForInteraction: true,
+                  itemVisiblePercentThreshold: 50,
+                }}
+                onMomentumScrollEnd={({ nativeEvent }) => {
+                  const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
+                  if (newIndex !== currentIndex && newIndex < listItems.length && newIndex >= 0) {
+                    setCurrentIndex(Math.round(newIndex));
+                  }
+                }}
+                pagingEnabled
+                decelerationRate="fast"
+                snapToAlignment="start"
+                refreshing={refreshing}
+                onEndReached={onEndReached}
+                onEndReachedThreshold={0.5}
+              />
+            )}
+          </View>
+
+          <PostOptionsBottom
+            showDelete={showDelete}
+            callback={refreshFeed}
+            post={modalSelectedPost}
+            isVisible={isPostOptionsVisible}
+            onClose={() => setIsPostOptionsVisible(false)}
+            bookmarkPost={handleBookmarkPost}
+            openShareModal={() => openShare(postId)}
+          />
+
+          <SelectUserBottomModal
+            selectedUsers={selectedUsers}
+            setSelectedUsers={setSelectedUsers}
+            isVisible={isShareUserListVisible}
+            setIsVisible={setIsShareUserListVisible}
+            setSharePostModal={setSharePostModalVisible}
+            SharePostModal={() => (
+              <Modal
+                isVisible={sharePostModalVisible}
+                backdropOpacity={0.1}
+                onSwipeComplete={() => setSharePostModalVisible(false)}
+                swipeDirection={['down']}
+                onBackdropPress={() => setSharePostModalVisible(false)}
+                style={styles.modal}
+              >
+                <View style={styles.modalContent}>
+                  <Pressable className="bg-black w-[70%] rounded-lg" onPress={sharePost}>
+                    <Text style={[styles.containerHeadline, { color: 'white' }]}>Share</Text>
+                  </Pressable>
+                </View>
+              </Modal>
+            )}
+          />
+        </View>
+      </>
+    </FeedActionsProvider>
   );
 };
 

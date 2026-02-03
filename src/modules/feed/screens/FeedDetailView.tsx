@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import colors from '../../../theme/colors';
 import { width } from '../../../utils/helpers';
-import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import Modal from 'react-native-modal';
 import FeedItem from '../components/FeedItem';
 import { getImageLink, getVideoLink } from '../../../modules/moments/helpers/imageHelpers';
@@ -18,7 +17,6 @@ import { text } from '../../../theme/text';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import Video, { ResizeMode } from 'react-native-video';
-import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { toast } from 'sonner-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import PostOptionsBottom from '../components/PostOptionsBottom';
@@ -28,6 +26,8 @@ import {
   useFeedShareMutation,
 } from '../../../services/feed/feed.mutation';
 import { metProfileApi } from '../../../services/profile/profile.api';
+import { FeedActionsProvider } from '../context/FeedActionsContext';
+import { createFeedItemVM } from '../adapters/feedItemAdapter';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -93,23 +93,27 @@ const FeedDetailView = ({ route, navigation }: any) => {
     metID?: string
   ) => {
     setMetId(metID);
+    setPostID(postID);
     setShowDelete((id1 == user?._id || id2 == user?._id) && createdBy);
     setIsPostOptionsVisible(true);
 
     // bottomSheetRef.current?.expand();
   };
 
-  const setPostId = () => {
+  const openShare = (id: string) => {
+    setPostID(id);
     setIsShareUserListVisible(true);
   };
 
-  const sharePost = paramsPostId => {
+  const sharePost = () => {
     if (sharePostMutation.isLoading) return;
+    const effectivePostId = item0.bookmark?.post?._id ?? postId;
+    if (!effectivePostId) return;
     setSharePostModalVisible(false);
     setIsShareUserListVisible(false);
     sharePostMutation.mutate(
       {
-        postId: item0.bookmark?.post?._id ? item0.bookmark?.post?._id : paramsPostId,
+        postId: effectivePostId,
         receiver: selectedUsers[0]?._id,
       },
       {
@@ -155,7 +159,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
       setData(res.data.data);
       setIsLoading(false);
     } catch (error) {
-      console.log('~ getTwoUserMet ~ error:', error);
+      console.error('getTwoUserMet error:', error);
+      setErr('Failed to load moments');
+      setIsLoading(false);
     }
   }
 
@@ -222,27 +228,25 @@ const FeedDetailView = ({ route, navigation }: any) => {
   }, []);
 
   const renderItem = (item: any, index: number) => {
-    if (!item) return;
+    if (!item) return null;
 
-    console.log(item?.entityDetails?.media, 'item?.entityDetails?.media');
-    console.log(item?.post?.media, 'item?.post?.media');
-    const isMet = item?.met?._id ? item?.met?._id : item?.met ? item?.met : item?.post?.met;
     const createdBy = item?.met?.createdBy ? item?.met?.createdBy : item?.createdBy;
-    const postID = isMet === item?._id ? item?.post?._id : item?._id;
-    const quizzData = item?.userQuiz?.rawQuizData;
-    const users = item.users.map((u: any) => {
-      // If u.user is an array, take the first element, otherwise use the object directly
+    const users = item?.users?.map((u: any) => {
       const userObj = Array.isArray(u.user) ? u.user[0] : u.user;
       return { user: userObj };
     });
-    const itemMedia = item?.post?.media
-      ? item?.post?.media
-      : item?.entityDetails?.media
-      ? item?.entityDetails?.media
-      : [];
-    const metCount = index + 1;
-    const post = item?.post?.entityDetails ? item?.post?.entityDetails : item?.post;
-    console.log(item?.post, 'postiii');
+
+    const vmBase = createFeedItemVM(item, user?._id);
+    if (!vmBase) return null;
+    const vm = {
+      ...vmBase,
+      data: item?.post ?? item,
+      users: users ?? vmBase.users,
+      metCount: index + 1,
+      createdByMe: createdBy === user?._id,
+      ratingData: item?.rating,
+    };
+
     return (
       <View
         style={{
@@ -257,26 +261,11 @@ const FeedDetailView = ({ route, navigation }: any) => {
           }`}
         >
           <FeedItem
-            createdByMe={createdBy === user?._id}
+            vm={vm}
             currentIndex={activeIndex}
-            data={item?.post ? item?.post : item}
-            id={postID ? postID : item0.bookmark?.post?._id}
             index={index}
-            isMet={isMet}
-            loggedInUser={user}
-            media={item?.post?.userQuiz ? [item?.post?.userQuiz.recording] : itemMedia}
-            metCount={metCount}
-            onPressLike={() => getTwoUserMet()}
-            onPressPostOpts={openPostSheet}
-            post={post}
-            postId={postID ? postID : item0.bookmark?.post?._id}
-            quizzData={quizzData}
-            ratingData={item?.rating}
-            setPostId={setPostId}
             showOnlyPost={showOnlyPost}
             useTabHeight={false}
-            usersData={users}
-            users={users}
           />
         </View>
       </View>
@@ -284,7 +273,20 @@ const FeedDetailView = ({ route, navigation }: any) => {
   };
 
   return (
-    <>
+    <FeedActionsProvider
+      value={{
+        openPostOptions: payload =>
+          openPostSheet(
+            payload.postId,
+            payload.userId1,
+            payload.userId2,
+            payload.createdBy,
+            payload.metId
+          ),
+        openShare,
+      }}
+    >
+      <>
       <View className="absolute top-0 left-0 w-full h-full bg-black">
         {isLoading || err ? (
           <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
@@ -389,7 +391,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
         isVisible={isPostOptionsVisible}
         onClose={() => setIsPostOptionsVisible(false)}
         bookmarkPost={handleBookmarkPost}
-        openShareModal={setPostId}
+        openShareModal={() => openShare(postId)}
       />
 
       <SelectUserBottomModal
@@ -415,7 +417,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
           </Modal>
         )}
       />
-    </>
+      </>
+    </FeedActionsProvider>
   );
 };
 

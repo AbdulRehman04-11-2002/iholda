@@ -1,5 +1,6 @@
 import { api } from '../client/api';
 import type { UserProfileResponseType } from '../../types/AuthTypes';
+import type { WishlistResponse } from '../../types/ProductTypes';
 
 export const profileApi = {
   getUserProfile: async (userId?: string) => {
@@ -175,7 +176,9 @@ export const profileContentApi = {
   },
 
   getWishlist: async ({ userId, page = 1 }: { userId?: string; page?: number }) => {
-    const response = await api.get('/wishlist/', { params: { ...(userId ? { user: userId } : {}), page } });
+    const response = await api.get<WishlistResponse>('/wishlist/', {
+      params: { ...(userId ? { user: userId } : {}), page },
+    });
     return response.data;
   },
 

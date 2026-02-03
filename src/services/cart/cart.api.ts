@@ -1,4 +1,6 @@
 import { api } from '../client/api';
+import type { ApiEnvelope } from '../../types/ApiTypes';
+import type { ProductVariant, Product } from '../../types/ProductTypes';
 
 export const cartApi = {
   placeOrder: async (orderData: any) => {
@@ -12,7 +14,30 @@ export const cartApi = {
   },
 
   getFriendOrders: async () => {
-    const response = await api.get('/user/get-Friend-orders');
+    const response = await api.get<{
+      statusCode: number;
+      message: string;
+      data: {
+        friendOrderRequests: {
+          friendsOrders: Array<{
+            _id: string;
+            sender: { userName: string; photo: string | null };
+            variants: ProductVariant & { product: Product };
+          }>;
+          pagination: {
+            totalItems: number;
+            perPage: number;
+            currentPage: number;
+            totalPages: number;
+            pagingCounter: number;
+            hasPrevPage: boolean;
+            hasNextPage: boolean;
+            prevPage: number | null;
+            nextPage: number | null;
+          };
+        };
+      };
+    }>('/user/get-Friend-orders');
     return response.data;
   },
 
@@ -27,4 +52,3 @@ export const cartApi = {
     return response.data;
   },
 };
-

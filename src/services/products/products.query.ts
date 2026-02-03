@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { productsApi } from './products.api';
 import { productsKeys } from './products.keys';
+import type { WishlistResponse } from '../../types/ProductTypes';
 
 export const useProductsInfiniteQuery = ({
   search = '',
@@ -29,14 +30,18 @@ export const useProductsInfiniteQuery = ({
   });
 
 export const useProductsWishlistInfiniteQuery = ({ enabled = true }: { enabled?: boolean } = {}) =>
-  useInfiniteQuery({
+  useInfiniteQuery<{
+    data: WishlistResponse['data']['wishlists'];
+    pagination: WishlistResponse['data']['pagination'];
+    nextPage?: number;
+  }>({
     queryKey: productsKeys.wishlist(),
     queryFn: async ({ pageParam = 1 }) => {
-      const response: any = await productsApi.getWishlist({ page: pageParam as number, limit: 10 });
+      const response = await productsApi.getWishlist({ page: pageParam as number, limit: 10 });
       return {
-        data: response?.data?.wishlists ?? response?.data ?? [],
-        pagination: response?.data?.pagination,
-        nextPage: response?.data?.pagination?.hasNextPage ? (pageParam as number) + 1 : undefined,
+        data: response.data.wishlists,
+        pagination: response.data.pagination,
+        nextPage: response.data.pagination.hasNextPage ? (pageParam as number) + 1 : undefined,
       };
     },
     initialPageParam: 1,

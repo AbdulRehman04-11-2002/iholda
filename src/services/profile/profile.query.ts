@@ -10,6 +10,7 @@ import {
 } from './profile.api';
 import { profileKeys } from './profile.keys';
 import type { UserProfileResponseType } from '../../types/AuthTypes';
+import type { WishlistResponse } from '../../types/ProductTypes';
 
 export const useUserProfileQuery = (userId: string | undefined) =>
   useQuery<UserProfileResponseType>({
@@ -137,13 +138,13 @@ export const useUserMomentsInfiniteQuery = (userId: string | undefined, enabled 
   });
 
 export const useWishlistInfiniteQuery = (userId: string | undefined, enabled = true) =>
-  useInfiniteQuery({
+  useInfiniteQuery<WishlistResponse>({
     queryKey: profileKeys.wishlist(userId),
     queryFn: ({ pageParam = 1 }) =>
       profileContentApi.getWishlist({ userId, page: pageParam as number }),
     initialPageParam: 1,
-    getNextPageParam: (lastPage: any, _pages: any, lastPageParam: number) =>
-      lastPage?.data?.pagination?.hasNextPage ? lastPageParam + 1 : undefined,
+    getNextPageParam: (lastPage, _pages, lastPageParam: number) =>
+      (lastPage as WishlistResponse).data.pagination.hasNextPage ? lastPageParam + 1 : undefined,
     enabled,
   });
 

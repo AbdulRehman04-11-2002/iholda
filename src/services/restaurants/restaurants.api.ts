@@ -1,4 +1,5 @@
 import { api } from '../client/api';
+import type { SellerProductsResponse } from '../../types/ProductTypes';
 
 export const restaurantsApi = {
   getNearbyRestaurants: async ({
@@ -17,7 +18,7 @@ export const restaurantsApi = {
     return response.data;
   },
   getRestaurantMenu: async (sellerId: string): Promise<any> => {
-    const response = await api.get(`/products/all-products-from-seller/${sellerId}`);
+    const response = await api.get<SellerProductsResponse>(`/products/all-products-from-seller/${sellerId}`);
     return response.data;
   },
   bookmarkRestaurant: async (restaurantId: string): Promise<any> => {

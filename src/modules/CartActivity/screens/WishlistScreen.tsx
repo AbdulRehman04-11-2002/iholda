@@ -10,6 +10,7 @@ import { useProductsWishlistInfiniteQuery } from '../../../services/products/pro
 import RNShare from 'react-native-share';
 import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
+import type { WishlistEntry } from '../../../types/ProductTypes';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
@@ -91,7 +92,7 @@ const WishlistScreen = () => {
   };
 
   // Function to get a valid image source
-  const getImageSource = imageData => {
+  const getImageSource = (imageData: string[] | string | undefined | null) => {
     // Check if imageData is an array and has items
     if (Array.isArray(imageData) && imageData.length > 0) {
       return { uri: imageData[0] };
@@ -104,19 +105,19 @@ const WishlistScreen = () => {
     return { uri: 'https://picsum.photos/200' };
   };
 
-  const handleShare = async item => {
+  const handleShare = async (item: WishlistEntry) => {
     try {
       const product = item?.product;
       const title = product?.product?.name || product?.name || 'Product';
       const price = product?.price ? `Price: ${product.price} CFA` : '';
-      await RNShare.share({ message: `${title}${price ? `\n${price}` : ''}` });
+      await RNShare.open({ message: `${title}${price ? `\n${price}` : ''}` });
     } catch (error) {
       toast.error('Failed to share');
     }
   };
 
   // Function to add item to cart
-  const handleAddToCart = async item => {
+  const handleAddToCart = async (item: WishlistEntry) => {
     const productData = item.product;
 
     dispatch(
@@ -198,7 +199,7 @@ const WishlistScreen = () => {
   }
 
   // Render a wishlist item
-  const renderWishlistItem = ({ item }) => {
+  const renderWishlistItem = ({ item }: { item: WishlistEntry }) => {
     const product = item.product;
     const wishlistRecordId = getWishlistRecordId(item);
 

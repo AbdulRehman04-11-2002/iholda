@@ -48,29 +48,24 @@ export const productsApi = {
     };
   },
 
-  addToWishList: async (productId: string) => {
-    const response = await api.post('/wishlist', { product: productId });
-    const payload = response.data;
-
-    return {
-      status: payload?.status ?? payload?.success ?? payload?.statusCode === 200,
-      message: payload?.msg ?? payload?.message,
-      wishlistItem: payload?.data ?? payload?.wishlistItem ?? null,
-    };
+  addToWishList: async (productId: string): Promise<WishCreateResponse> => {
+    const response = await api.post<WishCreateResponse>('/wishlist', { product: productId });
+    return response.data;
   },
 
-  removeFromWishList: async (wishlistItemId: string) => {
-    const response = await api.put(`/wishlist/remove-wish/${wishlistItemId}`);
-    const payload = response.data;
-
-    return {
-      status: payload?.status ?? payload?.success ?? payload?.statusCode === 200,
-      message: payload?.msg ?? payload?.message,
-    };
+  removeFromWishList: async (wishlistItemId: string): Promise<WishCreateResponse> => {
+    const response = await api.put<WishCreateResponse>(`/wishlist/remove-wish/${wishlistItemId}`);
+    return response.data;
   },
 
-  getWishlist: async ({ page = 1, limit = 10 }: { page?: number; limit?: number }) => {
-    const response = await api.get('/wishlist', { params: { page, limit } });
+  getWishlist: async ({
+    page = 1,
+    limit = 10,
+  }: {
+    page?: number;
+    limit?: number;
+  }): Promise<WishlistResponse> => {
+    const response = await api.get<WishlistResponse>('/wishlist', { params: { page, limit } });
     return response.data;
   },
 
@@ -94,3 +89,8 @@ export const productsApi = {
     return response.data;
   },
 };
+import type {
+  SellerProductsResponse,
+  WishlistResponse,
+  WishCreateResponse,
+} from '../../types/ProductTypes';

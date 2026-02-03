@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useIsFocused } from '@react-navigation/native';
 import { text } from '../../../theme/text';
+import type { WishlistResponse, WishlistEntry } from '../../../types/ProductTypes';
 
 interface Props {
   followers: string;
@@ -109,9 +110,10 @@ const Profile = ({
     .flatMap((page: any) => page?.data?.posts ?? [])
     .filter((post: any) => !post?.met);
   const moments = (momentsQuery.data?.pages ?? []).flatMap((page: any) => page?.data?.data ?? []);
-  const wishlists = (wishlistQuery.data?.pages ?? []).flatMap(
-    (page: any) => page?.data?.wishlists ?? []
-  );
+  const wishlists: WishlistEntry[] =
+    (wishlistQuery.data?.pages as WishlistResponse[] | undefined)?.flatMap(
+      page => page?.data?.wishlists ?? []
+    ) ?? [];
   const bookmarks = (bookmarksQuery.data?.pages ?? []).flatMap(
     (page: any) => page?.data?.bookmark ?? []
   );

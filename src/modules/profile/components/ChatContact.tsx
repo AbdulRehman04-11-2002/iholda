@@ -1,10 +1,17 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { format, parseISO } from 'date-fns';
+import type { ReelChatUserSummary } from '../../../types/ChatTypes';
 
-export const ChatContact = ({ receiver, onPress, itemId, time, unreadMessages }) => {
-  console.log(receiver, 'receiver');
+type Props = {
+  receiver: ReelChatUserSummary;
+  onPress: (itemId: string, receiver: ReelChatUserSummary) => void;
+  itemId: string;
+  time?: string;
+  unreadMessages: number;
+};
+
+export const ChatContact = ({ receiver, onPress, itemId, time, unreadMessages }: Props) => {
   const formattedTime = time ? format(parseISO(time), 'p') : 'N/A';
   return (
     <TouchableOpacity

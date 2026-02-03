@@ -1,39 +1,57 @@
+import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { chatApi } from '../../services/chat/chat.api';
+import { getApiErrorMessage } from '../../services/client/error';
+import type { ReelChatListData, ReelChatThread, ReelMessage, ReelMessagesData } from '../../types/ChatTypes';
 
-export const fetchChats = createAsyncThunk(
+export const fetchChats = createAsyncThunk<ReelChatListData, number, { rejectValue: string }>(
   'chat/fetchChats',
   async (currentPage: number, { rejectWithValue }) => {
     try {
-      const response: any = await chatApi.getReelChats(currentPage as any);
+      const response = await chatApi.getReelChats(currentPage);
       if (!response || !response.data) {
         return rejectWithValue('No data found');
       }
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(getApiErrorMessage(error));
     }
   }
 );
 
-export const fetchMessages = createAsyncThunk(
+export const fetchMessages = createAsyncThunk<
+  ReelMessagesData,
+  { userId: string; page: number },
+  { rejectValue: string }
+>(
   'chat/fetchMessages',
   async ({ userId, page }: { userId: string; page: number }, { rejectWithValue }) => {
     try {
-      const response: any = await chatApi.getReelMessages({ userId, page });
-      console.log(response, 'messsageResponse');
+      const response = await chatApi.getReelMessages({ userId, page });
       if (!response || !response.data) {
         return rejectWithValue('No data found');
       }
       return response.data;
     } catch (error) {
-      console.log(error, 'messageError');
-      return rejectWithValue(error.message);
+      return rejectWithValue(getApiErrorMessage(error));
     }
   }
 );
 
-const initialState = {
+type PagedListState<TItem> = {
+  data: TItem[];
+  currentPage: number;
+  totalPages: number;
+};
+
+type ChatState = {
+  chats: PagedListState<ReelChatThread>;
+  messages: PagedListState<ReelMessage>;
+  isLoading: boolean;
+  error: string | null;
+};
+
+const initialState: ChatState = {
   chats: {
     data: [],
     currentPage: 1,
@@ -52,11 +70,10 @@ const chatSlice = createSlice({
   name: 'chat',
   initialState,
   reducers: {
-    addMessage: (state, action) => {
-      console.log('addmessage called');
+    addMessage: (state, action: PayloadAction<ReelMessage>) => {
       state.messages.data = [action.payload, ...state.messages.data];
     },
-    resetPagination: (state, action) => {
+    resetPagination: (state, action: PayloadAction<'chats' | 'messages'>) => {
       if (action.payload === 'chats') {
         state.chats.currentPage = 1;
         state.chats.totalPages = 1;
@@ -66,8 +83,12 @@ const chatSlice = createSlice({
         state.messages.data = [];
       }
     },
-    updateChatAndMoveToTop: (state, action) => {
-      const updatedChat = action.payload[0];
+    updateChatAndMoveToTop: (
+      state,
+      action: PayloadAction<ReelChatThread | ReelChatThread[]>
+    ) => {
+      const updatedChat = Array.isArray(action.payload) ? action.payload[0] : action.payload;
+      if (!updatedChat?._id) return;
       const chatIndex = state.chats.data.findIndex(chat => chat._id === updatedChat._id);
       if (chatIndex !== -1) {
         state.chats.data.splice(chatIndex, 1);
@@ -76,7 +97,7 @@ const chatSlice = createSlice({
         state.chats.data.unshift(updatedChat);
       }
     },
-    resetUnreadMessages: (state, action) => {
+    resetUnreadMessages: (state, action: PayloadAction<string>) => {
       const reelId = action.payload;
       const chatIndex = state.chats.data.findIndex(chat => chat._id === reelId);
       if (chatIndex !== -1) {
@@ -94,8 +115,10 @@ const chatSlice = createSlice({
       })
       .addCase(fetchChats.fulfilled, (state, action) => {
         state.isLoading = false;
-        const sortedChats = action.payload.data.sort((a, b) => {
-          return new Date(b.chat.updatedAt) - new Date(a.chat.updatedAt);
+        const sortedChats = action.payload.data.slice().sort((a, b) => {
+          const bTime = b.chat.updatedAt ?? b.chat.createdAt ?? '';
+          const aTime = a.chat.updatedAt ?? a.chat.createdAt ?? '';
+          return new Date(bTime).valueOf() - new Date(aTime).valueOf();
         });
         state.chats.data = [...sortedChats];
         state.chats.totalPages = action.payload.pagination.totalPages;
@@ -107,11 +130,11 @@ const chatSlice = createSlice({
       })
       .addCase(fetchChats.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload ?? 'Failed to fetch chats';
       })
       .addCase(fetchMessages.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload;
+        state.error = action.payload ?? 'Failed to fetch messages';
       });
   },
 });

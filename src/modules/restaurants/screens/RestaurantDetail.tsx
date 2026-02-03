@@ -40,7 +40,12 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(route?.params?.index ?? 0);
-  const invitedBy = user?.invitedBy?.userName;
+  const invitedBy =
+    !user?.invitedBy || typeof user.invitedBy === 'string'
+      ? ''
+      : 'user' in user.invitedBy
+      ? user.invitedBy.user.userName
+      : user.invitedBy.userName;
   const { username, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const bookmarkRestaurant = useBookmarkRestaurantMutation();
   const { mutate: likeRestaurant } = useLikeRestaurantMutation();

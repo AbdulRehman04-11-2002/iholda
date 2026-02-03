@@ -17,81 +17,101 @@ export type FeedItemVM = {
   isProductPost: boolean;
 };
 
-const getFirstUser = (pair: FeedPostUserPair | FeedPostUserPair['user']): FeedPostUser | null => {
-  const maybeUser = typeof pair === 'object' && pair !== null && 'user' in pair ? (pair as any).user : pair;
-  if (!maybeUser) return null;
-  if (Array.isArray(maybeUser)) return (maybeUser[0] as FeedPostUser) ?? null;
-  if (typeof maybeUser === 'string') return null;
-  return maybeUser as FeedPostUser;
+const getFirstUser = (pair: unknown): FeedPostUser | null => {
+  if (!pair) return null;
+
+  if (typeof pair === 'string') return null;
+
+  if (Array.isArray(pair)) {
+    const first = pair[0];
+    return (typeof first === 'object' && first !== null ? (first as FeedPostUser) : null) ?? null;
+  }
+
+  if (typeof pair === 'object') {
+    const maybePair = pair as Partial<FeedPostUserPair> & { user?: unknown };
+    if ('user' in maybePair) return getFirstUser(maybePair.user);
+    return pair as FeedPostUser;
+  }
+
+  return null;
 };
 
-export const isQuizFeedItem = (item: any): boolean => {
-  return Boolean(item?.userQuiz || item?.post?.userQuiz || item?.met?.post?.userQuiz);
+export const isQuizFeedItem = (item: unknown): boolean => {
+  const i = item as any;
+  return Boolean(i?.userQuiz || i?.post?.userQuiz || i?.met?.post?.userQuiz);
 };
 
-const extractMetId = (item: any): string | undefined => {
-  const met = item?.met ?? item?.post?.met;
+const extractMetId = (item: unknown): string | undefined => {
+  const i = item as any;
+  const met = i?.met ?? i?.post?.met;
   if (!met) return undefined;
   if (typeof met === 'string') return met;
   if (typeof met === 'object' && met?._id) return met._id;
   return undefined;
 };
 
-const extractUsers = (item: any): FeedItemUser[] => {
+const extractUsers = (item: unknown): FeedItemUser[] => {
+  const i = item as any;
   if (!item) return [];
 
-  if (item?.met?._id && Array.isArray(item?.met?.metUsers)) {
-    return item.met.metUsers.filter(Boolean).map((u: FeedPostUser) => ({ user: u }));
+  if (i?.met?._id && Array.isArray(i?.met?.metUsers)) {
+    return i.met.metUsers.filter(Boolean).map((u: FeedPostUser) => ({ user: u }));
   }
 
-  if (item?.met && Array.isArray(item?.metUsers)) {
-    return item.metUsers
-      .map((u: any) => getFirstUser(u))
+  if (i?.met && Array.isArray(i?.metUsers)) {
+    return i.metUsers
+      .map((u: unknown) => getFirstUser(u))
       .filter(Boolean)
       .map((u: FeedPostUser) => ({ user: u }));
   }
 
-  if (Array.isArray(item?.users)) {
-    return item.users
-      .map((u: any) => getFirstUser(u))
+  if (Array.isArray(i?.users)) {
+    return i.users
+      .map((u: unknown) => getFirstUser(u))
       .filter(Boolean)
       .map((u: FeedPostUser) => ({ user: u }));
   }
 
-  if (item?.user && typeof item.user === 'object') {
-    return [{ user: item.user as FeedPostUser }];
+  if (i?.user && typeof i.user === 'object') {
+    return [{ user: i.user as FeedPostUser }];
   }
 
   return [];
 };
 
-const extractPostAndId = (item: any): { post: FeedPostBase | null; id: string | null } => {
-  const metPost = item?.met?.post;
+const extractPostAndId = (item: unknown): { post: FeedPostBase | null; id: string | null } => {
+  const i = item as any;
+  const metPost = i?.met?.post;
   if (metPost?._id) return { post: metPost as FeedPostBase, id: metPost._id as string };
 
-  const detailPost = item?.post;
-  if (detailPost?._id && item?._id && item._id === extractMetId(item)) {
+  const detailPost = i?.post;
+  if (detailPost?._id && i?._id && i._id === extractMetId(item)) {
     return { post: detailPost as FeedPostBase, id: detailPost._id as string };
   }
-  if (detailPost?._id) return { post: (detailPost?.entityDetails ?? detailPost) as FeedPostBase, id: item?._id ?? detailPost._id };
+  if (detailPost?._id)
+    return {
+      post: (detailPost?.entityDetails ?? detailPost) as FeedPostBase,
+      id: i?._id ?? detailPost._id,
+    };
 
-  if (item?._id) return { post: item as FeedPostBase, id: item._id as string };
+  if (i?._id) return { post: i as FeedPostBase, id: i._id as string };
 
   return { post: null, id: null };
 };
 
-const extractMedia = (item: any): FeedMedia[] => {
-  const metPost = item?.met?.post;
-  if (item?.met?._id && metPost?.media) return metPost.media as FeedMedia[];
+const extractMedia = (item: unknown): FeedMedia[] => {
+  const i = item as any;
+  const metPost = i?.met?.post;
+  if (i?.met?._id && metPost?.media) return metPost.media as FeedMedia[];
 
-  if (item?.post?.media) return item.post.media as FeedMedia[];
-  if (item?.entityDetails?.media) return item.entityDetails.media as FeedMedia[];
-  if (item?.media) return item.media as FeedMedia[];
+  if (i?.post?.media) return i.post.media as FeedMedia[];
+  if (i?.entityDetails?.media) return i.entityDetails.media as FeedMedia[];
+  if (i?.media) return i.media as FeedMedia[];
 
   return [];
 };
 
-export const createFeedItemVM = (item: any, userId?: string): FeedItemVM | null => {
+export const createFeedItemVM = (item: unknown, userId?: string): FeedItemVM | null => {
   if (!item || isQuizFeedItem(item)) return null;
 
   const { post, id } = extractPostAndId(item);
@@ -99,10 +119,11 @@ export const createFeedItemVM = (item: any, userId?: string): FeedItemVM | null 
 
   const users = extractUsers(item);
   const metId = extractMetId(item);
-  const createdByMe = Boolean(userId && item?.met?.createdBy && item.met.createdBy === userId);
+  const i = item as any;
+  const createdByMe = Boolean(userId && i?.met?.createdBy && i.met.createdBy === userId);
 
   const media = extractMedia(item);
-  const isProductPost = Boolean(item?.isJoinToSave || item?.product);
+  const isProductPost = Boolean(i?.isJoinToSave || i?.product);
 
   return {
     id,
@@ -113,10 +134,9 @@ export const createFeedItemVM = (item: any, userId?: string): FeedItemVM | null 
     media,
     metId,
     createdByMe,
-    metCount: item?.met?.metCount ?? item?.metCount,
+    metCount: i?.met?.metCount ?? i?.metCount,
     gotoDetailOnPress: users.length > 1,
-    ratingData: item?.rating,
+    ratingData: i?.rating,
     isProductPost,
   };
 };
-

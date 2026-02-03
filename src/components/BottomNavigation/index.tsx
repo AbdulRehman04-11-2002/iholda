@@ -8,12 +8,15 @@ import { units } from '../../utils/helpers';
 
 import BottomNavigationItem from './BottomNavigationItem';
 import socketService from '../../services/client/Socket';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
 import { User } from '../../types/AuthTypes';
 import { fetchChats, updateChatAndMoveToTop } from '../../store/chat/chatSlice';
 import Sound from 'react-native-sound';
 import { getAudioLink } from '../../modules/moments/helpers/imageHelpers';
+import type { RootState } from '../../store/store';
+import type { ReelChatThread } from '../../types/ChatTypes';
+import { useAppDispatch } from '../../hooks/useAppDispatch';
 
 Sound.setCategory('Playback');
 
@@ -32,13 +35,12 @@ const BottomNavigation = ({
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { bottom } = useSafeAreaInsets();
   const { selectedPost } = useSelector(restaurantReviewSelector);
-  const { chats } = useSelector((state: any) => state.chat);
+  const { chats } = useSelector((state: RootState) => state.chat);
   const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
-  const handleNewMessage = newMessage => {
-    console.log(newMessage, 'newMessage');
+  const handleNewMessage = (newMessage: { data: ReelChatThread | ReelChatThread[] }) => {
     dispatch(updateChatAndMoveToTop(newMessage.data));
   };
 
@@ -74,7 +76,7 @@ const BottomNavigation = ({
   }, [user?._id]);
 
   useEffect(() => {
-    dispatch(fetchChats());
+    dispatch(fetchChats(1));
     emitMessageStatusUpdate();
   }, []);
 
@@ -83,7 +85,7 @@ const BottomNavigation = ({
   };
 
   useEffect(() => {
-    const handleNotificationsCount = async ({ data }) => {
+    const handleNotificationsCount = async ({ data }: { data?: number }) => {
       setNotifCount(prevCount => {
         if (data && data > prevCount) {
           playNotificationSound();

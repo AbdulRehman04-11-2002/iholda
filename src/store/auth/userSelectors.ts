@@ -1,6 +1,7 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from '../../store/store';
 import { getMonthAndYear } from '../../utils/helpers';
+import type { User } from '../../types/AuthTypes';
 
 type UserRootState = Pick<RootState, 'user'>;
 
@@ -8,7 +9,8 @@ export const userSelector = (state: UserRootState) => state.user;
 
 export const userEmailSelector = (state: UserRootState) => state.user.email;
 
-export const queryIdSelector = (state: UserRootState) => state.user.query_id;
+export const queryIdSelector = (state: UserRootState) =>
+  (state.user as any)?.query_id ?? (state.user.user as any)?.query_id;
 
 export const tokensSelector = createSelector(userSelector, user => ({
   token: user.accessToken,
@@ -23,7 +25,13 @@ export const userCommonInformationSelector = createSelector(
     console.log("Raw userData in selector:", userData); // Debug log
     
     // Handle both nested and non-nested structures
-    const user = userData.user || userData;
+    const user = (userData.user || userData) as Partial<User> & Record<string, any>;
+    const invitedBy =
+      !user?.invitedBy || typeof user.invitedBy === 'string'
+        ? null
+        : 'user' in user.invitedBy
+        ? user.invitedBy.user
+        : user.invitedBy;
     
     return {
       id: user?._id || '',
@@ -31,7 +39,7 @@ export const userCommonInformationSelector = createSelector(
       avatar: user?.photo || null,
       username: user?.userName || '',
       fullName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.userName || '',
-      invitedBy: user?.invitedBy?.user || null,
+      invitedBy,
       joinedMonthAndYear: user?.dateJoined ? getMonthAndYear(user.dateJoined) : '',
       accessToken: userData?.accessToken || ''
     };

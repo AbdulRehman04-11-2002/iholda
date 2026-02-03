@@ -3,6 +3,7 @@ import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { units, width } from '../../../utils/helpers';
 import { useSelector } from 'react-redux';
+import type { RootState } from '../../../store/store';
 
 type Props = {
   activeIndex: number;
@@ -43,7 +44,7 @@ const ProfileTabItem = ({ title, isActive, onPressTabItem, unreadCount }: Profil
 );
 
 const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Props) => {
-  const { chats } = useSelector((state: any) => state.chat);
+  const { chats } = useSelector((state: RootState) => state.chat);
   const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
   return (
     <View
@@ -83,7 +84,7 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
         title="Messages"
         isActive={activeIndex === 3}
         onPressTabItem={onPressTabItem(3)}
-        unreadCount={isCurrentUser && totalUnread}
+        unreadCount={isCurrentUser ? totalUnread : undefined}
       />
     </View>
   );

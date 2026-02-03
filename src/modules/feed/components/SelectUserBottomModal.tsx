@@ -12,17 +12,19 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Modal from 'react-native-modal';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useUserFollowingQuery } from '../../../services/social/social.query';
 import { useSearchUsersInfiniteQuery } from '../../../services/users/users.query';
+import type { SocialUserSummary } from '../../../types/SocialTypes';
 
 interface Props {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedUsers: string[];
-  setSelectedUsers: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedUsers: Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>;
+  setSelectedUsers: React.Dispatch<
+    React.SetStateAction<Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>>
+  >;
   setSharePostModal: React.Dispatch<React.SetStateAction<boolean>>;
-  SharePostModal: any;
+  SharePostModal: React.ComponentType;
   modalOpen?: boolean;
 }
 
@@ -43,11 +45,10 @@ export const SelectUserBottomModal = ({
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, refetch } =
     useSearchUsersInfiniteQuery({ searchText: debouncedSearchText, enabled: isVisible });
-  console.log(followingData?.data?.users, 'followingData');
-  const userData =
+  const userData: Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>> =
     debouncedSearchText === ''
-      ? followingData?.data?.users
-      : data?.pages.flatMap(page => page.data) ?? [];
+      ? (followingData?.data?.users ?? [])
+      : (data?.pages.flatMap(page => page.data) ?? []);
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchText(searchText);
@@ -72,16 +73,16 @@ export const SelectUserBottomModal = ({
     }
   }, [isVisible, refetch, debouncedSearchText]);
 
-  const onPressItem = (e: any) => {
-    const itemId = e?._id;
+  const onPressItem = (e: Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>) => {
+    const itemId = e._id;
     const userName = e.userName;
     if (!itemId) return;
-    const isUserAlreadySelected = selectedUsers.some((user: any) => user._id === itemId);
+    const isUserAlreadySelected = selectedUsers.some(user => user._id === itemId);
 
     if (isUserAlreadySelected) {
-      setSelectedUsers(selectedUsers.filter((user: any) => user._id !== itemId));
+      setSelectedUsers(selectedUsers.filter(user => user._id !== itemId));
     } else {
-      setSelectedUsers([{ _id: itemId, userName }]);
+      setSelectedUsers([{ _id: itemId, userName, photo: e.photo }]);
       if (modalOpen) {
         setSharePostModal(true);
       } else {
@@ -91,7 +92,7 @@ export const SelectUserBottomModal = ({
   };
 
   const renderItem = useCallback(
-    ({ item: e }: any) => (
+    ({ item: e }: { item: Pick<SocialUserSummary, '_id' | 'userName' | 'photo'> }) => (
       <TouchableOpacity
         onPress={() => onPressItem(e)}
         className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center justify-between pr-4"
@@ -108,7 +109,7 @@ export const SelectUserBottomModal = ({
               alignItems: 'center',
             }}
           >
-            {selectedUsers.some((user: any) => user._id === e._id) && (
+            {selectedUsers.some(user => user._id === e._id) && (
               <View
                 style={{
                   height: 12,
@@ -120,7 +121,7 @@ export const SelectUserBottomModal = ({
             )}
           </View>
           <Image
-            source={{ uri: e?.photo }}
+            source={{ uri: typeof e?.photo === 'string' ? e.photo : undefined }}
             className="h-10 w-10 rounded-full ml-2"
             resizeMode="cover"
           />

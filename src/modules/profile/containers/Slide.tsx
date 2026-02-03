@@ -5,29 +5,27 @@ import { ChatContact } from '../components/ChatContact';
 import { setReelSelectedUserId, toggleRecordButtonVisibility } from '../../../store/uiSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import type { RootState } from '../../../store/store';
+import type { ReelChatThread, ReelChatUserSummary } from '../../../types/ChatTypes';
 
 export const Slide = ({ otherProfile, username }: any) => {
   const dispatch = useDispatch();
   const [showChat, setShowChat] = useState(false);
   const [reelsId, setReelsId] = useState<string | undefined>();
-  const { chats } = useSelector((state: any) => state.chat);
+  const { chats } = useSelector((state: RootState) => state.chat);
   const { user } = useSelector(userSelector);
-  console.log(chats, 'userChats');
-  const handlePress = (itemId: string, selectedUserData: any) => {
-    console.log(itemId, 'itemId')
+  const handlePress = (itemId: string, selectedUserData: ReelChatUserSummary) => {
     dispatch(setReelSelectedUserId(selectedUserData));
     setReelsId(itemId);
     setShowChat(true);
     dispatch(toggleRecordButtonVisibility());
   };
 
-  const getContact = (chat: any) => {
-    console.log(chat, 'chatMessages');
-    if (chat.sender._id === user._id) {
+  const getContact = (chat: ReelChatThread): ReelChatUserSummary => {
+    if (chat.sender._id === user?._id) {
       return chat.receiver;
-    } else {
-      return chat.sender;
     }
+    return chat.sender;
   };
 
   return (
@@ -36,7 +34,6 @@ export const Slide = ({ otherProfile, username }: any) => {
         <Chat reelId={reelsId} userName={otherProfile && username} />
       ) : chats?.data?.length > 0 ? (
         chats.data.map((chat, index) => {
-          console.log(chat, 'userChats')
           const contact = getContact(chat);
           return (
             <ChatContact
@@ -45,7 +42,7 @@ export const Slide = ({ otherProfile, username }: any) => {
               time={chat?.chat?.createdAt}
               receiver={contact}
               itemId={chat?._id}
-              onPress={() => handlePress(chat?.chat?._id, contact)}
+              onPress={handlePress}
             />
           );
         })

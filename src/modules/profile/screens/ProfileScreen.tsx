@@ -4,6 +4,7 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
+import type { RootState } from '../../../store/store';
 
 import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
@@ -23,12 +24,12 @@ import {
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
-const selectChatPagination = state => ({
+const selectChatPagination = (state: RootState) => ({
   currentPage: state.chat.chats.currentPage,
   totalPages: state.chat.chats.totalPages,
 });
 
-const selectMessagePagination = state => ({
+const selectMessagePagination = (state: RootState) => ({
   currentPage: state.chat.messages.currentPage,
   totalPages: state.chat.messages.totalPages,
 });
@@ -40,7 +41,12 @@ const ProfileScreen = ({ route }: any) => {
   const [index, setIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const { user } = useSelector(userSelector);
-  const invitedBy = user?.invitedBy?.userName;
+  const invitedBy =
+    !user?.invitedBy || typeof user.invitedBy === 'string'
+      ? undefined
+      : 'user' in user.invitedBy
+      ? user.invitedBy.user.userName
+      : user.invitedBy.userName;
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const currentUserQuery = useCurrentUserProfileQuery();
   const isCurrentUser = route.params?.isCurrentUser ?? true;
@@ -49,7 +55,7 @@ const ProfileScreen = ({ route }: any) => {
   const flatListRef = useRef(null);
   const chatPagination = useSelector(selectChatPagination);
   const messagePagination = useSelector(selectMessagePagination);
-  const { isRecordButtonVisible, selectedUserData } = useSelector(state => state.ui);
+  const { isRecordButtonVisible, selectedUserData } = useSelector((state: RootState) => state.ui);
   const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
 
   const data = currentUserQuery.data;

@@ -18,6 +18,7 @@ import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { FeedActionsProvider } from '../context/FeedActionsContext';
 import { useFeedScreenController } from '../hooks/useFeedScreenController';
+import type { FeedItemVM } from '../adapters/feedItemAdapter';
 
 const FeedScreen = () => {
   const {
@@ -64,7 +65,7 @@ const FeedScreen = () => {
 
   const ITEM_HEIGHT = feedViewportHeight || newHeight;
   const renderItem = useCallback(
-    ({ item, index }: any) => (
+    ({ item, index }: { item: FeedItemVM; index: number }) => (
       <Pressable
         key={item.postId}
         style={{

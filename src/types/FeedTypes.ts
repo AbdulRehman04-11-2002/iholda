@@ -87,7 +87,7 @@ export interface FeedPostBase {
   likeCount?: number;
   downloadedBy?: string[];
   taggedUsers?: string[];
-  met?: string | null;
+  met?: FeedMet | string | null;
   metUsers?: FeedPostUser[];
   reportedUsers?: string[];
   isUploaded?: boolean;

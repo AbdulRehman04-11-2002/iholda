@@ -29,6 +29,7 @@ import { metProfileApi } from '../../../services/profile/profile.api';
 import { FeedActionsProvider } from '../context/FeedActionsContext';
 import { createFeedItemVM } from '../adapters/feedItemAdapter';
 import { feedApi } from '../../../services/feed/feed.api';
+import type { SocialUserSummary } from '../../../types/SocialTypes';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -56,7 +57,9 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const showOnlyPost = Boolean(routeData?.bookmark?.post || routePostId);
 
   const sharePostMutation = useFeedShareMutation();
-  const [selectedUsers, setSelectedUsers] = useState([]);
+  const [selectedUsers, setSelectedUsers] = useState<
+    Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
+  >([]);
   const [isPostOptionsVisible, setIsPostOptionsVisible] = useState(false);
   const bookmarkPostMutation = useFeedBookmarkMutation();
 

@@ -1,8 +1,9 @@
 import { api } from '../client/api';
+import type { FollowingListResponse } from '../../types/SocialTypes';
 
 export const socialApi = {
-  getUserFollowing: async () => {
-    const response = await api.get('/social/following-list');
+  getUserFollowing: async (): Promise<FollowingListResponse> => {
+    const response = await api.get<FollowingListResponse>('/social/following-list');
     return response.data;
   },
 
@@ -14,11 +15,10 @@ export const socialApi = {
     page?: number;
     limit?: number;
     search?: string;
-  }) => {
-    const response = await api.get('/social/following-list', {
+  }): Promise<FollowingListResponse> => {
+    const response = await api.get<FollowingListResponse>('/social/following-list', {
       params: { page, limit, ...(search ? { search } : undefined) },
     });
     return response.data;
   },
 };
-

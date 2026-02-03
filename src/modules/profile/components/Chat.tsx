@@ -9,12 +9,21 @@ import { addMessage, resetUnreadMessages } from '../../../store/chat/chatSlice';
 import { format, parseISO } from 'date-fns';
 import { progressState } from '../../../store/chat/chatProgressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
+import type { RootState } from '../../../store/store';
+import type { ReelChatUserSummary, ReelMessage } from '../../../types/ChatTypes';
 
-const Chat = React.memo(({ reelId, userName }: any) => {
+type Props = {
+  reelId?: string;
+  userName?: string;
+};
+
+const Chat = React.memo(({ reelId, userName }: Props) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const { messages, isLoading } = useSelector(state => state.chat);
-  const selectedUserData = useSelector(state => state.ui.selectedUserData);
+  const { messages, isLoading } = useSelector((state: RootState) => state.chat);
+  const selectedUserData = useSelector(
+    (state: RootState) => state.ui.selectedUserData as ReelChatUserSummary | null
+  );
   const loggedInUserData = useSelector(selectUser);
   const reversedMessages = useMemo(() => messages.data.slice().reverse(), [messages.data]);
   const chatProgress = useSelector((state: any) => state.chatProgress);
@@ -35,9 +44,9 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   );
 
   const handleNewMessage = useCallback(
-    newMessage => {
+    (newMessage: ReelMessage) => {
       dispatch(addMessage(newMessage));
-      dispatch(resetUnreadMessages(reelId));
+      if (reelId) dispatch(resetUnreadMessages(reelId));
     },
     [dispatch, reelId]
   );
@@ -68,9 +77,10 @@ const Chat = React.memo(({ reelId, userName }: any) => {
   }, [loggedInUserData?._id, selectedUserData?._id]);
 
   const renderMessageItem = useCallback(
-    ({ item }) => {
+    ({ item }: { item: ReelMessage }) => {
       const isReceiver = item?.sender?._id === selectedUserData?._id;
-      const isVideo = item?.post?.media[0]?.mediaType?.startsWith('video');
+      const firstMediaType = item?.post?.media?.[0]?.mediaType;
+      const isVideo = Boolean(firstMediaType && firstMediaType.startsWith('video'));
       const formattedDate = item?.post?.updatedAt
         ? format(parseISO(item.post.updatedAt), 'HH:mm')
         : '00:00';
@@ -103,7 +113,7 @@ const Chat = React.memo(({ reelId, userName }: any) => {
               </View>
             ) : (
               <Image
-                source={{ uri: item?.post?.media[0]?.mediaId }}
+                source={{ uri: item?.post?.media?.[0]?.mediaId }}
                 className="w-full rounded-t-md h-full bg-black"
               />
             )}
@@ -128,9 +138,9 @@ const Chat = React.memo(({ reelId, userName }: any) => {
         {isLoading ? (
           <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
         ) : reversedMessages.length > 0 ? (
-          reversedMessages.map((el: any, i: any) => (
+          reversedMessages.map((el: ReelMessage, i: number) => (
             <View className="w-full h-48 my-8" key={i}>
-              {renderMessageItem({ item: el, index: i })}
+              {renderMessageItem({ item: el })}
             </View>
           ))
         ) : (

@@ -1,4 +1,5 @@
 import { api } from '../client/api';
+import type { FollowingListResponse } from '../../types/SocialTypes';
 
 export const momentsApi = {
   createMetMultipart: async (formData: FormData) => {
@@ -36,8 +37,8 @@ export const momentsApi = {
     page?: number;
     limit?: number;
     search?: string;
-  }) => {
-    const response = await api.get('/social/following-list', {
+  }): Promise<FollowingListResponse> => {
+    const response = await api.get<FollowingListResponse>('/social/following-list', {
       params: {
         page,
         limit,

@@ -14,6 +14,9 @@ import { setRecordButtonFalse } from '../../../store/uiSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { createFeedItemVM, type FeedItemVM } from '../adapters/feedItemAdapter';
 import type { OpenPostOptionsPayload } from '../context/FeedActionsContext';
+import type { RootState } from '../../../store/store';
+import type { SocialUserSummary } from '../../../types/SocialTypes';
+import type { FeedPost } from '../../../types/FeedTypes';
 
 export const useFeedScreenController = () => {
   const dispatch = useAppDispatch();
@@ -22,7 +25,7 @@ export const useFeedScreenController = () => {
   const isFocused = useIsFocused();
 
   const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
-  const { newPost } = useSelector((state: any) => state.ui);
+  const { newPost } = useSelector((state: RootState) => state.ui);
   const { user } = useSelector(userSelector);
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -38,14 +41,13 @@ export const useFeedScreenController = () => {
   });
 
   const feedRawItems = useMemo(() => {
-    const posts = data?.pages?.flatMap((page: any) => page?.posts) ?? [];
-    return [...posts];
+    return (data?.pages?.flatMap(page => page.posts) ?? []) as FeedPost[];
   }, [data]);
 
   const listItems = useMemo(() => {
     const source = selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedRawItems;
     return source
-      .map((item: any) => createFeedItemVM(item, user?._id))
+      .map(item => createFeedItemVM(item, user?._id))
       .filter(Boolean) as FeedItemVM[];
   }, [feedRawItems, selectedPost, user?._id]);
 
@@ -119,7 +121,9 @@ export const useFeedScreenController = () => {
     }
   }, [dispatch, getNewData, isFocused]);
 
-  const [selectedUsers, setSelectedUsers] = useState<any[]>([]);
+  const [selectedUsers, setSelectedUsers] = useState<
+    Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
+  >([]);
   const [postId, setPostId] = useState('');
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [sharePostModalVisible, setSharePostModalVisible] = useState(false);

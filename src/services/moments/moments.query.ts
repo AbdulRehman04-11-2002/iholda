@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { businessApi } from '../business/business.api';
 import { momentsApi } from './moments.api';
 import { momentsKeys } from './moments.keys';
+import type { FollowingListResponse } from '../../types/SocialTypes';
 
 export const useQuizQuery = (quizId: string | undefined) =>
   useQuery({
@@ -17,13 +18,13 @@ export const useFollowingInfiniteQuery = ({
   search?: string;
   enabled?: boolean;
 }) =>
-  useInfiniteQuery({
+  useInfiniteQuery<FollowingListResponse>({
     queryKey: momentsKeys.following(search),
     queryFn: ({ pageParam = 1 }) =>
       momentsApi.getFollowingList({ page: pageParam as number, limit: 10, search }),
     initialPageParam: 1,
-    getNextPageParam: (lastPage: any) =>
-      lastPage?.data?.pagination?.hasNextPage ? lastPage?.data?.pagination?.nextPage : undefined,
+    getNextPageParam: (lastPage: FollowingListResponse) =>
+      lastPage.data.pagination.hasNextPage ? lastPage.data.pagination.nextPage ?? undefined : undefined,
     enabled,
   });
 
@@ -33,4 +34,3 @@ export const useLinkedBusinessesQuery = (enabled = true) =>
     queryFn: businessApi.getLinkedBusinesses,
     enabled,
   });
-

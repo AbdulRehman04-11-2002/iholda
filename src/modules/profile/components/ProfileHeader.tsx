@@ -16,7 +16,7 @@ import ProfileTabs from './ProfileTabs';
 import ScrolledHeader from './ScrolledHeader';
 import ScrolledHeaderRight from './ScrolledHeaderRight';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { User } from '../../../types/AuthTypes';
+import type { User, UserPublicProfile } from '../../../types/AuthTypes';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
@@ -25,7 +25,7 @@ type Props = {
   top: number;
   avatar: string;
   username: string;
-  invitedBy: User | undefined;
+  invitedBy: User['invitedBy'] | undefined;
   activeIndex: number;
   monthAndYear: string;
   hederThumbnail: string;
@@ -63,6 +63,12 @@ const ProfileHeader = ({
   const tabHeight = units.vh * 8;
   const dispatch = useDispatch();
   const isMe = (id: string) => id === user?._id;
+  const invitedByUser: UserPublicProfile | undefined =
+    !invitedBy || typeof invitedBy === 'string'
+      ? undefined
+      : 'user' in invitedBy
+      ? invitedBy.user
+      : invitedBy;
 
   const animatedTabsStyle = useAnimatedStyle(() => ({
     marginTop: interpolate(
@@ -148,17 +154,17 @@ const ProfileHeader = ({
             )}
           </View>
           <Text className={text({ type: 'r13', class: 'text-white' })}>
-            Joined {monthAndYear} {invitedBy?.userName ? 'invited by' : null}{' '}
+            Joined {monthAndYear} {invitedByUser?.userName ? 'invited by' : null}{' '}
             <TouchableWithoutFeedback
               onPress={() => {
-                const isCurrentUser = isMe(invitedBy?._id ?? '');
+                const isCurrentUser = isMe(invitedByUser?._id ?? '');
                 if (!isCurrentUser) {
-                  dispatch(setOtherUserProfileId(invitedBy?._id));
+                  dispatch(setOtherUserProfileId(invitedByUser?._id));
                 }
                 navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
               }}>
               <Text className={text({ type: 'b13' })}>
-                {invitedBy?.userName && '@' + invitedBy?.userName}
+                {invitedByUser?.userName && '@' + invitedByUser?.userName}
               </Text>
             </TouchableWithoutFeedback>
           </Text>

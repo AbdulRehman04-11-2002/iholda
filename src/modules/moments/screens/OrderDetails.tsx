@@ -70,7 +70,7 @@ const OrderDetails = ({ navigation, route }: any) => {
     <View style={{ flex: 1, backgroundColor: '#e1e1e1' }}>
       <View style={{ paddingHorizontal: 20, paddingVertical: 15.5 }}>
         <CustomHeader
-          ShowBackText="Back"
+          showBackText="Back"
           customIcon={
             <MaterialIcons
               name="arrow-back-ios"

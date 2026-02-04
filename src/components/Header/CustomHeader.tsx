@@ -1,6 +1,5 @@
 import React from 'react';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icons from '../../components/Icons';
 import { useAppNavigation } from '../../hooks/useAppNavigation';
 import { getHitSlop } from '../../utils/helpers';
@@ -18,7 +17,7 @@ type Props = {
   centerComponent?: React.ReactNode;
   contextMenu?: React.ReactNode | null;
   extraTitleStyles?: any;
-  ShowBackText?: string;
+  showBackText?: string;
   importIcon?: boolean;
   crossIcon?: boolean;
   customIcon?: React.ReactNode;
@@ -33,7 +32,7 @@ const CustomHeader = ({
   centerComponent,
   customTopHeight,
   extraTitleStyles,
-  ShowBackText,
+  showBackText,
   importIcon,
   crossIcon,
   customIcon,
@@ -44,16 +43,17 @@ const CustomHeader = ({
 
   return (
     <View
-      className="flex-row items-center content-center justify-between self-center"
-      style={{ marginTop: customTopHeight || 8, zIndex: 10 }}
-    >
-      <View className="w-1/4">
+      style={[
+        styles.row,
+        { marginTop: customTopHeight !== undefined ? customTopHeight : 8 },
+      ]}>
+      <View style={styles.left}>
         {leftComponent ? (
           <Pressable onPress={onPressLeft} hitSlop={getHitSlop({ value: 20 })}>
             {leftComponent}
           </Pressable>
         ) : showBackIcon ? (
-          <View className="flex-row items-center gap-[9.5px]">
+          <View style={styles.backRow}>
             <TouchableOpacity onPress={goBack} hitSlop={getHitSlop({ value: 20 })}>
               {customIcon ? (
                 customIcon
@@ -69,27 +69,67 @@ const CustomHeader = ({
                 <AntDesign name="left" color="#000" size={24} />
               )}
             </TouchableOpacity>
-            {ShowBackText && (
-              <Text className="text-[17px] text-black tracking-[-0.43px]">{ShowBackText}</Text>
-            )}
+            {showBackText ? (
+              <Text style={styles.backText}>{showBackText}</Text>
+            ) : null}
           </View>
         ) : null}
       </View>
-      <View className="w-1/2 items-center">
+      <View style={styles.center}>
         {title && !centerComponent && (
-          <Text style={[{ fontSize: 14, textAlign: 'center' }, extraTitleStyles]}>{title}</Text>
+          <Text style={[styles.title, extraTitleStyles]}>{title}</Text>
         )}
         {!!centerComponent && centerComponent}
       </View>
-      <View className="w-1/4 items-end">
-        {!!rightComponent && (
-          <Pressable onPress={onPressRight} hitSlop={getHitSlop({ value: 20 })}>
-            {rightComponent}
-          </Pressable>
-        )}
+      <View style={styles.right}>
+        {!!rightComponent &&
+          (onPressRight ? (
+            <Pressable onPress={onPressRight} hitSlop={getHitSlop({ value: 20 })}>
+              {rightComponent}
+            </Pressable>
+          ) : (
+            rightComponent
+          ))}
       </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 0,
+    minHeight: 0,
+    zIndex: 10,
+  },
+  left: {
+    width: '25%',
+  },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backText: {
+    fontSize: 17,
+    color: '#000',
+    letterSpacing: -0.43,
+    marginLeft: 9.5,
+  },
+  center: {
+    width: '50%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  right: {
+    width: '25%',
+    alignItems: 'flex-end',
+  },
+  title: {
+    fontSize: 14,
+    textAlign: 'center',
+  },
+});
 
 export default CustomHeader;

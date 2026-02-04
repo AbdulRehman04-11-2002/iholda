@@ -103,6 +103,12 @@ const ProductDetailScreen = ({ route }: any) => {
       });
       return;
     }
+    if (isOutOfStock) {
+      toast.error('Out of stock', {
+        description: 'This variant is currently unavailable. Please choose another.',
+      });
+      return;
+    }
     // Extract shop ID - handle both string and Shop object
     const shopId =
       typeof productData?.product?.shop === 'string'
@@ -142,6 +148,19 @@ const ProductDetailScreen = ({ route }: any) => {
     }
   }, [productData?.variants]);
 
+  const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
+
+  // Sync quantity when selected variant or stock changes
+  useEffect(() => {
+    if (!selectedVariant) return;
+    const stock = selectedVariant.stock ?? 0;
+    if (stock === 0) {
+      setQuantity(0);
+    } else {
+      setQuantity(prev => (prev > stock ? stock : prev === 0 ? 1 : prev));
+    }
+  }, [selectedVariant?._id, selectedVariant?.stock]);
+
   useEffect(() => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
     if (productData?.wishlist && selectedVariant) {
@@ -158,6 +177,12 @@ const ProductDetailScreen = ({ route }: any) => {
     if (!selectedVariant) {
       toast.error('Please select a variant', {
         description: 'You need to select color and size before adding to cart',
+      });
+      return;
+    }
+    if (isOutOfStock) {
+      toast.error('Out of stock', {
+        description: 'This variant is currently unavailable. Please choose another.',
       });
       return;
     }
@@ -588,15 +613,29 @@ const ProductDetailScreen = ({ route }: any) => {
                 <Text className="text-lg">Description</Text>
                 <View className="flex-row items-center">
                   <TouchableOpacity
-                    onPress={() => quantity > 1 && setQuantity(quantity - 1)}
-                    className=""
+                    onPress={() =>
+                      !isOutOfStock && quantity > 1 && setQuantity(quantity - 1)
+                    }
+                    disabled={isOutOfStock}
+                    className={isOutOfStock ? 'opacity-50' : ''}
                   >
                     <Icon name="minus-circle" size={25} />
                   </TouchableOpacity>
                   <Text className="mx-3 text-lg">{quantity}</Text>
-                  <TouchableOpacity onPress={() => setQuantity(quantity + 1)} className="">
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (isOutOfStock) return;
+                      const maxQty = selectedVariant?.stock ?? 0;
+                      if (quantity < maxQty) setQuantity(quantity + 1);
+                    }}
+                    disabled={isOutOfStock}
+                    className={isOutOfStock ? 'opacity-50' : ''}
+                  >
                     <Icon name="plus-circle" size={25} />
                   </TouchableOpacity>
+                  {isOutOfStock && (
+                    <Text className="ml-2 text-sm text-red-500 font-medium">Out of stock</Text>
+                  )}
                 </View>
               </View>
               <Text className="text-gray-600 mt-4">{productData?.product?.description}</Text>
@@ -738,15 +777,23 @@ const ProductDetailScreen = ({ route }: any) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={handleAddToCart}
-          className="flex-1 bg-gray-200 mr-2 py-2 rounded-full items-center"
+          disabled={isOutOfStock}
+          className={`flex-1 mr-2 py-2 rounded-full items-center ${
+            isOutOfStock ? 'bg-gray-300 opacity-60' : 'bg-gray-200'
+          }`}
         >
-          <Text>Add to cart</Text>
+          <Text className={isOutOfStock ? 'text-gray-500' : ''}>Add to cart</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={handleOrderNow}
-          className="flex-1 bg-red-500 ml-2 py-2 rounded-full items-center"
+          disabled={isOutOfStock}
+          className={`flex-1 ml-2 py-2 rounded-full items-center ${
+            isOutOfStock ? 'bg-red-300 opacity-60' : 'bg-red-500'
+          }`}
         >
-          <Text className="text-white">{Wishlist ? 'Buy & send Gift' : 'Order now'}</Text>
+          <Text className="text-white">
+            {Wishlist ? 'Buy & send Gift' : 'Order now'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

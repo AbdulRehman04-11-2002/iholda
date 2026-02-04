@@ -61,6 +61,8 @@
 	<string>This app requires access to your Apple Music library to provide personalized music recommendations and enhance your user experience. We will only access your music library for the purpose of improving our service and will not use it for any other reason without your explicit consent.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Our app needs access to your camera to take photos or videos.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>iHolda does not access your contacts. This description is required because a bundled library references the Contacts API.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>iHolda utilizes your location when the app is in use to provide you with tailored recommendations and nearby services, enhancing your experience and convenience.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

@@ -70,13 +70,22 @@ const EnterReferralCodeScreen = ({ route }: any) => {
           }
           navigate('ReferralCodeSuccessful', { result });
         },
-        onError: error => {
-          const errorText = JSON.parse(error.message);
-          if (errorText.message === 'user has already referred 5 users') {
-            setErrorModalText('This referral code has reached the referral limit');
-          } else {
-            setErrorModalText('Incorrect Referral code!');
-          }
+        onError: (err: any) => {
+          const message =
+            typeof err?.message === 'string'
+              ? err.message
+              : err?.response?.data?.data ??
+                err?.response?.data?.message ??
+                err?.response?.data?.msg ??
+                '';
+          const isLimitReached =
+            typeof message === 'string' &&
+            (message === 'Referral limit reached' ||
+              message.toLowerCase().includes('referral limit') ||
+              message === 'user has already referred 5 users');
+          setErrorModalText(
+            isLimitReached ? 'This referral code has reached the referral limit.' : 'Incorrect referral code.'
+          );
           setModalVisible(true);
         },
       }

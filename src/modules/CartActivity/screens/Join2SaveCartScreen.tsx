@@ -53,18 +53,21 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
       const response: any = await productsApi.joinToSaveGroup(joinToSaveId, shopId);
       console.log(response, 'responseData');
 
-      // Add safer navigation with optional chaining and fallback
-      if (response.status && response.joinToSaveItem) {
+      // API returns { status, msg, data: { _id, creator, shop, users, ... } }
+      const joinedGroup = response?.data ?? response?.joinToSaveItem;
+      const message = response?.msg ?? response?.message;
+
+      if (response.status && joinedGroup) {
         toast.success(
-          typeof response?.message === 'string' ? response.message : 'Joined successfully'
+          typeof message === 'string' && message.trim().length ? message : 'Joined successfully'
         );
         navigation.navigate('Join2SaveGroupScreen', {
           selectedVariant: selectedVariant?._id,
         });
       } else {
         toast.error(
-          typeof response?.message === 'string' && response.message.trim().length
-            ? response.message
+          typeof message === 'string' && message.trim().length
+            ? message
             : 'Failed to join Join2Save group'
         );
       }

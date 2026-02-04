@@ -8,15 +8,23 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
 
 const ReferralCodeSuccessfulScreen = ({ route }: any) => {
-  const userData = route.params?.result?.data;
-  console.log(userData, 'userData');
+  const result = route.params?.result?.data ?? route.params?.result;
+  const referralUser = result?.referralUser;
+  const currentUser = result?.user;
   const { navigate }: any = useNavigation();
   const userImage = useSelector(userSelector);
-   const {
-      // dispatch: dispatchNavigation,
-      // goBack,
-      reset,
-    } = useNavigation<NavigationProp<MomentsStackParamList>>();
+  const {
+    reset,
+  } = useNavigation<NavigationProp<MomentsStackParamList>>();
+
+  const inviteePhoto =
+    userImage?.userImage ?? userImage?.user?.photo ?? currentUser?.photo ?? getImageLink();
+  const inviterPhoto =
+    referralUser?.photo && referralUser.photo.startsWith('http')
+      ? referralUser.photo
+      : getImageLink(referralUser?.photo);
+  const inviterUsername = referralUser?.userName ?? '';
+
   return (
     <View className="flex-1 bg-blue justify-evenly px-7">
       <ScrollView className="flex-1" contentContainerStyle={{ flex: 1 }}>
@@ -33,9 +41,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
               <View className="overflow-hidden border-white rounded-3xl border-4  -rotate-30 ">
                 <Image
                   source={{
-                    uri: userImage.userImage
-                      ? userImage.userImage
-                      : userImage.user?.photo,
+                    uri: inviteePhoto,
                   }}
                   className="w-28 h-28"
                 />
@@ -43,7 +49,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
               <View className="overflow-hidden border-white  rounded-3xl border-4   -left-8 top-2 rotate-30">
                 <Image
                   source={{
-                    uri: userData?.photo,
+                    uri: inviterPhoto,
                   }}
                   className="w-28 h-28"
                 />
@@ -56,13 +62,13 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                 class: 'text-black-o-80 text-center',
                 type: 'r12',
               })}>
-              @{userData?.userName} invited you so you both will receive
+              {inviterUsername ? `@${inviterUsername} invited you so you both will receive` : 'You were invited so you both will receive'}
             </Text>
             <View className="mt-7 flex-row items-center">
               <View className="overflow-hidden rounded-full border-4 border-white">
                 <Image
                   source={{
-                    uri: userData?.photo,
+                    uri: inviterPhoto,
                   }}
                   className="w-14 h-14 "
                 />
@@ -102,9 +108,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
               <View className="overflow-hidden rounded-full border-4 border-white">
                 <Image
                   source={{
-                    uri: userImage.userImage
-                      ? userImage.userImage
-                      : userImage.user?.photo,
+                    uri: inviteePhoto,
                   }}
                   className="w-14 h-14"
                 />

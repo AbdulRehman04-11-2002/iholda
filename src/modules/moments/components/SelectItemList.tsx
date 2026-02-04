@@ -5,16 +5,21 @@ import { getImageLink } from '../helpers/imageHelpers';
 const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
   // Default image for cases where photos are missing or invalid
   const defaultImage = 'https://picsum.photos/200';
-  
+
+  // Use 0th variant image (URL string), or photos[0].mediaId, or placeholder
+  const photoFirst = item?.variants?.[0]?.image?.[0] ?? item?.photos?.[0];
+  const imageUri =
+    typeof photoFirst === 'string' && photoFirst.startsWith('http')
+      ? photoFirst
+      : photoFirst?.mediaId
+        ? getImageLink(photoFirst.mediaId)
+        : defaultImage;
+
   // Don't use local state for tracking selection - use the clickNumber prop instead
   return (
     <View className="mb-[23.33px] w-[113.29px] bg-gray-50 rounded-[11.33px] p-[2.83px]">
       <Image
-        source={
-          item?.photos && item?.photos[0]?.mediaId 
-            ? { uri: getImageLink(item?.photos[0]?.mediaId) }
-            : { uri: defaultImage }
-        }
+        source={{ uri: imageUri }}
         className="rounded-tl-[8px] rounded-tr-[8px] h-[78.45px] items-center"
       />
       <View className="pt-[7.55px] flex-row items-center justify-between">

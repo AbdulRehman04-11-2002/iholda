@@ -7,64 +7,85 @@ import {
   FlatList,
   ActivityIndicator,
   Pressable,
-  PermissionsAndroid,
-  Platform,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import { Camera, useCameraDevice, useCameraPermission, useMicrophonePermission } from 'react-native-vision-camera';
 import SellLiveModal from '../components/SellLiveModal';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   setChannelName,
   setStreamCreatedBy,
   setStreamId,
   setStreamToken,
 } from '../../../store/golive';
+import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
 import socketService from '../../../services/client/Socket';
 import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
 
 const GoLive = ({ navigation, route }: any) => {
-  console.log('🚀 ~ GoLive ~ route:', route.params);
-  const { imageUri, liveTextValue, sellLive, menuID, menuId } = route.params;
-  console.log('🚀 ~ GoLive ~ sellLive:', sellLive);
-  console.log('🚀 ~ GoLive ~ imageUri:', imageUri);
-
-  const [cameraPermission, setCameraPermission] = React.useState<boolean>(false);
+  const { imageUri, liveTextValue, sellLive, menuID, menuId } = route.params ?? {};
+  const { user }: any = useSelector(userSelector);
+  const cameraPermission = useCameraPermission();
+  const microphonePermission = useMicrophonePermission();
   const [rotateCamera, setRotateCamera] = React.useState<'back' | 'front'>('back');
-  console.log('🚀 ~ GoLive ~ rotateCamera:', rotateCamera);
   const [isVisibleSellLiveModal, setIsVisibleSellLiveModal] = React.useState<boolean>(false);
   const [creatorModal, setCreatorModal] = React.useState<boolean>(false);
   const [activeButton, setActiveButton] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const devices = useCameraDevice(rotateCamera);
   const device = devices;
   const dispatch = useDispatch();
   const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
+
+  const requestPermissions = useCallback(async () => {
+    if (!cameraPermission.hasPermission) {
+      await cameraPermission.requestPermission();
+    }
+    if (!microphonePermission.hasPermission) {
+      await microphonePermission.requestPermission();
+    }
+  }, [cameraPermission, microphonePermission]);
+
+  useEffect(() => {
+    requestPermissions();
+  }, [requestPermissions]);
+
   useEffect(() => {
     const onCreateStream = (data: any) => {
-      console.log('🚀 ~ GoliveCameraStart ~ data:', data);
-      //   dispatch(setChannelName(response?.data?.channelName));
-      //   dispatch(setStreamToken(response?.data?.streamToken));
-      //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
-      //   dispatch(setStreamId(response?.data?._id));
-      console.log(data?.golive, 'Golivedata');
+      console.log('🚀 ~ GoLive ~ create-stream data:', data?.golive);
+
+      if (
+        data?.golive?.statusCode &&
+        data?.golive?.statusCode !== 200 &&
+        data?.golive?.statusCode !== 201
+      ) {
+        setLoading(false);
+        setActiveButton('');
+        toast.error(data?.golive?.message || 'Failed to start live stream', { duration: 3000 });
+        return;
+      }
+
       if (data?.golive?.channelName) {
+        setLoading(false);
         dispatch(setChannelName(data?.golive?.channelName));
         dispatch(setStreamToken(data?.golive?.streamToken));
         dispatch(setStreamCreatedBy(data?.golive?.createdBy));
         dispatch(setStreamId(data?.golive?._id));
         if (data?.golive?.streamType === 'sell') {
-          navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
+          navigation.navigate('GoLiveCountDown', { sellLive: true, menuID: menuID });
         } else {
-          navigation.navigate('GoLiveCountDown', { menuID });
+          navigation.navigate('GoLiveCountDown', { sellLive: false, menuID: menuID });
         }
       } else {
         console.log('setUpError');
+        setLoading(false);
+        toast.error('Failed to set up live stream', { duration: 3000 });
       }
     };
 
@@ -72,7 +93,7 @@ const GoLive = ({ navigation, route }: any) => {
     return () => {
       socketService.removeListener('create-stream', onCreateStream);
     };
-  }, [dispatch, navigation]);
+  }, [dispatch, menuID, navigation]);
 
   const getAllLinkedSTore = async () => {
     try {
@@ -109,41 +130,23 @@ const GoLive = ({ navigation, route }: any) => {
       toast.error('Please select type of live casual or sell', { duration: 3000 });
       return;
     }
+    setLoading(true);
     const data = {
       text: liveTextValue,
       visibility: 'Public',
       media: [{ mediaType: 'image/jpeg', mediaId: imageUri }],
+      userId: user?._id,
+      streamType: 'casual',
     };
-
     socketService.emit('create-stream', data);
   };
-
-  React.useEffect(() => {
-    const requestCameraPermission = async () => {
-      if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA, {
-          title: 'Camera Permission',
-          message: 'This app needs access to your camera',
-          buttonNeutral: 'Ask Me Later',
-          buttonNegative: 'Cancel',
-          buttonPositive: 'OK',
-        });
-        setCameraPermission(granted === PermissionsAndroid.RESULTS.GRANTED);
-      } else {
-        const permission: any = await Camera.requestCameraPermission();
-        setCameraPermission(permission === 'authorized');
-      }
-    };
-
-    requestCameraPermission();
-  }, []);
 
   const cameraToggle = () => {
     setRotateCamera(prevDevice => (prevDevice === 'back' ? 'front' : 'back'));
   };
 
-  if (device == null) return <Text>Loading...</Text>;
-  if (!cameraPermission)
+  if (device == null) return <Text className="text-white">Loading...</Text>;
+  if (!cameraPermission.hasPermission)
     return (
       <View className="flex-1 bg-black justify-center items-center flex-row">
         <Text className="text-white text-[20px]">Camera permission is required</Text>
@@ -151,6 +154,7 @@ const GoLive = ({ navigation, route }: any) => {
     );
 
   const CreatSellLive = async () => {
+    setLoading(true);
     const data = {
       text: liveTextValue,
       visibility: 'Public',
@@ -158,8 +162,8 @@ const GoLive = ({ navigation, route }: any) => {
       streamType: 'sell',
       linkedShop: menuID,
       menu: menuId,
+      userId: user?._id,
     };
-    console.log('🚀 ~ CreatSellLive ~ data:', data);
     socketService.emit('create-stream', data);
   };
 
@@ -188,21 +192,32 @@ const GoLive = ({ navigation, route }: any) => {
           {!sellLive ? (
             <TouchableOpacity
               onPress={CreatGoLive}
+              disabled={loading}
               className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center"
             >
-              <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
-              <Text className="text-[26.26px] text-black">Go Live</Text>
+              {loading ? (
+                <ActivityIndicator color="#000" />
+              ) : (
+                <>
+                  <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
+                  <Text className="text-[26.26px] text-black">Go Live</Text>
+                </>
+              )}
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              onPress={() => {
-                // navigate('GoLiveCountDown', { foodeItem })
-                CreatSellLive();
-              }}
+              onPress={CreatSellLive}
+              disabled={loading}
               className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center"
             >
-              <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
-              <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
+              {loading ? (
+                <ActivityIndicator color="#000" />
+              ) : (
+                <>
+                  <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
+                  <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
+                </>
+              )}
             </TouchableOpacity>
           )}
           <View className="flex-row items-center gap-4 mt-1">

@@ -18,7 +18,7 @@ const BusinessRequestAcceptAndReject = ({ navigation, route }: any) => {
         <CustomHeader
           showBackIcon
           importIcon={true}
-          ShowBackText="Back"
+          showBackText="Back"
           centerComponent={
             <Text className="font-semibold text-[17px] leading-[22] tracking-[-0.43px] text-black">
               Notification

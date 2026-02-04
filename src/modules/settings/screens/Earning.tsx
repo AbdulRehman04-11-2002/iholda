@@ -92,7 +92,7 @@ const Earning = ({ navigation }: any) => {
       <View className="flex-1 bg-white">
         <View className="px-5 py-4">
           <CustomHeader
-            ShowBackText="Back"
+            showBackText="Back"
             customIcon={
               <MaterialIcons
                 name="arrow-back-ios"

@@ -248,6 +248,7 @@ const CheckoutScreen = ({ route }) => {
       name: item.name,
       shopId: item.shopId,
       quantity: String(item.quantity),
+      photo: item.image ?? undefined,
     }));
   };
 

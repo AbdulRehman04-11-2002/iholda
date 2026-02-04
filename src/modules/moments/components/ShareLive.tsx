@@ -143,7 +143,11 @@ const ShareBtn = ({ e }: any) => {
     <TouchableOpacity className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-4 mt-4 items-center justify-between pr-2">
       <View className="flex-row items-center">
         <Image
-          source={{ uri: getImageLink(e?.photo?.mediaId) }}
+          source={{
+            uri:
+              e?.photo ||
+              'https://www.bsn.eu/wp-content/uploads/2016/12/user-icon-image-placeholder.jpg',
+          }}
           className="h-[46px] w-[46px] rounded-full ml-1"
           resizeMode="cover"
         />

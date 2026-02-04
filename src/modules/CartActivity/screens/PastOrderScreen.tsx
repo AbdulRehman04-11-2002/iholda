@@ -24,11 +24,13 @@ const PastOrderItem = ({ item }) => {
       params: { orderId },
     });
   };
+  const imageUri = item?.items?.[0]?.photo || 'https://picsum.photos/200';
+
   return (
     <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start">
       <Image
         resizeMode="cover"
-        source={{ uri: 'https://picsum.photos/200' }} // Placeholder as no image in API
+        source={{ uri: imageUri }}
         className="w-[142px] h-full rounded-lg"
       />
       <View className="flex-1 px-3 py-3 justify-between">

@@ -26,6 +26,7 @@ import {
   useLikeRestaurantMutation,
 } from '../../../services/restaurants/restaurants.mutation';
 import { useRestaurantDetailQuery } from '../../../services/restaurants/restaurants.query';
+import { getReviewErrorMessage } from '../../../services/client/error';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useCurrentUserProfileQuery();
@@ -48,7 +49,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const [isLiked, setIsLiked] = useState(false);
   const [isPastOrder, setIsPastOrder] = useState(false);
   const activeY = useSharedValue(0);
-  const { top } = useSafeAreaInsets();
+  const { top, bottom: safeBottom } = useSafeAreaInsets();
   const [index, setIndex] = useState(route?.params?.index ?? 0);
   const invitedBy =
     !user?.invitedBy || typeof user.invitedBy === 'string'
@@ -166,7 +167,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
         businessLink={businessLink}
         businessUnLink={businessUnLink}
       />,
-      <Menu id={restaurantData._id} key={1} />,
+      <Menu id={restaurantData._id} key={1} cartBarVisible={cardItems?.length > 0} />,
       <Reviews id={restaurantData._id} key={2} />,
     ]?.[index] || [];
 
@@ -254,8 +255,10 @@ const RestaurentDetail = ({ route, navigation }: any) => {
                       showModal({
                         visible: true,
                         text1: 'Review not allowed',
-                        text2:
-                          'You need to have purchase from this restaurant in order to review it.',
+                        text2: getReviewErrorMessage(
+                          err,
+                          'You need to have purchased from this restaurant in order to review it.'
+                        ),
                         buttonText: 'Close',
                         buttonCallback: closeModal,
                         closeModal: closeModal,
@@ -317,17 +320,23 @@ const RestaurentDetail = ({ route, navigation }: any) => {
         {cardItems?.length > 0 && index === 1 && (
           <View
             style={{
+              position: 'absolute',
+              left: 23,
+              right: 23,
+              bottom: safeBottom + 16,
+              height: 69,
+              paddingHorizontal: 39,
+              justifyContent: 'center',
+              borderRadius: 100,
+              backgroundColor: '#fff',
+              borderWidth: 1,
+              borderColor: '#000',
               shadowColor: '#000',
-              shadowOffset: {
-                width: 0,
-                height: 1,
-              },
+              shadowOffset: { width: 0, height: 1 },
               shadowOpacity: 0.2,
               shadowRadius: 1.41,
-              marginBottom: 20,
               elevation: 5,
             }}
-            className="h-[69px] px-[39px] absolute bottom-10 left-0 right-0 mx-[23px] justify-center rounded-[100px] bg-white border border-black"
           >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">

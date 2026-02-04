@@ -30,6 +30,8 @@ const ErrorModal = ({
   useEffect(() => {
     if (!!errorText) {
       setVisible(true);
+    } else {
+      setVisible(false);
     }
   }, [errorText]);
 

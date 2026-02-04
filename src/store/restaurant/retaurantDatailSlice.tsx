@@ -18,31 +18,34 @@ const retaurantDatailSlice = createSlice({
   reducers: {
     setRestaurantCardItems: (state, action) => {
       const item = action.payload;
+      const price = item?.variants?.[0]?.price ?? item?.price ?? 0;
       state.cardItems.push(item);
       if (state.itemQuantities[item._id]) {
         state.itemQuantities[item._id]++;
       } else {
         state.itemQuantities[item._id] = 1;
       }
-      state.totalCardItemPrice += item.price;
+      state.totalCardItemPrice += price;
     },
     removeRestaurantCardItems: (state, action) => {
       const itemId = action.payload;
-      const item: any = state.cardItems.find((item: any) => item._id === itemId);
+      const item: any = state.cardItems.find((i: any) => i._id === itemId);
       if (item) {
-        state.cardItems = state.cardItems.filter((item: any) => item._id !== itemId);
+        const price = item?.variants?.[0]?.price ?? item?.price ?? 0;
+        state.cardItems = state.cardItems.filter((i: any) => i._id !== itemId);
         if (state.itemQuantities[itemId]) {
-          state.totalCardItemPrice -= state.itemQuantities[itemId] * item.price;
+          state.totalCardItemPrice -= state.itemQuantities[itemId] * price;
           delete state.itemQuantities[itemId];
         }
       }
     },
     adjustItemQuantity: (state, action) => {
       const { id, quantity } = action.payload;
-      const item: any = state.cardItems.find((item: any) => item._id === id);
+      const item: any = state.cardItems.find((i: any) => i._id === id);
       if (item) {
+        const price = item?.variants?.[0]?.price ?? item?.price ?? 0;
         const currentQuantity = state.itemQuantities[id] || 0;
-        state.totalCardItemPrice += (quantity - currentQuantity) * item.price;
+        state.totalCardItemPrice += (quantity - currentQuantity) * price;
         state.itemQuantities[id] = quantity;
       }
     },

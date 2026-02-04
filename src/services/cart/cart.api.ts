@@ -13,6 +13,11 @@ export const cartApi = {
     return response.data;
   },
 
+  getUserOrdersByRestaurant: async (restaurantId: string) => {
+    const response = await api.get(`/user/orders/${restaurantId}`);
+    return response.data;
+  },
+
   getFriendOrders: async () => {
     const response = await api.get<{
       statusCode: number;

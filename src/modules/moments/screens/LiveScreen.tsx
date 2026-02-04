@@ -286,7 +286,12 @@ const LiveScreen = ({ navigation, route }: any) => {
           agoraEngineRef.current?.muteLocalAudioStream(true);
           agoraEngineRef.current?.muteLocalVideoStream(true);
         } else {
+          // Host: start with camera and mic on
+          agoraEngineRef.current?.enableLocalVideo(true);
+          agoraEngineRef.current?.muteLocalVideoStream(false);
           agoraEngineRef.current?.muteLocalAudioStream(false);
+          setIsCameraEnabled(true);
+          setisMicEnabled(true);
           // Configure video encoder for broadcasters only
           agoraEngine.setVideoEncoderConfiguration({
             dimensions: { width: 640, height: 360 },
@@ -902,13 +907,20 @@ const LiveScreen = ({ navigation, route }: any) => {
     }
   };
 
-  const switchCamera = (state: any) => {
-    agoraEngineRef.current?.muteLocalVideoStream(state);
+  const switchCamera = (state: boolean) => {
+    // Use enableLocalVideo to turn camera capture fully on/off (stops camera light when off).
+    if (state) {
+      agoraEngineRef.current?.enableLocalVideo(true);
+      agoraEngineRef.current?.muteLocalVideoStream(false);
+    } else {
+      agoraEngineRef.current?.enableLocalVideo(false);
+    }
     setIsCameraEnabled(state);
   };
 
-  const switchMic = async (state: any) => {
-    agoraEngineRef.current?.muteLocalAudioStream(state);
+  const switchMic = async (state: boolean) => {
+    // Agora: mute(true) = mute, mute(false) = unmute. Our state = "enabled" so pass !state.
+    agoraEngineRef.current?.muteLocalAudioStream(!state);
     setisMicEnabled(state);
   };
 
@@ -933,7 +945,11 @@ const LiveScreen = ({ navigation, route }: any) => {
                   </React.Fragment>
                 ) : (
                   <React.Fragment key={0}>
-                    <RtcSurfaceView canvas={{ uid: 0 }} style={styles.videoView} />
+                    {isCameraEnabled ? (
+                      <RtcSurfaceView canvas={{ uid: 0 }} style={styles.videoView} />
+                    ) : (
+                      <View style={[styles.videoView, { backgroundColor: 'black' }]} />
+                    )}
                   </React.Fragment>
                 )}
               </>

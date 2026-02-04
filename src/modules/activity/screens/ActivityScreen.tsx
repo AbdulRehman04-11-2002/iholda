@@ -121,16 +121,9 @@ const ActivityScreen = () => {
 
   useEffect(() => {
     socketService.emit('getNotificationsCount', { userId: user?._id });
-    refetch();
   }, []);
 
   // Refetch notifications when coming to Activity screen with Social tab selected
-  useEffect(() => {
-    if (isFocused && selectedTab === TABS[0]) {
-      refetch();
-    }
-  }, [isFocused, selectedTab]);
-
   useEffect(() => {
     // Only fetch initial data when component mounts or comes into focus
     if (isFocused) {

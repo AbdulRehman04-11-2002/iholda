@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  FlatList,
-  ScrollView,
-  BackHandler,
-} from 'react-native';
+import { View, Text, Image, TouchableOpacity, FlatList, ScrollView } from 'react-native';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -162,14 +154,12 @@ const ProductDetailScreen = ({ route }: any) => {
   }, [selectedVariant?._id, selectedVariant?.stock]);
 
   useEffect(() => {
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
     if (productData?.wishlist && selectedVariant) {
       const isInWishlist = productData.wishlist.some(item => item.product === selectedVariant._id);
       setIsWishlist(isInWishlist);
     }
 
     return () => {
-      backHandler.remove();
       isMounted.current = false;
     };
   }, [selectedVariant]);

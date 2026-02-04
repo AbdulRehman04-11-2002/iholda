@@ -5,7 +5,6 @@ import {
   Image,
   TouchableOpacity,
   FlatList,
-  BackHandler,
   ActivityIndicator,
 } from 'react-native';
 import Header from '../../../components/Header/Header';

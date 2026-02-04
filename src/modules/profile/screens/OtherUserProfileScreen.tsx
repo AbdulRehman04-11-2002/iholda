@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -55,23 +55,6 @@ const OtherUserProfileScreen = () => {
       dispatch(setRecordButtonFalse());
     }
   }, [index]);
-
-  useEffect(() => {
-    const backAction = () => {
-      if (index !== 0) {
-        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-        setIndex(0);
-        return true;
-      } else {
-        navigation.goBack();
-        return true;
-      }
-    };
-
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-
-    return () => backHandler.remove();
-  }, [index, navigation]);
 
   const { user } = useSelector(userSelector);
 

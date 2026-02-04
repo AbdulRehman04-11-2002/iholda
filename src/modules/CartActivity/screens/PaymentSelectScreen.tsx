@@ -1,6 +1,6 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useCallback, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, BackHandler } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../store/store';
@@ -18,25 +18,6 @@ const PaymentMethodScreen = () => {
     { id: 'paystack', label: 'Paystack' },
     { id: 'stripe', label: 'Stripe' },
   ];
-
-  useFocusEffect(
-    useCallback(() => {
-      const handleBackPress = () => {
-        const paymentMethod = selectedMethod;
-        dispatch(setPaymentMethod(selectedMethod));
-        navigation.navigate('CheckoutScreen', { paymentMethod });
-        return true; // Prevents default back behavior
-      };
-
-      // Add event listener for hardware back button
-      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
-
-      // Clean up event listener on unmount
-      return () => {
-        backHandler.remove();
-      };
-    }, [navigation, selectedMethod])
-  );
 
   return (
     <View className="flex-1 bg-white">

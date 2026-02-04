@@ -1,5 +1,5 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useCallback, useState, useEffect } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,6 @@ import {
   FlatList,
   StatusBar,
   ActivityIndicator,
-  BackHandler,
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
@@ -55,26 +54,6 @@ const DeliverySelectScreen = () => {
   useEffect(() => {
     refetch();
   }, [debouncedSearchQuery, refetch]);
-
-  useFocusEffect(
-    useCallback(() => {
-      const handleBackPress = () => {
-        // Save selected user to Redux before navigating back
-        dispatch(setSelectedUserId(localSelectedUserId));
-        dispatch(setSelectedUser(localSelectedUser));
-        navigation.navigate('CheckoutScreen');
-        return true; // Prevents default back behavior
-      };
-
-      // Add event listener for hardware back button
-      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
-
-      // Clean up event listener on unmount
-      return () => {
-        backHandler.remove();
-      };
-    }, [navigation, localSelectedUserId, localSelectedUser, dispatch])
-  );
 
   // Handle selecting a user
   const handleSelectUser = user => {

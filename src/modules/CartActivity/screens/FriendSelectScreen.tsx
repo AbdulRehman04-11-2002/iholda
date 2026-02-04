@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import React, { useCallback, useState, useEffect } from 'react';
 import {
   View,
@@ -9,7 +9,6 @@ import {
   FlatList,
   StatusBar,
   ActivityIndicator,
-  BackHandler,
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
@@ -38,16 +37,6 @@ const FriendSelectScreen = () => {
     navigation.navigate('CheckoutScreen', { friendId: selectedUserId, friendData: selectedUser });
     return true;
   }, [navigation, selectedUserId, selectedUser]);
-
-  // Set up back button handler
-  useFocusEffect(
-    useCallback(() => {
-      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleNavigateBack);
-      return () => {
-        backHandler.remove();
-      };
-    }, [handleNavigateBack])
-  );
 
   // Fetch following users data using useInfiniteQuery
   const {

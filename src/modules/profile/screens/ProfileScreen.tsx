@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, Text, TouchableOpacity, View, RefreshControl, Platform } from 'react-native';
+import { Text, TouchableOpacity, View, RefreshControl, Platform } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -79,23 +79,6 @@ const ProfileScreen = ({ route }: any) => {
       dispatch(fetchFunction(payload));
     }
   };
-
-  useEffect(() => {
-    const backAction = () => {
-      if (index !== 0) {
-        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-        setIndex(0);
-        return true;
-      } else {
-        navigation.goBack();
-        return true;
-      }
-    };
-
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-
-    return () => backHandler.remove();
-  }, [index, navigation]);
 
   useEffect(() => {
     if (index === 2) {

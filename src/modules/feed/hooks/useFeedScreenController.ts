@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, FlatList } from 'react-native';
+import { FlatList } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
@@ -84,20 +84,6 @@ export const useFeedScreenController = () => {
       return next;
     });
   }, [newPost, queryClient, searchQuery]);
-
-  useEffect(() => {
-    const backAction = () => {
-      if (selectedPost && Object.keys(selectedPost).length > 0) {
-        dispatch(setSelectedPost({ video: null, rating: null }));
-        navigate('RestaurentDetail', { item: selectedRestaurant, index: 2 });
-        return true;
-      }
-      return false;
-    };
-
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-    return () => backHandler.remove();
-  }, [dispatch, navigate, selectedPost, selectedRestaurant]);
 
   const getNewData = useCallback(async () => {
     if (isLoading || refreshing) return;

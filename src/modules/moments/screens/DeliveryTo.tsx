@@ -9,16 +9,14 @@ import {
   ActivityIndicator,
   StatusBar,
 } from 'react-native';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
-import { useFocusEffect } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
 import { SPACING } from '../../../utils/constants';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { RootState } from '../../../store/store';
-import { BackHandler } from 'react-native';
 import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 
 const DeliveryTo = ({ route }) => {
@@ -57,27 +55,6 @@ const DeliveryTo = ({ route }) => {
     refetch,
     isFetching,
   } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
-
-  // Handle back button press
-  useFocusEffect(
-    useCallback(() => {
-      const handleBackPress = () => {
-        navigation.navigate('ProductDetailsModal', {
-          localSelectedUser: localSelectedUser || null,
-          productId: productId,
-        });
-        return true;
-      };
-
-      // Add event listener for hardware back button
-      const backHandler = BackHandler.addEventListener('hardwareBackPress', handleBackPress);
-
-      // Clean up event listener on unmount
-      return () => {
-        backHandler.remove();
-      };
-    }, [navigation, localSelectedUserId, localSelectedUser, dispatch])
-  );
 
   // Handle selecting a user
   const handleSelectUser = user => {

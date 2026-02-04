@@ -6,7 +6,6 @@ import {
   StyleSheet,
   ActivityIndicator,
   Platform,
-  BackHandler,
 } from 'react-native';
 import {
   Camera,
@@ -67,15 +66,6 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     }
     return 'Loading...';
   };
-
-  useEffect(() => {
-    const backAction = () => {
-      navigation.goBack();
-      return true;
-    };
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-    return () => backHandler.remove();
-  }, [navigation]);
 
   const getPermissions = async () => {
     if (!cameraPermission.hasPermission) {

@@ -13,7 +13,6 @@ import { VerificationCompleteScreen } from './screens/VerficationCompleteScreen'
 import CommunityVerification from './screens/CommunityVerification';
 import SelfieTakenScreen from './screens/SelfieTakenScreen';
 import BasicVerificationSubmited from './screens/BasicVerificationSubmited';
-import MetPeople from './screens/MetPeople';
 import MomentsStackNavigator from '../moments/MomentsStackNavigator';
 
 type RequestReferenceStackParamList = {

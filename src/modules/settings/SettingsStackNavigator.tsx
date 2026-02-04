@@ -28,7 +28,6 @@ import RequestBusinessSent from './screens/RequestBusinessSent';
 import BusinessRequestAcceptAndReject from './screens/BusinessRequestAcceptAndReject';
 import ScanDiscountCode from './screens/ScanDiscountCode';
 import StartFreeTrial from './screens/StartFreeTrial';
-import MetPeople from '../requestReference/screens/MetPeople';
 import SearchBusiness from './screens/SearchBusiness';
 import Balance from './screens/Balance';
 import GiftingBalance from './screens/GiftingBalance';

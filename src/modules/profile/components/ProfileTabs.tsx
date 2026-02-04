@@ -68,7 +68,7 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
       />
     )} */}
       <ProfileTabItem
-        title="Messages"
+        title={isCurrentUser ? 'Messages' : 'Chat'}
         isActive={activeIndex === 2}
         onPressTabItem={onPressTabItem(2)}
         unreadCount={isCurrentUser ? totalUnread : undefined}

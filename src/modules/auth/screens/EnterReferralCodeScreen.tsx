@@ -61,7 +61,6 @@ const EnterReferralCodeScreen = ({ route }: any) => {
             dispatch(
               setUserInfo({
                 ...route.params?.user,
-                plasticAgent: route.params?.plasticAgent,
                 isReferred: true,
                 accessToken: route?.params?.token,
                 refreshToken: route?.params?.refreshToken,

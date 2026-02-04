@@ -67,23 +67,10 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
         onPressTabItem={onPressTabItem(2)}
       />
     )} */}
-      {/* {isCurrentUser ? (
-        <ProfileTabItem
-          title="Wallet"
-          onPressTabItem={onPressTabItem(2)}
-          isActive={activeIndex === 2}
-        />
-      ) : (
-        <ProfileTabItem
-          title="Shared"
-          onPressTabItem={onPressTabItem(2)}
-          isActive={activeIndex === 2}
-        />
-      )} */}
       <ProfileTabItem
         title="Messages"
-        isActive={activeIndex === 3}
-        onPressTabItem={onPressTabItem(3)}
+        isActive={activeIndex === 2}
+        onPressTabItem={onPressTabItem(2)}
         unreadCount={isCurrentUser ? totalUnread : undefined}
       />
     </View>

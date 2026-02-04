@@ -19,9 +19,6 @@ export const profileKeys = {
   friendsTree: (friendId: string) => [...profileKeys.all(), 'friendsTree', friendId] as const,
   treeById: (treeId: string) => [...profileKeys.all(), 'treeById', treeId] as const,
 
-  walletBalance: () => [...profileKeys.all(), 'walletBalance'] as const,
-  walletTransactions: () => [...profileKeys.all(), 'walletTransactions'] as const,
-
   verificationStatus: (userId: string) => [...profileKeys.all(), 'verificationStatus', userId] as const,
 
   userPosts: (userId: string) => [...profileKeys.all(), 'userPosts', userId] as const,
@@ -29,4 +26,3 @@ export const profileKeys = {
   wishlist: (userId: string | undefined) => [...profileKeys.all(), 'wishlist', userId ?? 'me'] as const,
   bookmarks: () => [...profileKeys.all(), 'bookmarks'] as const,
 };
-

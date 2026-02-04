@@ -13,7 +13,7 @@ const IncreaseTreeHealth = ({ navigation }: any) => {
     { activity: "Share each other's post", points: '5/post shared' },
     { activity: 'Go live together', points: '5/min live (max 100/day)' },
     { activity: "Save each other's post", points: '2/post' },
-    { activity: 'Rescue plastic together', points: '1/plastic' },
+    { activity: 'Volunteer together', points: '1/action' },
     { activity: 'Slide into each other daily', points: '5/day(2 way)' },
     { activity: 'Visit a restaurant together', points: '100/day' },
   ];

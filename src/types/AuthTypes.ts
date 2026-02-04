@@ -61,12 +61,6 @@ export type LinkedPaymentAccount = {
   provider?: string;
 };
 
-export type PlasticAgentInfo = {
-  _id: string;
-  agentId?: string;
-  [key: string]: unknown;
-};
-
 export type UserSocialLink = {
   platform: string;
   link: string | null;
@@ -87,8 +81,6 @@ export type User = {
   address?: string | null;
   countryCode?: string;
   location?: GeoPoint;
-  plasticAgent?: PlasticAgentInfo | string | null;
-  isPlasticAgent?: boolean;
   online?: boolean;
   isActive?: boolean;
   deactivated?: boolean;
@@ -151,6 +143,5 @@ export type UserProfileResponseType = {
   data: {
     user: User;
     isFollowing: boolean | null;
-    plasticAgent?: PlasticAgentInfo | string | null;
   };
 };

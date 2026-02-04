@@ -21,10 +21,6 @@ import BottomTabsNavigator from './BottomTabsNavigator';
 import RequestReferenceStackNavigator from '../modules/requestReference/RequestReferenceNavigator';
 import AcceptReferenceStackNavigator from '../modules/acceptReference/AcceptReferenceStackNavigator';
 import SettingsStackNavigator from '../modules/settings/SettingsStackNavigator';
-import WalletStackNavigator from '../modules/profile/WalletStackNavigator';
-import PlasticCollectionScreen from '../modules/activity/screens/PlasticCollectionScan';
-import ModifyConfirmPlastic from '../modules/activity/screens/ModifyOrConfirmPlastics';
-import PlasticApproveScreen from '../modules/activity/screens/PlasticApproveScreen';
 import FollowersScreen from '../modules/profile/screens/FollowersScreen';
 import RestaurentDetail from '../modules/restaurants/screens/RestaurantDetail';
 import AddReview from '../modules/restaurants/screens/AddReview';
@@ -32,7 +28,6 @@ import PostReview from '../modules/restaurants/screens/PostReview';
 import { ReviewSuccess } from '../modules/restaurants/screens/ReviewSuccess';
 import FeedDetailView from '../modules/feed/screens/FeedDetailView';
 import OtherUserProfileScreen from '../modules/profile/screens/OtherUserProfileScreen';
-import PlasticActivityScreen from '../modules/activity/screens/PlasticAgentActivity';
 import DiscountUserSelect from '../modules/restaurants/screens/DiscountUserSelect';
 import DiscountQrScreen from '../modules/restaurants/screens/DiscountQrScreen';
 import ReportPost from '../modules/feed/screens/ReportPost';
@@ -85,10 +80,6 @@ const MainStack = createNativeStackNavigator();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
-};
-
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
 };
 
 export default function MainNavigator({ fcmToken }: any) {
@@ -276,7 +267,6 @@ export default function MainNavigator({ fcmToken }: any) {
         }}
       >
         <MainStack.Navigator
-          screenOptions={commonScreenOptions}
           initialRouteName={status === 'SUCCESS' && userData.accessToken ? 'BottomTabs' : 'Auth'}
         >
           <MainStack.Screen options={commonOptions} name="Auth" component={AuthStackNavigator} />
@@ -375,21 +365,6 @@ export default function MainNavigator({ fcmToken }: any) {
             component={EditPostCaptionScreen}
           />
           <MainStack.Screen
-            name="PlasticColllectionScan"
-            options={commonOptions}
-            component={PlasticCollectionScreen}
-          />
-          <MainStack.Screen
-            name="ModifyConfirmPlastic"
-            options={commonOptions}
-            component={ModifyConfirmPlastic}
-          />
-          <MainStack.Screen
-            name="PlasticApproveScreen"
-            options={commonOptions}
-            component={PlasticApproveScreen}
-          />
-          <MainStack.Screen
             name="RestaurantSingleUserList"
             options={commonOptions}
             component={RestaurantSingleUserList}
@@ -429,11 +404,6 @@ export default function MainNavigator({ fcmToken }: any) {
             name="SettingsStack"
             options={commonOptions}
             component={SettingsStackNavigator}
-          />
-          <MainStack.Screen
-            name="WalletStack"
-            options={commonOptions}
-            component={WalletStackNavigator}
           />
           <MainStack.Screen
             name="RestaurentDetail"
@@ -477,11 +447,6 @@ export default function MainNavigator({ fcmToken }: any) {
             options={commonOptions}
             name="CommunityVerification"
             component={CommunityVerification}
-          />
-          <MainStack.Screen
-            options={commonOptions}
-            name="PlasticActivityScreen"
-            component={PlasticActivityScreen}
           />
           <MainStack.Screen options={commonOptions} name="ReportScreen" component={ReportPost} />
           <MainStack.Screen options={commonOptions} name="BorrowSeed" component={BorrowSeed} />

@@ -6,7 +6,6 @@ import {
   profileContentApi,
   treeApi,
   verificationApi,
-  walletApi,
 } from './profile.api';
 import { profileKeys } from './profile.keys';
 import type { UserProfileResponseType } from '../../types/AuthTypes';
@@ -95,18 +94,6 @@ export const useTreeByIdQuery = (treeId: string | undefined, enabled = true) =>
     queryKey: treeId ? profileKeys.treeById(treeId) : profileKeys.all(),
     queryFn: () => treeApi.getTreeById(treeId as string),
     enabled: !!treeId && enabled,
-  });
-
-export const useWalletBalanceQuery = () =>
-  useQuery({
-    queryKey: profileKeys.walletBalance(),
-    queryFn: walletApi.getWalletBalance,
-  });
-
-export const useWalletTransactionsQuery = () =>
-  useQuery({
-    queryKey: profileKeys.walletTransactions(),
-    queryFn: walletApi.getTransactions,
   });
 
 export const useVerificationStatusQuery = (userId: string | undefined) =>

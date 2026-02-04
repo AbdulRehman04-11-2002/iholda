@@ -389,13 +389,6 @@ const Community = () => {
                   )}
                 </View>
                 <View className="pt-5">
-                  {/* <CommunityItem
-                    title="Plastics"
-                    subTitle="Total plastic rescued"
-                    k={true}
-                    count={activityStatus?.plasticRescued}
-                    onPress={() => handleScreen('PlasticRescue', otherUser ? otherUser : false)}
-                  /> */}
                   <CommunityItem
                     otherUser={otherUser}
                     title="Verification"
@@ -541,13 +534,6 @@ const Community = () => {
                 </Text>
               </View>
               <View className="px-5">
-                {/* <CommunityItem
-                  title="Plastics"
-                  subTitle="Total plastic rescued"
-                  k={true}
-                  count={activityStatus?.plasticRescued}
-                  onPress={() => handleScreen('PlasticRescue')}
-                /> */}
                 <CommunityItem
                   title="Verification"
                   subTitle="Verify your account"

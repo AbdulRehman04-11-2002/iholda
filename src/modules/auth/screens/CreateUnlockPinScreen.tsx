@@ -29,7 +29,6 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
-import { setQrCode } from '../../../store/plastic/userPlasticSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { filterContacts } from '../hooks/useSignInActions';
@@ -394,7 +393,6 @@ const CreateUnlockPinScreen = () => {
         onSuccess: result => {
           console.log('', result, '🚀 ~ onConfirm ~ result:');
           if (result?.code === 200) {
-            dispatch(setQrCode(result.data.user.userQrCode));
             dispatch(
               setTokensAndQueryId({
                 accessToken: result?.accessToken,
@@ -406,7 +404,6 @@ const CreateUnlockPinScreen = () => {
               token: result?.accessToken,
               refreshToken: result?.refreshToken,
               user: result?.data?.user,
-              plasticAgent: result?.data?.plasticAgent,
             });
           }
         },

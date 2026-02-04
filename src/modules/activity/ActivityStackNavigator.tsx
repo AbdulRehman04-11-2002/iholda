@@ -5,18 +5,11 @@ import {
 } from '@react-navigation/native-stack';
 
 import ActivityScreen from './screens/ActivityScreen';
-import PlasticActivityScreen from './screens/PlasticAgentActivity';
-import PlasticCollectionScreen from './screens/PlasticCollectionScan';
-import ModifyConfirmPlastic from './screens/ModifyOrConfirmPlastics';
-import PlasticApproveScreen from './screens/PlasticApproveScreen';
 import {useSelector} from 'react-redux';
 import {userSelector} from '../../store/auth/userSelectors';
 
 type ActivityStackParamList = {
   Activity: undefined;
-  PlasticColllectionScan: undefined;
-  ModifyConfirmPlastic: undefined;
-  PlasticApproveScreen: undefined;
 };
 
 const ActivityStack = createNativeStackNavigator<ActivityStackParamList>();
@@ -38,13 +31,6 @@ function ActivityStackNavigator() {
       <ActivityStack.Screen
         name="Activity"
         options={commonOptions}
-        // component={
-        //   user
-        //     ? user?.user?.isPlasticAgent
-        //       ? PlasticActivityScreen
-        //       : ActivityScreen
-        //     : ActivityScreen
-        // }
         component={ActivityScreen}
       />
     </ActivityStack.Navigator>

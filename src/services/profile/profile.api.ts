@@ -141,23 +141,6 @@ export const treeApi = {
   },
 };
 
-export const walletApi = {
-  getWalletBalance: async () => {
-    const response = await api.get('/plastic/balance/');
-    return response.data;
-  },
-
-  getTransactions: async () => {
-    const response = await api.get('/plastic/transactions');
-    return response.data;
-  },
-
-  withdrawFromWallet: async ({ amount, phone }: { amount: number; phone: string }) => {
-    const response = await api.post('/plastic/withdraw', { amount, phone });
-    return response.data;
-  },
-};
-
 export const verificationApi = {
   getVerificationStatus: async (userId: string) => {
     const response = await api.get(`/user/verification-status/${userId}`);

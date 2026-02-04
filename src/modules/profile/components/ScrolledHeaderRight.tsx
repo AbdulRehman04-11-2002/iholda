@@ -74,7 +74,6 @@ const ScrolledHeaderRight = ({
     dispatch(
       setUser({
         ...nextUser,
-        plasticAgent: currentUserQuery.data?.data?.plasticAgent,
       })
     );
   };

@@ -9,7 +9,6 @@ import type { RootState } from '../../../store/store';
 import ProfileHeader from '../components/ProfileHeader';
 import Community from '../containers/Community';
 import Profile from '../containers/Profile';
-import Wallet from '../containers/Wallet';
 import { setUser } from '../../../store/userDataSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -60,15 +59,8 @@ const ProfileScreen = ({ route }: any) => {
 
   const data = currentUserQuery.data;
   const refetch = currentUserQuery.refetch;
-  // if(isSuccess){
-  //   dispatch(setUser(data?.data));
-  //   dispatch(setUserInfo({
-  //     ...data?.data,
-  //     plasticAgent: data?.plasticAgent,
-  //   }));
-  // }
   useEffect(() => {
-    if (index === 3) {
+    if (index === 2) {
       const fetchFunction = isRecordButtonVisible ? fetchMessages : fetchChats;
       const payload = isRecordButtonVisible
         ? { userId: selectedUserData._id, page: currentPage }
@@ -106,7 +98,7 @@ const ProfileScreen = ({ route }: any) => {
   }, [index, navigation]);
 
   useEffect(() => {
-    if (index === 3) {
+    if (index === 2) {
       dispatch(resetPagination('messages'));
       dispatch(resetPagination('chats'));
     } else {
@@ -162,8 +154,7 @@ const ProfileScreen = ({ route }: any) => {
         refreshing={refreshing}
       />,
       <Community cp={data?.data?.user?.cp ?? '0'} lastcp={data?.data?.user?.lastCp} key={1} />,
-      <Wallet key={2} />,
-      <Slide key={3} />,
+      <Slide key={2} />,
     ]?.[index] || [];
   console.log(data?.data, 'profile data');
   const RenderedComponent =
@@ -189,8 +180,7 @@ const ProfileScreen = ({ route }: any) => {
         key={1}
         flatListRef={flatListRef}
       />,
-      <Wallet key={2} />,
-      <Slide key={3} handleRecordButtonShow={handleRecordButtonShow} />,
+      <Slide key={2} handleRecordButtonShow={handleRecordButtonShow} />,
     ]?.[index] || [];
 
   const onRightFling = ({ nativeEvent }) => {
@@ -203,7 +193,7 @@ const ProfileScreen = ({ route }: any) => {
   const onLeftFling = ({ nativeEvent }) => {
     if (nativeEvent.state === State.ACTIVE) {
       dispatch(setRecordButtonFalse());
-      setIndex(prevIndex => Math.min(prevIndex + 1, 3));
+      setIndex(prevIndex => Math.min(prevIndex + 1, 2));
     }
   };
 

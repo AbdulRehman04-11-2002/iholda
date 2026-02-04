@@ -1,8 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import userSlice from './auth/userSlice';
 import momentsSlice from './moments/momentsSlice';
-import plasticSlice from './plastic/plasticSlice';
-import userPlasticSlice from './plastic/userPlasticSlice';
 import userReferenceSlice from './userReference/userReferenceSlice';
 import notificationSlice from './notification/notificationSlice';
 import userDataSlice from './userDataSlice';
@@ -20,8 +18,6 @@ export const store = configureStore({
   reducer: {
     user: userSlice,
     moments: momentsSlice,
-    plastic: plasticSlice,
-    userPlastic: userPlasticSlice,
     userReference: userReferenceSlice,
     notification: notificationSlice,
     userData: userDataSlice,

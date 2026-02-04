@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authKeys } from '../auth/auth.keys';
-import { profileApi, profileContentApi, treeApi, walletApi } from './profile.api';
+import { profileApi, profileContentApi, treeApi } from './profile.api';
 import { profileKeys } from './profile.keys';
 
 export const useToggleFollowUserMutation = () => {
@@ -74,19 +74,6 @@ export const usePlantSeedMutation = () => {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: profileKeys.friendsTree(variables.otherUserId) });
       queryClient.invalidateQueries({ queryKey: profileKeys.trees() });
-      queryClient.invalidateQueries({ queryKey: authKeys.currentUserProfile() });
-    },
-  });
-};
-
-export const useWithdrawFromWalletMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: walletApi.withdrawFromWallet,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: profileKeys.walletBalance() });
-      queryClient.invalidateQueries({ queryKey: profileKeys.walletTransactions() });
       queryClient.invalidateQueries({ queryKey: authKeys.currentUserProfile() });
     },
   });

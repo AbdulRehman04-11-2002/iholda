@@ -23,6 +23,5 @@ export const setStoredTokens = (tokens: StoredTokens): void => {
 };
 
 export const clearStoredTokens = (): void => {
-  (storage as any).delete?.(TOKENS_KEY);
+  storage.remove(TOKENS_KEY);
 };
-

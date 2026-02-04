@@ -21,7 +21,8 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
       <SettingsHeader />
       <Pressable
         className="flex-row items-center bg-zinc-200 px-6 py-3 mx-6 mt-4 rounded-2xl"
-        onPress={() => navigation.navigate('Referrals')}>
+        onPress={() => navigation.navigate('Referrals')}
+      >
         <ReferralGiftIcon />
         <View className="ml-2">
           <Text className="text-base font-semibold">Invite friends</Text>
@@ -69,7 +70,8 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
         className="items-center mt-10 mb-12"
         onPress={() => {
           !isLoading && logout();
-        }}>
+        }}
+      >
         {isLoading ? (
           <ActivityIndicator animating={true} color={'red'} size={35} />
         ) : (

@@ -32,10 +32,6 @@ const MomentCameraBottom = ({
 }: Props) => (
   <>
     {selectedMoment && (
-      // <KeyboardAvoidingView
-      //   behavior="position"
-      //   contentContainerStyle={{ flex: 1, backgroundColor: '' }}
-      //   className="flex-1 flex-row w-full justify-center items-center mt-2">
       <View
         className="justify-center items-center absolute bottom-0 right-0 left-0 px-6"
         style={{ height: sectionHeight }}
@@ -59,26 +55,11 @@ const MomentCameraBottom = ({
           </Pressable>
         </View>
       </View>
-      // </KeyboardAvoidingView>
     )}
     {!selectedMoment && (
       <View>
         <View className="flex-row w-full justify-between  mt-5 ">
           <View className="flex-row pl-8">
-            {/* <Pressable
-              onPress={() => {
-                onPressQuiz();
-                onPressMediaType('VIDEO');
-              }}>
-              <Text
-                className={text({
-                  type: 'm18',
-                  class:
-                    mediaType === 'QUIZ' ? 'text-blue pr-4' : 'text-white pr-4',
-                })}>
-                Quiz
-              </Text>
-            </Pressable> */}
             <Pressable onPress={() => onPressMediaType('VIDEO')}>
               <Text
                 className={text({

@@ -25,8 +25,8 @@ type Props = {
   userId?: string;
   userName?: string;
   activeIndex: number;
-  lastcp?:string
-  otherUser?:any
+  lastcp?: string;
+  otherUser?: any;
 };
 
 const formatFollowersInfluence = value => {
@@ -42,11 +42,10 @@ const ProfileDescriptionAndStats = ({
   metPeople,
   cp,
   description,
-  activeIndex,
   userId,
   userName,
   lastcp,
-  otherUser
+  otherUser,
 }: Props) => {
   const navigation: any = useNavigation();
   console.log(userId, 'userId');
@@ -68,7 +67,13 @@ const ProfileDescriptionAndStats = ({
           subTitle={metPeople.includes('people') ? metPeople : metPeople + ' people'}
         />
         <StatsItem
-          onPress={() => navigation.navigate('Community', { cp: cp, lastcp: lastcp, ...(otherUser ? {otherUser:otherUser} : {otherUser:false}) })}
+          onPress={() =>
+            navigation.navigate('Community', {
+              cp: cp,
+              lastcp: lastcp,
+              ...(otherUser ? { otherUser: otherUser } : { otherUser: false }),
+            })
+          }
           title={formatFollowersInfluence(cp)}
           subTitle={'CP'}
         />

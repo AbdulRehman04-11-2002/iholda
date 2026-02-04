@@ -130,7 +130,7 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
             />
           </View>
         </View>
-        <Modal statusBarTranslucent visible={visible} onRequestClose={onClose} transparent>
+        <Modal visible={visible} onRequestClose={onClose} transparent>
           <View
             className=" flex-1 justify-end overflow-hidden"
             style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}

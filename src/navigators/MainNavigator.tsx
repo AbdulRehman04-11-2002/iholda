@@ -6,7 +6,6 @@ import {
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
 import { userAppInit } from '../hooks/useAppInit';
-import AgentPlasticStackNavigator from '../modules/agentPlastic/AgentPlasticNavigator';
 import AuthStackNavigator from '../modules/auth/AuthStackNavigator';
 import JobApplyingStackNavigator from '../modules/jobApplying/JobApplyingStackNavigator';
 import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackNavigator';
@@ -25,7 +24,7 @@ import SettingsStackNavigator from '../modules/settings/SettingsStackNavigator';
 import WalletStackNavigator from '../modules/profile/WalletStackNavigator';
 import PlasticCollectionScreen from '../modules/activity/screens/PlasticCollectionScan';
 import ModifyConfirmPlastic from '../modules/activity/screens/ModifyOrConfirmPlastics';
-import AgentPlasticApprovedScreen from '../modules/agentPlastic/screens/AgentPlasticApprovedScreen';
+import PlasticApproveScreen from '../modules/activity/screens/PlasticApproveScreen';
 import FollowersScreen from '../modules/profile/screens/FollowersScreen';
 import RestaurentDetail from '../modules/restaurants/screens/RestaurantDetail';
 import AddReview from '../modules/restaurants/screens/AddReview';
@@ -39,7 +38,6 @@ import DiscountQrScreen from '../modules/restaurants/screens/DiscountQrScreen';
 import ReportPost from '../modules/feed/screens/ReportPost';
 import DeletePostModal from '../modules/feed/components/DeletePostModal';
 import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
-import { SlideViewScreen } from '../modules/profile/screens/SlideVideoViewScreen';
 import { setFcmToken } from '../store/auth/userSlice';
 import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
 import BorrowSeed from '../modules/profile/screens/BorrowSeed';
@@ -389,7 +387,7 @@ export default function MainNavigator({ fcmToken }: any) {
           <MainStack.Screen
             name="PlasticApproveScreen"
             options={commonOptions}
-            component={AgentPlasticApprovedScreen}
+            component={PlasticApproveScreen}
           />
           <MainStack.Screen
             name="RestaurantSingleUserList"
@@ -397,11 +395,6 @@ export default function MainNavigator({ fcmToken }: any) {
             component={RestaurantSingleUserList}
           />
 
-          <MainStack.Screen
-            name="AgentPlasticStack"
-            options={commonOptions}
-            component={AgentPlasticStackNavigator}
-          />
           <MainStack.Screen
             name="LeaderBoardStack"
             options={commonOptions}
@@ -484,11 +477,6 @@ export default function MainNavigator({ fcmToken }: any) {
             options={commonOptions}
             name="CommunityVerification"
             component={CommunityVerification}
-          />
-          <MainStack.Screen
-            options={commonOptions}
-            name="SlideVideoView"
-            component={SlideViewScreen}
           />
           <MainStack.Screen
             options={commonOptions}

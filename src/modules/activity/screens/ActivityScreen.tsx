@@ -100,6 +100,30 @@ const ActivityScreen = () => {
     navigation.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
   };
 
+  const getTargetPostId = useCallback((notification: any) => {
+    return (
+      notification?.post?._id ??
+      notification?.post?.post?._id ??
+      notification?.met?.post?._id ??
+      notification?.postId ??
+      notification?._id // fallback if the activity itself is a post shape
+    );
+  }, []);
+
+  const openFeedDetail = useCallback(
+    (notification: any) => {
+      const targetPostId = getTargetPostId(notification);
+
+      if (!targetPostId) {
+        console.warn('Unable to open FeedDetailView – missing postId', notification);
+        return;
+      }
+
+      navigation.navigate('FeedDetailView', { postId: targetPostId });
+    },
+    [getTargetPostId, navigation]
+  );
+
   const handlePress = (notification: any, treeId?: any) => {
     console.log(notification, 'showTheF');
     dispatch(selectNotification(notification));
@@ -297,12 +321,7 @@ const ActivityScreen = () => {
                       user1: item?.met?.users[0]?.user?.photo,
                       user2: item?.met?.users[1]?.user?.photo,
                     }}
-                    onPress={() =>
-                      navigation.navigate('SlideVideoView', {
-                        videoDetails: item,
-                        notification: true,
-                      })
-                    }
+                    onPress={() => openFeedDetail(item)}
                     momentThumbnail={
                       item.post?.mediaType === 'image' ? item.post?.media[0]?.mediaId : ''
                     }
@@ -345,12 +364,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     title={item.title}
                     subTitle={item.body}
-                    onPress={() =>
-                      navigation.navigate('SlideVideoView', {
-                        videoDetails: item,
-                        notification: true,
-                      })
-                    }
+                    onPress={() => openFeedDetail(item)}
                     postThumbnail={
                       item?.post?.mediaType?.includes('image')
                         ? item?.post?.media?.[0]?.mediaId
@@ -367,12 +381,7 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     title={item.title}
                     subTitle={item.body}
-                    onPress={() =>
-                      navigation.navigate('SlideVideoView', {
-                        videoDetails: item,
-                        notification: true,
-                      })
-                    }
+                    onPress={() => openFeedDetail(item)}
                     postThumbnail={
                       item?.post?.mediaType?.includes('image') ? item?.post?.media[0]?.mediaId : ''
                     }
@@ -386,12 +395,7 @@ const ActivityScreen = () => {
                   <CommonActivity
                     title={item.title}
                     time={getTimeDifference(item.createdAt)}
-                    onPress={() =>
-                      navigation.navigate('SlideVideoView', {
-                        videoDetails: item,
-                        notification: true,
-                      })
-                    }
+                    onPress={() => openFeedDetail(item)}
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
@@ -416,7 +420,7 @@ const ActivityScreen = () => {
                   />
                 ) : item.type === 'Like-Met' ? (
                   <MultipleUsersActivity
-                    onPress={() => navigation.navigate('SlideVideoView', { videoDetails: item })}
+                    onPress={() => openFeedDetail(item)}
                     time={getTimeDifference(item.createdAt)}
                     user1Photo={item?.met?.users[0]?.user?.photo}
                     user2Photo={item?.met?.users[1]?.user?.photo}
@@ -484,12 +488,7 @@ const ActivityScreen = () => {
                         ? item?.post?.media?.[0]?.mediaId
                         : ''
                     }
-                    onPress={() =>
-                      navigation.navigate('SlideVideoView', {
-                        videoDetails: item,
-                        notification: true,
-                      })
-                    }
+                    onPress={() => openFeedDetail(item)}
                   />
                 ) : item.type === 'Friend-Tree' ? (
                   <FriendTreeActivity

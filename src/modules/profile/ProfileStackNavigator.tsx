@@ -21,7 +21,6 @@ import Community from './containers/Community';
 type ProfileStackParamList = {
   Profile: undefined;
   OtherUserProfile: undefined;
-  AgentPlasticStack: undefined;
   JobDashboardStack: {
     screen?: 'JobDashboard' | 'PostedJob';
   };

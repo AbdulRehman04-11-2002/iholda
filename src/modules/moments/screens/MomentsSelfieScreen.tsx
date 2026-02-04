@@ -636,7 +636,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
           <MomentCameraBottom
             caption={caption}
             mediaType={mediaType}
-            onPressQuiz={() => matchedUser && navigate('MomentsQuiz', { ...matchedUser })}
             onPressMediaType={setMediaType}
             selectedMoment={selectedMoment}
             onChangeCaption={onChangeCaption}

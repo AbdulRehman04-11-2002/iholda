@@ -8,12 +8,11 @@ import MomentDetailsScreen from './screens/MomentDetailsScreen';
 import MomentsQRCodeScreen from './screens/MomentQRCodeScreen';
 import MomentsMatchScreen from './screens/MomentsMatchScreen';
 import MomentsQrScanScreen from './screens/MomentsQrScanScreen';
-import MomentsQuizScreen from './screens/MomentsQuizScreen';
 import MomentsSelfieScreen from './screens/MomentsSelfieScreen';
 import MomentsUploadScreen from './screens/MomentsUploadScreen';
 import PostCameraScreen from './screens/PostCameraScreen';
 import PostPreviewScreen from './screens/PostPreviewScreen';
-import { MatchedUserType, MomentsMoodParams, PostScreenParams } from '../../types/MomentsTypes';
+import { MatchedUserType, PostScreenParams } from '../../types/MomentsTypes';
 import GoLive from './screens/GoLive';
 import LiveScreen from './screens/LiveScreen';
 import GoliveCameraStart from './screens/GoliveCameraStart';
@@ -31,7 +30,6 @@ import SellLiveScreen from './screens/SellLiveScreen';
 export type MomentsStackParamList = {
   PostCamera: undefined;
   PostPreview: undefined | PostScreenParams;
-  MomentsQuiz: undefined | MatchedUserType;
   MomentsMatch: undefined | MatchedUserType;
   MomentsQrScan: undefined;
   MomentsQrCode: undefined;
@@ -102,11 +100,6 @@ export default function MomentsStackNavigator() {
         name="PostPreview"
         options={commonOptions}
         component={PostPreviewScreen}
-      />
-      <MomentsStack.Screen
-        name="MomentsQuiz"
-        options={commonOptions}
-        component={MomentsQuizScreen}
       />
       <MomentsStack.Screen name="GoLive" options={commonOptions} component={GoLive} />
       <MomentsStack.Screen name="LiveScreen" options={commonOptions} component={LiveScreen} />

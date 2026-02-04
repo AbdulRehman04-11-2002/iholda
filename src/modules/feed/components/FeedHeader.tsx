@@ -1,5 +1,4 @@
 import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp } from '@react-navigation/native';
 import Icons from '../../../components/Icons';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
@@ -23,7 +22,6 @@ interface FeedHeaderProps {
 }
 
 const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) => {
-  const { top } = useSafeAreaInsets();
   const { navigate }: any = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const dispatch = useDispatch();
   const postsProgresses = useSelector(progressSelector);
@@ -46,7 +44,7 @@ const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) =
           <>
             <View>
               <TouchableOpacity
-                onPress={() => navigate('UnifiedSearch', { initialTab: 'shopping' })}
+                onPress={() => navigate('ShoppingSearch')}
                 className="justify-start items-center self-start"
               >
                 <Icons.PlasticLineIcon />

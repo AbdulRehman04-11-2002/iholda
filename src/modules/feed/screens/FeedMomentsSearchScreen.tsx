@@ -95,7 +95,7 @@ const FeedMomentsSearchScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const isFocused = useIsFocused();
-  const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>('');
   const isMe = (id: string) => id === user?._id;
 
   function makePairs(arr: any) {
@@ -112,7 +112,7 @@ const FeedMomentsSearchScreen = () => {
     return pairs;
   }
 
-  const handleCategorySelect = (categoryId: string) => {
+  const handleCategorySelect = (categoryId: string | null) => {
     setSelectedCategoryId(categoryId);
   };
 

@@ -58,6 +58,7 @@ import ProductDetail from '../modules/restaurants/screens/ProductDetail';
 import MyCart from '../modules/restaurants/screens/MyCart';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
+import ShoppingSearchScreen from '../modules/feed/screens/ShoppingSearchScreen';
 import { setChannelName, setIsDeepLink, setStreamRole, setStreamToken } from '../store/golive';
 import ProductDetailScreen from '../modules/feed/screens/ProductDetailScreen';
 import { ShopActivity } from '../modules/CartActivity/ShopActivityStack';
@@ -511,6 +512,11 @@ export default function MainNavigator({ fcmToken }: any) {
             options={commonOptions}
             name="UnifiedSearch"
             component={FeedMomentsSearchScreen}
+          />
+          <MainStack.Screen
+            options={commonOptions}
+            name="ShoppingSearch"
+            component={ShoppingSearchScreen}
           />
           <MainStack.Screen
             options={commonOptions}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Text } from 'react-native';
@@ -17,6 +17,36 @@ const formatViewCount = (count: number) => {
 };
 
 export default function SearchVideo({ postMedia, postUsers, post, navigation }: any) {
+  const media = postMedia?.[0];
+  const placeholderColor = '#d9d9d9';
+  const [loadFailed, setLoadFailed] = useState(false);
+  const hasImage = !!(media?.mediaId || post?.thumbnail?.mediaId);
+
+  const renderMediaContent = () => {
+    if (hasImage && !loadFailed) {
+      const sourceUri = media?.mediaType?.includes('video')
+        ? post?.thumbnail?.mediaId
+        : media?.mediaId;
+
+      return (
+        <Image
+          source={{ uri: sourceUri }}
+          resizeMode="cover"
+          className="w-[100%] h-[240px]"
+          style={{ backgroundColor: placeholderColor }}
+          onError={() => setLoadFailed(true)}
+        />
+      );
+    }
+
+    // Fallback placeholder so empty posts don't appear as blank white tiles
+    return (
+      <View className="w-[100%] h-[240px] items-center justify-center" style={{ backgroundColor: placeholderColor }}>
+        <Ionicons name="image-outline" size={32} color="#9ca3af" />
+      </View>
+    );
+  };
+
   return (
     <TouchableOpacity
       className="w-[49.8%] mb-1"
@@ -27,24 +57,8 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
         }
       }}
     >
-      <View className="relative w-[100%] h-[240px]">
-        {postMedia[0]?.mediaType?.includes('video') ? (
-          <Image
-            source={{
-              uri: post?.thumbnail?.mediaId,
-            }}
-            resizeMode="cover"
-            className="w-[100%] h-[240px]"
-          />
-        ) : (
-          <Image
-            source={{
-              uri: postMedia[0]?.mediaId,
-            }}
-            resizeMode="cover"
-            className="w-[100%] h-[240px]"
-          />
-        )}
+      <View className="relative w-[100%] h-[240px]" style={{ backgroundColor: placeholderColor }}>
+        {renderMediaContent()}
         <View className="flex-row bottom-9 p-1 bg-opacity-50 justify-between items-center">
           <Text className="text-white font-Regular text-[12px] px-1">
             @{postUsers ? postUsers[0]?.userName : ''}

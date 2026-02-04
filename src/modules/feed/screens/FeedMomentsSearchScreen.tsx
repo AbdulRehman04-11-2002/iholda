@@ -98,6 +98,24 @@ const FeedMomentsSearchScreen = () => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>('');
   const isMe = (id: string) => id === user?._id;
 
+  const isUserItem = (item: any) =>
+    item &&
+    item._id &&
+    (item.userName !== undefined || item.firstName !== undefined) &&
+    !item.post &&
+    !item.merchant &&
+    !item.brand &&
+    !item.categoryDetails &&
+    item.metPeopleCount !== undefined;
+
+  const getUserDisplayName = (item: any) => {
+    if (!item) return '';
+    if (item.userName) return item.userName;
+    return `${item.firstName || ''} ${item.lastName || ''}`.trim();
+  };
+
+  const isRenderableUser = (item: any) => isUserItem(item) && !isMe(item._id) && !!getUserDisplayName(item);
+
   function makePairs(arr: any) {
     if (!arr || !Array.isArray(arr)) return [];
 
@@ -160,23 +178,11 @@ const FeedMomentsSearchScreen = () => {
         })
         .filter(item => item != null);
 
-      // Apply user detection criteria consistently
-      const users = allData
-        .filter(
-          item =>
-            item &&
-            item._id &&
-            (item.userName !== undefined || item.firstName !== undefined) &&
-            !item.post &&
-            !item.merchant &&
-            !item.brand &&
-            !item.categoryDetails &&
-            item.metPeopleCount !== undefined
-        )
-        .slice(0, 5);
+      // Apply user detection criteria consistently and drop non-renderable users (e.g. current user or missing name)
+      const users = allData.filter(isRenderableUser).slice(0, 5);
 
       // Extract non-user content
-      const nonUsers = allData.filter(item => item && !users.some(user => user._id === item._id));
+      const nonUsers = allData.filter(item => item && !isRenderableUser(item));
 
       // Set state with consistent data organization
       setTopUsers(users);
@@ -189,15 +195,7 @@ const FeedMomentsSearchScreen = () => {
     if (!item) return null;
 
     // Better type detection with more specific checks
-    const isUser =
-      item &&
-      item._id &&
-      (item.userName !== undefined || item.firstName !== undefined) &&
-      !item.post &&
-      !item.merchant &&
-      !item.brand &&
-      !item.categoryDetails && // Ensure shopping items don't get categorized as users
-      !item.text; // Ensure posts don't get categorized as users
+    const isUser = isUserItem(item) && !item.text; // Ensure posts don't get categorized as users
 
     const isRestaurant = item && (item.merchant || (item.name && item.averageRating !== undefined));
 
@@ -244,11 +242,7 @@ const FeedMomentsSearchScreen = () => {
     }
 
     // Generate a clean display name for users
-    const displayName = isUser
-      ? item.userName || `${item.firstName || ''} ${item.lastName || ''}`.trim()
-      : '';
-
-    if (isUser && !displayName) return null;
+    const displayName = isUser ? getUserDisplayName(item) : '';
 
     // Return appropriate component based on entity type
     if (isRestaurant) {
@@ -266,7 +260,9 @@ const FeedMomentsSearchScreen = () => {
       );
     } else if (isUser) {
       // Skip rendering current user
-      return isMe(item._id) ? null : (
+      if (!isRenderableUser(item)) return null;
+
+      return (
         <UserItem
           onPress={() => {
             dispatch(setOtherUserProfileId(item._id));
@@ -345,22 +341,10 @@ const FeedMomentsSearchScreen = () => {
           .filter(item => item != null);
 
         // Use the exact same criteria for user detection
-        const users = allData
-          .filter(
-            item =>
-              item &&
-              item._id &&
-              (item.userName !== undefined || item.firstName !== undefined) &&
-              !item.post &&
-              !item.merchant &&
-              !item.brand &&
-              !item.categoryDetails &&
-              item.metPeopleCount !== undefined
-          )
-          .slice(0, 5);
+        const users = allData.filter(isRenderableUser).slice(0, 5);
 
         // Extract non-user content with the same criteria as initial load
-        const nonUsers = allData.filter(item => item && !users.some(user => user._id === item._id));
+        const nonUsers = allData.filter(item => item && !isRenderableUser(item));
 
         // Maintain the same data structure and order after refresh
         setTopUsers(users);
@@ -396,25 +380,10 @@ const FeedMomentsSearchScreen = () => {
             .filter(item => item != null);
 
           // Apply the same user detection criteria
-          const newUsers = newAllData.filter(
-            item =>
-              item &&
-              item._id &&
-              (item.userName !== undefined || item.firstName !== undefined) &&
-              !item.post &&
-              !item.merchant &&
-              !item.brand &&
-              !item.categoryDetails &&
-              item.metPeopleCount !== undefined
-          );
+          const newUsers = newAllData.filter(isRenderableUser);
 
           // Extract non-user content using the same criteria
-          const newNonUsers = newAllData.filter(
-            item =>
-              item &&
-              !newUsers.some(user => user._id === item._id) &&
-              !topUsers.some(user => user._id === item._id)
-          );
+          const newNonUsers = newAllData.filter(item => item && !isRenderableUser(item));
 
           // Update state while maintaining separation between users and content
           if (newUsers.length > 0) {
@@ -480,10 +449,10 @@ const FeedMomentsSearchScreen = () => {
     // Handle data based on selected tab
     if (searchType.slug === 'all') {
       // For 'all' tab, ensure we maintain the separation between users and content
-      const validUsers = [...topUsers].filter(user => user);
+      const validUsers = topUsers.filter(isRenderableUser);
 
       // For content, use shuffledData directly without re-shuffling
-      const validContent = shuffledData.filter(item => item);
+      const validContent = shuffledData.filter(item => item && !isRenderableUser(item));
 
       // First return all users individually, then return paired content
       // This maintains the structure where users are shown at the top, followed by other content

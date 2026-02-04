@@ -1,62 +1,68 @@
 import React, { useCallback } from 'react';
-import { Text, TouchableOpacity, View, Pressable, FlatList, Image } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  Pressable,
+  FlatList,
+  Image,
+  ActivityIndicator,
+} from 'react-native';
 import Modal from 'react-native-modal';
 import Icons from '../../../components/Icons';
 import { useNavigation } from '@react-navigation/native';
+import { useUserOrdersByRestaurantQuery } from '../../../services/cart/cart.query';
+
+const DEFAULT_IMAGE = 'https://i.ibb.co/TRtHRG3/Untitled.png';
 
 const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
   const navigation: any = useNavigation();
+  const restaurantId = restaurantData?._id;
+  const { data: orders = [], isLoading } = useUserOrdersByRestaurantQuery(
+    restaurantId,
+    isPastOrder && !!restaurantId
+  );
 
   const handleSkip = () => {
     setIsPastOrder(false);
     navigation.navigate('AddReview', { restaurantId: restaurantData?._id });
   };
 
-  const data = [
-    {
-      id: 1,
-      name: 'Stew beef curry with spinach',
-      imageUrl: require('../../../../assets/images/shirtimg.png'),
-    },
-    {
-      id: 2,
-      name: 'Stew beef curry with spinach',
-      imageUrl: require('../../../../assets/images/food.png'),
-    },
-    {
-      id: 3,
-      name: 'Stew beef curry with spinach',
-      imageUrl: require('../../../../assets/food.jpg'),
-    },
-    {
-      id: 4,
-      name: 'Stew beef curry with spinach',
-      imageUrl: require('../../../../assets/images/food.png'),
-    },
-    {
-      id: 5,
-      name: 'Stew beef curry with spinach',
-      imageUrl: require('../../../../assets/food.jpg'),
-    },
-    // Add more items as needed
-  ];
+  const handleSelectOrder = (orderId: string) => {
+    setIsPastOrder(false);
+    navigation.navigate('AddReview', { restaurantId: restaurantData?._id, orderId });
+  };
 
   const renderItem = useCallback(
-    ({ item }: any) => (
-      <View className="flex-row py-3 rounded-lg px-2 mt-4 items-center justify-between pr-4">
-        <View className="flex-row items-center">
-          <Image
-            // source={{ uri: item.imageUrl }} // Use imageUrl from the data
-            source={item.imageUrl}
-            style={{ borderRadius: 5 }}
-            className="h-[70px] w-[65px] ml-2 "
-            resizeMode="cover"
-          />
-          <Text className="text-[#000] font-normal text-[12px] tracking-[0.2px] ml-4">
-            {item.name} {/* Use name from the data */}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-2">
+    ({ item }: { item: any }) => {
+      const firstItem = item?.items?.[0];
+      const imageUri = firstItem?.photo ?? DEFAULT_IMAGE;
+      const displayName =
+        item?.items?.length > 1
+          ? `${firstItem?.name ?? 'Order'} +${item.items.length - 1} more`
+          : firstItem?.name ?? `Order #${item?.orderNumber ?? item?._id}`;
+
+      return (
+        <View className="flex-row py-3 rounded-lg px-2 mt-4 items-center justify-between pr-4">
+          <View className="flex-row items-center flex-1">
+            <Image
+              source={{ uri: imageUri }}
+              style={{ borderRadius: 5 }}
+              className="h-[70px] w-[65px] ml-2"
+              resizeMode="cover"
+            />
+            <View className="ml-4 flex-1">
+              <Text className="text-[#000] font-normal text-[12px] tracking-[0.2px]">
+                {displayName}
+              </Text>
+              <Text className="text-[#727272] text-[11px] mt-0.5">
+                #{item?.orderNumber} · {item?.amountAfterDiscount ?? item?.amount} {item?.currencyUnit ?? ''}
+              </Text>
+              {item?.orderStatus ? (
+                <Text className="text-[#0A0A0A] text-[10px] mt-0.5">{item.orderStatus}</Text>
+              ) : null}
+            </View>
+          </View>
           <TouchableOpacity
             style={{
               borderColor: 'black',
@@ -65,13 +71,13 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
               paddingHorizontal: 15,
               paddingVertical: 5,
             }}
-            onPress={handleSkip}>
+            onPress={() => handleSelectOrder(item?._id)}>
             <Text className="text-black text-[11.2px]">Select</Text>
           </TouchableOpacity>
         </View>
-      </View>
-    ),
-    [navigation]
+      );
+    },
+    [navigation, restaurantData?._id]
   );
 
   return (
@@ -104,16 +110,27 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
               borderBottomColor: '#E3E3E3',
               borderWidth: 0.5,
               marginTop: 10,
-            }}></View>
-          <View className="mt-10">
-            <FlatList
-              data={data} // Use the data array
-              showsVerticalScrollIndicator={false}
-              keyExtractor={item => item.id.toString()}
-              renderItem={renderItem}
-              onEndReachedThreshold={0.7}
-              contentContainerStyle={{ paddingBottom: 130 }}
-            />
+            }}
+          />
+          <View className="mt-10 flex-1">
+            {isLoading ? (
+              <View className="flex-1 justify-center items-center py-12">
+                <ActivityIndicator size="large" color="#000" />
+              </View>
+            ) : !orders?.length ? (
+              <View className="flex-1 justify-center items-center py-12">
+                <Text className="text-[#727272] text-center">No past orders for this restaurant</Text>
+              </View>
+            ) : (
+              <FlatList
+                data={orders}
+                showsVerticalScrollIndicator={false}
+                keyExtractor={item => item._id}
+                renderItem={renderItem}
+                onEndReachedThreshold={0.7}
+                contentContainerStyle={{ paddingBottom: 130 }}
+              />
+            )}
           </View>
         </View>
       </View>

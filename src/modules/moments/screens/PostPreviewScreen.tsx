@@ -74,9 +74,7 @@ const KeyboardAvoid = ({ children }: any) =>
   );
 
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
-  const [caption, setCaption] = useState(
-    'The content description goes..all the documentation at your startup helps your team operate more eff...'
-  );
+  const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [visibility, setVisiblity] = useState('Everyone');
@@ -86,9 +84,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [captionData, setCaptionData] = useState<any>([]);
   console.log('🚀 ~ PostPreviewScreen ~ captionData:', captionData);
   console.log('🚀 ~ PostPreviewScreen ~ hashTagOrMention:', hashTagOrMention);
-  const [textInputValue, setTextInputValue] = useState<any>(
-    'The content description goes..all the documentation at your startup helps your team operate more eff...'
-  );
+  const [textInputValue, setTextInputValue] = useState<any>('');
   // console.log('textinput,', textInputValue);
 
   const [userList, setUserList] = useState<any>([]);
@@ -780,7 +776,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         isVisible={isPostVisibilityVisible}
         setIsVisible={setIsPostVisibilityVisible}
         visibility={visibility}
-        setVisiblity={setVisiblity}
+        setVisiblity={(v: string) => {
+          setVisiblity(v);
+          if (v === 'Everyone') {
+            setSelectedUsers([]);
+          }
+        }}
       />
       <SelectUserBottomModal
         selectedUsers={selectedUsers}

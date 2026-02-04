@@ -11,6 +11,16 @@ export const useUserOrdersQuery = () =>
     },
   });
 
+export const useUserOrdersByRestaurantQuery = (restaurantId: string | undefined, enabled = true) =>
+  useQuery({
+    queryKey: cartKeys.userOrdersByRestaurant(restaurantId),
+    queryFn: async () => {
+      const response: any = await cartApi.getUserOrdersByRestaurant(restaurantId!);
+      return response?.data ?? response;
+    },
+    enabled: !!restaurantId && enabled,
+  });
+
 export const useFriendOrdersQuery = () =>
   useQuery({
     queryKey: cartKeys.friendOrders(),

@@ -10,6 +10,8 @@ import { setDirectPurchase } from '../../../../store/shopping/checkoutslice';
 import { useNavigation } from '@react-navigation/native';
 import CartBagIcon from '../../../../components/CartBagIcon';
 import { toast } from 'sonner-native';
+import { useProductDetailQuery } from '../../../../services/products/products.query';
+import { productsApi } from '../../../../services/products/products.api';
 
 interface Variant {
   _id: string;
@@ -35,8 +37,16 @@ interface ProductModalProps {
 const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }) => {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
+  const [isWishlist, setIsWishlist] = useState(false);
   const dispatch = useDispatch();
   const navigation = useNavigation();
+
+  const productId = product?._id;
+  const { data: productData, refetch } = useProductDetailQuery({
+    productId,
+    enabled: visible && !!productId,
+    gcTime: 0,
+  });
 
   // Organize variants by color and size
   const variantsByColor = useMemo(() => {
@@ -71,6 +81,29 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
     }
   }, [product?.variants]);
 
+  const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
+
+  // Sync quantity when selected variant or stock changes
+  useEffect(() => {
+    if (!selectedVariant) return;
+    const stock = selectedVariant.stock ?? 0;
+    if (stock === 0) {
+      setQuantity(0);
+    } else {
+      setQuantity(prev => (prev > stock ? stock : prev === 0 ? 1 : prev));
+    }
+  }, [selectedVariant?._id, selectedVariant?.stock]);
+
+  // Sync isWishlist from product data when selectedVariant changes
+  useEffect(() => {
+    if (productData?.wishlist && selectedVariant) {
+      const isInWishlist = productData.wishlist.some(
+        (item: { product: string }) => item.product === selectedVariant._id
+      );
+      setIsWishlist(isInWishlist);
+    }
+  }, [productData?.wishlist, selectedVariant?._id]);
+
   // Handle color selection
   const handleColorSelect = (color: string) => {
     const variants = variantsByColor[color];
@@ -89,35 +122,111 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
     }
   };
 
-  const handleAddToCart = () => {
+  const handleWishlist = async () => {
     if (!selectedVariant) {
-      toast.error('Please select a variant');
+      toast.error('Please select a variant', {
+        description: 'You need to select color and size before adding to wishlist',
+      });
       return;
     }
-    
+    try {
+      const wishlistItem = productData?.wishlist?.find(
+        (item: { product: string }) => item.product === selectedVariant._id
+      );
+      const isInWishlist = !!wishlistItem;
+      if (isInWishlist && wishlistItem) {
+        const response = await productsApi.removeFromWishList(wishlistItem._id);
+        if (response.status) {
+          setIsWishlist(false);
+          toast.success('Product removed from wishlist');
+        } else {
+          const msg = (response as { message?: string }).message;
+          toast.error(
+            typeof msg === 'string' && msg?.trim?.() ? msg : 'Failed to remove from wishlist'
+          );
+        }
+      } else {
+        const response = await productsApi.addToWishList(selectedVariant._id);
+        if (response.status) {
+          setIsWishlist(true);
+          toast.success('Product added to wishlist');
+        } else {
+          const msg = (response as { message?: string }).message;
+          toast.error(
+            typeof msg === 'string' && msg?.trim?.() ? msg : 'Failed to add to wishlist'
+          );
+        }
+      }
+      refetch();
+    } catch (error) {
+      console.error('Wishlist error:', error);
+      toast.error('Something went wrong');
+    }
+  };
+
+  const handleAddToCart = async () => {
+    if (!selectedVariant) {
+      toast.error('Please select a variant', {
+        description: 'You need to select color and size before adding to cart',
+      });
+      return;
+    }
+    if (isOutOfStock) {
+      toast.error('Out of stock', {
+        description: 'This variant is currently unavailable. Please choose another.',
+      });
+      return;
+    }
     dispatch(addToCart({
       product,
       variant: selectedVariant,
-      quantity
+      quantity,
     }));
+    toast.success('Item added to cart', {
+      description: 'You can view it in your cart',
+    });
+    if (productData?.wishlist && selectedVariant) {
+      const wishlistItem = productData.wishlist.find(
+        (item: { product: string }) => item.product === selectedVariant._id
+      );
+      if (wishlistItem?._id) {
+        try {
+          const response = await productsApi.removeFromWishList(wishlistItem._id);
+          if (response.status) {
+            setIsWishlist(false);
+            refetch();
+          }
+        } catch (error) {
+          console.error('Failed to remove wishlist item after add to cart:', error);
+        }
+      }
+    }
   };
 
   const handleOrderNow = () => {
     if (!selectedVariant) {
-      toast.error('Please select a variant');
+      toast.error('Please select a variant', {
+        description: 'You need to select color and size before ordering',
+      });
       return;
     }
-    
+    if (isOutOfStock) {
+      toast.error('Out of stock', {
+        description: 'This variant is currently unavailable. Please choose another.',
+      });
+      return;
+    }
     const productToOrder = {
-      _id: product?._id,
-      name: product?.name,
+      _id: product?._id as string,
+      name: product?.name as string,
       shopId: product?.shop,
       image: selectedVariant?.image?.[0] || product?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200',
       price: selectedVariant.price,
       quantity,
       size: selectedVariant.size,
       color: selectedVariant.color,
-      variantId: selectedVariant._id
+      variantId: selectedVariant._id,
+      selected: true,
     };
     
     dispatch(setDirectPurchase(productToOrder));
@@ -174,19 +283,28 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
 
             {/* Quantity Selector */}
             <View className="flex-row items-center justify-end mb-2 -mx-2">
-              <TouchableOpacity 
-                onPress={() => quantity > 1 && setQuantity(quantity - 1)}
-                className="w-8 h-8 bg-gray-100 rounded-full items-center justify-center"
+              <TouchableOpacity
+                onPress={() => !isOutOfStock && quantity > 1 && setQuantity(quantity - 1)}
+                disabled={isOutOfStock}
+                className={`w-8 h-8 bg-gray-100 rounded-full items-center justify-center ${isOutOfStock ? 'opacity-50' : ''}`}
               >
-               <Icon name='circle-with-minus' size={25} />
+                <Icon name='circle-with-minus' size={25} />
               </TouchableOpacity>
               <Text className="mx-1 text-lg">{quantity}</Text>
-              <TouchableOpacity 
-                onPress={() => setQuantity(quantity + 1)}
-                className="w-8 h-8 bg-gray-100 rounded-full items-center justify-center"
+              <TouchableOpacity
+                onPress={() => {
+                  if (isOutOfStock) return;
+                  const maxQty = selectedVariant?.stock ?? 0;
+                  if (quantity < maxQty) setQuantity(quantity + 1);
+                }}
+                disabled={isOutOfStock}
+                className={`w-8 h-8 bg-gray-100 rounded-full items-center justify-center ${isOutOfStock ? 'opacity-50' : ''}`}
               >
-              <Icon name='circle-with-plus' size={25} />
+                <Icon name='circle-with-plus' size={25} />
               </TouchableOpacity>
+              {isOutOfStock && (
+                <Text className="ml-2 text-sm text-red-500 font-medium">Out of stock</Text>
+              )}
             </View>
 
             {/* Color Selection */}
@@ -229,18 +347,29 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
 
         {/* Bottom Buttons */}
         <View className="flex-row p-3 mt-auto bg-white mx-3 mb-4 rounded-full">
-          <TouchableOpacity className="px-2 border-[#FF04F2] border-[1px] mr-2 py-2 rounded-full items-center">
-            <Favourite height={20} width={20} bgColor='white' borderColor='#FF04F2' innerColor='#FF04F2'/>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            onPress={handleAddToCart}
-            className="flex-1 bg-gray-200 mr-2 py-2 rounded-full items-center"
+          <TouchableOpacity
+            onPress={handleWishlist}
+            className={`px-2 border-[#FF04F2] border-[1px] mr-2 py-2 rounded-full items-center ${isWishlist ? 'bg-[#FF04F2]' : ''}`}
           >
-            <Text>Add to cart</Text>
+            <Favourite
+              height={20}
+              width={20}
+              bgColor={isWishlist ? '#FF04F2' : 'white'}
+              borderColor="#FF04F2"
+              innerColor={isWishlist ? 'white' : '#FF04F2'}
+            />
           </TouchableOpacity>
-          <TouchableOpacity 
+          <TouchableOpacity
+            onPress={handleAddToCart}
+            disabled={isOutOfStock}
+            className={`flex-1 mr-2 py-2 rounded-full items-center ${isOutOfStock ? 'bg-gray-300 opacity-60' : 'bg-gray-200'}`}
+          >
+            <Text className={isOutOfStock ? 'text-gray-500' : ''}>Add to cart</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
             onPress={handleOrderNow}
-            className="flex-1 bg-red-500 ml-2 py-2 rounded-full items-center"
+            disabled={isOutOfStock}
+            className={`flex-1 ml-2 py-2 rounded-full items-center ${isOutOfStock ? 'bg-red-300 opacity-60' : 'bg-red-500'}`}
           >
             <Text className="text-white">Order now</Text>
           </TouchableOpacity>

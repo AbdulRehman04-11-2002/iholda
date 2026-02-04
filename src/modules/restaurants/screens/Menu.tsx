@@ -1,21 +1,28 @@
-import { Image, ScrollView, View } from 'react-native';
-import Antdesign from 'react-native-vector-icons/AntDesign';
+import { ScrollView, View } from 'react-native';
 import { Text } from 'react-native';
-import { text } from '../../../theme/text';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import MenuItem from './MenuItem';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 
 interface Props {
   id: string;
+  cartBarVisible?: boolean;
 }
 
-const Menu = ({ id }: Props) => {
+const CART_BAR_HEIGHT = 69 + 24;
+
+const Menu = ({ id, cartBarVisible }: Props) => {
   const { data } = useRestaurantMenuQuery(id);
-  const menus = data?.data?.cartpoMenus || [];
+  const menus = data?.data?.products ?? [];
   return (
     <View className="flex-1">
-      <ScrollView style={{ backgroundColor: '#fff', paddingTop: 20, paddingHorizontal: 18 }}>
+      <ScrollView
+        style={{
+          backgroundColor: '#fff',
+          paddingTop: 20,
+          paddingHorizontal: 18,
+          paddingBottom: cartBarVisible ? CART_BAR_HEIGHT : 0,
+        }}
+      >
         {/* {menus.length > 0 ? (
         menus.map((item: any, i: number) => (
           <View
@@ -76,7 +83,7 @@ const Menu = ({ id }: Props) => {
         <View className="flex-row flex-wrap justify-between">
           {menus.length > 0 &&
             menus?.map((item: any) => {
-              return <MenuItem item={item} key={item?.id} />;
+              return <MenuItem item={item} key={item?._id} />;
             })}
         </View>
       </ScrollView>

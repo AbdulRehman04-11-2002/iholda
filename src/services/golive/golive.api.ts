@@ -41,7 +41,7 @@ export const goLiveApi = {
     return response.data;
   },
   shareLive: async ({ channelName, receiver }: { channelName: string; receiver: string }) => {
-    const response = await api.post('/goLive/share-live-stream', { channelName, receiver });
+    const response = await api.post('/golive/share-live-stream', { channelName, receiver });
     return response.data;
   },
   invitCoHost: async ({ channelName, receiver }: { channelName: string; receiver: string }) => {

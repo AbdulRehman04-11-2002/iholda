@@ -17,7 +17,7 @@ const Discount = ({ navigation }: any) => {
               onPress={() => navigation.goBack()}
             />
           }
-          ShowBackText="Back"
+          showBackText="Back"
           centerComponent={
             <Text className="font-semibold text-[16px] leading-[22] text-black">Discount</Text>
           }

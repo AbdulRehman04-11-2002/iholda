@@ -1,7 +1,18 @@
 import React from 'react';
-import { FlatList, Image, Modal, Text, TouchableOpacity, View, Dimensions } from 'react-native';
+import {
+  FlatList,
+  Image,
+  Modal,
+  Text,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
+  Dimensions,
+} from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
-import { getImageLink } from '../helpers/imageHelpers';
+import AntDesign from 'react-native-vector-icons/AntDesign';
+
+const DEFAULT_IMAGE = 'https://i.ibb.co/TRtHRG3/Untitled.png';
 
 type Props = {
   visible: boolean;
@@ -21,9 +32,21 @@ const FoodProductModal = ({
   const screenWidth = Dimensions.get('window').width;
 
   return (
-    <Modal visible={visible} onRequestClose={setIsVisible} transparent>
-      <View className="flex-1 justify-end items-center pb-[78px] bg-[#00000080]">
-        <Animated.View className="w-full" entering={SlideInDown}>
+    <Modal visible={visible} onRequestClose={() => setIsVisible(false)} transparent>
+      <View className="flex-1 justify-end items-center pb-[78px]">
+        <TouchableWithoutFeedback onPress={() => setIsVisible(false)}>
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(0,0,0,0.5)',
+            }}
+          />
+        </TouchableWithoutFeedback>
+        <Animated.View className="w-full" entering={SlideInDown} pointerEvents="box-none">
           <FlatList
             data={foodData}
             keyExtractor={(item, index) => item?._id}
@@ -34,10 +57,19 @@ const FoodProductModal = ({
               return (
                 <View
                   style={{ width: screenWidth - 40 }}
-                  className={`p-[20px] bg-white rounded-[18.75px] mx-[10px]`}>
+                  className="p-[20px] bg-white rounded-[18.75px] mx-[10px]">
+                  <TouchableOpacity
+                    onPress={() => setIsVisible(false)}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    style={{ position: 'absolute', top: 12, right: 12, zIndex: 10 }}
+                    className="w-9 h-9 rounded-full bg-[#E5E5E5] justify-center items-center">
+                    <AntDesign name="close" size={18} color="#333" />
+                  </TouchableOpacity>
                   <View className="flex-row items-center justify-between">
                     <Image
-                      source={{ uri: getImageLink(item?.photos?.[0]?.mediaId) }}
+                      source={{
+                        uri: item?.variants?.[0]?.image?.[0] ?? DEFAULT_IMAGE,
+                      }}
                       className="w-[86.21px] h-[91px] rounded-[3.75px] border border-white"
                     />
                     <View className="ml-[7.66px] justify-center gap-[5.75px]">
@@ -74,7 +106,7 @@ const FoodProductModal = ({
                       </View>
                     </View>
                   </View>
-                  <View className="flex-row justify-center items-center pt-[44px] gap-[23px]">
+                  <View className="flex-row justify-center items-center pt-[20px] gap-[12px]">
                     <TouchableOpacity
                       onPress={() =>
                         // setIsVisible(false)
@@ -85,8 +117,8 @@ const FoodProductModal = ({
                           }
                         }
                       }
-                      className="px-[35px] py-[15px] justify-center items-center rounded-[36.45px] bg-[#707070]">
-                      <Text className="text-[12.99px] leading-[29.9] font-medium text-white tracking-[0.65px]">
+                      className="px-[20px] py-[10px] justify-center items-center rounded-[20px] bg-[#707070]">
+                      <Text className="text-[13px] font-medium text-white">
                         Remove item
                       </Text>
                     </TouchableOpacity>
@@ -100,8 +132,8 @@ const FoodProductModal = ({
                           }
                         }
                       }
-                      className="px-[50px] py-[15px] justify-center items-center rounded-[36.45px] bg-[#30C04F]">
-                      <Text className="text-[12.99px] leading-[29.9] font-medium text-white tracking-[0.65px]">
+                      className="px-[24px] py-[10px] justify-center items-center rounded-[20px] bg-[#30C04F]">
+                      <Text className="text-[13px] font-medium text-white">
                         Display
                       </Text>
                     </TouchableOpacity>

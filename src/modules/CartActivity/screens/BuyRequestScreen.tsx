@@ -73,13 +73,15 @@ const BuyRequestScreen = () => {
   const BuyRequestItem = ({ item }) => {
     const [expanded, setExpanded] = useState(false);
     const product = item.variants.product;
+    const imageUri =
+      item.variants?.image?.[0] || product?.image?.[0] || 'https://picsum.photos/200';
 
     return (
       <View className="flex-1 bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start pt-2">
         <View className="flex-row">
           <Image
             resizeMode="cover"
-            source={{ uri: product.image || 'https://picsum.photos/200' }}
+            source={{ uri: imageUri }}
             className="w-[142px] h-full rounded-l-xl"
           />
           <View className="flex-1 px-3 py-3 justify-between">

@@ -173,9 +173,6 @@ export const useSignInActions = () => {
               message?.toLowerCase?.().includes('invalid') ? 'Invalid Password' : String(message)
             );
             setModalVisible(true);
-            // if(err.message.includes('Invalid password')){
-
-            // }
           }
         },
       }

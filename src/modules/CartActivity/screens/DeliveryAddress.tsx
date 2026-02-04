@@ -1,10 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, ScrollView } from 'react-native';
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Image,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import Info from 'react-native-vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';
+import Geolocation from 'react-native-geolocation-service';
 import { useDeliveryAddress } from '../hooks/useDeliveryAddress';
+import type { Address, PickupLocation } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
+import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
+import { locationPermission } from '../../../utils/permissions';
 
 const DeliveryAddressScreen = () => {
   const navigation = useNavigation();
@@ -24,34 +36,73 @@ const DeliveryAddressScreen = () => {
   const [city, setCity] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isDefault, setIsDefault] = useState(false);
+
+  // Inline validation errors (keyed by field name)
+  const [errors, setErrors] = useState<Record<string, string>>({});
   
   // Selection state
   const [selectedOption, setSelectedOption] = useState<string | null>(
     delivery.type === 'address' ? 'address' : 
     delivery.type === 'pickup' ? `pickup-${delivery.selectedPickupId}` : null
   );
-  
-  // Pickup locations (could be fetched from an API)
-  const pickupLocations = [
-    {
-      id: 1,
-      name: 'Cartpo seller name',
-      type: 'Restaurant',
-      location: 'S905-Buea',
-      hours: 'Open • Closes 22:00',
-      image: 'https://via.placeholder.com/150'
-    },
-    {
-      id: 2,
-      name: 'Cartpo seller',
-      type: 'Restaurant',
-      location: 'S9',
-      hours: 'Open • Closes',
-      image: 'https://via.placeholder.com/150'
-    }
-  ];
 
-  // Pre-fill form with existing address if editing
+  // User location for nearby restaurants
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const getLocation = () =>
+      new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
+        Geolocation.getCurrentPosition(
+          (position) => resolve(position.coords),
+          reject,
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        );
+      });
+    locationPermission()
+      .then(() => getLocation())
+      .then((c) => {
+        if (!cancelled) setCoords(c);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const nearbyQuery = useNearbyRestaurantsQuery({
+    latitude: coords?.latitude,
+    longitude: coords?.longitude,
+    enabled: !!coords?.latitude && !!coords?.longitude,
+  });
+
+  const rawShops = nearbyQuery.data?.data?.cartpoShops ?? [];
+
+  const pickupLocations: PickupLocation[] = useMemo(() => {
+    return rawShops.map((shop: any, index: number) => {
+      const imageUri =
+        typeof shop?.coverImage === 'string'
+          ? shop.coverImage
+          : Array.isArray(shop?.photos) && typeof shop.photos[0] === 'string'
+            ? shop.photos[0]
+            : 'https://via.placeholder.com/150';
+      const opening = shop?.opening;
+      const hours =
+        opening && typeof opening.to === 'string'
+          ? `Open • Closes ${opening.to}`
+          : 'Open';
+      return {
+        id: index,
+        name: shop?.name ?? 'Restaurant',
+        type: shop?.type ?? 'Restaurant',
+        location: shop?.address ?? '',
+        hours,
+        image: imageUri,
+      };
+    });
+  }, [rawShops]);
+
+  // Pre-fill form with existing address if editing (no default phone number)
   useEffect(() => {
     if (delivery.type === 'address' && delivery.addressDetails) {
       const details = delivery.addressDetails;
@@ -61,34 +112,44 @@ const DeliveryAddressScreen = () => {
       setPostalCode(details.postalCode || '');
       setPhoneNumber(details.phoneNumber || '');
       setIsDefault(details.isDefault || false);
-    } else {
-      // Set default phone number from user profile (could be fetched)
-      setPhoneNumber('+44 767497998');
     }
   }, [delivery]);
 
-  const validateForm = () => {
-    if (!addressLine1) {
-      toast.error('Please enter your address');
-      return false;
+  const clearFieldError = (field: string) => {
+    setErrors(prev => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateForm = (): boolean => {
+    const next: Record<string, string> = {};
+
+    const trimmedAddress = addressLine1.trim();
+    if (!trimmedAddress) {
+      next.addressLine1 = 'Please enter your address';
     }
-    
-    if (!city) {
-      toast.error('Please enter your city');
-      return false;
+
+    const trimmedCity = city.trim();
+    if (!trimmedCity) {
+      next.city = 'Please enter your town or city';
     }
-    
-    if (!postalCode) {
-      toast.error('Please enter your postal code');
-      return false;
+
+    const trimmedPostal = postalCode.trim();
+    if (!trimmedPostal) {
+      next.postalCode = 'Please enter your postal code';
     }
-    
-    if (!phoneNumber) {
-      toast.error('Please enter your phone number');
-      return false;
+
+    const trimmedPhone = phoneNumber.trim().replace(/\s/g, '');
+    if (!trimmedPhone) {
+      next.phoneNumber = 'Please enter your phone number';
+    } else if (!/^\+?[\d\s-]{10,20}$/.test(trimmedPhone)) {
+      next.phoneNumber = 'Enter a valid phone number (e.g. +44 7700 900000)';
     }
-    
-    return true;
+
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
   const handleConfirm = () => {
@@ -123,7 +184,7 @@ const DeliveryAddressScreen = () => {
   };
 
   // Render a saved address item
-  const renderSavedAddress = (address) => (
+  const renderSavedAddress = (address: Address) => (
     <TouchableOpacity
       key={address.id}
       className="border border-gray-200 rounded-lg p-3 mb-3"
@@ -177,46 +238,57 @@ const DeliveryAddressScreen = () => {
             <Text className="mb-1 text-sm font-medium">Address line 1</Text>
             <TextInput
               placeholderTextColor={'gray'}
-              className="border border-gray-300 rounded-md p-3 text-base text-black"
+              className={`border rounded-md p-3 text-base text-black ${errors.addressLine1 ? 'border-red-500' : 'border-gray-300'}`}
               value={addressLine1}
-              onChangeText={setAddressLine1}
+              onChangeText={(t) => { setAddressLine1(t); clearFieldError('addressLine1'); }}
               placeholder="Street address"
             />
+            {errors.addressLine1 ? (
+              <Text className="mt-1 text-sm text-red-500">{errors.addressLine1}</Text>
+            ) : null}
           </View>
-        
-          
+
           <View className="mb-3">
             <Text className="mb-1 text-sm font-medium">Postal code</Text>
             <TextInput
               placeholderTextColor={'gray'}
-              className="border border-gray-300 rounded-md p-3 text-base text-black"
-              placeholder="Input"
+              className={`border rounded-md p-3 text-base text-black ${errors.postalCode ? 'border-red-500' : 'border-gray-300'}`}
+              placeholder="Postal code"
               value={postalCode}
-              onChangeText={setPostalCode}
+              onChangeText={(t) => { setPostalCode(t); clearFieldError('postalCode'); }}
             />
+            {errors.postalCode ? (
+              <Text className="mt-1 text-sm text-red-500">{errors.postalCode}</Text>
+            ) : null}
           </View>
-          
+
           <View className="mb-3">
             <Text className="mb-1 text-sm font-medium">Town/City</Text>
             <TextInput
               placeholderTextColor={'gray'}
-              className="border border-gray-300 rounded-md p-3 text-base text-black"
-              placeholder="Input"
+              className={`border rounded-md p-3 text-base text-black ${errors.city ? 'border-red-500' : 'border-gray-300'}`}
+              placeholder="Town or city"
               value={city}
-              onChangeText={setCity}
+              onChangeText={(t) => { setCity(t); clearFieldError('city'); }}
             />
+            {errors.city ? (
+              <Text className="mt-1 text-sm text-red-500">{errors.city}</Text>
+            ) : null}
           </View>
-          
+
           <View className="mb-3">
             <Text className="mb-1 text-sm font-medium">Confirm phone number</Text>
             <TextInput
               placeholderTextColor={'gray'}
-              className="border border-gray-300 rounded-md p-3 text-base text-black"
+              className={`border rounded-md p-3 text-base text-black ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`}
               value={phoneNumber}
-              onChangeText={setPhoneNumber}
-              placeholder="+44 000000000"
+              onChangeText={(t) => { setPhoneNumber(t); clearFieldError('phoneNumber'); }}
+              placeholder="e.g. +44 7700 900000"
               keyboardType="phone-pad"
             />
+            {errors.phoneNumber ? (
+              <Text className="mt-1 text-sm text-red-500">{errors.phoneNumber}</Text>
+            ) : null}
           </View>
           
           {/* <View className="mb-6 flex-row items-center">
@@ -244,32 +316,73 @@ const DeliveryAddressScreen = () => {
               <Info size={16} name='info' />
             </View>
           </View>
-          
-          <View className="flex-row mb-6 space-x-2">
-            {pickupLocations.map((location) => (
-              <TouchableOpacity 
-                key={location.id}
-                className="border border-gray-200 rounded-lg flex-1"
-                onPress={() => setSelectedOption(`pickup-${location.id}`)}
-              >
-                <View className="relative">
-                  <Image 
-                    source={{ uri: location.image }} 
-                    className="h-32 w-full rounded-t-lg"
-                  />
-                  <View className="absolute right-2 top-2">
-                    <View className={`h-6 w-6 rounded-full border ${selectedOption === `pickup-${location.id}` ? 'bg-blue-500 border-white' : 'bg-white border-gray-300'}`} />
-                  </View>
-                </View>
-                <View className="p-2">
-                  <Text className="font-medium">{location.name}</Text>
-                  <Text className="text-sm text-gray-500">Type • {location.type}</Text>
-                  <Text className="text-sm text-gray-500">Location • {location.location}</Text>
-                  <Text className="text-sm text-green-600">{location.hours}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
+
+          {nearbyQuery.isLoading || nearbyQuery.isFetching ? (
+            <View className="flex-row mb-6 items-center justify-center py-8">
+              <ActivityIndicator size="small" />
+              <Text className="ml-2 text-gray-500">Loading nearby restaurants...</Text>
+            </View>
+          ) : pickupLocations.length === 0 ? (
+            <View className="mb-6 py-6">
+              <Text className="text-sm text-gray-500 text-center">
+                No nearby pickup locations found. Enter an address above or enable location to see options.
+              </Text>
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 24 }}
+              className="mb-6"
+            >
+              {pickupLocations.map((location) => {
+                const isSelected = selectedOption === `pickup-${location.id}`;
+                return (
+                  <TouchableOpacity
+                    key={location.id}
+                    className="w-[180px] mr-3 border border-gray-200 rounded-lg overflow-hidden bg-white"
+                    activeOpacity={0.8}
+                    onPress={() => setSelectedOption(`pickup-${location.id}`)}
+                  >
+                    <View className="relative w-[180px] h-32">
+                      <Image
+                        source={{ uri: location.image }}
+                        className="w-[180px] h-32 bg-gray-100"
+                        resizeMode="cover"
+                      />
+                      <View className="absolute right-2 top-2 w-6 h-6 justify-center items-center">
+                        <View
+                          className={`w-6 h-6 rounded-full border-2 justify-center items-center ${
+                            isSelected
+                              ? 'bg-black border-black'
+                              : 'bg-white border-gray-400'
+                          }`}
+                        >
+                          {isSelected ? (
+                            <View className="w-2.5 h-2.5 rounded-full bg-white" />
+                          ) : null}
+                        </View>
+                      </View>
+                    </View>
+                    <View className="p-2">
+                      <Text className="text-sm font-semibold text-black mb-0.5" numberOfLines={1}>
+                        {location.name}
+                      </Text>
+                      <Text className="text-xs text-gray-500 mb-0.5" numberOfLines={1}>
+                        Type • {location.type}
+                      </Text>
+                      <Text className="text-xs text-gray-500 mb-0.5" numberOfLines={1}>
+                        Location • {location.location || '—'}
+                      </Text>
+                      <Text className="text-xs text-green-600 mt-0.5" numberOfLines={1}>
+                        {location.hours}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
         </View>
       </ScrollView>
       

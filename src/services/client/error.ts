@@ -2,6 +2,25 @@ import axios from 'axios';
 
 export const UNEXPECTED_ERROR_MESSAGE = 'Unexpected error occured';
 
+export const REVIEW_MERCHANT_ERROR_MESSAGE =
+  'This restaurant is not set up for reviews yet. Please try again later.';
+
+const getErrorResponseData = (error: unknown): { statusCode?: number; message?: string } | null => {
+  if (axios.isAxiosError(error)) return (error.response?.data as any) ?? null;
+  return null;
+};
+
+export const isMerchantIdError = (error: unknown): boolean => {
+  const data = getErrorResponseData(error);
+  if (!data) return false;
+  const status500 = data.statusCode === 500;
+  const msg = (data.message ?? '').toLowerCase();
+  return status500 && (msg.includes('merchantid') || msg.includes('merchant id'));
+};
+
+export const getReviewErrorMessage = (error: unknown, fallback = UNEXPECTED_ERROR_MESSAGE): string =>
+  isMerchantIdError(error) ? REVIEW_MERCHANT_ERROR_MESSAGE : getApiErrorMessage(error, fallback);
+
 const asNonEmptyString = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return;
   const trimmed = value.trim();

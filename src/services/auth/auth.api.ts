@@ -123,11 +123,15 @@ export const authApi = {
     referralCode: string;
     accessToken?: string;
   }): Promise<any> => {
-    const response = await api.put(
-      '/user/referral-code',
-      { referralCode: referralCode.toString() },
-      accessToken ? { headers: { accessToken } } : undefined
-    );
-    return response.data;
+    try {
+      const response = await api.put(
+        '/user/referral-code',
+        { referralCode: referralCode.toString() },
+        accessToken ? { headers: { accessToken } } : undefined
+      );
+      return response.data;
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
   },
 };

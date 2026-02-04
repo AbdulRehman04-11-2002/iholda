@@ -142,7 +142,7 @@ export const SendRequestModal = ({
             >
               <Icons.CrossIcon color="#000" />
             </TouchableOpacity>
-            <Text className="text-[15px] font-bold text-black leading-[16] tracking-[0.2]">
+            <Text className="w-1/2 text-center text-[#000] text-[15px] tracking-[0.2px] font-bold">
               Send request
             </Text>
             <View />

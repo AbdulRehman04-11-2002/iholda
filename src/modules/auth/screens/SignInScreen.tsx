@@ -70,7 +70,8 @@ const SignInScreen = () => {
           onPress={() => setShowConfirmationModal(true)}
           customTextClass={text({ type: 'r20', class: 'text-white mb-4' })}
         />
-        <ErrorModal errorText={errorMessage} />
+        {/* Only show ErrorModal when message modal (CustomErrorModal) is not visible - avoids duplicate modals */}
+        <ErrorModal errorText={modalVisible ? undefined : errorMessage} />
         <OtpPhoneConfirmationModal
           phoneNumber={params.email}
           visible={showConfirmationModal}

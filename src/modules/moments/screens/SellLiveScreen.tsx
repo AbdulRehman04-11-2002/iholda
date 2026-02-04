@@ -38,11 +38,13 @@ import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import SwipeButton from '../../../components/SwipeButton';
 import { BrowseItems } from '../components/BrowseItems';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import SendFruit from '../components/SendFruit';
 import { CommentsBubble, ShopIcon } from '../../../../assets';
 import Share from '../../../../assets/svg/Share.svg';
 import AppleWithBg from '../../../../assets/svg/ApplewithBg.svg';
 import Mic from '../../../../assets/svg/Mic.svg';
+import Video from '../../../../assets/svg/VideoLive.svg';
 import Inventory from '../../../../assets/svg/Inventory.svg';
 import Sales from '../../../../assets/svg/Sales.svg';
 import ShoppingBag from '../../../../assets/svg/ShoppingBag.svg';
@@ -53,7 +55,6 @@ import { userCommonInformationSelector, userSelector } from '../../../store/auth
 import socketService from '../../../services/client/Socket';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
-import { getImageLink } from '../helpers/imageHelpers';
 import { goLiveApi } from '../../../services/golive/golive.api';
 import { restaurantsApi } from '../../../services/restaurants/restaurants.api';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
@@ -152,7 +153,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [highlightMenuId, setHighlightMenuId] = useState<string | null>(null);
   const [highlightedItem, setHighlightedItem] = useState<any>(null);
-  const [isMicEnabled, setisMicEnabled] = useState(false);
+  const [isMicEnabled, setisMicEnabled] = useState(true);
+  const [isCameraEnabled, setIsCameraEnabled] = useState(true);
   // Added state to track remote user connection
   const [remoteUserConnected, setRemoteUserConnected] = useState(false);
   console.log('🚀 ~ SellLiveScreen ~ hightlightMenu:', hightlightMenu);
@@ -310,8 +312,12 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           agoraEngineRef.current?.muteLocalAudioStream(true);
           agoraEngineRef.current?.muteLocalVideoStream(true);
         } else {
+          // Host: start with camera and mic on
+          agoraEngineRef.current?.enableLocalVideo(true);
+          agoraEngineRef.current?.muteLocalVideoStream(false);
           agoraEngineRef.current?.muteLocalAudioStream(false);
-          setisMicEnabled(false);
+          setisMicEnabled(true);
+          setIsCameraEnabled(true);
         }
         // Configure video encoder
         agoraEngine.setVideoEncoderConfiguration({
@@ -952,9 +958,22 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       console.log('🚀 ~ followUnfollowUser ~ error:', error);
     }
   };
-  const switchMic = async (state: any) => {
-    agoraEngineRef.current?.muteLocalAudioStream(state);
+  const switchMic = async (state: boolean) => {
+    // Agora: mute(true) = mute, mute(false) = unmute. Our state = "enabled" so pass !state.
+    agoraEngineRef.current?.muteLocalAudioStream(!state);
     setisMicEnabled(state);
+  };
+
+  const switchCamera = (state: boolean) => {
+    // Use enableLocalVideo to turn camera capture fully on/off (stops camera light when off).
+    // When on: enable capture + publish. When off: stop capture entirely (resource-efficient).
+    if (state) {
+      agoraEngineRef.current?.enableLocalVideo(true);
+      agoraEngineRef.current?.muteLocalVideoStream(false);
+    } else {
+      agoraEngineRef.current?.enableLocalVideo(false);
+    }
+    setIsCameraEnabled(state);
   };
   return (
     <ImageBackground
@@ -980,7 +999,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                 </React.Fragment>
               ) : (
                 <React.Fragment key={0}>
-                  <RtcSurfaceView canvas={{ uid: 0 }} style={styles.videoView} />
+                  {isCameraEnabled ? (
+                    <RtcSurfaceView canvas={{ uid: 0 }} style={styles.videoView} />
+                  ) : (
+                    <View style={[styles.videoView, { backgroundColor: 'black' }]} />
+                  )}
                 </React.Fragment>
               )}
             </>
@@ -1240,17 +1263,28 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
         {!isViewer ? (
           !inputFocus && (
-            <TouchableOpacity
-              onPress={() => {
-                switchMic(!isMicEnabled);
-              }}
-            >
-              {isMicEnabled ? (
-                <Ionicons name="mic-circle-outline" color="white" size={35} />
-              ) : (
-                <Mic />
-              )}
-            </TouchableOpacity>
+            <>
+              <TouchableOpacity
+                onPress={() => {
+                  switchCamera(!isCameraEnabled);
+                }}>
+                {isCameraEnabled ? (
+                  <FontAwesome name="video-camera" color="white" size={32} />
+                ) : (
+                  <Video />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  switchMic(!isMicEnabled);
+                }}>
+                {isMicEnabled ? (
+                  <Ionicons name="mic-circle-outline" color="white" size={35} />
+                ) : (
+                  <Mic />
+                )}
+              </TouchableOpacity>
+            </>
           )
         ) : (
           <TouchableOpacity onPress={() => handleCowriesStream('apple')}>
@@ -1399,7 +1433,12 @@ const ProductsVerticalList = ({
           ...(isDiplay && { borderWidth: 4, borderColor: '#00A423', marginBottom: 5 }),
         }}
       >
-        <Image source={{ uri: getImageLink(item?.photos?.[0]?.mediaId) }} style={styles.image} />
+        <Image
+          source={{
+            uri: item?.variants?.[0]?.image?.[0] ?? 'https://i.ibb.co/TRtHRG3/Untitled.png',
+          }}
+          style={styles.image}
+        />
         <Text style={styles.text}>{`00${index + 1}`}</Text>
       </TouchableOpacity>
     );

@@ -14,6 +14,7 @@ import Input from '../../../components/Input';
 import mime from 'mime';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
+import { createThumbnail } from 'react-native-create-thumbnail';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -32,7 +33,8 @@ import { tokensSelector } from '../../../store/auth/userSelectors';
 import { Platform } from 'react-native';
 import { useCreateRatingMutation } from '../../../services/rating/rating.mutation';
 import { toast } from 'sonner-native';
-import { getApiErrorMessage } from '../../../services/client/error';
+import { getReviewErrorMessage } from '../../../services/client/error';
+import { generateUniqueId } from '../../../utils/helpers';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -59,12 +61,13 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const handlePostRestaurantReview = async () => {
     if (isLoading) return;
     setIsLoading(true);
-
+    console.log('🚀 ~ handlePostRestaurantReview ~ moments:', moments);
     // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
     // const mediaType = moments[0]?.type;
 
     let imageObject, videoObject;
+    let thumbnailResult: { path?: string } | null = null;
 
     const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
 
@@ -79,6 +82,12 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             setPostProgress(progressPercentage - progressPercentage / 2);
           }
         );
+
+        // Create thumbnail for video (same as PostPreviewScreen / SlideRecordScreen)
+        thumbnailResult = await createThumbnail({
+          url: result,
+          timeStamp: 1000,
+        });
 
         // const newVideoUri = 'file://' + mediaUri;
         let newVideoUri = result;
@@ -137,12 +146,20 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     const uploadData = [
       {
-        name: 'media',
+        name: isVideo ? 'media' : 'photo', // Use 'media' for videos, 'photo' for images
         filename: media?.name,
         type: media?.type,
         data: RNFetchBlob.wrap(media?.uri),
       },
     ];
+    if (isVideo && thumbnailResult?.path) {
+      uploadData.push({
+        name: 'thumbnail',
+        filename: thumbnailResult.path?.split('/')?.pop(),
+        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+        data: RNFetchBlob.wrap(thumbnailResult.path),
+      });
+    }
     uploadFile(
       uploadData,
       (d, rId) => {
@@ -160,15 +177,56 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           return;
         }
 
+        const responseData = d?.data?.data;
+        console.log('🚀 ~ handlemedia ~ responseData:', responseData);
+        const firstIfArray = (val: unknown) =>
+          Array.isArray(val) && val.length > 0 ? val[0] : val;
+        const photoUrl = firstIfArray(responseData?.photo) ?? responseData?.photo;
+        const videoUrl = firstIfArray(responseData?.video) ?? responseData?.video;
+        const thumbnailUrl =
+          firstIfArray(responseData?.thumbnail) ?? responseData?.thumbnail;
+
+        // Build media array as [{ mediaType, mediaId }] for image or video
+        const mediaArray: Array<{ mediaType: string; mediaId: string }> = [];
+        if (videoUrl) {
+          mediaArray.push({
+            mediaType: 'video/mp4',
+            mediaId: typeof videoUrl === 'string' ? videoUrl : String(videoUrl),
+          });
+        }
+        if (photoUrl) {
+          mediaArray.push({
+            mediaType: 'image/jpeg',
+            mediaId: typeof photoUrl === 'string' ? photoUrl : String(photoUrl),
+          });
+        }
+        if (mediaArray.length === 0 && (thumbnailUrl ?? responseData?.media)) {
+          const fallback = thumbnailUrl ?? responseData?.media;
+          const url = typeof fallback === 'string' ? fallback : firstIfArray(fallback);
+          if (url) {
+            mediaArray.push({
+              mediaType: 'image/jpeg',
+              mediaId: String(url),
+            });
+          }
+        }
+
         const reqData: any = {
           post: {
-            media: d.data?.data?.media,
+            media: mediaArray,
           },
           star: selectedRating,
           to: restaurantId,
           categories: [selectedCategory],
+          type: 'restaurant',
         };
-
+        if (videoUrl && thumbnailUrl) {
+          reqData.post.thumbnail = {
+            mediaId: typeof thumbnailUrl === 'string' ? thumbnailUrl : String(thumbnailUrl),
+            mediaType: 'image/png',
+          };
+        }
+        console.log('🚀 ~ handlePostRestaurantReview ~ reqData:', reqData);
         if (caption.trim().length) reqData.post['text'] = caption;
 
         setPostProgress(100);
@@ -190,7 +248,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           .catch((err: any) => {
             setIsLoading(false);
             setPostProgress(0);
-            toast.error(getApiErrorMessage(err));
+            toast.error(getReviewErrorMessage(err));
           });
       },
       id,

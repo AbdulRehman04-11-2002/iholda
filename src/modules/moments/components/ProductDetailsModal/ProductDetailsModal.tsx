@@ -23,6 +23,7 @@ import { toast } from 'sonner-native';
 import socketService from '../../../../services/client/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
 import { useProductDetailQuery } from '../../../../services/products/products.query';
+import { productsApi } from '../../../../services/products/products.api';
 
 interface Props {
   isVisible: boolean;
@@ -44,6 +45,7 @@ export const ProductDetailsModal = ({ route }) => {
   console.log(productId, 'prId');
   const [orderSuccessModal, setOrderSuccessModal] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
+  const [isWishlist, setIsWishlist] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [localSelectedUser, setLocalSelectedUser] = useState();
   const [deliveryAddress, setDeliveryAddress] = useState(null);
@@ -78,7 +80,7 @@ export const ProductDetailsModal = ({ route }) => {
   }, [route?.params?.selectedMethod]);
 
   // Fetch product details using React Query
-  const { data: productData, isLoading } = useProductDetailQuery({
+  const { data: productData, isLoading, refetch } = useProductDetailQuery({
     productId,
     enabled: !!productId,
     gcTime: 0,
@@ -91,10 +93,39 @@ export const ProductDetailsModal = ({ route }) => {
     if (firstVariant) setSelectedVariant(firstVariant);
   }, [productData?.variants, selectedVariant]);
 
-  const handleAddToCart = () => {
+  const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
+
+  // Sync quantity when selected variant or stock changes (same as ProductDetailScreen)
+  useEffect(() => {
+    if (!selectedVariant) return;
+    const stock = selectedVariant.stock ?? 0;
+    if (stock === 0) {
+      setQuantity(0);
+    } else {
+      setQuantity(prev => (prev > stock ? stock : prev === 0 ? 1 : prev));
+    }
+  }, [selectedVariant?._id, selectedVariant?.stock]);
+
+  // Sync isWishlist from product data when selectedVariant changes
+  useEffect(() => {
+    if (productData?.wishlist && selectedVariant) {
+      const isInWishlist = productData.wishlist.some(
+        (item: { product: string }) => item.product === selectedVariant._id
+      );
+      setIsWishlist(isInWishlist);
+    }
+  }, [productData?.wishlist, selectedVariant?._id]);
+
+  const handleAddToCart = async () => {
     if (!selectedVariant) {
       toast.error('Please select a variant', {
         description: 'You need to select size before adding to cart',
+      });
+      return;
+    }
+    if (isOutOfStock) {
+      toast.error('Out of stock', {
+        description: 'This variant is currently unavailable. Please choose another.',
       });
       return;
     }
@@ -107,7 +138,27 @@ export const ProductDetailsModal = ({ route }) => {
       })
     );
 
-    toast.success('Item added to cart');
+    toast.success('Item added to cart', {
+      description: 'You can view it in your cart',
+    });
+
+    // If variant was in wishlist, remove it after adding to cart (same as ProductDetailScreen)
+    if (productData?.wishlist && selectedVariant) {
+      const wishlistItem = productData.wishlist.find(
+        (item: { product: string }) => item.product === selectedVariant._id
+      );
+      if (wishlistItem?._id) {
+        try {
+          const response = await productsApi.removeFromWishList(wishlistItem._id);
+          if (response.status) {
+            setIsWishlist(false);
+            refetch();
+          }
+        } catch (error) {
+          console.error('Failed to remove wishlist item after add to cart:', error);
+        }
+      }
+    }
   };
 
   useEffect(() => {
@@ -119,9 +170,59 @@ export const ProductDetailsModal = ({ route }) => {
     setOrderSuccessModal(true);
   };
 
+  const handleWishlist = async () => {
+    if (!selectedVariant) {
+      toast.error('Please select a variant', {
+        description: 'You need to select size before adding to wishlist',
+      });
+      return;
+    }
+    try {
+      const wishlistItem = productData?.wishlist?.find(
+        (item: { product: string }) => item.product === selectedVariant._id
+      );
+      const isInWishlist = !!wishlistItem;
+      if (isInWishlist && wishlistItem) {
+        const response = await productsApi.removeFromWishList(wishlistItem._id);
+        if (response.status) {
+          setIsWishlist(false);
+          toast.success('Product removed from wishlist');
+        } else {
+          toast.error(
+            typeof response?.message === 'string' && response.message?.trim?.()
+              ? response.message
+              : 'Failed to remove from wishlist'
+          );
+        }
+      } else {
+        const response = await productsApi.addToWishList(selectedVariant._id);
+        if (response.status) {
+          setIsWishlist(true);
+          toast.success('Product added to wishlist');
+        } else {
+          toast.error(
+            typeof response?.message === 'string' && response.message?.trim?.()
+              ? response.message
+              : 'Failed to add to wishlist'
+          );
+        }
+      }
+      refetch();
+    } catch (error) {
+      console.error('Wishlist error:', error);
+      toast.error('Something went wrong');
+    }
+  };
+
   const handleOrder = () => {
     if (!selectedVariant) {
       toast.error('Please select a variant, You need to select size before ordering');
+      return;
+    }
+    if (isOutOfStock) {
+      toast.error('Out of stock', {
+        description: 'This variant is currently unavailable. Please choose another.',
+      });
       return;
     }
     if (!localSelectedUser) {
@@ -160,13 +261,14 @@ export const ProductDetailsModal = ({ route }) => {
   };
 
   const handleIncrementQuantity = () => {
-    setQuantity(prev => prev + 1);
+    if (isOutOfStock) return;
+    const maxQty = selectedVariant?.stock ?? 0;
+    if (quantity < maxQty) setQuantity(prev => prev + 1);
   };
 
   const handleDecrementQuantity = () => {
-    if (quantity > 1) {
-      setQuantity(prev => prev - 1);
-    }
+    if (isOutOfStock) return;
+    if (quantity > 1) setQuantity(prev => prev - 1);
   };
 
   // Generate images array for slider from product data
@@ -194,7 +296,11 @@ export const ProductDetailsModal = ({ route }) => {
             </View>
           ) : (
             <ScrollView>
-              <ProductImage images={images} />
+              <ProductImage
+                images={images}
+                onWishlistPress={handleWishlist}
+                isWishlist={isWishlist}
+              />
               <ProductTitle
                 name={productData?.product?.name || 'Product Name'}
                 price={selectedVariant?.price || 0}
@@ -204,6 +310,7 @@ export const ProductDetailsModal = ({ route }) => {
                 quantity={quantity}
                 onIncrement={handleIncrementQuantity}
                 onDecrement={handleDecrementQuantity}
+                isOutOfStock={isOutOfStock}
               />
               <SeperatorLine />
               <Measurment
@@ -305,7 +412,15 @@ const styles = StyleSheet.create({
   },
 });
 
-const ProductImage = ({ images }: { images: string[] }) => {
+const ProductImage = ({
+  images,
+  onWishlistPress,
+  isWishlist,
+}: {
+  images: string[];
+  onWishlistPress?: () => void;
+  isWishlist?: boolean;
+}) => {
   return (
     <View
       style={{
@@ -332,7 +447,11 @@ const ProductImage = ({ images }: { images: string[] }) => {
         }}
       >
         <Icon imgSrc={PRODUCT_SHARE} text={'14'} onPress={() => {}} />
-        <Icon imgSrc={PRODUCT_HEART} text={'14'} onPress={() => {}} />
+        <Icon
+          imgSrc={PRODUCT_HEART}
+          text={'14'}
+          onPress={onWishlistPress ?? (() => {})}
+        />
         <Icon imgSrc={PRODUCT_BOOKMARK} text={'14'} onPress={() => {}} />
       </View>
     </View>
@@ -380,11 +499,13 @@ const Description = ({
   quantity,
   onIncrement,
   onDecrement,
+  isOutOfStock,
 }: {
   description: string;
   quantity: number;
   onIncrement: () => void;
   onDecrement: () => void;
+  isOutOfStock?: boolean;
 }) => {
   return (
     <View
@@ -401,7 +522,19 @@ const Description = ({
         }}
       >
         <PillSectionTitle title="Description" />
-        <IncrementDecrement onIncrement={onIncrement} onDecrement={onDecrement} count={quantity} />
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IncrementDecrement
+            onIncrement={onIncrement}
+            onDecrement={onDecrement}
+            count={quantity}
+            disabled={isOutOfStock}
+          />
+          {isOutOfStock && (
+            <Text style={{ marginLeft: SPACING / 2, fontSize: 12, color: '#ef4444', fontWeight: '500' }}>
+              Out of stock
+            </Text>
+          )}
+        </View>
       </View>
       <Text
         style={{
@@ -810,14 +943,26 @@ const PillSectionTitle = ({ title }: any) => {
   );
 };
 
-const IncrementDecrement = ({ onIncrement, onDecrement, count = 1 }: any) => {
-  const canDecrement = count > 1;
+const IncrementDecrement = ({
+  onIncrement,
+  onDecrement,
+  count = 1,
+  disabled = false,
+}: {
+  onIncrement: () => void;
+  onDecrement: () => void;
+  count?: number;
+  disabled?: boolean;
+}) => {
+  const canDecrement = count > 1 && !disabled;
+  const canIncrement = !disabled;
   return (
     <View
       style={{
         flexDirection: 'row',
         alignContent: 'center',
         alignItems: 'center',
+        opacity: disabled ? 0.6 : 1,
       }}
     >
       <TouchableOpacity onPress={onDecrement} disabled={!canDecrement}>
@@ -832,8 +977,8 @@ const IncrementDecrement = ({ onIncrement, onDecrement, count = 1 }: any) => {
       >
         {count}
       </Text>
-      <TouchableOpacity onPress={onIncrement}>
-        <AntDesign name="pluscircleo" size={20} color="black" />
+      <TouchableOpacity onPress={onIncrement} disabled={!canIncrement}>
+        <AntDesign name="pluscircleo" size={20} color={canIncrement ? 'black' : '#a0a0a0'} />
       </TouchableOpacity>
     </View>
   );

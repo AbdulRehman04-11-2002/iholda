@@ -83,45 +83,53 @@ const SelectItems = ({ navigation, route }: any) => {
   const defaultImage = 'https://picsum.photos/200';
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'white' }}>
-      <View style={{ paddingHorizontal: 26, paddingTop: 15 }}>
+    <View style={styles.screen}>
+      <View style={styles.headerWrap}>
         <CustomHeader
           showBackIcon
           centerComponent={
-            <Text className="font-extrabold text-[13.6px] leading-[13.6] text-black">
+            <Text className="font-Regular text-[14.15px] tracking-[0.54px] text-black">
               Select items
             </Text>
           }
         />
-        <View className="py-[38px] flex-row items-center">
-          <View className="absolute left-[18px] z-50">
-            <AntDesign name="search1" color="#A6A6AA" size={18} />
-          </View>
+        <View style={styles.searchWrap}>
+          <AntDesign
+            name="search1"
+            color="#A6A6AA"
+            size={18}
+            style={styles.searchIcon}
+          />
           <TextInput
             placeholder="Search items..."
             placeholderTextColor="#CBCBD4"
             value={searchText}
             onChangeText={setSearchText}
-            className="font-Regular w-full text-[#CBCBD4] text-[13.6] leading-[18.1] py-[14px] pl-[47px] pr-[18px] border border-[#CBCBD4] rounded-[56.24px] bg-[#F8F7FA]"
+            style={styles.searchInput}
           />
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="px-[27px] flex-row flex-wrap justify-between">
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}>
+        <View style={styles.grid}>
           {filteredProducts.length ? (
             filteredProducts.map((item: any) => {
               const clickNumber = itemClickNumbers[item._id];
-              // Prepare the item with necessary properties for SelectItemList
               const preparedItem = {
                 ...item,
-                id: item._id, // Ensure id is available for key prop
-                price: item.variants && item.variants[0]?.price && `${item.variants[0].price}`,
-                photos: item.photos || [], // Initialize empty photos array if not present
+                id: item._id,
+                price:
+                  item.variants &&
+                  item.variants[0]?.price &&
+                  `${item.variants[0].price}`,
+                photos: item.variants?.[0]?.image ?? item.photos ?? [],
               };
 
               return (
-                <View key={item._id} style={{ width: '30%', marginBottom: 10 }}>
+                <View key={item._id} style={styles.gridItem}>
                   <SelectItemList
                     handlePress={handlePress}
                     clickNumber={clickNumber}
@@ -131,7 +139,7 @@ const SelectItems = ({ navigation, route }: any) => {
               );
             })
           ) : (
-            <View className="flex-1 justify-center items-center">
+            <View style={styles.emptyState}>
               <Text className="text-black">No products found.</Text>
             </View>
           )}
@@ -157,18 +165,24 @@ const SelectItems = ({ navigation, route }: any) => {
                         <View className="w-[5px] bg-[#292D32] h-[2.5px]" />
                       </TouchableOpacity>
 
-                      {/* Handle the case where photos might not exist */}
-                      {item?.photos && item?.photos[0] ? (
-                        <Image
-                          source={{ uri: item?.photos[0] }}
-                          className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
-                        />
-                      ) : (
-                        <Image
-                          source={{ uri: defaultImage }}
-                          className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
-                        />
-                      )}
+                      {/* Use 0th variant image, then photos[0], then placeholder */}
+                      {(() => {
+                        const img =
+                          item?.variants?.[0]?.image?.[0] ??
+                          (typeof item?.photos?.[0] === 'string'
+                            ? item.photos[0]
+                            : item?.photos?.[0]?.mediaId);
+                        const uri =
+                          typeof img === 'string' && img.startsWith('http')
+                            ? img
+                            : defaultImage;
+                        return (
+                          <Image
+                            source={{ uri }}
+                            className="items-center rounded-tl-[3.78px] rounded-tr-[3.78px] h-[30.53px]"
+                          />
+                        );
+                      })()}
 
                       <View className="py-[4px] flex-row justify-between items-center">
                         <View className="gap-[1.89px] items-center">
@@ -213,12 +227,65 @@ const SelectItems = ({ navigation, route }: any) => {
 export default SelectItems;
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
+  headerWrap: {
+    paddingHorizontal: 26,
+    paddingVertical: 15.5,
+  },
+  searchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 22,
+    marginBottom: 4,
+    position: 'relative',
+    width: '100%',
+  },
+  searchIcon: {
+    position: 'absolute',
+    left: 18,
+    zIndex: 1,
+  },
+  searchInput: {
+    width: '100%',
+    height: 48,
+    paddingVertical: 12,
+    paddingLeft: 47,
+    paddingRight: 18,
+    borderWidth: 1,
+    borderColor: '#CBCBD4',
+    borderRadius: 28,
+    backgroundColor: '#F8F7FA',
+    fontSize: 13.6,
+    color: '#292D32',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 27,
+    paddingBottom: 40,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  gridItem: {
+    width: '30%',
+    marginBottom: 16,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 48,
+  },
   selectedItemsContainer: {
     borderColor: '#ccc',
     height: 'auto',
     backgroundColor: '#000',
-  },
-  selectedItem: {
-    // Removed unused styles
   },
 });

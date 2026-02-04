@@ -41,13 +41,9 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 export default function ProfileStackNavigator() {
   return (
-    <ProfileStack.Navigator screenOptions={commonScreenOptions}>
+    <ProfileStack.Navigator>
       <ProfileStack.Screen options={commonOptions} name="Profile" component={ProfileScreen} />
       <ProfileStack.Screen
         options={commonOptions}

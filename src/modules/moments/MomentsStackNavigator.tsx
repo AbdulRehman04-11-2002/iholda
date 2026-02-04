@@ -58,13 +58,9 @@ const commonOptions: NativeStackNavigationOptions = {
   gestureEnabled: false,
 };
 
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'simple_push',
-};
-
 export default function MomentsStackNavigator() {
   return (
-    <MomentsStack.Navigator screenOptions={commonScreenOptions}>
+    <MomentsStack.Navigator>
       <MomentsStack.Screen
         name="MomentsQrScan"
         options={commonOptions}

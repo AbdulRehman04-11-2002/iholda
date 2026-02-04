@@ -24,13 +24,9 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 export default function JobDashboardStackNavigator() {
   return (
-    <JobDashboardStack.Navigator screenOptions={commonScreenOptions}>
+    <JobDashboardStack.Navigator>
       <JobDashboardStack.Screen
         name="JobDashboard"
         options={commonOptions}

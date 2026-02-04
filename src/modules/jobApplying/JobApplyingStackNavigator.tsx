@@ -14,22 +14,14 @@ export type JobApplyingStackParamList = {
   JobApplySuccess: undefined;
 };
 
-const JobApplyingStack =
-  createNativeStackNavigator<JobApplyingStackParamList>();
+const JobApplyingStack = createNativeStackNavigator<JobApplyingStackParamList>();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
-
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 function JobApplyingStackNavigator() {
   return (
-    <JobApplyingStack.Navigator
-      screenOptions={commonScreenOptions}
-      initialRouteName="JobApplySuccess">
+    <JobApplyingStack.Navigator initialRouteName="JobApplySuccess">
       <JobApplyingStack.Screen
         name="CommunityJobDetails"
         options={commonOptions}

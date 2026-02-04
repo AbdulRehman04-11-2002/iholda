@@ -16,32 +16,11 @@ const FeedStack = createNativeStackNavigator<FeedStackParamList>();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
-  // statusBarColor: "black"
 };
 
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
-function FeedStackNavigator({navigation, route}: any) {
-  // console.log("🚀 ~ file: FeedStackNavigator.tsx:38 ~ FeedStackNavigator ~ route:", route)
-  // React.useLayoutEffect(() => {
-  //   const routeName = getFocusedRouteNameFromRoute(route);
-  //   // if (routeName === 'Plastic') {
-  //   //   navigation.setOptions({ tabBarVisible: false });
-  //   // } else {
-  //   //   navigation.setOptions({ tabBarVisible: true });
-  //   // }
-
-  //   navigation.setOptions({tabBarStyle: {display: 'none'}});
-  //   // if(routeName === 'Plastic'){
-  //   //  } else {
-  //   //  navigation.setOptions({tabBarStyle: {display: 'flex'}});
-  //   // }
-  // }, [navigation, route]);
-
+function FeedStackNavigator({ navigation, route }: any) {
   return (
-    <FeedStack.Navigator screenOptions={commonScreenOptions}>
+    <FeedStack.Navigator>
       <FeedStack.Screen name="Feed" options={commonOptions} component={FeedScreen} />
     </FeedStack.Navigator>
   );

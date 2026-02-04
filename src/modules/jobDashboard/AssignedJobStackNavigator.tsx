@@ -14,20 +14,14 @@ export type AssignedJobStackParamList = {
   JobCompletedSuccess: undefined;
 };
 
-const AssignedJobStack =
-  createNativeStackNavigator<AssignedJobStackParamList>();
+const AssignedJobStack = createNativeStackNavigator<AssignedJobStackParamList>();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
-
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 export default function AssignedJobStackNavigator() {
   return (
-    <AssignedJobStack.Navigator screenOptions={commonScreenOptions}>
+    <AssignedJobStack.Navigator>
       <AssignedJobStack.Screen
         options={commonOptions}
         name="AssignedJob"

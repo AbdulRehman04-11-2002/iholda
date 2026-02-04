@@ -3,7 +3,7 @@ import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-import {JobPostingType} from '../../types/JobPostingTypes';
+import { JobPostingType } from '../../types/JobPostingTypes';
 
 import JobPostingDetailsScreen from './screen/JobPostingDetailsScreen';
 import JobPostingSuccessScreen from './screen/JobPostingSuccessScreen';
@@ -22,14 +22,9 @@ const JobPostingStack = createNativeStackNavigator<JobPostingStackParamList>();
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
-
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 export default function JobPostingStackNavigator() {
   return (
-    <JobPostingStack.Navigator screenOptions={commonScreenOptions}>
+    <JobPostingStack.Navigator>
       <JobPostingStack.Screen
         options={commonOptions}
         name="JobPostingTemplates"

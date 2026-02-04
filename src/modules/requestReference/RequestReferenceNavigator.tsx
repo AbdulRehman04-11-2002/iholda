@@ -36,13 +36,9 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 export default function RequestReferenceStackNavigator() {
   return (
-    <AcceptReferenceStack.Navigator screenOptions={commonScreenOptions}>
+    <AcceptReferenceStack.Navigator>
       <AcceptReferenceStack.Screen
         options={commonOptions}
         name="Summary"

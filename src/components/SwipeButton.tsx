@@ -32,21 +32,19 @@ const SwipeButton = ({ onToggle }: any) => {
   const X = useSharedValue(0);
   // Toggled State
   const [toggled, setToggled] = useState(false);
-
-  // Fires when animation ends
   const handleComplete = (isToggled: boolean) => {
     if (isToggled !== toggled) {
       setToggled(isToggled);
       onToggle(isToggled);
       setTimeout(() => {
-        resetSwipe()
+        resetSwipe();
       }, 2000);
     }
   };
 
   const resetSwipe = () => {
     X.value = withSpring(0);
-    setToggled(false)
+    setToggled(false);
   };
 
   // Gesture Handler Events
@@ -133,12 +131,14 @@ const SwipeButton = ({ onToggle }: any) => {
               flexDirection: 'row',
               justifyContent: 'center',
               alignContent: 'center',
-            }}>
+            }}
+          >
             <Text
               style={{
                 fontSize: 8,
                 color: '#000',
-              }}>
+              }}
+            >
               Swipe to order
             </Text>
             <AntDesign name="right" color="#000" size={10} />
@@ -169,7 +169,8 @@ const SwipeButton = ({ onToggle }: any) => {
             color: '#fff',
             fontWeight: 'bold',
             marginHorizontal: 5,
-          }}>
+          }}
+        >
           + 14
         </Text>
       </Animated.View>

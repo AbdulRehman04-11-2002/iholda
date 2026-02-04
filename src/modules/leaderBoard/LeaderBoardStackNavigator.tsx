@@ -16,13 +16,9 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 export default function LeaderBoardStackNavigator() {
   return (
-    <LeaderBoardStack.Navigator screenOptions={commonScreenOptions}>
+    <LeaderBoardStack.Navigator>
       <LeaderBoardStack.Screen
         name="LeaderBoard"
         options={commonOptions}

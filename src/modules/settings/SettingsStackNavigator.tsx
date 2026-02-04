@@ -74,13 +74,9 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-const commonScreenOptions: NativeStackNavigationOptions = {
-  animation: 'slide_from_right',
-};
-
 export default function SettingsStackNavigator() {
   return (
-    <SettingsStack.Navigator screenOptions={commonScreenOptions}>
+    <SettingsStack.Navigator>
       <SettingsStack.Screen
         options={commonOptions}
         name="SettingsOption"

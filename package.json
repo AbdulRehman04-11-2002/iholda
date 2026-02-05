@@ -10,7 +10,6 @@
     "start:clean": "react-native start --reset-cache",
     "test": "jest",
     "postinstall": "patch-package",
-    "knip": "knip",
     "clean:worklets": "rm -rf node_modules/.cache /tmp/metro-* /tmp/haste-* 2>/dev/null; echo 'Caches cleared. Run: npm install && npm run start:clean'"
   },
   "dependencies": {
@@ -99,7 +98,6 @@
     "@types/react-test-renderer": "^19.1.0",
     "eslint": "^8.56.0",
     "jest": "^29.7.0",
-    "knip": "^5.82.1",
     "prettier": "^2.8.8",
     "react-test-renderer": "19.2.0",
     "tailwindcss": "^3.4.1",

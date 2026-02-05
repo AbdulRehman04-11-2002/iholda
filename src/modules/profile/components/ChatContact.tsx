@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
-import { format, parseISO } from 'date-fns';
+import dayjs from 'dayjs';
 import type { ReelChatUserSummary } from '../../../types/ChatTypes';
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 };
 
 export const ChatContact = ({ receiver, onPress, itemId, time, unreadMessages }: Props) => {
-  const formattedTime = time ? format(parseISO(time), 'p') : 'N/A';
+  const formattedTime = time && dayjs(time).isValid() ? dayjs(time).format('h:mm A') : 'N/A';
   return (
     <TouchableOpacity
       className="bg-[#f7f6f7] rounded-lg pl-4 py-3 justify-between flex-row items-center pr-3 my-1"

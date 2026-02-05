@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { selectUser } from '../../../store/userDataSlice';
 import socketService from '../../../services/client/Socket';
 import { addMessage, resetUnreadMessages } from '../../../store/chat/chatSlice';
-import { format, parseISO } from 'date-fns';
+import dayjs from 'dayjs';
 import { progressState } from '../../../store/chat/chatProgressSlice';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { toast } from 'sonner-native';
@@ -82,9 +82,10 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
       const isReceiver = item?.sender?._id === selectedUserData?._id;
       const firstMediaType = item?.post?.media?.[0]?.mediaType;
       const isVideo = Boolean(firstMediaType && firstMediaType.startsWith('video'));
-      const formattedDate = item?.post?.updatedAt
-        ? format(parseISO(item.post.updatedAt), 'HH:mm')
-        : '00:00';
+      const formattedDate =
+        item?.post?.updatedAt && dayjs(item.post.updatedAt).isValid()
+          ? dayjs(item.post.updatedAt).format('HH:mm')
+          : '00:00';
       const media0 = item?.post?.media?.[0];
       return (
         <TouchableOpacity

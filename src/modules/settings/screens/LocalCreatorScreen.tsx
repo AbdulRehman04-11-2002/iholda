@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../../requestReference/components/StatusBarItem';
 import { height } from '../../../utils/helpers';
@@ -18,6 +19,9 @@ const LocalCreatorScreen = ({ navigation }: any) => {
   const [communityPoints, setCommunityPoints] = useState(false);
   const [localBusiness, setLocalBusiness] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitVerificationMutation = useMutation({
+    mutationFn: referencesApi.submitVerification,
+  });
   const dispatch = useDispatch();
 
   const { data, isLoading, error } = useLocalCreatorQuery();
@@ -26,7 +30,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
     if (data?.data?.isLocalCreator === 'enable') {
       setIsSubmitting(true);
       try {
-        await referencesApi.submitVerification();
+        await submitVerificationMutation.mutateAsync();
         dispatch(setUserInfo({ ...userData, isCommunityVerified: 'verified' }));
         navigation.navigate('BasicVerificationSubmitted');
       } catch (err) {

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
 import { Text, TouchableOpacity, View, Pressable, FlatList, Image } from 'react-native';
 import Modal from 'react-native-modal';
+import { useMutation } from '@tanstack/react-query';
 import Icons from '../../../components/Icons';
 import { SendRequestModal } from './SendRequestModal';
 import { useSelector } from 'react-redux';
@@ -12,6 +13,9 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
   const [isVisible, setIsVisible] = React.useState(false);
   const [isLiveRequest, setIsLiveRequest] = React.useState(false);
   const [pendingRequest, setPendingRequest] = React.useState<any>([]);
+  const rejectRequestMutation = useMutation({
+    mutationFn: goLiveApi.rejectRequest,
+  });
   const { user }: any = useSelector(userSelector);
   const { channelName } = useSelector((state: any) => state.goLive);
 
@@ -48,7 +52,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
   const rejectRequestUser = async (id: string) => {
     const sender = id;
     try {
-      const response = await goLiveApi.rejectRequest({ channelName, sender });
+      const response = await rejectRequestMutation.mutateAsync({ channelName, sender });
       console.log('🚀 ~ rejectRequestUser ~ response:', response);
       // Remove the accepted request from state
       setPendingRequest((prevState: any[]) =>

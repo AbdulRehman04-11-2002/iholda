@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
@@ -88,6 +89,9 @@ const ActivityScreen = () => {
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
     useNotificationsInfiniteQuery();
+  const agoraTokenMutation = useMutation({
+    mutationFn: goLiveApi.agoraToken,
+  });
 
   const renderFooter = () => (isFetchingNextPage ? <ActivityIndicator /> : null);
 
@@ -209,7 +213,7 @@ const ActivityScreen = () => {
       userId: user?._id,
     };
 
-    const response = await goLiveApi.agoraToken(data);
+    const response = await agoraTokenMutation.mutateAsync(data);
     console.log(response, 'AGoraResponse');
     console.log(streamType, 'Streamtype');
     if (streamType === 'sell') {

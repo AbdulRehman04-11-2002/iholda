@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, Image, FlatList, Share } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import { useMutation } from '@tanstack/react-query';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import { goLiveApi } from '../../../services/golive/golive.api';
@@ -130,9 +131,12 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
 const ShareBtn = ({ e }: any) => {
   const { channelName } = useSelector((state: any) => state.goLive);
   const [shared, setShared] = useState(false);
+  const shareLiveMutation = useMutation({
+    mutationFn: goLiveApi.shareLive,
+  });
   const shareUserLive = async (id: string) => {
     try {
-      const response: any = await goLiveApi.shareLive({ channelName, receiver: id });
+      const response: any = await shareLiveMutation.mutateAsync({ channelName, receiver: id });
       setShared(true);
       console.log('Live shared successfully:', response);
     } catch (error) {

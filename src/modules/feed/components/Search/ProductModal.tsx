@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, Modal } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import ArrowDown from '../../../../../assets/svg/ArrowDown.svg';
 import AntIcon from 'react-native-vector-icons/AntDesign'
 import Favourite from '../../../../../assets/svg/Favourite';
@@ -42,6 +43,12 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
   const navigation = useNavigation();
 
   const productId = product?._id;
+  const addToWishlistMutation = useMutation({
+    mutationFn: productsApi.addToWishList,
+  });
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: productsApi.removeFromWishList,
+  });
   const { data: productData, refetch } = useProductDetailQuery({
     productId,
     enabled: visible && !!productId,
@@ -135,7 +142,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
       );
       const isInWishlist = !!wishlistItem;
       if (isInWishlist && wishlistItem) {
-        const response = await productsApi.removeFromWishList(wishlistItem._id);
+        const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
         if (response.status) {
           setIsWishlist(false);
           toast.success('Product removed from wishlist');
@@ -146,7 +153,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
           );
         }
       } else {
-        const response = await productsApi.addToWishList(selectedVariant._id);
+        const response = await addToWishlistMutation.mutateAsync(selectedVariant._id);
         if (response.status) {
           setIsWishlist(true);
           toast.success('Product added to wishlist');
@@ -191,7 +198,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
       );
       if (wishlistItem?._id) {
         try {
-          const response = await productsApi.removeFromWishList(wishlistItem._id);
+          const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
           if (response.status) {
             setIsWishlist(false);
             refetch();

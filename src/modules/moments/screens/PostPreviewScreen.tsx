@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 import Header from '../../../components/Header/Header';
 import mime from 'mime';
 import * as RNFS from '@dr.pogodin/react-native-fs';
@@ -74,6 +75,15 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [hashTagOrMention, setHashTagOrMention] = useState('');
   const [allHashtags, setAllHashtags] = useState<any>([]);
+  const getHashtagByNameMutation = useMutation({
+    mutationFn: hashtagApi.getHashtags,
+  });
+  const createHashtagMutation = useMutation({
+    mutationFn: hashtagApi.createHashtag,
+  });
+  const getAllHashtagsMutation = useMutation({
+    mutationFn: hashtagApi.getAllHashtags,
+  });
   const [captionData, setCaptionData] = useState<any>([]);
   console.log('🚀 ~ PostPreviewScreen ~ captionData:', captionData);
   console.log('🚀 ~ PostPreviewScreen ~ hashTagOrMention:', hashTagOrMention);
@@ -132,7 +142,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         toggleListVisibility('hashtag');
         try {
           console.log('Processing completed hashtag:', tagName);
-          const response: any = await hashtagApi.getHashtags({ name: tagName });
+          const response: any = await getHashtagByNameMutation.mutateAsync({ name: tagName });
           console.log('Hashtag API response:', response);
 
           // If hashtag doesn't exist, create it
@@ -140,15 +150,15 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
           if (!found) {
             console.log('Hashtag not found, creating new one');
-            const createResponse = await hashtagApi.createHashtag({ name: tagName });
+            const createResponse = await createHashtagMutation.mutateAsync({ name: tagName });
             console.log('Create hashtag response:', createResponse);
           }
         } catch (error) {
           console.log('Error in hashtag API:', error);
           try {
             console.log('Creating new hashtag after error');
-            const createResponse = await hashtagApi.createHashtag({ name: tagName });
-            const response: any = await hashtagApi.getAllHashtags();
+            const createResponse = await createHashtagMutation.mutateAsync({ name: tagName });
+            const response: any = await getAllHashtagsMutation.mutateAsync();
             setAllHashtags(
               response?.data?.data?.data ?? response?.data?.data ?? response?.data ?? []
             );
@@ -514,7 +524,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const getAllHashTags = async () => {
     try {
       toggleListVisibility('hashtag');
-      const response: any = await hashtagApi.getAllHashtags();
+      const response: any = await getAllHashtagsMutation.mutateAsync();
       setAllHashtags(response?.data?.data?.data ?? response?.data?.data ?? response?.data ?? []);
       console.log('🚀 ~ getAllHashTags ~ response:', response);
     } catch (error) {

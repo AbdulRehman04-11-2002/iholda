@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ScrollView } from 'react-native';
+import { useMutation } from '@tanstack/react-query';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -43,6 +44,15 @@ const ProductDetailScreen = ({ route }: any) => {
   const navigation: any = useNavigation();
   const isMounted = React.useRef(true);
   const dispatch = useDispatch();
+  const addToWishlistMutation = useMutation({
+    mutationFn: productsApi.addToWishList,
+  });
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: productsApi.removeFromWishList,
+  });
+  const getJoinToSaveForVariantMutation = useMutation({
+    mutationFn: productsApi.getJoin2SaveForVariant,
+  });
   // Consolidated state
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
@@ -194,7 +204,7 @@ const ProductDetailScreen = ({ route }: any) => {
       const wishlistItem = productData.wishlist.find(item => item.product === selectedVariant._id);
       if (wishlistItem?._id) {
         try {
-          const response = await productsApi.removeFromWishList(wishlistItem._id);
+          const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
           if (response.status) {
             setIsWishlist(false);
             refetch();
@@ -238,7 +248,7 @@ const ProductDetailScreen = ({ route }: any) => {
     try {
       console.log(productData, 'productId');
       // Call the Join 2 Save API
-      const response = await productsApi.getJoin2SaveForVariant(selectedVariant?._id);
+      const response = await getJoinToSaveForVariantMutation.mutateAsync(selectedVariant?._id);
 
       // Check if the API call was successful
       if (!response.status) {
@@ -392,7 +402,7 @@ const ProductDetailScreen = ({ route }: any) => {
 
       if (isInWishlist && wishlistItem) {
         // If in wishlist, remove it using the wishlist item's _id
-        const response = await productsApi.removeFromWishList(wishlistItem._id);
+        const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
         if (response.status) {
           // Update local state
           setIsWishlist(false);
@@ -419,7 +429,7 @@ const ProductDetailScreen = ({ route }: any) => {
         }
       } else {
         // If not in wishlist, add it
-        const response = await productsApi.addToWishList(selectedVariant._id);
+        const response = await addToWishlistMutation.mutateAsync(selectedVariant._id);
         if (response.status) {
           setIsWishlist(true);
           // If you have the returned wishlist item, you could add it to the local data

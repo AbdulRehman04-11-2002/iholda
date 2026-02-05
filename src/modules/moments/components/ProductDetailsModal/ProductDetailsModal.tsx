@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet, Image, ScrollView } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
+import { useMutation } from '@tanstack/react-query';
 import { SliderBox } from 'react-native-image-slider-box';
 import GREENBAG from '../../../../../assets/svg/GreenBag.svg';
 import {
@@ -53,6 +54,12 @@ export const ProductDetailsModal = ({ route }) => {
   const [chanelName, setchannelName] = useState(null);
   const navigation = useNavigation();
   const dispatch = useDispatch();
+  const addToWishlistMutation = useMutation({
+    mutationFn: productsApi.addToWishList,
+  });
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: productsApi.removeFromWishList,
+  });
   useEffect(() => {
     if (route?.params?.localSelectedUser) {
       console.log(localSelectedUser, 'loccc');
@@ -149,7 +156,7 @@ export const ProductDetailsModal = ({ route }) => {
       );
       if (wishlistItem?._id) {
         try {
-          const response = await productsApi.removeFromWishList(wishlistItem._id);
+          const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
           if (response.status) {
             setIsWishlist(false);
             refetch();
@@ -183,7 +190,7 @@ export const ProductDetailsModal = ({ route }) => {
       );
       const isInWishlist = !!wishlistItem;
       if (isInWishlist && wishlistItem) {
-        const response = await productsApi.removeFromWishList(wishlistItem._id);
+        const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
         if (response.status) {
           setIsWishlist(false);
           toast.success('Product removed from wishlist');
@@ -195,7 +202,7 @@ export const ProductDetailsModal = ({ route }) => {
           );
         }
       } else {
-        const response = await productsApi.addToWishList(selectedVariant._id);
+        const response = await addToWishlistMutation.mutateAsync(selectedVariant._id);
         if (response.status) {
           setIsWishlist(true);
           toast.success('Product added to wishlist');

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { useMutation } from '@tanstack/react-query';
 import { paymentsApi } from '../../../services/payments/payments.api';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
@@ -31,6 +32,12 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   const maxRetries = 10; // Maximum number of retries (10 * 3 seconds = 30 seconds total)
   const retryDelay = 3000; // 3 seconds between retries
   const webViewRef = useRef<WebView>(null);
+  const initiatePaystackMutation = useMutation({
+    mutationFn: paymentsApi.initiatePaystackPayment,
+  });
+  const verifyPaystackMutation = useMutation({
+    mutationFn: paymentsApi.verifyPaystackPayment,
+  });
 
   useEffect(() => {
     if (visible) {
@@ -56,7 +63,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       console.log('Initiating Paystack payment for amount:', amount, currency);
 
       // Initiate Paystack payment
-      const response = await paymentsApi.initiatePaystackPayment({
+      const response = await initiatePaystackMutation.mutateAsync({
         amount: Math.round(amount * 100), // Convert to cents/kobo
         currency: currency.toUpperCase(),
       });
@@ -119,7 +126,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
           retryCountRef.current + 1
         })`
       );
-      statusResponse = await paymentsApi.verifyPaystackPayment(paymentReference);
+      statusResponse = await verifyPaystackMutation.mutateAsync(paymentReference);
       console.log('Payment verification response:', JSON.stringify(statusResponse, null, 2));
 
       // Check the status from the new API response

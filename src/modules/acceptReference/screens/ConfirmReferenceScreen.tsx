@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import { text } from '../../../theme/text';
 import { height } from '../../../utils/helpers';
 import { useRoute } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 import { referencesApi } from '../../../services/references/references.api';
 import { treeApi } from '../../../services/profile/profile.api';
 import { getApiErrorMessage } from '../../../services/client/error';
@@ -18,11 +19,18 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
 
   const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
   const isSmallScreen = height < 700;
+  const acceptOrRejectSeedRequestMutation = useMutation({
+    mutationFn: treeApi.acceptOrRejectSeedRequest,
+  });
+  const referenceResponseMutation = useMutation({
+    mutationFn: ({ userId, status }: { userId: string; status: string }) =>
+      referencesApi.referenceResponse(userId, status),
+  });
 
   const handleStatusPress = async (status: string) => {
     if (!!treeId) {
       try {
-        await treeApi.acceptOrRejectSeedRequest({
+        await acceptOrRejectSeedRequestMutation.mutateAsync({
           notificationId: treeId,
           requestStatus: status === 'accepted' ? 'accept' : 'reject',
         });
@@ -40,7 +48,10 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
       }
     }
     try {
-      const result = await referencesApi.referenceResponse(selectedNotification.sender._id, status);
+      const result = await referenceResponseMutation.mutateAsync({
+        userId: selectedNotification.sender._id,
+        status,
+      });
       console.log(result, 'reference response result');
       if (status === 'accepted') {
         navigation.navigate('ReferenceComplete', { type: 'accept' });

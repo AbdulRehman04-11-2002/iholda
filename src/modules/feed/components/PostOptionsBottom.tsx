@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View, StyleSheet, Platform, Share } from 'react
 import Modal from 'react-native-modal';
 import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
+import { useMutation } from '@tanstack/react-query';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
@@ -37,6 +38,9 @@ export default function PostOptionsBottom({
 }: Props) {
   const { mutate: deleteMet, isPending: isLoading } = useDeleteMetMutation();
   const { mutate: deletePost, isPending: isPostDeleteLoading } = useDeleteUserPostMutation();
+  const downloadPostMutation = useMutation({
+    mutationFn: feedApi.downloadPost,
+  });
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();
@@ -164,7 +168,7 @@ export default function PostOptionsBottom({
       const mediaToBeDownload = media;
 
       try {
-        const apiResponse = await feedApi.downloadPost({ postId });
+        const apiResponse = await downloadPostMutation.mutateAsync({ postId });
         if (apiResponse.statusCode !== 200) {
           toast.error('Failed to prepare download', {
             description: 'Server responded with an error: ' + apiResponse.statusCode,

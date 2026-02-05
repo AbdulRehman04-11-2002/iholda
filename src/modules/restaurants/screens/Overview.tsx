@@ -11,7 +11,10 @@ import { useNavigation } from '@react-navigation/native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
-import { businessApi } from '../../../services/business/business.api';
+import {
+  useLinkBusinessMutation,
+  useUnlinkBusinessMutation,
+} from '../../../services/business/business.mutation';
 
 interface Props {
   data: Restaurant;
@@ -27,13 +30,15 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
 
   const { user } = useSelector(userSelector);
   const { navigate, goBack }: any = useNavigation();
+  const linkBusinessMutation = useLinkBusinessMutation();
+  const unlinkBusinessMutation = useUnlinkBusinessMutation();
 
   const item = data;
   const linkedTheBusiness = async () => {
     try {
-      console.log(data?._id, 'data?._id');
-      const response: any = await businessApi.linkBusiness({ businessId: data?._id });
-      console.log(response, 'response');
+      if (!data?._id) return;
+
+      const response: any = await linkBusinessMutation.mutateAsync({ businessId: data._id });
       if (response?.statusCode === 200) {
         navigate('RequestBusinessSent', {
           response,
@@ -47,10 +52,11 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
 
   const unlinkedTheBusiness = async () => {
     try {
-      const response: any = await businessApi.unlinkBusiness({
-        // userId: data?.merchant,
-        userId: user?._id,
-        businessId: data?._id,
+      if (!user?._id || !data?._id) return;
+
+      const response: any = await unlinkBusinessMutation.mutateAsync({
+        userId: user._id,
+        businessId: data._id,
       });
       if (response?.statusCode === 200) {
         goBack();

@@ -24,6 +24,7 @@ import {
 } from '../../../store/shopping/checkoutslice';
 import type { RootState } from '../../../store/store';
 import { useNavigation } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 import { bookmarksApi } from '../../../services/bookmarks/bookmarks.api';
 import { cartApi } from '../../../services/cart/cart.api';
 import MessageModal from '../components/MessageModal';
@@ -61,6 +62,12 @@ const CheckoutScreen = ({ route }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
+  const addBookmarkMutation = useMutation({
+    mutationFn: bookmarksApi.addBookmark,
+  });
+  const placeOrderMutation = useMutation({
+    mutationFn: cartApi.placeOrder,
+  });
   // Payment modal states
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
@@ -178,7 +185,7 @@ const CheckoutScreen = ({ route }) => {
 
   const handleBookmark = async (productId: any) => {
     try {
-      const response: any = await bookmarksApi.addBookmark({
+      const response: any = await addBookmarkMutation.mutateAsync({
         entity: productId,
         entityType: 'product',
       });
@@ -267,7 +274,7 @@ const CheckoutScreen = ({ route }) => {
         totalAmount: finalTotal,
       };
       console.log(orderRequest, 'orderRequest');
-      const response: any = await cartApi.placeOrder(orderRequest);
+      const response: any = await placeOrderMutation.mutateAsync(orderRequest);
 
       const ok =
         response?.status === true ||

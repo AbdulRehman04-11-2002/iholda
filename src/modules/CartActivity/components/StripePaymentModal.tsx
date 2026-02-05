@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { useStripe } from '@stripe/stripe-react-native';
+import { useMutation } from '@tanstack/react-query';
 import { paymentsApi } from '../../../services/payments/payments.api';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
@@ -21,6 +22,9 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
   currency,
 }) => {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
+  const createPaymentIntentMutation = useMutation({
+    mutationFn: paymentsApi.createPaymentIntent,
+  });
   const [loading, setLoading] = useState(false);
   const [initializing, setInitializing] = useState(false);
 
@@ -38,7 +42,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       console.log('Creating payment intent for amount:', amount, currency);
 
       // Create payment intent
-      const response = await paymentsApi.createPaymentIntent({
+      const response = await createPaymentIntentMutation.mutateAsync({
         amount: Math.round(amount * 100), // Convert to cents
         currency: currency.toLowerCase(),
       });

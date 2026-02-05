@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -28,6 +29,12 @@ export const useRequestReferenceAction = () => {
   const userReferences = useSelector((state: any) => state.userReference.referenceUsers);
   const [isLoading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
+  const searchUsersMutation = useMutation({
+    mutationFn: referencesApi.searchUsers,
+  });
+  const basicVerificationMutation = useMutation({
+    mutationFn: referencesApi.basicVerification,
+  });
   const selectOption = (option: any) => {
     setSelectedOption(option);
   };
@@ -51,7 +58,7 @@ export const useRequestReferenceAction = () => {
       setLoading(true);
     }
     try {
-      const payload: any = await referencesApi.searchUsers({
+      const payload: any = await searchUsersMutation.mutateAsync({
         searchText: value !== '' ? value : '',
         page,
       });
@@ -124,7 +131,7 @@ export const useRequestReferenceAction = () => {
           basicVerification: verificationData,
         };
 
-        const verificationResult: any = await referencesApi.basicVerification(verificationData);
+        const verificationResult: any = await basicVerificationMutation.mutateAsync(verificationData);
         console.log(verificationResult, 'verificationResult');
         if (verificationResult?.status) {
           navigation.navigate('VerificationComplete');

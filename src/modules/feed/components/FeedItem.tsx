@@ -1,6 +1,7 @@
 import { FlatList, Image, Pressable, Text, View } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { units, wW } from '../../../utils/helpers';
 // @ts-ignore
@@ -134,6 +135,9 @@ const FeedItem = ({
   const isFocused = useIsFocused();
 
   const { openPostOptions, openShare } = useFeedActions();
+  const sendGiftMutation = useMutation({
+    mutationFn: feedApi.sendGift,
+  });
 
   const {
     id,
@@ -310,7 +314,7 @@ const FeedItem = ({
   const sendGiftData = async () => {
     const gift = 'strawberry';
     try {
-      await feedApi.sendGift({ postId, gift });
+      await sendGiftMutation.mutateAsync({ postId, gift });
       setAppleCount(prev => (AppleCount ? prev - 1 : prev + 1));
     } catch (error: any) {
       const parsedError = JSON.parse(error?.message || '');

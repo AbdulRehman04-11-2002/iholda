@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 import { cartApi } from '../../../services/cart/cart.api';
 import { useFriendOrdersQuery } from '../../../services/cart/cart.query';
 
 const BuyRequestScreen = () => {
   const navigation = useNavigation();
+  const toggleFriendOrderStatusMutation = useMutation({
+    mutationFn: cartApi.toggleFriendOrderStatus,
+  });
 
   // Fetch friend order requests data
   const { data, isLoading, isError, refetch } = useFriendOrdersQuery();
@@ -15,7 +19,7 @@ const BuyRequestScreen = () => {
   // Function to handle friend order status toggle (accept/reject)
   const handleToggleStatus = async (orderId, status) => {
     try {
-      const response: any = await cartApi.toggleFriendOrderStatus({
+      const response: any = await toggleFriendOrderStatusMutation.mutateAsync({
         orderId,
         status,
       });

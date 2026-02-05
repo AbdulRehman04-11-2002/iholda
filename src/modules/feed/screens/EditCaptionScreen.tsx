@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import {
   View,
   TextInput,
@@ -20,6 +21,9 @@ import { getApiErrorMessage } from '../../../services/client/error';
 
 const EditPostCaptionScreen = ({ route }) => {
   const navigation = useNavigation();
+  const editPostCaptionMutation = useMutation({
+    mutationFn: feedApi.editPostCaption,
+  });
   const { postData } = route.params;
   const { media = [], text: initialCaption = '', _id: postId } = postData || {};
   console.log(postData, 'popopop');
@@ -29,7 +33,7 @@ const EditPostCaptionScreen = ({ route }) => {
 
   const handleSavePress = async () => {
     try {
-      const response = await feedApi.editPostCaption({ text: caption, postId });
+      const response = await editPostCaptionMutation.mutateAsync({ text: caption, postId });
       console.log('API Response:', response);
       toast.success('Caption updated successfully', {
         description: 'Caption for the selected post was updated successfully',

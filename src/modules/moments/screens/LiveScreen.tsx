@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import LiveRequest from '../components/LiveRequestModal';
 import { ViewRanking } from '../components/ViewRanking';
@@ -134,6 +135,12 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [followed, setFollowed] = useState<boolean>(false);
   const { data: followersPayload } = useUserFollowersQuery(user?._id, !!user?._id);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
+  const agoraTokenMutation = useMutation({
+    mutationFn: goLiveApi.agoraToken,
+  });
+  const removeCoHostMutation = useMutation({
+    mutationFn: goLiveApi.removeCoHost,
+  });
 
   const GOLIVE_SOCKETS_EVENTS = {
     CREATE_STREAM: 'create-stream',
@@ -214,7 +221,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     if (!channelName) return;
     tokenRefreshInFlightRef.current = true;
     try {
-      const response = await goLiveApi.agoraToken({
+      const response = await agoraTokenMutation.mutateAsync({
         channelName,
         role: getRoleForToken(),
         userId: user?._id,
@@ -540,7 +547,7 @@ const LiveScreen = ({ navigation, route }: any) => {
   const removeUserGuest = async (cohostId: string) => {
     console.log('cohostid', cohostId, channelName);
     try {
-      const response: any = await goLiveApi.removeCoHost({ channelName, cohostId }); // Correct key name is 'cohostId'
+      const response: any = await removeCoHostMutation.mutateAsync({ channelName, cohostId }); // Correct key name is 'cohostId'
       console.log('responseremoveUserGuest', response);
       if (response?.statusCode === 200) {
         setRemoveGuest(false);
@@ -625,7 +632,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
-        const response = await goLiveApi.agoraToken({
+        const response = await agoraTokenMutation.mutateAsync({
           channelName: channelName,
           role: 'publisher',
           userId: user?._id,
@@ -643,7 +650,7 @@ const LiveScreen = ({ navigation, route }: any) => {
         const token = getEffectiveAgoraToken();
         if (!token) {
           // As a fallback, fetch a viewer token if the navigation flow didn't provide it.
-          const response = await goLiveApi.agoraToken({
+          const response = await agoraTokenMutation.mutateAsync({
             channelName: channelName,
             role: 'subscriber',
             userId: user?._id,

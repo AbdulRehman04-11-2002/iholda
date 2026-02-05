@@ -3,6 +3,7 @@ import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from
 import Icon from 'react-native-vector-icons/FontAwesome';
 import ShareIcon from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
@@ -13,6 +14,9 @@ import RNShare from 'react-native-share';
 const SavedScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
+  const removeBookmarkMutation = useMutation({
+    mutationFn: bookmarksApi.removeBookmark,
+  });
 
   // Fetch bookmark data using useInfiniteQuery
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
@@ -21,7 +25,7 @@ const SavedScreen = () => {
   // Function to handle remove bookmark
   const removeTheBookmark = async bookmarkId => {
     try {
-      const result: any = await bookmarksApi.removeBookmark({
+      const result: any = await removeBookmarkMutation.mutateAsync({
         entity: bookmarkId,
         entityType: 'product',
       });

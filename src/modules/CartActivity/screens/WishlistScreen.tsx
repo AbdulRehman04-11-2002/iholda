@@ -8,13 +8,16 @@ import { toast } from 'sonner-native';
 import { productsApi } from '../../../services/products/products.api';
 import { useProductsWishlistInfiniteQuery } from '../../../services/products/products.query';
 import RNShare from 'react-native-share';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import type { WishlistEntry } from '../../../types/ProductTypes';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: productsApi.removeFromWishList,
+  });
 
   const toStableId = (value: any): string | null => {
     if (typeof value === 'string') {
@@ -51,7 +54,7 @@ const WishlistScreen = () => {
     const wishlistRecordId = getWishlistRecordId(item);
     try {
       let removalId = wishlistRecordId;
-      await productsApi.removeFromWishList(removalId);
+      await removeFromWishlistMutation.mutateAsync(removalId);
       queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
       queryClient.invalidateQueries({
         queryKey: productsKeys.detail(item?.product?._id),

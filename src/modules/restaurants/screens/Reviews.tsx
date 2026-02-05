@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   ActivityIndicator,
   FlatList,
@@ -30,7 +31,6 @@ export default function Reviews({ id = '' }) {
   const navigation = useNavigation();
   const [recentReviews, setRecentReviews] = useState<Review[]>([]);
   const [videoUri, setVideoUri] = useState('');
-  const [isLoading, setLoading] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
   const toggleModal = () => {
     setModalVisible(prev => !prev);
@@ -54,27 +54,17 @@ export default function Reviews({ id = '' }) {
     return recentReviews;
   };
 
-  const getRatings = async () => {
-    setLoading(true);
-    try {
-      const res = await ratingApi.getRestaurantRatings({ restaurantId: id, category: reviewType });
-      const rows = res?.data?.data ?? [];
-      setReviews(rows);
-      setRecentReviews(getRecentReviews(rows));
-    } catch (error) {
-      console.log('🚀 ~ getRatings ~ error:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // useEffect(() => {
-  //   getRatings();
-  // },[]);
+  const { data: ratingsPayload, isLoading } = useQuery({
+    queryKey: ['restaurant-ratings', id, reviewType],
+    queryFn: () => ratingApi.getRestaurantRatings({ restaurantId: id, category: reviewType }),
+    enabled: !!id,
+  });
 
   useEffect(() => {
-    getRatings();
-  }, [reviewType]);
+    const rows = ratingsPayload?.data?.data ?? [];
+    setReviews(rows);
+    setRecentReviews(getRecentReviews(rows));
+  }, [ratingsPayload]);
 
   return (
     <View className="px-2">

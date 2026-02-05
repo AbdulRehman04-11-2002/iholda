@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import LiveRequest from '../components/LiveRequestModal';
@@ -144,6 +145,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const likeAnimation = useRef(new Animated.Value(0)).current;
   const [followed, setFollowed] = useState<boolean>(false);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
+  const agoraTokenMutation = useMutation({
+    mutationFn: goLiveApi.agoraToken,
+  });
   const [allMenus, setAllMenus] = useState([]);
   const [hightlightMenu, setHightlightMenu] = useState([]);
   const [cowriesData, setCowriesData] = useState<any>(null);
@@ -250,7 +254,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     if (!channelName) return;
     tokenRefreshInFlightRef.current = true;
     try {
-      const response = await goLiveApi.agoraToken({
+      const response = await agoraTokenMutation.mutateAsync({
         channelName,
         role: getRoleForToken(),
         userId: user?._id,
@@ -718,7 +722,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
-        const response = await goLiveApi.agoraToken({
+        const response = await agoraTokenMutation.mutateAsync({
           channelName: channelName,
           role: 'publisher',
           userId: user?._id,
@@ -736,7 +740,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       if (isViewer) {
         const token = getEffectiveAgoraToken();
         if (!token) {
-          const response = await goLiveApi.agoraToken({
+          const response = await agoraTokenMutation.mutateAsync({
             channelName: channelName,
             role: 'subscriber',
             userId: user?._id,

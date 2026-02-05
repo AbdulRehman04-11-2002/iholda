@@ -2,12 +2,17 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
+import { useMutation } from '@tanstack/react-query';
 import { productsApi } from '../../../services/products/products.api';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 
 const Join2SaveCartScreen = ({ route, navigation }: any) => {
   const { productData, selectedVariant, joinToSaveId } = route.params;
+  const joinToSaveGroupMutation = useMutation({
+    mutationFn: ({ joinToSaveId, shopId }: { joinToSaveId: string; shopId: string }) =>
+      productsApi.joinToSaveGroup(joinToSaveId, shopId),
+  });
   const [quantity, setQuantity] = useState(1);
   const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
 
@@ -49,8 +54,12 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
         toast.error('Join2Save group ID is missing');
         return;
       }
+      if (!shopId) {
+        toast.error('Shop ID is missing');
+        return;
+      }
 
-      const response: any = await productsApi.joinToSaveGroup(joinToSaveId, shopId);
+      const response: any = await joinToSaveGroupMutation.mutateAsync({ joinToSaveId, shopId });
       console.log(response, 'responseData');
 
       // API returns { status, msg, data: { _id, creator, shop, users, ... } }

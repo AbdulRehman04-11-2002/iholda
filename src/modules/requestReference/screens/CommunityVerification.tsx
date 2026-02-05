@@ -1,5 +1,6 @@
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../components/StatusBarItem';
 import { height } from '../../../utils/helpers';
@@ -19,6 +20,9 @@ const CommunityVerification = ({ navigation }: any) => {
   const { user } = userData;
   const [submiteModalTrue, setSubmiteModalTrue] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitVerificationMutation = useMutation({
+    mutationFn: referencesApi.submitVerification,
+  });
 
   const { data, isLoading, error } = useCommunityVerificationQuery();
 
@@ -26,7 +30,7 @@ const CommunityVerification = ({ navigation }: any) => {
     if (data?.data?.isCommunityVerified === 'enable') {
       setIsSubmitting(true);
       try {
-        await referencesApi.submitVerification();
+        await submitVerificationMutation.mutateAsync();
         dispatch(setUserInfo({ ...userData, isCommunityVerified: 'verified' }));
         navigation.navigate('BasicVerificationSubmitted');
       } catch (err) {

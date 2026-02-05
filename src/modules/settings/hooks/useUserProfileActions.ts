@@ -7,7 +7,7 @@ import { storage } from '../../../storage/storage';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useState } from 'react';
 import { clearUser } from '../../../store/userDataSlice';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { settingsApi } from '../../../services/settings/settings.api';
 import { clearStoredTokens } from '../../../services/client/authToken';
 import { authKeys } from '../../../services/auth/auth.keys';
@@ -20,12 +20,25 @@ export const useUserProfileActions = () => {
   const dispatch = useDispatch();
   const [isLoading, setLoading] = useState(false);
   const queryClient = useQueryClient();
+  const changePasswordMutation = useMutation({
+    mutationFn: settingsApi.changePassword,
+  });
+  const deleteAccountMutation = useMutation({
+    mutationFn: settingsApi.deleteAccount,
+  });
+  const logoutMutation = useMutation({
+    mutationFn: ({ requestBody, accessToken }: { requestBody: any; accessToken: string | undefined }) =>
+      settingsApi.logout(requestBody, accessToken),
+  });
+  const setPaymentAccountMutation = useMutation({
+    mutationFn: settingsApi.setPaymentAccount,
+  });
 
   const handleSubmit = async (values: any) => {
     const { oldPassword, newPassword, confirmPassword } = values;
     console.log(oldPassword, newPassword, confirmPassword, 'passwords');
     try {
-      const result: any = await settingsApi.changePassword({
+      const result: any = await changePasswordMutation.mutateAsync({
         oldPassword: oldPassword,
         newPassword: newPassword,
         confirmPassword: confirmPassword,
@@ -58,7 +71,7 @@ export const useUserProfileActions = () => {
   const handleDeleteAccount = async (feedback = '') => {
     try {
       // Call the API to delete account
-      const response = await settingsApi.deleteAccount();
+      const response = await deleteAccountMutation.mutateAsync();
       console.log(response, 'Responsedelete account');
       if (response.success) {
         // Clear user data from Redux store
@@ -99,7 +112,7 @@ export const useUserProfileActions = () => {
     };
 
     try {
-      const response = await settingsApi.logout(requestBody, accessToken);
+      const response = await logoutMutation.mutateAsync({ requestBody, accessToken });
       console.log('Logout response:', response);
 
       // Clear user data regardless of response (logout should always clear local data)
@@ -177,7 +190,7 @@ export const useUserProfileActions = () => {
     const allPaymentAccounts = [...userData.linkedPaymentAccounts, paymentAccountData];
 
     try {
-      const result: any = await settingsApi.setPaymentAccount({
+      const result: any = await setPaymentAccountMutation.mutateAsync({
         number: values.number,
         paymentDefault: 'mtn',
         confirmNumber: values.confirmNumber,

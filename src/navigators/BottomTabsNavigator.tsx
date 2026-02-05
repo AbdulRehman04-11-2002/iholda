@@ -16,6 +16,7 @@ import React from 'react';
 import { toast } from 'sonner-native';
 import { setChannelName, setIsDeepLink, setStreamToken } from '../store/golive';
 import { useNavigation } from '@react-navigation/native';
+import { useMutation } from '@tanstack/react-query';
 import JoinLiveModal from '../modules/moments/components/JoinLiveModal';
 import { goLiveApi } from '../services/golive/golive.api';
 import { getApiErrorMessage } from '../services/client/error';
@@ -33,6 +34,9 @@ function BottomTabsNavigator() {
   const { channelName, isDeepLink, streamRole } = useSelector((state: any) => state.goLive);
   const dispatch = useDispatch();
   let navigation: any = useNavigation();
+  const agoraTokenMutation = useMutation({
+    mutationFn: goLiveApi.agoraToken,
+  });
 
   const isViewerLive = async (channelName: string, role: string) => {
     console.log('channelNamechannelName', channelName);
@@ -41,7 +45,7 @@ function BottomTabsNavigator() {
       role: role,
     };
     try {
-      const response: any = await goLiveApi.agoraToken(data);
+      const response: any = await agoraTokenMutation.mutateAsync(data);
       console.log('🚀 ~ isViewerLive ~ response:', response);
       if (response?.statusCode === 200) {
         navigation.navigate('MomentsStackNav', {

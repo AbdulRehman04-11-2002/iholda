@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import React, { useState, useEffect, useRef } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import Icons from '../../../components/Icons';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
@@ -23,6 +24,9 @@ const SelfieTakenScreen = ({ navigation }: any) => {
   const [selfieDone, setSelfieDone] = useState<boolean>(false);
   const [photo, setPhoto] = useState<any>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
+  const verifySelfieMutation = useMutation({
+    mutationFn: referencesApi.verifySelfie,
+  });
   const camera = useRef<Camera>(null);
 
   const devices = useCameraDevice('back');
@@ -82,7 +86,7 @@ const SelfieTakenScreen = ({ navigation }: any) => {
         uri: imageUri,
       });
 
-      await referencesApi.verifySelfie(formData as any);
+      await verifySelfieMutation.mutateAsync(formData as any);
       setSelfieDone(true);
     } catch (error) {
       console.error('Failed to upload photo:', error);

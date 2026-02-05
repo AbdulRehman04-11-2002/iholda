@@ -34,7 +34,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
 import { toast } from 'sonner-native';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
-import { cartApi } from '../../../services/cart/cart.api';
+import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { useNotificationsInfiniteQuery } from '../../../services/notifications/notifications.query';
 
 const ActivityScreen = () => {
@@ -601,62 +601,35 @@ export default ActivityScreen;
 const Orders = () => {
   const navigation: any = useNavigation();
   const [selectedDate, setSelectedDate] = useState('');
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filteredOrders, setFilteredOrders] = useState([]);
   const [calendarVisible, setCalendarVisible] = useState(false);
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
+  const { data: orderResponse, isLoading, isRefetching, refetch } = useUserOrdersQuery();
 
-  useEffect(() => {
-    if (selectedDate) {
-      filterOrdersByDate(selectedDate);
-    } else {
-      setFilteredOrders(orders);
+  const orders = useMemo(() => {
+    if (Array.isArray(orderResponse)) {
+      return orderResponse;
     }
-  }, [selectedDate, orders]);
 
-  useEffect(() => {
-    if (selectedDate) {
-      filterOrdersByDate(selectedDate);
-    } else {
-      setFilteredOrders(orders);
+    if (Array.isArray((orderResponse as any)?.data)) {
+      return (orderResponse as any).data;
     }
-  }, [selectedDate, orders]);
 
-  const fetchOrders = async () => {
-    try {
-      setLoading(true);
-      const response: any = await cartApi.getUserOrders();
-      // API returns { statusCode, message, data: [ orders ] }
-      const data = Array.isArray(response?.data)
-        ? response.data
-        : Array.isArray(response)
-        ? response
-        : [];
-      setOrders(data);
-      setFilteredOrders(data);
-    } catch (error) {
-      console.error('Error fetching orders:', error);
-      setOrders([]);
-      setFilteredOrders([]);
-    } finally {
-      setLoading(false);
+    return [];
+  }, [orderResponse]);
+
+  const filteredOrders = useMemo(() => {
+    if (!selectedDate) {
+      return orders;
     }
-  };
 
-  const filterOrdersByDate = date => {
-    const filtered = orders.filter(order => {
+    return orders.filter(order => {
       const orderDate = new Date(order.createdAt);
       const formattedOrderDate = `${orderDate.getFullYear()}-${String(
         orderDate.getMonth() + 1
       ).padStart(2, '0')}-${String(orderDate.getDate()).padStart(2, '0')}`;
-      return formattedOrderDate === date;
+      return formattedOrderDate === selectedDate;
     });
-    setFilteredOrders(filtered);
-  };
+  }, [orders, selectedDate]);
 
   const getTimeDifference = dateString => {
     const currentDate = new Date();
@@ -828,7 +801,7 @@ const Orders = () => {
         </TouchableOpacity>
       </View>
 
-      {loading ? (
+      {isLoading ? (
         <ActivityIndicator color="#30C04F" size="large" style={{ marginTop: 20 }} />
       ) : filteredOrders?.length === 0 ? (
         <View className="items-center justify-center py-8">
@@ -840,7 +813,9 @@ const Orders = () => {
           data={filteredOrders}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={fetchOrders} />}
+          refreshControl={
+            <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />
+          }
         />
       )}
 

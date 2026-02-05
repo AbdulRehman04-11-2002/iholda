@@ -64,3 +64,39 @@ export const useProductDetailQuery = ({
     enabled: enabled && !!productId,
     gcTime,
   });
+
+export const useJoinToSaveGroupsForVariantQuery = ({
+  variantId,
+  enabled = true,
+}: {
+  variantId: string | undefined;
+  enabled?: boolean;
+}) =>
+  useQuery({
+    queryKey: productsKeys.joinToSaveVariant(variantId),
+    queryFn: () => productsApi.getJoin2SaveForVariant(variantId as string),
+    enabled: enabled && !!variantId,
+  });
+
+export const useJoinToSaveDetailsQuery = ({
+  joinToSaveId,
+  enabled = true,
+}: {
+  joinToSaveId: string | undefined;
+  enabled?: boolean;
+}) =>
+  useQuery({
+    queryKey: productsKeys.joinToSaveDetails(joinToSaveId),
+    queryFn: async () => {
+      const result: any = await productsApi.getJoin2SaveDetails(joinToSaveId as string);
+      return {
+        status: result?.status,
+        message: result?.msg ?? result?.message,
+        data: {
+          joinToSave: result?.data?.joinToSave || [],
+          pagination: result?.data?.pagination,
+        },
+      };
+    },
+    enabled: enabled && !!joinToSaveId,
+  });

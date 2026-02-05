@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,15 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { productsApi } from '../../../services/products/products.api';
+import {
+  useJoinToSaveDetailsQuery,
+  useProductDetailQuery,
+} from '../../../services/products/products.query';
+import { productsKeys } from '../../../services/products/products.keys';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
@@ -52,15 +58,6 @@ interface JoinToSaveGroup {
   };
 }
 
-interface Join2SaveApiResponse {
-  status: boolean;
-  message: string;
-  data: {
-    joinToSave: JoinToSaveGroup[];
-    pagination?: any;
-  };
-}
-
 interface TimeLeft {
   days: number;
   hours: number;
@@ -70,15 +67,12 @@ interface TimeLeft {
 }
 
 const CoBuyerScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const route = useRoute();
   const { groupId } = (route.params as any) || {};
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
+  const queryClient = useQueryClient();
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [groupData, setGroupData] = useState<JoinToSaveGroup | null>(null);
-  const [productData, setProductData] = useState<any>(null);
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({
     days: 0,
     hours: 0,
@@ -86,73 +80,76 @@ const CoBuyerScreen = () => {
     seconds: 0,
     expired: false,
   });
-  const [endDate, setEndDate] = useState<Date | null>(null);
   const [cancelModalVisible, setCancelModalVisible] = useState(false);
 
-  const getJoin2SaveDetails = async (joinToSaveId: string): Promise<Join2SaveApiResponse> => {
-    const result: any = await productsApi.getJoin2SaveDetails(joinToSaveId);
-    return {
-      status: result?.status,
-      message: result?.msg ?? result?.message,
-      data: {
-        joinToSave: result?.data?.joinToSave || [],
-        pagination: result?.data?.pagination,
-      },
-    };
-  };
+  const {
+    data: join2SaveResponse,
+    error: groupError,
+    isLoading: isGroupLoading,
+  } = useJoinToSaveDetailsQuery({
+    joinToSaveId: groupId,
+    enabled: !!groupId,
+  });
+
+  const groupData: JoinToSaveGroup | null = useMemo(
+    () => join2SaveResponse?.data?.joinToSave?.[0] ?? null,
+    [join2SaveResponse]
+  );
+
+  const productId = typeof groupData?.product === 'string' ? groupData.product : undefined;
+  const { data: productDetailsData, isLoading: isProductLoading } = useProductDetailQuery({
+    productId,
+    enabled: !!productId,
+  });
+
+  const productData: any = useMemo(() => {
+    if (typeof groupData?.product === 'object') {
+      return {
+        product: groupData.product,
+        variants: [],
+        join2save: groupData.product?.discount,
+      };
+    }
+    return productDetailsData;
+  }, [groupData, productDetailsData]);
+
+  const leaveJoinToSaveMutation = useMutation({
+    mutationFn: (joinToSaveId: string) => productsApi.leaveJoin2Save(joinToSaveId),
+    onSuccess: (response: any) => {
+      if (response?.status) {
+        queryClient.invalidateQueries({ queryKey: productsKeys.joinToSaveDetails(groupId) });
+        toast.success('Join2Save cancelled successfully');
+        navigation.goBack();
+        return;
+      }
+
+      toast.error(
+        typeof response?.msg === 'string' && response.msg.trim().length
+          ? response.msg
+          : 'Failed to leave the group'
+      );
+    },
+    onError: error => {
+      toast.error(getApiErrorMessage(error));
+    },
+  });
 
   useEffect(() => {
-    const fetchGroupDetails = async () => {
-      try {
-        setLoading(true);
-        console.log(groupId, 'groupId');
-        const response = await getJoin2SaveDetails(groupId);
-        console.log(response, 'responseJoin2Save');
-        if (
-          response.status &&
-          response.data &&
-          response.data.joinToSave &&
-          response.data.joinToSave.length > 0
-        ) {
-          const group = response.data.joinToSave[0];
-          setGroupData(group);
-
-          // If product is a string ID, fetch product details
-          if (typeof group.product === 'string') {
-            try {
-              const productResponse = await productsApi.getProductDetail(group.product);
-              if (productResponse && productResponse.product) {
-                setProductData(productResponse);
-              }
-            } catch (productError) {
-              console.error('Error fetching product details:', productError);
-            }
-          } else {
-            // Product is already an object
-            setProductData({ product: group.product });
-          }
-
-          if (group.createdAt) {
-            const startDate = new Date(group.createdAt);
-            const expiryDate = new Date(startDate);
-            expiryDate.setDate(expiryDate.getDate() + 7);
-            setEndDate(expiryDate);
-          }
-        } else {
-          setError('Invalid data format received from server');
-        }
-      } catch (err: any) {
-        setError(err.message || 'Failed to fetch group details');
-        toast.error(getApiErrorMessage(err));
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (groupId) {
-      fetchGroupDetails();
+    if (groupError) {
+      toast.error(getApiErrorMessage(groupError));
     }
-  }, [groupId]);
+  }, [groupError]);
+
+  const endDate = useMemo(() => {
+    if (!groupData?.createdAt) {
+      return null;
+    }
+
+    const startDate = new Date(groupData.createdAt);
+    const expiryDate = new Date(startDate);
+    expiryDate.setDate(expiryDate.getDate() + 7);
+    return expiryDate;
+  }, [groupData?.createdAt]);
 
   const calculateTimeLeft = (endDate: Date): TimeLeft => {
     const now = new Date();
@@ -194,7 +191,7 @@ const CoBuyerScreen = () => {
 
   const handleShareGroup = async () => {
     try {
-      const result = await RNShare.share({
+      await RNShare.share({
         message: 'Join our shopping group to save! Use this link to join our Join2Save group.',
       });
     } catch (error) {
@@ -211,7 +208,14 @@ const CoBuyerScreen = () => {
     return `${timeLeft.days}d : ${timeLeft.hours}h : ${timeLeft.minutes}m`;
   };
 
-  if (loading) {
+  const isLoading =
+    isGroupLoading ||
+    (typeof groupData?.product === 'string' && isProductLoading) ||
+    leaveJoinToSaveMutation.isPending;
+  const hasInvalidGroupData = !!groupId && !isGroupLoading && !groupData;
+  const hasError = !!groupError || hasInvalidGroupData;
+
+  if (isLoading) {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <ActivityIndicator size="large" color="#10b981" />
@@ -219,7 +223,7 @@ const CoBuyerScreen = () => {
     );
   }
 
-  if (error || !groupData) {
+  if (hasError || !groupData) {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <Text className="text-red-500">Failed to load group information</Text>
@@ -400,25 +404,7 @@ const CoBuyerScreen = () => {
             toast.error('Join2Save group ID is missing');
             return;
           }
-          try {
-            setLoading(true);
-            const response: any = await productsApi.leaveJoin2Save(groupId);
-            if (response?.status) {
-              toast.success('Join2Save cancelled successfully');
-              navigation.goBack();
-            } else {
-              toast.error(
-                typeof response?.msg === 'string' && response.msg.trim().length
-                  ? response.msg
-                  : 'Failed to leave the group'
-              );
-            }
-          } catch (e) {
-            console.error('Error leaving group:', e);
-            toast.error(getApiErrorMessage(e));
-          } finally {
-            setLoading(false);
-          }
+          leaveJoinToSaveMutation.mutate(groupId);
         }}
       />
     </View>

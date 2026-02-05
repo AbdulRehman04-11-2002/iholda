@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { productsApi } from '../../../services/products/products.api';
+import { productsKeys } from '../../../services/products/products.keys';
+import { useJoinToSaveGroupsForVariantQuery } from '../../../services/products/products.query';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 
@@ -19,109 +22,93 @@ interface Group {
 
 const Join2SaveGroupScreen = () => {
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const route = useRoute();
   const { selectedVariant, shopId } = (route.params as any) || {};
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [loading, setLoading] = useState(false);
+  const queryClient = useQueryClient();
 
-  const fetchGroups = async () => {
-    try {
-      setLoading(true);
-      const response: any = await productsApi.getJoin2SaveForVariant(selectedVariant);
-      console.log(response, 'response');
+  const {
+    data: joinToSaveResponse,
+    error: groupsError,
+    isLoading,
+  } = useJoinToSaveGroupsForVariantQuery({
+    variantId: selectedVariant,
+    enabled: !!selectedVariant,
+  });
 
-      // Check the correct response structure: response.data.joinToSave (array)
-      if (response.status && response.data && response.data.joinToSave) {
-        const joinToSaveGroups = response.data.joinToSave;
+  const groups = useMemo<Group[]>(() => {
+    const joinToSaveGroups = joinToSaveResponse?.data?.joinToSave || [];
+    const availableGroups = joinToSaveGroups.filter((group: any) => group.creator !== null);
 
-        // Filter out groups where creator is null (those should show modal instead)
-        const availableGroups = joinToSaveGroups.filter((group: any) => group.creator !== null);
+    const parsePeopleCount = (conditionStr: string): number => {
+      const match = conditionStr?.match(/(\d+)/);
+      return match ? parseInt(match[1], 10) : 2;
+    };
 
-        if (availableGroups.length === 0) {
-          setGroups([]);
-          return;
-        }
+    return availableGroups.map((group: any) => {
+      const users = group.users || [];
+      const condition = group.product?.discount?.condition || '2p';
+      const totalSlots = parsePeopleCount(condition);
 
-        // Parse condition to get total slots needed (e.g., "2p" -> 2)
-        const parsePeopleCount = (conditionStr: string): number => {
-          const match = conditionStr?.match(/(\d+)/);
-          return match ? parseInt(match[1], 10) : 2;
-        };
+      return {
+        id: group._id,
+        profiles: users.length,
+        totalSlots,
+        profileUrls: users.map((user: any) =>
+          user.photo ? { uri: user.photo } : { uri: 'https://i.pravatar.cc/150?img=1' }
+        ),
+        usernames: users.map((user: any) => user.userName || user.email || 'User'),
+        userIds: users.map((user: any) => user._id),
+      };
+    });
+  }, [joinToSaveResponse]);
 
-        const groupsData = availableGroups.map((group: any) => {
-          const users = group.users || [];
-          const condition = group.product?.discount?.condition || '2p';
-          const totalSlots = parsePeopleCount(condition);
-
-          return {
-            id: group._id,
-            profiles: users.length,
-            totalSlots: totalSlots,
-            profileUrls: users.map((user: any) =>
-              user.photo ? { uri: user.photo } : { uri: 'https://i.pravatar.cc/150?img=1' }
-            ),
-            usernames: users.map((user: any) => user.userName || user.email || 'User'),
-            userIds: users.map((user: any) => user._id),
-          };
-        });
-
-        setGroups(groupsData);
-      } else {
-        setGroups([]);
+  const joinToSaveMutation = useMutation({
+    mutationFn: ({ groupId, selectedShopId }: { groupId: string; selectedShopId: string }) =>
+      productsApi.joinToSaveGroup(groupId, selectedShopId),
+    onSuccess: (response: any, variables) => {
+      if (response?.status) {
+        queryClient.invalidateQueries({ queryKey: productsKeys.joinToSaveVariant(selectedVariant) });
+        toast.success('You have successfully joined the group!');
+        navigation.navigate('CoBuyersScreen', { groupId: variables.groupId });
+        return;
       }
-    } catch (error) {
-      console.error('Fetch groups error:', error);
+
+      toast.error(
+        typeof response?.message === 'string' && response.message.trim().length
+          ? response.message
+          : 'Failed to join the group'
+      );
+    },
+    onError: error => {
       toast.error(getApiErrorMessage(error));
-      setGroups([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+  });
 
   useEffect(() => {
-    if (selectedVariant) {
-      fetchGroups();
+    if (groupsError) {
+      toast.error(getApiErrorMessage(groupsError));
     }
-  }, [selectedVariant]);
+  }, [groupsError]);
 
-  const handleJoinGroup = async (groupId: string, shopId: string) => {
-    try {
-      setLoading(true);
-      const response: any = await productsApi.joinToSaveGroup(groupId, shopId);
-
-      if (response.status) {
-        // Successfully joined the group
-        toast.success('You have successfully joined the group!');
-        // Refresh the groups list
-        await fetchGroups();
-        // Navigate to the group view
-        (navigation as any).navigate('CoBuyersScreen', { groupId });
-      } else {
-        // Failed to join
-        toast.error(
-          typeof response?.message === 'string' && response.message.trim().length
-            ? response.message
-            : 'Failed to join the group'
-        );
-      }
-    } catch (error) {
-      console.error('Join group error:', error);
-      toast.error(getApiErrorMessage(error));
-    } finally {
-      setLoading(false);
+  const handleJoinGroup = (groupId: string, shopId: string) => {
+    if (!shopId) {
+      toast.error('Shop ID is missing');
+      return;
     }
+
+    joinToSaveMutation.mutate({ groupId, selectedShopId: shopId });
   };
 
   const handleViewGroup = (groupId: string) => {
-    (navigation as any).navigate('CoBuyersScreen', { groupId });
+    navigation.navigate('CoBuyersScreen', { groupId });
   };
 
   const handleGoBack = () => {
     navigation.goBack();
   };
 
-  if (loading) {
+  if (isLoading || joinToSaveMutation.isPending) {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <ActivityIndicator size="large" color="#10b981" />

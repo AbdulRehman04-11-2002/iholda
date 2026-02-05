@@ -1,38 +1,12 @@
-import { View, Text, TouchableOpacity, Image, FlatList } from 'react-native';
-import React, { useMemo, useRef, useCallback, useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useCallback, useState } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import Icons from '../../../components/Icons';
-import { Calendar, LocaleConfig } from 'react-native-calendars';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { ordersApi } from '../../../services/orders/orders.api';
+import { useOrderDetailsQuery } from '../../../services/orders/orders.query';
 
 const OrderDetails = ({ navigation, route }: any) => {
   const { orderId } = route.params;
-  const [orderData, setOrderData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchOrderDetails = async () => {
-      try {
-        const response = await ordersApi.getOrderDetails(orderId);
-
-        if (response.status === 200) {
-          setOrderData(response.orderData);
-        } else {
-          setError(response.message || 'Failed to fetch order details');
-        }
-      } catch (err) {
-        console.error('Error fetching order details:', err);
-        setError('Failed to fetch order details');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrderDetails();
-  }, [orderId]);
+  const { data: orderData, isLoading, error } = useOrderDetailsQuery(orderId, !!orderId);
 
   // Format date for display
   const formatDate = dateString => {
@@ -50,7 +24,7 @@ const OrderDetails = ({ navigation, route }: any) => {
     return `${formattedHours}:${formattedMinutes}${ampm}, ${day}/${month}/${year}`;
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <Text>Loading order details...</Text>
@@ -59,9 +33,10 @@ const OrderDetails = ({ navigation, route }: any) => {
   }
 
   if (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Failed to fetch order details';
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <Text style={{ color: 'red' }}>{error}</Text>
+        <Text style={{ color: 'red' }}>{errorMessage}</Text>
       </View>
     );
   }

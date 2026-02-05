@@ -13,7 +13,7 @@ import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
 import { notificationPermission } from './src/utils/permissions';
-import * as Sentry from '@sentry/react-native';
+// import * as Sentry from '@sentry/react-native';
 import { queryClient } from './src/query/queryClient';
 import { initializeStorage } from './src/storage/storage';
 
@@ -21,12 +21,12 @@ export { storage } from './src/storage/storage';
 
 LogBox.ignoreAllLogs();
 
-if (!__DEV__) {
-  Sentry.init({
-    dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
-    tracesSampleRate: 1.0,
-  });
-}
+// if (!__DEV__) {
+//   Sentry.init({
+//     dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
+//     tracesSampleRate: 1.0,
+//   });
+// }
 
 const App = () => {
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
@@ -85,4 +85,4 @@ const App = () => {
   );
 };
 
-export default __DEV__ ? App : Sentry.wrap(App);
+export default App;

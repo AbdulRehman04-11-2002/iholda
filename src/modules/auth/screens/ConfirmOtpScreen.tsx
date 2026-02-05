@@ -86,9 +86,9 @@ const ConfirmOtpScreen = ({ route }: any) => {
               sent to {email}
             </Text>
           </View>
-          {__DEV__ && generatedOtp != null ? (
+          {generatedOtp != null ? (
             <View className="mt-3 bg-white/15 rounded-xl px-4 py-3">
-              <Text className={text({ type: 'l13', class: 'text-white opacity-80' })}>Dev OTP</Text>
+              <Text className={text({ type: 'l13', class: 'text-white opacity-80' })}>OTP</Text>
               <Text className={text({ type: 'b20', class: 'text-white mt-1' })}>
                 {String(generatedOtp)}
               </Text>

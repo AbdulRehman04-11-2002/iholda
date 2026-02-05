@@ -16,12 +16,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
-import Input from '../../../components/Input';
 import mime from 'mime';
 import * as RNFS from '@dr.pogodin/react-native-fs';
-// import { FFmpegKit, FFprobeKit, SessionState } from 'ffmpeg-kit-react-native';
-
-import PostPreviewSideActionBar from '../components/PostPreviewSideActionBar';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -51,11 +47,8 @@ import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
-import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
-import { UploadItemI } from '../types';
 import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
-import { useStopwatch } from '../../../hooks/useStopWatch';
 import { storage } from '../../../storage/storage';
 import { saveNewPost } from '../../../store/uiSlice';
 import { getImageLink } from '../helpers/imageHelpers';
@@ -204,23 +197,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const { caption: postCaption } = useSelector(postMomentsParamsSelector);
   const moments = useSelector(allMomentsSelector);
 
-  function onProgress({ item, event }: OnProgressData<UploadItemI>) {
-    const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;
-    console.log('🚀 ~ onProgress ~ item:', item);
-    console.log('🚀 ~ onProgress ~ progress:', progress);
-
-    dispatch(
-      updateProgressByScale({
-        id: item?.progressId,
-        progress: progress,
-        length: item?.totalItems,
-      })
-    );
-    // updateItem({
-    //   item,
-    //   keysAndValues: [{ key: 'progress', value: progress }],
-    // });
-  }
   const openPostSheet = () => {
     console.log('Something');
     setIsPostVisibilityVisible(true);

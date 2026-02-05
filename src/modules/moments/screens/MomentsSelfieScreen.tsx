@@ -34,11 +34,8 @@ import {
   updateProgress,
   updateProgressByScale,
 } from '../../../store/postProgress/progressSlice';
-import * as RNFS from '@dr.pogodin/react-native-fs';
 import { locationPermission } from '../../../utils/permissions';
 import { createThumbnail } from 'react-native-create-thumbnail';
-import { UploadItemI } from '../types';
-import useFileUpload, { OnProgressData } from 'react-native-use-file-upload';
 import AddedMomentList from '../components/AddedMomentList';
 import MomentCameraBottom from '../components/MomentCameraBottom';
 import MomentCameraHeader from '../components/MomentCameraHeader';
@@ -97,17 +94,6 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
     elapsedTime,
   } = useSelfieActions(60, device);
   const { mutateAsync } = useCreateMetMutation();
-
-  function onProgress({ item, event }: OnProgressData<UploadItemI>) {
-    const progress = event?.loaded ? Math.round((event.loaded / event.total) * 100) : 0;
-    dispatch(
-      updateProgressByScale({
-        id: item?.progressId,
-        progress: progress,
-        length: item?.totalItems,
-      })
-    );
-  }
 
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);

@@ -66,7 +66,6 @@
     "react-native-sound": "^0.13.0",
     "react-native-svg": "^15.8.0",
     "react-native-svg-transformer": "^1.5.3",
-    "react-native-use-file-upload": "^0.2.0",
     "@kolking/react-native-avatar": "^2.1.6",
     "react-native-vector-icons": "^10.3.0",
     "react-native-video": "^6.19.0",

@@ -61,17 +61,6 @@ export const getImageFormatFromUrl = (url: string | undefined): string => {
   return 'png';
 };
 
-export const getFlexByRatio = (value: number) => {
-  switch (value) {
-    case 0.8:
-      return 5;
-    case 0.2:
-      return 3;
-    default:
-      return 1;
-  }
-};
-
 export const units = {
   vw: windowSizes.width / 100,
   vh: windowSizes.height / 100,

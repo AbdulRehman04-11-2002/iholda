@@ -24,5 +24,6 @@ export const profileKeys = {
   userPosts: (userId: string) => [...profileKeys.all(), 'userPosts', userId] as const,
   userMoments: (userId: string) => [...profileKeys.all(), 'userMoments', userId] as const,
   wishlist: (userId: string | undefined) => [...profileKeys.all(), 'wishlist', userId ?? 'me'] as const,
-  bookmarks: () => [...profileKeys.all(), 'bookmarks'] as const,
+  bookmarks: (userId: string | undefined) =>
+    [...profileKeys.all(), 'bookmarks', userId ?? 'me'] as const,
 };

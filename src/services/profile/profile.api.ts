@@ -24,7 +24,9 @@ export const profileApi = {
   },
 
   getFollowers: async (userId?: string) => {
-    const response = await api.get('/social/followers-list', { params: userId ? { userId } : undefined });
+    const response = await api.get('/social/followers-list', {
+      params: userId ? { userId } : undefined,
+    });
     return response.data;
   },
 
@@ -46,7 +48,9 @@ export const metProfileApi = {
   },
 
   getMetsForUsers: async (userId: string, userId2: string): Promise<MetsForUsersResponse> => {
-    const response = await api.get<MetsForUsersResponse>('/met', { params: { userId, userId2 } });
+    const response = await api.get<MetsForUsersResponse>('/met', {
+      params: { creatorId: userId, participantId: userId2 },
+    });
     return response.data;
   },
 
@@ -56,7 +60,9 @@ export const metProfileApi = {
   },
 
   checkAlreadyMetLast7Days: async (userId: string, otherUserId: string) => {
-    const response = await api.get('/met/check-met', { params: { user1: userId, user2: otherUserId } });
+    const response = await api.get('/met/check-met', {
+      params: { user1: userId, user2: otherUserId },
+    });
     return response.data;
   },
 };
@@ -155,7 +161,7 @@ export const profileContentApi = {
   },
 
   getUserMoments: async ({ userId, page = 1 }: { userId: string; page?: number }) => {
-    const response = await api.get('/met', { params: { userId, page } });
+    const response = await api.get('/met', { params: { creatorId: userId, page } });
     return response.data;
   },
 
@@ -166,8 +172,10 @@ export const profileContentApi = {
     return response.data;
   },
 
-  getBookmarks: async ({ page = 1 }: { page?: number }) => {
-    const response = await api.get('/bookmark/', { params: { entityType: 'post', page } });
+  getBookmarks: async ({ userId, page = 1 }: { userId?: string; page?: number }) => {
+    const response = await api.get('/bookmark/', {
+      params: { ...(userId ? { user: userId } : {}), entityType: 'post', page },
+    });
     return response.data;
   },
 

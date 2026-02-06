@@ -52,6 +52,7 @@ import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomMod
 import { storage } from '../../../storage/storage';
 import { saveNewPost } from '../../../store/uiSlice';
 import { getImageLink } from '../helpers/imageHelpers';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
@@ -682,35 +683,53 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                                 <View className="pt-[18.5px] flex-1">
                                   <FlatList
                                     data={userList}
-                                    keyExtractor={item => item.id}
-                                    renderItem={({ item }) => (
-                                      <View className="pt-[19.79px]">
-                                        <View className="flex-row items-center justify-between">
-                                          <View className="flex-row items-center gap-[8.1px]">
-                                            <Image
-                                              source={{ uri: getImageLink(item?.photo?.mediaId) }}
-                                              className="h-[53.98px] w-[53.98px] rounded-full"
-                                            />
-                                            <View className="gap-[2.7px]">
-                                              <Text className="text-[#090909] text-[13.5px]">
-                                                {item?.userName}
-                                              </Text>
-                                              <Text className="text-[#090909] text-[10.8px]">
-                                                {`${item?.firstName}`}
-                                              </Text>
+                                    keyExtractor={item => item._id ?? item.id}
+                                    renderItem={({ item }) => {
+                                      const profilePhoto =
+                                        typeof item?.photo === 'string'
+                                          ? item.photo
+                                          : item?.photo?.mediaId
+                                          ? getImageLink(item.photo.mediaId)
+                                          : undefined;
+                                      const displayName =
+                                        item?.fullname ??
+                                        item?.fullName ??
+                                        item?.firstName ??
+                                        item?.name ??
+                                        '';
+
+                                      return (
+                                        <View className="pt-[19.79px]">
+                                          <View className="flex-row items-center justify-between">
+                                            <View className="flex-row items-center gap-[8.1px]">
+                                              <CustomProfileAvatar
+                                                photo={profilePhoto}
+                                                userName={item?.userName}
+                                                size={54}
+                                              />
+                                              <View className="gap-[2.7px]">
+                                                <Text className="text-[#090909] text-[13.5px]">
+                                                  {item?.userName}
+                                                </Text>
+                                                {displayName ? (
+                                                  <Text className="text-[#090909] text-[10.8px]">
+                                                    {displayName}
+                                                  </Text>
+                                                ) : null}
+                                              </View>
                                             </View>
+                                            <TouchableOpacity
+                                              onPress={() => handleAddMention(item?.userName)}
+                                              className="w-[78.79px] h-[29.2px] border border-[#090909] rounded-full items-center justify-center"
+                                            >
+                                              <Text className="text-[#090909] text-[10.8px]">
+                                                @mention
+                                              </Text>
+                                            </TouchableOpacity>
                                           </View>
-                                          <TouchableOpacity
-                                            onPress={() => handleAddMention(item?.userName)}
-                                            className="w-[78.79px] h-[29.2px] border border-[#090909] rounded-full items-center justify-center"
-                                          >
-                                            <Text className="text-[#090909] text-[10.8px]">
-                                              @mention
-                                            </Text>
-                                          </TouchableOpacity>
                                         </View>
-                                      </View>
-                                    )}
+                                      );
+                                    }}
                                     keyboardShouldPersistTaps="handled"
                                     contentContainerStyle={{ paddingBottom: 25 }}
                                   />

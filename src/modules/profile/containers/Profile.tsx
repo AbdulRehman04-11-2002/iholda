@@ -48,7 +48,11 @@ const Profile = ({
   const postsQuery = useUserPostsInfiniteQuery(metsUserId, activeIndex === 0);
   const momentsQuery = useUserMomentsInfiniteQuery(metsUserId, activeIndex === 1);
   const wishlistQuery = useWishlistInfiniteQuery(metsUserId, activeIndex === 2);
-  const bookmarksQuery = useBookmarksInfiniteQuery(activeIndex === 3);
+  const bookmarksUserId = otherUser ? metsUserId : user?._id;
+  const bookmarksQuery = useBookmarksInfiniteQuery(
+    bookmarksUserId,
+    activeIndex === 3 && (!otherUser || !!bookmarksUserId)
+  );
 
   useEffect(() => {
     if (isFocused) {

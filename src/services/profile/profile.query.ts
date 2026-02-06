@@ -136,10 +136,11 @@ export const useWishlistInfiniteQuery = (userId: string | undefined, enabled = t
     enabled,
   });
 
-export const useBookmarksInfiniteQuery = (enabled = true) =>
+export const useBookmarksInfiniteQuery = (userId?: string, enabled = true) =>
   useInfiniteQuery({
-    queryKey: profileKeys.bookmarks(),
-    queryFn: ({ pageParam = 1 }) => profileContentApi.getBookmarks({ page: pageParam as number }),
+    queryKey: profileKeys.bookmarks(userId),
+    queryFn: ({ pageParam = 1 }) =>
+      profileContentApi.getBookmarks({ userId, page: pageParam as number }),
     initialPageParam: 1,
     getNextPageParam: (lastPage: any, _pages: any, lastPageParam: number) =>
       lastPage?.data?.pagination?.hasNextPage ? lastPageParam + 1 : undefined,

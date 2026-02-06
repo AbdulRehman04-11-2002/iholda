@@ -263,7 +263,7 @@ const CheckoutScreen = ({ route }) => {
         ...(productsToShow[0]?.isWishlist ? { isWishlist: true } : {}),
         totalAmount: finalTotal,
       };
-      console.log(orderRequest, 'orderRequest');
+
       const response: any = await placeOrderMutation.mutateAsync(orderRequest);
 
       const ok =

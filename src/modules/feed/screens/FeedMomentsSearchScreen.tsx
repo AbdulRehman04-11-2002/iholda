@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -32,6 +32,9 @@ import ProductModal from '../components/Search/ProductModal';
 import Icon from 'react-native-vector-icons/SimpleLineIcons';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
+import Geolocation from 'react-native-geolocation-service';
+import { locationPermission } from '../../../utils/permissions';
+import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -88,6 +91,8 @@ const FeedMomentsSearchScreen = () => {
   const [topUsers, setTopUsers] = useState<any[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [isTabLoading, setIsTabLoading] = useState(false);
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
   const queryClient = useQueryClient();
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
@@ -97,6 +102,7 @@ const FeedMomentsSearchScreen = () => {
   const isFocused = useIsFocused();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>('');
   const isMe = (id: string) => id === user?._id;
+  const isRestaurantTab = searchType.slug === 'restaurant';
 
   const isUserItem = (item: any) =>
     item &&
@@ -141,24 +147,104 @@ const FeedMomentsSearchScreen = () => {
       search: debouncedSearchTerm ?? '',
       limit,
       productCategory: searchType.slug === 'shopping' ? selectedCategoryId : undefined,
+      enabled: !isRestaurantTab,
     });
 
   useEffect(() => {
+    if (!isRestaurantTab || coords) return;
+    let cancelled = false;
+    const getLocation = () =>
+      new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
+        Geolocation.getCurrentPosition(
+          position => resolve(position.coords),
+          reject,
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
+        );
+      });
+
+    setIsLocating(true);
+    locationPermission()
+      .then(granted => {
+        if (!granted) throw new Error('Location permission denied');
+        return getLocation();
+      })
+      .then(c => {
+        if (!cancelled) setCoords({ latitude: c.latitude, longitude: c.longitude });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setIsLocating(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isRestaurantTab, coords]);
+
+  const nearbyRestaurantsQuery = useNearbyRestaurantsQuery({
+    latitude: coords?.latitude,
+    longitude: coords?.longitude,
+    enabled: isRestaurantTab && !!coords?.latitude && !!coords?.longitude,
+  });
+
+  const restaurantSearchTerm = debouncedSearchTerm?.trim().toLowerCase();
+  const filteredNearbyRestaurants = useMemo(() => {
+    if (!isRestaurantTab) return [];
+    if (!restaurantSearchTerm) return nearbyRestaurantsQuery.data?.data?.cartpoShops ?? [];
+    const items = nearbyRestaurantsQuery.data?.data?.cartpoShops ?? [];
+    return items.filter((shop: any) => {
+      const name = String(shop?.name ?? '').toLowerCase();
+      const address = String(shop?.address ?? '').toLowerCase();
+      const description = String(shop?.description ?? '').toLowerCase();
+      return (
+        name.includes(restaurantSearchTerm) ||
+        address.includes(restaurantSearchTerm) ||
+        description.includes(restaurantSearchTerm)
+      );
+    });
+  }, [isRestaurantTab, nearbyRestaurantsQuery.data, restaurantSearchTerm]);
+
+  useEffect(() => {
     // Only refetch when search term or type changes, not on every render
+    if (isRestaurantTab) return;
     if (debouncedSearchTerm !== undefined || searchType) {
       refetch().finally(() => setIsTabLoading(false));
     }
-  }, [debouncedSearchTerm, searchType]);
+  }, [debouncedSearchTerm, searchType, isRestaurantTab]);
+
+  useEffect(() => {
+    if (!isRestaurantTab) return;
+    if (isLocating || nearbyRestaurantsQuery.isFetching) return;
+    setIsTabLoading(false);
+  }, [isRestaurantTab, isLocating, nearbyRestaurantsQuery.isFetching]);
 
   useEffect(() => {
     // Only refetch when screen comes into focus, and avoid refetching if already loading
-    if (isFocused && !isLoading && !isFetchingNextPage && !data) {
+    if (!isFocused) return;
+    if (isRestaurantTab) {
+      if (!nearbyRestaurantsQuery.isFetching && !nearbyRestaurantsQuery.data && coords) {
+        nearbyRestaurantsQuery.refetch();
+      }
+      return;
+    }
+    if (!isLoading && !isFetchingNextPage && !data) {
       refetch();
     }
-  }, [isFocused]);
+  }, [
+    isFocused,
+    isRestaurantTab,
+    isLoading,
+    isFetchingNextPage,
+    data,
+    coords,
+    nearbyRestaurantsQuery.isFetching,
+    nearbyRestaurantsQuery.data,
+    nearbyRestaurantsQuery.refetch,
+    refetch,
+  ]);
 
   useEffect(() => {
-    if (data) {
+    if (data || (isRestaurantTab && nearbyRestaurantsQuery.isFetched)) {
       setInitialLoading(false);
     }
 
@@ -189,7 +275,7 @@ const FeedMomentsSearchScreen = () => {
       // Only shuffle on initial load, not during refresh
       setShuffledData(nonUsers);
     }
-  }, [data, searchType]);
+  }, [data, searchType, isRestaurantTab, nearbyRestaurantsQuery.isFetched]);
 
   const renderItem = (item: any, index: number) => {
     if (!item) return null;
@@ -246,12 +332,19 @@ const FeedMomentsSearchScreen = () => {
 
     // Return appropriate component based on entity type
     if (isRestaurant) {
+      const likeCount = item?.likeCount ?? (Array.isArray(item?.likes) ? item.likes.length : 0);
+      const coverImage =
+        typeof item?.coverImage === 'string'
+          ? item.coverImage
+          : Array.isArray(item?.photos) && typeof item.photos[0] === 'string'
+            ? item.photos[0]
+            : item?.coverImage;
       return (
         <SearchRestaurant
           name={item.name}
           averageRating={item.averageRating}
-          likeCount={item.likeCount}
-          mediaId={item.coverImage}
+          likeCount={likeCount}
+          mediaId={coverImage}
           onPress={() => {
             navigation.navigate('RestaurentDetail', { shopId: item._id });
           }}
@@ -322,34 +415,37 @@ const FeedMomentsSearchScreen = () => {
     try {
       // Don't clear existing data to prevent UI jumps
       // Only refetch data
-      const result = await refetch();
+      if (isRestaurantTab) {
+        await nearbyRestaurantsQuery.refetch();
+      } else {
+        const result = await refetch();
+        if (searchType.slug === 'all' && result.data?.pages) {
+          // Process the refreshed data with the same logic as initial load
+          const allData = result.data.pages
+            .flatMap(page => {
+              if (!page || !page.data) return [];
 
-      if (searchType.slug === 'all' && result.data?.pages) {
-        // Process the refreshed data with the same logic as initial load
-        const allData = result.data.pages
-          .flatMap(page => {
-            if (!page || !page.data) return [];
+              const users = page.data.users || [];
+              const metUsers = page.data.metUsers || [];
+              const posts = page.data.posts || [];
+              const restaurants = page.data.restaurants || [];
+              const shopping = page.data.shopping || [];
 
-            const users = page.data.users || [];
-            const metUsers = page.data.metUsers || [];
-            const posts = page.data.posts || [];
-            const restaurants = page.data.restaurants || [];
-            const shopping = page.data.shopping || [];
+              return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
+            })
+            .filter(item => item != null);
 
-            return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
-          })
-          .filter(item => item != null);
+          // Use the exact same criteria for user detection
+          const users = allData.filter(isRenderableUser).slice(0, 5);
 
-        // Use the exact same criteria for user detection
-        const users = allData.filter(isRenderableUser).slice(0, 5);
+          // Extract non-user content with the same criteria as initial load
+          const nonUsers = allData.filter(item => item && !isRenderableUser(item));
 
-        // Extract non-user content with the same criteria as initial load
-        const nonUsers = allData.filter(item => item && !isRenderableUser(item));
-
-        // Maintain the same data structure and order after refresh
-        setTopUsers(users);
-        // Don't shuffle again to maintain visual consistency
-        setShuffledData(nonUsers);
+          // Maintain the same data structure and order after refresh
+          setTopUsers(users);
+          // Don't shuffle again to maintain visual consistency
+          setShuffledData(nonUsers);
+        }
       }
     } catch (error) {
       console.error('Error refreshing data:', error);
@@ -359,6 +455,7 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const onEndReached = () => {
+    if (isRestaurantTab) return;
     if (hasNextPage) {
       fetchNextPage().then(newData => {
         if (searchType.slug === 'all' && newData) {
@@ -406,15 +503,14 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const isDataEmpty = () => {
+    if (isRestaurantTab) return filteredNearbyRestaurants.length === 0;
     if (!data || !data.pages || data.pages.length === 0) return true;
 
     switch (searchType.slug) {
       case 'user':
         return data.pages.every(page => !page.data.users || page.data.users.length === 0);
       case 'restaurant':
-        return data.pages.every(
-          page => !page.data.restaurants || page.data.restaurants.length === 0
-        );
+        return filteredNearbyRestaurants.length === 0;
       case 'video':
         return data.pages.every(
           page =>
@@ -438,6 +534,7 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const getDataForCurrentTab = () => {
+    if (isRestaurantTab) return makePairs(filteredNearbyRestaurants.filter(item => item != null));
     if (!data || !data.pages) return [];
 
     // Function to normalize and validate data items
@@ -466,7 +563,7 @@ const FeedMomentsSearchScreen = () => {
       const metUsers = normalizeData(data.pages.flatMap(page => page.data?.metUsers || []));
       return makePairs([...posts, ...metUsers]);
     } else if (searchType.slug === 'restaurant') {
-      return makePairs(normalizeData(data.pages.flatMap(page => page.data?.restaurants || [])));
+      return makePairs(normalizeData(filteredNearbyRestaurants));
     } else if (searchType.slug === 'live') {
       return makePairs(normalizeData(data.pages.flatMap(page => page.data?.live || [])));
     } else {
@@ -474,7 +571,9 @@ const FeedMomentsSearchScreen = () => {
     }
   };
 
-  const shouldShowLoader = initialLoading || isTabLoading || isLoading;
+  const shouldShowLoader = isRestaurantTab
+    ? isTabLoading || isLocating || nearbyRestaurantsQuery.isLoading || nearbyRestaurantsQuery.isFetching
+    : initialLoading || isTabLoading || isLoading;
 
   return (
     <View className="bg-white flex-1">
@@ -577,7 +676,9 @@ const FeedMomentsSearchScreen = () => {
             onEndReached={onEndReached}
             onEndReachedThreshold={0.3}
             ListFooterComponent={
-              isFetchingNextPage ? <ActivityIndicator size={28} color={colors.saffron} /> : null
+              !isRestaurantTab && isFetchingNextPage ? (
+                <ActivityIndicator size={28} color={colors.saffron} />
+              ) : null
             }
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           />

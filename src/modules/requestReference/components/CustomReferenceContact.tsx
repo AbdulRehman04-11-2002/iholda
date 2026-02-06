@@ -1,5 +1,5 @@
 import { View, Text } from 'react-native';
-import { Userpic } from '@kolking/react-native-avatar';
+import { Avatar } from '@kolking/react-native-avatar';
 import { CustomReferenceButton } from './CustomReferenceButton';
 import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
 import { useNavigation, useRoute } from '@react-navigation/native';

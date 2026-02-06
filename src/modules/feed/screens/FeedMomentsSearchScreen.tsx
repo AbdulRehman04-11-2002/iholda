@@ -269,12 +269,12 @@ const FeedMomentsSearchScreen = () => {
             navigate('OtherUserProfileMain');
           }}
           mediaId={item.photo?.mediaId}
+          photo={item.photo}
           metPeopleCount={item.metPeopleCount || 0}
           userName={displayName}
           _id={item._id}
           isFollowed={item.isFollowed === true}
           index={index}
-          user={user}
           refetch={refetch}
           searchResult={data ? data.pages.flatMap(page => page.data.users || []) : []}
           setSearchResult={refetch}

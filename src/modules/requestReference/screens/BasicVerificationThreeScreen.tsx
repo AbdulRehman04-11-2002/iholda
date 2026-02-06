@@ -7,9 +7,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { height } from '../../../utils/helpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
-import { Userpic } from '@kolking/react-native-avatar';
 import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { deleteReferenceUser } from '../../../store/userReference/userReferenceSlice';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';

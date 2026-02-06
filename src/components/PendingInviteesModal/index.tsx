@@ -1,6 +1,6 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import Modal from 'react-native-modal';
-import { Userpic } from '@kolking/react-native-avatar';
+import { Avatar } from '@kolking/react-native-avatar';
 import { getImageLink } from '../../modules/moments/helpers/imageHelpers';
 import { useNavigation } from '@react-navigation/native';
 import { setOtherUserProfileId } from '../../store/uiSlice';
@@ -44,7 +44,7 @@ export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
                     style={{ width: 26, height: 26, borderRadius: 20 }}
                   />
                 ) : (
-                  <Userpic size={26} name={user?.userName} />
+                  <Avatar size={26} name={user?.userName} />
                 )}
               </TouchableOpacity>
               <Text className="ml-2 text-sm">{user?.userName}</Text>

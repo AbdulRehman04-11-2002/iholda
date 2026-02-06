@@ -5,15 +5,13 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Userpic } from '@kolking/react-native-avatar';
+import { Avatar } from '@kolking/react-native-avatar';
 import { FacebookIcon } from '../../../../assets/facebook';
 import { LinkIcon } from '../../../../assets/link';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
-import { selectUser } from '../../../store/userDataSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import Share from 'react-native-share';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
@@ -63,9 +61,9 @@ export const ReferralScreen = ({ navigation }) => {
         }}
       >
         {avatar ? (
-          <Userpic size={56} source={{ uri: avatar }} />
+          <Avatar size={56} source={{ uri: avatar }} />
         ) : name ? (
-          <Userpic size={56} name={name} />
+          <Avatar size={56} name={name} />
         ) : (
           <TouchableOpacity className="w-14 h-14 rounded-full bg-blue-500 items-center justify-center mb-2 border-[3px] border-zinc-300">
             <MaterialCommunityIcons name="plus" size={24} color="gray" />

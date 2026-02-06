@@ -46,7 +46,7 @@ import {
 import { generateUniqueId, mapProgress } from '../../../utils/helpers';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import { getApiErrorMessage } from '../../../services/client/error';
-import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 import { progressSelector } from '../../../store/postProgress/progressSelector';
 import { SelectUserBottomModal } from '../../feed/components/SelectUserBottomModal';
 import { storage } from '../../../storage/storage';

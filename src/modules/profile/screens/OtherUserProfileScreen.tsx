@@ -48,7 +48,7 @@ const OtherUserProfileScreen = () => {
   }, [data?.data?.user?._id]);
 
   useEffect(() => {
-    if (index === 3) {
+    if (index === 2) {
       dispatch(resetPagination('messages'));
       dispatch(toggleRecordButtonVisibility());
     } else {
@@ -129,8 +129,7 @@ const OtherUserProfileScreen = () => {
         //   loginUserId={user?._id ?? ''}
         //   key={2}
         // />,
-        null, // Placeholder for index 2 to maintain correct indexing
-        <Slide key={3} otherProfile={true} username={username} />,
+        <Slide key={2} otherProfile={true} username={username} />,
       ]?.[index] || null;
 
   const onRightFling = ({ nativeEvent }: any) => {
@@ -143,7 +142,7 @@ const OtherUserProfileScreen = () => {
   const onLeftFling = ({ nativeEvent }: any) => {
     if (nativeEvent.state === State.ACTIVE && !data?.data?.user?.deactivated) {
       dispatch(setRecordButtonFalse());
-      setIndex(prevIndex => Math.min(prevIndex + 1, 3));
+      setIndex(prevIndex => Math.min(prevIndex + 1, 2));
     }
   };
 

@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { useMutation } from '@tanstack/react-query';
-import { paymentsApi } from '../../../services/payments/payments.api';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
+import {
+  useInitiatePaystackPaymentMutation,
+  useVerifyPaystackPaymentMutation,
+} from '../../../services/payments/payments.mutation';
 
 interface PaystackPaymentModalProps {
   visible: boolean;
@@ -32,12 +34,8 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   const maxRetries = 10; // Maximum number of retries (10 * 3 seconds = 30 seconds total)
   const retryDelay = 3000; // 3 seconds between retries
   const webViewRef = useRef<WebView>(null);
-  const initiatePaystackMutation = useMutation({
-    mutationFn: paymentsApi.initiatePaystackPayment,
-  });
-  const verifyPaystackMutation = useMutation({
-    mutationFn: paymentsApi.verifyPaystackPayment,
-  });
+  const initiatePaystackMutation = useInitiatePaystackPaymentMutation();
+  const verifyPaystackMutation = useVerifyPaystackPaymentMutation();
 
   useEffect(() => {
     if (visible) {

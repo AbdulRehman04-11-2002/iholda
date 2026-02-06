@@ -1,6 +1,5 @@
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import React, { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../components/StatusBarItem';
 import { height } from '../../../utils/helpers';
@@ -8,8 +7,8 @@ import BusinessCardModal from '../../settings/components/BusinessCardModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { referencesApi } from '../../../services/references/references.api';
 import { useCommunityVerificationQuery } from '../../../services/references/references.query';
+import { useSubmitVerificationMutation } from '../../../services/references/references.mutation';
 
 const CommunityVerification = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -20,9 +19,7 @@ const CommunityVerification = ({ navigation }: any) => {
   const { user } = userData;
   const [submiteModalTrue, setSubmiteModalTrue] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const submitVerificationMutation = useMutation({
-    mutationFn: referencesApi.submitVerification,
-  });
+  const submitVerificationMutation = useSubmitVerificationMutation();
 
   const { data, isLoading, error } = useCommunityVerificationQuery();
 

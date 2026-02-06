@@ -12,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import LiveRequest from '../components/LiveRequestModal';
 import { ViewRanking } from '../components/ViewRanking';
@@ -51,7 +50,6 @@ import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
 import Union from '../../../../assets/svg/Union.svg';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import HostModal from '../components/HostModal';
-import { goLiveApi } from '../../../services/golive/golive.api';
 import RequestSentModal from '../components/RequestSentModal';
 import { useDispatch, useSelector } from 'react-redux';
 import socketService from '../../../services/client/Socket';
@@ -70,6 +68,10 @@ import CardSheet from '../components/CardSheet';
 import ReachargeSheet from '../components/RechargeSheet';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
+import {
+  useAgoraTokenMutation,
+  useRemoveCoHostMutation,
+} from '../../../services/golive/golive.mutation';
 
 const LiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
@@ -135,12 +137,8 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [followed, setFollowed] = useState<boolean>(false);
   const { data: followersPayload } = useUserFollowersQuery(user?._id, !!user?._id);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
-  const agoraTokenMutation = useMutation({
-    mutationFn: goLiveApi.agoraToken,
-  });
-  const removeCoHostMutation = useMutation({
-    mutationFn: goLiveApi.removeCoHost,
-  });
+  const agoraTokenMutation = useAgoraTokenMutation();
+  const removeCoHostMutation = useRemoveCoHostMutation();
 
   const GOLIVE_SOCKETS_EVENTS = {
     CREATE_STREAM: 'create-stream',
@@ -311,7 +309,9 @@ const LiveScreen = ({ navigation, route }: any) => {
       });
       agoraEngine.addListener('onUserOffline', (connection, Uid) => {
         showMessage('Remote user ' + Uid + ' has left the channel');
-        setRemoteUids((prev: any[]) => (Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []));
+        setRemoteUids((prev: any[]) =>
+          Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
+        );
         setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
       });
       agoraEngine.addListener('onUserJoined', (connection, Uid) => {
@@ -1103,8 +1103,8 @@ const LiveScreen = ({ navigation, route }: any) => {
                         typeof joinedUser?.uid === 'number'
                           ? joinedUser.uid
                           : item?._id === user?._id
-                            ? 0
-                            : undefined;
+                          ? 0
+                          : undefined;
                       console.log('userJoined', item?._id);
                       const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0; // Default to 0 if ID not found
                       return (

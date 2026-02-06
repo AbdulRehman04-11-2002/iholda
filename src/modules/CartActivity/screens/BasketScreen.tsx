@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, FlatList, Image } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import { useMutation } from '@tanstack/react-query';
 import {
   updateQuantity,
   toggleSelectItem,
@@ -11,16 +10,14 @@ import {
 } from '../../../store/shopping/shoppingslice';
 import type { RootState } from '../../../store/store';
 import { useNavigation } from '@react-navigation/native';
-import { bookmarksApi } from '../../../services/bookmarks/bookmarks.api';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
+import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 
 const BasketScreen = ({}) => {
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
-  const addBookmarkMutation = useMutation({
-    mutationFn: bookmarksApi.addBookmark,
-  });
+  const addBookmarkMutation = useAddBookmarkMutation();
   const { items, totalAmount, totalQuantity, totalSelectedItems } = useSelector(
     (state: RootState) => state.shoppingSlice
   );

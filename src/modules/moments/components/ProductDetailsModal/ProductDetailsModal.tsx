@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet, Image, ScrollView } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
-import { useMutation } from '@tanstack/react-query';
 import { SliderBox } from 'react-native-image-slider-box';
 import GREENBAG from '../../../../../assets/svg/GreenBag.svg';
 import {
@@ -24,7 +23,10 @@ import { toast } from 'sonner-native';
 import socketService from '../../../../services/client/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
 import { useProductDetailQuery } from '../../../../services/products/products.query';
-import { productsApi } from '../../../../services/products/products.api';
+import {
+  useAddToWishListMutation,
+  useRemoveFromWishListMutation,
+} from '../../../../services/products/products.mutation';
 
 interface Props {
   isVisible: boolean;
@@ -54,12 +56,8 @@ export const ProductDetailsModal = ({ route }) => {
   const [chanelName, setchannelName] = useState(null);
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const addToWishlistMutation = useMutation({
-    mutationFn: productsApi.addToWishList,
-  });
-  const removeFromWishlistMutation = useMutation({
-    mutationFn: productsApi.removeFromWishList,
-  });
+  const addToWishlistMutation = useAddToWishListMutation();
+  const removeFromWishlistMutation = useRemoveFromWishListMutation();
   useEffect(() => {
     if (route?.params?.localSelectedUser) {
       console.log(localSelectedUser, 'loccc');
@@ -87,7 +85,11 @@ export const ProductDetailsModal = ({ route }) => {
   }, [route?.params?.selectedMethod]);
 
   // Fetch product details using React Query
-  const { data: productData, isLoading, refetch } = useProductDetailQuery({
+  const {
+    data: productData,
+    isLoading,
+    refetch,
+  } = useProductDetailQuery({
     productId,
     enabled: !!productId,
     gcTime: 0,
@@ -454,11 +456,7 @@ const ProductImage = ({
         }}
       >
         <Icon imgSrc={PRODUCT_SHARE} text={'14'} onPress={() => {}} />
-        <Icon
-          imgSrc={PRODUCT_HEART}
-          text={'14'}
-          onPress={onWishlistPress ?? (() => {})}
-        />
+        <Icon imgSrc={PRODUCT_HEART} text={'14'} onPress={onWishlistPress ?? (() => {})} />
         <Icon imgSrc={PRODUCT_BOOKMARK} text={'14'} onPress={() => {}} />
       </View>
     </View>
@@ -537,7 +535,9 @@ const Description = ({
             disabled={isOutOfStock}
           />
           {isOutOfStock && (
-            <Text style={{ marginLeft: SPACING / 2, fontSize: 12, color: '#ef4444', fontWeight: '500' }}>
+            <Text
+              style={{ marginLeft: SPACING / 2, fontSize: 12, color: '#ef4444', fontWeight: '500' }}
+            >
               Out of stock
             </Text>
           )}

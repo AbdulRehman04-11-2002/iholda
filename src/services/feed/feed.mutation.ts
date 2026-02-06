@@ -50,7 +50,9 @@ export const useFeedBookmarkMutation = () => {
       feedApi.bookmark({ entity: postId, entityType: 'post' }),
     onMutate: async postId => {
       await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
-      const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
+      const previous = queryClient.getQueriesData({
+        predicate: q => isFeedListQueryKey(q.queryKey),
+      });
 
       queryClient.setQueriesData(
         { predicate: q => isFeedListQueryKey(q.queryKey) },
@@ -82,7 +84,9 @@ export const useFeedUnbookmarkMutation = () => {
       feedApi.unBookmark({ entity: postId, entityType: 'post' }),
     onMutate: async postId => {
       await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
-      const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
+      const previous = queryClient.getQueriesData({
+        predicate: q => isFeedListQueryKey(q.queryKey),
+      });
 
       queryClient.setQueriesData(
         { predicate: q => isFeedListQueryKey(q.queryKey) },
@@ -113,7 +117,9 @@ export const useFeedShareMutation = () => {
     mutationFn: (reqBody: { postId: string; receiver: string }) => feedApi.sharePost(reqBody),
     onMutate: async ({ postId }) => {
       await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
-      const previous = queryClient.getQueriesData({ predicate: q => isFeedListQueryKey(q.queryKey) });
+      const previous = queryClient.getQueriesData({
+        predicate: q => isFeedListQueryKey(q.queryKey),
+      });
 
       queryClient.setQueriesData(
         { predicate: q => isFeedListQueryKey(q.queryKey) },
@@ -137,6 +143,21 @@ export const useFeedShareMutation = () => {
 export const useDeleteUserPostMutation = () =>
   useMutation({
     mutationFn: (postId: string) => feedApi.deleteUserPost(postId),
+  });
+
+export const useDownloadPostMutation = () =>
+  useMutation({
+    mutationFn: feedApi.downloadPost,
+  });
+
+export const useEditPostCaptionMutation = () =>
+  useMutation({
+    mutationFn: feedApi.editPostCaption,
+  });
+
+export const useSendGiftMutation = () =>
+  useMutation({
+    mutationFn: feedApi.sendGift,
   });
 
 export const useLikeUnlikePostMutation = () =>

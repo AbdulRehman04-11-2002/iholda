@@ -5,19 +5,17 @@ import Favourite from '../../../../assets/svg/Favourite';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
-import { productsApi } from '../../../services/products/products.api';
 import { useProductsWishlistInfiniteQuery } from '../../../services/products/products.query';
 import RNShare from 'react-native-share';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import type { WishlistEntry } from '../../../types/ProductTypes';
+import { useRemoveFromWishListMutation } from '../../../services/products/products.mutation';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
-  const removeFromWishlistMutation = useMutation({
-    mutationFn: productsApi.removeFromWishList,
-  });
+  const removeFromWishlistMutation = useRemoveFromWishListMutation();
 
   const toStableId = (value: any): string | null => {
     if (typeof value === 'string') {

@@ -11,7 +11,6 @@ import {
   View,
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import LiveRequest from '../components/LiveRequestModal';
@@ -56,8 +55,6 @@ import { userCommonInformationSelector, userSelector } from '../../../store/auth
 import socketService from '../../../services/client/Socket';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
-import { goLiveApi } from '../../../services/golive/golive.api';
-import { restaurantsApi } from '../../../services/restaurants/restaurants.api';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import Crown from '../../../../assets/svg/crown.svg';
 import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
@@ -68,6 +65,7 @@ import { SellBrowseModal } from '../components/SellBrowseModal';
 import { toast } from 'sonner-native';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
+import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
 
 let joinLiveUsers = [
   {
@@ -145,9 +143,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const likeAnimation = useRef(new Animated.Value(0)).current;
   const [followed, setFollowed] = useState<boolean>(false);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
-  const agoraTokenMutation = useMutation({
-    mutationFn: goLiveApi.agoraToken,
-  });
+  const agoraTokenMutation = useAgoraTokenMutation();
   const [allMenus, setAllMenus] = useState([]);
   const [hightlightMenu, setHightlightMenu] = useState([]);
   const [cowriesData, setCowriesData] = useState<any>(null);
@@ -1271,7 +1267,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               <TouchableOpacity
                 onPress={() => {
                   switchCamera(!isCameraEnabled);
-                }}>
+                }}
+              >
                 {isCameraEnabled ? (
                   <FontAwesome name="video-camera" color="white" size={32} />
                 ) : (
@@ -1281,7 +1278,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               <TouchableOpacity
                 onPress={() => {
                   switchMic(!isMicEnabled);
-                }}>
+                }}
+              >
                 {isMicEnabled ? (
                   <Ionicons name="mic-circle-outline" color="white" size={35} />
                 ) : (

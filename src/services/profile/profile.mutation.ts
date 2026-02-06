@@ -90,6 +90,11 @@ export const useExchangeApplesMutation = () => {
   });
 };
 
+export const useAcceptOrRejectSeedRequestMutation = () =>
+  useMutation({
+    mutationFn: treeApi.acceptOrRejectSeedRequest,
+  });
+
 export const useCreatePostMutation = () =>
   useMutation({
     mutationFn: profileContentApi.createPost,

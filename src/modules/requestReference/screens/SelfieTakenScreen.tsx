@@ -9,7 +9,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import React, { useState, useEffect, useRef } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import Icons from '../../../components/Icons';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
@@ -17,16 +16,14 @@ import { useSelector } from 'react-redux';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
 import { Image as ImageCompressor } from 'react-native-compressor';
-import { referencesApi } from '../../../services/references/references.api';
+import { useVerifySelfieMutation } from '../../../services/references/references.mutation';
 
 const SelfieTakenScreen = ({ navigation }: any) => {
   const [cameraPermission, setCameraPermission] = useState<boolean>(false);
   const [selfieDone, setSelfieDone] = useState<boolean>(false);
   const [photo, setPhoto] = useState<any>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
-  const verifySelfieMutation = useMutation({
-    mutationFn: referencesApi.verifySelfie,
-  });
+  const verifySelfieMutation = useVerifySelfieMutation();
   const camera = useRef<Camera>(null);
 
   const devices = useCameraDevice('back');

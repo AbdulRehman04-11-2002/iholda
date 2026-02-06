@@ -1,21 +1,18 @@
 import React, { useCallback, useEffect } from 'react';
 import { Text, TouchableOpacity, View, Pressable, FlatList, Image } from 'react-native';
 import Modal from 'react-native-modal';
-import { useMutation } from '@tanstack/react-query';
 import Icons from '../../../components/Icons';
 import { SendRequestModal } from './SendRequestModal';
 import { useSelector } from 'react-redux';
 import { getImageLink } from '../helpers/imageHelpers';
 import socketService from '../../../services/client/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { goLiveApi } from '../../../services/golive/golive.api';
+import { useRejectLiveRequestMutation } from '../../../services/golive/golive.mutation';
 const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => {
   const [isVisible, setIsVisible] = React.useState(false);
   const [isLiveRequest, setIsLiveRequest] = React.useState(false);
   const [pendingRequest, setPendingRequest] = React.useState<any>([]);
-  const rejectRequestMutation = useMutation({
-    mutationFn: goLiveApi.rejectRequest,
-  });
+  const rejectRequestMutation = useRejectLiveRequestMutation();
   const { user }: any = useSelector(userSelector);
   const { channelName } = useSelector((state: any) => state.goLive);
 

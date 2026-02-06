@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
-import { productsApi } from '../../../services/products/products.api';
 import { productsKeys } from '../../../services/products/products.keys';
 import { useJoinToSaveGroupsForVariantQuery } from '../../../services/products/products.query';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
+import { useJoinToSaveGroupMutation } from '../../../services/products/products.mutation';
 
 interface Group {
   id: string;
@@ -26,6 +26,7 @@ const Join2SaveGroupScreen = () => {
   const route = useRoute();
   const { selectedVariant, shopId } = (route.params as any) || {};
   const queryClient = useQueryClient();
+  const joinToSaveMutation = useJoinToSaveGroupMutation();
 
   const {
     data: joinToSaveResponse,
@@ -63,28 +64,6 @@ const Join2SaveGroupScreen = () => {
     });
   }, [joinToSaveResponse]);
 
-  const joinToSaveMutation = useMutation({
-    mutationFn: ({ groupId, selectedShopId }: { groupId: string; selectedShopId: string }) =>
-      productsApi.joinToSaveGroup(groupId, selectedShopId),
-    onSuccess: (response: any, variables) => {
-      if (response?.status) {
-        queryClient.invalidateQueries({ queryKey: productsKeys.joinToSaveVariant(selectedVariant) });
-        toast.success('You have successfully joined the group!');
-        navigation.navigate('CoBuyersScreen', { groupId: variables.groupId });
-        return;
-      }
-
-      toast.error(
-        typeof response?.message === 'string' && response.message.trim().length
-          ? response.message
-          : 'Failed to join the group'
-      );
-    },
-    onError: error => {
-      toast.error(getApiErrorMessage(error));
-    },
-  });
-
   useEffect(() => {
     if (groupsError) {
       toast.error(getApiErrorMessage(groupsError));
@@ -97,7 +76,30 @@ const Join2SaveGroupScreen = () => {
       return;
     }
 
-    joinToSaveMutation.mutate({ groupId, selectedShopId: shopId });
+    joinToSaveMutation.mutate(
+      { joinToSaveId: groupId, shopId },
+      {
+        onSuccess: (response: any) => {
+          if (response?.status) {
+            queryClient.invalidateQueries({
+              queryKey: productsKeys.joinToSaveVariant(selectedVariant),
+            });
+            toast.success('You have successfully joined the group!');
+            navigation.navigate('CoBuyersScreen', { groupId });
+            return;
+          }
+
+          toast.error(
+            typeof response?.message === 'string' && response.message.trim().length
+              ? response.message
+              : 'Failed to join the group'
+          );
+        },
+        onError: error => {
+          toast.error(getApiErrorMessage(error));
+        },
+      }
+    );
   };
 
   const handleViewGroup = (groupId: string) => {

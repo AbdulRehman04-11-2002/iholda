@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useMutation } from '@tanstack/react-query';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import StatusBarItem from '../../requestReference/components/StatusBarItem';
 import { height } from '../../../utils/helpers';
@@ -8,8 +7,8 @@ import NoticeCardModal from '../components/NoticModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
 import { setUserInfo } from '../../../store/auth/userSlice';
-import { referencesApi } from '../../../services/references/references.api';
 import { useLocalCreatorQuery } from '../../../services/references/references.query';
+import { useSubmitVerificationMutation } from '../../../services/references/references.mutation';
 
 const LocalCreatorScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -19,9 +18,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
   const [communityPoints, setCommunityPoints] = useState(false);
   const [localBusiness, setLocalBusiness] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const submitVerificationMutation = useMutation({
-    mutationFn: referencesApi.submitVerification,
-  });
+  const submitVerificationMutation = useSubmitVerificationMutation();
   const dispatch = useDispatch();
 
   const { data, isLoading, error } = useLocalCreatorQuery();

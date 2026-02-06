@@ -10,10 +10,9 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
-import { productsApi } from '../../../services/products/products.api';
 import {
   useJoinToSaveDetailsQuery,
   useProductDetailQuery,
@@ -22,6 +21,7 @@ import { productsKeys } from '../../../services/products/products.keys';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
+import { useLeaveJoinToSaveMutation } from '../../../services/products/products.mutation';
 
 // Define the response type interfaces
 interface UserDetail {
@@ -72,6 +72,7 @@ const CoBuyerScreen = () => {
   const { groupId } = (route.params as any) || {};
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
   const queryClient = useQueryClient();
+  const leaveJoinToSaveMutation = useLeaveJoinToSaveMutation();
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({
     days: 0,
@@ -112,27 +113,6 @@ const CoBuyerScreen = () => {
     }
     return productDetailsData;
   }, [groupData, productDetailsData]);
-
-  const leaveJoinToSaveMutation = useMutation({
-    mutationFn: (joinToSaveId: string) => productsApi.leaveJoin2Save(joinToSaveId),
-    onSuccess: (response: any) => {
-      if (response?.status) {
-        queryClient.invalidateQueries({ queryKey: productsKeys.joinToSaveDetails(groupId) });
-        toast.success('Join2Save cancelled successfully');
-        navigation.goBack();
-        return;
-      }
-
-      toast.error(
-        typeof response?.msg === 'string' && response.msg.trim().length
-          ? response.msg
-          : 'Failed to leave the group'
-      );
-    },
-    onError: error => {
-      toast.error(getApiErrorMessage(error));
-    },
-  });
 
   useEffect(() => {
     if (groupError) {
@@ -404,7 +384,27 @@ const CoBuyerScreen = () => {
             toast.error('Join2Save group ID is missing');
             return;
           }
-          leaveJoinToSaveMutation.mutate(groupId);
+          leaveJoinToSaveMutation.mutate(groupId, {
+            onSuccess: (response: any) => {
+              if (response?.status) {
+                queryClient.invalidateQueries({
+                  queryKey: productsKeys.joinToSaveDetails(groupId),
+                });
+                toast.success('Join2Save cancelled successfully');
+                navigation.goBack();
+                return;
+              }
+
+              toast.error(
+                typeof response?.msg === 'string' && response.msg.trim().length
+                  ? response.msg
+                  : 'Failed to leave the group'
+              );
+            },
+            onError: error => {
+              toast.error(getApiErrorMessage(error));
+            },
+          });
         }}
       />
     </View>

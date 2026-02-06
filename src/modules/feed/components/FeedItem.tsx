@@ -1,7 +1,6 @@
 import { FlatList, Image, Pressable, Text, View } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
-import { useMutation } from '@tanstack/react-query';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { units, wW } from '../../../utils/helpers';
 // @ts-ignore
@@ -26,9 +25,9 @@ import {
   useFeedBookmarkMutation,
   useFeedUnbookmarkMutation,
   useLikeUnlikePostMutation,
+  useSendGiftMutation,
 } from '../../../services/feed/feed.mutation';
 import { usePostCommentsQuery } from '../../../services/feed/feed.query';
-import { feedApi } from '../../../services';
 import { useFeedActions } from '../context/FeedActionsContext';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -135,9 +134,7 @@ const FeedItem = ({
   const isFocused = useIsFocused();
 
   const { openPostOptions, openShare } = useFeedActions();
-  const sendGiftMutation = useMutation({
-    mutationFn: feedApi.sendGift,
-  });
+  const sendGiftMutation = useSendGiftMutation();
 
   const {
     id,

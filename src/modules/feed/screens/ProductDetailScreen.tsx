@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ScrollView } from 'react-native';
-import { useMutation } from '@tanstack/react-query';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -15,11 +14,15 @@ import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
-import { productsApi } from '../../../services/products/products.api';
 import { useProductDetailQuery } from '../../../services/products/products.query';
 import { useRecommendedShoppingQuery } from '../../../services/met/met.query';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 import { getApiErrorMessage } from '../../../services/client/error';
+import {
+  useAddToWishListMutation,
+  useGetJoinToSaveForVariantMutation,
+  useRemoveFromWishListMutation,
+} from '../../../services/products/products.mutation';
 interface Variant {
   _id: string;
   color: string;
@@ -44,15 +47,9 @@ const ProductDetailScreen = ({ route }: any) => {
   const navigation: any = useNavigation();
   const isMounted = React.useRef(true);
   const dispatch = useDispatch();
-  const addToWishlistMutation = useMutation({
-    mutationFn: productsApi.addToWishList,
-  });
-  const removeFromWishlistMutation = useMutation({
-    mutationFn: productsApi.removeFromWishList,
-  });
-  const getJoinToSaveForVariantMutation = useMutation({
-    mutationFn: productsApi.getJoin2SaveForVariant,
-  });
+  const addToWishlistMutation = useAddToWishListMutation();
+  const removeFromWishlistMutation = useRemoveFromWishListMutation();
+  const getJoinToSaveForVariantMutation = useGetJoinToSaveForVariantMutation();
   // Consolidated state
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
@@ -613,9 +610,7 @@ const ProductDetailScreen = ({ route }: any) => {
                 <Text className="text-lg">Description</Text>
                 <View className="flex-row items-center">
                   <TouchableOpacity
-                    onPress={() =>
-                      !isOutOfStock && quantity > 1 && setQuantity(quantity - 1)
-                    }
+                    onPress={() => !isOutOfStock && quantity > 1 && setQuantity(quantity - 1)}
                     disabled={isOutOfStock}
                     className={isOutOfStock ? 'opacity-50' : ''}
                   >
@@ -791,9 +786,7 @@ const ProductDetailScreen = ({ route }: any) => {
             isOutOfStock ? 'bg-red-300 opacity-60' : 'bg-red-500'
           }`}
         >
-          <Text className="text-white">
-            {Wishlist ? 'Buy & send Gift' : 'Order now'}
-          </Text>
+          <Text className="text-white">{Wishlist ? 'Buy & send Gift' : 'Order now'}</Text>
         </TouchableOpacity>
       </View>
     </View>

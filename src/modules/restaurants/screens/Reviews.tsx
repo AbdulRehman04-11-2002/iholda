@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import {
   ActivityIndicator,
   FlatList,
@@ -20,7 +19,7 @@ import { useDispatch } from 'react-redux';
 import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedPost } from '../../../store/restaurant/restaurantSlice';
 import Icon from 'react-native-vector-icons/Entypo';
-import { ratingApi } from '../../../services/rating/rating.api';
+import { useRestaurantRatingsQuery } from '../../../services/rating/rating.query';
 
 type ReviewType = 'all' | 'service' | 'food' | 'hygiene';
 
@@ -54,9 +53,9 @@ export default function Reviews({ id = '' }) {
     return recentReviews;
   };
 
-  const { data: ratingsPayload, isLoading } = useQuery({
-    queryKey: ['restaurant-ratings', id, reviewType],
-    queryFn: () => ratingApi.getRestaurantRatings({ restaurantId: id, category: reviewType }),
+  const { data: ratingsPayload, isLoading } = useRestaurantRatingsQuery({
+    restaurantId: id,
+    category: reviewType,
     enabled: !!id,
   });
 

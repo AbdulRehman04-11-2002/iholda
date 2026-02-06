@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useMutation } from '@tanstack/react-query';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
@@ -15,7 +14,6 @@ import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
 import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
-import { goLiveApi } from '../../../services/golive/golive.api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
@@ -37,6 +35,7 @@ import { toast } from 'sonner-native';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { useNotificationsInfiniteQuery } from '../../../services/notifications/notifications.query';
+import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
@@ -89,9 +88,7 @@ const ActivityScreen = () => {
 
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
     useNotificationsInfiniteQuery();
-  const agoraTokenMutation = useMutation({
-    mutationFn: goLiveApi.agoraToken,
-  });
+  const agoraTokenMutation = useAgoraTokenMutation();
 
   const renderFooter = () => (isFetchingNextPage ? <ActivityIndicator /> : null);
 

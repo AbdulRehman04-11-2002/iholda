@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import {
   View,
   TextInput,
@@ -16,14 +15,12 @@ import { getVideoLink, getImageLink } from '../../moments/helpers/imageHelpers';
 import Icons from '../../../components/Icons';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
 import { toast } from 'sonner-native';
-import { feedApi } from '../../../services/feed/feed.api';
 import { getApiErrorMessage } from '../../../services/client/error';
+import { useEditPostCaptionMutation } from '../../../services/feed/feed.mutation';
 
 const EditPostCaptionScreen = ({ route }) => {
   const navigation = useNavigation();
-  const editPostCaptionMutation = useMutation({
-    mutationFn: feedApi.editPostCaption,
-  });
+  const editPostCaptionMutation = useEditPostCaptionMutation();
   const { postData } = route.params;
   const { media = [], text: initialCaption = '', _id: postId } = postData || {};
   console.log(postData, 'popopop');

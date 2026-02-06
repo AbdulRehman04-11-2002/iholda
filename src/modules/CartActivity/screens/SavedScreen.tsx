@@ -3,20 +3,17 @@ import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from
 import Icon from 'react-native-vector-icons/FontAwesome';
 import ShareIcon from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
-import { useMutation } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
-import { bookmarksApi } from '../../../services/bookmarks/bookmarks.api';
+import { useRemoveBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/bookmarks.query';
 import RNShare from 'react-native-share';
 
 const SavedScreen = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const removeBookmarkMutation = useMutation({
-    mutationFn: bookmarksApi.removeBookmark,
-  });
+  const removeBookmarkMutation = useRemoveBookmarkMutation();
 
   // Fetch bookmark data using useInfiniteQuery
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =

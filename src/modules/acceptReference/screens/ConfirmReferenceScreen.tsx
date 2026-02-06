@@ -8,10 +8,9 @@ import { useSelector } from 'react-redux';
 import { text } from '../../../theme/text';
 import { height } from '../../../utils/helpers';
 import { useRoute } from '@react-navigation/native';
-import { useMutation } from '@tanstack/react-query';
-import { referencesApi } from '../../../services/references/references.api';
-import { treeApi } from '../../../services/profile/profile.api';
 import { getApiErrorMessage } from '../../../services/client/error';
+import { useAcceptOrRejectSeedRequestMutation } from '../../../services/profile/profile.mutation';
+import { useReferenceResponseMutation } from '../../../services/references/references.mutation';
 
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -19,13 +18,8 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
 
   const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
   const isSmallScreen = height < 700;
-  const acceptOrRejectSeedRequestMutation = useMutation({
-    mutationFn: treeApi.acceptOrRejectSeedRequest,
-  });
-  const referenceResponseMutation = useMutation({
-    mutationFn: ({ userId, status }: { userId: string; status: string }) =>
-      referencesApi.referenceResponse(userId, status),
-  });
+  const acceptOrRejectSeedRequestMutation = useAcceptOrRejectSeedRequestMutation();
+  const referenceResponseMutation = useReferenceResponseMutation();
 
   const handleStatusPress = async (status: string) => {
     if (!!treeId) {

@@ -2,17 +2,13 @@ import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
-import { useMutation } from '@tanstack/react-query';
-import { productsApi } from '../../../services/products/products.api';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
+import { useJoinToSaveGroupMutation } from '../../../services/products/products.mutation';
 
 const Join2SaveCartScreen = ({ route, navigation }: any) => {
   const { productData, selectedVariant, joinToSaveId } = route.params;
-  const joinToSaveGroupMutation = useMutation({
-    mutationFn: ({ joinToSaveId, shopId }: { joinToSaveId: string; shopId: string }) =>
-      productsApi.joinToSaveGroup(joinToSaveId, shopId),
-  });
+  const joinToSaveGroupMutation = useJoinToSaveGroupMutation();
   const [quantity, setQuantity] = useState(1);
   const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
 

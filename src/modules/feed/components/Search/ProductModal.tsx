@@ -1,8 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, Modal } from 'react-native';
-import { useMutation } from '@tanstack/react-query';
 import ArrowDown from '../../../../../assets/svg/ArrowDown.svg';
-import AntIcon from 'react-native-vector-icons/AntDesign'
+import AntIcon from 'react-native-vector-icons/AntDesign';
 import Favourite from '../../../../../assets/svg/Favourite';
 import Icon from 'react-native-vector-icons/Entypo';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,7 +11,10 @@ import { useNavigation } from '@react-navigation/native';
 import CartBagIcon from '../../../../components/CartBagIcon';
 import { toast } from 'sonner-native';
 import { useProductDetailQuery } from '../../../../services/products/products.query';
-import { productsApi } from '../../../../services/products/products.api';
+import {
+  useAddToWishListMutation,
+  useRemoveFromWishListMutation,
+} from '../../../../services/products/products.mutation';
 
 interface Variant {
   _id: string;
@@ -43,12 +45,8 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
   const navigation = useNavigation();
 
   const productId = product?._id;
-  const addToWishlistMutation = useMutation({
-    mutationFn: productsApi.addToWishList,
-  });
-  const removeFromWishlistMutation = useMutation({
-    mutationFn: productsApi.removeFromWishList,
-  });
+  const addToWishlistMutation = useAddToWishListMutation();
+  const removeFromWishlistMutation = useRemoveFromWishListMutation();
   const { data: productData, refetch } = useProductDetailQuery({
     productId,
     enabled: visible && !!productId,
@@ -68,16 +66,12 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
   }, [product?.variants]);
 
   // Get unique colors
-  const colors = useMemo(() => 
-    Object.keys(variantsByColor).map(color => color),
-    [variantsByColor]
-  );
+  const colors = useMemo(() => Object.keys(variantsByColor).map(color => color), [variantsByColor]);
 
   // Get available sizes for selected color
-  const availableSizes = useMemo(() => 
-    selectedVariant?.color 
-      ? variantsByColor[selectedVariant.color]?.map(v => v.size) || [] 
-      : [],
+  const availableSizes = useMemo(
+    () =>
+      selectedVariant?.color ? variantsByColor[selectedVariant.color]?.map(v => v.size) || [] : [],
     [selectedVariant?.color, variantsByColor]
   );
 
@@ -159,9 +153,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
           toast.success('Product added to wishlist');
         } else {
           const msg = (response as { message?: string }).message;
-          toast.error(
-            typeof msg === 'string' && msg?.trim?.() ? msg : 'Failed to add to wishlist'
-          );
+          toast.error(typeof msg === 'string' && msg?.trim?.() ? msg : 'Failed to add to wishlist');
         }
       }
       refetch();
@@ -184,11 +176,13 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
       });
       return;
     }
-    dispatch(addToCart({
-      product,
-      variant: selectedVariant,
-      quantity,
-    }));
+    dispatch(
+      addToCart({
+        product,
+        variant: selectedVariant,
+        quantity,
+      })
+    );
     toast.success('Item added to cart', {
       description: 'You can view it in your cart',
     });
@@ -227,7 +221,10 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
       _id: product?._id as string,
       name: product?.name as string,
       shopId: product?.shop,
-      image: selectedVariant?.image?.[0] || product?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200',
+      image:
+        selectedVariant?.image?.[0] ||
+        product?.variants?.[0]?.image?.[0] ||
+        'https://picsum.photos/200',
       price: selectedVariant.price,
       quantity,
       size: selectedVariant.size,
@@ -235,30 +232,29 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
       variantId: selectedVariant._id,
       selected: true,
     };
-    
+
     dispatch(setDirectPurchase(productToOrder));
-    navigation.navigate("CheckoutScreen");
+    navigation.navigate('CheckoutScreen');
     onClose();
   };
 
   if (!product) return null;
 
   return (
-    <Modal
-      animationType="slide"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onClose}
-    >
+    <Modal animationType="slide" transparent={true} visible={visible} onRequestClose={onClose}>
       <View className="flex-1 justify-center bg-black/50">
         {/* Header */}
         <View className="p-4 flex-row justify-between items-center mt-4 ">
           <TouchableOpacity onPress={onClose} className="rounded-full p-1 bg-gray-500 opacity-80">
-            <AntIcon name='close' size={35} color={'white'} />
+            <AntIcon name="close" size={35} color={'white'} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={()=>{
-            onClose();
-            navigation.navigate('ShopActivity');}} className="p-2">
+          <TouchableOpacity
+            onPress={() => {
+              onClose();
+              navigation.navigate('ShopActivity');
+            }}
+            className="p-2"
+          >
             <CartBagIcon />
           </TouchableOpacity>
         </View>
@@ -267,12 +263,17 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
         <View className="bg-white rounded-3xl pt-4 mx-6">
           <View className="px-2 mb-2 relative">
             <Image
-              source={{ uri: selectedVariant?.image?.[0] || product?.variants?.[0]?.image?.[0] || 'https://picsum.photos/200' }}
+              source={{
+                uri:
+                  selectedVariant?.image?.[0] ||
+                  product?.variants?.[0]?.image?.[0] ||
+                  'https://picsum.photos/200',
+              }}
               className="w-full h-56 rounded-xl"
               resizeMode="cover"
             />
             <TouchableOpacity className="absolute right-2 top-2 rounded-lg p-2">
-              <ArrowDown/>
+              <ArrowDown />
             </TouchableOpacity>
           </View>
 
@@ -280,9 +281,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
           <View className="px-6">
             {/* Name and Price */}
             <View className="flex-row justify-between items-center mb-1">
-              <Text className="text-lg font-medium text-black flex-1">
-                {product.name}
-              </Text>
+              <Text className="text-lg font-medium text-black flex-1">{product.name}</Text>
               <Text className="text-lg font-bold text-black">
                 {selectedVariant ? `${selectedVariant.price}CFA` : 'Select Variant'}
               </Text>
@@ -293,9 +292,11 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
               <TouchableOpacity
                 onPress={() => !isOutOfStock && quantity > 1 && setQuantity(quantity - 1)}
                 disabled={isOutOfStock}
-                className={`w-8 h-8 bg-gray-100 rounded-full items-center justify-center ${isOutOfStock ? 'opacity-50' : ''}`}
+                className={`w-8 h-8 bg-gray-100 rounded-full items-center justify-center ${
+                  isOutOfStock ? 'opacity-50' : ''
+                }`}
               >
-                <Icon name='circle-with-minus' size={25} />
+                <Icon name="circle-with-minus" size={25} />
               </TouchableOpacity>
               <Text className="mx-1 text-lg">{quantity}</Text>
               <TouchableOpacity
@@ -305,9 +306,11 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
                   if (quantity < maxQty) setQuantity(quantity + 1);
                 }}
                 disabled={isOutOfStock}
-                className={`w-8 h-8 bg-gray-100 rounded-full items-center justify-center ${isOutOfStock ? 'opacity-50' : ''}`}
+                className={`w-8 h-8 bg-gray-100 rounded-full items-center justify-center ${
+                  isOutOfStock ? 'opacity-50' : ''
+                }`}
               >
-                <Icon name='circle-with-plus' size={25} />
+                <Icon name="circle-with-plus" size={25} />
               </TouchableOpacity>
               {isOutOfStock && (
                 <Text className="ml-2 text-sm text-red-500 font-medium">Out of stock</Text>
@@ -317,7 +320,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
             {/* Color Selection */}
             <View className="flex-row flex-wrap mb-3 items-center">
               <Text className="text-lg text-gray-400 mr-2">Colour:</Text>
-              {colors.map((color) => (
+              {colors.map(color => (
                 <TouchableOpacity
                   key={color}
                   onPress={() => handleColorSelect(color)}
@@ -325,7 +328,11 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
                     selectedVariant?.color === color ? 'bg-green-700' : 'bg-gray-100'
                   }`}
                 >
-                  <Text className={`${selectedVariant?.color === color ? 'text-white' : 'text-black'} font-medium`}>
+                  <Text
+                    className={`${
+                      selectedVariant?.color === color ? 'text-white' : 'text-black'
+                    } font-medium`}
+                  >
                     {color}
                   </Text>
                 </TouchableOpacity>
@@ -335,7 +342,7 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
             {/* Size Selection */}
             <View className="flex-row flex-wrap mb-8 items-center">
               <Text className="text-lg text-gray-400 mr-2">Size:</Text>
-              {availableSizes.map((size) => (
+              {availableSizes.map(size => (
                 <TouchableOpacity
                   key={size}
                   onPress={() => handleSizeSelect(size)}
@@ -343,7 +350,11 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
                     selectedVariant?.size === size ? 'bg-green-700' : 'bg-gray-100'
                   }`}
                 >
-                  <Text className={`${selectedVariant?.size === size ? 'text-white' : 'text-black'} font-medium`}>
+                  <Text
+                    className={`${
+                      selectedVariant?.size === size ? 'text-white' : 'text-black'
+                    } font-medium`}
+                  >
                     {size[0]}
                   </Text>
                 </TouchableOpacity>
@@ -356,7 +367,9 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
         <View className="flex-row p-3 mt-auto bg-white mx-3 mb-4 rounded-full">
           <TouchableOpacity
             onPress={handleWishlist}
-            className={`px-2 border-[#FF04F2] border-[1px] mr-2 py-2 rounded-full items-center ${isWishlist ? 'bg-[#FF04F2]' : ''}`}
+            className={`px-2 border-[#FF04F2] border-[1px] mr-2 py-2 rounded-full items-center ${
+              isWishlist ? 'bg-[#FF04F2]' : ''
+            }`}
           >
             <Favourite
               height={20}
@@ -369,14 +382,18 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
           <TouchableOpacity
             onPress={handleAddToCart}
             disabled={isOutOfStock}
-            className={`flex-1 mr-2 py-2 rounded-full items-center ${isOutOfStock ? 'bg-gray-300 opacity-60' : 'bg-gray-200'}`}
+            className={`flex-1 mr-2 py-2 rounded-full items-center ${
+              isOutOfStock ? 'bg-gray-300 opacity-60' : 'bg-gray-200'
+            }`}
           >
             <Text className={isOutOfStock ? 'text-gray-500' : ''}>Add to cart</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleOrderNow}
             disabled={isOutOfStock}
-            className={`flex-1 ml-2 py-2 rounded-full items-center ${isOutOfStock ? 'bg-red-300 opacity-60' : 'bg-red-500'}`}
+            className={`flex-1 ml-2 py-2 rounded-full items-center ${
+              isOutOfStock ? 'bg-red-300 opacity-60' : 'bg-red-500'
+            }`}
           >
             <Text className="text-white">Order now</Text>
           </TouchableOpacity>

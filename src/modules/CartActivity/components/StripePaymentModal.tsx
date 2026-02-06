@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { useStripe } from '@stripe/stripe-react-native';
-import { useMutation } from '@tanstack/react-query';
-import { paymentsApi } from '../../../services/payments/payments.api';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
+import { useCreatePaymentIntentMutation } from '../../../services/payments/payments.mutation';
 
 interface StripePaymentModalProps {
   visible: boolean;
@@ -22,9 +21,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
   currency,
 }) => {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
-  const createPaymentIntentMutation = useMutation({
-    mutationFn: paymentsApi.createPaymentIntent,
-  });
+  const createPaymentIntentMutation = useCreatePaymentIntentMutation();
   const [loading, setLoading] = useState(false);
   const [initializing, setInitializing] = useState(false);
 

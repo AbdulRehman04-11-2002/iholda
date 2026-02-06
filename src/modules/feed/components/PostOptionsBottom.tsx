@@ -3,7 +3,6 @@ import { Text, TouchableOpacity, View, StyleSheet, Platform, Share } from 'react
 import Modal from 'react-native-modal';
 import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
-import { useMutation } from '@tanstack/react-query';
 import { modalInitialState, showModal } from '../../../store/modal/modalSlice';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
@@ -14,7 +13,7 @@ import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { useDeleteUserPostMutation } from '../../../services/feed/feed.mutation';
 import { useDeleteMetMutation } from '../../../services/met/met.mutation';
-import { feedApi } from '../../../services';
+import { useDownloadPostMutation } from '../../../services/feed/feed.mutation';
 import { createPostShareMessage } from '../../../utils/deepLinks';
 
 interface Props {
@@ -38,9 +37,7 @@ export default function PostOptionsBottom({
 }: Props) {
   const { mutate: deleteMet, isPending: isLoading } = useDeleteMetMutation();
   const { mutate: deletePost, isPending: isPostDeleteLoading } = useDeleteUserPostMutation();
-  const downloadPostMutation = useMutation({
-    mutationFn: feedApi.downloadPost,
-  });
+  const downloadPostMutation = useDownloadPostMutation();
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();
@@ -357,8 +354,8 @@ export default function PostOptionsBottom({
               >
                 <Feather name="share" color={'white'} size={20} />
               </TouchableOpacity>
-            <Text className="text-black text-[14px] mt-2">Share to</Text>
-          </View>
+              <Text className="text-black text-[14px] mt-2">Share to</Text>
+            </View>
             {showDelete ? (
               <View className="items-center">
                 <TouchableOpacity

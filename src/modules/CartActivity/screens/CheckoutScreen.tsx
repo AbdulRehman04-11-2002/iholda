@@ -24,9 +24,8 @@ import {
 } from '../../../store/shopping/checkoutslice';
 import type { RootState } from '../../../store/store';
 import { useNavigation } from '@react-navigation/native';
-import { useMutation } from '@tanstack/react-query';
-import { bookmarksApi } from '../../../services/bookmarks/bookmarks.api';
-import { cartApi } from '../../../services/cart/cart.api';
+import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
+import { usePlaceOrderMutation } from '../../../services/cart/cart.mutation';
 import MessageModal from '../components/MessageModal';
 import StripePaymentModal from '../components/StripePaymentModal';
 import PaystackPaymentModal from '../components/PaystackPaymentModal';
@@ -62,12 +61,8 @@ const CheckoutScreen = ({ route }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
-  const addBookmarkMutation = useMutation({
-    mutationFn: bookmarksApi.addBookmark,
-  });
-  const placeOrderMutation = useMutation({
-    mutationFn: cartApi.placeOrder,
-  });
+  const addBookmarkMutation = useAddBookmarkMutation();
+  const placeOrderMutation = usePlaceOrderMutation();
   // Payment modal states
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
@@ -153,12 +148,7 @@ const CheckoutScreen = ({ route }) => {
     if (delivery.deliveryAddress !== recipientTag) {
       dispatch(setDeliveryAddress(recipientTag));
     }
-  }, [
-    dispatch,
-    delivery.deliveryAddress,
-    isDeliveringToAnotherUser,
-    normalizedSelectedUserName,
-  ]);
+  }, [dispatch, delivery.deliveryAddress, isDeliveringToAnotherUser, normalizedSelectedUserName]);
 
   // Effect to get payment method from route params
   useEffect(() => {

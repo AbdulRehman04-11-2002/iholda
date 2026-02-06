@@ -15,7 +15,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
-import { useMutation } from '@tanstack/react-query';
 import Header from '../../../components/Header/Header';
 import mime from 'mime';
 import * as RNFS from '@dr.pogodin/react-native-fs';
@@ -56,7 +55,11 @@ import { getImageLink } from '../helpers/imageHelpers';
 import RNFetchBlob from 'react-native-blob-util';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
-import { hashtagApi } from '../../../services/hashtag/hashtag.api';
+import {
+  useCreateHashtagMutation,
+  useGetAllHashtagsMutation,
+  useGetHashtagsMutation,
+} from '../../../services/hashtag/hashtag.mutation';
 
 const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
@@ -75,15 +78,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [hashTagOrMention, setHashTagOrMention] = useState('');
   const [allHashtags, setAllHashtags] = useState<any>([]);
-  const getHashtagByNameMutation = useMutation({
-    mutationFn: hashtagApi.getHashtags,
-  });
-  const createHashtagMutation = useMutation({
-    mutationFn: hashtagApi.createHashtag,
-  });
-  const getAllHashtagsMutation = useMutation({
-    mutationFn: hashtagApi.getAllHashtags,
-  });
+  const getHashtagByNameMutation = useGetHashtagsMutation();
+  const createHashtagMutation = useCreateHashtagMutation();
+  const getAllHashtagsMutation = useGetAllHashtagsMutation();
   const [captionData, setCaptionData] = useState<any>([]);
   console.log('🚀 ~ PostPreviewScreen ~ captionData:', captionData);
   console.log('🚀 ~ PostPreviewScreen ~ hashTagOrMention:', hashTagOrMention);

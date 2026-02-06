@@ -34,6 +34,7 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
+import SuccessOrderModal from '../components/SuccessOrderModal';
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -60,7 +61,8 @@ const CheckoutScreen = ({ route }) => {
   // State for submitting order
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
-  const { id: currentUserId } = useSelector(userCommonInformationSelector);
+  const { id: currentUserId, username } = useSelector(userCommonInformationSelector);
+  const [successModalVisible, setSuccessModalVisible] = useState(false);
   const addBookmarkMutation = useAddBookmarkMutation();
   const placeOrderMutation = usePlaceOrderMutation();
   // Payment modal states
@@ -274,8 +276,7 @@ const CheckoutScreen = ({ route }) => {
 
       if (ok) {
         // Order was successful
-        toast.success('Order placed successfully');
-        navigation.navigate('FeedStack');
+        setSuccessModalVisible(true);
       } else {
         console.log(response, 'responseData');
         // API returned failure status
@@ -291,6 +292,14 @@ const CheckoutScreen = ({ route }) => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSuccessClose = () => {
+    setSuccessModalVisible(false);
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'FeedStack' }],
+    });
   };
 
   // Handle Order Now button press
@@ -403,6 +412,11 @@ const CheckoutScreen = ({ route }) => {
 
   return (
     <View className="flex-1 bg-white">
+      <SuccessOrderModal
+        visible={successModalVisible}
+        onClose={handleSuccessClose}
+        user={{ user: { userName: username } }}
+      />
       <MessageModal
         visible={messageModal}
         onClose={messageModalClose}

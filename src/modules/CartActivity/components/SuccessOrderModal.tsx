@@ -4,7 +4,7 @@ import ShopifyBag from '../../../../assets/svg/ShopifyBag';
 
 export default function SuccessModal({ visible, onClose, user }) {
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 justify-center items-center bg-black/50">
         <View className="bg-white rounded-2xl p-6 pb-16 pt-12 w-80 items-center">
           <Text className="text-green-600 text-xl font-bold mb-2">

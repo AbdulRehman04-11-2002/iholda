@@ -7,8 +7,11 @@ import { useSelector } from 'react-redux';
 
 import { feedKeys } from '../../../services/feed/feed.keys';
 import { useFeedInfiniteQuery } from '../../../services/feed/feed.query';
-import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../services/feed/feed.mutation';
-import { restaurantReviewSelector, setSelectedPost } from '../../../store/restaurant/restaurantSlice';
+import {
+  useFeedBookmarkMutation,
+  useFeedShareMutation,
+} from '../../../services/feed/feed.mutation';
+import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setRecordButtonFalse } from '../../../store/uiSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
@@ -21,10 +24,9 @@ import type { FeedPost } from '../../../types/FeedTypes';
 export const useFeedScreenController = () => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
-  const { navigate }: any = useNavigation();
   const isFocused = useIsFocused();
 
-  const { selectedPost, selectedRestaurant } = useSelector(restaurantReviewSelector);
+  const { selectedPost } = useSelector(restaurantReviewSelector);
   const { newPost } = useSelector((state: RootState) => state.ui);
   const { user } = useSelector(userSelector);
 
@@ -45,10 +47,9 @@ export const useFeedScreenController = () => {
   }, [data]);
 
   const listItems = useMemo(() => {
-    const source = selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedRawItems;
-    return source
-      .map(item => createFeedItemVM(item, user?._id))
-      .filter(Boolean) as FeedItemVM[];
+    const source =
+      selectedPost && Object.keys(selectedPost).length > 0 ? [selectedPost] : feedRawItems;
+    return source.map(item => createFeedItemVM(item, user?._id)).filter(Boolean) as FeedItemVM[];
   }, [feedRawItems, selectedPost, user?._id]);
 
   const toTop = useCallback(() => {
@@ -146,7 +147,11 @@ export const useFeedScreenController = () => {
     (payload: OpenPostOptionsPayload) => {
       setModalSelectedPost(payload.data);
       setPostId(payload.postId);
-      setShowDelete(Boolean(payload.createdBy && (payload.userId1 === user?._id || payload.userId2 === user?._id)));
+      setShowDelete(
+        Boolean(
+          payload.createdBy && (payload.userId1 === user?._id || payload.userId2 === user?._id)
+        )
+      );
       setIsPostOptionsVisible(true);
     },
     [user?._id]
@@ -158,7 +163,9 @@ export const useFeedScreenController = () => {
       if (bookmarkPostMutation.isLoading) return;
       bookmarkPostMutation.mutate(id, {
         onError: () => {
-          toast.error('Bookmark Failed', { description: 'Could not bookmark the post. Please try again.' });
+          toast.error('Bookmark Failed', {
+            description: 'Could not bookmark the post. Please try again.',
+          });
         },
       });
     },

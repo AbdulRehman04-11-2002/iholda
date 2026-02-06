@@ -18,7 +18,7 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-function FeedStackNavigator({ navigation, route }: any) {
+function FeedStackNavigator() {
   return (
     <FeedStack.Navigator>
       <FeedStack.Screen name="Feed" options={commonOptions} component={FeedScreen} />

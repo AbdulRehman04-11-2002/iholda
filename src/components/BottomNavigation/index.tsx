@@ -1,10 +1,12 @@
-import React, { memo, useEffect, useState, useRef } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BottomNavigationFilledIcons, BottomNavigationIcons } from '../../components/Icons';
 import colors from '../../theme/colors';
 import { units } from '../../utils/helpers';
+import { useQueryClient } from '@tanstack/react-query';
+import { feedKeys } from '../../services/feed/feed.keys';
 
 import BottomNavigationItem from './BottomNavigationItem';
 import socketService from '../../services/client/Socket';
@@ -32,6 +34,7 @@ const BottomNavigation = ({
   isRecordButtonVisible,
 }: ExtendedBottomTabBarProps) => {
   const [notifCount, setNotifCount] = useState(0);
+  const queryClient = useQueryClient();
   const routes = state?.routes[0]?.state?.routes;
   const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
   const onPressNavigate = (screen: string) => () => navigate(screen);
@@ -42,6 +45,9 @@ const BottomNavigation = ({
   const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
   const handleNewMessage = (newMessage: { data: ReelChatThread | ReelChatThread[] }) => {
     dispatch(updateChatAndMoveToTop(newMessage.data));
+  };
+  const refreshFeed = async () => {
+    await queryClient.invalidateQueries({ queryKey: feedKeys.all() });
   };
 
   const playNotificationSound = async () => {
@@ -126,22 +132,16 @@ const BottomNavigation = ({
               notifCount={route !== 'ActivityStack' ? undefined : notifCount}
               messageIcon={route === 'ProfileStack' && totalUnread > 0 ? true : undefined}
               onPress={() => {
-                console.log('🚀 ~ {state?.routeNames.map ~ route:', route);
+                const subState = state.routes[state.index].state;
                 if (route === 'MomentsStack') {
                   return onPressNavigate('MomentsStackNav')();
                 }
-                if (route === 'FeedStack' && selectedPost && Object.keys(selectedPost).length > 0) {
-                  dispatch(setSelectedPost({ video: null, rating: null }));
-                  reset({
-                    index: 0,
-                    routes: [{ name: 'BottomTabs' }],
-                  });
-                  return;
+                // Refresh feed when tapping Home while already on Home
+                if (route === 'FeedStack') {
+                  refreshFeed();
                 }
 
                 onPressNavigate(route)();
-                const subState = state.routes[state.index].state;
-
                 if (isActive && subState && !isRouteScreen && subState?.routeNames?.[0]) {
                   navigate(subState?.routeNames?.[0]);
                 }

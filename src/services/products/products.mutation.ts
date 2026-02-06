@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { productsApi } from './products.api';
+import { productsApi, CreateProductReviewPayload } from './products.api';
 
 export const useAddToWishListMutation = () =>
   useMutation({
@@ -25,4 +25,10 @@ export const useJoinToSaveGroupMutation = () =>
 export const useLeaveJoinToSaveMutation = () =>
   useMutation({
     mutationFn: (joinToSaveId: string) => productsApi.leaveJoin2Save(joinToSaveId),
+  });
+
+// Product Review Mutation
+export const useCreateProductReviewMutation = () =>
+  useMutation({
+    mutationFn: (payload: CreateProductReviewPayload) => productsApi.createProductReview(payload),
   });

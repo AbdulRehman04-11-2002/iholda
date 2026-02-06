@@ -17,11 +17,13 @@ const PastOrderItem = ({ item }) => {
   };
 
   const navigation = useNavigation();
-  const handleViewPress = orderId => {
-    console.log(orderId, 'orderId');
-    navigation.navigate('MomentsStackNav', {
-      screen: 'OrderDetails',
-      params: { orderId },
+  const handleViewPress = item => {
+    // Get the productId (itemId) from the first item in the order
+    const productId = item?.items?.[0]?.itemId;
+    console.log(productId, 'productId for review');
+    
+    navigation.navigate('AddReview', { 
+      productId: productId,
     });
   };
   const imageUri = item?.items?.[0]?.photo || 'https://picsum.photos/200';
@@ -47,7 +49,7 @@ const PastOrderItem = ({ item }) => {
           </Text>
           <View className="flex-row ">
             <TouchableOpacity
-              onPress={() => handleViewPress(item?._id)}
+              onPress={() => handleViewPress(item)}
               className="py-2 px-3 bg-[#000000] rounded-full"
             >
               <Text className="text-white text-[10px]">Review Order</Text>

@@ -100,3 +100,53 @@ export const useJoinToSaveDetailsQuery = ({
     },
     enabled: enabled && !!joinToSaveId,
   });
+
+// Product Reviews Query
+export const useProductReviewsInfiniteQuery = ({
+  productId,
+  enabled = true,
+}: {
+  productId: string | undefined;
+  enabled?: boolean;
+}) =>
+  useInfiniteQuery({
+    queryKey: productsKeys.reviews(productId),
+    queryFn: async ({ pageParam = 1 }) => {
+      const response = await productsApi.getProductReviews({
+        productId: productId as string,
+        page: pageParam as number,
+        limit: 10,
+      });
+      return {
+        reviews: response.data?.reviews || [],
+        pagination: response.data?.pagination,
+        nextPage: response.data?.pagination?.hasNextPage ? (pageParam as number) + 1 : undefined,
+      };
+    },
+    initialPageParam: 1,
+    getNextPageParam: lastPage => lastPage.nextPage,
+    enabled: enabled && !!productId,
+  });
+
+// Single Product Reviews Query (non-infinite)
+export const useProductReviewsQuery = ({
+  productId,
+  page = 1,
+  limit = 10,
+  enabled = true,
+}: {
+  productId: string | undefined;
+  page?: number;
+  limit?: number;
+  enabled?: boolean;
+}) =>
+  useQuery({
+    queryKey: [...productsKeys.reviews(productId), page, limit],
+    queryFn: () =>
+      productsApi.getProductReviews({
+        productId: productId as string,
+        page,
+        limit,
+      }),
+    enabled: enabled && !!productId,
+  });

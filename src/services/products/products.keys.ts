@@ -7,4 +7,6 @@ export const productsKeys = {
     [...productsKeys.all(), 'joinToSaveVariant', variantId] as const,
   joinToSaveDetails: (joinToSaveId?: string) =>
     [...productsKeys.all(), 'joinToSaveDetails', joinToSaveId] as const,
+  // Product Reviews
+  reviews: (productId?: string) => [...productsKeys.all(), 'reviews', productId] as const,
 };

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ScrollView } from 'react-native';
+import React, { useState, useEffect, useMemo } from 'react';
+import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, Dimensions } from 'react-native';
+import ImageViewing from 'react-native-image-viewing';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import Favourite from '../../../../assets/svg/Favourite';
@@ -8,13 +9,14 @@ import Join2SaveModal from '../../auth/screens/Join2SaveModal';
 import { ProductCard } from '../../auth/screens/ProductGrid';
 import { SearchShopping } from '../components/Search/SearchShopping';
 import ProductModal from '../components/Search/ProductModal';
+import { ReviewItem } from '../components/ReviewItem';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
-import { useProductDetailQuery } from '../../../services/products/products.query';
+import { useProductDetailQuery, useProductReviewsInfiniteQuery } from '../../../services/products/products.query';
 import { useRecommendedShoppingQuery } from '../../../services/met/met.query';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 import { getApiErrorMessage } from '../../../services/client/error';
@@ -23,6 +25,9 @@ import {
   useGetJoinToSaveForVariantMutation,
   useRemoveFromWishListMutation,
 } from '../../../services/products/products.mutation';
+
+const { width } = Dimensions.get('window');
+
 interface Variant {
   _id: string;
   color: string;
@@ -67,6 +72,9 @@ const ProductDetailScreen = ({ route }: any) => {
   } | null>(null);
   const [joinToSaveId, setJoinToSaveId] = useState<string | null>(null);
   const [join2SaveGroupData, setJoin2SaveGroupData] = useState<any>(null);
+  const [showReviews, setShowReviews] = useState(true);
+  const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
+  const [imageViewerIndex, setImageViewerIndex] = useState(0);
   // Query for product details
   const {
     data: productData,
@@ -135,17 +143,20 @@ const ProductDetailScreen = ({ route }: any) => {
     // Navigate to checkout with the current product details
     navigation.navigate('CheckoutScreen');
   };
-  // Ensure 0th variant is selected by default when productData loads
+  // Ensure variant is selected by default when productData loads
   useEffect(() => {
-    if (
-      productData?.variants &&
-      productData.variants.length > 0 &&
-      !selectedVariant &&
-      !initialVariant
-    ) {
-      setSelectedVariant(productData.variants[0]);
+    if (productData?.variants && productData.variants.length > 0 && !selectedVariant) {
+      // If initialVariant is provided, find matching variant, otherwise use first
+      if (initialVariant) {
+        const matchingVariant = productData.variants.find(
+          (v: Variant) => v._id === initialVariant._id || v._id === initialVariant
+        );
+        setSelectedVariant(matchingVariant || productData.variants[0]);
+      } else {
+        setSelectedVariant(productData.variants[0]);
+      }
     }
-  }, [productData?.variants]);
+  }, [productData?.variants, initialVariant]);
 
   const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
 
@@ -214,6 +225,37 @@ const ProductDetailScreen = ({ route }: any) => {
     }
   };
   const { data: recommendedData, isLoading: isRecommendedLoading } = useRecommendedShoppingQuery();
+
+  // Query for product reviews
+  const {
+    data: reviewsData,
+    isLoading: isReviewsLoading,
+    fetchNextPage: fetchNextReviews,
+    hasNextPage: hasMoreReviews,
+  } = useProductReviewsInfiniteQuery({
+    productId,
+    enabled: !!productId,
+  });
+
+  // Flatten reviews from infinite query pages
+  const allReviews = useMemo(() => {
+    return reviewsData?.pages?.flatMap(page => page.reviews) || [];
+  }, [reviewsData]);
+
+  // Calculate average rating
+  const averageRating = useMemo(() => {
+    if (!allReviews || allReviews.length === 0) return 0;
+    const total = allReviews.reduce((sum, review) => sum + (review.star || 0), 0);
+    return (total / allReviews.length).toFixed(1);
+  }, [allReviews]);
+
+  const totalReviewsCount = reviewsData?.pages?.[0]?.pagination?.totalItems || allReviews.length;
+
+  // Get all variant images for the image viewer
+  const variantImages = useMemo(() => {
+    const images = selectedVariant?.image || productData?.variants?.[0]?.image || [];
+    return images.map((uri: string) => ({ uri }));
+  }, [selectedVariant?.image, productData?.variants]);
 
   const handleBackPress = () => {
     // The same navigation logic as in the close button
@@ -362,7 +404,7 @@ const ProductDetailScreen = ({ route }: any) => {
           selectedVariant?.color === item.name ? 'border-blue-500' : 'border-gray-300'
         }`}
       >
-        <Image source={{ uri: variantImage }} className="w-12 h-16 flex-1" />
+        <Image source={{ uri: variantImage }} className="w-12 h-16" resizeMode="cover" />
         <Text className="text-xs text-center mt-1 text-black">{item.name}</Text>
       </TouchableOpacity>
     );
@@ -546,15 +588,24 @@ const ProductDetailScreen = ({ route }: any) => {
         <View className="flex-1 bg-white">
           {/* Main product image */}
           <View className="relative bg-gray- z-0">
-            <Image
-              source={{
-                uri:
-                  selectedVariant?.image?.[0] ||
-                  productData?.variants?.[0]?.image?.[0] ||
-                  'https://picsum.photos/200',
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => {
+                setImageViewerIndex(0);
+                setIsImageViewerVisible(true);
               }}
-              className="w-full h-96 object-cover"
-            />
+            >
+              <Image
+                source={{
+                  uri:
+                    selectedVariant?.image?.[0] ||
+                    productData?.variants?.[0]?.image?.[0] ||
+                    'https://picsum.photos/200',
+                }}
+                className="w-full h-96"
+                resizeMode="cover"
+              />
+            </TouchableOpacity>
             <View className="absolute top-[5%] flex-row space-x-2 z-10">
               <View className="flex-row justify-between w-full px-4">
                 <TouchableOpacity
@@ -677,8 +728,8 @@ const ProductDetailScreen = ({ route }: any) => {
                       : 'Shop name'}
                   </Text>
                   <View className="flex-row items-center">
-                    <Text>4.0 ★</Text>
-                    <Text className="text-gray-500 ml-1">(6)</Text>
+                    <Text>{averageRating} ★</Text>
+                    <Text className="text-gray-500 ml-1">({totalReviewsCount})</Text>
                   </View>
                 </View>
               </View>
@@ -719,25 +770,53 @@ const ProductDetailScreen = ({ route }: any) => {
 
           {/* Reviews with Videos */}
           <View className="px-4 py-2 border-t border-gray-200">
-            <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-lg font-semibold">Reviews</Text>
-              <View className="flex-row items-center">
-                <Text className="font-bold">4.0 ★</Text>
-                <Text className="text-gray-500 ml-1">(6)</Text>
-                {/* <View className={`pl-3 ${!showReviews && 'rotate-180 pr-3 pl-0'}`}>
-                  <Icon name='chevron-up' size={25} />
-                </View> */}
+            <TouchableOpacity 
+              onPress={() => setShowReviews(!showReviews)}
+              className="flex-row items-center justify-between mb-3"
+              activeOpacity={0.7}
+            >
+              <View className="bg-[#F6F6F6] py-2 px-4 rounded-full">
+                <Text className="text-black font-bold">Reviews</Text>
               </View>
-            </View>
-            {/* {showReviews && (
+              <View className="flex-row items-center">
+                <Text className="font-bold text-lg">{averageRating}</Text>
+                <AntIcon name="star" size={18} color="#ffc859" style={{ marginLeft: 2 }} />
+                <Text className="text-gray-500 ml-1">({totalReviewsCount})</Text>
+                <AntIcon 
+                  name={showReviews ? "up" : "down"} 
+                  size={16} 
+                  color="#000" 
+                  style={{ marginLeft: 8 }} 
+                />
+              </View>
+            </TouchableOpacity>
+            
+            {showReviews && (isReviewsLoading ? (
+              <View className="py-4 items-center">
+                <Text className="text-gray-500">Loading reviews...</Text>
+              </View>
+            ) : allReviews.length === 0 ? (
+              <View className="py-4 items-center">
+                <Text className="text-gray-500">No reviews yet</Text>
+              </View>
+            ) : (
               <FlatList
                 horizontal
-                data={reviews}
-                keyExtractor={(item) => item.id.toString()}
+                data={allReviews}
+                keyExtractor={item => item._id}
                 showsHorizontalScrollIndicator={false}
-                renderItem={renderReviewItem}
+                onEndReached={() => hasMoreReviews && fetchNextReviews()}
+                onEndReachedThreshold={0.5}
+                renderItem={({ item }) => (
+                  <ReviewItem
+                    review={item}
+                    onPress={(postId) => {
+                      navigation.navigate('FeedDetailView', { postId });
+                    }}
+                  />
+                )}
               />
-            )} */}
+            ))}
           </View>
 
           {/* Tabs and Products Section */}
@@ -789,6 +868,16 @@ const ProductDetailScreen = ({ route }: any) => {
           <Text className="text-white">{Wishlist ? 'Buy & send Gift' : 'Order now'}</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Image Viewer Modal */}
+      <ImageViewing
+        images={variantImages.length > 0 ? variantImages : [{ uri: 'https://picsum.photos/200' }]}
+        imageIndex={imageViewerIndex}
+        visible={isImageViewerVisible}
+        onRequestClose={() => setIsImageViewerVisible(false)}
+        swipeToCloseEnabled
+        doubleTapToZoomEnabled
+      />
     </View>
   );
 };

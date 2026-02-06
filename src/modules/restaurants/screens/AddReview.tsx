@@ -46,6 +46,11 @@ const AddReview = ({ route }: any) => {
   const { cameraRef, isRecording, setMediaType, elapsedTime, onPressRecordButton } =
     useSelfieActions(60, device);
   const dispatch = useDispatch();
+  
+  // Get productId and restaurantId from route params
+  const productId = route?.params?.productId;
+  const restaurantId = route?.params?.restaurantId;
+  
 
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);
@@ -82,7 +87,8 @@ const AddReview = ({ route }: any) => {
       navigate('PostReview', {
         postType,
         text: postTxt,
-        restaurantId: route?.params?.restaurantId,
+        restaurantId: restaurantId,
+        productId: productId,
       });
     }, 100);
   };

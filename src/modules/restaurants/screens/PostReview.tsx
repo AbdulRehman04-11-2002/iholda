@@ -32,6 +32,7 @@ import { uploadFile } from '../../../services/client/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { Platform } from 'react-native';
 import { useCreateRatingMutation } from '../../../services/rating/rating.mutation';
+import { useCreateProductReviewMutation } from '../../../services/products/products.mutation';
 import { toast } from 'sonner-native';
 import { getReviewErrorMessage } from '../../../services/client/error';
 import { generateUniqueId } from '../../../utils/helpers';
@@ -46,10 +47,12 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const [selectedCategory, setSelectedCategory] = useState('service');
 
   const restaurantId = route?.params?.restaurantId;
+  const productId = route?.params?.productId;
 
   const { dispatch: dispatchNavigation, goBack, reset } = useNavigation<NavigationProp<any>>();
   const { bottom } = useSafeAreaInsets();
-  const { mutateAsync } = useCreateRatingMutation();
+  const { mutateAsync: createRating } = useCreateRatingMutation();
+  const { mutateAsync: createProductReview } = useCreateProductReviewMutation();
 
   const { postType, text } = route ? route.params : { postType: 'PHOTO', text: '' };
 
@@ -231,7 +234,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
         setPostProgress(100);
 
-        mutateAsync(reqData)
+        createRating(reqData)
           .then(data => {
             console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
             setIsLoading(false);
@@ -265,6 +268,215 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     return;
   };
+
+  const handleProductReview = async () => {
+    if (isLoading) return;
+    if (!productId) {
+      toast.error('Product ID is required for product review');
+      return;
+    }
+    
+    setIsLoading(true);
+    console.log('🚀 ~ handleProductReview ~ moments:', moments);
+    
+    const mediaUri = moments[0]?.localUri;
+    let imageObject, videoObject;
+    let thumbnailResult: { path?: string } | null = null;
+
+    const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
+
+    if (mediaUri) {
+      if (isVideo) {
+        const result = await VideCompressor.compress(
+          mediaUri.replace('file://', ''),
+          { compressionMethod: 'auto' },
+          cProgress => {
+            const progress = (cProgress * 100).toString();
+            let progressPercentage = parseInt(progress);
+            setPostProgress(progressPercentage - progressPercentage / 2);
+          }
+        );
+
+        thumbnailResult = await createThumbnail({
+          url: result,
+          timeStamp: 1000,
+        });
+
+        let newVideoUri = result;
+
+        if (Platform.OS === 'android') {
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            type: mime.getType(newVideoUri),
+            uri: newVideoUri,
+          };
+        } else {
+          let localPath = newVideoUri;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+          localPath = localPath.replace('file://', '');
+
+          videoObject = {
+            name: newVideoUri?.split('/')?.pop(),
+            type: mime.getType(newVideoUri),
+            uri: localPath,
+          };
+        }
+      } else {
+        if (Platform.OS === 'android') {
+          const imageUri = 'file://' + mediaUri;
+
+          imageObject = {
+            name: mediaUri.split('/').pop(),
+            type: mime.getType(imageUri),
+            uri: imageUri,
+          };
+        } else {
+          let localPath = mediaUri;
+          if (!localPath.includes('private')) {
+            localPath = localPath.replace('/var', '/private/var');
+          }
+
+          imageObject = {
+            name: mediaUri.split('/').pop(),
+            type: mime.getType(mediaUri),
+            uri: localPath.replace('file://', ''),
+          };
+        }
+      }
+    }
+
+    const media: any = imageObject?.uri ? imageObject : videoObject;
+    const id = generateUniqueId();
+
+    const uploadData = [
+      {
+        name: isVideo ? 'media' : 'photo',
+        filename: media?.name,
+        type: media?.type,
+        data: RNFetchBlob.wrap(media?.uri),
+      },
+    ];
+    
+    if (isVideo && thumbnailResult?.path) {
+      uploadData.push({
+        name: 'thumbnail',
+        filename: thumbnailResult.path?.split('/')?.pop(),
+        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
+        data: RNFetchBlob.wrap(thumbnailResult.path),
+      });
+    }
+
+    uploadFile(
+      uploadData,
+      (d, rId) => {
+        console.log('🚀 ~ handleProductReview upload response:', d);
+        if (d?.statusCode === 400) {
+          setIsLoading(false);
+          toast.error('Unable to upload', {
+            description: 'Your post contains inappropriate content.',
+          });
+          return;
+        }
+        if (d?.statusCode !== 200) {
+          setIsLoading(false);
+          toast.error('Something went wrong.');
+          return;
+        }
+
+        const responseData = d?.data?.data;
+        console.log('🚀 ~ handleProductReview ~ responseData:', responseData);
+        
+        const firstIfArray = (val: unknown) =>
+          Array.isArray(val) && val.length > 0 ? val[0] : val;
+        const photoUrl = firstIfArray(responseData?.photo) ?? responseData?.photo;
+        const videoUrl = firstIfArray(responseData?.video) ?? responseData?.video;
+        const thumbnailUrl = firstIfArray(responseData?.thumbnail) ?? responseData?.thumbnail;
+
+        // Build media array
+        const mediaArray: Array<{ mediaType: string; mediaId: string }> = [];
+        if (videoUrl) {
+          mediaArray.push({
+            mediaType: 'video/mp4',
+            mediaId: typeof videoUrl === 'string' ? videoUrl : String(videoUrl),
+          });
+        }
+        if (photoUrl) {
+          mediaArray.push({
+            mediaType: 'image/jpeg',
+            mediaId: typeof photoUrl === 'string' ? photoUrl : String(photoUrl),
+          });
+        }
+        if (mediaArray.length === 0 && (thumbnailUrl ?? responseData?.media)) {
+          const fallback = thumbnailUrl ?? responseData?.media;
+          const url = typeof fallback === 'string' ? fallback : firstIfArray(fallback);
+          if (url) {
+            mediaArray.push({
+              mediaType: 'image/jpeg',
+              mediaId: String(url),
+            });
+          }
+        }
+
+        // Build product review request data
+        const reqData: any = {
+          post: {
+            media: mediaArray,
+          },
+          star: selectedRating,
+          description: caption.trim() || `${selectedRating * 20}% recommended`,
+          categories: [selectedCategory],
+          productVariantId: productId,
+        };
+
+        if (videoUrl && thumbnailUrl) {
+          reqData.post.thumbnail = {
+            mediaId: typeof thumbnailUrl === 'string' ? thumbnailUrl : String(thumbnailUrl),
+            mediaType: 'image/png',
+          };
+        }
+
+        console.log('🚀 ~ handleProductReview ~ reqData:', reqData);
+        setPostProgress(100);
+
+        createProductReview(reqData)
+          .then(data => {
+            console.log('🚀 ~ Product review created:', data);
+            setIsLoading(false);
+
+            reset({
+              index: 1,
+              routes: [
+                { name: 'BottomTabs' },
+                { name: 'ReviewSuccess', params: { type: 'accept', isProduct: true } },
+              ],
+            });
+            return;
+          })
+          .catch((err: any) => {
+            setIsLoading(false);
+            setPostProgress(0);
+            console.error('Product review error:', err);
+            toast.error(getReviewErrorMessage(err));
+          });
+      },
+      id,
+      (postId, progress) => {
+        if (isVideo) {
+          setPostProgress(progress <= 50 ? 50 : progress);
+        } else {
+          setPostProgress(progress);
+        }
+      },
+      token
+    );
+
+    return;
+  };
+
+  // Determine which handler to use based on productId
+  const handleSubmitReview = productId ? handleProductReview : handlePostRestaurantReview;
 
   useEffect(() => {
     return () => {
@@ -449,7 +661,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
           >
             <Pressable
-              onPress={handlePostRestaurantReview}
+              onPress={handleSubmitReview}
               className="bg-white rounded-full px-8 h-12 items-center justify-center"
             >
               <Text
@@ -458,7 +670,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                   class: `text-center text-black`,
                 })}
               >
-                Post Review
+                {productId ? 'Post Product Review' : 'Post Review'}
               </Text>
             </Pressable>
           </View>

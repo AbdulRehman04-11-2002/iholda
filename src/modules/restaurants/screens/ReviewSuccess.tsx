@@ -7,7 +7,9 @@ import {height} from '../../../utils/helpers';
 
 export const ReviewSuccess = ({navigation, route}: any) => {
   const isSmallScreen = height < 700;
-  const {type} = route.params;
+  const {type, isProduct} = route.params;
+  const reviewType = isProduct ? 'product' : 'business';
+  
   return (
     <View className="px-6 flex-1">
       <View
@@ -31,7 +33,7 @@ export const ReviewSuccess = ({navigation, route}: any) => {
           <Text className="text-black text-[20px] font-bold">Reward</Text>
           <Text className="text-center mx-4 text-black mt-5">
             You have been rewarded with <Text className="font-bold">2CP</Text>{' '}
-            for sharing you honest opinion about this business to you community.
+            for sharing your honest opinion about this {reviewType} to your community.
           </Text>
         </View>
         <CustomReferenceButton

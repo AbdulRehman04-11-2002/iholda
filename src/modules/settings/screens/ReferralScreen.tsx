@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { Userpic } from 'react-native-userpic';
+import { Userpic } from '@kolking/react-native-avatar';
 import { FacebookIcon } from '../../../../assets/facebook';
 import { LinkIcon } from '../../../../assets/link';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';

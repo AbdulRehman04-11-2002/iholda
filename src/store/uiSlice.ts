@@ -45,29 +45,6 @@ const uiSlice = createSlice({
     saveNewPost: (state, action: PayloadAction<FeedPost>) => {
       state.newPost.unshift(action.payload);
     },
-    removeOldPosts: state => {
-      state.newPost = state.newPost.filter(
-        post => (post.createdAt ? Date.now() - new Date(post.createdAt).getTime() < FIVE_MINUTES : false)
-      );
-    },
-    updateBookmarkCount: (state, action: PayloadAction<string>) => {
-      const postId = action.payload;
-      const postIndex = state.newPost.findIndex(post => post._id === postId);
-      console.log(postIndex, 'bookmark count');
-      if (postIndex !== -1) {
-        const post = state.newPost[postIndex];
-        const delta = post.isBookmarked ? -1 : 1;
-        post.bookmarkCount = (post.bookmarkCount ?? 0) + delta;
-        post.isBookmarked = !post.isBookmarked;
-      }
-    },
-    updateShareCount: (state, action: PayloadAction<string>) => {
-      const postId = action.payload;
-      const postIndex = state.newPost.findIndex(post => post._id === postId);
-      if (postIndex !== -1) {
-        state.newPost[postIndex].shareCount = (state.newPost[postIndex].shareCount ?? 0) + 1;
-      }
-    },
   },
 });
 
@@ -79,9 +56,6 @@ export const {
   showMaintenanceModal,
   hideMaintenanceModal,
   saveNewPost,
-  removeOldPosts,
-  updateBookmarkCount,
-  updateShareCount,
 } = uiSlice.actions;
 
 export default uiSlice.reducer;

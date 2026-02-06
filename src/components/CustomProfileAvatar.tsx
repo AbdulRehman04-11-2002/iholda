@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { Userpic } from 'react-native-userpic';
+import { Userpic } from '@kolking/react-native-avatar';
 
 const CustomProfileAvatar = ({ photo, userName, size = 40, extraStyles }: any) => {
   return (

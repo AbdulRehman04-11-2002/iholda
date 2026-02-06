@@ -11,7 +11,6 @@ import { feedKeys } from '../../services/feed/feed.keys';
 import BottomNavigationItem from './BottomNavigationItem';
 import socketService from '../../services/client/Socket';
 import { useSelector } from 'react-redux';
-import { restaurantReviewSelector, setSelectedPost } from '../../store/restaurant/restaurantSlice';
 import { User } from '../../types/AuthTypes';
 import { fetchChats, updateChatAndMoveToTop } from '../../store/chat/chatSlice';
 import Sound from 'react-native-sound';
@@ -28,7 +27,7 @@ interface ExtendedBottomTabBarProps extends BottomTabBarProps {
 }
 
 const BottomNavigation = ({
-  navigation: { navigate, reset },
+  navigation: { navigate },
   state,
   user,
   isRecordButtonVisible,
@@ -40,14 +39,16 @@ const BottomNavigation = ({
   const onPressNavigate = (screen: string) => () => navigate(screen);
   const dispatch = useAppDispatch();
   const { bottom } = useSafeAreaInsets();
-  const { selectedPost } = useSelector(restaurantReviewSelector);
   const { chats } = useSelector((state: RootState) => state.chat);
   const totalUnread = chats.data.reduce((acc, chat) => acc + chat.unreadMessages, 0);
   const handleNewMessage = (newMessage: { data: ReelChatThread | ReelChatThread[] }) => {
     dispatch(updateChatAndMoveToTop(newMessage.data));
   };
   const refreshFeed = async () => {
-    await queryClient.invalidateQueries({ queryKey: feedKeys.all() });
+    await queryClient.invalidateQueries({
+      queryKey: feedKeys.lists(),
+      refetchType: 'active',
+    });
   };
 
   const playNotificationSound = async () => {
@@ -136,9 +137,9 @@ const BottomNavigation = ({
                 if (route === 'MomentsStack') {
                   return onPressNavigate('MomentsStackNav')();
                 }
-                // Refresh feed when tapping Home while already on Home
+                // Refresh feed list queries whenever Home is pressed
                 if (route === 'FeedStack') {
-                  refreshFeed();
+                  void refreshFeed();
                 }
 
                 onPressNavigate(route)();

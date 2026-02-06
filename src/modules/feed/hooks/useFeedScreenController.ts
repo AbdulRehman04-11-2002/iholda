@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList } from 'react-native';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 import { useSelector } from 'react-redux';
@@ -37,10 +37,12 @@ export const useFeedScreenController = () => {
 
   const flatListRef = useRef<FlatList<any> | null>(null);
   const hasInitiallyLoaded = useRef(false);
+  const wasRefetching = useRef(false);
 
-  const { data, refetch, isLoading, fetchNextPage, hasNextPage } = useFeedInfiniteQuery({
-    feedType: searchQuery,
-  });
+  const { data, refetch, isLoading, isRefetching, fetchNextPage, hasNextPage } =
+    useFeedInfiniteQuery({
+      feedType: searchQuery,
+    });
 
   const feedRawItems = useMemo(() => {
     return (data?.pages?.flatMap(page => page.posts) ?? []) as FeedPost[];
@@ -52,24 +54,32 @@ export const useFeedScreenController = () => {
     return source.map(item => createFeedItemVM(item, user?._id)).filter(Boolean) as FeedItemVM[];
   }, [feedRawItems, selectedPost, user?._id]);
 
-  const toTop = useCallback(() => {
-    flatListRef.current?.scrollToOffset({ animated: true, offset: 0 });
+  const resetToFirstPost = useCallback((animated = true) => {
+    setCurrentIndex(0);
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToOffset({ animated, offset: 0 });
+    });
   }, []);
+
+  const invalidateCurrentFeedList = useCallback(async () => {
+    await queryClient.invalidateQueries({
+      queryKey: feedKeys.list(searchQuery),
+      exact: true,
+      refetchType: 'active',
+    });
+  }, [queryClient, searchQuery]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      queryClient.resetQueries({ queryKey: feedKeys.list(searchQuery) });
-      await refetch();
-      toTop();
-      setCurrentIndex(0);
+      await invalidateCurrentFeedList();
     } catch (error) {
       console.error('Refresh error:', error);
       toast.error('Failed to refresh feed', { description: 'Please try again later' });
     } finally {
       setRefreshing(false);
     }
-  }, [queryClient, refetch, searchQuery, toTop]);
+  }, [invalidateCurrentFeedList]);
 
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isLoading) fetchNextPage();
@@ -90,15 +100,24 @@ export const useFeedScreenController = () => {
     if (isLoading || refreshing) return;
     setRefreshing(true);
     try {
-      await refetch();
-      toTop();
-      setCurrentIndex(0);
+      await invalidateCurrentFeedList();
     } catch {
       toast.error('Failed to refresh feed', { description: 'Please try again later' });
     } finally {
       setRefreshing(false);
     }
-  }, [isLoading, refreshing, refetch, toTop]);
+  }, [invalidateCurrentFeedList, isLoading, refreshing]);
+
+  useEffect(() => {
+    if (isRefetching) {
+      wasRefetching.current = true;
+      return;
+    }
+
+    if (!wasRefetching.current) return;
+    wasRefetching.current = false;
+    resetToFirstPost();
+  }, [isRefetching, resetToFirstPost]);
 
   useEffect(() => {
     if (isFocused && !hasInitiallyLoaded.current) {

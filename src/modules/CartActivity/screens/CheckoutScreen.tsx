@@ -7,7 +7,6 @@ import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
 import {
   updateQuantity,
   removeFromCart,
-  removeAllFromCart,
 } from '../../../store/shopping/shoppingslice';
 import {
   updateDirectPurchaseQuantity,
@@ -89,6 +88,20 @@ const CheckoutScreen = ({ route }) => {
   // Determine which items to show
   const cartItems = items.filter(item => item.selected);
   const productsToShow = isDirectPurchaseMode ? directPurchaseItems : cartItems;
+
+  const getNormalizedStock = (item: any) =>
+    typeof item?.stock === 'number' && Number.isFinite(item.stock) ? item.stock : undefined;
+
+  const isItemUnavailable = (item: any) => {
+    const stock = getNormalizedStock(item);
+    if (item?.inStock === false) return true;
+    if (stock !== undefined && stock <= 0) return true;
+    if (stock !== undefined && item?.quantity > stock) return true;
+    if (!item?.quantity || item.quantity <= 0) return true;
+    return false;
+  };
+
+  const unavailableItems = productsToShow.filter(isItemUnavailable);
   console.log(productsToShow, 'productsToShow');
   // Calculate subtotal
   const subtotal = isDirectPurchaseMode
@@ -163,6 +176,17 @@ const CheckoutScreen = ({ route }) => {
   const handleDirectQuantityUpdate = (index, action) => {
     if (action === 'increase') {
       const currentQuantity = directPurchaseItems[index].quantity;
+      const currentStock = directPurchaseItems[index].stock;
+      if (typeof currentStock === 'number') {
+        if (currentStock <= 0) {
+          toast.error('This item is out of stock');
+          return;
+        }
+        if (currentQuantity >= currentStock) {
+          toast.error(`Only ${currentStock} item(s) left in stock`);
+          return;
+        }
+      }
       dispatch(updateDirectPurchaseQuantity({ index, quantity: currentQuantity + 1 }));
     } else if (action === 'decrease') {
       const currentQuantity = directPurchaseItems[index].quantity;
@@ -217,6 +241,18 @@ const CheckoutScreen = ({ route }) => {
       if (action === 'decrease' && item.quantity <= 1) {
         setPendingRemoval({ type: 'cart', productId, variantId });
       } else {
+        if (
+          action === 'increase' &&
+          typeof item.stock === 'number' &&
+          (item.stock <= 0 || item.quantity >= item.stock)
+        ) {
+          if (item.stock <= 0) {
+            toast.error('This item is out of stock');
+            return;
+          }
+          toast.error(`Only ${item.stock} item(s) left in stock`);
+          return;
+        }
         const newQuantity =
           action === 'increase' ? item.quantity + 1 : Math.max(1, item.quantity - 1);
 
@@ -253,6 +289,20 @@ const CheckoutScreen = ({ route }) => {
 
   // Handle placing order after payment success
   const handlePlaceOrder = async () => {
+    if (unavailableItems.length > 0) {
+      const unavailableNames = unavailableItems
+        .map(item => item.name)
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(', ');
+      toast.error(
+        unavailableNames
+          ? `${unavailableNames} ${unavailableItems.length > 1 ? 'are' : 'is'} out of stock`
+          : 'Some items are out of stock'
+      );
+      return;
+    }
+
     try {
       setIsSubmitting(true);
 
@@ -319,6 +369,11 @@ const CheckoutScreen = ({ route }) => {
       return;
     }
 
+    if (unavailableItems.length > 0) {
+      toast.error('Some items are out of stock. Please update your cart first.');
+      return;
+    }
+
     if (paymentMethod === 'friend_pay' && messageModalNo < 2) {
       showMessageModal(true);
       setMessageModalNo(1);
@@ -362,8 +417,8 @@ const CheckoutScreen = ({ route }) => {
           Price:{(item.price * item.quantity).toLocaleString()}CFA
         </Text>
         <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
-        <Text className="text-xs text-green-400 mt-4">
-          {item.inStock ? 'Still in stock' : 'Out of stock'}
+        <Text className={`text-xs mt-4 ${isItemUnavailable(item) ? 'text-red-500' : 'text-green-400'}`}>
+          {isItemUnavailable(item) ? 'Out of stock' : 'Still in stock'}
         </Text>
         {/* Quantity controls */}
         <View className="flex-row justify-between items-center mt-1">
@@ -599,6 +654,13 @@ const CheckoutScreen = ({ route }) => {
 
             {/* Order Summary */}
             <View className="p-4 border-t border-gray-200">
+              {unavailableItems.length > 0 && (
+                <View className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3">
+                  <Text className="text-red-600 text-sm">
+                    Some items in this order are out of stock. Remove or update them to continue.
+                  </Text>
+                </View>
+              )}
               <Text className="font-semibold mb-3">Order Summary:</Text>
               <View className="flex-row justify-between mb-2">
                 <Text className="text-gray-600">Subtotal</Text>
@@ -629,7 +691,8 @@ const CheckoutScreen = ({ route }) => {
           <TouchableOpacity
             onPress={handleOrderNow}
             className="bg-red-500 p-4 rounded-full"
-            disabled={isSubmitting}
+            disabled={isSubmitting || unavailableItems.length > 0}
+            style={{ opacity: isSubmitting || unavailableItems.length > 0 ? 0.7 : 1 }}
           >
             <Text className="text-white text-center font-bold">
               {isSubmitting ? 'Processing...' : 'Order now'}

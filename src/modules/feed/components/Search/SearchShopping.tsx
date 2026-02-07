@@ -19,8 +19,13 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
   const handleAddToCart = () => {
     // Get the first variant or use a default if none exists
     const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
-    console.log(variant.image[0], 'variant');
+    console.log(variant?.image?.[0], 'variant');
     if (variant) {
+      if (typeof variant.stock === 'number' && variant.stock <= 0) {
+        toast.error('Out of stock', { description: 'This item is currently unavailable' });
+        return;
+      }
+
       dispatch(addToCart({
         product: {
           _id: item._id,

@@ -73,7 +73,7 @@ const checkoutSlice = createSlice({
   reducers: {
     setDirectPurchase: (state, action: PayloadAction<CartItem>) => {
       // Clear existing direct purchase items and add the new one
-      state.directPurchaseItems = [action.payload];
+      state.directPurchaseItems = [normalizeDirectPurchaseItem(action.payload)];
       state.isDirectPurchaseMode = true;
     },
     
@@ -83,9 +83,20 @@ const checkoutSlice = createSlice({
     }>) => {
       const { index, quantity } = action.payload;
       if (state.directPurchaseItems[index]) {
+        const currentItem = state.directPurchaseItems[index];
+        const normalizedStock = normalizeStock(currentItem.stock);
+        const normalizedQuantity = Math.max(1, quantity);
+        const safeQuantity =
+          normalizedStock === undefined
+            ? normalizedQuantity
+            : normalizedStock > 0
+            ? Math.min(normalizedQuantity, normalizedStock)
+            : Math.min(currentItem.quantity, normalizedQuantity);
+
         state.directPurchaseItems[index] = {
-          ...state.directPurchaseItems[index],
-          quantity
+          ...currentItem,
+          inStock: normalizedStock === undefined ? currentItem.inStock ?? true : normalizedStock > 0,
+          quantity: safeQuantity,
         };
       }
     },
@@ -266,3 +277,27 @@ export const {
 } = checkoutSlice.actions;
 
 export default checkoutSlice.reducer;
+
+function normalizeStock(stock: unknown): number | undefined {
+  if (typeof stock !== 'number' || !Number.isFinite(stock) || stock < 0) {
+    return undefined;
+  }
+  return Math.floor(stock);
+}
+
+function normalizeDirectPurchaseItem(item: CartItem): CartItem {
+  const normalizedStock = normalizeStock(item.stock);
+  const normalizedQuantity = Math.max(1, item.quantity || 1);
+  const safeQuantity =
+    normalizedStock !== undefined && normalizedStock > 0
+      ? Math.min(normalizedQuantity, normalizedStock)
+      : normalizedQuantity;
+
+  return {
+    ...item,
+    stock: normalizedStock,
+    selected: item.selected ?? true,
+    inStock: normalizedStock === undefined ? item.inStock ?? true : normalizedStock > 0,
+    quantity: safeQuantity,
+  };
+}

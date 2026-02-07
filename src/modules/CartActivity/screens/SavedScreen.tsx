@@ -43,6 +43,11 @@ const SavedScreen = () => {
   const handleAddToCart = item => {
     const productDetails = item.entityDetails;
     const product = item?.productDetails;
+    if (typeof productDetails?.stock === 'number' && productDetails.stock <= 0) {
+      toast.error('Out of stock', { description: 'This item is currently unavailable' });
+      return;
+    }
+
     dispatch(
       addToCart({
         product: {

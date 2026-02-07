@@ -230,6 +230,8 @@ const ProductModal: React.FC<ProductModalProps> = ({ visible, onClose, product }
       size: selectedVariant.size,
       color: selectedVariant.color,
       variantId: selectedVariant._id,
+      stock: selectedVariant.stock,
+      inStock: (selectedVariant.stock ?? 0) > 0,
       selected: true,
     };
 

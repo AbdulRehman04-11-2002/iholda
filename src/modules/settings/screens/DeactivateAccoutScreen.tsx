@@ -13,6 +13,9 @@ import { toast } from 'sonner-native';
 import { CommonActions } from '@react-navigation/native';
 import { clearStoredTokens } from '../../../services/client/authToken';
 import { useDeactivateAccountMutation } from '../../../services/settings/settings.mutation';
+import { removeAllFromCart } from '../../../store/shopping/shoppingslice';
+
+const CART_STORAGE_KEY = 'shoppingSlice:v1';
 
 export const DeactivateAccountScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 680;
@@ -48,14 +51,17 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
   const handleYesPress = () => {
     setVisible(false);
     if (selectedId === '1') {
-      mutateAsync(null)
+      mutateAsync()
         .then(() => {
           dispatch(clearUser());
           dispatch(resetToken());
+          dispatch(removeAllFromCart());
           try {
             (storage as any).delete?.('tokensAndQueryId');
+            (storage as any).delete?.(CART_STORAGE_KEY);
           } catch {
             storage.set('tokensAndQueryId', '');
+            storage.set(CART_STORAGE_KEY, '');
           }
           clearStoredTokens();
           navigation.dispatch(

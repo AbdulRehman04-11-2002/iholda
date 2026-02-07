@@ -67,6 +67,17 @@ const BasketScreen = ({}) => {
   const handleUpdateQuantity = (productId, variantId, type) => {
     const item = items.find(item => item._id === productId && item.variantId === variantId);
     if (item) {
+      if (type === 'increase' && typeof item.stock === 'number') {
+        if (item.stock <= 0) {
+          toast.error('This item is out of stock');
+          return;
+        }
+        if (item.quantity >= item.stock) {
+          toast.error(`Only ${item.stock} item(s) left in stock`);
+          return;
+        }
+      }
+
       const newQuantity = type === 'increase' ? item.quantity + 1 : Math.max(0, item.quantity - 1);
 
       dispatch(updateQuantity({ productId, variantId, quantity: newQuantity }));

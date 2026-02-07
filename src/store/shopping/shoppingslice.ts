@@ -15,6 +15,7 @@ export interface CartItem {
   name: string;
   image: string;
   price: number;
+  stock?: number;
   quantity: number;
   selected: boolean;
   shopId?: string;
@@ -51,9 +52,7 @@ const cartSlice = createSlice({
       quantity: number;
     }>) => {
       const { product, variant, quantity } = action.payload;
-      
-      // Create a unique identifier for the product + variant combination
-      const itemId = `${product._id}-${variant._id}`;
+      const normalizedStock = normalizeStock(variant?.stock);
       
       const existingItemIndex = state.items.findIndex(
         item => item._id === product._id && item.variantId === variant._id
@@ -61,7 +60,19 @@ const cartSlice = createSlice({
       
       if (existingItemIndex >= 0) {
         // If the item already exists in the cart, update its quantity
-        state.items[existingItemIndex].quantity += quantity;
+        const existingItem = state.items[existingItemIndex];
+        const requestedQuantity = existingItem.quantity + quantity;
+        existingItem.stock = normalizedStock ?? existingItem.stock;
+
+        if (normalizedStock !== undefined) {
+          existingItem.inStock = normalizedStock > 0;
+          if (normalizedStock > 0) {
+            existingItem.quantity = Math.min(requestedQuantity, normalizedStock);
+          }
+        } else {
+          existingItem.inStock = existingItem.inStock ?? true;
+          existingItem.quantity = requestedQuantity;
+        }
       } else {
         // Use variant image first (e.g. variant.image[0] or variant.image), then product.image, then fallback
         const variantWithImage = variant as Variant & { image?: string | string[] };
@@ -69,19 +80,27 @@ const cartSlice = createSlice({
           (Array.isArray(variantWithImage?.image) ? variantWithImage.image?.[0] : variantWithImage?.image) ??
           product?.image ??
           'https://picsum.photos/200';
+
+        const requestedQuantity = Math.max(1, quantity);
+        const resolvedQuantity =
+          normalizedStock !== undefined && normalizedStock > 0
+            ? Math.min(requestedQuantity, normalizedStock)
+            : requestedQuantity;
+
         // If it's a new item, add it to the cart
         state.items.push({
           _id: product._id,
           name: product.name,
           image: typeof image === 'string' ? image : 'https://picsum.photos/200',
           price: variant.price,
-          quantity: quantity,
+          stock: normalizedStock,
+          quantity: resolvedQuantity,
           selected: true,
-          shopId: product.shop,
+          shopId: product.shop ?? product.shopId,
           size: variant.size,
           color: variant.color,
           variantId: variant._id,
-          inStock: true
+          inStock: normalizedStock === undefined ? true : normalizedStock > 0
         });
       }
       
@@ -124,7 +143,15 @@ const cartSlice = createSlice({
             item => !(item._id === productId && item.variantId === variantId)
           );
         } else {
-          item.quantity = quantity;
+          const normalizedStock = normalizeStock(item.stock);
+          if (normalizedStock !== undefined) {
+            item.inStock = normalizedStock > 0;
+            item.quantity =
+              normalizedStock > 0 ? Math.min(quantity, normalizedStock) : Math.min(item.quantity, quantity);
+          } else {
+            item.inStock = item.inStock ?? true;
+            item.quantity = quantity;
+          }
         }
       }
       
@@ -170,6 +197,13 @@ function updateTotals(state: CartState) {
     total + (item.selected ? item.price * item.quantity : 0), 0
   );
   state.totalSelectedItems = state.items.filter(item => item.selected).length;
+}
+
+function normalizeStock(stock: unknown): number | undefined {
+  if (typeof stock !== 'number' || !Number.isFinite(stock) || stock < 0) {
+    return undefined;
+  }
+  return Math.floor(stock);
 }
 
 // Export actions and reducer

@@ -12,6 +12,9 @@ import { settingsApi } from '../../../services/settings/settings.api';
 import { clearStoredTokens } from '../../../services/client/authToken';
 import { authKeys } from '../../../services/auth/auth.keys';
 import { getApiErrorMessage, UNEXPECTED_ERROR_MESSAGE } from '../../../services/client/error';
+import { removeAllFromCart } from '../../../store/shopping/shoppingslice';
+
+const CART_STORAGE_KEY = 'shoppingSlice:v1';
 
 export const useUserProfileActions = () => {
   const userInfo = useSelector(userSelector);
@@ -77,6 +80,7 @@ export const useUserProfileActions = () => {
         // Clear user data from Redux store
         dispatch(clearUser());
         dispatch(resetToken());
+        dispatch(removeAllFromCart());
         navigation.dispatch(
           CommonActions.reset({
             index: 0,
@@ -118,15 +122,18 @@ export const useUserProfileActions = () => {
       // Clear user data regardless of response (logout should always clear local data)
       dispatch(clearUser());
       dispatch(resetToken());
+      dispatch(removeAllFromCart());
 
       // Delete tokens from storage
       try {
         (storage as any).delete('tokensAndQueryId');
+        (storage as any).delete(CART_STORAGE_KEY);
       } catch (storageError) {
         console.error('Error deleting storage:', storageError);
         // Try alternative method if delete fails
         try {
           storage.set('tokensAndQueryId', '');
+          storage.set(CART_STORAGE_KEY, '');
         } catch (e) {
           console.error('Failed to clear storage:', e);
         }
@@ -153,14 +160,17 @@ export const useUserProfileActions = () => {
       // Even if API call fails, clear local data and navigate to Auth
       dispatch(clearUser());
       dispatch(resetToken());
+      dispatch(removeAllFromCart());
 
       // Delete tokens from storage
       try {
         (storage as any).delete('tokensAndQueryId');
+        (storage as any).delete(CART_STORAGE_KEY);
       } catch (storageError) {
         console.error('Error deleting storage:', storageError);
         try {
           storage.set('tokensAndQueryId', '');
+          storage.set(CART_STORAGE_KEY, '');
         } catch (e) {
           console.error('Failed to clear storage:', e);
         }

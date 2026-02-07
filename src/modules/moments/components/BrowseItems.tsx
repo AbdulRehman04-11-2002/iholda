@@ -45,6 +45,11 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
   const handleAddToCart = item => {
     const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
     if (variant) {
+      if (typeof variant.stock === 'number' && variant.stock <= 0) {
+        toast.error('Out of stock', { description: 'This item is currently unavailable' });
+        return;
+      }
+
       dispatch(
         addToCart({
           product: {

@@ -92,6 +92,10 @@ const WishlistScreen = () => {
   // Function to add item to cart
   const handleAddToCart = async (item: WishlistEntry) => {
     const productData = item.product;
+    if (typeof productData?.stock === 'number' && productData.stock <= 0) {
+      toast.error('Out of stock', { description: 'This item is currently unavailable' });
+      return;
+    }
 
     dispatch(
       addToCart({

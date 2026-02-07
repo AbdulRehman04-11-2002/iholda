@@ -135,6 +135,9 @@ const ProductDetailScreen = ({ route }: any) => {
       size: selectedVariant.size,
       color: selectedVariant.color,
       variantId: selectedVariant._id,
+      stock: selectedVariant.stock,
+      inStock: (selectedVariant.stock ?? 0) > 0,
+      selected: true,
       ...(Wishlist && { isWishlist: Wishlist }), // Add Wishlist property if applicable
     };
 

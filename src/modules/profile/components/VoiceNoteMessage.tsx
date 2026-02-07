@@ -217,8 +217,8 @@ export default function VoiceNoteMessage({
             playbackSpeed={playbackSpeed}
             candleWidth={2}
             candleSpace={2}
-            waveColor={isReceiver ? '#5f5f5f' : '#107991'}
-            scrubColor={isReceiver ? '#000' : '#0f6173'}
+            waveColor={'#107991'}
+            scrubColor={'#03181d'}
             containerStyle={styles.waveform}
             onPlayerStateChange={state => {
               setPlayerState(state);
@@ -246,7 +246,9 @@ export default function VoiceNoteMessage({
         </TouchableOpacity>
       </View>
 
-      <Text style={[styles.timeText, isReceiver ? styles.timeLeft : styles.timeRight]}>{formattedDate}</Text>
+      <Text style={[styles.timeText, isReceiver ? styles.timeLeft : styles.timeRight]}>
+        {formattedDate}
+      </Text>
     </View>
   );
 }
@@ -295,7 +297,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 8,
   },
   waveform: {
-    height: 30,
+    height: 35,
   },
   durationText: {
     marginTop: 2,

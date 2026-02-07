@@ -18,20 +18,13 @@ import {
 } from '../../../services/profile/profile.mutation';
 
 type Props = {
-  top: number;
   isCurrentUser: boolean;
   activeY: SharedValue<number>;
   user: any;
   isFollowed: boolean;
 };
 
-const ScrolledHeaderRight = ({
-  top,
-  activeY,
-  isCurrentUser,
-  user: otherUser,
-  isFollowed,
-}: Props) => {
+const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollowed }: Props) => {
   const navigation: any = useNavigation();
   // const { user } = otherUser ? { user: otherUser } : useSelector(userSelector);
   const { user: user1 } = useSelector(userSelector);
@@ -123,7 +116,7 @@ const ScrolledHeaderRight = ({
 
   return (
     <Animated.View className="flex-1 items-end pr-6 absolute right-0" style={animatedStyle}>
-      <View className="w-full" style={{ marginTop: units.vh * 3 + top }}>
+      <View className="w-full" style={{ marginTop: units.vh * 3 }}>
         <Button
           title={isCurrentUser ? 'Settings' : followed ? 'Followed' : 'Follow'}
           type="ghost"

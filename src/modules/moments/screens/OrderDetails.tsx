@@ -108,10 +108,10 @@ const Stepper = ({ orderStatus }) => {
     switch (status) {
       case 'New Order':
         return { orderPlaced: true, processing: false, orderReady: false };
-      case 'Processing':
+      case 'pending':
         return { orderPlaced: true, processing: true, orderReady: false };
       case 'Ready':
-      case 'Completed':
+      case 'completed':
         return { orderPlaced: true, processing: true, orderReady: true };
       default:
         return { orderPlaced: true, processing: false, orderReady: false };

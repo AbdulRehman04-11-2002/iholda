@@ -14,13 +14,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
 import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
-import {
-  fetchChats,
-  fetchMessages,
-  resetPagination,
-  updateChatAndMoveToTop,
-} from '../../../store/chat/chatSlice';
-import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
+import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 import Icons from '../../../components/Icons';
@@ -38,17 +32,10 @@ const selectMessagePagination = (state: RootState) => ({
 const ProfileScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const activeY = useSharedValue(0);
-  const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [isInlineVoiceRecorderVisible, setIsInlineVoiceRecorderVisible] = useState(false);
   const { user } = useSelector(userSelector);
-  const invitedBy =
-    !user?.invitedBy || typeof user.invitedBy === 'string'
-      ? undefined
-      : 'user' in user.invitedBy
-      ? user.invitedBy.user.userName
-      : user.invitedBy.userName;
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const currentUserQuery = useCurrentUserProfileQuery();
   const isCurrentUser = route.params?.isCurrentUser ?? true;
@@ -128,28 +115,6 @@ const ProfileScreen = ({ route }: any) => {
     refetch().then(() => setRefreshing(false));
   };
   console.log(data?.data?.user?.followersCount, 'followersCount');
-  const AgentRenderedComponent =
-    [
-      <Profile
-        description={data?.data.user?.bio ?? ''}
-        onPressMet={(data: any) => {
-          const postId = data?._id ?? data?.post?._id ?? data?.entityDetails?._id;
-          if (postId) navigation.navigate('FeedDetailView', { postId });
-        }}
-        followers={
-          data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
-        }
-        cp={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
-        lastcp={data?.data?.user?.lastCp ? data?.data?.user?.lastCp : '0'}
-        metPeople={user?.metPeopleCount ? user?.metPeopleCount?.toString() : '0'}
-        key={0}
-        metsUserId={data?.data?.user?._id}
-        refreshing={refreshing}
-      />,
-      <Community cp={data?.data?.user?.cp ?? '0'} lastcp={data?.data?.user?.lastCp} key={1} />,
-      <Slide key={2} />,
-    ]?.[index] || [];
-  console.log(data?.data, 'profile data');
   const RenderedComponent =
     [
       <Profile
@@ -176,59 +141,40 @@ const ProfileScreen = ({ route }: any) => {
       <Slide key={2} handleRecordButtonShow={handleRecordButtonShow} />,
     ]?.[index] || [];
 
-  const onRightFling = ({ nativeEvent }) => {
-    if (nativeEvent.state === State.ACTIVE) {
-      dispatch(setRecordButtonFalse());
-      setIndex(prevIndex => Math.max(prevIndex - 1, 0));
-    }
-  };
-
-  const onLeftFling = ({ nativeEvent }) => {
-    if (nativeEvent.state === State.ACTIVE) {
-      dispatch(setRecordButtonFalse());
-      setIndex(prevIndex => Math.min(prevIndex + 1, 2));
-    }
-  };
-
   return (
     <View className="flex-1 bg-white">
-      <FlingGestureHandler direction={Directions.RIGHT} onHandlerStateChange={onRightFling}>
-        <FlingGestureHandler direction={Directions.LEFT} onHandlerStateChange={onLeftFling}>
-          <Animated.FlatList
-            numColumns={4}
-            ref={flatListRef}
-            data={[user?.isPlasticAgent ? AgentRenderedComponent : RenderedComponent]}
-            onScroll={scrollHandler}
-            stickyHeaderIndices={[0]}
-            ListFooterComponent={<View className="h-10" />}
-            nestedScrollEnabled={false}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
-            className={'flex-1'}
-            renderItem={({ item }) => item}
-            ListHeaderComponent={
-              <ProfileHeader
-                navigation={navigation}
-                navigate={navigation.push}
-                flatListRef={flatListRef}
-                user={user}
-                verified={user?.basicVerification?.isVerified ?? false}
-                top={top}
-                isCurrentUser={isCurrentUser}
-                avatar={avatar ?? ''}
-                activeY={activeY}
-                username={username}
-                activeIndex={index}
-                key={'profileHeader'}
-                isAgent={user?.isPlasticAgent}
-                invitedBy={user?.invitedBy}
-                hederThumbnail={avatar ?? ''}
-                monthAndYear={joinedMonthAndYear}
-                onPressTabItem={onPressTabItem}
-              />
-            }
+      <Animated.FlatList
+        numColumns={4}
+        ref={flatListRef}
+        data={[RenderedComponent]}
+        onScroll={scrollHandler}
+        stickyHeaderIndices={[0]}
+        ListFooterComponent={<View className="h-10" />}
+        nestedScrollEnabled={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+        className={'flex-1'}
+        renderItem={({ item }) => item}
+        ListHeaderComponent={
+          <ProfileHeader
+            navigation={navigation}
+            navigate={navigation.push}
+            flatListRef={flatListRef}
+            user={user}
+            verified={user?.basicVerification?.isVerified ?? false}
+            isCurrentUser={isCurrentUser}
+            avatar={avatar ?? ''}
+            activeY={activeY}
+            username={username}
+            activeIndex={index}
+            key={'profileHeader'}
+            isAgent={user?.isPlasticAgent}
+            invitedBy={user?.invitedBy}
+            hederThumbnail={avatar ?? ''}
+            monthAndYear={joinedMonthAndYear}
+            onPressTabItem={onPressTabItem}
           />
-        </FlingGestureHandler>
-      </FlingGestureHandler>
+        }
+      />
       {isRecordButtonVisible && (
         <View
           style={{

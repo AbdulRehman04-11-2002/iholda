@@ -11,18 +11,14 @@ import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 import { units } from '../../../utils/helpers';
-
 import ProfileTabs from './ProfileTabs';
 import ScrolledHeader from './ScrolledHeader';
 import ScrolledHeaderRight from './ScrolledHeaderRight';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import type { User, UserPublicProfile } from '../../../types/AuthTypes';
-import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 
 type Props = {
-  top: number;
   avatar: string;
   username: string;
   invitedBy: User['invitedBy'] | undefined;
@@ -42,7 +38,6 @@ type Props = {
 };
 
 const ProfileHeader = ({
-  top,
   avatar,
   activeY,
   username,
@@ -91,7 +86,8 @@ const ProfileHeader = ({
       <TouchableOpacity
         key={index}
         className={'rounded-full border-[3px] border-white bg-gray-400 justify-center'}
-        style={{ marginLeft: index > 0 ? -16 : 0 }}>
+        style={{ marginLeft: index > 0 ? -16 : 0 }}
+      >
         <Image
           source={{
             uri: referenceUser?.user?.photo?.mediaId,
@@ -106,12 +102,10 @@ const ProfileHeader = ({
     <>
       <Animated.View
         style={[{ height: headerImageHeight }, animatedHeaderStyle]}
-        className={'z-30 flex-row overflow-hidden w-full'}>
+        className={'z-30 flex-row overflow-hidden w-full'}
+      >
         <View className="absolute w-full h-full">
-          <Image
-            className="w-full h-full bg-black"
-            source={{ uri: hederThumbnail }}
-          />
+          <Image className="w-full h-full bg-black" source={{ uri: hederThumbnail }} />
 
           <View
             style={{
@@ -124,7 +118,8 @@ const ProfileHeader = ({
           {!isCurrentUser ? (
             <TouchableOpacity
               onPress={navigation.goBack}
-              style={{ position: 'absolute', top: 35, left: 15 }}>
+              style={{ position: 'absolute', top: 35, left: 15 }}
+            >
               <MaterialIcon name="keyboard-backspace" size={24} color={'white'} />
             </TouchableOpacity>
           ) : null}
@@ -143,7 +138,8 @@ const ProfileHeader = ({
                   height: 20,
                   borderRadius: 10,
                   top: 3,
-                }}>
+                }}
+              >
                 <MaterialIcon
                   name={'error'}
                   color="red"
@@ -162,7 +158,8 @@ const ProfileHeader = ({
                   dispatch(setOtherUserProfileId(invitedByUser?._id));
                 }
                 navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
-              }}>
+              }}
+            >
               <Text className={text({ type: 'b13' })}>
                 {invitedByUser?.userName && '@' + invitedByUser?.userName}
               </Text>
@@ -174,14 +171,12 @@ const ProfileHeader = ({
             isFollowed={isFollowed}
             user={user}
             activeY={activeY}
-            top={top}
             isCurrentUser={isCurrentUser}
           />
         )}
       </Animated.View>
       <View className="bg-white">
         <ScrolledHeader
-          top={top}
           avatar={avatar}
           activeY={activeY}
           scrollToTop={() => {

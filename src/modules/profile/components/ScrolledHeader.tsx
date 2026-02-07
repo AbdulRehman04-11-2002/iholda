@@ -1,18 +1,15 @@
-import { Image, Text, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import Button from '../../../components/Button';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
 import Entypo from 'react-native-vector-icons/Entypo';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
 import { userSelector } from '../../../store/auth/userSelectors';
 
 type Props = {
-  top: number;
   avatar: string;
   username: string;
   isCurrentUser: boolean;
@@ -24,7 +21,6 @@ type Props = {
 };
 
 const ScrolledHeader = ({
-  top,
   avatar,
   activeY,
   username,
@@ -32,7 +28,7 @@ const ScrolledHeader = ({
   showSettings = true,
   scrollToTop,
   otherUser,
-  isFollowed
+  isFollowed,
 }: Props) => {
   console.log(otherUser, 'otherUser');
   const navigation: any = useNavigation();
@@ -46,7 +42,7 @@ const ScrolledHeader = ({
     top: interpolate(
       activeY.value >= units.vh * 40 ? units.vh * 40 : activeY.value,
       [0, units.vh * 40],
-      [-units.vh * 8 - top - 16, 0]
+      [-units.vh * 8 - 16, 0]
     ),
   }));
 
@@ -68,12 +64,13 @@ const ScrolledHeader = ({
         {
           paddingBottom: 8,
           top: -headerHeight,
-          paddingTop: top + 8,
+          paddingTop: 8,
           height: headerHeight + 16,
           justifyContent: 'space-between',
         },
         animatedStyle,
-      ]}>
+      ]}
+    >
       <View className="flex-row items-center space-x-2">
         <TouchableOpacity onPress={scrollToTop}>
           <Entypo name="chevron-thin-left" color={'black'} size={20} />
@@ -82,7 +79,7 @@ const ScrolledHeader = ({
           <Image
             className="h-10 w-10 rounded-full"
             source={{
-              uri:isRecordButtonVisible ? selectedUserData?.photo : avatar,
+              uri: isRecordButtonVisible ? selectedUserData?.photo : avatar,
             }}
           />
         )}

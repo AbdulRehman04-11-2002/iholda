@@ -26,11 +26,12 @@ const BasicVerificationSubmited = ({ navigation }: any) => {
       <View className="flex-1 items-center justify-end mb-[80.47px]">
         <TouchableOpacity
           onPress={() =>
-            navigation.navigate('CommunityVerification', {
+            navigation.reset('CommunityVerification', {
               completed: true,
             })
           }
-          className="rounded-[38px] border-[5px] border-[#389DD6] py-[12.27px] px-[50px] justify-center items-center">
+          className="rounded-[38px] border-[5px] border-[#389DD6] py-[12.27px] px-[50px] justify-center items-center"
+        >
           <Text className="text-[18.4px] tracking-[0.71px] text-black">Close</Text>
         </TouchableOpacity>
       </View>

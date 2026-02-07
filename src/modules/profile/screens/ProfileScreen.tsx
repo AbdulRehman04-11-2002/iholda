@@ -23,6 +23,8 @@ import {
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
+import Icons from '../../../components/Icons';
+import InlineVoiceRecorder from '../components/InlineVoiceRecorder';
 const selectChatPagination = (state: RootState) => ({
   currentPage: state.chat.chats.currentPage,
   totalPages: state.chat.chats.totalPages,
@@ -39,6 +41,7 @@ const ProfileScreen = ({ route }: any) => {
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [isInlineVoiceRecorderVisible, setIsInlineVoiceRecorderVisible] = useState(false);
   const { user } = useSelector(userSelector);
   const invitedBy =
     !user?.invitedBy || typeof user.invitedBy === 'string'
@@ -86,8 +89,15 @@ const ProfileScreen = ({ route }: any) => {
       dispatch(resetPagination('chats'));
     } else {
       dispatch(setRecordButtonFalse());
+      setIsInlineVoiceRecorderVisible(false);
     }
   }, [index]);
+
+  useEffect(() => {
+    if (!isRecordButtonVisible) {
+      setIsInlineVoiceRecorderVisible(false);
+    }
+  }, [isRecordButtonVisible]);
 
   useEffect(() => {
     const nextUser = data?.data?.user;
@@ -233,12 +243,24 @@ const ProfileScreen = ({ route }: any) => {
             borderColor: '#DDDDDD',
           }}
         >
-          <TouchableOpacity
-            className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
-            onPress={() => navigation.navigate('SlideRecord')}
-          >
-            <View className="w-8 h-8 bg-red-500 rounded-full" />
-          </TouchableOpacity>
+          {isInlineVoiceRecorderVisible ? (
+            <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
+          ) : (
+            <View className="flex-row items-center">
+              <TouchableOpacity
+                className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
+                onPress={() => navigation.navigate('SlideRecord')}
+              >
+                <View className="w-8 h-8 bg-red-500 rounded-full" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="w-[75px] h-[75px] bg-transparent border-2 border-black rounded-full flex items-center justify-center ml-4"
+                onPress={() => setIsInlineVoiceRecorderVisible(true)}
+              >
+                <Icons.CircleMicrophoneIcon color="#000" />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
     </View>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
@@ -12,10 +12,19 @@ import CircularProgress from 'react-native-circular-progress-indicator';
 import { toast } from 'sonner-native';
 import type { RootState } from '../../../store/store';
 import type { ReelChatUserSummary, ReelMessage } from '../../../types/ChatTypes';
+import VoiceNoteMessage from './VoiceNoteMessage';
 
 type Props = {
   reelId?: string;
   userName?: string;
+};
+
+const formatMessageTime = (message: ReelMessage) => {
+  const timestamp = message?.post?.updatedAt ?? message?.createdAt;
+  if (timestamp && dayjs(timestamp).isValid()) {
+    return dayjs(timestamp).format('HH:mm');
+  }
+  return '00:00';
 };
 
 const Chat = React.memo(({ reelId, userName }: Props) => {
@@ -27,20 +36,25 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
   );
   const loggedInUserData = useSelector(selectUser);
   const reversedMessages = useMemo(() => messages.data.slice().reverse(), [messages.data]);
+  const [activeVoiceNoteId, setActiveVoiceNoteId] = useState<string | null>(null);
   const chatProgress = useSelector((state: any) => state.chatProgress);
 
   // Use useMemo to prevent unnecessary recalculations
   const isUploading = useMemo(
     () =>
       chatProgress.some(
-        progress => !progress.isCompleted && progress.userId === selectedUserData?._id
+        (progress: progressState) =>
+          !progress.isCompleted && progress.userId === selectedUserData?._id
       ),
     [chatProgress, selectedUserData?._id]
   );
 
   // Use useMemo for filtered progress items
   const activeProgress = useMemo(
-    () => chatProgress.filter(p => !p.isCompleted && p.userId === selectedUserData?._id),
+    () =>
+      chatProgress.filter(
+        (p: progressState) => !p.isCompleted && p.userId === selectedUserData?._id
+      ),
     [chatProgress, selectedUserData?._id]
   );
 
@@ -80,13 +94,29 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
   const renderMessageItem = useCallback(
     ({ item }: { item: ReelMessage }) => {
       const isReceiver = item?.sender?._id === selectedUserData?._id;
+      const isVoiceNote = item?.messageType === 'voice_note' && Boolean(item?.voiceNote?.audioUrl);
       const firstMediaType = item?.post?.media?.[0]?.mediaType;
       const isVideo = Boolean(firstMediaType && firstMediaType.startsWith('video'));
-      const formattedDate =
-        item?.post?.updatedAt && dayjs(item.post.updatedAt).isValid()
-          ? dayjs(item.post.updatedAt).format('HH:mm')
-          : '00:00';
+      const formattedDate = formatMessageTime(item);
       const media0 = item?.post?.media?.[0];
+
+      if (isVoiceNote) {
+        return (
+          <VoiceNoteMessage
+            id={item._id}
+            audioUrl={String(item?.voiceNote?.audioUrl)}
+            durationSeconds={Number(item?.voiceNote?.duration) || 0}
+            isReceiver={isReceiver}
+            formattedDate={formattedDate}
+            isActive={activeVoiceNoteId === item._id}
+            onRequestPlay={setActiveVoiceNoteId}
+            onPlaybackStopped={id => {
+              setActiveVoiceNoteId(prev => (prev === id ? null : prev));
+            }}
+          />
+        );
+      }
+
       return (
         <TouchableOpacity
           onPress={() => {
@@ -141,7 +171,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
         </TouchableOpacity>
       );
     },
-    [navigation, selectedUserData?._id]
+    [activeVoiceNoteId, navigation, selectedUserData?._id]
   );
 
   return (
@@ -151,7 +181,14 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
           <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
         ) : reversedMessages.length > 0 ? (
           reversedMessages.map((el: ReelMessage, i: number) => (
-            <View className="w-full h-48 my-8" key={i}>
+            <View
+              className={
+                el?.messageType === 'voice_note'
+                  ? 'w-full my-3'
+                  : 'w-full h-48 my-8'
+              }
+              key={el?._id ?? i}
+            >
               {renderMessageItem({ item: el })}
             </View>
           ))

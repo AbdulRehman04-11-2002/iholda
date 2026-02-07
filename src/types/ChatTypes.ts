@@ -31,7 +31,9 @@ export type ReelChatListResponse = ApiEnvelope<ReelChatListData>;
 export type ReelMessage = {
   _id: string;
   chat: string;
+  messageType?: string;
   post?: ReelMessagePost | null;
+  voiceNote?: ReelVoiceNote | null;
   joinToSave?: unknown | null;
   sender: ReelChatUserSummary;
   receiver: ReelChatUserSummary;
@@ -40,6 +42,13 @@ export type ReelMessage = {
   updatedAt?: string;
   id?: string;
   [key: string]: unknown;
+};
+
+export type ReelVoiceNote = {
+  audioUrl: string;
+  duration: number;
+  contentType?: string;
+  fileSize?: number;
 };
 
 export type ReelMessagePost = {

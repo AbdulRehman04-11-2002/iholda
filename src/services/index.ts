@@ -84,6 +84,7 @@ export * from './cart/cart.keys';
 export * from './cart/cart.query';
 export * from './cart/cart.mutation';
 export * from './chat/chat.api';
+export * from './chat/chat.mutation';
 export * from './leaderboard/leaderboard.api';
 export * from './notifications/notifications.api';
 export * from './notifications/notifications.keys';

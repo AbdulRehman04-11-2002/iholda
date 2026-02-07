@@ -6,3 +6,7 @@ export const useUploadImageMutation = () =>
     mutationFn: mediaApi.uploadImage,
   });
 
+export const useUploadAudioMutation = () =>
+  useMutation({
+    mutationFn: mediaApi.uploadAudio,
+  });

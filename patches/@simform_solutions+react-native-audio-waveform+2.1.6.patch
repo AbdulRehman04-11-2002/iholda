@@ -1,0 +1,146 @@
+diff --git a/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioPlayer.kt b/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioPlayer.kt
+index 6cc4961..bafe4cc 100644
+--- a/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioPlayer.kt
++++ b/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioPlayer.kt
+@@ -6,13 +6,12 @@ import android.media.AudioFocusRequest
+ import android.media.AudioManager
+ import android.net.Uri
+ import android.os.Build
+-import android.os.CountDownTimer
+ import android.os.Handler
++import android.os.Looper
+ import com.facebook.react.bridge.Arguments
+ import com.facebook.react.bridge.Promise
+ import com.facebook.react.bridge.ReactApplicationContext
+ import com.facebook.react.bridge.WritableMap
+-import com.facebook.react.common.JavascriptException
+ import com.facebook.react.modules.core.DeviceEventManagerModule
+ import androidx.media3.exoplayer.ExoPlayer
+ import androidx.media3.common.MediaItem
+@@ -31,7 +30,9 @@ class AudioPlayer(
+     private var finishMode = FinishMode.Stop
+     private val key = playerKey
+     private var updateFrequency = UpdateFrequency.Low
+-    private lateinit var audioPlaybackListener: CountDownTimer
++    private var playerHandler: Handler? = null
++    private val progressScheduler = Handler(Looper.getMainLooper())
++    private var progressRunnable: Runnable? = null
+     private var isComponentMounted = true // Flag to track mounting status
+     private var isAudioFocusGranted=false
+ 
+@@ -99,7 +100,8 @@ class AudioPlayer(
+             audioFocusRequest?.let {
+                 val result = audioManager.requestAudioFocus(it)
+                 isAudioFocusGranted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+-                return isAudioFocusGranted
++                return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED ||
++                    result == AudioManager.AUDIOFOCUS_REQUEST_DELAYED
+             } ?: false
+         } else {
+             val result = audioManager.requestAudioFocus(
+@@ -108,7 +110,7 @@ class AudioPlayer(
+                 AudioManager.AUDIOFOCUS_GAIN
+             )
+             isAudioFocusGranted = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+-            return isAudioFocusGranted
++            return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+         }
+     }
+ 
+@@ -138,6 +140,7 @@ class AudioPlayer(
+             val uri = Uri.parse(path)
+             val mediaItem = MediaItem.fromUri(uri)
+             player = ExoPlayer.Builder(appContext).build()
++            playerHandler = Handler(player.applicationLooper)
+             player.addMediaItem(mediaItem)
+ 
+             player.prepare()
+@@ -229,15 +232,12 @@ class AudioPlayer(
+             }
+ 
+             validateAndSetPlaybackSpeed(player, speed)
+-            if (requestAudioFocus()) {
+-                player.playWhenReady = true
+-                player.play()
+-                emitCurrentDuration()
+-                promise.resolve(true)
+-                startListening(promise)}
+-            else {
+-                promise.reject("AudioFocusError", "Failed to gain audio focus")
+-            }
++            requestAudioFocus()
++            player.playWhenReady = true
++            player.play()
++            emitCurrentDuration()
++            promise.resolve(true)
++            startListening(promise)
+         } catch (e: Exception) {
+             promise.reject("Can not start the player", e.toString())
+         }
+@@ -286,10 +286,10 @@ class AudioPlayer(
+     }
+ 
+ 
+-    fun emitCurrentDuration() {
+-        val currentPosition = player.currentPosition.toString()
++    fun emitCurrentDuration(currentPosition: Long? = null) {
++        val positionMs = currentPosition ?: player.currentPosition
+         val args: WritableMap = Arguments.createMap()
+-        args.putString(Constants.currentDuration, currentPosition)
++        args.putString(Constants.currentDuration, positionMs.toString())
+         args.putString(Constants.playerKey, key)
+         if (isComponentMounted) {
+             appContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)?.emit("onCurrentDuration", args)
+@@ -298,24 +298,42 @@ class AudioPlayer(
+ 
+     private fun startListening(promise: Promise) {
+         try {
+-            audioPlaybackListener = object : CountDownTimer(player.duration, UpdateFrequency.Low.value) {
+-                override fun onTick(millisUntilFinished: Long) {
+-                    emitCurrentDuration()
++            stopListening()
++            val currentPlayerHandler = playerHandler ?: Handler(player.applicationLooper).also {
++                playerHandler = it
++            }
++            val intervalMs = updateFrequency.value.toLong().coerceAtLeast(100L)
++            progressRunnable = object : Runnable {
++                override fun run() {
++                    if (!isComponentMounted) return
++                    currentPlayerHandler.post {
++                        try {
++                            if (player.isPlaying || player.playWhenReady) {
++                                emitCurrentDuration(player.currentPosition)
++                            }
++                        } catch (_: Exception) {
++                            // Player might be released while stopping; skip this tick safely.
++                        }
++                    }
++                    progressScheduler.postDelayed(this, intervalMs)
+                 }
+-                override fun onFinish() {}
+-            }.start()
+-        } catch(err: JavascriptException) {
++            }
++            progressRunnable?.let {
++                progressScheduler.post(it)
++            }
++        } catch(err: Exception) {
+             promise.reject("startListening Error", err)
+         }
+     }
+ 
+     private fun stopListening() {
+-        if (::audioPlaybackListener.isInitialized) {
+-            audioPlaybackListener.cancel()
++        progressRunnable?.let {
++            progressScheduler.removeCallbacks(it)
+         }
++        progressRunnable = null
+     }
+ 
+     fun isHoldingAudioTrack(): Boolean {
+-        return ::audioPlaybackListener.isInitialized
++        return progressRunnable != null
+     }
+ }
+

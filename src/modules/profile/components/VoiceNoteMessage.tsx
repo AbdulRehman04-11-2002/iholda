@@ -44,6 +44,40 @@ const getFileExtension = (url: string) => {
 
 const sanitizeFilePart = (value: string) => value.replace(/[^a-zA-Z0-9_-]/g, '_');
 
+const toWaveformPrimaryPath = (path: string) => {
+  const trimmed = path.trim();
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('file://') ||
+    trimmed.startsWith('content://') ||
+    /^https?:\/\//i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/')) return `file://${trimmed}`;
+  return trimmed;
+};
+
+const buildWaveformPathCandidates = (path: string) => {
+  const primary = toWaveformPrimaryPath(path);
+  const candidates = [primary];
+
+  if (primary.startsWith('file://')) {
+    candidates.push(primary.replace('file://', ''));
+  } else if (primary.startsWith('/')) {
+    candidates.push(`file://${primary}`);
+  }
+
+  return Array.from(new Set(candidates.filter(Boolean)));
+};
+
+const getErrorMessage = (error: unknown) => {
+  if (!error) return 'Unable to play this voice note.';
+  if (typeof error === 'string') return error;
+  if (error instanceof Error && error.message) return error.message;
+  return 'Unable to play this voice note.';
+};
+
 export default function VoiceNoteMessage({
   id,
   audioUrl,
@@ -57,21 +91,28 @@ export default function VoiceNoteMessage({
   const waveformRef = useRef<IWaveformRef>(null);
   const hasShownWaveformErrorRef = useRef(false);
   const hasShownPrepareErrorRef = useRef(false);
+  const lastNativeProgressAtRef = useRef(0);
 
   const [playerState, setPlayerState] = useState<PlayerState>(PlayerState.stopped);
   const [playbackSpeedIndex, setPlaybackSpeedIndex] = useState(0);
   const [currentProgressMs, setCurrentProgressMs] = useState(0);
   const [totalDurationMs, setTotalDurationMs] = useState(0);
-  const [resolvedAudioPath, setResolvedAudioPath] = useState(audioUrl);
+  const [resolvedAudioPath, setResolvedAudioPath] = useState('');
   const [isPreparingAudio, setIsPreparingAudio] = useState(false);
-
+  const [pathCandidateIndex, setPathCandidateIndex] = useState(0);
   const playbackSpeed = PLAYBACK_SPEEDS[playbackSpeedIndex];
   const isPlaying = playerState === PlayerState.playing;
+  const waveformPathCandidates = useMemo(
+    () => buildWaveformPathCandidates(resolvedAudioPath),
+    [resolvedAudioPath]
+  );
+  const activeWaveformPath = waveformPathCandidates[pathCandidateIndex] ?? '';
 
   useEffect(() => {
     let cancelled = false;
     const sourcePath = audioUrl?.trim();
     hasShownPrepareErrorRef.current = false;
+    hasShownWaveformErrorRef.current = false;
 
     if (!sourcePath) {
       setResolvedAudioPath('');
@@ -86,7 +127,7 @@ export default function VoiceNoteMessage({
       sourcePath.startsWith('/') ||
       sourcePath.startsWith('content://')
     ) {
-      setResolvedAudioPath(sourcePath);
+      setResolvedAudioPath(toWaveformPrimaryPath(sourcePath));
       setIsPreparingAudio(false);
       return () => {
         cancelled = true;
@@ -94,7 +135,7 @@ export default function VoiceNoteMessage({
     }
 
     if (!/^https?:\/\//i.test(sourcePath)) {
-      setResolvedAudioPath(sourcePath);
+      setResolvedAudioPath(toWaveformPrimaryPath(sourcePath));
       setIsPreparingAudio(false);
       return () => {
         cancelled = true;
@@ -119,10 +160,12 @@ export default function VoiceNoteMessage({
             throw new Error(`Audio download failed with status ${statusCode}`);
           }
         }
-        if (!cancelled) setResolvedAudioPath(cachePath);
+        if (!cancelled) {
+          setResolvedAudioPath(toWaveformPrimaryPath(`file://${cachePath}`));
+        }
       } catch {
         if (!cancelled) {
-          setResolvedAudioPath(sourcePath);
+          setResolvedAudioPath('');
           if (!hasShownPrepareErrorRef.current) {
             hasShownPrepareErrorRef.current = true;
             toast.error('Unable to prepare this voice note for playback.');
@@ -150,7 +193,17 @@ export default function VoiceNoteMessage({
     setPlayerState(PlayerState.stopped);
     setCurrentProgressMs(0);
     setTotalDurationMs(0);
+    lastNativeProgressAtRef.current = 0;
+    hasShownWaveformErrorRef.current = false;
+    setPathCandidateIndex(0);
   }, [resolvedAudioPath]);
+
+  useEffect(() => {
+    if (!activeWaveformPath) return;
+    setPlayerState(PlayerState.stopped);
+    setCurrentProgressMs(0);
+    setTotalDurationMs(0);
+  }, [activeWaveformPath]);
 
   useEffect(() => {
     return () => {
@@ -158,18 +211,44 @@ export default function VoiceNoteMessage({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isPlaying) return;
+
+    const durationMs = Math.max(totalDurationMs, Math.round(durationSeconds * 1000));
+    const timer = setInterval(() => {
+      const elapsedSinceNative = Date.now() - lastNativeProgressAtRef.current;
+      if (elapsedSinceNative < 700) return;
+
+      setCurrentProgressMs(prev => {
+        const next = prev + 250;
+        if (durationMs > 0) return Math.min(next, durationMs);
+        return next;
+      });
+    }, 250);
+
+    return () => clearInterval(timer);
+  }, [isPlaying, durationSeconds, totalDurationMs]);
+
   const durationInSeconds = useMemo(() => {
     if (totalDurationMs > 0) return totalDurationMs / 1000;
     return durationSeconds;
   }, [durationSeconds, totalDurationMs]);
 
   const currentInSeconds = useMemo(() => currentProgressMs / 1000, [currentProgressMs]);
+  const progressRatio = useMemo(() => {
+    if (!durationInSeconds || durationInSeconds <= 0) return 0;
+    return Math.min(Math.max(currentInSeconds / durationInSeconds, 0), 1);
+  }, [currentInSeconds, durationInSeconds]);
+  const progressPercent = useMemo<`${number}%`>(
+    () => `${Math.round(progressRatio * 100)}%` as `${number}%`,
+    [progressRatio]
+  );
   const speedLabel = formatSpeed(playbackSpeed);
 
   const handlePlayPause = async () => {
     try {
       if (isPreparingAudio) return;
-      if (!resolvedAudioPath) {
+      if (!activeWaveformPath) {
         toast.error('Voice note is not available for playback.');
         return;
       }
@@ -185,8 +264,20 @@ export default function VoiceNoteMessage({
       } else {
         await waveformRef.current?.startPlayer({ finishMode: FinishMode.stop });
       }
-    } catch {
-      toast.error('Unable to play this voice note.');
+    } catch (error) {
+      console.log('Voice note play failed:', {
+        error,
+        activeWaveformPath,
+        pathCandidateIndex,
+        waveformPathCandidates,
+      });
+
+      if (pathCandidateIndex + 1 < waveformPathCandidates.length) {
+        setPathCandidateIndex(prev => prev + 1);
+        return;
+      }
+
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -210,32 +301,43 @@ export default function VoiceNoteMessage({
         </TouchableOpacity>
 
         <View style={styles.waveContainer}>
-          <Waveform
-            mode="static"
-            ref={waveformRef}
-            path={resolvedAudioPath}
-            playbackSpeed={playbackSpeed}
-            candleWidth={2}
-            candleSpace={2}
-            waveColor={'#107991'}
-            scrubColor={'#03181d'}
-            containerStyle={styles.waveform}
-            onPlayerStateChange={state => {
-              setPlayerState(state);
-              if (state === PlayerState.stopped) {
-                onPlaybackStopped(id);
-              }
-            }}
-            onCurrentProgressChange={(currentProgress, songDuration) => {
-              setCurrentProgressMs(currentProgress);
-              setTotalDurationMs(songDuration);
-            }}
-            onError={() => {
-              if (hasShownWaveformErrorRef.current) return;
-              hasShownWaveformErrorRef.current = true;
-              toast.error('Unable to load waveform for this voice note.');
-            }}
-          />
+          {activeWaveformPath ? (
+            <Waveform
+              key={activeWaveformPath || id}
+              mode="static"
+              ref={waveformRef}
+              path={activeWaveformPath}
+              playbackSpeed={playbackSpeed}
+              candleWidth={2}
+              candleSpace={2}
+              waveColor={'#107991'}
+              scrubColor={'#03181d'}
+              containerStyle={styles.waveform}
+              onPlayerStateChange={state => {
+                setPlayerState(state);
+                if (state === PlayerState.stopped) {
+                  onPlaybackStopped(id);
+                }
+              }}
+              onCurrentProgressChange={(currentProgress, songDuration) => {
+                lastNativeProgressAtRef.current = Date.now();
+                setCurrentProgressMs(currentProgress);
+                setTotalDurationMs(songDuration);
+              }}
+              onError={error => {
+                console.log('Waveform error:', error);
+                if (pathCandidateIndex + 1 < waveformPathCandidates.length) {
+                  setPathCandidateIndex(prev => prev + 1);
+                  return;
+                }
+                if (hasShownWaveformErrorRef.current) return;
+                hasShownWaveformErrorRef.current = true;
+                toast.error('Unable to load waveform for this voice note.');
+              }}
+            />
+          ) : (
+            <View style={styles.waveformPlaceholder} />
+          )}
           <Text style={styles.durationText}>
             {formatDuration(currentInSeconds)} / {formatDuration(durationInSeconds)}
           </Text>
@@ -299,11 +401,26 @@ const styles = StyleSheet.create({
   waveform: {
     height: 35,
   },
+  waveformPlaceholder: {
+    height: 35,
+  },
   durationText: {
     marginTop: 2,
     fontSize: 11,
     color: '#333',
     fontWeight: '600',
+  },
+  progressTrack: {
+    marginTop: 4,
+    height: 4,
+    borderRadius: 999,
+    backgroundColor: '#0000001a',
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 999,
+    backgroundColor: '#107991',
   },
   speedButton: {
     minWidth: 40,

@@ -310,7 +310,10 @@ const DeliveryAddressScreen = () => {
           <View className="mb-2 flex-row justify-between items-center">
             <Text className="text-sm text-gray-500">Select a Pickup location</Text>
             <View className="flex-row items-center">
-              <TouchableOpacity className="mr-1">
+              <TouchableOpacity
+                className="mr-1"
+                onPress={() => navigation.navigate('DeliveryMapScreen', { coords })}
+              >
                 <Text className="text-blue-500">view map</Text>
               </TouchableOpacity>
               <Info size={16} name='info' />

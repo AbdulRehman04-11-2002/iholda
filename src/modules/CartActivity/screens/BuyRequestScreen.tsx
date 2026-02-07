@@ -72,13 +72,12 @@ const BuyRequestScreen = () => {
 
   // Component to render a single buy request item
   const BuyRequestItem = ({ item }) => {
-    const [expanded, setExpanded] = useState(false);
     const product = item.variants.product;
     const imageUri =
       item.variants?.image?.[0] || product?.image?.[0] || 'https://picsum.photos/200';
 
     return (
-      <View className="flex-1 bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start pt-2">
+      <View className="flex-1 bg-white rounded-xl shadow-sm shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start pt-2">
         <View className="flex-row">
           <Image
             resizeMode="cover"
@@ -121,25 +120,6 @@ const BuyRequestScreen = () => {
           />
           <Text className="ml-2 font-medium">@{item.sender.userName}</Text>
         </View>
-
-        {/* Message Section - replace with actual message when available in API */}
-        {/* <Text className="mt-2 text-gray-700 mx-3 mb-3">
-          {expanded ? (
-            <Text>
-              Hi, could you help me pay for this item? I am currently short of cash and I will need this item for an upcoming event.
-              <TouchableOpacity onPress={() => setExpanded(false)}>
-                <Text className="text-blue-600"> view less</Text>
-              </TouchableOpacity>
-            </Text>
-          ) : (
-            <Text>
-              Hi, could you help me pay for this item? I am currently short of cash and I will need this...
-              <TouchableOpacity onPress={() => setExpanded(true)}>
-                <Text className="text-blue-600"> view all</Text>
-              </TouchableOpacity>
-            </Text>
-          )}
-        </Text> */}
       </View>
     );
   };

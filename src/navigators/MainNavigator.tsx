@@ -60,6 +60,7 @@ import PaymentMethodScreen from '../modules/CartActivity/screens/PaymentSelectSc
 import FriendSelectScreen from '../modules/CartActivity/screens/FriendSelectScreen';
 import DeliverySelectScreen from '../modules/CartActivity/screens/DeliverySelectScreen';
 import DeliveryAddressScreen from '../modules/CartActivity/screens/DeliveryAddress';
+import DeliveryMapScreen from '../modules/CartActivity/screens/DeliveryMapScreen';
 import { SlideRecordScreen } from '../modules/profile/screens/SlideRecordScreen';
 import Join2SaveCartScreen from '../modules/CartActivity/screens/Join2SaveCartScreen';
 import Join2SaveGroupScreen from '../modules/CartActivity/screens/Join2savegroup';
@@ -310,6 +311,11 @@ export default function MainNavigator({ fcmToken }: any) {
             name="DeliveryAddressScreen"
             options={commonOptions}
             component={DeliveryAddressScreen}
+          />
+          <MainStack.Screen
+            name="DeliveryMapScreen"
+            options={commonOptions}
+            component={DeliveryMapScreen}
           />
           <MainStack.Screen
             name="Join2SaveCartScreen"

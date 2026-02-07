@@ -53,6 +53,7 @@
     "react-native-image-viewing": "^0.2.2",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-loading-spinner-overlay": "^3.0.1",
+    "react-native-maps": "^1.27.1",
     "react-native-mmkv": "^4.1.2",
     "react-native-modal": "14.0.0-rc.1",
     "react-native-nitro-modules": "^0.33.7",

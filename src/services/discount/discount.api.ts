@@ -12,10 +12,9 @@ export const discountApi = {
   }): Promise<any> => {
     const response = await api.post('/user/calculate-discount', {
       merchantId,
-      userId,
-      ...(metId ? { metId } : null),
+      userId: userId ?? null,
+      metId: metId ?? null,
     });
     return response.data;
   },
 };
-

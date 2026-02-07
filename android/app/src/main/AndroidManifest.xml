@@ -27,6 +27,9 @@
         android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:supportsRtl="true"
         tools:replace="android:allowBackup">
+        <meta-data
+         android:name="com.google.android.geo.API_KEY"
+         android:value="AIzaSyAoQH4pdrX59zY5xcJrAUEgEqF5r4qRHes"/>
 
         <activity
             android:name="com.google.firebase.auth.internal.RecaptchaActivity" />

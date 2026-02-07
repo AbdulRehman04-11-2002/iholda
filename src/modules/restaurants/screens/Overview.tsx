@@ -113,7 +113,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
                   setDiscountNoticeVisible(false),
                   navigate('DiscountUserSelect', {
                     restaurantData: data,
-                    merchantId: data.merchant,
+                    merchantId: data.merchant._id,
                   })
                 )}
                 className="bg-black rounded-md py-2 px-3"

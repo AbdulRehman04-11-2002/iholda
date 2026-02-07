@@ -19,8 +19,7 @@ export const useCalculateDiscountQuery = ({
       discountApi.calculateDiscount({
         merchantId: merchantId as string,
         userId,
-        ...(metId ? { metId } : null),
+        metId,
       }),
     enabled: enabled && !!merchantId && !!userId,
   });
-

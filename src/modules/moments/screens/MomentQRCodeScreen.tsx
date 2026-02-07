@@ -22,11 +22,12 @@ const MomentsQRCodeScreen = () => {
   const username = profileData?.data.user.userName;
   const userId = profileData?.data.user?._id;
 
-  const { merchantId, restaurantData } = route.params || {};
+  const { merchantId, metId } = route.params || {};
 
   const { data: discountData, isLoading: isLoadingDiscount } = useCalculateDiscountQuery({
     merchantId,
     userId,
+    metId,
     enabled: !!merchantId && !!userId,
   });
 

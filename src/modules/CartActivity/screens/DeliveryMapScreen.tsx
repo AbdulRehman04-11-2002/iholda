@@ -5,6 +5,7 @@ import Geolocation from 'react-native-geolocation-service';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { locationPermission } from '../../../utils/permissions';
 import MapView, { Marker, Region } from 'react-native-maps';
+import { GOOGLE_API_KEY } from '../../../utils/constants';
 
 type RouteParams = {
   coords?: { latitude: number; longitude: number };
@@ -30,11 +31,11 @@ const DeliveryMapScreen = () => {
     let cancelled = false;
     const getLocation = () =>
       new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
-        Geolocation.getCurrentPosition(
-          position => resolve(position.coords),
-          reject,
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
-        );
+        Geolocation.getCurrentPosition(position => resolve(position.coords), reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+        });
       });
 
     setIsLocating(true);
@@ -128,9 +129,7 @@ const DeliveryMapScreen = () => {
           </TouchableOpacity>
         </View>
       </View>
-      {searchError ? (
-        <Text className="text-xs text-red-500 px-6 pb-2">{searchError}</Text>
-      ) : null}
+      {searchError ? <Text className="text-xs text-red-500 px-6 pb-2">{searchError}</Text> : null}
 
       {showLoader ? (
         <View className="flex-1 items-center justify-center">

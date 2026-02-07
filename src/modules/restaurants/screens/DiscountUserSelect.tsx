@@ -44,14 +44,16 @@ const DiscountUserSelect = ({ route, navigation }: any) => {
 
           <TouchableOpacity
             onPress={() => {
-              const metId = item?.metId;
+              const metId = item?.metId ?? item?.met;
               console.log(item, 'metId');
+              if (!metId) {
+                return;
+              }
               mutate(metId);
               navigation.navigate('DiscountQrScreen', {
                 user: item?.user,
-                restaurantData: route.params?.restaurantData,
                 merchantId: route.params?.merchantId,
-                metId: item?.metId,
+                metId,
               });
             }}
             className="bg-white border-2 rounded-full py-2 px-3"

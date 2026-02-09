@@ -36,6 +36,7 @@ import JoinLiveModal from '../../moments/components/JoinLiveModal';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { useNotificationsInfiniteQuery } from '../../../services/notifications/notifications.query';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
+import { SOCKET_EVENTS } from '../../../services/socket/events';
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
@@ -145,7 +146,7 @@ const ActivityScreen = () => {
   };
 
   useEffect(() => {
-    socketService.emit('getNotificationsCount', { userId: user?._id });
+    socketService.emit(SOCKET_EVENTS.GET_NOTIFICATIONS_COUNT, { userId: user?._id });
   }, []);
 
   // Refetch notifications when coming to Activity screen with Social tab selected
@@ -159,15 +160,15 @@ const ActivityScreen = () => {
       setIsFetchingLive(false);
 
       // Initial fetch
-      socketService.emit('get-live-streams', { userId: user?._id, page: 1, limit: 10 });
+      socketService.emit(SOCKET_EVENTS.GET_LIVE_STREAMS, { userId: user?._id, page: 1, limit: 10 });
 
       // Set up event listener
-      socketService.on('get-live-streams', handleLiveStreams);
+      socketService.on(SOCKET_EVENTS.GET_LIVE_STREAMS, handleLiveStreams);
     }
 
     // Clean up function
     return () => {
-      socketService.removeListener('get-live-streams', handleLiveStreams);
+      socketService.removeListener(SOCKET_EVENTS.GET_LIVE_STREAMS, handleLiveStreams);
     };
   }, [isFocused, user?._id]);
 
@@ -231,7 +232,11 @@ const ActivityScreen = () => {
   const handleLoadMoreLives = useCallback(() => {
     if (!isFetchingLive && liveHasNextPage) {
       setIsFetchingLive(true);
-      socketService.emit('get-live-streams', { userId: user?._id, page: livePage, limit: 10 });
+      socketService.emit(SOCKET_EVENTS.GET_LIVE_STREAMS, {
+        userId: user?._id,
+        page: livePage,
+        limit: 10,
+      });
     }
   }, [isFetchingLive, liveHasNextPage, livePage, user?._id]);
 

@@ -22,12 +22,18 @@ export type AuthStackParamList = {
   Welcome: undefined;
   SignUp: undefined;
   ConfirmOtp: any;
-  UserWaitList: undefined;
+  UserWaitList: { accessToken?: string } | undefined;
   SignIn: { email: string };
   CreateUnlockPin: undefined;
   ResetPin: { email: string };
   EnterOtp: { email: string; otp?: any };
-  EnterReferralCode: undefined;
+  EnterReferralCode:
+    | {
+        token?: string;
+        refreshToken?: string;
+        user?: any;
+      }
+    | undefined;
   ReferralCodeSuccessful: { result: any };
   UserAvatarAndUsernameUpdate: undefined;
   PrivacyPolicy: undefined;

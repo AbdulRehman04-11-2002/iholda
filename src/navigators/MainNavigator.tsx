@@ -109,6 +109,7 @@ export default function MainNavigator({ fcmToken }: any) {
     console.log(tokenString, 'StorageTokenString');
 
     if (!tokenString) {
+      socketService.disconnect();
       setForceRender(prev => prev + 1);
       console.log('noToken');
     } else {
@@ -120,6 +121,7 @@ export default function MainNavigator({ fcmToken }: any) {
         socketService.initializeSocket(tokenObj?.accessToken);
       } catch (error) {
         console.error('Error parsing token JSON:', error);
+        socketService.disconnect();
         setForceRender(prev => prev + 1);
       }
     }

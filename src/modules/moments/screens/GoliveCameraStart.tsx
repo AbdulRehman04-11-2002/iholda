@@ -44,15 +44,12 @@ import SellLiveModal from '../components/SellLiveModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
-import {
-  setChannelName,
-  setStreamCreatedBy,
-  setStreamId,
-  setStreamToken,
-} from '../../../store/golive';
-import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
 import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
+import { SOCKET_EVENTS } from '../../../services/socket/events';
+import { buildCreateStreamPayload } from '../../../services/socket/live';
+import { useCreateStreamSocket } from '../hooks/useCreateStreamSocket';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -120,7 +117,6 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const [linkedStore, setLinkedStore] = useState<any>([]);
   const [activeSellLiveButton, setActiveSellLiveButton] = useState(false);
   const { user }: any = useSelector(userSelector);
-  const { token }: any = useSelector(tokensSelector);
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
     []
@@ -140,6 +136,15 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const dispatch = useDispatch();
   const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
   const renderCount = useRef(0);
+  const defaultCoverMediaId =
+    'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg';
+
+  useCreateStreamSocket({
+    menuID,
+    navigation,
+    onLoadingChange: setLoading,
+    onError: () => setActiveButton(''),
+  });
 
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
@@ -191,59 +196,6 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
 
     handleProceed();
   }, [moments, handleProceed]);
-
-  console.log(menuID, 'menuIdPassed');
-  useEffect(() => {
-    const onCreateStream = (data: any) => {
-      console.log('🚀 ~ GoliveCameraStart ~ data:', data);
-
-      // Check for error in golive response
-      if (
-        data?.golive?.statusCode &&
-        data?.golive?.statusCode !== 200 &&
-        data?.golive?.statusCode !== 201
-      ) {
-        setLoading(false);
-        setActiveButton('');
-        toast.error(data?.golive?.message || 'Failed to start live stream', { duration: 3000 });
-        return;
-      }
-
-      if (data?.golive?.channelName) {
-        setLoading(false);
-        dispatch(setChannelName(data?.golive?.channelName));
-        dispatch(setStreamToken(data?.golive?.streamToken));
-        dispatch(setStreamCreatedBy(data?.golive?.createdBy));
-        dispatch(setStreamId(data?.golive?._id));
-
-        // Log the menuID value right before navigation
-        console.log('menuID before navigation:', menuID);
-
-        if (data?.golive?.streamType === 'sell') {
-          // Pass menuID explicitly with consistent naming
-          navigation.navigate('GoLiveCountDown', {
-            sellLive: true,
-            menuID: menuID,
-          });
-        } else {
-          // Pass menuID explicitly with consistent naming
-          navigation.navigate('GoLiveCountDown', {
-            sellLive: false,
-            menuID: menuID,
-          });
-        }
-      } else {
-        console.log('setUpError');
-        setLoading(false);
-        toast.error('Failed to set up live stream', { duration: 3000 });
-      }
-    };
-
-    socketService.on('create-stream', onCreateStream);
-    return () => {
-      socketService.removeListener('create-stream', onCreateStream);
-    };
-  }, [dispatch, menuID, navigation]);
 
   useEffect(() => {
     if (!pickedImage) return;
@@ -303,42 +255,30 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
       return;
     }
     setLoading(true);
-    const data = {
+    const payload = buildCreateStreamPayload({
       text: liveTextValue,
-      visibility: 'Public',
-      media: [
-        {
-          mediaType: 'image/jpeg',
-          mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg',
-        },
-      ],
+      mediaId: defaultCoverMediaId,
       userId: user?._id,
       streamType: 'casual',
-    };
-    console.log(data, 'createstreamm');
-    socketService.emit('create-stream', data);
+    });
+    console.log(payload, 'createstreamm');
+    socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
   };
 
   const CreatSellLive = async () => {
     setLoading(true);
-    const data = {
+    const payload = buildCreateStreamPayload({
       text: liveTextValue,
-      visibility: 'Public',
-      media: [
-        {
-          mediaType: 'image/jpeg',
-          mediaId: 'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg',
-        },
-      ],
+      mediaId: defaultCoverMediaId,
       streamType: 'sell',
       linkedShop: menuID,
       menu: menuId,
       userId: user?._id,
-    };
+    });
 
-    console.log(data, 'Streamdata');
+    console.log(payload, 'Streamdata');
 
-    socketService.emit('create-stream', data);
+    socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
 
     //   dispatch(setChannelName(response?.data?.channelName));
     //   dispatch(setStreamToken(response?.data?.streamToken));

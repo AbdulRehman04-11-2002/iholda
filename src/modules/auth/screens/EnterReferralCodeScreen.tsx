@@ -1,16 +1,7 @@
 import { useState, useEffect } from 'react';
-import {
-  Image,
-  KeyboardAvoidingView,
-  LayoutAnimation,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { Image, LayoutAnimation, Platform, ScrollView, Text, View } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
-import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -22,8 +13,8 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import mime from 'mime';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
-import { setUserInfo } from '../../../store/auth/userSlice';
-import { setStoredTokens } from '../../../services/client/authToken';
+import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
+import { clearStoredTokens, setStoredTokens } from '../../../services/client/authToken';
 import { API_BASE_URL } from '../../../services/client/baseUrl';
 import { useSetReferralCodeMutation } from '../../../services/auth/auth.mutation';
 
@@ -31,7 +22,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [referralCode, setReferralCode] = useState('');
   const { navigate } = useNavigation<NavigationProp<AuthStackParamList>>();
-  const { mutate, error, isPending: isLoading } = useSetReferralCodeMutation();
+  const { mutate, isPending: isLoading } = useSetReferralCodeMutation();
   const [errorModalText, setErrorModalText] = useState('');
   const userImage = useSelector(userSelector);
   const dispatch = useDispatch();
@@ -58,6 +49,12 @@ const EnterReferralCodeScreen = ({ route }: any) => {
               accessToken: route?.params?.token,
               refreshToken: route?.params?.refreshToken,
             });
+            dispatch(
+              setTokensAndQueryId({
+                accessToken: route?.params?.token,
+                refreshToken: route?.params?.refreshToken,
+              })
+            );
             dispatch(
               setUserInfo({
                 ...route.params?.user,
@@ -89,6 +86,17 @@ const EnterReferralCodeScreen = ({ route }: any) => {
         },
       }
     );
+  };
+
+  const onSkip = () => {
+    clearStoredTokens();
+    dispatch(
+      setTokensAndQueryId({
+        accessToken: '',
+        refreshToken: '',
+      })
+    );
+    navigate('UserWaitList', { accessToken: route?.params?.token });
   };
 
   useEffect(() => {
@@ -179,7 +187,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
             title="Skip"
             type="ghost"
             customContainer="self-center pb-8"
-            onPress={() => navigate('UserWaitList', { accessToken: route?.params?.token })}
+            onPress={onSkip}
             customTextClass={text({ type: 'm18', class: 'text-white-o-70 ' })}
           />
           <View style={{ height: verticalScale(16) }} />

@@ -31,6 +31,7 @@ import { usePostCommentsQuery } from '../../../services/feed/feed.query';
 import { useFeedActions } from '../context/FeedActionsContext';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { socketEvent } from '../../../services/socket/events';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -259,6 +260,10 @@ const FeedItem = ({
   };
 
   const totalCommentsCount = countAllComments(commentData);
+  const handleSocketComment = React.useCallback((data: any) => {
+    setCommentData(data?.commentsData?.result?.reverse());
+  }, []);
+
   const resumeAudio = async () => {
     if (!audio || !isFocused) return;
 
@@ -273,10 +278,8 @@ const FeedItem = ({
   };
 
   useEffect(() => {
-    socketService.on(`newComment/${postId}`, data => {
-      setCommentData(data?.commentsData?.result?.reverse());
-    });
-  }, []);
+    return socketService.on(socketEvent.newCommentForPost(postId), handleSocketComment);
+  }, [handleSocketComment, postId]);
 
   const onSingleTap = () => (!gotoDetailOnPress ? null : navigate('FeedDetailView', { postId }));
 

@@ -27,6 +27,7 @@ import {
   useAddToWishListMutation,
   useRemoveFromWishListMutation,
 } from '../../../../services/products/products.mutation';
+import { SOCKET_EVENTS, socketEvent } from '../../../../services/socket/events';
 
 interface Props {
   isVisible: boolean;
@@ -170,14 +171,15 @@ export const ProductDetailsModal = ({ route }) => {
     }
   };
 
-  useEffect(() => {
-    socketService.on(`place-order-${chanelName}`, handleOrderSuccess);
-  });
-
-  const handleOrderSuccess = data => {
+  const handleOrderSuccess = useCallback((data: any) => {
     console.log(data, 'orderrrr');
     setOrderSuccessModal(true);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!chanelName) return undefined;
+    return socketService.on(socketEvent.placeOrderForChannel(chanelName), handleOrderSuccess);
+  }, [chanelName, handleOrderSuccess]);
 
   const handleWishlist = async () => {
     if (!selectedVariant) {
@@ -263,7 +265,7 @@ export const ProductDetailsModal = ({ route }) => {
     };
 
     console.log(data, 'createOrder');
-    socketService.emit('place-order', data);
+    socketService.emit(SOCKET_EVENTS.PLACE_ORDER, data);
     return;
     // Close this modal and show order success
     // setOrderSuccessModal(true);

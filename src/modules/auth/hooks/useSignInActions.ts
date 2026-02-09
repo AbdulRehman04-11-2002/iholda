@@ -9,7 +9,7 @@ import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice'
 import { parseApiError } from '../../../utils/helpers';
 import messaging from '@react-native-firebase/messaging';
 import { authApi } from '../../../services/auth/auth.api';
-import { setStoredTokens } from '../../../services/client/authToken';
+import { clearStoredTokens, setStoredTokens } from '../../../services/client/authToken';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { toast } from 'sonner-native';
 
@@ -91,13 +91,6 @@ export const useSignInActions = () => {
       {
         onSuccess: result => {
           console.log(result, 'outputresult');
-          setStoredTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
-          dispatch(
-            setTokensAndQueryId({
-              accessToken: result?.accessToken,
-              refreshToken: result?.refreshToken,
-            })
-          );
           console.log({ ...result.data.user }, 'result.data.user');
           dispatch(
             setUserInfo({
@@ -105,6 +98,13 @@ export const useSignInActions = () => {
             })
           );
           if (!result.data.isReferred) {
+            clearStoredTokens();
+            dispatch(
+              setTokensAndQueryId({
+                accessToken: '',
+                refreshToken: '',
+              })
+            );
             navigate('EnterReferralCode', {
               token: result?.accessToken,
               refreshToken: result?.refreshToken,
@@ -112,6 +112,13 @@ export const useSignInActions = () => {
             });
             return;
           }
+          setStoredTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
+          dispatch(
+            setTokensAndQueryId({
+              accessToken: result?.accessToken,
+              refreshToken: result?.refreshToken,
+            })
+          );
           reset({
             index: 0,
             routes: [{ name: 'BottomTabs' }],
@@ -137,10 +144,13 @@ export const useSignInActions = () => {
               };
             };
 
-            setStoredTokens({
-              accessToken: userData.accessToken,
-              refreshToken: userData.refreshToken,
-            });
+            clearStoredTokens();
+            dispatch(
+              setTokensAndQueryId({
+                accessToken: '',
+                refreshToken: '',
+              })
+            );
             dispatch(
               setUserInfo({
                 email: userInfo.email,

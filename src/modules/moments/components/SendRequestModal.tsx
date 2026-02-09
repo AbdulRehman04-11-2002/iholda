@@ -21,6 +21,7 @@ import { MomentsStackParamList } from '../MomentsStackNavigator';
 import Icons from '../../../components/Icons';
 import { setSendRequestList, setUserList } from '../../../store/golive';
 import socketService from '../../../services/client/Socket';
+import { SOCKET_EVENTS } from '../../../services/socket/events';
 
 interface Props {
   isVisible: boolean;
@@ -55,7 +56,7 @@ export const SendRequestModal = ({
     setReceiver(receiver);
 
     try {
-      socketService.emit('invite-cohost', {
+      socketService.emit(SOCKET_EVENTS.INVITE_COHOST, {
         channelName: channelName,
         userId: user?._id,
         receiver: receiver,
@@ -80,14 +81,8 @@ export const SendRequestModal = ({
   };
 
   useEffect(() => {
-    // Add event listener for socket
-    socketService.on('invite-cohost', handleInviteCohost);
-
-    // Cleanup listener on component unmount
-    return () => {
-      socketService.removeListener('invite-cohost', handleInviteCohost);
-    };
-  }, [receiverName]); // Add receiverName to dependency array
+    return socketService.on(SOCKET_EVENTS.INVITE_COHOST, handleInviteCohost);
+  }, [dispatch, receiverName, userList]);
 
   const renderItem = useCallback(
     ({ item: e, index }: any) => (

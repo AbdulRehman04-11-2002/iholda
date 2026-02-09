@@ -18,6 +18,7 @@ import { getAudioLink } from '../../modules/moments/helpers/imageHelpers';
 import type { RootState } from '../../store/store';
 import type { ReelChatThread } from '../../types/ChatTypes';
 import { useAppDispatch } from '../../hooks/useAppDispatch';
+import { SOCKET_EVENTS, socketEvent } from '../../services/socket/events';
 
 Sound.setCategory('Playback');
 
@@ -75,10 +76,10 @@ const BottomNavigation = ({
   useEffect(() => {
     if (!user?._id) return;
 
-    socketService.emit('reel-chats');
-    socketService.on(`reel-chats/${user._id}`, handleNewMessage);
+    socketService.emit(SOCKET_EVENTS.REEL_CHATS);
+    socketService.on(socketEvent.reelChatsForUser(user._id), handleNewMessage);
     return () => {
-      socketService.removeListener(`reel-chats/${user._id}`, handleNewMessage);
+      socketService.removeListener(socketEvent.reelChatsForUser(user._id), handleNewMessage);
     };
   }, [user?._id]);
 
@@ -88,7 +89,7 @@ const BottomNavigation = ({
   }, []);
 
   const emitMessageStatusUpdate = () => {
-    socketService.emit(`reel-chats`);
+    socketService.emit(SOCKET_EVENTS.REEL_CHATS);
   };
 
   useEffect(() => {
@@ -101,10 +102,13 @@ const BottomNavigation = ({
       });
     };
 
-    socketService.on(`getNotificationsCount/${user?._id}`, handleNotificationsCount);
+    socketService.on(socketEvent.notificationsCountForUser(user?._id), handleNotificationsCount);
 
     return () => {
-      socketService.removeListener(`getNotificationsCount/${user?._id}`, handleNotificationsCount);
+      socketService.removeListener(
+        socketEvent.notificationsCountForUser(user?._id),
+        handleNotificationsCount
+      );
     };
   }, [user?._id]);
 

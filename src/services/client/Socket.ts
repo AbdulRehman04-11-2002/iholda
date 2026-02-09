@@ -1,102 +1,180 @@
 import { DefaultEventsMap } from '@socket.io/component-emitter';
 import io, { Socket } from 'socket.io-client';
 
-const SOCKET_URL = `https://ihold.yameenyousuf.com`; //dev
-// const SOCKET_URL = 'https://iholda-staging.scalethemod.online'; //staging
+const SOCKET_URL = 'https://ihold.yameenyousuf.com'; // dev
+// const SOCKET_URL = 'https://iholda-staging.scalethemod.online'; // staging
+
+type EventHandler = (...args: any[]) => void;
+
+type ListenerRegistration = {
+  event: string;
+  handler: EventHandler;
+  once?: boolean;
+  boundHandler?: EventHandler;
+};
 
 class WSService {
   socket: Socket<DefaultEventsMap, DefaultEventsMap> | null = null;
+
   private token: string | null = null;
-  private pendingEmits: Array<{ event: string; data: any }> = [];
   private connectPromise: Promise<void> | null = null;
+  private pendingEmits: Array<{ event: string; data: any; ack?: (...args: any[]) => void }> = [];
+  private listeners: ListenerRegistration[] = [];
+
+  private hasListener(event: string, handler: EventHandler, once?: boolean) {
+    return this.listeners.some(
+      listener =>
+        listener.event === event && listener.handler === handler && Boolean(listener.once) === Boolean(once)
+    );
+  }
+
+  private createSocket(token: string) {
+    return io(SOCKET_URL, {
+      autoConnect: false,
+      transports: ['websocket'],
+      timeout: 10000,
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 500,
+      reconnectionDelayMax: 2000,
+      query: { token },
+      auth: { token },
+    });
+  }
+
+  private attachListener(listener: ListenerRegistration) {
+    if (!this.socket) return;
+
+    if (listener.once) {
+      const wrapped: EventHandler = (...args) => {
+        listener.handler(...args);
+        this.removeListener(listener.event, listener.handler);
+      };
+      listener.boundHandler = wrapped;
+      this.socket.on(listener.event, wrapped);
+      return;
+    }
+
+    listener.boundHandler = listener.handler;
+    this.socket.on(listener.event, listener.handler);
+  }
+
+  private attachRegisteredListeners() {
+    this.listeners.forEach(listener => this.attachListener(listener));
+  }
 
   private flushPendingEmits() {
     if (!this.socket?.connected) return;
     const pending = this.pendingEmits.splice(0, this.pendingEmits.length);
-    pending.forEach(({ event, data }) => {
+
+    pending.forEach(({ event, data, ack }) => {
       try {
-        this.socket?.emit(event, data);
+        if (ack) {
+          this.socket?.emit(event, data, ack);
+        } else {
+          this.socket?.emit(event, data);
+        }
       } catch (error) {
         console.log('socket emit error (flush)', error);
       }
     });
   }
 
-  initializeSocket = async (token: string) => {
+  private teardownSocket() {
+    if (!this.socket) return;
+
     try {
-      if (!token) return;
+      this.socket.removeAllListeners();
+    } catch {}
 
-      // Reuse the existing connection when possible.
-      if (this.socket && this.socket.connected && this.token === token) {
-        return;
+    try {
+      this.socket.disconnect();
+    } catch {}
+
+    this.socket = null;
+  }
+
+  private bindCoreSocketEvents(socket: Socket<DefaultEventsMap, DefaultEventsMap>) {
+    socket.on('connect', () => {
+      console.log('=== socket connected ====');
+      this.flushPendingEmits();
+    });
+
+    socket.on('disconnect', reason => {
+      console.log('=== socket disconnected ====', reason);
+    });
+
+    socket.on('connect_error', err => {
+      console.log('socket connect_error', err?.message || err);
+    });
+
+    socket.on('error', err => {
+      console.log('socket error', err);
+    });
+  }
+
+  private waitForConnection(socketInstance: Socket<DefaultEventsMap, DefaultEventsMap>) {
+    if (socketInstance.connected) {
+      return Promise.resolve();
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      const timeoutId = setTimeout(() => {
+        cleanup();
+        reject(new Error('Socket connection timeout'));
+      }, 12000);
+
+      const cleanup = () => {
+        clearTimeout(timeoutId);
+        socketInstance.off('connect', onConnect);
+        socketInstance.off('connect_error', onError);
+      };
+
+      const onConnect = () => {
+        cleanup();
+        resolve();
+      };
+
+      const onError = (error: unknown) => {
+        cleanup();
+        reject(error);
+      };
+
+      socketInstance.once('connect', onConnect);
+      socketInstance.once('connect_error', onError);
+
+      try {
+        socketInstance.connect();
+      } catch (error) {
+        cleanup();
+        reject(error);
       }
+    });
+  }
 
-      // If we’re already in the middle of connecting with the same token, reuse that promise.
-      if (this.connectPromise && this.token === token) {
+  initializeSocket = async (token: string) => {
+    if (!token) return;
+
+    try {
+      if (this.socket && this.token === token) {
+        if (this.socket.connected) return;
+        if (this.connectPromise) return this.connectPromise;
+
+        this.connectPromise = this.waitForConnection(this.socket).finally(() => {
+          this.connectPromise = null;
+        });
+
         return this.connectPromise;
       }
 
       this.token = token;
+      this.teardownSocket();
 
-      // Tear down any previous socket cleanly (prevents duplicate connections/listeners).
-      if (this.socket) {
-        try {
-          this.socket.removeAllListeners();
-        } catch {}
-        try {
-          this.socket.disconnect();
-        } catch {}
-        this.socket = null;
-      }
+      this.socket = this.createSocket(token);
+      this.bindCoreSocketEvents(this.socket);
+      this.attachRegisteredListeners();
 
-      this.socket = io(SOCKET_URL, {
-        transports: ['websocket'],
-        timeout: 10000,
-        reconnection: true,
-        reconnectionAttempts: Infinity,
-        reconnectionDelay: 500,
-        reconnectionDelayMax: 2000,
-        // Keep compatibility with servers expecting query-string token.
-        query: { token },
-        // Also support servers expecting auth token.
-        auth: { token },
-      });
-
-      this.socket.on('connect', () => {
-        console.log('=== socket connected ====');
-        this.flushPendingEmits();
-      });
-
-      this.socket.on('disconnect', reason => {
-        console.log('=== socket disconnected ====', reason);
-      });
-
-      this.socket.on('connect_error', err => {
-        console.log('socket connect_error', err?.message || err);
-      });
-
-      this.socket.on('error', err => {
-        console.log('socket error', err);
-      });
-
-      this.connectPromise = new Promise<void>((resolve, reject) => {
-        if (!this.socket) return resolve();
-        if (this.socket.connected) return resolve();
-        const onConnect = () => {
-          cleanup();
-          resolve();
-        };
-        const onError = (e: any) => {
-          cleanup();
-          reject(e);
-        };
-        const cleanup = () => {
-          this.socket?.off('connect', onConnect);
-          this.socket?.off('connect_error', onError);
-        };
-        this.socket.once('connect', onConnect);
-        this.socket.once('connect_error', onError);
-      }).finally(() => {
+      this.connectPromise = this.waitForConnection(this.socket).finally(() => {
         this.connectPromise = null;
       });
 
@@ -106,54 +184,127 @@ class WSService {
     }
   };
 
-  emit(event: any, data: any = {}, ack?: (...args: any[]) => void) {
+  emit(event: string, data: any = {}, ack?: (...args: any[]) => void) {
     try {
+      if (!event) return;
+
       if (!this.socket) {
-        // Buffer emits until socket is initialized/connected.
-        if (typeof event === 'string') {
-          this.pendingEmits.push({ event, data });
-          if (this.pendingEmits.length > 50) this.pendingEmits.shift();
-        }
+        this.pendingEmits.push({ event, data, ack });
+        if (this.pendingEmits.length > 100) this.pendingEmits.shift();
         return;
       }
 
       if (!this.socket.connected) {
-        if (typeof event === 'string') {
-          this.pendingEmits.push({ event, data });
-          if (this.pendingEmits.length > 50) this.pendingEmits.shift();
-        }
-        // Attempt to connect (no-op if already connecting).
+        this.pendingEmits.push({ event, data, ack });
+        if (this.pendingEmits.length > 100) this.pendingEmits.shift();
+
         try {
           this.socket.connect();
         } catch {}
+
         return;
       }
 
-      if (ack) this.socket.emit(event, data, ack);
-      else this.socket.emit(event, data);
+      if (ack) {
+        this.socket.emit(event, data, ack);
+      } else {
+        this.socket.emit(event, data);
+      }
     } catch (error) {
       console.log(error, 'sockError');
     }
   }
 
-  on(event: any, cb: (data: any) => void) {
-    this.socket?.on(event, cb);
-  }
+  on(event: string, cb: EventHandler) {
+    if (!event || typeof cb !== 'function') return () => {};
 
-  removeListener(listenerName: any, listener: (data: any) => void) {
-    this.socket?.off(listenerName, listener);
-  }
+    if (!this.hasListener(event, cb, false)) {
+      const listener: ListenerRegistration = {
+        event,
+        handler: cb,
+        once: false,
+      };
 
-  removeAllListener(listenerName: any) {
-    if (listenerName) {
-      this.socket?.removeAllListeners(listenerName);
-    } else {
-      this.socket?.removeAllListeners();
+      this.listeners.push(listener);
+      this.attachListener(listener);
     }
+
+    return () => this.removeListener(event, cb);
+  }
+
+  once(event: string, cb: EventHandler) {
+    if (!event || typeof cb !== 'function') return () => {};
+
+    if (!this.hasListener(event, cb, true)) {
+      const listener: ListenerRegistration = {
+        event,
+        handler: cb,
+        once: true,
+      };
+
+      this.listeners.push(listener);
+      this.attachListener(listener);
+    }
+
+    return () => this.removeListener(event, cb);
+  }
+
+  subscribeMany(listeners: Array<{ event: string; handler: EventHandler; once?: boolean }>) {
+    const unsubscribers = listeners.map(({ event, handler, once }) =>
+      once ? this.once(event, handler) : this.on(event, handler)
+    );
+
+    return () => {
+      unsubscribers.forEach(unsubscribe => {
+        try {
+          unsubscribe();
+        } catch {}
+      });
+    };
+  }
+
+  removeListener(listenerName: string, listener: EventHandler) {
+    const matching = this.listeners.filter(
+      item => item.event === listenerName && item.handler === listener
+    );
+    this.listeners = this.listeners.filter(
+      item => !(item.event === listenerName && item.handler === listener)
+    );
+
+    matching.forEach(item => {
+      const bound = item.boundHandler ?? listener;
+      this.socket?.off(listenerName, bound);
+    });
+  }
+
+  off(listenerName: string, listener: EventHandler) {
+    this.removeListener(listenerName, listener);
+  }
+
+  removeAllListener(listenerName?: string) {
+    if (listenerName) {
+      this.listeners = this.listeners.filter(item => item.event !== listenerName);
+      this.socket?.removeAllListeners(listenerName);
+      return;
+    }
+
+    this.listeners = [];
+    this.socket?.removeAllListeners();
+  }
+
+  removeAllListeners(listenerName?: string) {
+    this.removeAllListener(listenerName);
   }
 
   disconnect() {
-    this.socket?.disconnect();
+    this.connectPromise = null;
+    this.pendingEmits = [];
+    this.token = null;
+    this.teardownSocket();
+  }
+
+  isConnected() {
+    return Boolean(this.socket?.connected);
   }
 }
 

@@ -12,6 +12,7 @@ import Header from '../../../components/Header/Header';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useSelector } from 'react-redux';
 import socketService from '../../../services/client/Socket';
+import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 
 const buttonText = [
   {
@@ -60,7 +61,7 @@ const Sales = ({ navigation }: any) => {
       };
     }
     console.log('🚀 ~ getLiveSell ~ liveSellData:', liveSellData);
-    socketService.emit(`get-live-sales`, liveSellData);
+    socketService.emit(SOCKET_EVENTS.GET_LIVE_SALES, liveSellData);
   };
 
   const listenLiveSell = (data: any) => {
@@ -69,10 +70,10 @@ const Sales = ({ navigation }: any) => {
   };
 
   useEffect(() => {
-    socketService.on(`get-live-sales-${streamCreatedBy}`, listenLiveSell);
+    socketService.on(socketEvent.getLiveSalesForUser(streamCreatedBy), listenLiveSell);
 
     return () => {
-      socketService.removeListener(`get-live-sales-${streamCreatedBy}`, listenLiveSell);
+      socketService.removeListener(socketEvent.getLiveSalesForUser(streamCreatedBy), listenLiveSell);
     };
   }, []);
 

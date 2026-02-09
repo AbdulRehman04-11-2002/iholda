@@ -9,6 +9,7 @@ import { ScrollView } from 'react-native';
 import SelectItemList from './SelectItemList';
 import socketService from '../../../services/client/Socket';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
+import { SOCKET_EVENTS } from '../../../services/socket/events';
 
 interface Props {
   isVisible: boolean;
@@ -85,7 +86,7 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
       menuId: selectedItemIds, // Use the array of selected IDs
     };
     console.log(menuData, 'AddmenuData');
-    socketService.emit(`add-menu`, menuData);
+    socketService.emit(SOCKET_EVENTS.ADD_MENU, menuData);
     setIsVisible(false);
     SellBrowseModals(false);
   };

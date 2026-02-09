@@ -17,21 +17,19 @@ import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useAuthRegisterMutation } from '../../../services/auth/auth.mutation';
-import { setStoredTokens } from '../../../services/client/authToken';
+import { clearStoredTokens } from '../../../services/client/authToken';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useMemo } from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
-import { RootState } from '../../../store/store';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
+import { setTokensAndQueryId } from '../../../store/auth/userSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { filterContacts } from '../hooks/useSignInActions';
 
 const privacyPolicyInfo = [
   {
@@ -393,13 +391,13 @@ const CreateUnlockPinScreen = () => {
         onSuccess: result => {
           console.log('', result, '🚀 ~ onConfirm ~ result:');
           if (result?.code === 200) {
+            clearStoredTokens();
             dispatch(
               setTokensAndQueryId({
-                accessToken: result?.accessToken,
-                refreshToken: result?.refreshToken,
+                accessToken: '',
+                refreshToken: '',
               })
             );
-            setStoredTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
             navigate('EnterReferralCode', {
               token: result?.accessToken,
               refreshToken: result?.refreshToken,

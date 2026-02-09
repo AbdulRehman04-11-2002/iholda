@@ -66,6 +66,13 @@ import { toast } from 'sonner-native';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
+import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
+import {
+  buildChannelPayload,
+  buildCommentPayload,
+  buildJoinStreamPayload,
+  buildLikePayload,
+} from '../../../services/socket/live';
 
 let joinLiveUsers = [
   {
@@ -114,6 +121,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const isJoinedRef = useRef(isJoined);
   isJoinedRef.current = isJoined;
   const didCleanupRef = useRef(false);
+  const socketListenersCleanupRef = useRef<(() => void) | null>(null);
   const joinInFlightRef = useRef(false);
   const tokenRefreshInFlightRef = useRef(false);
   const latestAgoraTokenRef = useRef<string | undefined>(undefined);
@@ -158,36 +166,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   // Added state to track remote user connection
   const [remoteUserConnected, setRemoteUserConnected] = useState(false);
   console.log('🚀 ~ SellLiveScreen ~ hightlightMenu:', hightlightMenu);
-
-  const GOLIVE_SOCKETS_EVENTS = {
-    CREATE_STREAM: 'create-stream',
-    JOIN_STREAM: 'join-stream',
-    LEAVE_STREAM: 'leave-stream',
-    END_STREAM: 'end-stream',
-    LIKE_STREAM: 'like-stream',
-    ACTIVITIES: 'get-activities',
-    SEND_COMMENT: 'send-comment',
-    // Additional events you might need
-    DISPLAY_MENU: 'display-menu',
-    REMOVE_MENU: 'remove-menu',
-    ADD_MENU: 'add-menu',
-    HIGHLIGHT_MENU: 'highlight-menu',
-    UPDATE_ORDER_STATUS: 'update-order-status',
-    CANCEL_ORDER: 'cancel-order',
-    COWRIES_STREAM: 'cowries-stream',
-    GENERATE_TOKEN: 'generate-streamToken',
-  };
-
-  // GOLIVE_ACTIONS constants for activity types
-  const GOLIVE_ACTIONS = {
-    CREATE: 'create',
-    JOIN: 'join',
-    LEAVE: 'leave',
-    END: 'end',
-    LIKE: 'like',
-    COMMENT: 'comment',
-    GIFT: 'gift',
-  };
 
   // Initialize the engine when starting the App
   useEffect(() => {
@@ -493,7 +471,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       didCleanupRef.current = true;
 
       // If this is the host, end the stream
-      socketService.emit(GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM, {
+      socketService.emit(SOCKET_EVENTS.LEAVE_STREAM, {
         userId: user?._id,
         channelName: channelName,
       });
@@ -642,7 +620,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       page: 1,
       limit: 10,
     };
-    socketService.emit('remove-menu', menuData);
+    socketService.emit(SOCKET_EVENTS.REMOVE_MENU, menuData);
   };
 
   const highlightMenu = id => {
@@ -653,7 +631,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       channel: channelName,
       menuId: id,
     };
-    socketService.emit('highlight-menu', menuData);
+    socketService.emit(SOCKET_EVENTS.HIGHLIGHT_MENU, menuData);
   };
 
   const listenRemoveMenu = (data: any) => {
@@ -725,10 +703,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         });
         setupVideoSDKEngineAndJoin(response?.data?.token);
         // Request initial activities and menu
-        socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
-          channel: channelName,
-        });
-        socketService.emit('display-menu', { channel: channelName });
+        socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
+        socketService.emit(SOCKET_EVENTS.DISPLAY_MENU, buildChannelPayload(channelName));
       }
 
       setDataFOrCohost(data);
@@ -745,12 +721,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         } else {
           setupVideoSDKEngineAndJoin(token);
         }
-        socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, {
-          channel: channelName,
-        });
+        socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
 
         // Request menu display
-        socketService.emit('display-menu', { channel: channelName });
+        socketService.emit(SOCKET_EVENTS.DISPLAY_MENU, buildChannelPayload(channelName));
       }
       let cowriesMap = {};
 
@@ -787,73 +761,39 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       hostId: hostId,
     };
     console.log('🚀 ~ handleCowriesStream ~ socketData:', socketData);
-    socketService.emit('cowries-stream', socketData);
+    socketService.emit(SOCKET_EVENTS.COWRIES_STREAM, socketData);
   };
 
   console.log(channelName, 'channelName');
   console.log(streamId, 'streamId');
   console.log(user?._id, 'UserId');
   const setupSocketListeners = () => {
-    // Stream creation and management events
+    cleanupSocketListeners();
 
-    socketService.on(`${GOLIVE_SOCKETS_EVENTS.JOIN_STREAM}`, handleJoinStream);
-    socketService.on(`${GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM}`, handleLeaveStream);
-    socketService.on(`${GOLIVE_SOCKETS_EVENTS.END_STREAM}`, handleEndStream);
-
-    // Stream interaction events
-    socketService.on(`${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}`, handleNewLikes);
-    socketService.on(`${GOLIVE_SOCKETS_EVENTS.SEND_COMMENT}`, handleMyNewComments);
-    socketService.on(`${GOLIVE_SOCKETS_EVENTS.ACTIVITIES}`, handleActivities);
-
-    // Cowries (virtual currency) events
-    socketService.on(`cowries-stream`, handleNewCowriesStream);
-
-    // Co-host and request events
-    socketService.on(`invite-for-cohost-${user?._id}`, handleInviteCohost);
-    socketService.on(`request-for-cohost-${user?._id}`, handleRequest);
-    // socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
-
-    // Menu management events
-    socketService.on(`display-menu`, getAllMenu);
-    socketService.on(`remove-menu-${channelName}`, listenRemoveMenu);
-    socketService.on(`add-menu-${channelName}`, listenAddMenu);
-    socketService.on(`highlight-menu-${channelName}`, listenHighlightMenu);
-
-    // Order status events
-    socketService.on(`update-order-status-${user?._id}`, handleOrderStatusUpdate);
-    socketService.on(`cancel-order-${user?._id}`, handleOrderCancellation);
+    socketListenersCleanupRef.current = socketService.subscribeMany([
+      { event: SOCKET_EVENTS.JOIN_STREAM, handler: handleJoinStream },
+      { event: SOCKET_EVENTS.LEAVE_STREAM, handler: handleLeaveStream },
+      { event: SOCKET_EVENTS.END_STREAM, handler: handleEndStream },
+      { event: SOCKET_EVENTS.LIKE_STREAM, handler: handleNewLikes },
+      { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
+      { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
+      { event: SOCKET_EVENTS.COWRIES_STREAM, handler: handleNewCowriesStream },
+      { event: socketEvent.inviteForCohost(user?._id), handler: handleInviteCohost },
+      { event: socketEvent.requestForCohost(user?._id), handler: handleRequest },
+      // { event: socketEvent.streamTokenForUser(user?._id), handler: handleUserToken },
+      { event: SOCKET_EVENTS.DISPLAY_MENU, handler: getAllMenu },
+      { event: socketEvent.removeMenuForChannel(channelName), handler: listenRemoveMenu },
+      { event: socketEvent.addMenuForChannel(channelName), handler: listenAddMenu },
+      { event: socketEvent.highlightMenuForChannel(channelName), handler: listenHighlightMenu },
+      { event: socketEvent.updateOrderStatusForUser(user?._id), handler: handleOrderStatusUpdate },
+      { event: socketEvent.cancelOrderForUser(user?._id), handler: handleOrderCancellation },
+    ]);
   };
 
   // Cleanup all socket listeners
   const cleanupSocketListeners = () => {
-    // Stream creation and management events
-
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.JOIN_STREAM}`, handleJoinStream);
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.LEAVE_STREAM}`, handleLeaveStream);
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.END_STREAM}`, handleEndStream);
-
-    // Stream interaction events
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.LIKE_STREAM}`, handleNewLikes);
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.SEND_COMMENT}`, handleMyNewComments);
-    socketService.removeListener(`${GOLIVE_SOCKETS_EVENTS.ACTIVITIES}`, handleActivities);
-
-    // Cowries (virtual currency) events
-    socketService.removeListener(`cowries-stream`, handleNewCowriesStream);
-
-    // Co-host and request events
-    socketService.removeListener(`invite-for-cohost-${user?._id}`, handleInviteCohost);
-    socketService.removeListener(`request-for-cohost-${user?._id}`, handleRequest);
-    // socketService.removeListener(`generate-streamToken-${user?._id}`, handleUserToken);
-
-    // Menu management events
-    socketService.removeListener(`display-menu`, getAllMenu);
-    socketService.removeListener(`remove-menu-${channelName}`, listenRemoveMenu);
-    socketService.removeListener(`add-menu-${channelName}`, listenAddMenu);
-    socketService.removeListener(`highlight-menu-${channelName}`, listenHighlightMenu);
-
-    // Order status events
-    socketService.removeListener(`update-order-status-${user?._id}`, handleOrderStatusUpdate);
-    socketService.removeListener(`cancel-order-${user?._id}`, handleOrderCancellation);
+    socketListenersCleanupRef.current?.();
+    socketListenersCleanupRef.current = null;
   };
 
   useEffect(() => {
@@ -864,10 +804,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       // socketService.initializeSocket(user?.accessToken)
       // If user is creator of the stream, emit create-stream event
       console.log('join stream emit', channelName, user?._id);
-      socketService.emit(GOLIVE_SOCKETS_EVENTS.JOIN_STREAM, {
-        channelName: channelName,
-        userId: user?._id,
-      });
+      socketService.emit(SOCKET_EVENTS.JOIN_STREAM, buildJoinStreamPayload(channelName, user?._id));
 
       // Join stream regardless of user role
     };
@@ -883,14 +820,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const handleLike = () => {
     if (isLiked) return; // Prevent spam clicking
 
-    const likeData = {
-      userId: user?._id,
-      channel: channelName,
-    };
+    const likeData = buildLikePayload(user?._id, channelName);
 
     console.log('🚀 ~ handleLike ~ likeData:', likeData);
-    socketService.emit(GOLIVE_SOCKETS_EVENTS.LIKE_STREAM, likeData);
-    socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, { channel: channelName });
+    socketService.emit(SOCKET_EVENTS.LIKE_STREAM, likeData);
+    socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
 
     setIsLiked(true);
     Animated.sequence([
@@ -911,15 +845,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const handleComments = () => {
     if (!handleInput.trim()) return; // Prevent empty comments
 
-    const socketData = {
-      userId: user?._id,
-      channel: channelName,
-      text: handleInput,
-    };
+    const socketData = buildCommentPayload(user?._id, channelName, handleInput);
 
     console.log('🚀 ~ handleComments ~ socketData:', socketData);
-    socketService.emit(GOLIVE_SOCKETS_EVENTS.SEND_COMMENT, socketData);
-    socketService.emit(GOLIVE_SOCKETS_EVENTS.ACTIVITIES, { channel: channelName });
+    socketService.emit(SOCKET_EVENTS.SEND_COMMENT, socketData);
+    socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
 
     setHandleInput('');
   };

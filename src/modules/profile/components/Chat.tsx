@@ -13,6 +13,7 @@ import { toast } from 'sonner-native';
 import type { RootState } from '../../../store/store';
 import type { ReelChatUserSummary, ReelMessage } from '../../../types/ChatTypes';
 import VoiceNoteMessage from './VoiceNoteMessage';
+import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 
 type Props = {
   reelId?: string;
@@ -70,13 +71,13 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
     if (reelId) {
       dispatch(resetUnreadMessages(reelId));
     }
-    socketService.emit('new-reel', {
+    socketService.emit(SOCKET_EVENTS.NEW_REEL, {
       loggedInUserId: loggedInUserData?._id,
       userId: selectedUserData?._id,
     });
-    socketService.on(`new-reel/${reelId}`, handleNewMessage);
+    socketService.on(socketEvent.newReelForThread(reelId), handleNewMessage);
     return () => {
-      socketService.removeListener(`new-reel/${reelId}`, handleNewMessage);
+      socketService.removeListener(socketEvent.newReelForThread(reelId), handleNewMessage);
     };
   }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id, handleNewMessage]);
 
@@ -85,7 +86,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
   }, []);
 
   const emitMessageStatusUpdate = useCallback(() => {
-    socketService.emit(`new-reel`, {
+    socketService.emit(SOCKET_EVENTS.NEW_REEL, {
       loggedInUserId: loggedInUserData?._id,
       userId: selectedUserData?._id,
     });

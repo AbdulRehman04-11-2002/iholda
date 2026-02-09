@@ -15,17 +15,14 @@ import { Camera, useCameraDevice, useCameraPermission, useMicrophonePermission }
 import SellLiveModal from '../components/SellLiveModal';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  setChannelName,
-  setStreamCreatedBy,
-  setStreamId,
-  setStreamToken,
-} from '../../../store/golive';
+import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
 import socketService from '../../../services/client/Socket';
 import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
+import { SOCKET_EVENTS } from '../../../services/socket/events';
+import { buildCreateStreamPayload } from '../../../services/socket/live';
+import { useCreateStreamSocket } from '../hooks/useCreateStreamSocket';
 
 const GoLive = ({ navigation, route }: any) => {
   const { imageUri, liveTextValue, sellLive, menuID, menuId } = route.params ?? {};
@@ -40,8 +37,14 @@ const GoLive = ({ navigation, route }: any) => {
 
   const devices = useCameraDevice(rotateCamera);
   const device = devices;
-  const dispatch = useDispatch();
   const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
+
+  useCreateStreamSocket({
+    menuID,
+    navigation,
+    onLoadingChange: setLoading,
+    onError: () => setActiveButton(''),
+  });
 
   const requestPermissions = useCallback(async () => {
     if (!cameraPermission.hasPermission) {
@@ -55,45 +58,6 @@ const GoLive = ({ navigation, route }: any) => {
   useEffect(() => {
     requestPermissions();
   }, [requestPermissions]);
-
-  useEffect(() => {
-    const onCreateStream = (data: any) => {
-      console.log('🚀 ~ GoLive ~ create-stream data:', data?.golive);
-
-      if (
-        data?.golive?.statusCode &&
-        data?.golive?.statusCode !== 200 &&
-        data?.golive?.statusCode !== 201
-      ) {
-        setLoading(false);
-        setActiveButton('');
-        toast.error(data?.golive?.message || 'Failed to start live stream', { duration: 3000 });
-        return;
-      }
-
-      if (data?.golive?.channelName) {
-        setLoading(false);
-        dispatch(setChannelName(data?.golive?.channelName));
-        dispatch(setStreamToken(data?.golive?.streamToken));
-        dispatch(setStreamCreatedBy(data?.golive?.createdBy));
-        dispatch(setStreamId(data?.golive?._id));
-        if (data?.golive?.streamType === 'sell') {
-          navigation.navigate('GoLiveCountDown', { sellLive: true, menuID: menuID });
-        } else {
-          navigation.navigate('GoLiveCountDown', { sellLive: false, menuID: menuID });
-        }
-      } else {
-        console.log('setUpError');
-        setLoading(false);
-        toast.error('Failed to set up live stream', { duration: 3000 });
-      }
-    };
-
-    socketService.on('create-stream', onCreateStream);
-    return () => {
-      socketService.removeListener('create-stream', onCreateStream);
-    };
-  }, [dispatch, menuID, navigation]);
 
   const getAllLinkedSTore = async () => {
     try {
@@ -131,14 +95,13 @@ const GoLive = ({ navigation, route }: any) => {
       return;
     }
     setLoading(true);
-    const data = {
+    const payload = buildCreateStreamPayload({
       text: liveTextValue,
-      visibility: 'Public',
-      media: [{ mediaType: 'image/jpeg', mediaId: imageUri }],
+      mediaId: imageUri,
       userId: user?._id,
       streamType: 'casual',
-    };
-    socketService.emit('create-stream', data);
+    });
+    socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
   };
 
   const cameraToggle = () => {
@@ -155,16 +118,15 @@ const GoLive = ({ navigation, route }: any) => {
 
   const CreatSellLive = async () => {
     setLoading(true);
-    const data = {
+    const payload = buildCreateStreamPayload({
       text: liveTextValue,
-      visibility: 'Public',
-      media: [{ mediaType: 'image/jpeg', mediaId: imageUri }],
+      mediaId: imageUri,
       streamType: 'sell',
       linkedShop: menuID,
       menu: menuId,
       userId: user?._id,
-    };
-    socketService.emit('create-stream', data);
+    });
+    socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
   };
 
   return (

@@ -8,6 +8,7 @@ import { getImageLink } from '../helpers/imageHelpers';
 import socketService from '../../../services/client/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useRejectLiveRequestMutation } from '../../../services/golive/golive.mutation';
+import { SOCKET_EVENTS } from '../../../services/socket/events';
 const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => {
   const [isVisible, setIsVisible] = React.useState(false);
   const [isLiveRequest, setIsLiveRequest] = React.useState(false);
@@ -17,7 +18,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
   const { channelName } = useSelector((state: any) => state.goLive);
 
   useEffect(() => {
-    socketService.on('get-pending-requests', handlePendingRequests);
+    return socketService.on(SOCKET_EVENTS.GET_PENDING_REQUESTS, handlePendingRequests);
   }, []);
 
   const handlePendingRequests = (data: any) => {
@@ -34,10 +35,10 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
     const sender = id;
 
     try {
-      socketService.emit('accept-request', {
+      socketService.emit(SOCKET_EVENTS.ACCEPT_REQUEST, {
         channelName: channelName,
         sender: sender,
-        userId: user?.id,
+        userId: user?._id,
       });
       setPendingRequest((prevState: any[]) =>
         prevState.filter((request: any) => request._id !== sender)
@@ -101,7 +102,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
 
   const getAllPendingRequest = async () => {
     try {
-      socketService.emit('get-pending-requests', {
+      socketService.emit(SOCKET_EVENTS.GET_PENDING_REQUESTS, {
         channelName: channelName,
         userId: user?._id,
       });

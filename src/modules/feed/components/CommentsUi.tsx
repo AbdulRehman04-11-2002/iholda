@@ -22,7 +22,6 @@ import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
-import socketService from '../../../services/client/Socket';
 import { useKeyboard } from '../../../hooks/useKeyboard';
 import {
   useAddCommentMutation,

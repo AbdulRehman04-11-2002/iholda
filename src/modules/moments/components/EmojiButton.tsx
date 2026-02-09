@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Image, Animated, Dimensions, StyleSheet } from 
 import socketService from '../../../services/client/Socket';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 
 const EmojiButton = ({ source, emoji }: any) => {
   const { user }: any = useSelector(userSelector);
@@ -28,11 +29,8 @@ const EmojiButton = ({ source, emoji }: any) => {
   };
 
   useEffect(() => {
-    socketService.on(`emoji-stream-${channelName}`, handleEmojiStream);
-    return () => {
-      socketService.removeListener(`emoji-stream-${channelName}`, handleEmojiStream);
-    };
-  }, []);
+    return socketService.on(socketEvent.emojiStreamForChannel(channelName), handleEmojiStream);
+  }, [channelName]);
 
   const handleEmojiStream = (data: any) => {
     setEmojiName(data.emoji);
@@ -75,7 +73,7 @@ const EmojiButton = ({ source, emoji }: any) => {
         emoji,
       };
       console.log('🚀 ~ handleEmojisStream ~ socketData:', socketData);
-      socketService.emit('emoji-stream', socketData);
+      socketService.emit(SOCKET_EVENTS.EMOJI_STREAM, socketData);
     }
   };
 

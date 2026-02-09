@@ -4,13 +4,11 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../components/BusinessCardModal';
 import socketService from '../../../services/client/Socket';
-import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
+import { socketEvent } from '../../../services/socket/events';
 
 const RequestBusinessSent = ({ navigation, route }: any) => {
   const isSmallScreen = height < 700;
   const { response, item } = route?.params;
-  const { user } = useSelector(userSelector);
 
   const acceptLinkBusiness = (businessData: any) => {
     if (businessData?.data.status === 'accepted') {
@@ -30,9 +28,17 @@ const RequestBusinessSent = ({ navigation, route }: any) => {
   };
   console.log(response?.data, 'response?.dy');
   useEffect(() => {
-    socketService.on(`accept-link-business-${response?.data.sender}`, acceptLinkBusiness);
-    socketService.on(`reject-link-business-${response?.data.sender}`, rejectLinkBusiness);
-  }, []);
+    return socketService.subscribeMany([
+      {
+        event: socketEvent.acceptLinkBusinessForUser(response?.data.sender),
+        handler: acceptLinkBusiness,
+      },
+      {
+        event: socketEvent.rejectLinkBusinessForUser(response?.data.sender),
+        handler: rejectLinkBusiness,
+      },
+    ]);
+  }, [response?.data.sender]);
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-[20px] py-[20px]">

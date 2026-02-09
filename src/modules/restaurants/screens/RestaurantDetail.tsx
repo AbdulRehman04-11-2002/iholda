@@ -137,7 +137,10 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   };
 
   useEffect(() => {
-    if (restaurantData?._id && userData?.data.user?.bookmarkedCartpoShops?.includes(restaurantData._id))
+    if (
+      restaurantData?._id &&
+      userData?.data.user?.bookmarkedCartpoShops?.includes(restaurantData._id)
+    )
       setIsBookmarked(true);
   }, [userData, restaurantData?._id]);
 
@@ -230,7 +233,6 @@ const RestaurentDetail = ({ route, navigation }: any) => {
               activeIndex={index}
               key={'restaurantHeader'}
               invitedBy={invitedBy ?? ''}
-              hederThumbnail={avatar}
               monthAndYear={joinedMonthAndYear}
               onPressTabItem={onPressTabItem}
               handleOpenBottomSheet={handleOpenBottomSheet}
@@ -325,7 +327,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
               right: 23,
               bottom: safeBottom + 16,
               height: 69,
-              paddingHorizontal: 39,
+              paddingHorizontal: 18, // was 39 (too much on small widths)
               justifyContent: 'center',
               borderRadius: 100,
               backgroundColor: '#fff',
@@ -336,31 +338,89 @@ const RestaurentDetail = ({ route, navigation }: any) => {
               shadowOpacity: 0.2,
               shadowRadius: 1.41,
               elevation: 5,
+              zIndex: 999,
             }}
           >
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <View className="w-[34px] h-[34px] justify-center items-center rounded-full bg-[#ECECEC]">
-                  <View className="flex-row items-center justify-center">
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {/* LEFT (take remaining space) */}
+              <View
+                style={{
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  minWidth: 0, // IMPORTANT for text truncation in flex row
+                }}
+              >
+                <View
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 17,
+                    backgroundColor: '#ECECEC',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginRight: 8,
+                  }}
+                >
+                  <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                     <Ionicons name="lock-closed-outline" size={20} />
-                    <Text className="absolute font-Black text-[8px] text-black pt-[6px]">
-                      {cardItems?.length}
+                    <Text
+                      style={{
+                        position: 'absolute',
+                        fontSize: 8,
+                        color: '#000',
+                        paddingTop: 6,
+                        fontWeight: '900',
+                      }}
+                    >
+                      {cardItems?.length ?? 0}
                     </Text>
                   </View>
                 </View>
-                <Text className="text-black pl-[6px] font-medium text-[16px] leading-[20] tracking-[0.5px]">
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: '#000',
+                    fontSize: 16,
+                    lineHeight: 20,
+                    fontWeight: '500',
+                    marginRight: 10,
+                  }}
+                >
                   Total
                 </Text>
-                <Text className="text-[#D80B0B] pl-[13px] font-bold text-[15px] leading-[20] tracking-[0.5px]">
-                  {`${totalCardItemPrice}NGN`}
+
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: '#D80B0B',
+                    fontSize: 15,
+                    lineHeight: 20,
+                    fontWeight: '700',
+                    flexShrink: 1, // allow price to shrink/truncate before disappearing
+                  }}
+                >
+                  {`${totalCardItemPrice ?? 0} NGN`}
                 </Text>
               </View>
               <TouchableOpacity
-                className="bg-black flex-row justify-center px-[21px] py-[8px] items-center rounded-[33px]"
-                onPress={() => navigation.navigate('MyCart')}
+                onPress={() => navigation.navigate('CheckoutScreen')}
+                style={{
+                  flexShrink: 0,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#000',
+                  paddingHorizontal: 18,
+                  paddingVertical: 10,
+                  borderRadius: 33,
+                  marginLeft: 12,
+                }}
               >
-                <Text className="font-black text-[13px] leading-[24.8] text-white">checkout</Text>
-                <MaterialIcons name="keyboard-arrow-right" color={'#fff'} size={20} />
+                <Text style={{ color: '#fff', fontSize: 13, fontWeight: '900', marginRight: 4 }}>
+                  Checkout
+                </Text>
+                <MaterialIcons name="keyboard-arrow-right" color="#fff" size={20} />
               </TouchableOpacity>
             </View>
           </View>

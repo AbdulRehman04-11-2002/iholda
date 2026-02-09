@@ -21,8 +21,7 @@ const PastOrderItem = ({ item }) => {
     // Get the productId (itemId) from the first item in the order
     const productId = item?.items?.[0]?.itemId;
     console.log(productId, 'productId for review');
-    
-    navigation.navigate('AddReview', { 
+    navigation.navigate('AddReview', {
       productId: productId,
     });
   };
@@ -72,18 +71,6 @@ export default function PastOrderScreen() {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <ActivityIndicator size="large" color="#000000" />
-      </View>
-    );
-  }
-
-  // Error state
-  if (isError) {
-    return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <Text className="text-red-500">Failed to load past orders</Text>
-        <TouchableOpacity className="mt-4 px-4 py-2 bg-gray-200 rounded-full" onPress={refetch}>
-          <Text>Retry</Text>
-        </TouchableOpacity>
       </View>
     );
   }

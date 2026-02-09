@@ -108,7 +108,8 @@ const ProductDetail = ({ navigation, restaurantData }: any) => {
         <TouchableOpacity>
           <TouchableOpacity
             onPress={() => navigation.navigate('AddReview', { restaurantId: restaurantData?._id })}
-            className="flex-row gap-[4.65px] pt-[4px]">
+            className="flex-row gap-[4.65px] pt-[4px]"
+          >
             {[1, 2, 3, 4, 5].map(item => {
               return <AntDesign name="staro" size={30} />;
             })}
@@ -122,7 +123,8 @@ const ProductDetail = ({ navigation, restaurantData }: any) => {
           </TouchableOpacity>
           <TouchableOpacity
             className="bg-[#000000] py-[12px] px-[60px] rounded-full"
-            onPress={() => navigation.navigate('MyCart')}>
+            onPress={() => navigation.navigate('CheckoutScreen')}
+          >
             <Text className="font-medium text-[12px] text-white">Order now</Text>
           </TouchableOpacity>
         </View>

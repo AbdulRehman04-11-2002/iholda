@@ -8,20 +8,13 @@ import {
   StyleSheet,
 } from 'react-native';
 import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import Icons from '../../../components/Icons';
-import { text } from '../../../theme/text';
-// import MaterialIcon from 'react-native-vector-icons/MaterialIcons';
 import { units } from '../../../utils/helpers';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-
-import ProfileTabs from '../../profile/components/ProfileTabs';
 import ScrolledHeader from '../../profile/components/ScrolledHeader';
 import RestaurantScrolledHeaderRight from './ScrolledHeaderRight';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import RestaurantsTabs from './RestaurantsTabs';
-import Header from '../../../components/Header/Header';
-import { useNavigation } from '@react-navigation/native';
 
 type Props = {
   top: number;
@@ -30,7 +23,6 @@ type Props = {
   invitedBy: string;
   activeIndex: number;
   monthAndYear: string;
-  hederThumbnail: string;
   isCurrentUser: boolean;
   activeY: SharedValue<number>;
   onPressTabItem: (value: number) => () => void;
@@ -54,7 +46,6 @@ const RestaurantHeader = ({
   activeIndex,
   onPressDirection,
   isCurrentUser,
-  hederThumbnail,
   onPressTabItem,
   onPressReview,
   onPressBookmark,
@@ -64,7 +55,6 @@ const RestaurantHeader = ({
   handleOpenBottomSheet,
   restaurantData,
 }: Props) => {
-  const navigation: any = useNavigation();
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
   const headerImageUri =
@@ -87,12 +77,13 @@ const RestaurantHeader = ({
       [headerImageHeight, 0]
     ),
   }));
- 
+
   return (
     <>
       <Animated.View
         style={[{ height: headerImageHeight }, animatedHeaderStyle]}
-        className={'z-30 flex-row overflow-hidden w-full'}>
+        className={'z-30 flex-row overflow-hidden w-full'}
+      >
         <View className="absolute w-full h-full">
           <Image className="w-full h-full bg-black" source={{ uri: headerImageUri }} />
 
@@ -110,7 +101,8 @@ const RestaurantHeader = ({
                     borderRadius: 50,
                     justifyContent: 'center',
                     alignItems: 'center',
-                  }}>
+                  }}
+                >
                   <FontAwesome5 name="directions" color={'#FFF'} size={20} />
                 </View>
                 <Text style={{ color: 'white' }}>Direction</Text>
@@ -127,7 +119,8 @@ const RestaurantHeader = ({
                     borderRadius: 50,
                     justifyContent: 'center',
                     alignItems: 'center',
-                  }}>
+                  }}
+                >
                   <Ionicons name="call" color={'#FFF'} size={18} />
                 </View>
                 <Text style={{ color: 'white' }}>Call</Text>
@@ -143,7 +136,8 @@ const RestaurantHeader = ({
                   borderRadius: 50,
                   justifyContent: 'center',
                   alignItems: 'center',
-                }}>
+                }}
+              >
                 <Ionicons name="camera-outline" color={'#FFF'} size={18} />
               </View>
               <Text style={{ color: 'white' }}>Add Review</Text>
@@ -171,11 +165,7 @@ const RestaurantHeader = ({
           isCurrentUser={isCurrentUser}
         />
         <Animated.View style={animatedTabsStyle}>
-          <RestaurantsTabs
-            activeIndex={activeIndex}
-            isCurrentUser={isCurrentUser}
-            onPressTabItem={onPressTabItem}
-          />
+          <RestaurantsTabs activeIndex={activeIndex} onPressTabItem={onPressTabItem} />
         </Animated.View>
       </View>
     </>

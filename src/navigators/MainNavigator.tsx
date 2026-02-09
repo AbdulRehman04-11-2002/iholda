@@ -45,15 +45,13 @@ import IncreaseTreeHealth from '../modules/profile/screens/IncreaseTreeHealth';
 import Harvesting from '../modules/profile/screens/Harvesting';
 import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalculateScreen';
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
-import { MMKV } from 'react-native-mmkv';
 import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 import MaintenanceModal from '../components/MaintenanceModal';
 import ProductDetail from '../modules/restaurants/screens/ProductDetail';
-import MyCart from '../modules/restaurants/screens/MyCart';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 import ShoppingSearchScreen from '../modules/feed/screens/ShoppingSearchScreen';
-import { setChannelName, setIsDeepLink, setStreamRole, setStreamToken } from '../store/golive';
+import { setChannelName, setIsDeepLink } from '../store/golive';
 import ProductDetailScreen from '../modules/feed/screens/ProductDetailScreen';
 import { ShopActivity } from '../modules/CartActivity/ShopActivityStack';
 import CheckoutScreen from '../modules/CartActivity/screens/CheckoutScreen';
@@ -506,7 +504,6 @@ export default function MainNavigator({ fcmToken }: any) {
             name="ProductDetail"
             component={ProductDetail}
           />
-          <MainStack.Screen options={commonOptions} name="MyCart" component={MyCart} />
           <MainStack.Screen options={commonOptions} name="Discount" component={Discount} />
         </MainStack.Navigator>
         <MaintenanceModal />

@@ -27,7 +27,7 @@ import {
 } from '../../../services/restaurants/restaurants.mutation';
 import { useRestaurantDetailQuery } from '../../../services/restaurants/restaurants.query';
 import { getReviewErrorMessage } from '../../../services/client/error';
-import { createRestaurantShareMessage } from '../../../utils/deepLinks';
+import { createRestaurantAppLink, createRestaurantShareMessage } from '../../../utils/deepLinks';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 
@@ -89,11 +89,14 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const shareRestaurantExternally = useCallback(async () => {
     if (!restaurantData?._id) return;
     try {
+      const appLink = createRestaurantAppLink(restaurantData._id);
       await Share.share({
         message: createRestaurantShareMessage({
           shopId: restaurantData._id,
           restaurantName: restaurantData?.name,
         }),
+        url: appLink,
+        title: restaurantData?.name ? `Check out ${restaurantData.name}` : 'Check out this restaurant',
       });
       handleCloseBottomSheet();
     } catch (error) {

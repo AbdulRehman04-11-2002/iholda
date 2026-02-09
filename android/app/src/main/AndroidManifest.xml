@@ -49,10 +49,14 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" />
                 <data
+                    android:scheme="https"
                     android:host="iholdapp-2811f.web.app"
-                    android:pathPattern=".*" />
+                    android:pathPrefix="/" />
+                <data
+                    android:scheme="http"
+                    android:host="iholdapp-2811f.web.app"
+                    android:pathPrefix="/" />
             </intent-filter>
 
             <intent-filter>
@@ -66,6 +70,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="iholda" />
+                <data
+                    android:scheme="iholda"
+                    android:host="open" />
             </intent-filter>
 
         </activity>

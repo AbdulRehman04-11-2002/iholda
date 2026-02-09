@@ -1,5 +1,6 @@
 const DEFAULT_DEEP_LINK_BASE_URL = 'https://iholdapp-2811f.web.app';
 const DEFAULT_SCHEME = 'iholda';
+const DEFAULT_SCHEME_ROUTE = 'open';
 
 export const deepLinkConfig = {
   baseUrl: DEFAULT_DEEP_LINK_BASE_URL,
@@ -11,7 +12,7 @@ export function createPostAppLink(postId: string, baseUrl: string = deepLinkConf
 }
 
 export function createPostSchemeLink(postId: string, scheme: string = deepLinkConfig.scheme) {
-  return `${scheme}://?postId=${encodeURIComponent(postId)}`;
+  return `${scheme}://${DEFAULT_SCHEME_ROUTE}?postId=${encodeURIComponent(postId)}`;
 }
 
 export function createUserProfileAppLink(userId: string, baseUrl: string = deepLinkConfig.baseUrl) {
@@ -22,7 +23,7 @@ export function createUserProfileSchemeLink(
   userId: string,
   scheme: string = deepLinkConfig.scheme
 ) {
-  return `${scheme}://?userId=${encodeURIComponent(userId)}`;
+  return `${scheme}://${DEFAULT_SCHEME_ROUTE}?userId=${encodeURIComponent(userId)}`;
 }
 
 export function createRestaurantAppLink(
@@ -36,7 +37,7 @@ export function createRestaurantSchemeLink(
   shopId: string,
   scheme: string = deepLinkConfig.scheme
 ) {
-  return `${scheme}://?shopId=${encodeURIComponent(shopId)}`;
+  return `${scheme}://${DEFAULT_SCHEME_ROUTE}?shopId=${encodeURIComponent(shopId)}`;
 }
 
 export function createPostShareMessage({

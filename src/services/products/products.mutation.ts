@@ -16,6 +16,12 @@ export const useGetJoinToSaveForVariantMutation = () =>
     mutationFn: productsApi.getJoin2SaveForVariant,
   });
 
+export const useShareProductMutation = () =>
+  useMutation({
+    mutationFn: ({ productId, receiver }: { productId: string; receiver: string }) =>
+      productsApi.shareProduct({ productId, receiver }),
+  });
+
 export const useJoinToSaveGroupMutation = () =>
   useMutation({
     mutationFn: ({ joinToSaveId, shopId }: { joinToSaveId: string; shopId: string }) =>

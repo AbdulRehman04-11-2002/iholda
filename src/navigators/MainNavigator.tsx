@@ -47,7 +47,6 @@ import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalc
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 import MaintenanceModal from '../components/MaintenanceModal';
-import ProductDetail from '../modules/restaurants/screens/ProductDetail';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 import ShoppingSearchScreen from '../modules/feed/screens/ShoppingSearchScreen';
@@ -498,11 +497,6 @@ export default function MainNavigator({ fcmToken }: any) {
             options={commonOptions}
             name="FreindTreeCalculateScreen"
             component={FreindTreeCalculateScreen}
-          />
-          <MainStack.Screen
-            options={commonOptions}
-            name="ProductDetail"
-            component={ProductDetail}
           />
           <MainStack.Screen options={commonOptions} name="Discount" component={Discount} />
         </MainStack.Navigator>

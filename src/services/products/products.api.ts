@@ -176,6 +176,11 @@ export const productsApi = {
     };
   },
 
+  shareProduct: async ({ productId, receiver }: { productId: string; receiver: string }) => {
+    const response = await api.post('/products/share-product', { productId, receiver });
+    return response.data;
+  },
+
   addToWishList: async (productId: string): Promise<WishCreateResponse> => {
     const response = await api.post<WishCreateResponse>('/wishlist', { product: productId });
     return response.data;

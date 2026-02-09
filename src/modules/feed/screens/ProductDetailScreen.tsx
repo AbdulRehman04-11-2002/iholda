@@ -1,22 +1,36 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ScrollView, Dimensions } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  FlatList,
+  ScrollView,
+  Pressable,
+  StyleSheet,
+} from 'react-native';
 import ImageViewing from 'react-native-image-viewing';
+import Modal from 'react-native-modal';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Favourite from '../../../../assets/svg/Favourite';
 import TickCircle from '../../../../assets/svg/TickCircle.svg';
 import Join2SaveModal from '../../auth/screens/Join2SaveModal';
-import { ProductCard } from '../../auth/screens/ProductGrid';
 import { SearchShopping } from '../components/Search/SearchShopping';
 import ProductModal from '../components/Search/ProductModal';
 import { ReviewItem } from '../components/ReviewItem';
+import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
 import { useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
-import { useProductDetailQuery, useProductReviewsInfiniteQuery } from '../../../services/products/products.query';
+import {
+  useProductDetailQuery,
+  useProductReviewsInfiniteQuery,
+} from '../../../services/products/products.query';
 import { useRecommendedShoppingQuery } from '../../../services/met/met.query';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 import { getApiErrorMessage } from '../../../services/client/error';
@@ -24,9 +38,13 @@ import {
   useAddToWishListMutation,
   useGetJoinToSaveForVariantMutation,
   useRemoveFromWishListMutation,
+  useShareProductMutation,
 } from '../../../services/products/products.mutation';
-
-const { width } = Dimensions.get('window');
+import {
+  useAddBookmarkMutation,
+  useRemoveBookmarkMutation,
+} from '../../../services/bookmarks/bookmarks.mutation';
+import type { SocialUserSummary } from '../../../types/SocialTypes';
 
 interface Variant {
   _id: string;
@@ -55,9 +73,13 @@ const ProductDetailScreen = ({ route }: any) => {
   const addToWishlistMutation = useAddToWishListMutation();
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
   const getJoinToSaveForVariantMutation = useGetJoinToSaveForVariantMutation();
+  const shareProductMutation = useShareProductMutation();
+  const addBookmarkMutation = useAddBookmarkMutation();
+  const removeBookmarkMutation = useRemoveBookmarkMutation();
   // Consolidated state
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
+  const [isProductBookmarked, setIsProductBookmarked] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('recommended');
   const [isJoin2SaveModalVisible, setIsJoin2SaveModalVisible] = useState(false);
@@ -75,6 +97,11 @@ const ProductDetailScreen = ({ route }: any) => {
   const [showReviews, setShowReviews] = useState(true);
   const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
   const [imageViewerIndex, setImageViewerIndex] = useState(0);
+  const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
+  const [shareProductModalVisible, setShareProductModalVisible] = useState(false);
+  const [selectedUsers, setSelectedUsers] = useState<
+    Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
+  >([]);
   // Query for product details
   const {
     data: productData,
@@ -84,6 +111,9 @@ const ProductDetailScreen = ({ route }: any) => {
     productId,
     gcTime: 0,
   });
+
+  const bookmarkCount = productData?.product?.bookmarkedBy?.length ?? 0;
+  const shareCount = productData?.product?.sharedBy?.length ?? 0;
 
   // Handle success side effects (replaces onSuccess callback)
   useEffect(() => {
@@ -180,10 +210,73 @@ const ProductDetailScreen = ({ route }: any) => {
       setIsWishlist(isInWishlist);
     }
 
+    const serverBookmarkFlag = Boolean(
+      (productData as any)?.product?.isBookmarked ??
+        (productData as any)?.product?.bookmarkDetails?.isBookmarked
+    );
+    setIsProductBookmarked(serverBookmarkFlag);
+
     return () => {
       isMounted.current = false;
     };
-  }, [selectedVariant]);
+  }, [productData, selectedVariant]);
+
+  const handleHeaderBookmark = async () => {
+    const currentProductId = productData?.product?._id ?? productId;
+    if (!currentProductId) return;
+    if (addBookmarkMutation.isPending || removeBookmarkMutation.isPending) return;
+
+    try {
+      if (isProductBookmarked) {
+        await removeBookmarkMutation.mutateAsync({
+          entity: currentProductId,
+          entityType: 'product',
+        });
+        setIsProductBookmarked(false);
+        toast.success('Removed from bookmarks');
+        return;
+      }
+
+      await addBookmarkMutation.mutateAsync({
+        entity: currentProductId,
+        entityType: 'product',
+      });
+      setIsProductBookmarked(true);
+      toast.success('Bookmarked');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
+  };
+
+  const openShareUsersModal = () => {
+    const currentProductId = productData?.product?._id ?? productId;
+    if (!currentProductId) {
+      toast.error('Unable to share this product right now');
+      return;
+    }
+    setIsShareUserListVisible(true);
+  };
+
+  const shareProduct = async () => {
+    if (shareProductMutation.isPending) return;
+    const receiver = selectedUsers[0]?._id;
+    const currentProductId = productData?.product?._id ?? productId;
+    if (!receiver || !currentProductId) return;
+
+    setShareProductModalVisible(false);
+    setIsShareUserListVisible(false);
+
+    try {
+      await shareProductMutation.mutateAsync({
+        productId: currentProductId,
+        receiver,
+      });
+      setSelectedUsers([]);
+      toast.success('Product shared');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
+  };
   const handleAddToCart = async () => {
     if (!selectedVariant) {
       toast.error('Please select a variant', {
@@ -546,8 +639,6 @@ const ProductDetailScreen = ({ route }: any) => {
               navigation.navigate('ProductDetailScreen', { item });
             }}
             setModalVisible={() => {
-              // Navigate to ProductDetailScreen instead of using modal
-              // since ProductDetail doesn't have variants/shop structure
               navigation.navigate('ProductDetailScreen', { item });
             }}
           />
@@ -623,6 +714,32 @@ const ProductDetailScreen = ({ route }: any) => {
                 >
                   <CartBagIcon />
                 </TouchableOpacity>
+              </View>
+            </View>
+            <View className="absolute right-4 bottom-4 items-center gap-3 z-10">
+              <View className="items-center">
+                <TouchableOpacity
+                  onPress={openShareUsersModal}
+                  className="rounded-full p-3 bg-black/50"
+                  activeOpacity={0.8}
+                >
+                  <AntIcon name="sharealt" size={20} color="#ffffff" />
+                </TouchableOpacity>
+                <Text className="text-white text-xs mt-1">{shareCount}</Text>
+              </View>
+              <View className="items-center">
+                <TouchableOpacity
+                  onPress={handleHeaderBookmark}
+                  className="rounded-full p-3 bg-black/50"
+                  activeOpacity={0.8}
+                >
+                  <FontAwesome
+                    name={isProductBookmarked ? 'bookmark' : 'bookmark-o'}
+                    size={20}
+                    color={'#ffffff'}
+                  />
+                </TouchableOpacity>
+                <Text className="text-white text-xs mt-1">{bookmarkCount}</Text>
               </View>
             </View>
           </View>
@@ -773,7 +890,7 @@ const ProductDetailScreen = ({ route }: any) => {
 
           {/* Reviews with Videos */}
           <View className="px-4 py-2 border-t border-gray-200">
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => setShowReviews(!showReviews)}
               className="flex-row items-center justify-between mb-3"
               activeOpacity={0.7}
@@ -785,41 +902,42 @@ const ProductDetailScreen = ({ route }: any) => {
                 <Text className="font-bold text-lg">{averageRating}</Text>
                 <AntIcon name="star" size={18} color="#ffc859" style={{ marginLeft: 2 }} />
                 <Text className="text-gray-500 ml-1">({totalReviewsCount})</Text>
-                <AntIcon 
-                  name={showReviews ? "up" : "down"} 
-                  size={16} 
-                  color="#000" 
-                  style={{ marginLeft: 8 }} 
+                <AntIcon
+                  name={showReviews ? 'up' : 'down'}
+                  size={16}
+                  color="#000"
+                  style={{ marginLeft: 8 }}
                 />
               </View>
             </TouchableOpacity>
-            
-            {showReviews && (isReviewsLoading ? (
-              <View className="py-4 items-center">
-                <Text className="text-gray-500">Loading reviews...</Text>
-              </View>
-            ) : allReviews.length === 0 ? (
-              <View className="py-4 items-center">
-                <Text className="text-gray-500">No reviews yet</Text>
-              </View>
-            ) : (
-              <FlatList
-                horizontal
-                data={allReviews}
-                keyExtractor={item => item._id}
-                showsHorizontalScrollIndicator={false}
-                onEndReached={() => hasMoreReviews && fetchNextReviews()}
-                onEndReachedThreshold={0.5}
-                renderItem={({ item }) => (
-                  <ReviewItem
-                    review={item}
-                    onPress={(postId) => {
-                      navigation.navigate('FeedDetailView', { postId });
-                    }}
-                  />
-                )}
-              />
-            ))}
+
+            {showReviews &&
+              (isReviewsLoading ? (
+                <View className="py-4 items-center">
+                  <Text className="text-gray-500">Loading reviews...</Text>
+                </View>
+              ) : allReviews.length === 0 ? (
+                <View className="py-4 items-center">
+                  <Text className="text-gray-500">No reviews yet</Text>
+                </View>
+              ) : (
+                <FlatList
+                  horizontal
+                  data={allReviews}
+                  keyExtractor={item => item._id}
+                  showsHorizontalScrollIndicator={false}
+                  onEndReached={() => hasMoreReviews && fetchNextReviews()}
+                  onEndReachedThreshold={0.5}
+                  renderItem={({ item }) => (
+                    <ReviewItem
+                      review={item}
+                      onPress={postId => {
+                        navigation.navigate('FeedDetailView', { postId });
+                      }}
+                    />
+                  )}
+                />
+              ))}
           </View>
 
           {/* Tabs and Products Section */}
@@ -841,6 +959,30 @@ const ProductDetailScreen = ({ route }: any) => {
           {/* Rest of your existing UI components */}
         </View>
       </ScrollView>
+
+      <SelectUserBottomModal
+        selectedUsers={selectedUsers}
+        setSelectedUsers={setSelectedUsers}
+        isVisible={isShareUserListVisible}
+        setIsVisible={setIsShareUserListVisible}
+        setSharePostModal={setShareProductModalVisible}
+        SharePostModal={() => (
+          <Modal
+            isVisible={shareProductModalVisible}
+            backdropOpacity={0.1}
+            onSwipeComplete={() => setShareProductModalVisible(false)}
+            swipeDirection={['down']}
+            onBackdropPress={() => setShareProductModalVisible(false)}
+            style={styles.shareModal}
+          >
+            <View style={styles.shareModalContent}>
+              <Pressable className="bg-black w-[70%] rounded-lg" onPress={shareProduct}>
+                <Text style={styles.shareButtonText}>Share</Text>
+              </Pressable>
+            </View>
+          </Modal>
+        )}
+      />
 
       {/* Bottom Buttons */}
       <View className="flex-row p-4 border-t border-gray-200 absolute bottom-0 left-0 right-0 bg-white">
@@ -886,3 +1028,27 @@ const ProductDetailScreen = ({ route }: any) => {
 };
 
 export default ProductDetailScreen;
+
+const styles = StyleSheet.create({
+  shareModal: {
+    justifyContent: 'flex-end',
+    margin: 0,
+  },
+  shareModalContent: {
+    backgroundColor: 'white',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 25,
+    borderColor: 'rgba(0, 0, 0, 0.1)',
+  },
+  shareButtonText: {
+    fontSize: 14,
+    fontWeight: '400',
+    padding: 10,
+    textAlign: 'center',
+    width: '100%',
+    color: 'white',
+  },
+});

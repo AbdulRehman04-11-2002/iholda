@@ -36,13 +36,13 @@ type Categories =
   | { slug: 'restaurant'; name: 'Restaurant' }
   | { slug: 'shopping'; name: 'Shopping' }
   | { slug: 'user'; name: 'People' }
-  | { slug: 'live'; name: 'Live' };
+  | { slug: 'livestreams'; name: 'Live' };
 
 const categories: Categories[] = [
   { slug: 'all', name: 'All' },
   { slug: 'user', name: 'People' },
   { slug: 'video', name: 'Videos' },
-  { slug: 'live', name: 'Live' },
+  { slug: 'livestreams', name: 'Live' },
   { slug: 'shopping', name: 'Shopping' },
   { slug: 'restaurant', name: 'Restaurant' },
 ];

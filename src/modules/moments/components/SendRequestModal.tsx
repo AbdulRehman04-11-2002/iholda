@@ -19,9 +19,10 @@ import JoinLiveModal from './JoinLiveModal';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { MomentsStackParamList } from '../MomentsStackNavigator';
 import Icons from '../../../components/Icons';
-import { setSendRequestList, setUserList } from '../../../store/golive';
+import { setSendRequestList } from '../../../store/golive';
 import socketService from '../../../services/client/Socket';
 import { SOCKET_EVENTS } from '../../../services/socket/events';
+import { buildGetStreamViewersPayload } from '../../../services/socket/live';
 
 interface Props {
   isVisible: boolean;
@@ -47,9 +48,16 @@ export const SendRequestModal = ({
 
   const [sentStatus, setSentStatus] = useState<number[]>([]);
   const { user } = useSelector(userSelector);
+  const [viewers, setViewers] = useState<any[]>([]);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const { sendRequestList } = useSelector((state: any) => state.goLive);
-  const { userList } = useSelector((state: any) => state.goLive);
   const dispatch = useDispatch();
+
+  // Debounce searchText to avoid emitting on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchText.trim()), 400);
+    return () => clearTimeout(timer);
+  }, [searchText]);
 
   const invitCohost = async (receiver: string) => {
     // CORRECTION: Directly set the receiver as a string
@@ -71,18 +79,37 @@ export const SendRequestModal = ({
     console.log('Response:', response);
 
     if (response && receiverName) {
-      const updatedUserList = userList?.map((user: any) => {
-        return user?._id === receiverName ? { ...user, isInvited: true } : user;
-      });
-
-      dispatch(setUserList(updatedUserList));
+      setViewers(prev =>
+        prev.map(v =>
+          v?._id === receiverName ? { ...v, isInvited: true } : v,
+        ),
+      );
       dispatch(setSendRequestList(receiverName));
     }
   };
 
   useEffect(() => {
     return socketService.on(SOCKET_EVENTS.INVITE_COHOST, handleInviteCohost);
-  }, [dispatch, receiverName, userList]);
+  }, [dispatch, receiverName]);
+
+  // --- Fetch stream viewers via socket ---
+  useEffect(() => {
+    if (!isVisible || !channelName || !user?._id) return;
+
+    const handleStreamViewers = (data: any) => {
+      console.log('[get-stream-viewers] response:', JSON.stringify(data));
+      setViewers(data?.viewers ?? []);
+    };
+
+    const unsubscribe = socketService.on(SOCKET_EVENTS.GET_STREAM_VIEWERS, handleStreamViewers);
+
+    socketService.emit(
+      SOCKET_EVENTS.GET_STREAM_VIEWERS,
+      buildGetStreamViewersPayload(channelName, user._id, debouncedSearch),
+    );
+
+    return unsubscribe;
+  }, [isVisible, channelName, user?._id, debouncedSearch]);
 
   const renderItem = useCallback(
     ({ item: e, index }: any) => (
@@ -159,10 +186,17 @@ export const SendRequestModal = ({
             />
           </View>
           <FlatList
-            data={userList}
-            keyExtractor={(_, index) => index.toLocaleString()}
+            data={viewers}
+            keyExtractor={(item, index) => item?._id ?? index.toString()}
             renderItem={renderItem}
             onEndReachedThreshold={0.7}
+            ListEmptyComponent={
+              <View className="flex-1 items-center justify-center mt-10">
+                <Text className="text-[#999] text-[16px] tracking-[0.2px]">
+                  No viewers on your live yet
+                </Text>
+              </View>
+            }
           />
         </View>
       </View>

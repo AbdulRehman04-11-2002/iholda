@@ -1,17 +1,13 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import LinearGradient from 'react-native-linear-gradient';
-
-import { PanGestureHandler } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  useAnimatedGestureHandler,
   useSharedValue,
   useAnimatedStyle,
   withSpring,
   interpolate,
   Extrapolate,
-  interpolateColor,
   runOnJS,
 } from 'react-native-reanimated';
 import { useState } from 'react';
@@ -25,16 +21,18 @@ const SWIPEABLE_DIMENSIONS = BUTTON_HEIGHT * 2 - 2 * BUTTON_PADDING;
 
 const H_WAVE_RANGE = SWIPEABLE_DIMENSIONS + 2 * BUTTON_PADDING;
 const H_SWIPE_RANGE = BUTTON_WIDTH - 2 * BUTTON_PADDING - SWIPEABLE_DIMENSIONS;
-// const AnimatedLinearGradient = Animated.createAnimatedComponent(LinearGradient);
 
 const SwipeButton = ({ onToggle }: any) => {
   // Animated value for X translation
   const X = useSharedValue(0);
   // Toggled State
   const [toggled, setToggled] = useState(false);
+  const toggledRef = useSharedValue(false);
+
   const handleComplete = (isToggled: boolean) => {
     if (isToggled !== toggled) {
       setToggled(isToggled);
+      toggledRef.value = isToggled;
       onToggle(isToggled);
       setTimeout(() => {
         resetSwipe();
@@ -45,16 +43,17 @@ const SwipeButton = ({ onToggle }: any) => {
   const resetSwipe = () => {
     X.value = withSpring(0);
     setToggled(false);
+    toggledRef.value = false;
   };
 
-  // Gesture Handler Events
-  const animatedGestureHandler = useAnimatedGestureHandler({
-    onStart: (_, ctx) => {
-      ctx.completed = toggled;
-    },
-    onActive: (e, ctx) => {
+  // Gesture Handler using new Gesture API
+  const panGesture = Gesture.Pan()
+    .onStart(() => {
+      // nothing needed on start, we read toggledRef in onUpdate
+    })
+    .onUpdate((e) => {
       let newValue;
-      if (ctx.completed) {
+      if (toggledRef.value) {
         newValue = H_SWIPE_RANGE + e.translationX;
       } else {
         newValue = e.translationX;
@@ -63,8 +62,8 @@ const SwipeButton = ({ onToggle }: any) => {
       if (newValue >= 0 && newValue <= H_SWIPE_RANGE) {
         X.value = newValue;
       }
-    },
-    onEnd: () => {
+    })
+    .onEnd(() => {
       if (X.value < BUTTON_WIDTH / 2 - SWIPEABLE_DIMENSIONS / 2) {
         X.value = withSpring(0);
         runOnJS(handleComplete)(false);
@@ -72,8 +71,7 @@ const SwipeButton = ({ onToggle }: any) => {
         X.value = withSpring(H_SWIPE_RANGE);
         runOnJS(handleComplete)(true);
       }
-    },
-  });
+    });
 
   const InterpolateXInput = [0, H_SWIPE_RANGE];
   const AnimatedStyles = {
@@ -89,11 +87,6 @@ const SwipeButton = ({ onToggle }: any) => {
     }),
     swipeable: useAnimatedStyle(() => {
       return {
-        // backgroundColor: interpolateColor(
-        //   X.value,
-        //   [0, BUTTON_WIDTH - SWIPEABLE_DIMENSIONS - BUTTON_PADDING],
-        //   ['#06d6a0', '#fff'],
-        // ),
         transform: [{ translateX: X.value }],
       };
     }),
@@ -116,13 +109,7 @@ const SwipeButton = ({ onToggle }: any) => {
 
   return (
     <Animated.View style={[styles.swipeCont, AnimatedStyles.swipeCont]}>
-      {/* <AnimatedLinearGradient
-        style={[AnimatedStyles.colorWave, styles.colorWave]}
-        colors={['#06d6a0', '#1b9aaa']}
-        start={{x: 0.0, y: 0.5}}
-        end={{x: 1, y: 0.5}}
-      /> */}
-      <PanGestureHandler onGestureEvent={animatedGestureHandler}>
+      <GestureDetector gesture={panGesture}>
         <Animated.View style={[styles.swipeable, AnimatedStyles.swipeable]}>
           <View
             style={{
@@ -144,10 +131,7 @@ const SwipeButton = ({ onToggle }: any) => {
             <AntDesign name="right" color="#000" size={10} />
           </View>
         </Animated.View>
-      </PanGestureHandler>
-      {/* <Animated.Text style={[styles.swipeText, AnimatedStyles.swipeText]}>
-        Swipe Me
-      </Animated.Text> */}
+      </GestureDetector>
       <Animated.View style={[styles.swipeText, AnimatedStyles.swipeText]}>
         <Image
           style={{ marginLeft: -12 }}

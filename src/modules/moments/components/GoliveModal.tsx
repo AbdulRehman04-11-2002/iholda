@@ -13,6 +13,8 @@ type Props = {
   onPressButton?: any;
   onPressButton1?: any;
   onPressSingleButton?: any;
+  buttonColor1?: string;
+  buttonTextColor1?: string;
 };
 
 const GoliveModal = ({
@@ -26,6 +28,8 @@ const GoliveModal = ({
   onPressButton1,
   singleButtonText,
   onPressSingleButton,
+  buttonColor1,
+  buttonTextColor1,
 }: Props) => {
   return (
     <Modal visible={visible} onRequestClose={onClose} transparent>
@@ -57,9 +61,12 @@ const GoliveModal = ({
                   </Text>
                 </Pressable>
                 <Pressable
-                  className={`bg-[#30C04F] rounded-[22px] w-[130px] py-[11px]`}
+                  className={`rounded-[22px] w-[130px] py-[11px]`}
+                  style={{ backgroundColor: buttonColor1 || '#30C04F' }}
                   onPress={onPressButton1}>
-                  <Text className={`text-center text-white font-[700] text-[13px]`}>
+                  <Text
+                    className={`text-center font-[700] text-[13px]`}
+                    style={{ color: buttonTextColor1 || '#FFFFFF' }}>
                     {buttonText1}
                   </Text>
                 </Pressable>

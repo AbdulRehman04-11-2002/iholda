@@ -23,6 +23,7 @@ import AcceptReferenceStackNavigator from '../modules/acceptReference/AcceptRefe
 import SettingsStackNavigator from '../modules/settings/SettingsStackNavigator';
 import FollowersScreen from '../modules/profile/screens/FollowersScreen';
 import RestaurentDetail from '../modules/restaurants/screens/RestaurantDetail';
+import RequestBusinessSent from '../modules/settings/screens/RequestBusinessSent';
 import AddReview from '../modules/restaurants/screens/AddReview';
 import PostReview from '../modules/restaurants/screens/PostReview';
 import { ReviewSuccess } from '../modules/restaurants/screens/ReviewSuccess';
@@ -417,6 +418,11 @@ export default function MainNavigator({ fcmToken }: any) {
             name="RestaurentDetail"
             options={commonOptions}
             component={RestaurentDetail}
+          />
+          <MainStack.Screen
+            name="RequestBusinessSent"
+            options={commonOptions}
+            component={RequestBusinessSent}
           />
           <MainStack.Screen name="AddReview" options={commonOptions} component={AddReview} />
           <MainStack.Screen name="PostReview" options={commonOptions} component={PostReview} />

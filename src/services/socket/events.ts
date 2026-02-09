@@ -29,6 +29,7 @@ export const SOCKET_EVENTS = {
   ACCEPT_LINK_BUSINESS: 'accept-link-business',
   REJECT_LINK_BUSINESS: 'reject-link-business',
   EMOJI_STREAM: 'emoji-stream',
+  GET_STREAM_VIEWERS: 'get-stream-viewers',
 } as const;
 
 export type SocketEventName = (typeof SOCKET_EVENTS)[keyof typeof SOCKET_EVENTS];

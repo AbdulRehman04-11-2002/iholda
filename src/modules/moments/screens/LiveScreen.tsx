@@ -78,6 +78,7 @@ import {
   buildCommentPayload,
   buildJoinStreamPayload,
   buildLikePayload,
+  buildRequestCohostPayload,
 } from '../../../services/socket/live';
 
 const LiveScreen = ({ navigation, route }: any) => {
@@ -126,6 +127,8 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
   const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
   const [isAnimating, setIsAnimating] = useState(false); // State to control visibility
+  const [streamEndedModal, setStreamEndedModal] = useState(false);
+  const streamEndedRef = useRef(false);
   const isJoinedRef = useRef(isJoined);
   isJoinedRef.current = isJoined;
   const didCleanupRef = useRef(false);
@@ -274,7 +277,7 @@ const LiveScreen = ({ navigation, route }: any) => {
         console.log('🚀 ~ agoraEngine.addListener ~ elapsed:', elapsed);
         console.log('🚀 ~ agoraEngine.addListener ~ connection:', connection);
         console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
-        showMessage('Successfully joined the channel: ' + channelName);
+        showMessage('You are now live!');
         joinInFlightRef.current = false;
 
         // Enable video module for both roles (audience still needs to receive video)
@@ -302,14 +305,30 @@ const LiveScreen = ({ navigation, route }: any) => {
         setIsJoined(true);
       });
       agoraEngine.addListener('onUserOffline', (connection, Uid) => {
-        showMessage('Remote user ' + Uid + ' has left the channel');
+        // Find the userAccount for this uid before removing
+        const offlineUser = agoraEngineRef.current?.getUserInfoByUid(Uid);
+        const offlineAccount = offlineUser?.userAccount;
+
         setRemoteUids((prev: any[]) =>
           Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
         );
         setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
+
+        // Remove the offline user from cohost thumbnails immediately
+        if (offlineAccount) {
+          setDataFOrCohost((prev: any) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              cohost: (prev.cohost || []).filter(
+                (ch: any) => ch?.user?._id !== offlineAccount
+              ),
+            };
+          });
+        }
       });
       agoraEngine.addListener('onUserJoined', (connection, Uid) => {
-        showMessage('Remote user ' + Uid + ' has joined');
+        // showMessage('A user has joined the live');
         handleUserJoin(Uid);
       });
       agoraEngine.addListener('onError', (err, msg) => {
@@ -489,7 +508,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       setRemoteUids([]);
       setSelectedRemoteUser(undefined);
       setIsJoined(false);
-      showMessage('Left the channel');
+      showMessage('You have left the live');
 
       // Clean up all socket listeners for this screen
       cleanupSocketListeners();
@@ -556,7 +575,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       console.log('callingcohost');
       socketService.emit(
         SOCKET_EVENTS.REQUEST_FOR_COHOST,
-        buildJoinStreamPayload(channelName, user?._id)
+        buildRequestCohostPayload(channelName, user?._id)
       );
     } catch (error) {
       console.log('🚀 ~ callRequestForCohost ~ error:', error);
@@ -612,8 +631,9 @@ const LiveScreen = ({ navigation, route }: any) => {
     console.log('🚀 ~ handleInviteCohost ~ data:', data);
   };
   const handleRequest = (data: any) => {
-    console.log('🚀 ~ handleInviteCohost ~ data:', data);
-    if (data) {
+    console.log('🚀 ~ handleRequest ~ data:', data);
+    // Only show the "Request Sent" modal to the viewer who requested
+    if (data && isViewer) {
       setRequestSentModal(true);
       setJoinLiveModal(false);
     }
@@ -621,9 +641,51 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   const handleJoinStream = async (data: any) => {
     try {
-      if (isJoinedRef.current || joinInFlightRef.current) return;
-      // handleUserToken(user)
       console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
+
+      // --- Always normalize & update stream data (cohost list, cowries, etc.) ---
+      const userMap: Record<string, any> = {};
+      (data.activities || []).forEach((a: any) => {
+        if (a?.user?._id) userMap[a.user._id] = a.user;
+      });
+
+      const host = userMap[data.createdBy] || { _id: data.createdBy };
+
+      const seenCohostIds = new Set<string>();
+      const cohost = (data.coHosts || []).reduce((acc: any[], ch: any) => {
+        const uid = ch.user;
+        if (!uid || seenCohostIds.has(uid)) return acc;
+        seenCohostIds.add(uid);
+        acc.push({
+          ...ch,
+          user: userMap[uid] || { _id: uid },
+        });
+        return acc;
+      }, []);
+
+      const users = (data.activities || [])
+        .filter((a: any) => a.type === 'join' && a.user?._id)
+        .map((a: any) => a.user);
+
+      setDataFOrCohost({ ...data, host, cohost, users });
+
+      const cowriesMap: Record<string, number> = {};
+      if (data?.createdBy) {
+        cowriesMap[data.createdBy] = data.cowriesCount || 0;
+      }
+      (data?.coHosts || []).forEach((ch: any) => {
+        if (ch?.user) {
+          cowriesMap[ch.user] = ch.cowriesCount ?? 0;
+        }
+      });
+
+      console.log('Cowries count mapping:', cowriesMap);
+      setHostId(data?.createdBy);
+      setCowriesData(cowriesMap);
+
+      // --- Skip Agora setup if already joined (e.g. data update after becoming cohost) ---
+      if (isJoinedRef.current || joinInFlightRef.current) return;
+
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
         const response = await agoraTokenMutation.mutateAsync({
@@ -632,16 +694,12 @@ const LiveScreen = ({ navigation, route }: any) => {
           userId: user?._id,
         });
         setupVideoSDKEngineAndJoin(response?.data?.token);
-        // Request initial activities and menu
         socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
       }
-
-      setDataFOrCohost(data);
 
       if (isViewer) {
         const token = getEffectiveAgoraToken();
         if (!token) {
-          // As a fallback, fetch a viewer token if the navigation flow didn't provide it.
           const response = await agoraTokenMutation.mutateAsync({
             channelName: channelName,
             role: 'subscriber',
@@ -652,34 +710,43 @@ const LiveScreen = ({ navigation, route }: any) => {
           setupVideoSDKEngineAndJoin(token);
         }
         socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
-
-        // Request menu display
       }
-      let cowriesMap = {};
-
-      if (data?.createdBy && data?.cowriesCount !== 0) {
-        cowriesMap[data?.createdBy] = data.cowriesCount; // Add host's ID and cowries count
-      }
-      const cohosts = data?.coHosts || []; // Handle case where cohost array is empty
-      cohosts.forEach((cohost: any) => {
-        if (cohost?._id && cohost?.cowriesCount !== undefined) {
-          cowriesMap[cohost._id] = cohost.cowriesCount; // Add cohost's ID and cowries count
-        } else if (cohost?._id) {
-          cowriesMap[cohost._id] = 0; // If cowries count is not available, set to 0
-        }
-      });
-      console.log('Cowries count mapping:', cowriesMap);
-      setHostId(data?.createdBy);
-      setCowriesData(cowriesMap);
     } catch (error) {
       console.log('🚀 ~ handleJoinStream ~ error:', error);
     }
   };
   const handleLeaveStream = (data: any) => {
     console.log(data, 'handleleaveStream');
+
+    // Normalize data the same way handleJoinStream does
+    const userMap: Record<string, any> = {};
+    (data?.activities || []).forEach((a: any) => {
+      if (a?.user?._id) userMap[a.user._id] = a.user;
+    });
+    const host = userMap[data?.createdBy] || { _id: data?.createdBy };
+    const seenCohostIds = new Set<string>();
+    const cohost = (data?.coHosts || []).reduce((acc: any[], ch: any) => {
+      const uid = ch.user;
+      if (!uid || seenCohostIds.has(uid)) return acc;
+      seenCohostIds.add(uid);
+      acc.push({ ...ch, user: userMap[uid] || { _id: uid } });
+      return acc;
+    }, []);
+    const users = (data?.activities || [])
+      .filter((a: any) => a.type === 'join' && a.user?._id)
+      .map((a: any) => a.user);
+
+    setDataFOrCohost({ ...data, host, cohost, users });
+
+    // If the viewer receives a leave-stream event (host left), show the ended modal
+    if (isViewer && !streamEndedRef.current) {
+      streamEndedRef.current = true;
+      setStreamEndedModal(true);
+      return;
+    }
+
     // Treat leave-stream as a signal that the stream is no longer available
     void leave({ navigateBack: true });
-    setDataFOrCohost(data);
   };
 
   const emojiMap = {
@@ -731,6 +798,13 @@ const LiveScreen = ({ navigation, route }: any) => {
     const { data, message, statusCode } = response;
     console.log('🚀 ~ handleEndStream ~ message:', message);
 
+    // For viewers: show a "session ended" modal instead of silently navigating away
+    if (isViewer) {
+      streamEndedRef.current = true;
+      setStreamEndedModal(true);
+      return;
+    }
+
     if (message === 'Stream ended') {
       void leave({ navigateBack: true });
     } else if (message === 'Stream left successfully' && data?.users?.includes(user?._id)) {
@@ -751,9 +825,66 @@ const LiveScreen = ({ navigation, route }: any) => {
   //   }
   // };
 
-  const handleAcceptRequest = (data: any) => {
-    if (data) {
+  const handleAcceptRequest = async (data: any) => {
+    console.log('🚀 ~ handleAcceptRequest ~ data:', data);
+    if (!data) return;
+
+    // Close the "Request Sent" modal if open
+    setRequestSentModal(false);
+
+    // Only transition if this user was a viewer (becoming a cohost)
+    if (!isViewer) {
       socketService.emit(SOCKET_EVENTS.JOIN_STREAM, buildJoinStreamPayload(channelName, user?._id));
+      return;
+    }
+
+    try {
+      // Get a publisher token for the cohost role
+      const response = await agoraTokenMutation.mutateAsync({
+        channelName,
+        role: 'publisher',
+        userId: user?._id,
+      });
+
+      const publisherToken = response?.data?.token;
+      if (!publisherToken) {
+        console.log('Failed to get publisher token for cohost');
+        return;
+      }
+
+      // Switch from viewer to cohost
+      setIsViewer(false);
+
+      // Renew token first so the engine has publisher credentials
+      agoraEngineRef.current?.renewToken(publisherToken);
+      latestAgoraTokenRef.current = publisherToken;
+      dispatch(setStreamToken(publisherToken));
+
+      // Switch role to broadcaster
+      agoraEngineRef.current?.setClientRole(ClientRoleType.ClientRoleBroadcaster);
+
+      // Update channel media options to publish camera & mic tracks
+      agoraEngineRef.current?.updateChannelMediaOptions({
+        clientRoleType: ClientRoleType.ClientRoleBroadcaster,
+        publishCameraTrack: true,
+        publishMicrophoneTrack: true,
+        autoSubscribeAudio: true,
+        autoSubscribeVideo: true,
+      });
+
+      // Enable camera and mic for the new cohost
+      agoraEngineRef.current?.enableVideo();
+      agoraEngineRef.current?.enableLocalVideo(true);
+      agoraEngineRef.current?.muteLocalVideoStream(false);
+      agoraEngineRef.current?.muteLocalAudioStream(false);
+      agoraEngineRef.current?.startPreview();
+      setIsCameraEnabled(true);
+      setisMicEnabled(true);
+
+      // Notify the server that this user has joined as cohost
+      socketService.emit(SOCKET_EVENTS.JOIN_STREAM, buildJoinStreamPayload(channelName, user?._id));
+    } catch (error) {
+      console.log('Error transitioning to cohost:', error);
     }
   };
 
@@ -925,7 +1056,7 @@ const LiveScreen = ({ navigation, route }: any) => {
                     <>
                       <View>
                         <Image
-                          source={{ uri: getImageLink(item?.user?.photo?.mediaId) }}
+                          source={{ uri: item?.user?.photo }}
                           className="w-[29.28px] h-[29.28px] rounded-full"
                         />
                         {isViewer && !followed && (
@@ -971,13 +1102,12 @@ const LiveScreen = ({ navigation, route }: any) => {
                 {[...(dataForCohost?.users || []), ...(dataForCohost?.cohost || [])]
                   .slice(0, 2)
                   .map((item: any) => {
-                    console.log('item', dataForCohost);
+                    // users: { _id, photo }, cohost: { user: { _id, photo } }
+                    const photoUri = item?.user?.photo || item?.photo;
                     return (
                       <Image
-                        key={item?._id} // Accessing _id directly from item
-                        source={{
-                          uri: getImageLink(item?.user?.photo?.mediaId || item?.photo?.mediaId),
-                        }} // Accessing photo from item
+                        key={item?._id || item?.user?._id}
+                        source={{ uri: photoUri }}
                         className="w-[25px] h-[25px] rounded-full"
                       />
                     );
@@ -1043,35 +1173,51 @@ const LiveScreen = ({ navigation, route }: any) => {
               <View className="w-full absolute top-0">
                 <ScrollView contentContainerStyle={{ alignItems: 'flex-end' }}>
                   <FlatList
-                    data={[dataForCohost.host].concat(
-                      dataForCohost.cohost?.map((cohost: any) => cohost.user) || []
-                    )}
+                    data={
+                      // Exclude the person currently shown in the main view to avoid
+                      // duplicate RtcSurfaceView uids (Agora only renders one per uid)
+                      [dataForCohost.host].concat(
+                        dataForCohost.cohost?.map((cohost: any) => cohost.user) || []
+                      ).filter((item: any) => {
+                        // The main view shows selectedRemoteUser or current user's own camera
+                        const mainViewUserId = selectedRemoteUser
+                          ? selectedRemoteUser.userAccount
+                          : user?._id;
+                        return item?._id !== mainViewUserId;
+                      })
+                    }
                     keyExtractor={item => item?._id}
+                    extraData={selectedRemoteUser}
                     renderItem={({ item }) => {
-                      const joinedUser = agoraEngineRef.current?.getUserInfoByUserAccount(
-                        item?._id
+                      const remoteEntry = remoteUids?.find(
+                        (r: any) => r?.userAccount === item?._id
                       );
                       const joinedUid =
-                        typeof joinedUser?.uid === 'number'
-                          ? joinedUser.uid
-                          : item?._id === user?._id
+                        item?._id === user?._id
                           ? 0
+                          : typeof remoteEntry?.uid === 'number'
+                          ? remoteEntry.uid
                           : undefined;
-                      console.log('userJoined', item?._id);
-                      const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0; // Default to 0 if ID not found
+                      const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0;
                       return (
                         <TouchableOpacity
                           onPress={() => {
-                            setSelectedRemoteUser(joinedUser);
+                            if (item?._id === user?._id) {
+                              setSelectedRemoteUser(undefined);
+                            } else if (remoteEntry) {
+                              setSelectedRemoteUser(remoteEntry);
+                            }
                             setHostId(item?._id);
-                            console.log(
-                              'userJoined.....',
-                              joinedUser,
-                              selectedRemoteUser,
-                              item?._id
-                            );
                           }}
-                          className={`w-[76.08px] z-40 mt-2 h-[118.4px] rounded-[4px] justify-center items-center border border-gray-300`}
+                          style={{
+                            width: 76,
+                            height: 118,
+                            borderRadius: 4,
+                            overflow: 'hidden',
+                            marginTop: 8,
+                            borderWidth: 1,
+                            borderColor: '#9CA3AF',
+                          }}
                         >
                           {dataForCohost?.host?._id === user?._id && item?._id !== user?._id && (
                             <TouchableOpacity
@@ -1086,21 +1232,19 @@ const LiveScreen = ({ navigation, route }: any) => {
                             </TouchableOpacity>
                           )}
                           {typeof joinedUid === 'number' ? (
-                            <React.Fragment key={joinedUid}>
-                              <RtcSurfaceView
-                                canvas={{ uid: joinedUid }}
-                                className="h-full w-full"
-                              />
-                            </React.Fragment>
+                            <RtcSurfaceView
+                              canvas={{ uid: joinedUid }}
+                              style={{ width: 76, height: 118 }}
+                            />
                           ) : (
-                            <View className="h-full w-full bg-black" />
+                            <View style={{ width: 76, height: 118, backgroundColor: 'black' }} />
                           )}
-                          <View className="flex-row items-center absolute bottom-1">
+                          {/* <View className="flex-row items-center absolute bottom-1" style={{ zIndex: 10 }}>
                             <CowriesSmall />
                             <Text className="text-white text-[10.39px] font-medium">
                               {cowriesCount}
                             </Text>
-                          </View>
+                          </View> */}
                         </TouchableOpacity>
                       );
                     }}
@@ -1290,6 +1434,7 @@ const LiveScreen = ({ navigation, route }: any) => {
           buttonText1="End"
           onPressButton={() => setIsGoLiveModal(false)}
           onPressButton1={() => leave()}
+          buttonColor1="#FF3B30"
         />
         <GoliveModal
           visible={joinLiveModal}
@@ -1298,6 +1443,20 @@ const LiveScreen = ({ navigation, route }: any) => {
           modalText="Your followers will be notified that you are going live"
           singleButtonText="Send Request"
           onPressSingleButton={callRequestForCohost}
+        />
+        <GoliveModal
+          visible={streamEndedModal}
+          onClose={() => {
+            setStreamEndedModal(false);
+            void leave({ navigateBack: true });
+          }}
+          modalHeading="Session Ended"
+          modalText="The host has ended this live session."
+          singleButtonText="OK"
+          onPressSingleButton={() => {
+            setStreamEndedModal(false);
+            void leave({ navigateBack: true });
+          }}
         />
         <RequestSentModal
           visible={requestSentModal}

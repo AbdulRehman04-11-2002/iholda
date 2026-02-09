@@ -4,6 +4,7 @@ import {
   Image,
   ImageBackground,
   Keyboard,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -110,6 +111,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [browseItemsModalVisible, setBrowseItemsModalVisible] = useState(false);
   const [isBrowseModal, setIsBrowseModal] = useState(false);
   const [ProductDetailsModalVisible, setProductDetailsModalVisible] = useState(false);
+  const [isStreamEndedModal, setIsStreamEndedModal] = useState(false);
+  const streamEndedRef = useRef(false);
   const [localUid, setLocalUid] = useState(uid); // Local user UID
   const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
   // const { isViewer }: any = params || {};activ
@@ -156,6 +159,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [hightlightMenu, setHightlightMenu] = useState([]);
   const [cowriesData, setCowriesData] = useState<any>(null);
   const [hostId, setHostId] = useState<any>(null);
+  const hostIdRef = useRef<any>(null);
   const [showMenu, setShowMenu] = useState<any>(null);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
@@ -282,7 +286,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         console.log('🚀 ~ agoraEngine.addListener ~ elapsed:', elapsed);
         console.log('🚀 ~ agoraEngine.addListener ~ connection:', connection);
         console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
-        showMessage('Successfully joined the channel: ' + channelName);
+        showMessage('You are now live!');
         agoraEngine.enableVideo();
         joinInFlightRef.current = false;
 
@@ -307,14 +311,28 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         setIsJoined(true);
       });
       agoraEngine.addListener('onUserOffline', (connection, Uid) => {
-        showMessage('Remote user ' + Uid + ' has left the channel');
+        const offlineUser = agoraEngineRef.current?.getUserInfoByUid(Uid);
+        const offlineAccount = offlineUser?.userAccount;
+
         setRemoteUids((prev: any[]) =>
           Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
         );
         setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
+
+        if (offlineAccount) {
+          setDataFOrCohost((prev: any) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              cohost: (prev.cohost || []).filter(
+                (ch: any) => ch?.user?._id !== offlineAccount
+              ),
+            };
+          });
+        }
       });
       agoraEngine.addListener('onUserJoined', (connection, Uid) => {
-        showMessage('Remote user ' + Uid + ' has joined');
+        // showMessage('A user has joined the live');
         handleUserJoin(Uid);
       });
       agoraEngine.addListener('onError', (err, msg) => {
@@ -495,7 +513,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       setRemoteUids([]);
       setSelectedRemoteUser(undefined);
       setIsJoined(false);
-      showMessage('Left the channel');
+      showMessage('You have left the live');
 
       // Navigate back
       cleanupSocketListeners();
@@ -685,14 +703,60 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleEndStream = (data: any) => {
     console.log('🚀 ~ handleEndStream ~ Stream ended, ', data);
+
+    if (isViewer) {
+      streamEndedRef.current = true;
+      setIsStreamEndedModal(true);
+      return;
+    }
+
     void leave({ navigateBack: true });
   };
 
   const handleJoinStream = async (data: any) => {
-    console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
+    console.log('🚀 ~ handleJoinStream ~ data:', data);
     try {
+      // --- Always normalize & update stream data (cohost list, cowries, etc.) ---
+      const userMap: Record<string, any> = {};
+      (data.activities || []).forEach((a: any) => {
+        if (a?.user?._id) userMap[a.user._id] = a.user;
+      });
+
+      const host = userMap[data.createdBy] || { _id: data.createdBy };
+
+      const seenCohostIds = new Set<string>();
+      const cohost = (data.coHosts || []).reduce((acc: any[], ch: any) => {
+        const uid = ch.user;
+        if (!uid || seenCohostIds.has(uid)) return acc;
+        seenCohostIds.add(uid);
+        acc.push({ ...ch, user: userMap[uid] || { _id: uid } });
+        return acc;
+      }, []);
+
+      const users = (data.activities || [])
+        .filter((a: any) => a.type === 'join' && a.user?._id)
+        .map((a: any) => a.user);
+
+      setDataFOrCohost({ ...data, host, cohost, users });
+
+      const cowriesMap: Record<string, number> = {};
+      if (data?.createdBy) {
+        cowriesMap[data.createdBy] = data.cowriesCount || 0;
+      }
+      (data?.coHosts || []).forEach((ch: any) => {
+        if (ch?.user) {
+          cowriesMap[ch.user] = ch.cowriesCount ?? 0;
+        }
+      });
+
+      console.log('Cowries count mapping:', cowriesMap);
+      console.log('data', data);
+      setHostId(data?.createdBy);
+      hostIdRef.current = data?.createdBy;
+      setCowriesData(cowriesMap);
+
+      // --- Skip Agora setup if already joined (e.g. data update after becoming cohost) ---
       if (isJoinedRef.current || joinInFlightRef.current) return;
-      // handleUserToken(user)
 
       if (!isViewer) {
         console.log('Valid token received, setting up Agora with token');
@@ -702,12 +766,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           userId: user?._id,
         });
         setupVideoSDKEngineAndJoin(response?.data?.token);
-        // Request initial activities and menu
         socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
         socketService.emit(SOCKET_EVENTS.DISPLAY_MENU, buildChannelPayload(channelName));
       }
-
-      setDataFOrCohost(data);
 
       if (isViewer) {
         const token = getEffectiveAgoraToken();
@@ -722,26 +783,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           setupVideoSDKEngineAndJoin(token);
         }
         socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
-
-        // Request menu display
         socketService.emit(SOCKET_EVENTS.DISPLAY_MENU, buildChannelPayload(channelName));
       }
-      let cowriesMap = {};
-
-      if (data?.createdBy && data?.cowriesCount !== 0) {
-        cowriesMap[data?.createdBy] = data.cowriesCount; // Add host's ID and cowries count
-      }
-      const cohosts = data?.coHosts || []; // Handle case where cohost array is empty
-      cohosts.forEach((cohost: any) => {
-        if (cohost?._id && cohost?.cowriesCount !== undefined) {
-          cowriesMap[cohost._id] = cohost.cowriesCount; // Add cohost's ID and cowries count
-        } else if (cohost?._id) {
-          cowriesMap[cohost._id] = 0; // If cowries count is not available, set to 0
-        }
-      });
-      console.log('Cowries count mapping:', cowriesMap);
-      setHostId(data?.createdBy);
-      setCowriesData(cowriesMap);
     } catch (error) {
       console.log('🚀 ~ handleJoinStream ~ error:', error);
     }
@@ -749,8 +792,34 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleLeaveStream = (data: any) => {
     console.log(data, 'handleleaveStream');
+
+    // Normalize data the same way handleJoinStream does
+    const userMap: Record<string, any> = {};
+    (data?.activities || []).forEach((a: any) => {
+      if (a?.user?._id) userMap[a.user._id] = a.user;
+    });
+    const host = userMap[data?.createdBy] || { _id: data?.createdBy };
+    const seenCohostIds = new Set<string>();
+    const cohost = (data?.coHosts || []).reduce((acc: any[], ch: any) => {
+      const uid = ch.user;
+      if (!uid || seenCohostIds.has(uid)) return acc;
+      seenCohostIds.add(uid);
+      acc.push({ ...ch, user: userMap[uid] || { _id: uid } });
+      return acc;
+    }, []);
+    const users = (data?.activities || [])
+      .filter((a: any) => a.type === 'join' && a.user?._id)
+      .map((a: any) => a.user);
+
+    setDataFOrCohost({ ...data, host, cohost, users });
+
+    if (isViewer && !streamEndedRef.current) {
+      streamEndedRef.current = true;
+      setIsStreamEndedModal(true);
+      return;
+    }
+
     void leave({ navigateBack: true });
-    setDataFOrCohost(data);
   };
 
   const handleCowriesStream = (gift: any) => {
@@ -999,12 +1068,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               {[...(dataForCohost?.users || []), ...(dataForCohost?.cohost || [])]
                 ?.slice(0, 2)
                 ?.map((item: any) => {
+                  const photoUri = item?.user?.photo || item?.photo;
                   return (
                     <Image
-                      key={item?._id} // Add a unique key prop if possible
-                      source={{
-                        uri: item?.user?.photo || item?.photo?.mediaId,
-                      }}
+                      key={item?._id || item?.user?._id}
+                      source={{ uri: photoUri }}
                       className="w-[25px] h-[25px] rounded-full"
                     />
                   );
@@ -1062,6 +1130,86 @@ const SellLiveScreen = ({ navigation, route }: any) => {
             >
               <AntDesign name="heart" color="red" size={80} />
             </Animated.View>
+          )}
+          {/* Co-host thumbnails on the right */}
+          {dataForCohost?.cohost?.length > 0 && (
+            <View className="w-full absolute top-0">
+              <ScrollView contentContainerStyle={{ alignItems: 'flex-end' }}>
+                <FlatList
+                  data={
+                    [dataForCohost.host].concat(
+                      dataForCohost.cohost?.map((cohost: any) => cohost.user) || []
+                    ).filter((item: any) => {
+                      const mainViewUserId = selectedRemoteUser
+                        ? selectedRemoteUser.userAccount
+                        : user?._id;
+                      return item?._id !== mainViewUserId;
+                    })
+                  }
+                  keyExtractor={item => item?._id}
+                  extraData={selectedRemoteUser}
+                  renderItem={({ item }) => {
+                    const remoteEntry = remoteUids?.find(
+                      (r: any) => r?.userAccount === item?._id
+                    );
+                    const joinedUid =
+                      item?._id === user?._id
+                        ? 0
+                        : typeof remoteEntry?.uid === 'number'
+                        ? remoteEntry.uid
+                        : undefined;
+                    const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0;
+                    return (
+                      <TouchableOpacity
+                        onPress={() => {
+                          if (item?._id === user?._id) {
+                            setSelectedRemoteUser(undefined);
+                          } else if (remoteEntry) {
+                            setSelectedRemoteUser(remoteEntry);
+                          }
+                          setHostId(item?._id);
+                        }}
+                        style={{
+                          width: 76,
+                          height: 118,
+                          borderRadius: 4,
+                          overflow: 'hidden',
+                          marginTop: 8,
+                          borderWidth: 1,
+                          borderColor: '#9CA3AF',
+                        }}
+                      >
+                        {dataForCohost?.host?._id === user?._id && item?._id !== user?._id && (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setRemoveGuest(true);
+                              setRemoveGuestId(item);
+                            }}
+                            className="w-[15.64px] h-[15.64px] z-50 justify-center items-center absolute left-0 -top-1 border-[1.17px] border-[#292D32] bg-[#D9D9D9] rounded-full"
+                          >
+                            <View className="w-[6.26px] border-[1.17px] border-[#292D32]" />
+                          </TouchableOpacity>
+                        )}
+                        {typeof joinedUid === 'number' ? (
+                          <RtcSurfaceView
+                            canvas={{ uid: joinedUid }}
+                            style={{ width: 76, height: 118 }}
+                          />
+                        ) : (
+                          <View style={{ width: 76, height: 118, backgroundColor: 'black' }} />
+                        )}
+                        <View className="flex-row items-center absolute bottom-1" style={{ zIndex: 10 }}>
+                          <CowriesSmall />
+                          <Text className="text-white text-[10.39px] font-medium">
+                            {cowriesCount}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  }}
+                />
+              </ScrollView>
+            </View>
           )}
           {isSeller && (
             <ProductsVerticalList
@@ -1259,6 +1407,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         onPressButton1={() => {
           leave();
         }}
+        buttonColor1="#FF3B30"
       />
       <FoodProductModal
         foodData={allMenus}
@@ -1280,6 +1429,18 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         setIsVisibleSendFruit={setIsVisibleSendFruit}
         cowriesValue={cowriesCount ? cowriesCount : 0}
         handleCowriesStream={handleCowriesStream}
+      />
+
+      <GoliveModal
+        visible={isStreamEndedModal}
+        onClose={() => setIsStreamEndedModal(false)}
+        modalHeading="Stream Ended"
+        modalText="The host has ended this live broadcast"
+        singleButtonText="OK"
+        onPressSingleButton={() => {
+          setIsStreamEndedModal(false);
+          void leave({ navigateBack: true });
+        }}
       />
     </ImageBackground>
   );

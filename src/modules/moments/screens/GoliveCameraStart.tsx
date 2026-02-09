@@ -390,26 +390,30 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
               <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
             </TouchableOpacity>
           )}
-          <View className="flex-row items-center gap-4 mt-1">
+          <View className="flex-row items-center mt-1">
             <TouchableOpacity
+              activeOpacity={0.7}
+              hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+              className="px-4 py-2"
               onPress={() => {
                 setActiveButton('Casual');
               }}
             >
-              <Text className={`text-white ${activeButton === 'Casual' && 'text-[#383838]'}`}>
+              <Text className={`text-[18px] font-medium ${activeButton === 'Casual' ? 'text-white' : 'text-[#383838]'}`}>
                 Casual
               </Text>
             </TouchableOpacity>
             <View className="h-[15px] w-[2px] bg-white" />
             <TouchableOpacity
+              activeOpacity={0.7}
+              hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+              className="px-4 py-2"
               onPress={() => {
-                // setIsVisibleSellLiveModal(true);
-                // setCreatorModal(true);
                 setActiveButton('Sell');
                 getAllLinkedSTore();
               }}
             >
-              <Text className={`text-white ${activeButton === 'Sell' && 'text-[#383838]'}`}>
+              <Text className={`text-[18px] font-medium ${activeButton === 'Sell' ? 'text-white' : 'text-[#383838]'}`}>
                 Sell
               </Text>
             </TouchableOpacity>

@@ -22,22 +22,20 @@ const Comments = ({ item, commentsReply }: any) => {
       onLongPress={() => pinComment(item)}
       onPress={() => commentsReply(item?.userName)}>
       <View className="py-2">
-        <View className="flex-row gap-2">
+        <View className="flex-row items-start gap-2">
           <Image
             className={`w-8 h-8 ${item?.slogan !== 'Liked the live' && 'rounded-full'}`}
             resizeMode="contain"
-            source={{ uri: getImageLink(item?.user?.photo?.mediaId) }}
+            source={{ uri: item?.user?.photo }}
           />
-          <View className="mt-3 justify-center gap-1">
-            <View
-              className={`mt-[6px] text-[12px] ${
-                item?.slogan && 'text-[16px] mt-0'
-              } flex-row items-center`}>
-              <Text className={`${item?.user._id === user?._id ? 'text-green-500' : 'text-white'}`}>
+          <View className="flex-1 justify-center">
+            <View className="flex-row items-center">
+              <Text className={`text-[13px] font-semibold ${item?.user._id === user?._id ? 'text-green-500' : 'text-white'}`}>
                 {item?.user._id === user?._id ? 'You' : item?.user.userName}
-                {'  '}
-                {item?.slogan && <Text className="text-gray-400 text-[12px]">{item?.slogan}</Text>}
               </Text>
+              {item?.slogan && (
+                <Text className="text-gray-400 text-[12px] ml-2">{item?.slogan}</Text>
+              )}
               {pinnedComment?.user._id === item?.user._id && (
                 <TouchableOpacity
                   onPress={unpinComment}
@@ -49,8 +47,8 @@ const Comments = ({ item, commentsReply }: any) => {
             </View>
             {item?.text && (
               <Text
-                className={`text-[12px] ${
-                  item?.user._id === user?._id ? 'text-green-500 ' : 'text-white '
+                className={`text-[12px] mt-1 ${
+                  item?.user._id === user?._id ? 'text-green-500' : 'text-white'
                 }`}>
                 {item.text}
               </Text>

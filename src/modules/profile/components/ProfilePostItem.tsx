@@ -9,7 +9,6 @@ import Favourite from '../../../../assets/svg/Favourite';
 import { toast } from 'sonner-native';
 
 type Props = {
-  sendData?: boolean;
   index: number;
   activeIndex: number;
   item: any;
@@ -17,7 +16,7 @@ type Props = {
   userName?: string;
 };
 
-const ProfilePostItem = ({ user, item, sendData, activeIndex, userName }: Props) => {
+const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
   const navigation = useNavigation(); // Use navigation hook
   console.log('Rendering ProfilePostItem with item:', item, 'and activeIndex:', activeIndex);
   const firstImageValue = (imageField: any): string | undefined => {
@@ -226,37 +225,44 @@ const ProfilePostItem = ({ user, item, sendData, activeIndex, userName }: Props)
       </TouchableOpacity>
     );
   }
-
-  // Existing logic for other tabs (activeIndex === 0 or other values)
-  const userQuiz = item?.post?.userQuiz ?? item?.userQuiz;
   const met = item?.post?.met ?? item?.met;
-
   const metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
-
   const isMet = item?.met?._id;
-  const isQuizUserdata = userQuiz !== undefined && typeof userQuiz?.users[0] !== 'string';
-
-  const quizUsers = isQuizUserdata ? userQuiz?.users?.map((el: any) => ({ user: el })) : [];
   const metUsers = isMet ? met?.users.map((el: any) => ({ user: el })) : [];
 
-  const users = isMet
+  const rawUsers = isMet
     ? metUsers
-    : isQuizUserdata
-    ? quizUsers
     : item?.users
     ? item?.users
     : [{ user: item?.user || item?.entityDetails?.user }];
 
-  const otherUser = users.find((e: any) => e?.user?._id !== user?._id);
+  const normalizeUserEntry = (entry: any) => {
+    if (!entry) return null;
+    if (entry.user) return entry;
+    if (typeof entry === 'string') return { user: { _id: entry } };
+    return { user: entry };
+  };
+
+  const users = Array.isArray(rawUsers)
+    ? rawUsers.map(normalizeUserEntry).filter(Boolean)
+    : [normalizeUserEntry(rawUsers)].filter(Boolean);
+
+  const otherUser =
+    users.find((e: any) => e?.user?._id && e?.user?._id !== user?._id) ??
+    users.find((e: any) => e?.user?._id !== user?._id) ??
+    users[0];
 
   const media = item?.entityDetails?.media ?? item?.media;
 
   // Handle navigation for moments tab
   const handleNavigation = () => {
     if (activeIndex === 0) {
-      // Navigate to FeedDetailView for moments tab
-      console.log('Navigating to FeedDetailView with postId:', item?._id ?? item?.post?._id);
-      const targetPostId = item?._id ?? item?.post?._id ?? item?.entityDetails?._id;
+      const targetPostId = item?._id;
+      if (targetPostId) navigation.navigate('FeedDetailView', { postId: targetPostId });
+      return;
+    }
+    if (activeIndex === 1) {
+      const targetPostId = item?.post?._id;
       if (targetPostId) navigation.navigate('FeedDetailView', { postId: targetPostId });
     }
   };
@@ -316,7 +322,7 @@ const ProfilePostItem = ({ user, item, sendData, activeIndex, userName }: Props)
             <View className="rounded-full border-[1px] border-white mr-1">
               <Image
                 source={{
-                  uri: otherUser?.user.photo ?? '',
+                  uri: otherUser?.user?.photo ?? '',
                 }}
                 className="rounded-full h-6 w-6 "
               />
@@ -327,7 +333,7 @@ const ProfilePostItem = ({ user, item, sendData, activeIndex, userName }: Props)
             className={text({ type: 'b10', class: 'text-white ' })}
             style={{ fontWeight: '700' }}
           >
-            with {otherUser?.user?.userName}
+            with {otherUser?.user?.userName ?? 'User'}
           </Text>
         </View>
       ) : null}

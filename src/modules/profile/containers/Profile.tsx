@@ -20,12 +20,10 @@ interface Props {
   followers: string;
   cp: string;
   metPeople: string;
-  onPressMet?: any;
   metsUserId?: string;
   userName?: string;
   description: string;
   otherUser?: any;
-  onPressProductDetail?: any;
   lastcp?: string;
 }
 
@@ -34,11 +32,9 @@ const Profile = ({
   metPeople = '19 people',
   cp = '0',
   metsUserId,
-  onPressMet,
   userName,
   description,
   otherUser,
-  onPressProductDetail,
   lastcp,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -183,13 +179,10 @@ const Profile = ({
       renderItem={({ item, index }) => (
         <ProfilePostItem
           activeIndex={activeIndex}
-          sendData={activeIndex === 0 || activeIndex === 3}
           user={!otherUser ? user : { _id: metsUserId }}
-          onPress={onPressMet}
           item={item}
           index={index}
           userName={activeIndex === 2 ? userName : undefined}
-          onPressProductDetail={onPressProductDetail}
         />
       )}
     />

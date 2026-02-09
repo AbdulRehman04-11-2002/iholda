@@ -189,6 +189,7 @@ const FeedItem = ({
   const [AppleCount, setAppleCount] = useState(0);
   const videoPausedRef = useRef(videoPaused);
   videoPausedRef.current = videoPaused;
+  const videoTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bookmarkMutation = useFeedBookmarkMutation();
   const unbookmarkMutation = useFeedUnbookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
@@ -300,11 +301,37 @@ const FeedItem = ({
     if (videoPausedRef.current) pauseAudio();
     else resumeAudio();
   };
-  const onPress = (video: boolean) => {
-    const singlePress = video ? onVideoSingleTap : onSingleTap;
 
-    debounce(singlePress, onDoubleTap);
+  const onVideoTap = () => {
+    if (videoTapTimeoutRef.current) {
+      clearTimeout(videoTapTimeoutRef.current);
+      videoTapTimeoutRef.current = null;
+      onDoubleTap();
+      return;
+    }
+
+    onVideoSingleTap();
+    videoTapTimeoutRef.current = setTimeout(() => {
+      videoTapTimeoutRef.current = null;
+    }, TIMEOUT);
   };
+
+  const onPress = (video: boolean) => {
+    if (video) {
+      onVideoTap();
+      return;
+    }
+    debounce(onSingleTap, onDoubleTap);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (videoTapTimeoutRef.current) {
+        clearTimeout(videoTapTimeoutRef.current);
+        videoTapTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   const onClose = () => {
     setIsVisibleCardSheet(false);

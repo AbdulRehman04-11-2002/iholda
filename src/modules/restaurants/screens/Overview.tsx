@@ -40,6 +40,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
 
       const response: any = await linkBusinessMutation.mutateAsync({ businessId: data._id });
       if (response?.statusCode === 200) {
+        setIsLinked(false);
         navigate('RequestBusinessSent', {
           response,
           item,

@@ -45,9 +45,14 @@ class WSService {
   private attachListener(listener: ListenerRegistration) {
     if (!this.socket) return;
 
+    const withLog: EventHandler = (...args) => {
+      console.log(`[socket] on "${listener.event}" data:`, JSON.stringify(args[0]));
+      listener.handler(...args);
+    };
+
     if (listener.once) {
       const wrapped: EventHandler = (...args) => {
-        listener.handler(...args);
+        withLog(...args);
         this.removeListener(listener.event, listener.handler);
       };
       listener.boundHandler = wrapped;
@@ -55,8 +60,8 @@ class WSService {
       return;
     }
 
-    listener.boundHandler = listener.handler;
-    this.socket.on(listener.event, listener.handler);
+    listener.boundHandler = withLog;
+    this.socket.on(listener.event, withLog);
   }
 
   private attachRegisteredListeners() {
@@ -205,6 +210,8 @@ class WSService {
         return;
       }
 
+      console.log(`[socket] emit "${event}" data:`, JSON.stringify(data));
+
       if (ack) {
         this.socket.emit(event, data, ack);
       } else {
@@ -217,7 +224,7 @@ class WSService {
 
   on(event: string, cb: EventHandler) {
     if (!event || typeof cb !== 'function') return () => {};
-
+    
     if (!this.hasListener(event, cb, false)) {
       const listener: ListenerRegistration = {
         event,

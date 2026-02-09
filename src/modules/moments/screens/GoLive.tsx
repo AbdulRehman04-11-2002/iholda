@@ -182,25 +182,30 @@ const GoLive = ({ navigation, route }: any) => {
               )}
             </TouchableOpacity>
           )}
-          <View className="flex-row items-center gap-4 mt-1">
+          <View className="flex-row items-center mt-1">
             <TouchableOpacity
+              activeOpacity={0.7}
+              hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+              className="px-4 py-2"
               onPress={() => {
                 setActiveButton('Casual');
               }}
             >
-              <Text className={`text-[#383838] ${activeButton === 'Casual' && 'text-white'}`}>
+              <Text className={`text-[18px] font-medium ${activeButton === 'Casual' ? 'text-white' : 'text-[#383838]'}`}>
                 Casual
               </Text>
             </TouchableOpacity>
             <View className="h-[15px] w-[2px] bg-white" />
             <TouchableOpacity
+              activeOpacity={0.7}
+              hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+              className="px-4 py-2"
               onPress={() => {
-                // setIsVisibleSellLiveModal(true);
                 setCreatorModal(true);
                 setActiveButton('Sell');
               }}
             >
-              <Text className={`text-[#383838] ${activeButton === 'Sell' && 'text-white'}`}>
+              <Text className={`text-[18px] font-medium ${activeButton === 'Sell' ? 'text-white' : 'text-[#383838]'}`}>
                 Sell
               </Text>
             </TouchableOpacity>

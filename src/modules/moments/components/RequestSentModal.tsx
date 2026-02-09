@@ -1,6 +1,5 @@
-import { Image, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, Pressable, Text, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
-import { text } from '../../../theme/text';
 
 type Props = {
   visible: boolean;
@@ -22,52 +21,48 @@ const RequestSentModal = ({
   onPressButton,
 }: Props) => {
   return (
-    <Modal visible={visible} onRequestClose={onClose} transparent>
+    <Modal visible={visible} onRequestClose={onClose} transparent animationType="fade">
       <View className="flex-1 justify-center items-center px-7 bg-black-o-50">
         <Animated.View
-          className="justify-center items-center p-4 bg-[#fff] rounded-xl py-5 w-full"
+          className="items-center px-5 py-8 bg-white rounded-2xl w-full"
           entering={SlideInDown}>
-          <View className="justify-center items-center gap-7 w-full">
-            <Text className={`text-[22px] text-black font-medium leading-[23px]`}>
-              {modalHeading}
-            </Text>
-            <View className="flex-row justify-center items-center w-full pl-6">
-              <Image
-                source={require('../../../../assets/images/girl-imag-1.png')}
-                className="w-8 h-8 rounded-full relative"
-              />
-              <Image
-                source={require('../../../../assets/images/girl-imag-1.png')}
-                className="w-8 h-8 rounded-full relative right-2"
-              />
-              <Image
-                source={require('../../../../assets/images/girl-imag-1.png')}
-                className="w-8 h-8 rounded-full relative right-4"
-              />
-              <Image
-                source={require('../../../../assets/images/girl-imag-1.png')}
-                className="w-8 h-8 rounded-full relative right-6"
-              />
-            </View>
-            <View>
-              <Text className={`text-[16px] text-black text-center leading-[18.75] font-normal`}>
-                {modalText}
-              </Text>
-              <Text className={`text-[16px] text-black text-center leading-[18.75] font-normal`}>
-                {modalSubText}
-              </Text>
-            </View>
+          <Text className="text-[20px] text-black font-semibold mb-5">
+            {modalHeading}
+          </Text>
 
-            <View className={`flex-row items-center w-full`}>
-              <Pressable
-                className={`bg-[#30C04F] rounded-[22px] w-full py-[11px]`}
-                onPress={onPressButton}>
-                <Text className={`text-center text-white font-[700] text-[13px]`}>
-                  {buttonText}
-                </Text>
-              </Pressable>
-            </View>
+          <View className="flex-row justify-center items-center mb-5">
+            <Image
+              source={require('../../../../assets/images/girl-imag-1.png')}
+              className="w-9 h-9 rounded-full"
+            />
+            <Image
+              source={require('../../../../assets/images/girl-imag-1.png')}
+              className="w-9 h-9 rounded-full -ml-2"
+            />
+            <Image
+              source={require('../../../../assets/images/girl-imag-1.png')}
+              className="w-9 h-9 rounded-full -ml-2"
+            />
+            <Image
+              source={require('../../../../assets/images/girl-imag-1.png')}
+              className="w-9 h-9 rounded-full -ml-2"
+            />
           </View>
+
+          <Text className="text-[15px] text-black text-center leading-[22px] mb-1">
+            {modalText}
+          </Text>
+          <Text className="text-[15px] text-black text-center leading-[22px] mb-6">
+            {modalSubText}
+          </Text>
+
+          <Pressable
+            className="bg-[#30C04F] rounded-[22px] w-full py-3"
+            onPress={onPressButton}>
+            <Text className="text-center text-white font-bold text-[14px]">
+              {buttonText}
+            </Text>
+          </Pressable>
         </Animated.View>
       </View>
     </Modal>

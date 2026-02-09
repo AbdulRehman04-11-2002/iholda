@@ -65,7 +65,6 @@ export const getCountdownRouteParams = (streamType?: string, menuID?: string | n
 
 export const buildJoinStreamPayload = (channelName?: string, userId?: string) => ({
   channel: channelName,
-  channelName,
   userId,
 });
 
@@ -82,4 +81,19 @@ export const buildCommentPayload = (userId?: string, channel?: string, text?: st
 export const buildLikePayload = (userId?: string, channel?: string) => ({
   userId,
   channel,
+});
+
+export const buildRequestCohostPayload = (channelName?: string, userId?: string) => ({
+  channelName,
+  userId,
+});
+
+export const buildGetStreamViewersPayload = (
+  channelName?: string,
+  userId?: string,
+  search?: string,
+) => ({
+  channelName,
+  userId,
+  ...(search ? { search } : {}),
 });

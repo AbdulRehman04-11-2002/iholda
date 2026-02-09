@@ -44,7 +44,7 @@ const ActivityScreen = () => {
   const { channelName } = useSelector((state: any) => state.goLive);
   const [selectedTab, setSelectedTab] = useState(TABS[0]);
   const [isJoinLiveModal, setIsJoinLiveModal] = useState(false);
-  const [liveStreamData, setLiveStreamData] = useState([]);
+  const [liveStreamData, setLiveStreamData] = useState<any[]>([]);
   const [livePage, setLivePage] = useState(1);
   const [isFetchingLive, setIsFetchingLive] = useState(false);
   const [liveHasNextPage, setLiveHasNextPage] = useState(true);
@@ -90,7 +90,7 @@ const ActivityScreen = () => {
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
     useNotificationsInfiniteQuery();
   const agoraTokenMutation = useAgoraTokenMutation();
-
+  console.log(data?.pages, 'notifications data');
   const renderFooter = () => (isFetchingNextPage ? <ActivityIndicator /> : null);
 
   const isMe = id => id === user?._id;
@@ -536,7 +536,16 @@ const ActivityScreen = () => {
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => isViewerLive(item?.liveStream.channelName)}
+                    onPress={() => {
+                      const stream = liveStreamData.find(
+                        (s: any) => s?.createdBy?._id === item?.sender?._id,
+                      );
+                      if (stream) {
+                        isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
+                      } else {
+                        toast.info('This live stream may have ended.');
+                      }
+                    }}
                   />
                 ) : item.type === 'Share-Stream' ? (
                   <CommonActivity
@@ -548,7 +557,16 @@ const ActivityScreen = () => {
                       user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => isViewerLive(item?.liveStream.channelName)}
+                    onPress={() => {
+                      const stream = liveStreamData.find(
+                        (s: any) => s?.createdBy?._id === item?.sender?._id,
+                      );
+                      if (stream) {
+                        isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
+                      } else {
+                        toast.info('This live stream may have ended.');
+                      }
+                    }}
                   />
                 ) : item.type === 'Request-For-Cohost' ? (
                   <CommonActivity

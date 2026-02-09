@@ -31,6 +31,7 @@ type Props = {
   onPressReview: () => void;
   onPressLike: () => void;
   onPressBookmark: () => void;
+  onPressShare?: () => void;
   isLiked: boolean;
   isBookmarked: boolean;
   handleOpenBottomSheet?: any;
@@ -53,6 +54,7 @@ const RestaurantHeader = ({
   isLiked,
   isBookmarked,
   handleOpenBottomSheet,
+  onPressShare,
   restaurantData,
 }: Props) => {
   const headerImageHeight = units.vh * 40;
@@ -153,6 +155,7 @@ const RestaurantHeader = ({
           top={top}
           isCurrentUser={isCurrentUser}
           handleOpenBottomSheet={handleOpenBottomSheet}
+          onPressShare={onPressShare}
         />
       </Animated.View>
       <View className="bg-white">

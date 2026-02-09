@@ -4,10 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import Icon from 'react-native-vector-icons/Feather';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
-import {
-  updateQuantity,
-  removeFromCart,
-} from '../../../store/shopping/shoppingslice';
+import { updateQuantity, removeFromCart } from '../../../store/shopping/shoppingslice';
 import {
   updateDirectPurchaseQuantity,
   removeDirectPurchaseItem,
@@ -330,11 +327,6 @@ const CheckoutScreen = ({ route }) => {
       } else {
         console.log(response, 'responseData');
         // API returned failure status
-        toast.error(
-          typeof response?.message === 'string' && response.message.trim().length
-            ? response.message
-            : 'There was a problem placing your order. Please try again.'
-        );
       }
     } catch (error: any) {
       console.error('Order error:', error);
@@ -417,7 +409,9 @@ const CheckoutScreen = ({ route }) => {
           Price:{(item.price * item.quantity).toLocaleString()}CFA
         </Text>
         <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
-        <Text className={`text-xs mt-4 ${isItemUnavailable(item) ? 'text-red-500' : 'text-green-400'}`}>
+        <Text
+          className={`text-xs mt-4 ${isItemUnavailable(item) ? 'text-red-500' : 'text-green-400'}`}
+        >
           {isItemUnavailable(item) ? 'Out of stock' : 'Still in stock'}
         </Text>
         {/* Quantity controls */}

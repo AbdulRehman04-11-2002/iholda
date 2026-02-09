@@ -86,6 +86,7 @@ export default function MainNavigator({ fcmToken }: any) {
   const navigationRef = useNavigationContainerRef();
   const pendingOtherUserProfileIdRef = React.useRef<string | null>(null);
   const pendingPostIdRef = React.useRef<string | null>(null);
+  const pendingRestaurantIdRef = React.useRef<string | null>(null);
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
@@ -154,6 +155,13 @@ export default function MainNavigator({ fcmToken }: any) {
       return;
     }
 
+    const restaurantId = pendingRestaurantIdRef.current;
+    if (restaurantId) {
+      pendingRestaurantIdRef.current = null;
+      (navigationRef as any).navigate('RestaurentDetail', { shopId: restaurantId });
+      return;
+    }
+
     const otherUserProfileId = pendingOtherUserProfileIdRef.current;
     if (otherUserProfileId) {
       pendingOtherUserProfileIdRef.current = null;
@@ -184,6 +192,12 @@ export default function MainNavigator({ fcmToken }: any) {
     const postId = params['postId'];
     if (postId) {
       pendingPostIdRef.current = postId;
+      tryConsumePendingDeepLinks();
+    }
+
+    const shopId = params['shopId'] || params['restaurantId'] || params['businessId'];
+    if (shopId) {
+      pendingRestaurantIdRef.current = shopId;
       tryConsumePendingDeepLinks();
     }
   };

@@ -18,6 +18,7 @@ type Props = {
   isLiked: boolean;
   isBookmarked: boolean;
   handleOpenBottomSheet?: any;
+  onPressShare?: () => void;
 };
 
 const RestaurantScrolledHeaderRight = ({
@@ -28,10 +29,8 @@ const RestaurantScrolledHeaderRight = ({
   isLiked,
   isBookmarked,
   handleOpenBottomSheet,
+  onPressShare,
 }: Props) => {
-  const navigation = useNavigation();
-  const { user } = useSelector(userSelector);
-
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
       activeY.value >= units.vh * 40 ? units.vh * 40 : activeY.value,
@@ -43,7 +42,8 @@ const RestaurantScrolledHeaderRight = ({
   return (
     <Animated.View
       className="flex-1 items-end pr-6 absolute right-0 bottom-5"
-      style={animatedStyle}>
+      style={animatedStyle}
+    >
       <View className="w-full" style={{ marginTop: units.vh * 3 + top }}>
         <View className="justify-around items-center bottom-0">
           <View style={{ height: units.vh * 2 }} />
@@ -54,7 +54,7 @@ const RestaurantScrolledHeaderRight = ({
             />
           </TouchableOpacity>
           <View style={{ height: units.vh * 2 }} />
-          <TouchableOpacity onPress={handleOpenBottomSheet}>
+          <TouchableOpacity onPress={onPressShare ?? handleOpenBottomSheet}>
             <Icons.ShareIcon />
           </TouchableOpacity>
           <View style={{ height: units.vh * 2 }} />

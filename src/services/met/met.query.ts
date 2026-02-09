@@ -7,6 +7,8 @@ export const useRecentMetsQuery = () =>
   useQuery({
     queryKey: metKeys.recentUsers(),
     queryFn: metApi.getRecentMets,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    gcTime: 5 * 60 * 1000, // 5 minutes
   });
 
 export const useMetSearchAllInfiniteQuery = ({

@@ -3,25 +3,16 @@ import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from 'react-native';
 import { text } from '../../../theme/text';
 import Header from '../../../components/Header/Header';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { useIsFocused } from '@react-navigation/native';
-import { useEffect } from 'react';
 import { useRecentMetsQuery } from '../../../services/met/met.query';
 import { useUpdateMetDiscountMutation } from '../../../services/met/met.mutation';
 
 const DiscountUserSelect = ({ route, navigation }: any) => {
-  const { data, isLoading, refetch } = useRecentMetsQuery();
+  const { data, isLoading } = useRecentMetsQuery();
   const { mutate } = useUpdateMetDiscountMutation();
-  const isFocused = useIsFocused();
-  console.log(data, 'data');
-
-  useEffect(() => {
-    if (isFocused) refetch();
-  }, [isFocused]);
 
   return (
     <ScrollView style={{ backgroundColor: '#fff', paddingTop: 20, paddingHorizontal: 20 }}>
-      <Header showBackIcon title="Select user 2" />
+      <Header showBackIcon title="Select User 2" />
 
       <View className="h-10" />
 

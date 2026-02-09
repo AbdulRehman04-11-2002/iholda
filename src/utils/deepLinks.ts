@@ -25,6 +25,20 @@ export function createUserProfileSchemeLink(
   return `${scheme}://?userId=${encodeURIComponent(userId)}`;
 }
 
+export function createRestaurantAppLink(
+  shopId: string,
+  baseUrl: string = deepLinkConfig.baseUrl
+) {
+  return `${baseUrl}/?shopId=${encodeURIComponent(shopId)}`;
+}
+
+export function createRestaurantSchemeLink(
+  shopId: string,
+  scheme: string = deepLinkConfig.scheme
+) {
+  return `${scheme}://?shopId=${encodeURIComponent(shopId)}`;
+}
+
 export function createPostShareMessage({
   postId,
   baseUrl = deepLinkConfig.baseUrl,
@@ -38,6 +52,24 @@ export function createPostShareMessage({
   const schemeLink = createPostSchemeLink(postId, scheme);
 
   return `Check out this post on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
+}
+
+export function createRestaurantShareMessage({
+  shopId,
+  restaurantName,
+  baseUrl = deepLinkConfig.baseUrl,
+  scheme = deepLinkConfig.scheme,
+}: {
+  shopId: string;
+  restaurantName?: string;
+  baseUrl?: string;
+  scheme?: string;
+}) {
+  const appLink = createRestaurantAppLink(shopId, baseUrl);
+  const schemeLink = createRestaurantSchemeLink(shopId, scheme);
+  const display = restaurantName ? restaurantName : 'this restaurant';
+
+  return `Check out ${display} on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
 }
 
 export function createUserProfileShareMessage({

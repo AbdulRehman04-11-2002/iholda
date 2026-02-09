@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Platform, Share, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -27,6 +27,7 @@ import {
 } from '../../../services/restaurants/restaurants.mutation';
 import { useRestaurantDetailQuery } from '../../../services/restaurants/restaurants.query';
 import { getReviewErrorMessage } from '../../../services/client/error';
+import { createRestaurantShareMessage } from '../../../utils/deepLinks';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { data: userData } = useCurrentUserProfileQuery();
@@ -80,6 +81,21 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const handleCloseBottomSheet = useCallback(() => {
     bottomSheetModalRef.current?.dismiss();
   }, []);
+
+  const shareRestaurantExternally = useCallback(async () => {
+    if (!restaurantData?._id) return;
+    try {
+      await Share.share({
+        message: createRestaurantShareMessage({
+          shopId: restaurantData._id,
+          restaurantName: restaurantData?.name,
+        }),
+      });
+      handleCloseBottomSheet();
+    } catch (error) {
+      console.error('Failed to share restaurant:', error);
+    }
+  }, [handleCloseBottomSheet, restaurantData?._id, restaurantData?.name]);
 
   const dispatch = useDispatch();
 
@@ -174,33 +190,6 @@ const RestaurentDetail = ({ route, navigation }: any) => {
       <Reviews id={restaurantData._id} key={2} />,
     ]?.[index] || [];
 
-  const shareData = [
-    {
-      id: '1',
-      name: 'whatsapp',
-      color: '#0AC332',
-      displayName: 'Whatsapp',
-    },
-    {
-      id: '1',
-      name: 'instagram',
-      color: '#FF000F',
-      displayName: 'Instagram',
-    },
-    {
-      id: '1',
-      name: 'snapchat',
-      color: '#D8C305',
-      displayName: 'Snapchat',
-    },
-    {
-      id: '1',
-      name: 'facebook-square',
-      color: '#0468E5',
-      displayName: 'Facebook',
-    },
-  ];
-
   return (
     <BottomSheetModalProvider>
       <View className="flex-1 bg-white">
@@ -236,6 +225,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
               monthAndYear={joinedMonthAndYear}
               onPressTabItem={onPressTabItem}
               handleOpenBottomSheet={handleOpenBottomSheet}
+              onPressShare={shareRestaurantExternally}
               onPressReview={() => {
                 // navigation.navigate('AddReview', { restaurantId: restaurantData._id });
 
@@ -276,44 +266,6 @@ const RestaurentDetail = ({ route, navigation }: any) => {
             />
           }
         />
-        <View style={{ paddingHorizontal: 8 }}>
-          <BottomSheetModal
-            ref={bottomSheetModalRef}
-            snapPoints={snapPoints}
-            handleIndicatorStyle={{ display: 'none' }}
-            backgroundStyle={{ backgroundColor: '#fff', borderRadius: 12 }}
-          >
-            <View style={{}}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingHorizontal: 20,
-                  paddingBottom: 20,
-                }}
-              >
-                <View />
-                <Text style={{ fontSize: 16, fontWeight: '600', color: 'black' }}>Share to</Text>
-                <TouchableOpacity onPress={handleCloseBottomSheet}>
-                  <Icons.CrossIcon height={20} />
-                </TouchableOpacity>
-              </View>
-              <View className="flex-row items-center flex-wrap justify-between px-[24px] h-full">
-                {shareData.map((item, index) => {
-                  return (
-                    <TouchableOpacity className="ml-[15px] mt-[24px] items-center ">
-                      <FontAwesome name={item.name} color={item.color} size={40} />
-                      <Text className="text-[12px] font-Regular leading-[23] text-black">
-                        {item?.displayName}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          </BottomSheetModal>
-        </View>
         <PastOrder
           isPastOrder={isPastOrder}
           setIsPastOrder={setIsPastOrder}

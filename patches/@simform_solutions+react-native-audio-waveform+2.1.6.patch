@@ -143,4 +143,3 @@ index 6cc4961..bafe4cc 100644
 +        return progressRunnable != null
      }
  }
-

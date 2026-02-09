@@ -18,7 +18,6 @@ import Favourite from '../../../../assets/svg/Favourite';
 import TickCircle from '../../../../assets/svg/TickCircle.svg';
 import Join2SaveModal from '../../auth/screens/Join2SaveModal';
 import { SearchShopping } from '../components/Search/SearchShopping';
-import ProductModal from '../components/Search/ProductModal';
 import { ReviewItem } from '../components/ReviewItem';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
 import { useNavigation } from '@react-navigation/native';
@@ -57,11 +56,6 @@ interface Variant {
 
 interface ProductDetail {
   _id: string;
-  name: string;
-  description: string;
-  brand: string;
-  measurementType: string;
-  measurementUnit: string[];
 }
 
 const ProductDetailScreen = ({ route }: any) => {
@@ -83,15 +77,6 @@ const ProductDetailScreen = ({ route }: any) => {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('recommended');
   const [isJoin2SaveModalVisible, setIsJoin2SaveModalVisible] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [addToCartSuccess, setAddToCartSuccess] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<{
-    _id: string;
-    name: string;
-    description: string;
-    variants: Variant[];
-    shop: string;
-  } | null>(null);
   const [joinToSaveId, setJoinToSaveId] = useState<string | null>(null);
   const [join2SaveGroupData, setJoin2SaveGroupData] = useState<any>(null);
   const [showReviews, setShowReviews] = useState(true);
@@ -299,9 +284,6 @@ const ProductDetailScreen = ({ route }: any) => {
       })
     );
     toast.success('Item added to cart');
-    // Show success feedback
-    setAddToCartSuccess(true);
-    setTimeout(() => setAddToCartSuccess(false), 2000);
 
     // If user is viewing this product from their wishlist, remove it from wishlist after adding to cart.
     if (Wishlist && productData?.wishlist && selectedVariant) {
@@ -638,9 +620,6 @@ const ProductDetailScreen = ({ route }: any) => {
             onPress={() => {
               navigation.navigate('ProductDetailScreen', { item });
             }}
-            setModalVisible={() => {
-              navigation.navigate('ProductDetailScreen', { item });
-            }}
           />
         ))}
       </ScrollView>
@@ -942,11 +921,6 @@ const ProductDetailScreen = ({ route }: any) => {
 
           {/* Tabs and Products Section */}
           <TabsAndProductsSection />
-          <ProductModal
-            visible={modalVisible}
-            onClose={() => setModalVisible(false)}
-            product={selectedProduct}
-          />
           <Join2SaveModal
             productData={productData}
             selectedVariant={selectedVariant}

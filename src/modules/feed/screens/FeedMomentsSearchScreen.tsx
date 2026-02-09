@@ -7,18 +7,14 @@ import {
   TouchableOpacity,
   View,
   RefreshControl,
-  Platform,
 } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
-import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { text } from '../../../theme/text';
 
 import { FeedStackParamList } from '../FeedStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import Ionicons2 from 'react-native-vector-icons/Ionicons';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
@@ -28,7 +24,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import colors from '../../../theme/colors';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { SearchShopping } from '../components/Search/SearchShopping';
-import ProductModal from '../components/Search/ProductModal';
 import Icon from 'react-native-vector-icons/SimpleLineIcons';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
@@ -98,7 +93,6 @@ const FeedMomentsSearchScreen = () => {
   const { user } = useSelector(userSelector);
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
   const isFocused = useIsFocused();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>('');
   const isMe = (id: string) => id === user?._id;
@@ -120,7 +114,8 @@ const FeedMomentsSearchScreen = () => {
     return `${item.firstName || ''} ${item.lastName || ''}`.trim();
   };
 
-  const isRenderableUser = (item: any) => isUserItem(item) && !isMe(item._id) && !!getUserDisplayName(item);
+  const isRenderableUser = (item: any) =>
+    isUserItem(item) && !isMe(item._id) && !!getUserDisplayName(item);
 
   function makePairs(arr: any) {
     if (!arr || !Array.isArray(arr)) return [];
@@ -155,11 +150,11 @@ const FeedMomentsSearchScreen = () => {
     let cancelled = false;
     const getLocation = () =>
       new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
-        Geolocation.getCurrentPosition(
-          position => resolve(position.coords),
-          reject,
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
-        );
+        Geolocation.getCurrentPosition(position => resolve(position.coords), reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+        });
       });
 
     setIsLocating(true);
@@ -306,10 +301,6 @@ const FeedMomentsSearchScreen = () => {
               previousScreen: 'FeedMomentsSearchScreen',
             });
           }}
-          setModalVisible={() => {
-            setSelectedProduct(item);
-            setModalVisible(true);
-          }}
         />
       );
     }
@@ -337,8 +328,8 @@ const FeedMomentsSearchScreen = () => {
         typeof item?.coverImage === 'string'
           ? item.coverImage
           : Array.isArray(item?.photos) && typeof item.photos[0] === 'string'
-            ? item.photos[0]
-            : item?.coverImage;
+          ? item.photos[0]
+          : item?.coverImage;
       return (
         <SearchRestaurant
           name={item.name}
@@ -572,17 +563,14 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const shouldShowLoader = isRestaurantTab
-    ? isTabLoading || isLocating || nearbyRestaurantsQuery.isLoading || nearbyRestaurantsQuery.isFetching
+    ? isTabLoading ||
+      isLocating ||
+      nearbyRestaurantsQuery.isLoading ||
+      nearbyRestaurantsQuery.isFetching
     : initialLoading || isTabLoading || isLoading;
 
   return (
     <View className="bg-white flex-1">
-      <ProductModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        product={selectedProduct}
-      />
-
       <View className="py-[24px] px-[27px] relative flex-row items-center">
         <MaterialIcons
           name="arrow-back-ios"

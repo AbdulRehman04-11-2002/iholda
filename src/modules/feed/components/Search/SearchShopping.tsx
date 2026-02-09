@@ -9,10 +9,9 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 interface Product {
   item: any;
   onPress: () => void;
-  setModalVisible: any;
 }
 
-export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
+export const SearchShopping = ({ item, onPress }: Product) => {
   const dispatch = useDispatch();
 
   // Handle adding to cart
@@ -68,13 +67,6 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
           <Text className="text-xs mr-1">4.0</Text>
           <AntDesign name="star" size={10} color="#FFD700" />
         </View>
-        {/* Search Icon */}
-        <TouchableOpacity
-          className="absolute bottom-2 right-2 p-2 rounded-full"
-          onPress={() => setModalVisible(true)}
-        >
-          <Icon name="search-plus" size={25} color={'#000'} />
-        </TouchableOpacity>
       </View>
 
       {/* Product Details */}

@@ -15,7 +15,6 @@ import Icons from '../../../components/Icons';
 import CartBagIcon from '../../../components/CartBagIcon';
 import useDebouncedValue from '../../../hooks/useDebounce';
 import { SearchShopping } from '../components/Search/SearchShopping';
-import ProductModal from '../components/Search/ProductModal';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
 import colors from '../../../theme/colors';
@@ -27,8 +26,6 @@ const ShoppingSearchScreen = () => {
   const [searchTxt, setSearchTxt] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [isTabLoading, setIsTabLoading] = useState(false);
 
@@ -100,10 +97,6 @@ const ShoppingSearchScreen = () => {
             previousScreen: 'ShoppingSearchScreen',
           })
         }
-        setModalVisible={() => {
-          setSelectedProduct(item);
-          setModalVisible(true);
-        }}
       />
     );
   };
@@ -133,12 +126,6 @@ const ShoppingSearchScreen = () => {
 
   return (
     <View className="bg-white flex-1">
-      <ProductModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        product={selectedProduct}
-      />
-
       <View className="bg-[#055345]">
         <View className="py-[24px] px-2 flex-row items-center">
           {/* Back */}

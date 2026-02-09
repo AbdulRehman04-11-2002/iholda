@@ -1,19 +1,26 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch } from 'react-redux';
 import { toast } from 'sonner-native';
 import { useToggleFriendOrderStatusMutation } from '../../../services/cart/cart.mutation';
 import { useFriendOrdersQuery } from '../../../services/cart/cart.query';
+import {
+  setDirectPurchase,
+  setFriendOrderRequestId,
+  setSelectedUser,
+  setSelectedUserId,
+} from '../../../store/shopping/checkoutslice';
+import type { CartItem } from '../../../store/shopping/shoppingslice';
 
 const BuyRequestScreen = () => {
-  const navigation = useNavigation();
+  const navigation: any = useNavigation();
+  const dispatch = useDispatch();
   const toggleFriendOrderStatusMutation = useToggleFriendOrderStatusMutation();
 
   // Fetch friend order requests data
   const { data, isLoading, isError, refetch } = useFriendOrdersQuery();
 
-  // Function to handle friend order status toggle (accept/reject)
   const handleToggleStatus = async (orderId, status) => {
     try {
       const response: any = await toggleFriendOrderStatusMutation.mutateAsync({
@@ -21,7 +28,13 @@ const BuyRequestScreen = () => {
         status,
       });
 
-      if (response.success) {
+      const ok =
+        response?.status === true ||
+        response?.success === true ||
+        response?.statusCode === 200 ||
+        response?.status === 200;
+
+      if (ok) {
         toast.success(
           status === 'accepted' ? 'Order accepted successfully' : 'Order rejected successfully'
         );
@@ -35,6 +48,63 @@ const BuyRequestScreen = () => {
       console.error(`Error ${status} order:`, error);
       toast.error(`Failed to ${status} order`, { description: 'Please try again' });
     }
+  };
+
+  const buildDirectPurchaseItem = (item: any): CartItem | null => {
+    const variant = item?.variants;
+    const product = variant?.product;
+
+    if (!variant?._id || !product?._id) {
+      return null;
+    }
+
+    const variantImage = Array.isArray(variant?.image) ? variant.image[0] : variant?.image;
+    const productImage = Array.isArray(product?.image) ? product.image[0] : product?.image;
+    const parsedPrice = Number(variant?.price);
+    const parsedQuantity = Number(item?.quantity);
+    const parsedStock = Number(variant?.stock);
+    const shopId = typeof product?.shop === 'string' ? product.shop : product?.shop?._id;
+
+    return {
+      _id: product._id,
+      name: product?.name || 'Requested item',
+      image: variantImage || productImage || 'https://picsum.photos/200',
+      price: Number.isFinite(parsedPrice) ? parsedPrice : 0,
+      quantity: Number.isFinite(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1,
+      selected: true,
+      shopId,
+      size: variant?.size || '',
+      color: variant?.color || '',
+      variantId: variant._id,
+      stock: Number.isFinite(parsedStock) ? parsedStock : undefined,
+      inStock: Number.isFinite(parsedStock) ? parsedStock > 0 : true,
+    };
+  };
+
+  const handleAcceptAndBuy = (item: any) => {
+    if (!item?._id) {
+      toast.error('Unable to find this friend order request');
+      return;
+    }
+
+    const directPurchaseItem = buildDirectPurchaseItem(item);
+    if (!directPurchaseItem) {
+      toast.error('Unable to start checkout for this request');
+      return;
+    }
+
+    dispatch(setDirectPurchase(directPurchaseItem));
+    dispatch(setFriendOrderRequestId(item._id));
+
+    const senderId = item?.sender?._id || item?.sender?.id || item?.sender?.userId;
+    if (senderId) {
+      dispatch(setSelectedUserId(senderId));
+    }
+    if (item?.sender) {
+      dispatch(setSelectedUser(item.sender));
+    }
+
+    navigation.navigate('CheckoutScreen', { friendOrderId: item._id });
   };
 
   // Handle loading state
@@ -105,7 +175,7 @@ const BuyRequestScreen = () => {
               </TouchableOpacity>
               <TouchableOpacity
                 className="flex-1 py-2 bg-[#FF3A3A] rounded-full ml-1"
-                onPress={() => handleToggleStatus(item._id, 'accepted')}
+                onPress={() => handleAcceptAndBuy(item)}
               >
                 <Text className="text-white text-sm text-center">Accept & Buy</Text>
               </TouchableOpacity>

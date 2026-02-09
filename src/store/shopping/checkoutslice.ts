@@ -35,6 +35,7 @@ interface DeliveryInfo {
 // Define the type for checkout state
 interface CheckoutState {
   friendId?: string | null;
+  friendOrderRequestId?: string | null;
   directPurchaseItems: CartItem[];
   selectedUserId: string | null;
   selectedUser: any | null;
@@ -54,6 +55,7 @@ const initialState: CheckoutState = {
   selectedUser:null,
   selectedUserId: null,
   friendId: null,
+  friendOrderRequestId: null,
   delivery: {
     type: 'address',
     deliveryAddress: "",
@@ -112,6 +114,10 @@ const checkoutSlice = createSlice({
 
     setFriendId: (state, action: PayloadAction<string | null>) => {
       state.friendId = action.payload;
+    },
+
+    setFriendOrderRequestId: (state, action: PayloadAction<string | null>) => {
+      state.friendOrderRequestId = action.payload;
     },
 
     setSelectedUser: (state, action: PayloadAction<any | null>) => {
@@ -255,6 +261,7 @@ const checkoutSlice = createSlice({
 
     resetCheckoutState: state => {
       state.friendId = null;
+      state.friendOrderRequestId = null;
       state.directPurchaseItems = [];
       state.selectedUserId = null;
       state.selectedUser = null;
@@ -290,6 +297,7 @@ export const {
   removeDiscount,
   setSelectedUser,
   setFriendId,
+  setFriendOrderRequestId,
   resetCheckoutState,
 } = checkoutSlice.actions;
 

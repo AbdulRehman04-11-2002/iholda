@@ -453,13 +453,11 @@ const FeedItem = ({
       liked={liked}
       bookmarked={bookmarked}
       bookmarkCount={bookmarkCount}
-      appleCount={AppleCount}
       shares={shares ? shares : dataAny?.shareCount}
       onPressPostOpts={onPressPostOpts}
       onPressLike={onPressLike}
       onPressShare={onPressShare}
       onPressBookmark={onPressBookmark}
-      onPressApple={sendGiftData}
       isVisibleCardSheet={isVisibleCardSheet}
       setIsVisibleCardSheet={setIsVisibleCardSheet}
       isVisibleRechargeSheet={isVisibleRechargeSheet}
@@ -514,13 +512,11 @@ const FeedItemView = ({
   liked,
   bookmarked,
   bookmarkCount,
-  appleCount,
   shares,
   onPressPostOpts,
   onPressLike,
   onPressShare,
   onPressBookmark,
-  onPressApple,
   isVisibleCardSheet,
   setIsVisibleCardSheet,
   isVisibleRechargeSheet,
@@ -641,7 +637,6 @@ const FeedItemView = ({
           liked={liked}
           bookmarked={bookmarked}
           bookmarks={bookmarkCount}
-          Apples={appleCount}
           shares={shares}
           likes={likesCount}
           rating={ratingData?.star ? ratingData?.star : rating}
@@ -653,7 +648,6 @@ const FeedItemView = ({
           onPressShare={onPressShare}
           onPressComment={toggleCommentModal}
           onPressBookmark={onPressBookmark}
-          onPressApple={onPressApple}
           bottomOffset={actionBarBottomOffset}
         />
       </View>

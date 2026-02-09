@@ -17,12 +17,18 @@ import {
   setSelectedUser,
   removeDiscount,
   setFriendId,
+  setFriendOrderRequestId,
   resetCheckoutState,
 } from '../../../store/shopping/checkoutslice';
 import type { RootState } from '../../../store/store';
 import { useNavigation } from '@react-navigation/native';
 import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
-import { usePlaceOrderMutation } from '../../../services/cart/cart.mutation';
+import {
+  usePlaceOrderMutation,
+  useToggleFriendOrderStatusMutation,
+} from '../../../services/cart/cart.mutation';
+import { useQueryClient } from '@tanstack/react-query';
+import { cartKeys } from '../../../services/cart/cart.keys';
 import MessageModal from '../components/MessageModal';
 import StripePaymentModal from '../components/StripePaymentModal';
 import PaystackPaymentModal from '../components/PaystackPaymentModal';
@@ -48,6 +54,7 @@ const CheckoutScreen = ({ route }) => {
     discountCode,
     delivery,
     friendId,
+    friendOrderRequestId,
   } = useSelector((state: RootState) => state.checkout);
 
   // Check if we're coming from product detail with direct purchase
@@ -62,6 +69,8 @@ const CheckoutScreen = ({ route }) => {
   const [successModalVisible, setSuccessModalVisible] = useState(false);
   const addBookmarkMutation = useAddBookmarkMutation();
   const placeOrderMutation = usePlaceOrderMutation();
+  const toggleFriendOrderStatusMutation = useToggleFriendOrderStatusMutation();
+  const queryClient = useQueryClient();
   // Payment modal states
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
@@ -127,6 +136,18 @@ const CheckoutScreen = ({ route }) => {
       dispatch(setFriendId(route.params.friendId));
     }
   }, [route.params?.friendId]);
+
+  useEffect(() => {
+    if (route.params?.friendOrderId) {
+      dispatch(setFriendOrderRequestId(route.params.friendOrderId));
+    }
+  }, [dispatch, route.params?.friendOrderId]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(setFriendOrderRequestId(null));
+    };
+  }, [dispatch]);
 
   // Effect to get delivery address from route params
   useEffect(() => {
@@ -323,6 +344,31 @@ const CheckoutScreen = ({ route }) => {
         response?.status === 200;
 
       if (ok) {
+        if (friendOrderRequestId) {
+          try {
+            const toggleResponse: any = await toggleFriendOrderStatusMutation.mutateAsync({
+              orderId: friendOrderRequestId,
+              status: 'accepted',
+            });
+            const toggleSuccess =
+              toggleResponse?.status === true ||
+              toggleResponse?.success === true ||
+              toggleResponse?.statusCode === 200 ||
+              toggleResponse?.status === 200;
+
+            if (!toggleSuccess) {
+              toast.error(
+                toggleResponse?.message || 'Order placed, but friend request status was not updated'
+              );
+            } else {
+              void queryClient.invalidateQueries({ queryKey: cartKeys.friendOrders() });
+            }
+          } catch (toggleError) {
+            console.error('Error updating friend request status:', toggleError);
+            toast.error('Order placed, but friend request status was not updated');
+          }
+        }
+
         // Order was successful: clear purchased data before redirecting home.
         dispatch(removeAllFromCart());
         dispatch(resetCheckoutState());

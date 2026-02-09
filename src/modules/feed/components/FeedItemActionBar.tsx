@@ -3,7 +3,6 @@ import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { getHitSlop } from '../../../utils/helpers';
 import Feather from 'react-native-vector-icons/Entypo';
-import AppleWithBg from '../../../../assets/svg/ApplewithBg.svg';
 
 type FeedItemActionBarProps = {
   onPressLike: () => void;
@@ -11,11 +10,9 @@ type FeedItemActionBarProps = {
   onPressComment: () => void;
   onPressBookmark: () => void;
   onPressPostOpts: () => void;
-  onPressApple: () => void;
   likes: number;
   comments: number;
   bookmarks: number;
-  Apples: number;
   shares: number;
   liked: boolean;
   rating: number | null;
@@ -30,14 +27,11 @@ const FeedItemActionBar = ({
   onPressShare,
   onPressComment,
   onPressBookmark,
-  onPressApple,
   likes,
   comments,
   shares,
   bookmarks,
-  Apples,
   liked,
-  rating,
   bookmarked,
   onPressPostOpts,
   bottomOffset = 24,
@@ -48,11 +42,7 @@ const FeedItemActionBar = ({
       bottom: bottomOffset,
     }}
   >
-    <TouchableOpacity
-      className="mb-7 items-center"
-      onPress={onPressLike}
-      hitSlop={getHitSlop({})}
-    >
+    <TouchableOpacity className="mb-7 items-center" onPress={onPressLike} hitSlop={getHitSlop({})}>
       <View className="w-8 h-8 items-center justify-center">
         {liked ? (
           <Feather name="heart" color={'red'} size={30} />
@@ -76,11 +66,7 @@ const FeedItemActionBar = ({
         {comments}
       </Text>
     </TouchableOpacity>
-    <TouchableOpacity
-      className="mb-7 items-center"
-      onPress={onPressShare}
-      hitSlop={getHitSlop({})}
-    >
+    <TouchableOpacity className="mb-7 items-center" onPress={onPressShare} hitSlop={getHitSlop({})}>
       <View className="w-8 h-8 items-center justify-center">
         <Icons.ShareIcon />
       </View>
@@ -100,17 +86,11 @@ const FeedItemActionBar = ({
         {bookmarks}
       </Text>
     </TouchableOpacity>
-    {rating && (
-      <TouchableOpacity className="mb-7 items-center" onPress={onPressApple} hitSlop={getHitSlop({})}>
-        <View className="w-8 h-8 items-center justify-center">
-          <AppleWithBg />
-        </View>
-        <Text className={text({ type: 'r10', class: 'text-white text-center mt-1 w-8' })}>
-          {Apples}
-        </Text>
-      </TouchableOpacity>
-    )}
-    <TouchableOpacity className="mb-7 items-center" onPress={onPressPostOpts} hitSlop={getHitSlop({})}>
+    <TouchableOpacity
+      className="mb-7 items-center"
+      onPress={onPressPostOpts}
+      hitSlop={getHitSlop({})}
+    >
       <View className="w-8 h-8 items-center justify-center">
         <Feather name="dots-three-horizontal" color={'white'} size={30} />
       </View>

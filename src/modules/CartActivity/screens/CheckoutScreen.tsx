@@ -4,7 +4,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import Icon from 'react-native-vector-icons/Feather';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
-import { updateQuantity, removeFromCart } from '../../../store/shopping/shoppingslice';
+import { updateQuantity, removeFromCart, removeAllFromCart } from '../../../store/shopping/shoppingslice';
 import {
   updateDirectPurchaseQuantity,
   removeDirectPurchaseItem,
@@ -17,6 +17,7 @@ import {
   setSelectedUser,
   removeDiscount,
   setFriendId,
+  resetCheckoutState,
 } from '../../../store/shopping/checkoutslice';
 import type { RootState } from '../../../store/store';
 import { useNavigation } from '@react-navigation/native';
@@ -322,7 +323,9 @@ const CheckoutScreen = ({ route }) => {
         response?.status === 200;
 
       if (ok) {
-        // Order was successful
+        // Order was successful: clear purchased data before redirecting home.
+        dispatch(removeAllFromCart());
+        dispatch(resetCheckoutState());
         setSuccessModalVisible(true);
       } else {
         console.log(response, 'responseData');
@@ -340,7 +343,15 @@ const CheckoutScreen = ({ route }) => {
     setSuccessModalVisible(false);
     navigation.reset({
       index: 0,
-      routes: [{ name: 'FeedStack' }],
+      routes: [
+        {
+          name: 'BottomTabs',
+          params: {
+            screen: 'FeedStack',
+            params: { screen: 'Feed' },
+          },
+        },
+      ],
     });
   };
 

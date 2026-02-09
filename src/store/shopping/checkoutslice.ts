@@ -252,6 +252,22 @@ const checkoutSlice = createSlice({
       state.discountCode = "";
       // Reset the discount code and amount
     },
+
+    resetCheckoutState: state => {
+      state.friendId = null;
+      state.directPurchaseItems = [];
+      state.selectedUserId = null;
+      state.selectedUser = null;
+      state.delivery = {
+        type: 'address',
+        deliveryAddress: '',
+      };
+      state.paymentMethod = '';
+      state.deliveryFee = 0;
+      state.discount = 0;
+      state.discountCode = '';
+      state.isDirectPurchaseMode = false;
+    },
     
   }
 });
@@ -273,7 +289,8 @@ export const {
   applyDiscount,
   removeDiscount,
   setSelectedUser,
-  setFriendId
+  setFriendId,
+  resetCheckoutState,
 } = checkoutSlice.actions;
 
 export default checkoutSlice.reducer;

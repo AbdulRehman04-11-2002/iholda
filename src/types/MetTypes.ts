@@ -64,6 +64,7 @@ export type MetSearchData = {
   shopping?: ShoppingItem[];
   metUsers?: unknown[];
   live?: unknown[];
+  livestreams?: unknown[];
 };
 
 export type MetSearchResponse = ApiEnvelope<MetSearchData>;

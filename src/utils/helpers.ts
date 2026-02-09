@@ -94,27 +94,6 @@ export const formatDateDifference = (dateString: string) => {
   }
 };
 
-export const deepEqual = (obj1: object, obj2: object) => {
-  if (typeof obj1 !== 'object' || typeof obj2 !== 'object') {
-    return obj1 === obj2;
-  }
-
-  const keys1 = Object.keys(obj1);
-  const keys2 = Object.keys(obj2);
-
-  if (keys1.length !== keys2.length) {
-    return false;
-  }
-
-  for (const key of keys1) {
-    if (!deepEqual(obj1[key], obj2[key])) {
-      return false;
-    }
-  }
-
-  return true;
-};
-
 export const getStars = (point: number) => {
   const halfStarCount = (point / 0.5) % 2;
   const starCount = (point / 0.5 - halfStarCount) / 2;
@@ -161,24 +140,6 @@ const daysMap = {
   sun: 'Sunday',
 };
 
-export const formatDays = days => {
-  if(!days.length) return null;
-  const daysInOrder = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  const sortedDays = days.slice().sort((a, b) => daysInOrder.indexOf(a) - daysInOrder.indexOf(b));
-
-  if (areDaysConsecutive(sortedDays, daysInOrder)) {
-    return `${capitalizeFirstLetter(sortedDays[0])}-${daysMap[sortedDays[sortedDays.length - 1]]}`;
-  }
-
-  return sortedDays
-    .map((day, index) => {
-      const isLast = index === sortedDays.length - 1;
-      const dayLabel = capitalizeFirstLetter(day);
-      return isLast ? dayLabel : dayLabel + ', ';
-    })
-    .join('');
-};
-
 export function generateUniqueId() {
   const timestamp = new Date().getTime();
   const randomId = Math.random().toString(36).substr(2, 9); // Generate a random string
@@ -193,12 +154,6 @@ const areDaysConsecutive = (days, daysInOrder) => {
     }
   }
   return true;
-};
-
-
-const capitalizeFirstLetter = (day: string | any) => {
-  if(typeof day !== "string") return day;
-  return day.charAt(0).toUpperCase() + day.slice(1);
 };
 
 const guidelineBaseWidth = 375;

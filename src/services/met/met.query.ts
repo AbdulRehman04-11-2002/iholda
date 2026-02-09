@@ -31,9 +31,10 @@ export const useMetSearchAllInfiniteQuery = ({
   }>({
     queryKey: metKeys.searchAll(type, search, productCategory),
     queryFn: async ({ pageParam = 1, signal }) => {
+      const pageNumber = Number(pageParam) || 1;
       const payload: MetSearchResponse = await metApi.searchAll({
         type,
-        page: pageParam as number,
+        page: pageNumber,
         limit,
         search: search ? search.toLowerCase() : undefined,
         productCategory,
@@ -47,6 +48,9 @@ export const useMetSearchAllInfiniteQuery = ({
       const shopping = Array.isArray(responseData.shopping) ? responseData.shopping : [];
       const metUsers = Array.isArray(responseData.metUsers) ? responseData.metUsers : [];
       const live = Array.isArray(responseData.live) ? responseData.live : [];
+      const livestreams = Array.isArray(responseData.livestreams)
+        ? responseData.livestreams
+        : live;
 
       const isLastPage =
         users.length === 0 &&
@@ -54,12 +58,21 @@ export const useMetSearchAllInfiniteQuery = ({
         posts.length === 0 &&
         shopping.length === 0 &&
         metUsers.length === 0 &&
-        live.length === 0;
+        livestreams.length === 0;
 
       return {
-        data: { ...responseData, users, restaurants, posts, shopping, metUsers, live },
-        nextPage: isLastPage ? undefined : (pageParam as number) + 1,
-        pageNumber: pageParam,
+        data: {
+          ...responseData,
+          users,
+          restaurants,
+          posts,
+          shopping,
+          metUsers,
+          live,
+          livestreams,
+        },
+        nextPage: isLastPage ? undefined : pageNumber + 1,
+        pageNumber,
       };
     },
     initialPageParam: 1,

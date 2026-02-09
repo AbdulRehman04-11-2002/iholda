@@ -20,6 +20,7 @@ import useDebouncedValue from '../../../hooks/useDebounce';
 import UserItem from '../components/Search/UserItem';
 import SearchVideo from '../components/Search/SearchVideo';
 import SearchRestaurant from '../components/Search/SearchRestaurant';
+import SearchLivestream from '../components/Search/SearchLivestream';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useQueryClient } from '@tanstack/react-query';
 import colors from '../../../theme/colors';
@@ -28,11 +29,14 @@ import { SearchShopping } from '../components/Search/SearchShopping';
 import Icon from 'react-native-vector-icons/SimpleLineIcons';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
+import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
+import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
 import Geolocation from 'react-native-geolocation-service';
 import { locationPermission } from '../../../utils/permissions';
 import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
+import { toast } from 'sonner-native';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -102,6 +106,7 @@ const FeedMomentsSearchScreen = () => {
   const emptyStateWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const isMe = (id: string) => id === user?._id;
   const isRestaurantTab = searchType.slug === 'restaurant';
+  const agoraTokenMutation = useAgoraTokenMutation();
 
   const isUserItem = (item: any) =>
     item &&
@@ -140,13 +145,56 @@ const FeedMomentsSearchScreen = () => {
     setSelectedCategoryId(categoryId);
   };
 
+  const isViewerLive = async (item: any, role = 'subscriber') => {
+    const channelName = item?.channelName;
+    const streamType = item?.streamType;
+    const streamToken = item?.streamToken;
+
+    if (!channelName) {
+      toast.error('Error', { description: 'Invalid channel information' });
+      return;
+    }
+
+    try {
+      if (streamToken) dispatch(setStreamToken(streamToken));
+      dispatch(setChannelName(channelName));
+      dispatch(setStreamRole(role));
+
+      const response: any = await agoraTokenMutation.mutateAsync({
+        channelName,
+        role,
+        userId: user?._id,
+      });
+
+      const token = response?.data?.token;
+      if (!token) {
+        toast.error('Error', { description: 'Unable to join livestream' });
+        return;
+      }
+
+      if (streamType === 'sell') {
+        navigation.navigate('SellLiveScreen', {
+          isViewer: true,
+          tokenOfAgora: token,
+        });
+      } else {
+        navigation.navigate('LiveScreen', {
+          isViewer: true,
+          tokenOfAgora: token,
+        });
+      }
+    } catch (error) {
+      toast.error('Error', { description: 'Unable to join livestream' });
+    }
+  };
+
   const limit = debouncedSearchTerm ? 10 : searchType.slug === 'user' ? 30 : 10;
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
     useMetSearchAllInfiniteQuery({
       type: searchType.slug,
       search: debouncedSearchTerm ?? '',
       limit,
-      productCategory: searchType.slug === 'shopping' ? selectedCategoryId : undefined,
+      productCategory: searchType.slug === 'shopping' ? selectedCategoryId || undefined : undefined,
       enabled: !isRestaurantTab,
     });
 
@@ -251,7 +299,7 @@ const FeedMomentsSearchScreen = () => {
     if (searchType.slug === 'all' && data?.pages) {
       // Extract all data items from response
       const allData = data.pages
-        .flatMap(page => {
+        .flatMap((page: any) => {
           if (!page || !page.data) return [];
 
           const users = page.data.users || [];
@@ -259,8 +307,9 @@ const FeedMomentsSearchScreen = () => {
           const posts = page.data.posts || [];
           const restaurants = page.data.restaurants || [];
           const shopping = page.data.shopping || [];
+          const livestreams = page.data.livestreams || page.data.live || [];
 
-          return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
+          return [...users, ...metUsers, ...posts, ...restaurants, ...shopping, ...livestreams];
         })
         .filter(item => item != null);
 
@@ -287,6 +336,13 @@ const FeedMomentsSearchScreen = () => {
 
     const isShopping = item && item._id && item.category && (item.categoryDetails || item.brand);
 
+    const isLiveStream =
+      item &&
+      !!item.channelName &&
+      (item.streamType !== undefined || item.creator || item.createdBy) &&
+      !item.post &&
+      !item.media;
+
     const isPost =
       item &&
       (item.post ||
@@ -308,6 +364,10 @@ const FeedMomentsSearchScreen = () => {
           }}
         />
       );
+    }
+
+    if (isLiveStream) {
+      return <SearchLivestream item={item} onPress={() => isViewerLive(item)} />;
     }
 
     // Better post data handling
@@ -399,6 +459,9 @@ const FeedMomentsSearchScreen = () => {
       case 'shopping':
         message = 'No shopping items found';
         break;
+      case 'livestreams':
+        message = 'No livestreams found';
+        break;
       default:
         message = 'No results found';
         break;
@@ -422,7 +485,7 @@ const FeedMomentsSearchScreen = () => {
         if (searchType.slug === 'all' && result.data?.pages) {
           // Process the refreshed data with the same logic as initial load
           const allData = result.data.pages
-            .flatMap(page => {
+            .flatMap((page: any) => {
               if (!page || !page.data) return [];
 
               const users = page.data.users || [];
@@ -430,8 +493,9 @@ const FeedMomentsSearchScreen = () => {
               const posts = page.data.posts || [];
               const restaurants = page.data.restaurants || [];
               const shopping = page.data.shopping || [];
+              const livestreams = page.data.livestreams || page.data.live || [];
 
-              return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
+              return [...users, ...metUsers, ...posts, ...restaurants, ...shopping, ...livestreams];
             })
             .filter(item => item != null);
 
@@ -458,12 +522,13 @@ const FeedMomentsSearchScreen = () => {
     if (isRestaurantTab) return;
     if (hasNextPage) {
       fetchNextPage().then(newData => {
-        if (searchType.slug === 'all' && newData) {
+        const pages = newData?.data?.pages;
+        if (searchType.slug === 'all' && pages?.length) {
           // Process only new pages to avoid re-processing existing data
-          const newPages = newData.pages.slice(-1);
+          const newPages = pages.slice(-1);
 
           const newAllData = newPages
-            .flatMap(page => {
+            .flatMap((page: any) => {
               if (!page || !page.data) return [];
 
               const users = page.data.users || [];
@@ -471,23 +536,25 @@ const FeedMomentsSearchScreen = () => {
               const posts = page.data.posts || [];
               const restaurants = page.data.restaurants || [];
               const shopping = page.data.shopping || [];
+              const livestreams = page.data.livestreams || page.data.live || [];
 
-              return [...users, ...metUsers, ...posts, ...restaurants, ...shopping];
+              return [...users, ...metUsers, ...posts, ...restaurants, ...shopping, ...livestreams];
             })
-            .filter(item => item != null);
+            .filter((item: any) => item != null);
 
           // Apply the same user detection criteria
           const newUsers = newAllData.filter(isRenderableUser);
 
           // Extract non-user content using the same criteria
-          const newNonUsers = newAllData.filter(item => item && !isRenderableUser(item));
+          const newNonUsers = newAllData.filter((item: any) => item && !isRenderableUser(item));
 
           // Update state while maintaining separation between users and content
           if (newUsers.length > 0) {
             setTopUsers(prevUsers => {
               // Only add new users not already in topUsers
               const uniqueNewUsers = newUsers.filter(
-                newUser => !prevUsers.some(existingUser => existingUser._id === newUser._id)
+                (newUser: any) =>
+                  !prevUsers.some((existingUser: any) => existingUser._id === newUser._id)
               );
               return [...prevUsers, ...uniqueNewUsers].slice(0, 10); // Limit to reasonable number
             });
@@ -509,16 +576,18 @@ const FeedMomentsSearchScreen = () => {
     switch (searchType.slug) {
       case 'user':
         return data.pages.every(page => !page.data.users || page.data.users.length === 0);
-      case 'restaurant':
-        return filteredNearbyRestaurants.length === 0;
       case 'video':
         return data.pages.every(
           page =>
             (!page.data.posts || page.data.posts.length === 0) &&
             (!page.data.metUsers || page.data.metUsers.length === 0)
         );
-      case 'live':
-        return data.pages.every(page => !page.data.live || page.data.live.length === 0);
+      case 'livestreams':
+        return data.pages.every(
+          page =>
+            (!page.data.livestreams || page.data.livestreams.length === 0) &&
+            (!page.data.live || page.data.live.length === 0)
+        );
       case 'shopping':
         return data.pages.every(page => !page.data.shopping || page.data.shopping.length === 0);
       default:
@@ -528,19 +597,21 @@ const FeedMomentsSearchScreen = () => {
             (!page.data.metUsers || page.data.metUsers.length === 0) &&
             (!page.data.posts || page.data.posts.length === 0) &&
             (!page.data.restaurants || page.data.restaurants.length === 0) &&
-            (!page.data.shopping || page.data.shopping.length === 0)
+            (!page.data.shopping || page.data.shopping.length === 0) &&
+            (!page.data.livestreams || page.data.livestreams.length === 0) &&
+            (!page.data.live || page.data.live.length === 0)
         );
     }
   };
 
   const getDataForCurrentTab = () => {
-    if (isRestaurantTab) return makePairs(filteredNearbyRestaurants.filter(item => item != null));
+    if (isRestaurantTab) return makePairs(filteredNearbyRestaurants.filter((item: any) => item != null));
     if (!data || !data.pages) return [];
 
     // Function to normalize and validate data items
-    const normalizeData = items => {
+    const normalizeData = (items: any[]) => {
       if (!items || !Array.isArray(items)) return [];
-      return items.filter(item => item != null);
+      return items.filter((item: any) => item != null);
     };
 
     // Handle data based on selected tab
@@ -555,17 +626,19 @@ const FeedMomentsSearchScreen = () => {
       // This maintains the structure where users are shown at the top, followed by other content
       return [...validUsers, ...makePairs(validContent)];
     } else if (searchType.slug === 'user') {
-      return normalizeData(data.pages.flatMap(page => page.data?.users || []));
+      return normalizeData(data.pages.flatMap((page: any) => page.data?.users || []));
     } else if (searchType.slug === 'shopping') {
-      return makePairs(normalizeData(data.pages.flatMap(page => page.data?.shopping || [])));
+      return makePairs(normalizeData(data.pages.flatMap((page: any) => page.data?.shopping || [])));
     } else if (searchType.slug === 'video') {
-      const posts = normalizeData(data.pages.flatMap(page => page.data?.posts || []));
-      const metUsers = normalizeData(data.pages.flatMap(page => page.data?.metUsers || []));
+      const posts = normalizeData(data.pages.flatMap((page: any) => page.data?.posts || []));
+      const metUsers = normalizeData(data.pages.flatMap((page: any) => page.data?.metUsers || []));
       return makePairs([...posts, ...metUsers]);
-    } else if (searchType.slug === 'restaurant') {
-      return makePairs(normalizeData(filteredNearbyRestaurants));
-    } else if (searchType.slug === 'live') {
-      return makePairs(normalizeData(data.pages.flatMap(page => page.data?.live || [])));
+    } else if (searchType.slug === 'livestreams') {
+      return makePairs(
+        normalizeData(
+          data.pages.flatMap((page: any) => page.data?.livestreams || page.data?.live || [])
+        )
+      );
     } else {
       return [];
     }

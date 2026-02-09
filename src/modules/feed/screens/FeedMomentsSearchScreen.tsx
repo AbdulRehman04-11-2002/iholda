@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
   RefreshControl,
+  useWindowDimensions,
 } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import Icons from '../../../components/Icons';
@@ -30,6 +31,8 @@ import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
 import Geolocation from 'react-native-geolocation-service';
 import { locationPermission } from '../../../utils/permissions';
 import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { SearchingSvg } from '../../../components/Loader';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -74,6 +77,7 @@ const getInitialSearchType = (initialTab?: string): Categories => {
 
 const FeedMomentsSearchScreen = () => {
   const navigation: any = useNavigation();
+  const { width: screenWidth } = useWindowDimensions();
   const route = useRoute();
   const params = route.params as { initialTab?: string } | undefined;
   const dispatch = useDispatch();
@@ -95,6 +99,7 @@ const FeedMomentsSearchScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const isFocused = useIsFocused();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>('');
+  const emptyStateWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const isMe = (id: string) => id === user?._id;
   const isRestaurantTab = searchType.slug === 'restaurant';
 
@@ -398,7 +403,11 @@ const FeedMomentsSearchScreen = () => {
         message = 'No results found';
         break;
     }
-    return <Text className="text-center text-base text-black">{message}</Text>;
+    return (
+      <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+        <NoItemsFoundSvg width={emptyStateWidth} label={message} />
+      </View>
+    );
   };
 
   const onRefresh = async () => {
@@ -568,6 +577,8 @@ const FeedMomentsSearchScreen = () => {
       nearbyRestaurantsQuery.isLoading ||
       nearbyRestaurantsQuery.isFetching
     : initialLoading || isTabLoading || isLoading;
+  const currentTabData = getDataForCurrentTab();
+  const showInitialLoader = shouldShowLoader && currentTabData.length === 0;
 
   return (
     <View className="bg-white flex-1">
@@ -638,15 +649,18 @@ const FeedMomentsSearchScreen = () => {
       )}
       <View style={{ height: 10 }} />
 
-      <View>
-        {shouldShowLoader ? (
-          <View className="items-center justify-center mt-[60%]">
-            <ActivityIndicator size={40} color={colors.saffron} />
+      <View className="flex-1">
+        {showInitialLoader ? (
+          <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+            <SearchingSvg width={emptyStateWidth} label="Searching..." />
           </View>
         ) : (
           <FlatList
-            contentContainerStyle={{ paddingBottom: '38%' }}
-            data={getDataForCurrentTab()}
+            contentContainerStyle={{
+              paddingBottom: 120,
+              flexGrow: currentTabData.length === 0 ? 1 : 0,
+            }}
+            data={currentTabData}
             keyExtractor={(item, i) => item?._id || i.toString()}
             renderItem={({ item, index }) => (
               <View>
@@ -660,7 +674,7 @@ const FeedMomentsSearchScreen = () => {
                 )}
               </View>
             )}
-            ListEmptyComponent={!shouldShowLoader && renderEmptyComponent()}
+            ListEmptyComponent={!showInitialLoader ? renderEmptyComponent() : null}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.3}
             ListFooterComponent={

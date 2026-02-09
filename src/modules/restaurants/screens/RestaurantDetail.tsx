@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Platform, Share, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Platform, Share, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -28,8 +28,11 @@ import {
 import { useRestaurantDetailQuery } from '../../../services/restaurants/restaurants.query';
 import { getReviewErrorMessage } from '../../../services/client/error';
 import { createRestaurantShareMessage } from '../../../utils/deepLinks';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { SearchingSvg } from '../../../components/Loader';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
+  const { width: screenWidth } = useWindowDimensions();
   const { data: userData } = useCurrentUserProfileQuery();
   const initialRestaurant: Restaurant | undefined = route?.params?.item;
   const shopId: string | undefined = route?.params?.shopId ?? initialRestaurant?._id;
@@ -59,6 +62,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
       ? user.invitedBy.user.userName
       : user.invitedBy.userName;
   const { username, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const bookmarkRestaurant = useBookmarkRestaurantMutation();
   const { mutate: likeRestaurant } = useLikeRestaurantMutation();
   const { mutate: getVisitStatus, isPending: getVisitStatusLoading } =
@@ -164,13 +168,15 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     return (
       <BottomSheetModalProvider>
         <View className="flex-1 bg-white">
-          <Spinner
-            visible={isRestaurantLoading || spinner}
-            textContent={'Loading...'}
-            textStyle={{ color: 'white' }}
-          />
           <View style={{ position: 'absolute', top: 0, left: 30 }}>
             <Header backIconColor="#FFFF" showBackIcon />
+          </View>
+          <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+            {isRestaurantLoading ? (
+              <SearchingSvg width={stateIllustrationWidth} label="Loading restaurant..." />
+            ) : (
+              <NoItemsFoundSvg width={stateIllustrationWidth} label="Restaurant not found" />
+            )}
           </View>
         </View>
       </BottomSheetModalProvider>

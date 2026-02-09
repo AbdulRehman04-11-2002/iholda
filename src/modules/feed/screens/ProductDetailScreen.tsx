@@ -8,6 +8,7 @@ import {
   ScrollView,
   Pressable,
   StyleSheet,
+  useWindowDimensions,
 } from 'react-native';
 import ImageViewing from 'react-native-image-viewing';
 import Modal from 'react-native-modal';
@@ -26,6 +27,8 @@ import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { SearchingSvg } from '../../../components/Loader';
 import {
   useProductDetailQuery,
   useProductReviewsInfiniteQuery,
@@ -59,6 +62,7 @@ interface ProductDetail {
 }
 
 const ProductDetailScreen = ({ route }: any) => {
+  const { width: screenWidth } = useWindowDimensions();
   const { item: routeItem, itemId: routeItemId, initialVariant, Wishlist } = route.params;
   const productId = routeItemId ?? routeItem?._id;
   const navigation: any = useNavigation();
@@ -87,6 +91,7 @@ const ProductDetailScreen = ({ route }: any) => {
   const [selectedUsers, setSelectedUsers] = useState<
     Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
   >([]);
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   // Query for product details
   const {
     data: productData,
@@ -579,8 +584,8 @@ const ProductDetailScreen = ({ route }: any) => {
 
   if (isProductLoading) {
     return (
-      <View className="flex-1 justify-center items-center">
-        <Text>Loading...</Text>
+      <View className="flex-1 justify-center items-center pb-16">
+        <SearchingSvg width={stateIllustrationWidth} label="Loading product..." />
       </View>
     );
   }
@@ -592,7 +597,7 @@ const ProductDetailScreen = ({ route }: any) => {
     if (isLoading) {
       return (
         <View className="flex-1 justify-center items-center py-4">
-          <Text>Loading products...</Text>
+          <SearchingSvg width={stateIllustrationWidth} label="Loading products..." />
         </View>
       );
     }
@@ -600,7 +605,7 @@ const ProductDetailScreen = ({ route }: any) => {
     if (!products || products.length === 0) {
       return (
         <View className="flex-1 justify-center items-center py-4">
-          <Text>No products found</Text>
+          <NoItemsFoundSvg width={stateIllustrationWidth} label="No products found" />
         </View>
       );
     }

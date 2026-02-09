@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
-  Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -18,10 +18,13 @@ import { SearchShopping } from '../components/Search/SearchShopping';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
 import colors from '../../../theme/colors';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { SearchingSvg } from '../../../components/Loader';
 
 const ShoppingSearchScreen = () => {
   const navigation = useNavigation<any>();
   const isFocused = useIsFocused();
+  const { width: screenWidth } = useWindowDimensions();
 
   const [searchTxt, setSearchTxt] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -101,8 +104,12 @@ const ShoppingSearchScreen = () => {
     );
   };
 
+  const emptyStateWidth = Math.max(220, Math.min(screenWidth - 48, 300));
+
   const renderEmptyComponent = () => (
-    <Text className="text-center text-base text-black">No shopping items found</Text>
+    <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+      <NoItemsFoundSvg width={emptyStateWidth} label="No shopping items found" />
+    </View>
   );
 
   const onRefresh = async () => {
@@ -123,6 +130,7 @@ const ShoppingSearchScreen = () => {
   };
 
   const shouldShowLoader = initialLoading || isTabLoading || isLoading;
+  const showInitialLoader = shouldShowLoader && shoppingData.length === 0;
 
   return (
     <View className="bg-white flex-1">
@@ -180,14 +188,18 @@ const ShoppingSearchScreen = () => {
 
       <View style={{ height: 10 }} />
 
-      <View>
-        {shouldShowLoader ? (
-          <View className="items-center justify-center mt-[60%]">
-            <ActivityIndicator size={40} color={colors.saffron} />
+      <View className="flex-1">
+        {showInitialLoader ? (
+          <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+            <SearchingSvg width={emptyStateWidth} label="Searching products..." />
           </View>
         ) : (
           <FlatList
-            contentContainerStyle={{ paddingBottom: '38%', paddingHorizontal: 10 }}
+            contentContainerStyle={{
+              paddingBottom: 120,
+              paddingHorizontal: 10,
+              flexGrow: shoppingData.length === 0 ? 1 : 0,
+            }}
             data={shoppingData}
             keyExtractor={(item, i) =>
               (Array.isArray(item) ? item.map(x => x?._id).join('-') : item?._id) || i.toString()
@@ -204,11 +216,15 @@ const ShoppingSearchScreen = () => {
                 )}
               </View>
             )}
-            ListEmptyComponent={!shouldShowLoader && renderEmptyComponent()}
+            ListEmptyComponent={!showInitialLoader ? renderEmptyComponent() : null}
             onEndReached={onEndReached}
             onEndReachedThreshold={0.3}
             ListFooterComponent={
-              isFetchingNextPage ? <ActivityIndicator size={28} color={colors.saffron} /> : null
+              isFetchingNextPage ? (
+                <View className="py-4">
+                  <ActivityIndicator size={28} color={colors.saffron} />
+                </View>
+              ) : null
             }
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           />

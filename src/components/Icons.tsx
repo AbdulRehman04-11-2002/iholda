@@ -46,7 +46,8 @@ const AvatarEditIcon = (props: SvgProps) => (
     height={props.height || 107}
     fill="none"
     viewBox={'0 0 100 107'}
-    {...props}>
+    {...props}
+  >
     <Path
       fill="#979797"
       d="M57.258 67.921a24.743 24.743 0 1 0-30.598 0 41.238 41.238 0 0 0-25.65 33.732 4.15 4.15 0 0 0 8.248.908 32.99 32.99 0 0 1 65.567 0 4.124 4.124 0 0 0 4.124 3.67h.453a4.125 4.125 0 0 0 3.63-4.536 41.237 41.237 0 0 0-25.774-33.774Zm-15.299-2.927a16.494 16.494 0 1 1 0-32.989 16.494 16.494 0 0 1 0 32.989Z"
@@ -111,11 +112,22 @@ const PlasticIcon = (props: SvgProps) => (
 
 const LeaderBoardIcon = (props: SvgProps) => (
   <Svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-<Rect width="42" height="42" rx="21" fill="lightgray" fill-opacity="0.15"/>
-<Path d="M14.6859 14.9066V13.6537C14.6859 10.7474 17.0239 7.89285 19.9301 7.6216C20.7376 7.54227 21.5528 7.63288 22.3232 7.88761C23.0936 8.14233 23.8021 8.55554 24.4031 9.10062C25.0042 9.6457 25.4845 10.3106 25.813 11.0525C26.1416 11.7944 26.3112 12.5969 26.3109 13.4083V15.1908M16.6234 33.4162H24.3734C29.5659 33.4162 30.4959 31.3366 30.7672 28.8049L31.7359 21.0549C32.0847 17.9033 31.1805 15.3329 25.6651 15.3329H15.3318C9.81635 15.3329 8.91218 17.9033 9.26093 21.0549L10.2297 28.8049C10.5009 31.3366 11.4309 33.4162 16.6234 33.4162Z" fill="lightgray" fill-opacity="0.08"/>
-<Path d="M14.6859 14.9066V13.6537C14.6859 10.7474 17.0239 7.89285 19.9301 7.6216C20.7376 7.54227 21.5528 7.63288 22.3232 7.88761C23.0936 8.14233 23.8021 8.55554 24.4031 9.10062C25.0042 9.6457 25.4845 10.3106 25.813 11.0525C26.1416 11.7944 26.3112 12.5969 26.3109 13.4083V15.1908M16.6234 33.4162H24.3734C29.5659 33.4162 30.4959 31.3366 30.7672 28.8049L31.7359 21.0549C32.0847 17.9033 31.1805 15.3329 25.6651 15.3329H15.3318C9.81635 15.3329 8.91218 17.9033 9.26093 21.0549L10.2297 28.8049C10.5009 31.3366 11.4309 33.4162 16.6234 33.4162Z" stroke="white" stroke-width="2.07522" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
-<Path d="M19.3447 20.9367V19.6417H21.9346V28.7188H20.5027V20.9367H19.3447Z" fill="white"/>
-</Svg>
+    <Rect width="42" height="42" rx="21" fill="lightgray" fill-opacity="0.15" />
+    <Path
+      d="M14.6859 14.9066V13.6537C14.6859 10.7474 17.0239 7.89285 19.9301 7.6216C20.7376 7.54227 21.5528 7.63288 22.3232 7.88761C23.0936 8.14233 23.8021 8.55554 24.4031 9.10062C25.0042 9.6457 25.4845 10.3106 25.813 11.0525C26.1416 11.7944 26.3112 12.5969 26.3109 13.4083V15.1908M16.6234 33.4162H24.3734C29.5659 33.4162 30.4959 31.3366 30.7672 28.8049L31.7359 21.0549C32.0847 17.9033 31.1805 15.3329 25.6651 15.3329H15.3318C9.81635 15.3329 8.91218 17.9033 9.26093 21.0549L10.2297 28.8049C10.5009 31.3366 11.4309 33.4162 16.6234 33.4162Z"
+      fill="lightgray"
+      fill-opacity="0.08"
+    />
+    <Path
+      d="M14.6859 14.9066V13.6537C14.6859 10.7474 17.0239 7.89285 19.9301 7.6216C20.7376 7.54227 21.5528 7.63288 22.3232 7.88761C23.0936 8.14233 23.8021 8.55554 24.4031 9.10062C25.0042 9.6457 25.4845 10.3106 25.813 11.0525C26.1416 11.7944 26.3112 12.5969 26.3109 13.4083V15.1908M16.6234 33.4162H24.3734C29.5659 33.4162 30.4959 31.3366 30.7672 28.8049L31.7359 21.0549C32.0847 17.9033 31.1805 15.3329 25.6651 15.3329H15.3318C9.81635 15.3329 8.91218 17.9033 9.26093 21.0549L10.2297 28.8049C10.5009 31.3366 11.4309 33.4162 16.6234 33.4162Z"
+      stroke="white"
+      stroke-width="2.07522"
+      stroke-miterlimit="10"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <Path d="M19.3447 20.9367V19.6417H21.9346V28.7188H20.5027V20.9367H19.3447Z" fill="white" />
+  </Svg>
 );
 
 const ArrowLeftIcon = (props: SvgProps) => (
@@ -168,7 +180,8 @@ const MomentsIcon = (props: SvgProps) => (
     fill="none"
     viewBox="0 0 32 32"
     {...props}
-    className="self-center -mt-0.5 items-center justify-center">
+    className="self-center -mt-0.5 items-center justify-center"
+  >
     <Path
       stroke={props.color || '#000'}
       strokeLinecap="round"
@@ -253,17 +266,55 @@ const HomeFeedIcon = (props: SvgProps) => (
 );
 
 const PlasticLineIcon = (props: SvgProps) => (
-  <Svg width="46" height="46" viewBox="0 0 46 46" fill="none" >
-<G filter="url(#filter0_d_8184_20038)">
-<Rect x="3" y="3" width="40" height="40" rx="20" fill="black" fill-opacity="0.35" shape-rendering="crispEdges"/>
-<Path d="M14.0117 22.2207V26.7107C14.0117 31.2007 15.8117 33.0007 20.3017 33.0007H25.6917C30.1817 33.0007 31.9817 31.2007 31.9817 26.7107V22.2207" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<Path d="M23.0005 23C24.8305 23 26.1805 21.51 26.0005 19.68L25.3405 13H20.6705L20.0005 19.68C19.8205 21.51 21.1705 23 23.0005 23Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<Path d="M29.3108 23C31.3308 23 32.8108 21.36 32.6108 19.35L32.3308 16.6C31.9708 14 30.9708 13 28.3508 13H25.3008L26.0008 20.01C26.1708 21.66 27.6608 23 29.3108 23Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<Path d="M16.6384 23C18.2884 23 19.7784 21.66 19.9384 20.01L20.1584 17.8L20.6384 13H17.5884C14.9684 13 13.9684 14 13.6084 16.6L13.3384 19.35C13.1384 21.36 14.6184 23 16.6384 23Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<Path d="M23 28C21.33 28 20.5 28.83 20.5 30.5V33H25.5V30.5C25.5 28.83 24.67 28 23 28Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-</G>
-
-</Svg>
+  <Svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+    <G filter="url(#filter0_d_8184_20038)">
+      <Rect
+        x="3"
+        y="3"
+        width="40"
+        height="40"
+        rx="20"
+        fill="black"
+        fill-opacity="0.35"
+        shape-rendering="crispEdges"
+      />
+      <Path
+        d="M14.0117 22.2207V26.7107C14.0117 31.2007 15.8117 33.0007 20.3017 33.0007H25.6917C30.1817 33.0007 31.9817 31.2007 31.9817 26.7107V22.2207"
+        stroke="white"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <Path
+        d="M23.0005 23C24.8305 23 26.1805 21.51 26.0005 19.68L25.3405 13H20.6705L20.0005 19.68C19.8205 21.51 21.1705 23 23.0005 23Z"
+        stroke="white"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <Path
+        d="M29.3108 23C31.3308 23 32.8108 21.36 32.6108 19.35L32.3308 16.6C31.9708 14 30.9708 13 28.3508 13H25.3008L26.0008 20.01C26.1708 21.66 27.6608 23 29.3108 23Z"
+        stroke="white"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <Path
+        d="M16.6384 23C18.2884 23 19.7784 21.66 19.9384 20.01L20.1584 17.8L20.6384 13H17.5884C14.9684 13 13.9684 14 13.6084 16.6L13.3384 19.35C13.1384 21.36 14.6184 23 16.6384 23Z"
+        stroke="white"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <Path
+        d="M23 28C21.33 28 20.5 28.83 20.5 30.5V33H25.5V30.5C25.5 28.83 24.67 28 23 28Z"
+        stroke="white"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </G>
+  </Svg>
 );
 
 const BookmarkIcon = (props: SvgProps) => (
@@ -391,7 +442,8 @@ const ActivityStackIcon = (props: SvgProps) => (
     viewBox="0 0 27 32"
     fill="none"
     {...props}
-    className="items-start mt-0.5">
+    className="items-start mt-0.5"
+  >
     <G clipPath="url(#a)">
       <Path
         stroke={props.color || '#000'}
@@ -713,7 +765,8 @@ const DeleteCrossIcon = (props: SvgProps) => (
     strokeWidth={1.5}
     className="lucide lucide-x"
     viewBox="0 0 24 24"
-    {...props}>
+    {...props}
+  >
     <Path d="M18 6 6 18M6 6l12 12" />
   </Svg>
 );
@@ -1014,7 +1067,6 @@ interface ExtendedSvgProps extends SvgProps {
 export const BottomNavigationIcons: {
   [key in string]: (props: ExtendedSvgProps) => React.JSX.Element;
 } = {
-  HomeStack: () => <HomeFeedIcon color={colors.smokeGray} />,
   FeedStack: () => <PlasticIcon color={colors.smokeGray} />,
   MomentsStack: () => <MomentsIcon color={colors.smokeGray} />,
   FeedMomentsSearch: () => <SearchIcon color={colors.smokeGray} />,
@@ -1029,7 +1081,6 @@ export const BottomNavigationIcons: {
 export const BottomNavigationFilledIcons: {
   [key in string]: (props: ExtendedSvgProps) => React.JSX.Element;
 } = {
-  HomeStack: () => <HomeFeedIcon color={colors.saffron} />,
   FeedMomentsSearch: () => <SearchIcon color={colors.saffron} />,
   FeedStack: () => <PlasticIcon color={colors.saffron} />,
   ProfileStack: props => (

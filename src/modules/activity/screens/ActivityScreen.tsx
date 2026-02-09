@@ -12,16 +12,14 @@ import { text } from '../../../theme/text';
 
 import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
-import PaymentReceivedActivity from '../components/PaymentReceivedActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectNotification } from '../../../store/notification/notificationSlice';
 import { selectUser } from '../../../store/userDataSlice';
 import colors from '../../../theme/colors';
 import socketService from '../../../services/client/Socket';
-import { tokensSelector, userSelector } from '../../../store/auth/userSelectors';
+import { userSelector } from '../../../store/auth/userSelectors';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import FriendTreeActivity from '../components/FriendTreeActivity';
 import LiveUsersList from '../components/LiveUsersList';

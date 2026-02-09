@@ -5,18 +5,15 @@ import {
 import BottomNavigation from '../components/BottomNavigation';
 import ActivityStackNavigator from '../modules/activity/ActivityStackNavigator';
 import FeedStackNavigator from '../modules/feed/FeedStackNavigator';
-import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import ProfileStackNavigator from '../modules/profile/ProfileStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 import { userSelector } from '../store/auth/userSelectors';
-import { channelName } from '../utils/constants';
 import React from 'react';
 import { toast } from 'sonner-native';
 import { setChannelName, setIsDeepLink, setStreamToken } from '../store/golive';
 import { useNavigation } from '@react-navigation/native';
-import JoinLiveModal from '../modules/moments/components/JoinLiveModal';
 import { useAgoraTokenMutation } from '../services/golive/golive.mutation';
 import { getApiErrorMessage } from '../services/client/error';
 

@@ -127,7 +127,6 @@ const BottomNavigation = ({
       >
         {state?.routeNames.map((route, index) => {
           const isActive = state.index === index;
-          console.log(route, 'route');
           const isRouteScreen = state.routes[state.index].state?.index === 0;
           const Icon = isActive ? BottomNavigationFilledIcons[route] : BottomNavigationIcons[route];
 

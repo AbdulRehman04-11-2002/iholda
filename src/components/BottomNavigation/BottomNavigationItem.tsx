@@ -2,7 +2,6 @@ import { Pressable, Text, View } from 'react-native';
 import { text } from '../../theme/text';
 import { getHitSlop, width } from '../../utils/helpers';
 import Icons from '../Icons';
-import Ionicon from 'react-native-vector-icons/Ionicons';
 
 const BottomNavigationItem = ({
   icon,
@@ -19,7 +18,8 @@ const BottomNavigationItem = ({
     onPress={onPress}
     style={{ width: (width - 32) / 5 }}
     className="justify-center items-center"
-    hitSlop={getHitSlop({ value: 15, left: 20, right: 20 })}>
+    hitSlop={getHitSlop({ value: 15, left: 20, right: 20 })}
+  >
     <View className="h-6 w-6">
       {icon && icon}
       {messageIcon ? (
@@ -33,7 +33,8 @@ const BottomNavigationItem = ({
             className={text({
               type: 'l13',
               class: 'text-white text-[10px] font-semibold',
-            })}>
+            })}
+          >
             {notifCount}
           </Text>
         </View>

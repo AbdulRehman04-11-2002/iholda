@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import EntypoIcon from 'react-native-vector-icons/Entypo';
@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../../store/shopping/shoppingslice'; // Adjust path if needed
 import { toast } from 'sonner-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import ImageViewing from 'react-native-image-viewing';
 interface Product {
   item: any;
   onPress: () => void;
@@ -13,6 +14,10 @@ interface Product {
 
 export const SearchShopping = ({ item, onPress }: Product) => {
   const dispatch = useDispatch();
+  const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
+  const imageUri =
+    item?.variants?.[0]?.image?.[0] ?? item?.image ?? 'https://picsum.photos/200';
+  const viewerImages = useMemo(() => [{ uri: imageUri }], [imageUri]);
 
   // Handle adding to cart
   const handleAddToCart = () => {
@@ -58,7 +63,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
       <View className="relative">
         <Image
           source={{
-            uri: item.variants?.[0]?.image?.[0] ?? item.image ?? 'https://picsum.photos/200',
+            uri: imageUri,
           }}
           className="w-full h-64 rounded-t-lg"
         />
@@ -67,6 +72,16 @@ export const SearchShopping = ({ item, onPress }: Product) => {
           <Text className="text-xs mr-1">4.0</Text>
           <AntDesign name="star" size={10} color="#FFD700" />
         </View>
+        {/* Search Icon */}
+        <TouchableOpacity
+          className="absolute bottom-2 right-2 p-2 rounded-full"
+          onPress={event => {
+            event.stopPropagation?.();
+            setIsImageViewerVisible(true);
+          }}
+        >
+          <Icon name="search-plus" size={25} color={'#000'} />
+        </TouchableOpacity>
       </View>
 
       {/* Product Details */}
@@ -84,6 +99,12 @@ export const SearchShopping = ({ item, onPress }: Product) => {
           </TouchableOpacity>
         </View>
       </View>
+      <ImageViewing
+        images={viewerImages}
+        imageIndex={0}
+        visible={isImageViewerVisible}
+        onRequestClose={() => setIsImageViewerVisible(false)}
+      />
     </TouchableOpacity>
   );
 };

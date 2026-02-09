@@ -6,7 +6,6 @@ import Feather from 'react-native-vector-icons/Entypo';
 import AppleWithBg from '../../../../assets/svg/ApplewithBg.svg';
 
 type FeedItemActionBarProps = {
-  hideComment?: boolean;
   onPressLike: () => void;
   onPressShare: () => void;
   onPressComment: () => void;
@@ -26,7 +25,6 @@ type FeedItemActionBarProps = {
 };
 
 const FeedItemActionBar = ({
-  hideComment,
   onPressLike,
   onPressShare,
   onPressComment,
@@ -42,11 +40,7 @@ const FeedItemActionBar = ({
   bookmarked,
   onPressPostOpts,
 }: FeedItemActionBarProps) => (
-  <View
-    className={` w-9 absolute right-7 z-30 ${
-      !!hideComment ? 'bottom-[132px]' : 'bottom-0'
-    } items-center`}
-  >
+  <View className={` w-9 absolute right-7 z-30 bottom-[132px]`}>
     <TouchableOpacity className="mb-7" onPress={onPressLike} hitSlop={getHitSlop({})}>
       {liked ? (
         <Feather name="heart" color={'red'} size={30} />
@@ -55,22 +49,18 @@ const FeedItemActionBar = ({
       )}
       <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{likes}</Text>
     </TouchableOpacity>
-    {!hideComment && (
-      <TouchableOpacity className="mb-7" onPress={onPressComment} hitSlop={getHitSlop({})}>
-        <Icons.CommentIcon />
-        <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{comments}</Text>
-      </TouchableOpacity>
-    )}
+    <TouchableOpacity className="mb-7" onPress={onPressComment} hitSlop={getHitSlop({})}>
+      <Icons.CommentIcon />
+      <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{comments}</Text>
+    </TouchableOpacity>
     <TouchableOpacity className="mb-7" onPress={onPressShare} hitSlop={getHitSlop({})}>
       <Icons.ShareIcon />
       <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{shares}</Text>
     </TouchableOpacity>
-    {
-      <TouchableOpacity className="mb-7" onPress={onPressBookmark} hitSlop={getHitSlop({})}>
-        <Icons.BookmarkIcon fill={bookmarked ? '#30b7ff' : 'white'} />
-        <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{bookmarks}</Text>
-      </TouchableOpacity>
-    }
+    <TouchableOpacity className="mb-7" onPress={onPressBookmark} hitSlop={getHitSlop({})}>
+      <Icons.BookmarkIcon fill={bookmarked ? '#30b7ff' : 'white'} />
+      <Text className={text({ type: 'r10', class: 'text-white text-center' })}>{bookmarks}</Text>
+    </TouchableOpacity>
     {rating && (
       <TouchableOpacity className="mb-7" onPress={onPressApple} hitSlop={getHitSlop({})}>
         <AppleWithBg />

@@ -3,7 +3,7 @@ import { SettingsHeader } from '../components/SettingsHeader';
 import { CustomSettingOption } from '../components/CustomSettingOption';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
-import React, { useState } from 'react';
+import React from 'react';
 import BusinessCardModal from '../components/BusinessCardModal';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
@@ -42,7 +42,7 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
             )
           }
         />
-        <CustomSettingOption option="Balance" onPress={() => navigation.navigate('Balance')} />
+        {/* <CustomSettingOption option="Balance" onPress={() => navigation.navigate('Balance')} /> */}
         <CustomSettingOption option="Link business" onPress={() => setBusinessCardModal(true)} />
         <CustomSettingOption option="Edit work profile" />
         {/* <CustomSettingOption

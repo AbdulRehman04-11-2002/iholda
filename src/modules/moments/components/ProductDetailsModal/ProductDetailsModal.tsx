@@ -29,12 +29,6 @@ import {
 } from '../../../../services/products/products.mutation';
 import { SOCKET_EVENTS, socketEvent } from '../../../../services/socket/events';
 
-interface Props {
-  isVisible: boolean;
-  setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
-  productId: string;
-}
-
 interface Variant {
   _id: string;
   color: string;

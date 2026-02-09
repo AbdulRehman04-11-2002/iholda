@@ -512,7 +512,6 @@ export default function MainNavigator({ fcmToken }: any) {
             name="FreindTreeCalculateScreen"
             component={FreindTreeCalculateScreen}
           />
-          <MainStack.Screen options={commonOptions} name="Discount" component={Discount} />
         </MainStack.Navigator>
         <MaintenanceModal />
       </NavigationContainer>

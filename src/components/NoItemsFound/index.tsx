@@ -160,7 +160,7 @@ export function NoItemsFoundSvg({
         </G>
         {/* caption (stays centered in the viewBox) */}
         <SvgText
-          x="160"
+          x="165"
           y="200"
           textAnchor="middle"
           fontSize="16"

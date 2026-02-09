@@ -90,6 +90,17 @@ const ActivityScreen = () => {
   const agoraTokenMutation = useAgoraTokenMutation();
   console.log(data?.pages, 'notifications data');
   const renderFooter = () => (isFetchingNextPage ? <ActivityIndicator /> : null);
+  const notifications = useMemo(() => {
+    const flat = data?.pages?.flatMap(page => page?.data ?? []) ?? [];
+    const seen = new Set<string>();
+
+    return flat.filter((item: any, index: number) => {
+      const id = item?._id ? String(item._id) : `fallback-${index}-${item?.createdAt ?? ''}`;
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  }, [data?.pages]);
 
   const isMe = id => id === user?._id;
   const navigateToUserProfile = item => {
@@ -290,7 +301,7 @@ const ActivityScreen = () => {
               isFetching={isFetchingLive}
             />
           )}
-          {!data?.pages[0]?.data?.length ? (
+          {!notifications.length ? (
             <View
               style={{
                 flex: 1,
@@ -314,8 +325,8 @@ const ActivityScreen = () => {
             <FlatList
               showsVerticalScrollIndicator={false}
               style={{ marginTop: 8 }}
-              data={data.pages.flatMap(page => page.data)}
-              keyExtractor={n => n._id}
+              data={notifications}
+              keyExtractor={(n, idx) => String(n?._id ?? `notification-${idx}`)}
               refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}
               renderItem={({ item }) => {
                 // console.log('🚀 ~ ActivityScreen ~ item:', item);
@@ -585,7 +596,7 @@ const ActivityScreen = () => {
                 ) : null;
               }}
               onEndReached={() => {
-                if (hasNextPage) {
+                if (hasNextPage && !isFetchingNextPage) {
                   fetchNextPage();
                 }
               }}

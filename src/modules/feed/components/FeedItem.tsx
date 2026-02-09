@@ -528,6 +528,7 @@ const FeedItemView = ({
   onCloseRechargeSheet,
 }: FeedItemViewProps) => {
   const isCurrentInList = isFocused && currentIndex === index;
+  const actionBarBottomOffset = canGoBack ? 34 : 24;
 
   return (
     <>
@@ -653,6 +654,7 @@ const FeedItemView = ({
           onPressComment={toggleCommentModal}
           onPressBookmark={onPressBookmark}
           onPressApple={onPressApple}
+          bottomOffset={actionBarBottomOffset}
         />
       </View>
       {isVisibleCardSheet && (

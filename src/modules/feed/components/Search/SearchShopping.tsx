@@ -3,7 +3,7 @@ import { View, Text, Image, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import EntypoIcon from 'react-native-vector-icons/Entypo';
 import { useDispatch } from 'react-redux';
-import { addToCart } from '../../../../store/shopping/shoppingslice';  // Adjust path if needed
+import { addToCart } from '../../../../store/shopping/shoppingslice'; // Adjust path if needed
 import { toast } from 'sonner-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 interface Product {
@@ -26,23 +26,25 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
         return;
       }
 
-      dispatch(addToCart({
-        product: {
-          _id: item._id,
-          name: item.name || "Product",
-          image: variant.image[0],
-          shopId: item.shop,
-        },
-        variant: {
-          _id: variant._id,
-          price: variant.price,
-          size: variant.size,
-          color: variant.color,
-          stock: variant.stock,
-        },
-        quantity: 1,
-      }));
-      
+      dispatch(
+        addToCart({
+          product: {
+            _id: item._id,
+            name: item.name || 'Product',
+            image: variant.image[0],
+            shopId: item.shop,
+          },
+          variant: {
+            _id: variant._id,
+            price: variant.price,
+            size: variant.size,
+            color: variant.color,
+            stock: variant.stock,
+          },
+          quantity: 1,
+        })
+      );
+
       toast.success('Item added to cart');
     } else {
       toast.error('Cannot add to cart', { description: 'Product variant not available' });
@@ -50,11 +52,15 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
   };
 
   return (
-    <TouchableOpacity onPress={onPress} className="w-[49%] bg-white rounded-lg mb-4 overflow-hidden">
-      {/* Product Image Container */}
+    <TouchableOpacity
+      onPress={onPress}
+      className="w-[49%] bg-white rounded-lg mb-4 overflow-hidden"
+    >
       <View className="relative">
-        <Image 
-          source={{ uri: item.variants?.[0]?.image?.[0] ?? item.image ?? 'https://picsum.photos/200' }}
+        <Image
+          source={{
+            uri: item.variants?.[0]?.image?.[0] ?? item.image ?? 'https://picsum.photos/200',
+          }}
           className="w-full h-64 rounded-t-lg"
         />
         {/* Rating Badge */}
@@ -63,11 +69,11 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
           <AntDesign name="star" size={10} color="#FFD700" />
         </View>
         {/* Search Icon */}
-        <TouchableOpacity 
+        <TouchableOpacity
           className="absolute bottom-2 right-2 p-2 rounded-full"
           onPress={() => setModalVisible(true)}
         >
-          <Icon name='search-plus' size={25} color={'#000'}/>
+          <Icon name="search-plus" size={25} color={'#000'} />
         </TouchableOpacity>
       </View>
 
@@ -77,10 +83,8 @@ export const SearchShopping = ({ item, setModalVisible, onPress }: Product) => {
           {item.name}
         </Text>
         <View className="flex-row justify-between items-center">
-          <Text className="text-red-500 font-bold">
-            {item?.variants[0]?.price}cfa
-          </Text>
-          <TouchableOpacity 
+          <Text className="text-red-500 font-bold">{item?.variants[0]?.price}cfa</Text>
+          <TouchableOpacity
             className="bg-[#035244] rounded-full p-[1.5px] items-center justify-center"
             onPress={handleAddToCart}
           >

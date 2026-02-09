@@ -140,16 +140,20 @@ const ShoppingSearchScreen = () => {
       />
 
       <View className="bg-[#055345]">
-        <View className="py-[24px] px-[27px] relative flex-row items-center">
-          <MaterialIcons
-            name="arrow-back-ios"
-            color="#FFE600"
-            size={24}
+        <View className="py-[24px] px-2 flex-row items-center">
+          {/* Back */}
+          <TouchableOpacity
             onPress={() =>
               navigation.canGoBack() ? navigation.goBack() : navigation.navigate('FeedStack')
             }
-          />
-          <View className="w-[85%] flex-row items-center ml-2">
+            className="pl-2"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <MaterialIcons name="arrow-back-ios" color="#FFE600" size={24} />
+          </TouchableOpacity>
+
+          {/* Search (flexes) */}
+          <View className="flex-1 ml-2 relative">
             <TextInput
               value={searchTxt}
               onChangeText={setSearchTxt}
@@ -161,13 +165,21 @@ const ShoppingSearchScreen = () => {
                 borderWidth: 1,
                 backgroundColor: 'transparent',
               }}
-              className="rounded-[45px] w-full text-[14px] pl-[27px] py-[8px] pr-[15px]"
+              className="rounded-[45px] text-[14px] pl-[27px] py-[8px] pr-[40px]"
             />
-            <TouchableOpacity className="absolute right-5">
+
+            {/* Search icon inside input */}
+            <TouchableOpacity className="absolute right-3 top-1/2 -translate-y-1/2">
               <Icons.SearchIcon color="#FFE600" width="20" height="20" />
             </TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="px-2">
+
+          {/* Cart (fixed) */}
+          <TouchableOpacity
+            onPress={() => navigation.navigate('ShopActivity')}
+            className="ml-2"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
             <CartBagIcon textColor="#FFE600" />
           </TouchableOpacity>
         </View>
@@ -191,8 +203,7 @@ const ShoppingSearchScreen = () => {
             contentContainerStyle={{ paddingBottom: '38%', paddingHorizontal: 10 }}
             data={shoppingData}
             keyExtractor={(item, i) =>
-              (Array.isArray(item) ? item.map(x => x?._id).join('-') : item?._id) ||
-              i.toString()
+              (Array.isArray(item) ? item.map(x => x?._id).join('-') : item?._id) || i.toString()
             }
             renderItem={({ item }) => (
               <View className="flex-row w-full justify-between">
@@ -210,9 +221,7 @@ const ShoppingSearchScreen = () => {
             onEndReached={onEndReached}
             onEndReachedThreshold={0.3}
             ListFooterComponent={
-              isFetchingNextPage ? (
-                <ActivityIndicator size={28} color={colors.saffron} />
-              ) : null
+              isFetchingNextPage ? <ActivityIndicator size={28} color={colors.saffron} /> : null
             }
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           />

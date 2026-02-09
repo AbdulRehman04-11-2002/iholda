@@ -45,9 +45,10 @@ const MenuItem = ({ item }: OwnProps) => {
         shadowOpacity: 0.2,
         shadowRadius: 1.41,
         marginBottom: 20,
-        elevation: 5,
+        elevation: 2,
       }}
-      className="rounded-[11px] bg-white p-[3.55px]">
+      className="rounded-[11px] bg-white p-[3.55px]"
+    >
       <Image
         style={{ height: 158, width: 177, borderTopRightRadius: 11, borderTopLeftRadius: 11 }}
         resizeMode="cover"

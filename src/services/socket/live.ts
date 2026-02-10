@@ -97,3 +97,18 @@ export const buildGetStreamViewersPayload = (
   userId,
   ...(search ? { search } : {}),
 });
+
+export const buildAcceptInvitePayload = (channelName?: string, userId?: string) => ({
+  channelName,
+  userId,
+});
+
+export const buildRemoveCohostPayload = (
+  channelName?: string,
+  userId?: string,
+  coHostId?: string,
+) => ({
+  channelName,
+  userId,
+  coHostId,
+});

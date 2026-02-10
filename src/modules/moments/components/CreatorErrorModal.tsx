@@ -38,8 +38,11 @@ const CreatorErrorModal = ({
             </Text>
             <View>
               {!button2 ? (
-                <TouchableOpacity className="bg-[#00A3FF] rounded-[11.97px] px-[60px] py-[13.97px]">
-                  <Text className="font-bold text-[15.56px] tracking-[1.29px] text-white">
+                <TouchableOpacity
+                  onPress={onpress}
+                  className="bg-[#00A3FF] rounded-[11.97px] px-[60px] py-[13.97px]"
+                >
+                  <Text className="font-bold text-[15.56px] tracking-[1.29px] text-white uppercase">
                     {buttonText}
                   </Text>
                 </TouchableOpacity>

@@ -56,9 +56,5 @@ export const goLiveApi = {
     const response = await api.post('/goLive/reject-request', { channelName, sender });
     return response.data;
   },
-  removeCoHost: async ({ channelName, cohostId }: { channelName: string; cohostId: any }) => {
-    const response = await api.post('/goLive/remove-cohost', { channelName, cohostId });
-    return response.data;
-  },
 };
 

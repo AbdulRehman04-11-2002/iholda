@@ -10,6 +10,8 @@ import {
   ScrollView,
   TextInput,
   ImageBackground,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
@@ -23,8 +25,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import { calculateDiagonal, sH, sW, width } from '../../../utils/helpers';
-//@ts-ignore
-import { SliderBox } from 'react-native-image-slider-box';
 import GREENBAG from '../../../../assets/svg/GreenBag.svg'
 import {
   GRAY_SHIRT_PNG,
@@ -155,23 +155,48 @@ const styles = StyleSheet.create({
 });
 
 const ProductImage = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = e.nativeEvent.contentOffset.x;
+    const index = Math.round(offsetX / sW);
+    setActiveIndex(index);
+  }, []);
+
   return (
-    <View
-      style={{
-        width: sW,
-      }}>
-      <SliderBox
-        images={ImageData}
-        currentImageEmitter={(index: any) => console.warn(`current pos is: ${index}`)}
-        sliderBoxHeight={sW}
-        onCurrentImagePressed={(index: any) => console.warn(`image ${index} pressed`)}
-        dotColor="#000"
-        inactiveDotColor="grey"
-        dotStyle={{
-          width: 15,
-          height: 4,
-        }}
+    <View style={{ width: sW }}>
+      <FlatList
+        data={ImageData}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        keyExtractor={(item, index) => `${item}-${index}`}
+        renderItem={({ item }) => (
+          <Image
+            source={{ uri: item }}
+            style={{ width: sW, height: sW }}
+            resizeMode="cover"
+          />
+        )}
       />
+      {ImageData.length > 1 && (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 8 }}>
+          {ImageData.map((_, index) => (
+            <View
+              key={index}
+              style={{
+                width: 15,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: index === activeIndex ? '#000' : 'grey',
+                marginHorizontal: 3,
+              }}
+            />
+          ))}
+        </View>
+      )}
       <View
         style={{
           position: 'absolute',

@@ -8,7 +8,6 @@ import {
   ScrollView,
 } from 'react-native';
 import React, { useEffect } from 'react';
-import Header from '../../../components/Header/Header';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useSelector } from 'react-redux';
 import socketService from '../../../services/client/Socket';
@@ -41,10 +40,8 @@ const Sales = ({ navigation }: any) => {
   const [isSelectButton, setIsSelectButton] = React.useState('1');
   const [timePeriod, setTimePeriod] = React.useState<any>('today');
   const [alltimePeriod, setAllTimePeriod] = React.useState<any>(false);
-  console.log('🚀 ~ Sales ~ alltimePeriod:', alltimePeriod);
   const [salesData, setSalesData] = React.useState<any>({});
   const { channelName, streamCreatedBy } = useSelector((state: any) => state.goLive);
-  console.log('🚀 ~ Sales ~ streamCreatedBy:', streamCreatedBy);
 
   const getLiveSell = () => {
     let liveSellData;
@@ -56,16 +53,16 @@ const Sales = ({ navigation }: any) => {
     } else {
       liveSellData = {
         channel: channelName,
-        orderType: 'New Order',
+        orderType: isActiveText,
         period: timePeriod,
       };
     }
-    console.log('🚀 ~ getLiveSell ~ liveSellData:', liveSellData);
+    console.log('getLiveSell ~ liveSellData:', liveSellData);
     socketService.emit(SOCKET_EVENTS.GET_LIVE_SALES, liveSellData);
   };
 
   const listenLiveSell = (data: any) => {
-    console.log('🚀 ~ listenLiveSell ~ data:', data?.sales[0]);
+    console.log('listenLiveSell ~ data:', data?.sales?.[0]);
     setSalesData(data);
   };
 
@@ -80,30 +77,42 @@ const Sales = ({ navigation }: any) => {
   useEffect(() => {
     getLiveSell();
   }, [isActiveText, timePeriod]);
+
+  const maskUsername = (name?: string) => {
+    if (!name) return '@****';
+    if (name.length <= 3) return `@${name}***`;
+    return `@${name.slice(0, 2)}${'*'.repeat(4)}`;
+  };
+
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="flex-1 bg-white">
+        {/* Header */}
         <View className="px-[20px] py-[24px]">
           <CustomHeader
             showBackIcon
             backIconColor="#667085"
             crossIcon={true}
             centerComponent={
-              <Text className="text-black font-black text-[33.34px]">Live Sales</Text>
+              <Text style={{ opacity: 0.65 }} className="text-black font-black text-[33px]">
+                Live Sales
+              </Text>
             }
           />
         </View>
+
         <View className="px-[24px]">
-          <View className="rounded-[6.25px] border border-[#F6F6F^] py-[12.5px] px-[6.25px] flex-row justify-between">
+          {/* Tab Switcher */}
+          <View className="rounded-[6px] border border-[#F6F6F6] p-[6px] flex-row" style={{ gap: 25 }}>
             <TouchableOpacity
               onPress={() => setIsActiveText('pending')}
               className={`${
-                isActiveText === 'pending' && 'bg-[#000]'
-              } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}
+                isActiveText === 'pending' ? 'bg-[#035244]' : ''
+              } rounded-[6px] flex-1 items-center justify-center py-[6px] px-[12px]`}
             >
               <Text
-                className={`font-medium text-[16.67px] text-[#A8A8A8] ${
-                  isActiveText === 'pending' && 'text-white'
+                className={`font-medium text-[16px] ${
+                  isActiveText === 'pending' ? 'text-white' : 'text-[#A8A8A8]'
                 }`}
               >
                 Pending Orders
@@ -112,82 +121,89 @@ const Sales = ({ navigation }: any) => {
             <TouchableOpacity
               onPress={() => setIsActiveText('completed')}
               className={`${
-                isActiveText === 'completed' && 'bg-[#00B2EB]'
-              } rounded-[6.25px] w-1/2 items-center py-[6.25px]`}
+                isActiveText === 'completed' ? 'bg-[#035244]' : ''
+              } rounded-[6px] flex-1 items-center justify-center py-[6px] px-[12px]`}
             >
               <Text
-                className={`font-medium text-[16.67px] text-[#A8A8A8] ${
-                  isActiveText === 'completed' && 'text-white'
+                className={`font-medium text-[16px] ${
+                  isActiveText === 'completed' ? 'text-white' : 'text-[#A8A8A8]'
                 }`}
               >
-                Complete Orders
+                Completed Orders
               </Text>
             </TouchableOpacity>
           </View>
-          <View className="pt-[19px]">
-            {isActiveText === 'Complete Orders' ? (
+
+          {/* Stats Card */}
+          <View className="pt-[12px]">
+            {isActiveText === 'completed' ? (
               <View
-                style={styles.shadowProp}
+                style={styles.statsCard}
                 className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center"
               >
-                <View className="gap-[12px]">
+                <View className="flex-1 gap-[12px]">
                   <Text className="text-black text-[12px] font-Regular">Number of Sales</Text>
                   <Text className="text-black text-[24px] font-Regular">
-                    {salesData?.totalSales}
+                    {salesData?.totalSales ?? 0}
                   </Text>
                 </View>
-                <View className="gap-[12px]">
+                <View className="gap-[12px] items-end">
                   <Text className="text-black text-[12px] font-Regular">Total Commission</Text>
                   <Text className="text-black text-[24px] font-Regular">
-                    {salesData?.totalCommission}NGN
+                    {salesData?.totalCommission ?? 0}NGN
                   </Text>
                 </View>
               </View>
             ) : (
               <View
-                style={styles.shadowProp}
+                style={styles.statsCard}
                 className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-between items-center"
               >
                 <View className="gap-[12px]">
                   <Text className="text-black text-[12px] font-Regular">Total Commission</Text>
                   <Text className="text-black text-[24px] font-Regular">
-                    {salesData?.totalCommission}
+                    {salesData?.totalCommission ?? 0}NGN
                   </Text>
                 </View>
               </View>
             )}
           </View>
-          <View className="pt-[20px]">
+
+          {/* Time Period Buttons */}
+          <View className="pt-[16px]">
             <FlatList
               data={buttonText}
-              keyExtractor={(item, index) => item?.id.toLocaleString()}
+              keyExtractor={(item) => item.id}
               horizontal
               showsHorizontalScrollIndicator={false}
               renderItem={({ item }) => {
+                const isSelected = item.id === isSelectButton;
                 return (
                   <View className="mr-2">
                     <TouchableOpacity
                       onPress={() => {
-                        setIsSelectButton(item?.id);
-                        setTimePeriod(item?.timePeriod);
-                        if (item?.text === 'All') {
+                        setIsSelectButton(item.id);
+                        setTimePeriod(item.timePeriod);
+                        if (item.text === 'All') {
                           setAllTimePeriod(true);
                         } else {
                           setAllTimePeriod(false);
                         }
                       }}
-                      className={`${
-                        item?.id === '4' ? 'px-[14.5px]' : 'px-[40px]'
-                      } py-[12px] rounded-[62px] ${
-                        item?.id === isSelectButton ? 'bg-[#00B2EB]' : 'border border-[#A8A8A8]'
-                      } justify-center items-center`}
+                      style={[
+                        styles.periodButton,
+                        isSelected
+                          ? styles.periodButtonActive
+                          : styles.periodButtonInactive,
+                        item.id === '4' ? { paddingHorizontal: 14 } : { paddingHorizontal: 24 },
+                      ]}
                     >
                       <Text
                         className={`font-medium text-[12.5px] ${
-                          item?.id === isSelectButton ? 'text-[#424242]' : ' text-[#A8A8A8]'
+                          isSelected ? 'text-white' : 'text-[#A8A8A8]'
                         }`}
                       >
-                        {item?.text}
+                        {item.text}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -196,43 +212,88 @@ const Sales = ({ navigation }: any) => {
             />
           </View>
         </View>
-        <View className="pt-[12px]">
-          <View className="bg-[#F6F6F6] py-[13px] px-[21px] flex-row justify-between items-center">
-            <Text className="text-[#6B7280] font-medium text-[12.5px] leading-[16.7] w-[40%]">
+
+        {/* Sales Table */}
+        <View className="pt-[12px] flex-1">
+          {/* Table Header */}
+          <View className="bg-[#F6F6F6] py-[12px] px-[20px] flex-row items-center">
+            <Text className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]" style={{ width: '38%' }}>
               ORDER DETAILS
             </Text>
-            <Text className="text-[#6B7280] font-medium text-[12.5px] leading-[16.7]">
+            <Text className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]" style={{ width: '24%' }}>
               BUYER NAME
             </Text>
-            <Text className="text-[#6B7280] font-medium text-[12.5px] leading-[16.7]">
+            <Text className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]" style={{ width: '22%' }}>
               COMMISSION
             </Text>
+            <Text className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]" style={{ width: '16%' }}>
+              DATE
+            </Text>
           </View>
-          <FlatList
-            data={salesData?.sales}
-            keyExtractor={(_, index) => index.toLocaleString()}
-            renderItem={({ item }) => {
-              return (
-                <View className="px-[22px] py-[8.5px] flex-row items-center justify-between border-b border-[#F6F6F6]">
-                  <View className="flex-row items-center w-[40%]">
-                    <Image
-                      source={require('../../../../assets/images/chines-food.png')}
-                      className="w-[30px] h-[30px] rounded-[6.25px]"
-                    />
-                    <Text className="text-[#1F2937] text-[12.5px] font-Regular ml-[10.42px]">
-                      {item?.items[0]?.name}
-                    </Text>
-                  </View>
-                  <Text className="text-[#1F2937] text-[14.59px] font-Regular ml-[10.42px]">
-                    @jo*****
-                  </Text>
-                  <Text className="text-[#1F2937] font-Regular ml-[10.42px]">
-                    {item?.commission} Cowries
+
+          {/* Table Rows */}
+          {salesData?.sales?.length > 0 ? (
+            salesData.sales.map((item: any, index: number) => (
+              <View
+                key={index}
+                className="px-[20px] py-[10px] flex-row items-center border-b border-[#F6F6F6]"
+              >
+                {/* Order Details */}
+                <View className="flex-row items-center" style={{ width: '38%' }}>
+                  <Image
+                    source={
+                      item?.items?.[0]?.image
+                        ? { uri: item.items[0].image }
+                        : require('../../../../assets/images/chines-food.png')
+                    }
+                    style={styles.foodImage}
+                  />
+                  <Text
+                    className="text-[#1F2937] text-[12.5px] font-Regular ml-[10px]"
+                    numberOfLines={1}
+                    style={{ flex: 1 }}
+                  >
+                    {item?.items?.[0]?.name}
                   </Text>
                 </View>
-              );
-            }}
-          />
+
+                {/* Buyer Name */}
+                <Text
+                  className="text-[#1F2937] text-[14.5px] font-Regular"
+                  style={{ width: '24%' }}
+                >
+                  {maskUsername(item?.buyerName || item?.buyer?.userName)}
+                </Text>
+
+                {/* Commission */}
+                <Text
+                  className="text-[#1F2937] text-[14.5px] font-Regular"
+                  style={{ width: '22%' }}
+                >
+                  {item?.commission} NGN
+                </Text>
+
+                {/* Date */}
+                <Text
+                  className="text-[#1F2937] text-[14.5px] font-medium"
+                  style={{ width: '16%' }}
+                  numberOfLines={1}
+                >
+                  {item?.createdAt
+                    ? new Date(item.createdAt).toLocaleDateString('en-GB', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })
+                    : ''}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <View className="flex-1 justify-center items-center py-[40px]">
+              <Text className="text-[#A8A8A8] text-[14px]">No orders yet</Text>
+            </View>
+          )}
         </View>
       </View>
     </ScrollView>
@@ -242,8 +303,31 @@ const Sales = ({ navigation }: any) => {
 export default Sales;
 
 const styles = StyleSheet.create({
-  shadowProp: {
+  statsCard: {
     backgroundColor: 'white',
     elevation: 2,
+    shadowColor: 'rgba(153, 224, 247, 0.24)',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 12,
+  },
+  periodButton: {
+    height: 38,
+    borderRadius: 62,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  periodButtonActive: {
+    backgroundColor: '#035244',
+  },
+  periodButtonInactive: {
+    borderWidth: 1,
+    borderColor: '#F6F6F6',
+  },
+  foodImage: {
+    width: 30,
+    height: 30,
+    borderRadius: 6,
+    backgroundColor: '#EEE',
   },
 });

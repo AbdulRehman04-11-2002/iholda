@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, StyleSheet, Image, ScrollView } from 'react-native';
+import { Text, TouchableOpacity, View, StyleSheet, Image, ScrollView, FlatList, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
-import { SliderBox } from 'react-native-image-slider-box';
 import GREENBAG from '../../../../../assets/svg/GreenBag.svg';
 import {
   LARGE_CUP,
@@ -426,24 +425,49 @@ const ProductImage = ({
   onWishlistPress?: () => void;
   isWishlist?: boolean;
 }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offsetX = e.nativeEvent.contentOffset.x;
+    const index = Math.round(offsetX / sW);
+    setActiveIndex(index);
+  }, []);
+
   return (
-    <View
-      style={{
-        width: sW,
-      }}
-    >
-      <SliderBox
-        images={images}
-        currentImageEmitter={(index: any) => console.warn(`current pos is: ${index}`)}
-        sliderBoxHeight={sW}
-        onCurrentImagePressed={(index: any) => console.warn(`image ${index} pressed`)}
-        dotColor="#000"
-        inactiveDotColor="grey"
-        dotStyle={{
-          width: 15,
-          height: 4,
-        }}
+    <View style={{ width: sW }}>
+      <FlatList
+        data={images}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        keyExtractor={(item, index) => `${item}-${index}`}
+        renderItem={({ item }) => (
+          <Image
+            source={{ uri: item }}
+            style={{ width: sW, height: sW }}
+            resizeMode="cover"
+          />
+        )}
       />
+      {/* Pagination dots */}
+      {images.length > 1 && (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 8 }}>
+          {images.map((_, index) => (
+            <View
+              key={index}
+              style={{
+                width: 15,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: index === activeIndex ? '#000' : 'grey',
+                marginHorizontal: 3,
+              }}
+            />
+          ))}
+        </View>
+      )}
       <View
         style={{
           position: 'absolute',

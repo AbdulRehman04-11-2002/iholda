@@ -16,7 +16,3 @@ export const useShareLiveMutation = () =>
     mutationFn: goLiveApi.shareLive,
   });
 
-export const useRemoveCoHostMutation = () =>
-  useMutation({
-    mutationFn: goLiveApi.removeCoHost,
-  });

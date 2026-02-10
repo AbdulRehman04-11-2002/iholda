@@ -32,6 +32,8 @@ const GoLive = ({ navigation, route }: any) => {
   const [rotateCamera, setRotateCamera] = React.useState<'back' | 'front'>('back');
   const [isVisibleSellLiveModal, setIsVisibleSellLiveModal] = React.useState<boolean>(false);
   const [creatorModal, setCreatorModal] = React.useState<boolean>(false);
+  const [eligibilityModal, setEligibilityModal] = React.useState<boolean>(false);
+  const [eligibilityMessage, setEligibilityMessage] = React.useState<string>('');
   const [activeButton, setActiveButton] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -43,7 +45,13 @@ const GoLive = ({ navigation, route }: any) => {
     menuID,
     navigation,
     onLoadingChange: setLoading,
-    onError: () => setActiveButton(''),
+    onError: (errorMessage?: string) => {
+      setActiveButton('');
+      if (errorMessage) {
+        setEligibilityMessage(errorMessage);
+        setEligibilityModal(true);
+      }
+    },
   });
 
   const requestPermissions = useCallback(async () => {
@@ -229,6 +237,14 @@ const GoLive = ({ navigation, route }: any) => {
           getAllLinkedSTore();
         }}
         onpress2={() => setCreatorModal(false)}
+      />
+      <CreatorErrorModal
+        visible={eligibilityModal}
+        setIsVisible={setEligibilityModal}
+        heading="Notice!"
+        para={eligibilityMessage}
+        buttonText="Close"
+        onpress={() => setEligibilityModal(false)}
       />
     </View>
   );

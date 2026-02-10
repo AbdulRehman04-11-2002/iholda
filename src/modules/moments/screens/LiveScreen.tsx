@@ -51,6 +51,7 @@ import Union from '../../../../assets/svg/Union.svg';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import HostModal from '../components/HostModal';
 import RequestSentModal from '../components/RequestSentModal';
+import InviteCohostModal from '../components/InviteCohostModal';
 import { useDispatch, useSelector } from 'react-redux';
 import socketService from '../../../services/client/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -66,11 +67,11 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Dimensions } from 'react-native';
 import CardSheet from '../components/CardSheet';
 import ReachargeSheet from '../components/RechargeSheet';
+import FollowCreatorPopup from '../components/FollowCreatorPopup';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
 import {
   useAgoraTokenMutation,
-  useRemoveCoHostMutation,
 } from '../../../services/golive/golive.mutation';
 import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 import {
@@ -79,6 +80,8 @@ import {
   buildJoinStreamPayload,
   buildLikePayload,
   buildRequestCohostPayload,
+  buildAcceptInvitePayload,
+  buildRemoveCohostPayload,
 } from '../../../services/socket/live';
 
 const LiveScreen = ({ navigation, route }: any) => {
@@ -128,6 +131,8 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
   const [isAnimating, setIsAnimating] = useState(false); // State to control visibility
   const [streamEndedModal, setStreamEndedModal] = useState(false);
+  const [inviteCohostModal, setInviteCohostModal] = useState(false);
+  const [inviteData, setInviteData] = useState<any>(null);
   const streamEndedRef = useRef(false);
   const isJoinedRef = useRef(isJoined);
   isJoinedRef.current = isJoined;
@@ -146,10 +151,10 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   const { user }: any = useSelector(userSelector);
   const [followed, setFollowed] = useState<boolean>(false);
+  const [showFollowPopup, setShowFollowPopup] = useState<boolean>(false);
   const { data: followersPayload } = useUserFollowersQuery(user?._id, !!user?._id);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
   const agoraTokenMutation = useAgoraTokenMutation();
-  const removeCoHostMutation = useRemoveCoHostMutation();
 
   useEffect(() => {
     const users =
@@ -161,14 +166,6 @@ const LiveScreen = ({ navigation, route }: any) => {
     dispatch(setUserList(updatedData));
   }, [dispatch, followersPayload]);
 
-  useEffect(() => {
-    const otherUser = otherUserId();
-    if (otherUser && user?.followersCount) {
-      const isFollowed =
-        user?.followers?.find((followerId: string) => followerId === otherUser) !== undefined;
-      setFollowed(isFollowed);
-    }
-  }, [activityData]);
   const { channelName, streamToken } = useSelector((state: any) => state.goLive);
 
   const [isLiked, setIsLiked] = useState(false);
@@ -557,17 +554,40 @@ const LiveScreen = ({ navigation, route }: any) => {
     inputRef.current?.focus();
   };
 
-  const removeUserGuest = async (cohostId: string) => {
-    console.log('cohostid', cohostId, channelName);
-    try {
-      const response: any = await removeCoHostMutation.mutateAsync({ channelName, cohostId }); // Correct key name is 'cohostId'
-      console.log('responseremoveUserGuest', response);
-      if (response?.statusCode === 200) {
-        setRemoveGuest(false);
-      }
-    } catch (error) {
-      console.log('🚀 ~ callRequestForCohost ~ error:', error);
-    }
+  const removeUserGuest = (cohostId: string) => {
+    console.log('removeUserGuest ~ cohostId:', cohostId, channelName);
+    socketService.emit(
+      SOCKET_EVENTS.REMOVE_COHOST,
+      buildRemoveCohostPayload(channelName, user?._id, cohostId),
+    );
+    setRemoveGuest(false);
+  };
+
+  const handleRemoveCohost = (data: any) => {
+    console.log('handleRemoveCohost ~ data:', data);
+    const removedId = data?.coHostId || data?.cohostId || data?.userId;
+    if (!removedId) return;
+
+    // Remove from cohost list
+    setDataFOrCohost((prev: any) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        cohost: (prev.cohost || []).filter(
+          (ch: any) => ch?.user?._id !== removedId && ch?._id !== removedId
+        ),
+      };
+    });
+
+    // Remove from remote UIDs
+    setRemoteUids((prev: any[]) =>
+      prev.filter((r: any) => r?.userAccount !== removedId)
+    );
+
+    // Clear selected if it was this user
+    setSelectedRemoteUser((prev: any) =>
+      prev?.userAccount === removedId ? null : prev
+    );
   };
 
   const callRequestForCohost = async () => {
@@ -629,6 +649,23 @@ const LiveScreen = ({ navigation, route }: any) => {
 
   const handleInviteCohost = (data: any) => {
     console.log('🚀 ~ handleInviteCohost ~ data:', data);
+    if (data && isViewer) {
+      setInviteData(data);
+      setInviteCohostModal(true);
+    }
+  };
+
+  const handleAcceptInvite = () => {
+    setInviteCohostModal(false);
+    socketService.emit(
+      SOCKET_EVENTS.ACCEPT_INVITE,
+      buildAcceptInvitePayload(channelName, user?._id),
+    );
+  };
+
+  const handleDeclineInvite = () => {
+    setInviteCohostModal(false);
+    setInviteData(null);
   };
   const handleRequest = (data: any) => {
     console.log('🚀 ~ handleRequest ~ data:', data);
@@ -668,6 +705,12 @@ const LiveScreen = ({ navigation, route }: any) => {
         .map((a: any) => a.user);
 
       setDataFOrCohost({ ...data, host, cohost, users });
+      setFollowed(data?.isFollows ?? false);
+
+      // Show follow popup for viewers who don't follow the host
+      if (isViewer && data?.isFollows === false) {
+        setShowFollowPopup(true);
+      }
 
       const cowriesMap: Record<string, number> = {};
       if (data?.createdBy) {
@@ -920,9 +963,12 @@ const LiveScreen = ({ navigation, route }: any) => {
       { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
       { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
       { event: SOCKET_EVENTS.COWRIES_STREAM, handler: handleNewCowriesStream },
-      { event: socketEvent.inviteForCohost(user?._id), handler: handleInviteCohost },
+      { event: socketEvent.inviteForCohost(), handler: handleInviteCohost },
       { event: socketEvent.requestForCohost(), handler: handleRequest },
       { event: SOCKET_EVENTS.ACCEPT_REQUEST, handler: handleAcceptRequest },
+      { event: SOCKET_EVENTS.ACCEPT_INVITE, handler: handleAcceptRequest },
+      { event: SOCKET_EVENTS.REMOVE_COHOST, handler: handleRemoveCohost },
+      { event: socketEvent.emojiStreamForChannel(channelName), handler: handleEmoji },
       // { event: socketEvent.streamTokenForUser(user?._id), handler: handleUserToken },
     ]);
   };
@@ -992,6 +1038,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     try {
       await toggleFollowAsync({ userId: targetUserId, followed });
       setFollowed(prev => !prev);
+      setShowFollowPopup(false);
     } catch (error) {
       console.log('🚀 ~ followUnfollowUser ~ error:', error);
     }
@@ -1467,6 +1514,15 @@ const LiveScreen = ({ navigation, route }: any) => {
           buttonText="RETURN"
           onPressButton={() => setRequestSentModal(false)}
         />
+        <InviteCohostModal
+          visible={inviteCohostModal}
+          onClose={handleDeclineInvite}
+          inviterName={inviteData?.inviter?.userName || ''}
+          inviterPhoto={inviteData?.inviter?.photo || ''}
+          userPhoto={user?.photo || ''}
+          onAccept={handleAcceptInvite}
+          onDecline={handleDeclineInvite}
+        />
         <FoodProductModal
           foodData={foodeItem}
           visible={isFoodProductModal}
@@ -1496,6 +1552,15 @@ const LiveScreen = ({ navigation, route }: any) => {
             setIsVisibleRechargeSheet={setIsVisibleRechargeSheet}
           />
         )}
+
+        {/* Follow Creator Popup - shown to viewers who don't follow the host */}
+        <FollowCreatorPopup
+          visible={showFollowPopup && isViewer && !followed}
+          hostName={dataForCohost?.host?.userName}
+          hostPhoto={dataForCohost?.host?.photo}
+          onFollow={followUnfollowUser}
+          onClose={() => setShowFollowPopup(false)}
+        />
       </View>
     </>
   );

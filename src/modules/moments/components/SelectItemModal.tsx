@@ -5,11 +5,11 @@ import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { TextInput } from 'react-native';
-import { ScrollView } from 'react-native';
 import SelectItemList from './SelectItemList';
 import socketService from '../../../services/client/Socket';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 import { SOCKET_EVENTS } from '../../../services/socket/events';
+
 
 interface Props {
   isVisible: boolean;
@@ -82,7 +82,7 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   const addMenu = () => {
     console.log(selectedItemIds, 'aDDEd');
     const menuData = {
-      channelName: channelName,
+      channel: channelName,
       menuId: selectedItemIds, // Use the array of selected IDs
     };
     console.log(menuData, 'AddmenuData');
@@ -121,7 +121,7 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
               </Text>
               <View />
             </View>
-            <View className="py-[38px] flex-row items-center">
+            <View className="py-[16px] flex-row items-center">
               <View className="absolute left-[18px] z-50">
                 <AntDesign name="search1" color="#A6A6AA" size={18} />
               </View>
@@ -130,28 +130,28 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
                 placeholderTextColor="#CBCBD4"
                 value={searchText}
                 onChangeText={setSearchText}
-                className="font-Regular w-full text-[#000] text-[13.6] leading-[18.1] py-[14px] pl-[47px] pr-[18px] border border-[#CBCBD4] rounded-[56.24px] bg-[#F8F7FA]"
+                className="font-Regular w-full text-[#000] text-[14px] leading-[18px] py-[12px] pl-[47px] pr-[18px] border border-[#CBCBD4] rounded-full bg-[#F8F7FA]"
               />
             </View>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <View className="px-[27px] flex-row flex-wrap justify-between">
-              {isLoading ? (
-                <View className="flex-1 justify-center items-center py-8">
-                  <Text className="text-black">Loading items...</Text>
-                </View>
-              ) : filteredMenus.length ? (
-                filteredMenus.map((item: any) => {
-                  const clickNumber = itemClickNumbers[item._id];
-                  const isSelected = selectedItemIds.includes(item._id);
-
-                  return (
+          {isLoading ? (
+            <View className="flex-1 justify-center items-center py-8">
+              <Text className="text-black">Loading items...</Text>
+            </View>
+          ) : filteredMenus.length ? (
+            <FlatList
+              data={filteredMenus}
+              keyExtractor={(item: any) => item._id}
+              numColumns={2}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
+              renderItem={({ item }: any) => {
+                const isSelected = selectedItemIds.includes(item._id);
+                return (
+                  <View style={{ flex: 1, maxWidth: '50%', paddingHorizontal: 6, marginBottom: 16 }}>
                     <TouchableOpacity
-                      key={item._id}
                       style={{
-                        width: '30%',
-                        marginBottom: 20,
                         borderWidth: isSelected ? 2 : 0,
                         borderColor: isSelected ? '#00B2EB' : 'transparent',
                         borderRadius: 8,
@@ -162,45 +162,51 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
                       <View className="items-center">
                         <Image
                           source={{
-                            uri: item?.photos?.[0]?.mediaId
-                              ? getImageLink(item.photos[0].mediaId)
-                              : getPlaceholderImage(item.name),
+                            uri: item?.variants?.[0]?.image?.[0]
+                              || (item?.photos?.[0]?.mediaId
+                                ? getImageLink(item.photos[0].mediaId)
+                                : undefined),
                           }}
-                          style={{ width: 80, height: 80, borderRadius: 8 }}
+                          style={{
+                            width: '100%',
+                            aspectRatio: 1,
+                            borderRadius: 8,
+                            backgroundColor: '#F0F0F0',
+                          }}
                           resizeMode="cover"
                         />
 
-                        <Text
-                          className="text-black text-center mt-2 font-medium text-[12px]"
-                          numberOfLines={1}
-                        >
-                          {item?.name}
-                        </Text>
+                      <Text
+                        className="text-black text-center mt-2 font-medium text-[12px]"
+                        numberOfLines={1}
+                      >
+                        {item?.name}
+                      </Text>
 
-                        <Text className="text-black text-center font-bold text-[11px]">
-                          {item?.variants?.[0]?.price
-                            ? `$${item.variants[0].price.toFixed(2)}`
-                            : ''}
-                        </Text>
+                      <Text className="text-black text-center font-bold text-[11px]">
+                        {item?.variants?.[0]?.price
+                          ? `$${item.variants[0].price.toFixed(2)}`
+                          : ''}
+                      </Text>
 
-                        {isSelected && (
-                          <View className="absolute top-1 right-1 bg-[#00B2EB] rounded-full w-6 h-6 justify-center items-center">
-                            <Text className="text-white font-bold">
-                              {selectedItemIds.indexOf(item._id) + 1}
-                            </Text>
-                          </View>
-                        )}
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })
-              ) : (
-                <View className="flex-1 justify-center items-center py-8">
-                  <Text className="text-black">No items found.</Text>
-                </View>
-              )}
+                      {isSelected && (
+                        <View className="absolute top-1 right-1 bg-[#00B2EB] rounded-full w-6 h-6 justify-center items-center">
+                          <Text className="text-white font-bold">
+                            {selectedItemIds.indexOf(item._id) + 1}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                  </View>
+                );
+              }}
+            />
+          ) : (
+            <View className="flex-1 justify-center items-center py-8">
+              <Text className="text-black">No items found.</Text>
             </View>
-          </ScrollView>
+          )}
 
           {selectedItems.length > 0 && (
             <View style={styles.selectedItemsContainer}>
@@ -226,11 +232,12 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
 
                           <Image
                             source={{
-                              uri: item?.photos?.[0]?.mediaId
-                                ? getImageLink(item.photos[0].mediaId)
-                                : getPlaceholderImage(item.name),
+                              uri: item?.variants?.[0]?.image?.[0]
+                                || (item?.photos?.[0]?.mediaId
+                                  ? getImageLink(item.photos[0].mediaId)
+                                  : undefined),
                             }}
-                            style={{ width: 56, height: 56, borderRadius: 4 }}
+                            style={{ width: 56, height: 56, borderRadius: 4, backgroundColor: '#F0F0F0' }}
                             resizeMode="cover"
                           />
 

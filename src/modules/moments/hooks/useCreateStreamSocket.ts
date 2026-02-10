@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { toast } from 'sonner-native';
 import socketService from '../../../services/client/Socket';
 import { SOCKET_EVENTS } from '../../../services/socket/events';
 import {
@@ -18,7 +17,7 @@ type UseCreateStreamSocketOptions = {
   menuID?: string | null;
   navigation: any;
   onLoadingChange?: (loading: boolean) => void;
-  onError?: () => void;
+  onError?: (errorMessage?: string) => void;
 };
 
 export const useCreateStreamSocket = ({
@@ -34,8 +33,7 @@ export const useCreateStreamSocket = ({
       const errorMessage = getCreateStreamErrorMessage(response);
       if (errorMessage) {
         onLoadingChange?.(false);
-        onError?.();
-        toast.error(errorMessage, { duration: 3000 });
+        onError?.(errorMessage);
         return;
       }
 

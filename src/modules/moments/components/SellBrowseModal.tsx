@@ -149,7 +149,7 @@ export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID }: Prop
               <View className="flex-1 flex-row items-center bg-[#F8F7FA] border border-[#CBCBD4] rounded-full h-[48px] px-[16px]">
                 <AntDesign name="search1" size={20} color="#CBCBD4" />
                 <TextInput
-                  placeholder="Search Coffee.."
+                  placeholder="Search items..."
                   placeholderTextColor="#CBCBD4"
                   value={searchText}
                   onChangeText={setSearchText}

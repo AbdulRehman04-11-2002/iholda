@@ -27,6 +27,9 @@ const uiSlice = createSlice({
     toggleRecordButtonVisibility: state => {
       state.isRecordButtonVisible = !state.isRecordButtonVisible;
     },
+    setRecordButtonVisible: (state, action: PayloadAction<boolean>) => {
+      state.isRecordButtonVisible = action.payload;
+    },
     setRecordButtonFalse: state => {
       state.isRecordButtonVisible = false;
     },
@@ -50,6 +53,7 @@ const uiSlice = createSlice({
 
 export const {
   toggleRecordButtonVisibility,
+  setRecordButtonVisible,
   setRecordButtonFalse,
   setReelSelectedUserId,
   setOtherUserProfileId,

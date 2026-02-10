@@ -13,7 +13,7 @@ import { setUser } from '../../../store/userDataSlice';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { Slide } from '../containers/Slide';
-import { setRecordButtonFalse, toggleRecordButtonVisibility } from '../../../store/uiSlice';
+import { setRecordButtonFalse, setRecordButtonVisible } from '../../../store/uiSlice';
 import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
@@ -104,7 +104,7 @@ const ProfileScreen = ({ route }: any) => {
   }, [isFocused]);
 
   const handleRecordButtonShow = () => {
-    dispatch(toggleRecordButtonVisibility());
+    dispatch(setRecordButtonVisible(true));
   };
   const onPressTabItem = (value: number) => () => {
     setIndex(value);

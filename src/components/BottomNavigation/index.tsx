@@ -35,8 +35,7 @@ const BottomNavigation = ({
 }: ExtendedBottomTabBarProps) => {
   const [notifCount, setNotifCount] = useState(0);
   const queryClient = useQueryClient();
-  const routes = state?.routes[0]?.state?.routes;
-  const activeRoute = routes ? routes[routes.length - 1].name : 'Another';
+  const activeTabRouteName = state?.routes?.[state.index]?.name;
   const onPressNavigate = (screen: string) => () => navigate(screen);
   const dispatch = useAppDispatch();
   const { bottom } = useSafeAreaInsets();
@@ -112,7 +111,12 @@ const BottomNavigation = ({
     };
   }, [user?._id]);
 
-  if (isRecordButtonVisible || activeRoute === 'FeedMomentsSearch') return null;
+  if (
+    activeTabRouteName === 'FeedMomentsSearch' ||
+    (activeTabRouteName === 'ProfileStack' && isRecordButtonVisible)
+  ) {
+    return null;
+  }
 
   return (
     <View className="border-t-b1 border-t-gray-200 bg-white" style={{ height: units.vh * 8 }}>

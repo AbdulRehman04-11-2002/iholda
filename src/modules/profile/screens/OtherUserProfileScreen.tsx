@@ -15,8 +15,8 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Icons from '../../../components/Icons';
 import {
   setRecordButtonFalse,
+  setRecordButtonVisible,
   setReelSelectedUserId,
-  toggleRecordButtonVisibility,
 } from '../../../store/uiSlice';
 import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
@@ -57,7 +57,7 @@ const OtherUserProfileScreen = () => {
   useEffect(() => {
     if (index === 2) {
       dispatch(resetPagination('messages'));
-      dispatch(toggleRecordButtonVisibility());
+      dispatch(setRecordButtonVisible(true));
     } else {
       dispatch(setRecordButtonFalse());
       setIsInlineVoiceRecorderVisible(false);

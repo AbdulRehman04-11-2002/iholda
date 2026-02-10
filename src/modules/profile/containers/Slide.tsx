@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import Chat from '../components/Chat';
 import { ChatContact } from '../components/ChatContact';
-import { setReelSelectedUserId, toggleRecordButtonVisibility } from '../../../store/uiSlice';
+import { setRecordButtonVisible, setReelSelectedUserId } from '../../../store/uiSlice';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import type { RootState } from '../../../store/store';
@@ -18,7 +18,7 @@ export const Slide = ({ otherProfile, username }: any) => {
     dispatch(setReelSelectedUserId(selectedUserData));
     setReelsId(itemId);
     setShowChat(true);
-    dispatch(toggleRecordButtonVisibility());
+    dispatch(setRecordButtonVisible(true));
   };
 
   const getContact = (chat: ReelChatThread): ReelChatUserSummary => {

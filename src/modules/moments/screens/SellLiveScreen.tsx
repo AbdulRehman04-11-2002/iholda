@@ -11,26 +11,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Entypo from 'react-native-vector-icons/Entypo';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import LiveRequest from '../components/LiveRequestModal';
 import { ViewRanking } from '../components/ViewRanking';
 import { ShareLive } from '../components/ShareLive';
 import GoliveModal from '../components/GoliveModal';
-import { useNavigation, useRoute } from '@react-navigation/native';
-// Import components for obtaining Android device permissions
-import { PermissionsAndroid, Platform } from 'react-native';
-// Import Agora SDK
-import {
-  ClientRoleType,
-  createAgoraRtcEngine,
-  IRtcEngine,
-  ChannelProfileType,
-  AudienceLatencyLevelType,
-  RtcSurfaceView,
-} from 'react-native-agora';
-import { appId, SPACING, uid } from '../../../utils/constants';
+import { useRoute } from '@react-navigation/native';
+import { RtcSurfaceView } from 'react-native-agora';
+import { appId, SPACING } from '../../../utils/constants';
 import { sH, sW } from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Comments from '../components/Comments';
@@ -52,10 +42,8 @@ import ShoppingBag from '../../../../assets/svg/ShoppingBag.svg';
 import SendIcon from '../../../../assets/svg/sendIcon.svg';
 import HostModal from '../components/HostModal';
 import { useDispatch, useSelector } from 'react-redux';
-import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
-import socketService from '../../../services/client/Socket';
-import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
-// import { DoubleTap } from '@makakwastaken/react-native-double-tap';
+import { userSelector } from '../../../store/auth/userSelectors';
+import { setStreamToken } from '../../../store/golive';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import Crown from '../../../../assets/svg/crown.svg';
 import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
@@ -67,42 +55,17 @@ import { toast } from 'sonner-native';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
-import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
-import {
-  buildChannelPayload,
-  buildCommentPayload,
-  buildJoinStreamPayload,
-  buildLikePayload,
-} from '../../../services/socket/live';
+import { useLiveSessionCore } from '../live-core/hooks/useLiveSessionCore';
+import { useSellLiveMenuSession } from '../live-core/hooks/useSellLiveMenuSession';
 
-let joinLiveUsers = [
-  {
-    id: '1',
-    image: require('../../../../assets/images/user-join.png'),
-    color: '#A9678A',
-  },
-  {
-    id: '2',
-    image: require('../../../../assets/images/user-join.png'),
-    color: '#0584FA',
-  },
-  {
-    id: '3',
-    image: require('../../../../assets/images/user-join.png'),
-    color: '#FFFFFF',
-  },
-];
 const SellLiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
-  const foodeItem = route?.params?.foodeItem;
   const menuID = route?.params?.menuID;
-  console.log(menuID, 'routeId');
   const tokenOfAgora = route?.params?.tokenOfAgora;
   const { data } = useRestaurantMenuQuery(menuID);
   const menus = data?.data?.products || [];
 
-  let skip = useRef(false);
-  console.log('🚀 ~ LiveScreen ~ foodeItem:', foodeItem);
+  const isSeller = true;
   const [isVisibleLiveRequest, setIsVisibleLiveRequest] = React.useState(false);
   const [isViewRanking, setIsViewRanking] = React.useState(false);
   const [isFoodProductModal, setIsFoodProductModal] = React.useState(false);
@@ -110,427 +73,132 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [isGoLiveModal, setIsGoLiveModal] = React.useState(false);
   const [browseItemsModalVisible, setBrowseItemsModalVisible] = useState(false);
   const [isBrowseModal, setIsBrowseModal] = useState(false);
-  const [ProductDetailsModalVisible, setProductDetailsModalVisible] = useState(false);
-  const [isStreamEndedModal, setIsStreamEndedModal] = useState(false);
-  const streamEndedRef = useRef(false);
-  const [localUid, setLocalUid] = useState(uid); // Local user UID
   const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
-  // const { isViewer }: any = params || {};activ
-  const isSeller = true; //route params
-  const [isViewer, setIsViewer] = useState(route?.params?.isViewer);
-  //agora states
-  const agoraEngineRef = useRef<IRtcEngine>(); // IRtcEngine instance
-  const [isJoined, setIsJoined] = useState(false); // Whether the local user has joined the channel// Remote user UID
-  const isJoinedRef = useRef(isJoined);
-  isJoinedRef.current = isJoined;
-  const didCleanupRef = useRef(false);
-  const socketListenersCleanupRef = useRef<(() => void) | null>(null);
-  const joinInFlightRef = useRef(false);
-  const tokenRefreshInFlightRef = useRef(false);
-  const latestAgoraTokenRef = useRef<string | undefined>(undefined);
-  console.log('🚀 ~ SellLiveScreen ~ isJoined:', isJoined);
-  const [remoteUids, setRemoteUids] = useState<any>([]); // Remote user UID
-  const [selectedRemoteUser, setSelectedRemoteUser] = useState<any>();
   const [inputFocus, setInputFocus] = useState(false);
   const [commentReply, setCommentReply] = useState<any>();
   const [handleInput, setHandleInput] = useState<any>();
-  const [showAll, setShowAll] = useState(false);
   const [ShowSwipeBtn, setShowSwipeBtn] = useState(!!isSeller);
   const inputRef = useRef<any>(null);
-  const [isBackground, setIsBackground] = useState<any>('');
-  const [myAllActivityData, setMyAllActivityData] = useState<any>([]);
-  const [activityData, setActivityData] = useState<any>([]);
-  const [cowriesCount, setCowriesCount] = useState<any>('');
-  const [likeCount, setLikeCount] = useState<any>('');
-  const [dataForCohost, setDataFOrCohost] = useState<any>([]);
+  const [isBackground] = useState<any>('');
   const [removeGuest, setRemoveGuest] = useState<boolean>(false);
-  const [removeGuestId, setRemoveGuestId] = useState<string>('');
-  console.log('🚀 ~ LiveScreen ~ isBackground:', isBackground);
-  const { channelName, streamToken, streamId } = useSelector((state: any) => state.goLive);
-  const { user }: any = useSelector(userSelector);
-  const { accessToken }: any = useSelector(userCommonInformationSelector);
-  const dispatch = useDispatch();
+  const [removeGuestId, setRemoveGuestId] = useState<any>('');
+  const [followed, setFollowed] = useState<boolean>(false);
   const [isLiked, setIsLiked] = useState(false);
   const likeAnimation = useRef(new Animated.Value(0)).current;
-  const [followed, setFollowed] = useState<boolean>(false);
+
+  const { channelName, streamToken } = useSelector((state: any) => state.goLive);
+  const { user }: any = useSelector(userSelector);
+  const dispatch = useDispatch<any>();
+
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
   const agoraTokenMutation = useAgoraTokenMutation();
-  const [allMenus, setAllMenus] = useState([]);
-  const [hightlightMenu, setHightlightMenu] = useState([]);
-  const [cowriesData, setCowriesData] = useState<any>(null);
-  const [hostId, setHostId] = useState<any>(null);
-  const hostIdRef = useRef<any>(null);
-  const [showMenu, setShowMenu] = useState<any>(null);
-  const [isCameraReady, setIsCameraReady] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-  const [highlightMenuId, setHighlightMenuId] = useState<string | null>(null);
-  const [highlightedItem, setHighlightedItem] = useState<any>(null);
-  const [isMicEnabled, setisMicEnabled] = useState(true);
-  const [isCameraEnabled, setIsCameraEnabled] = useState(true);
-  // Added state to track remote user connection
-  const [remoteUserConnected, setRemoteUserConnected] = useState(false);
-  console.log('🚀 ~ SellLiveScreen ~ hightlightMenu:', hightlightMenu);
 
-  // Initialize the engine when starting the App
-  useEffect(() => {
-    // if(!isJoined){
-    // }else{
-    //    setTimeout(() => {
-    //       join();
-    //     }, 3000);
-    // }
-    return () => {};
-  }, []);
+  const initialRole = params?.isViewer ? 'viewer' : 'host';
+  const initialToken =
+    typeof tokenOfAgora === 'string' && tokenOfAgora.length
+      ? tokenOfAgora
+      : typeof streamToken === 'string' && streamToken.length
+      ? streamToken
+      : undefined;
 
-  const setupVideoSDKEngineAndJoin = async (token?: any) => {
-    console.log(token, 'agoraToken');
-    console.log('Setting up Agora SDK with token:', token ? 'Present' : 'Not present');
-    await setupVideoSDKEngine(token);
-    // setTimeout(() => {
-    //   setupVideoSDKEngine(token);
-    // }, 10000);
-  };
-
-  const getPermission = async () => {
-    if (Platform.OS === 'android') {
-      const granted = await PermissionsAndroid.requestMultiple([
-        PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-        PermissionsAndroid.PERMISSIONS.CAMERA,
-      ]);
-      console.log('Camera permission:', granted[PermissionsAndroid.PERMISSIONS.CAMERA]);
-      console.log('Audio permission:', granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO]);
-      return (
-        granted[PermissionsAndroid.PERMISSIONS.CAMERA] === 'granted' &&
-        granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === 'granted'
-      );
-    }
-    return true;
-  };
-
-  const destroyAgoraEngine = () => {
-    try {
-      agoraEngineRef.current?.leaveChannel();
-    } catch {}
-    try {
-      agoraEngineRef.current?.removeAllListeners();
-    } catch {}
-    try {
-      agoraEngineRef.current?.release?.(true);
-    } catch {}
-    agoraEngineRef.current = undefined;
-  };
-
-  const getRoleForToken = () => (isViewer ? 'subscriber' : 'publisher');
-
-  const getEffectiveAgoraToken = () => {
-    const candidate = tokenOfAgora ?? streamToken ?? undefined;
-    return typeof candidate === 'string' && candidate.length ? candidate : undefined;
-  };
-
-  const renewAgoraToken = async () => {
-    if (tokenRefreshInFlightRef.current) return;
-    if (!channelName) return;
-    tokenRefreshInFlightRef.current = true;
-    try {
+  const requestAgoraToken = useCallback(
+    async ({ channelName: requestedChannel, role, userId }: any) => {
       const response = await agoraTokenMutation.mutateAsync({
-        channelName,
-        role: getRoleForToken(),
-        userId: user?._id,
+        channelName: requestedChannel,
+        role,
+        userId,
       });
-      const newToken = response?.data?.token;
-      if (typeof newToken === 'string' && newToken.length) {
-        latestAgoraTokenRef.current = newToken;
-        dispatch(setStreamToken(newToken));
-        try {
-          agoraEngineRef.current?.renewToken(newToken);
-        } catch (e) {
-          console.log('Error renewing Agora token:', e);
-        }
+      const token = response?.data?.token;
+      if (typeof token === 'string' && token.length) {
+        dispatch(setStreamToken(token));
+        return token;
       }
-    } catch (e) {
-      console.log('Failed to refresh Agora token:', e);
-    } finally {
-      tokenRefreshInFlightRef.current = false;
-    }
+      return undefined;
+    },
+    [agoraTokenMutation, dispatch]
+  );
+
+  const { state: sessionState, derived, commands } = useLiveSessionCore({
+    appId,
+    channelName,
+    userId: user?._id,
+    initialRole,
+    initialToken,
+    mode: 'sell',
+    requestAgoraToken,
+    onTokenUpdated: token => dispatch(setStreamToken(token)),
+    callbacks: {
+      onSessionError: (message: string) => {
+        toast.error(message);
+      },
+    },
+  });
+
+  const {
+    menus: allMenus,
+    highlightMenuId,
+    highlightedItem,
+    removeMenu,
+    highlightMenu,
+    requestDisplayMenu,
+  } = useSellLiveMenuSession({
+    channelName,
+    userId: user?._id,
+    enabled: true,
+  });
+
+  const isViewer = sessionState.role === 'viewer';
+  const isJoined = sessionState.isJoined;
+  const remoteUids = sessionState.remoteUsers;
+  const selectedRemoteUser = derived.selectedRemote;
+  const activityData = sessionState.activitiesPayload;
+  const myAllActivityData = sessionState.activityFeed;
+  const likeCount = sessionState.likeCount;
+  const cowriesCount = sessionState.cowriesCount;
+  const cowriesData = sessionState.snapshot?.cowriesByUserId;
+  const hostId = sessionState.scoreUserId ?? derived.hostId;
+  const isMicEnabled = sessionState.isMicEnabled;
+  const isCameraEnabled = sessionState.isCameraEnabled;
+  const isStreamEndedModal = sessionState.streamEnded;
+
+  const dataForCohost = useMemo(
+    () => ({
+      host: derived.host,
+      cohost: derived.cohosts.map(cohost => ({ user: cohost })),
+      users: derived.viewers,
+    }),
+    [derived.cohosts, derived.host, derived.viewers]
+  );
+
+  const otherUserId = () => {
+    const activity = activityData?.activities?.find((item: any) => item?.type === 'create');
+    return activity?.user?._id;
   };
 
-  const setupVideoSDKEngine = async (token?: any) => {
-    try {
-      // Create RtcEngine after checking and obtaining device permissions
-      if (Platform.OS === 'android') {
-        const granted = await getPermission();
-        if (!granted) {
-          toast.error('Camera/Microphone permission required');
-          return;
-        }
-      }
-
-      destroyAgoraEngine();
-
-      // Cleanup existing instance if present
-      // if (agoraEngineRef.current) {
-      //   agoraEngineRef.current.leaveChannel();
-      //   agoraEngineRef.current.removeAllListeners();
-      //   agoraEngineRef.current = undefined;
-      // }
-
-      // Create and initialize Agora engine
-      agoraEngineRef.current = createAgoraRtcEngine();
-      const agoraEngine = agoraEngineRef.current;
-
-      agoraEngine.initialize({
-        appId: appId,
-      });
-
-      agoraEngine.addListener('onJoinChannelSuccess', (connection, elapsed) => {
-        console.log('🚀 ~ agoraEngine.addListener ~ elapsed:', elapsed);
-        console.log('🚀 ~ agoraEngine.addListener ~ connection:', connection);
-        console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
-        showMessage('You are now live!');
-        agoraEngine.enableVideo();
-        joinInFlightRef.current = false;
-
-        if (isViewer) {
-          agoraEngineRef.current?.muteLocalAudioStream(true);
-          agoraEngineRef.current?.muteLocalVideoStream(true);
-        } else {
-          // Host: start with camera and mic on
-          agoraEngineRef.current?.enableLocalVideo(true);
-          agoraEngineRef.current?.muteLocalVideoStream(false);
-          agoraEngineRef.current?.muteLocalAudioStream(false);
-          setisMicEnabled(true);
-          setIsCameraEnabled(true);
-        }
-        // Configure video encoder
-        agoraEngine.setVideoEncoderConfiguration({
-          dimensions: { width: 640, height: 360 },
-          frameRate: 15,
-          bitrate: 800,
-          orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
-        });
-        setIsJoined(true);
-      });
-      agoraEngine.addListener('onUserOffline', (connection, Uid) => {
-        const offlineUser = agoraEngineRef.current?.getUserInfoByUid(Uid);
-        const offlineAccount = offlineUser?.userAccount;
-
-        setRemoteUids((prev: any[]) =>
-          Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
-        );
-        setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
-
-        if (offlineAccount) {
-          setDataFOrCohost((prev: any) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              cohost: (prev.cohost || []).filter(
-                (ch: any) => ch?.user?._id !== offlineAccount
-              ),
-            };
-          });
-        }
-      });
-      agoraEngine.addListener('onUserJoined', (connection, Uid) => {
-        // showMessage('A user has joined the live');
-        handleUserJoin(Uid);
-      });
-      agoraEngine.addListener('onError', (err, msg) => {
-        console.log('Agora onError:', err, msg);
-      });
-      agoraEngine.addListener('onRequestToken', () => {
-        void renewAgoraToken();
-      });
-      agoraEngine.addListener('onTokenPrivilegeWillExpire', () => {
-        void renewAgoraToken();
-      });
-
-      // IMPORTANT: Register event handlers BEFORE joining the channel
-      // agoraEngine.registerEventHandler({
-      //   onJoinChannelSuccess: (connection, elapsed) => {
-      //     console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
-      //     showMessage('Successfully joined the channel: ' + channelName);
-      // // Enable video
-      //     agoraEngine.enableVideo();
-
-      //// Configure video encoder
-      // agoraEngine.setVideoEncoderConfiguration({
-      //   dimensions: { width: 640, height: 360 },
-      //   frameRate: 15,
-      //   bitrate: 800,
-      //   orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
-      // });
-      //     setIsJoined(true);
-      //   },
-      //   onUserJoined: async (connection, Uid) => {
-      //     console.log('Remote user joined:', Uid, 'Connection:', connection);
-      //     showMessage('Remote user ' + Uid + ' has joined');
-      //     handleUserJoin(Uid);
-      //   },
-      //   onUserOffline: (connection, Uid) => {
-      //     console.log('Remote user offline:', Uid, 'Connection:', connection);
-      //     showMessage('Remote user ' + Uid + ' has left the channel');
-      //     setRemoteUids(0);
-      //   },
-      //   onError: (err, msg) => {
-      //     console.log('Agora Error:', err, msg);
-      //   },
-      // });
-
-      // Start preview if not viewer
-      if (!isViewer) {
-        console.log('Starting preview as broadcaster');
-        agoraEngine.startPreview();
-      }
-
-      // Now join the channel
-      join(token);
-
-      return;
-    } catch (e) {
-      console.log('Error setting up Agora:', e);
+  useEffect(() => {
+    const otherUser = otherUserId();
+    if (otherUser && user?.followers) {
+      const isFollowed =
+        user.followers.find((followerId: string) => followerId === otherUser) !== undefined;
+      setFollowed(isFollowed);
     }
-  };
+  }, [activityData, user?.followers]);
 
-  const handleUserJoin = (uid: any) => {
-    const joinedUser = agoraEngineRef.current?.getUserInfoByUid(uid);
-    // Proceed only if `joinedUser` is valid and the user's ID is not the same as the current user's ID
-    if (joinedUser && user?._id !== joinedUser?.userAccount) {
-      // Check if the joined user's UID is already in `remoteUids`
-      setRemoteUids((prev: any) => {
-        // If `joinedUser.userAccount` already exists in `remoteUids`, return the previous state
-        if (!prev) return;
-        const isAlreadyAdded = prev?.some((uid: any) => uid.userAccount === joinedUser.userAccount);
-        if (isAlreadyAdded) {
-          return prev;
-        }
+  useEffect(() => {
+    commands.refreshActivities();
+    requestDisplayMenu();
+  }, [commands, requestDisplayMenu, isViewer]);
 
-        // Otherwise, add the new joined user
-        return [...prev, joinedUser];
-      });
-
-      // If no remote user is selected, set `selectedRemoteUser` to the joined user
-      if (!selectedRemoteUser && isViewer && !skip.current) {
-        console.log('🚀🚀🚀 ~ onUserJoined: ~ joinedUser:', joinedUser, skip);
-        setSelectedRemoteUser(joinedUser);
-      }
-    }
-  };
-
-  const join = async token => {
-    try {
-      if (!agoraEngineRef.current) {
-        console.error('Agora engine not initialized');
-        return;
-      }
-
-      const effectiveToken = token ?? getEffectiveAgoraToken();
-      latestAgoraTokenRef.current = effectiveToken;
-      if (!effectiveToken) {
-        toast.error('Unable to join live', { description: 'Missing Agora token.' });
-        return;
-      }
-
-      if (joinInFlightRef.current || isJoinedRef.current) return;
-      joinInFlightRef.current = true;
-
-      console.log(
-        'Attempting to join channel:',
-        channelName,
-        'with token:',
-        effectiveToken ? 'Yes' : 'No'
-      );
-
-      // Set the channel profile type
-      agoraEngineRef.current.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
-
-      // Set client role based on isViewer
-      const roleType = isViewer
-        ? ClientRoleType.ClientRoleAudience
-        : ClientRoleType.ClientRoleBroadcaster;
-
-      console.log('Joining as:', isViewer ? 'Audience' : 'Broadcaster');
-
-      // Join the channel with explicit error handling
-      const res = agoraEngineRef.current.joinChannelWithUserAccount(
-        effectiveToken,
-        channelName,
-        user?._id,
-        {
-          clientRoleType: roleType,
-          audienceLatencyLevel: AudienceLatencyLevelType.AudienceLatencyLevelUltraLowLatency,
-          publishCameraTrack: !isViewer,
-          publishMicrophoneTrack: !isViewer,
-          autoSubscribeAudio: true,
-          autoSubscribeVideo: true,
-        }
-      );
-
-      console.log('Join channel result:', res);
-      if (res !== 0) {
-        console.error('Failed to join channel with error code:', res);
-        toast.error('Failed to join channel', { description: `Error code: ${res}` });
-        joinInFlightRef.current = false;
-      }
-    } catch (e) {
-      console.error('Error joining channel:', e);
-      joinInFlightRef.current = false;
-    }
-  };
-
-  // Define the leave method called after clicking the leave channel button
   const leave = async (opts?: { navigateBack?: boolean }) => {
-    console.log('leaveEntered');
     try {
-      if (didCleanupRef.current) {
-        if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
-        return;
-      }
-      didCleanupRef.current = true;
+      await commands.leaveSession();
+      dispatch({ type: 'goLive/setClearSendRequestList', payload: [] });
 
-      // If this is the host, end the stream
-      socketService.emit(SOCKET_EVENTS.LEAVE_STREAM, {
-        userId: user?._id,
-        channelName: channelName,
-      });
-
-      try {
-        agoraEngineRef.current?.leaveChannel();
-      } catch {}
-      try {
-        agoraEngineRef.current?.removeAllListeners();
-      } catch {}
-      try {
-        agoraEngineRef.current?.release?.(true);
-      } catch {}
-      agoraEngineRef.current = undefined;
-
-      // Clear send request list in Redux
-      const data: any = [];
-      dispatch(setClearSendRequestList(data));
-
-      // Reset state
-      setRemoteUids([]);
-      setSelectedRemoteUser(undefined);
-      setIsJoined(false);
-      showMessage('You have left the live');
-
-      // Navigate back
-      cleanupSocketListeners();
       if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
-    } catch (e) {
-      console.log('Error leaving stream:', e);
-      // Fallback - try to leave again in case of error
-      destroyAgoraEngine();
-      cleanupSocketListeners();
+    } catch (error) {
       if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     }
   };
-
-  // Display message
-  function showMessage(msg: string) {
-    toast.info(msg);
-  }
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -548,352 +216,26 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleDone = () => {
     Keyboard.dismiss();
-    // Save the value to the state or perform any other actions needed
-    console.log('Text input value:');
   };
 
   const commentsReply = (reply: any) => {
-    console.log('🚀 ~ commentsReply ~ reply:', reply);
     setCommentReply(reply);
-    setInputFocus(true); // Ensure input is focused when replying
+    setInputFocus(true);
     inputRef.current?.focus();
   };
 
-  const removeUserGuest = (id: string) => {
-    console.log('🚀 ~ removeUserGuest ~ id:', id);
-    joinLiveUsers = joinLiveUsers.filter(item => item?.id !== id);
-    console.log('🚀 ~ removeUserGuest ~ joinLiveUsers:', joinLiveUsers);
+  const removeUserGuest = (_id?: string) => {
     setRemoveGuest(false);
   };
 
-  useEffect(() => {
-    // displayAllMenu();
-  }, []);
-
-  // useEffect(() => {
-  //   if (isViewer) {
-  //     // socketService.on(`generate-streamToken-${user?._id}`, handleUserToken);
-  //   }
-  //   socketService.on(`endstreamIO-${channelName}`, handleEndStream);
-  // }, []);
-
-  const handleMyNewComments = (newComment: string) => {
-    // console.log('🚀 ~ handleMyNewComments ~ newComment:', newComment);
-    setMyAllActivityData((prev: any) => [...prev, newComment]);
-  };
-
-  useEffect(() => {
-    // This effect will run whenever highlightMenuId or allMenus changes
-    const menuAlreadyHighlighted = allMenus.find(menu => menu?.isHighlighted);
-    if (highlightMenuId && allMenus && allMenus.length > 0) {
-      const highlightedItem = allMenus.find(menu => menu._id === highlightMenuId);
-      setHighlightedItem(highlightedItem || null);
-    } else if (menuAlreadyHighlighted) {
-      const highlightedItem = allMenus.find(menu => menu?.isHighlighted);
-      setHighlightedItem(highlightedItem);
-    } else {
-      setHighlightedItem(null);
-    }
-  }, [highlightMenuId, allMenus]);
-
-  const handleActivities = (activity: any) => {
-    console.log('🚀 ~ handleActivities ~ activity:', activity);
-    setActivityData(activity);
-  };
-
-  const handleNewLikes = (newLikes: any) => {
-    // console.log('🚀 ~ handleNewLikes ~ newLikes:', newLikes);
-    setLikeCount(newLikes?.likeCount);
-    setMyAllActivityData((prev: any) => [...prev, newLikes]);
-  };
-
-  const handleNewCowriesStream = (cowries: any) => {
-    // console.log('🚀 ~ handleCowriesStream ~ cowries:', cowries);
-    setCowriesCount(cowries?.cowriesCount);
-    setMyAllActivityData((prev: any) => [...prev, cowries]);
-    console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
-  };
-
-  const handleInviteCohost = (data: any) => {
-    console.log('🚀 ~ handleInviteCohost ~ data:', data);
-  };
-
-  const handleRequest = (data: any) => {
-    console.log('🚀 ~ handleInviteCohost ~ data:', data);
-  };
-
-  const getAllMenu = (data: any) => {
-    console.log(data, 'menuData');
-    console.log(data?.menuItems?.products, 'MenuItem');
-    console.log(data?.menuItems?.products?.variants);
-    setAllMenus(data?.menuItems?.products);
-  };
-
-  const removeMenu = id => {
-    if (!id) return;
-
-    const menuData = {
-      channel: channelName,
-      menuId: id,
-      page: 1,
-      limit: 10,
-    };
-    socketService.emit(SOCKET_EVENTS.REMOVE_MENU, menuData);
-  };
-
-  const highlightMenu = id => {
-    console.log('🚀 ~ highlightMenu ~ id:', id);
-    if (!id) return;
-
-    const menuData = {
-      channel: channelName,
-      menuId: id,
-    };
-    socketService.emit(SOCKET_EVENTS.HIGHLIGHT_MENU, menuData);
-  };
-
-  const listenRemoveMenu = (data: any) => {
-    console.log('🚀 ~ listenRemoveMenu ~ data:', data);
-    setAllMenus(data?.menu?.products);
-  };
-
-  const listenAddMenu = (data: any) => {
-    console.log('🚀 ~ listenAddMenu ~ data:', data);
-    setAllMenus(data?.menu?.products);
-  };
-  const listenHighlightMenu = data => {
-    console.log('🚀 ~ listenHighlightMenu ~ data:', data);
-    if (data?.menu) {
-      setHighlightMenuId(data?.menu?._id);
-    }
-  };
-
-  const handleOrderStatusUpdate = data => {
-    console.log('🚀 ~ handleOrderStatusUpdate ~ data:', data);
-    setHighlightMenuId(data?.menu);
-    // Implementation to update UI based on order status changes
-    // Could show a toast notification or update an orders list
-  };
-
-  const handleOrderCancellation = data => {
-    console.log('🚀 ~ handleOrderCancellation ~ data:', data);
-    // Implementation to handle order cancellation
-    // Could show a toast notification or update an orders list
-  };
-
-  // Improved implementations of existing handlers
-
-  // Handle stream creation
-  // const handleCreateStream = async(data) => {
-  //   console.log('🚀 ~ handleCreateStream ~ data:', data);
-  //   const payload = {
-  //     channelName,
-  //     role: 'publisher',
-  //   };
-  //   console.log(response, 'agora')
-  //   dispatch(setStreamToken(response?.data));
-  //   setupVideoSDKEngineAndJoin(response?.data);
-  //   // Update UI to reflect stream creation status
-  //   if (data?.type === 'create') {
-  //     // Stream successfully created
-  //     setActivityData([...activityData,response?.data]);
-  //     setIsJoined(true);
-  //   }
-  // };
-
-  const handleEndStream = (data: any) => {
-    console.log('🚀 ~ handleEndStream ~ Stream ended, ', data);
-
-    if (isViewer) {
-      streamEndedRef.current = true;
-      setIsStreamEndedModal(true);
-      return;
-    }
-
-    void leave({ navigateBack: true });
-  };
-
-  const handleJoinStream = async (data: any) => {
-    console.log('🚀 ~ handleJoinStream ~ data:', data);
-    try {
-      // --- Always normalize & update stream data (cohost list, cowries, etc.) ---
-      const userMap: Record<string, any> = {};
-      (data.activities || []).forEach((a: any) => {
-        if (a?.user?._id) userMap[a.user._id] = a.user;
-      });
-
-      const host = userMap[data.createdBy] || { _id: data.createdBy };
-
-      const seenCohostIds = new Set<string>();
-      const cohost = (data.coHosts || []).reduce((acc: any[], ch: any) => {
-        const uid = ch.user;
-        if (!uid || seenCohostIds.has(uid)) return acc;
-        seenCohostIds.add(uid);
-        acc.push({ ...ch, user: userMap[uid] || { _id: uid } });
-        return acc;
-      }, []);
-
-      const users = (data.activities || [])
-        .filter((a: any) => a.type === 'join' && a.user?._id)
-        .map((a: any) => a.user);
-
-      setDataFOrCohost({ ...data, host, cohost, users });
-
-      const cowriesMap: Record<string, number> = {};
-      if (data?.createdBy) {
-        cowriesMap[data.createdBy] = data.cowriesCount || 0;
-      }
-      (data?.coHosts || []).forEach((ch: any) => {
-        if (ch?.user) {
-          cowriesMap[ch.user] = ch.cowriesCount ?? 0;
-        }
-      });
-
-      console.log('Cowries count mapping:', cowriesMap);
-      console.log('data', data);
-      setHostId(data?.createdBy);
-      hostIdRef.current = data?.createdBy;
-      setCowriesData(cowriesMap);
-
-      // --- Skip Agora setup if already joined (e.g. data update after becoming cohost) ---
-      if (isJoinedRef.current || joinInFlightRef.current) return;
-
-      if (!isViewer) {
-        console.log('Valid token received, setting up Agora with token');
-        const response = await agoraTokenMutation.mutateAsync({
-          channelName: channelName,
-          role: 'publisher',
-          userId: user?._id,
-        });
-        setupVideoSDKEngineAndJoin(response?.data?.token);
-        socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
-        socketService.emit(SOCKET_EVENTS.DISPLAY_MENU, buildChannelPayload(channelName));
-      }
-
-      if (isViewer) {
-        const token = getEffectiveAgoraToken();
-        if (!token) {
-          const response = await agoraTokenMutation.mutateAsync({
-            channelName: channelName,
-            role: 'subscriber',
-            userId: user?._id,
-          });
-          setupVideoSDKEngineAndJoin(response?.data?.token);
-        } else {
-          setupVideoSDKEngineAndJoin(token);
-        }
-        socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
-        socketService.emit(SOCKET_EVENTS.DISPLAY_MENU, buildChannelPayload(channelName));
-      }
-    } catch (error) {
-      console.log('🚀 ~ handleJoinStream ~ error:', error);
-    }
-  };
-
-  const handleLeaveStream = (data: any) => {
-    console.log(data, 'handleleaveStream');
-
-    // Normalize data the same way handleJoinStream does
-    const userMap: Record<string, any> = {};
-    (data?.activities || []).forEach((a: any) => {
-      if (a?.user?._id) userMap[a.user._id] = a.user;
-    });
-    const host = userMap[data?.createdBy] || { _id: data?.createdBy };
-    const seenCohostIds = new Set<string>();
-    const cohost = (data?.coHosts || []).reduce((acc: any[], ch: any) => {
-      const uid = ch.user;
-      if (!uid || seenCohostIds.has(uid)) return acc;
-      seenCohostIds.add(uid);
-      acc.push({ ...ch, user: userMap[uid] || { _id: uid } });
-      return acc;
-    }, []);
-    const users = (data?.activities || [])
-      .filter((a: any) => a.type === 'join' && a.user?._id)
-      .map((a: any) => a.user);
-
-    setDataFOrCohost({ ...data, host, cohost, users });
-
-    if (isViewer && !streamEndedRef.current) {
-      streamEndedRef.current = true;
-      setIsStreamEndedModal(true);
-      return;
-    }
-
-    void leave({ navigateBack: true });
-  };
-
   const handleCowriesStream = (gift: any) => {
-    const socketData = {
-      userId: user?._id,
-      channel: channelName,
-      gift,
-      hostId: hostId,
-    };
-    console.log('🚀 ~ handleCowriesStream ~ socketData:', socketData);
-    socketService.emit(SOCKET_EVENTS.COWRIES_STREAM, socketData);
+    commands.sendCowries(gift, hostId);
   };
 
-  console.log(channelName, 'channelName');
-  console.log(streamId, 'streamId');
-  console.log(user?._id, 'UserId');
-  const setupSocketListeners = () => {
-    cleanupSocketListeners();
-
-    socketListenersCleanupRef.current = socketService.subscribeMany([
-      { event: SOCKET_EVENTS.JOIN_STREAM, handler: handleJoinStream },
-      { event: SOCKET_EVENTS.LEAVE_STREAM, handler: handleLeaveStream },
-      { event: SOCKET_EVENTS.END_STREAM, handler: handleEndStream },
-      { event: SOCKET_EVENTS.LIKE_STREAM, handler: handleNewLikes },
-      { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
-      { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
-      { event: SOCKET_EVENTS.COWRIES_STREAM, handler: handleNewCowriesStream },
-      { event: socketEvent.inviteForCohost(user?._id), handler: handleInviteCohost },
-      { event: socketEvent.requestForCohost(user?._id), handler: handleRequest },
-      // { event: socketEvent.streamTokenForUser(user?._id), handler: handleUserToken },
-      { event: SOCKET_EVENTS.DISPLAY_MENU, handler: getAllMenu },
-      { event: socketEvent.removeMenuForChannel(channelName), handler: listenRemoveMenu },
-      { event: socketEvent.addMenuForChannel(channelName), handler: listenAddMenu },
-      { event: socketEvent.highlightMenuForChannel(channelName), handler: listenHighlightMenu },
-      { event: socketEvent.updateOrderStatusForUser(user?._id), handler: handleOrderStatusUpdate },
-      { event: socketEvent.cancelOrderForUser(user?._id), handler: handleOrderCancellation },
-    ]);
-  };
-
-  // Cleanup all socket listeners
-  const cleanupSocketListeners = () => {
-    socketListenersCleanupRef.current?.();
-    socketListenersCleanupRef.current = null;
-  };
-
-  useEffect(() => {
-    // Initial socket connection for the stream
-    const initializeSocketConnection = () => {
-      console.log('Initializing socket connection for channel:', channelName);
-
-      // socketService.initializeSocket(user?.accessToken)
-      // If user is creator of the stream, emit create-stream event
-      console.log('join stream emit', channelName, user?._id);
-      socketService.emit(SOCKET_EVENTS.JOIN_STREAM, buildJoinStreamPayload(channelName, user?._id));
-
-      // Join stream regardless of user role
-    };
-
-    initializeSocketConnection();
-    setupSocketListeners();
-    // Cleanup function
-    return () => {
-      // Emit leave-stream when component unmounts
-      void leave({ navigateBack: false });
-    };
-  }, []);
   const handleLike = () => {
-    if (isLiked) return; // Prevent spam clicking
+    if (isLiked) return;
 
-    const likeData = buildLikePayload(user?._id, channelName);
-
-    console.log('🚀 ~ handleLike ~ likeData:', likeData);
-    socketService.emit(SOCKET_EVENTS.LIKE_STREAM, likeData);
-    socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
+    commands.sendLike();
 
     setIsLiked(true);
     Animated.sequence([
@@ -912,14 +254,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleComments = () => {
-    if (!handleInput.trim()) return; // Prevent empty comments
+    if (!handleInput?.trim?.()) return;
 
-    const socketData = buildCommentPayload(user?._id, channelName, handleInput);
-
-    console.log('🚀 ~ handleComments ~ socketData:', socketData);
-    socketService.emit(SOCKET_EVENTS.SEND_COMMENT, socketData);
-    socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
-
+    commands.sendComment(handleInput);
     setHandleInput('');
   };
 
@@ -933,20 +270,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     outputRange: [0, 1],
   });
 
-  const otherUserId = () => {
-    const activity = activityData?.activities?.find((item: any) => item?.type === 'create');
-    return activity?.user?._id;
-  };
-
-  useEffect(() => {
-    const otherUser = otherUserId();
-    if (otherUser && user?.followers) {
-      const isFollowed =
-        user.followers.find((followerId: string) => followerId === otherUser) !== undefined;
-      setFollowed(isFollowed);
-    }
-  }, [activityData]);
-
   const followUnfollowUser = async () => {
     const targetUserId: any = otherUserId();
     if (!targetUserId) return;
@@ -954,25 +277,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       await toggleFollowAsync({ userId: targetUserId, followed });
       setFollowed(prev => !prev);
     } catch (error) {
-      console.log('🚀 ~ followUnfollowUser ~ error:', error);
+      console.log('followUnfollowUser error', error);
     }
-  };
-  const switchMic = async (state: boolean) => {
-    // Agora: mute(true) = mute, mute(false) = unmute. Our state = "enabled" so pass !state.
-    agoraEngineRef.current?.muteLocalAudioStream(!state);
-    setisMicEnabled(state);
   };
 
-  const switchCamera = (state: boolean) => {
-    // Use enableLocalVideo to turn camera capture fully on/off (stops camera light when off).
-    // When on: enable capture + publish. When off: stop capture entirely (resource-efficient).
-    if (state) {
-      agoraEngineRef.current?.enableLocalVideo(true);
-      agoraEngineRef.current?.muteLocalVideoStream(false);
-    } else {
-      agoraEngineRef.current?.enableLocalVideo(false);
-    }
-    setIsCameraEnabled(state);
+  const switchMic = (value: boolean) => {
+    commands.toggleMic(value);
+  };
+
+  const switchCamera = (value: boolean) => {
+    commands.toggleCamera(value);
   };
   return (
     <ImageBackground
@@ -1112,7 +426,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           <View className="flex-row items-center">
             <CowriesSmall />
             <Text className="text-white text-[12.88px] font-medium">
-              {cowriesData ? cowriesData[hostId] : 0}
+              {hostId ? cowriesData?.[hostId] ?? 0 : 0}
             </Text>
           </View>
         </View>
@@ -1146,7 +460,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                       return item?._id !== mainViewUserId;
                     })
                   }
-                  keyExtractor={item => item?._id}
+                  keyExtractor={(item, index) => item?._id ?? `cohost-${index}`}
                   extraData={selectedRemoteUser}
                   renderItem={({ item }) => {
                     const remoteEntry = remoteUids?.find(
@@ -1158,16 +472,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                         : typeof remoteEntry?.uid === 'number'
                         ? remoteEntry.uid
                         : undefined;
-                    const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0;
+                    const cowriesCount = item?._id ? cowriesData?.[item?._id] || 0 : 0;
                     return (
                       <TouchableOpacity
                         onPress={() => {
                           if (item?._id === user?._id) {
-                            setSelectedRemoteUser(undefined);
+                            commands.selectRemoteUid(undefined);
                           } else if (remoteEntry) {
-                            setSelectedRemoteUser(remoteEntry);
+                            commands.selectRemoteUid(remoteEntry.uid);
                           }
-                          setHostId(item?._id);
+                          commands.setScoreUser(item?._id);
                         }}
                         style={{
                           width: 76,
@@ -1218,7 +532,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               inputFocus={inputFocus}
               isSeller={isSeller}
               btnText={isViewer ? 'Items' : 'Inventory'}
-              highlightMenu={hightlightMenu}
+              highlightMenuId={highlightMenuId}
               isViewer={isViewer}
               navigation={navigation}
               highlightedItem={highlightedItem}
@@ -1231,7 +545,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               <FlatList
                 style={{ width: SCREEN_WIDTH * (2 / 3) }}
                 data={myAllActivityData}
-                keyExtractor={item => item.id}
+                keyExtractor={(item, index) => item?.id ?? item?._id ?? `activity-${index}`}
                 renderItem={({ item }) => {
                   return item?.type === 'comment' ? (
                     <Comments item={item} commentsReply={commentsReply} />
@@ -1433,12 +747,12 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
       <GoliveModal
         visible={isStreamEndedModal}
-        onClose={() => setIsStreamEndedModal(false)}
+        onClose={() => commands.acknowledgeStreamEnded()}
         modalHeading="Stream Ended"
         modalText="The host has ended this live broadcast"
         singleButtonText="OK"
         onPressSingleButton={() => {
-          setIsStreamEndedModal(false);
+          commands.acknowledgeStreamEnded();
           void leave({ navigateBack: true });
         }}
       />

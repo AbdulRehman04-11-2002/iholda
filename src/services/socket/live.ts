@@ -68,6 +68,11 @@ export const buildJoinStreamPayload = (channelName?: string, userId?: string) =>
   userId,
 });
 
+export const buildLeaveStreamPayload = (channelName?: string, userId?: string) => ({
+  channelName,
+  userId,
+});
+
 export const buildChannelPayload = (channel?: string) => ({
   channel,
 });
@@ -83,9 +88,43 @@ export const buildLikePayload = (userId?: string, channel?: string) => ({
   channel,
 });
 
+export const buildCowriesPayload = (
+  channel?: string,
+  userId?: string,
+  gift?: string,
+  hostId?: string
+) => ({
+  userId,
+  channel,
+  gift,
+  hostId,
+});
+
 export const buildRequestCohostPayload = (channelName?: string, userId?: string) => ({
   channelName,
   userId,
+});
+
+export const buildAcceptRequestPayload = (
+  channelName?: string,
+  sender?: string,
+  userId?: string
+) => ({
+  channelName,
+  sender,
+  userId,
+});
+
+export const buildMenuMutationPayload = (channel?: string, menuId?: string) => ({
+  channel,
+  menuId,
+  page: 1,
+  limit: 10,
+});
+
+export const buildHighlightMenuPayload = (channel?: string, menuId?: string) => ({
+  channel,
+  menuId,
 });
 
 export const buildGetStreamViewersPayload = (

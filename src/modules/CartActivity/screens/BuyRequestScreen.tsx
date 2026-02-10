@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  FlatList,
+  useWindowDimensions,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { toast } from 'sonner-native';
@@ -12,10 +19,14 @@ import {
   setSelectedUserId,
 } from '../../../store/shopping/checkoutslice';
 import type { CartItem } from '../../../store/shopping/shoppingslice';
+import { SearchingSvg } from '../../../components/Loader';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 
 const BuyRequestScreen = () => {
   const navigation: any = useNavigation();
   const dispatch = useDispatch();
+  const { width: screenWidth } = useWindowDimensions();
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const toggleFriendOrderStatusMutation = useToggleFriendOrderStatusMutation();
 
   // Fetch friend order requests data
@@ -110,8 +121,8 @@ const BuyRequestScreen = () => {
   // Handle loading state
   if (isLoading) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#FF04F2" />
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <SearchingSvg width={stateIllustrationWidth} label="Loading buy requests..." />
       </View>
     );
   }
@@ -134,8 +145,8 @@ const BuyRequestScreen = () => {
   // Handle empty requests
   if (!data || data.friendsOrders.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center bg-white p-4">
-        <Text className="text-gray-500 text-lg mb-4">No friend order requests</Text>
+      <View className="flex-1 justify-center items-center bg-white p-4" style={{ paddingBottom: 72 }}>
+        <NoItemsFoundSvg width={stateIllustrationWidth} label="No friend order requests" />
       </View>
     );
   }

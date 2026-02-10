@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,9 +23,12 @@ import { Directions, FlingGestureHandler, State } from 'react-native-gesture-han
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useUserProfileQuery } from '../../../services/profile/profile.query';
 import InlineVoiceRecorder from '../components/InlineVoiceRecorder';
+import { SearchingSvg } from '../../../components/Loader';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 
 const OtherUserProfileScreen = () => {
   const navigation = useNavigation();
+  const { width: screenWidth } = useWindowDimensions();
   const { isRecordButtonVisible, otherUserProfileId } = useSelector(state => ({
     isRecordButtonVisible: state.ui.isRecordButtonVisible,
     otherUserProfileId: state.ui.otherUserProfileId,
@@ -41,6 +44,7 @@ const OtherUserProfileScreen = () => {
   const userQuery = useUserProfileQuery(otherUserProfileId);
   const data = userQuery.data;
   const userNotFound = (userQuery.error as any)?.response?.status === 404;
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
 
   useEffect(() => {
     if (isFocused) userQuery.refetch();
@@ -160,10 +164,10 @@ const OtherUserProfileScreen = () => {
             <View className="flex-1 mx-6 my-3">
               <CustomHeader showBackIcon />
               <View className="flex-1 items-center justify-center mx-5">
-                <Icon name="account-alert" size={55} color="red" />
-                <Text className="text-lg text-center w-full mt-2 font-Regular">
-                  User not found or the user has deleted their profile.
-                </Text>
+                <NoItemsFoundSvg
+                  width={stateIllustrationWidth}
+                  label="User not found or deleted profile"
+                />
               </View>
             </View>
           ) : data ? (
@@ -200,15 +204,20 @@ const OtherUserProfileScreen = () => {
               }
             />
           ) : (
-            <View
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-                paddingVertical: 20,
-              }}
-            >
-              <ActivityIndicator size="large" color="black" />
+            <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+              {userQuery.isError ? (
+                <View className="items-center px-5">
+                  <NoItemsFoundSvg width={stateIllustrationWidth} label="Unable to load profile" />
+                  <TouchableOpacity
+                    className="mt-5 px-4 py-2 bg-gray-200 rounded-full"
+                    onPress={() => userQuery.refetch()}
+                  >
+                    <Text>Retry</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <SearchingSvg width={stateIllustrationWidth} label="Loading profile..." />
+              )}
             </View>
           )}
 

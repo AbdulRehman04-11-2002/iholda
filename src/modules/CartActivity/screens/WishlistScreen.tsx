@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  FlatList,
+  ActivityIndicator,
+  useWindowDimensions,
+} from 'react-native';
 import ShareIcon from '../../../../assets/svg/shareArrow.svg';
 import Favourite from '../../../../assets/svg/Favourite';
 import { useDispatch } from 'react-redux';
@@ -11,10 +19,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import type { WishlistEntry } from '../../../types/ProductTypes';
 import { useRemoveFromWishListMutation } from '../../../services/products/products.mutation';
+import { SearchingSvg } from '../../../components/Loader';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
+  const { width: screenWidth } = useWindowDimensions();
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
 
   const toStableId = (value: any): string | null => {
@@ -129,8 +141,8 @@ const WishlistScreen = () => {
   // Handle loading state
   if (isLoading) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#FF04F2" />
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <SearchingSvg width={stateIllustrationWidth} label="Loading wishlist..." />
       </View>
     );
   }
@@ -169,8 +181,8 @@ const WishlistScreen = () => {
   // Handle empty wishlist
   if (wishlistItems.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center bg-white p-4">
-        <Text className="text-gray-500 text-lg mb-4">Your wishlist is empty</Text>
+      <View className="flex-1 justify-center items-center bg-white p-4" style={{ paddingBottom: 72 }}>
+        <NoItemsFoundSvg width={stateIllustrationWidth} label="Your wishlist is empty" />
       </View>
     );
   }

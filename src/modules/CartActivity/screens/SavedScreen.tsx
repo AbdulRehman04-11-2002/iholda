@@ -1,18 +1,28 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  FlatList,
+  ActivityIndicator,
+  useWindowDimensions,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import ShareIcon from '../../../../assets/svg/shareArrow.svg';
-import { useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { useRemoveBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/bookmarks.query';
 import RNShare from 'react-native-share';
+import { SearchingSvg } from '../../../components/Loader';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 
 const SavedScreen = () => {
-  const navigation = useNavigation();
   const dispatch = useDispatch();
+  const { width: screenWidth } = useWindowDimensions();
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const removeBookmarkMutation = useRemoveBookmarkMutation();
 
   // Fetch bookmark data using useInfiniteQuery
@@ -88,8 +98,8 @@ const SavedScreen = () => {
   // Handle loading state
   if (isLoading) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#000000" />
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <SearchingSvg width={stateIllustrationWidth} label="Loading saved items..." />
       </View>
     );
   }
@@ -115,8 +125,8 @@ const SavedScreen = () => {
   // Handle empty bookmarks
   if (bookmarkItems.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center bg-white p-4">
-        <Text className="text-gray-500 text-lg mb-4">You haven't saved any items yet</Text>
+      <View className="flex-1 justify-center items-center bg-white p-4" style={{ paddingBottom: 72 }}>
+        <NoItemsFoundSvg width={stateIllustrationWidth} label="You haven't saved any items yet" />
       </View>
     );
   }

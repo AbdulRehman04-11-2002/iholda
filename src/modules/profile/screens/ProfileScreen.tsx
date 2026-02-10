@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, TouchableOpacity, View, RefreshControl, Platform } from 'react-native';
+import { Text, TouchableOpacity, View, RefreshControl, Platform, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -19,6 +19,8 @@ import { setUserInfo } from '../../../store/auth/userSlice';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 import Icons from '../../../components/Icons';
 import InlineVoiceRecorder from '../components/InlineVoiceRecorder';
+import { SearchingSvg } from '../../../components/Loader';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 const selectChatPagination = (state: RootState) => ({
   currentPage: state.chat.chats.currentPage,
   totalPages: state.chat.chats.totalPages,
@@ -32,6 +34,7 @@ const selectMessagePagination = (state: RootState) => ({
 const ProfileScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const activeY = useSharedValue(0);
+  const { width: screenWidth } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [isInlineVoiceRecorderVisible, setIsInlineVoiceRecorderVisible] = useState(false);
@@ -48,6 +51,7 @@ const ProfileScreen = ({ route }: any) => {
   const { currentPage, totalPages } = isRecordButtonVisible ? messagePagination : chatPagination;
 
   const data = currentUserQuery.data;
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const refetch = currentUserQuery.refetch;
   useEffect(() => {
     if (index === 2) {
@@ -136,6 +140,28 @@ const ProfileScreen = ({ route }: any) => {
       />,
       <Slide key={2} handleRecordButtonShow={handleRecordButtonShow} />,
     ]?.[index] || [];
+
+  if (currentUserQuery.isLoading && !data?.data?.user) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white" style={{ paddingBottom: 72 }}>
+        <SearchingSvg width={stateIllustrationWidth} label="Loading profile..." />
+      </View>
+    );
+  }
+
+  if ((currentUserQuery.isError || !data?.data?.user) && !currentUserQuery.isFetching) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white px-6" style={{ paddingBottom: 72 }}>
+        <NoItemsFoundSvg width={stateIllustrationWidth} label="Unable to load profile" />
+        <TouchableOpacity
+          className="mt-5 px-4 py-2 bg-gray-200 rounded-full"
+          onPress={() => refetch()}
+        >
+          <Text>Retry</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-white">

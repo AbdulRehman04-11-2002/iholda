@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { View, Text, Image, TouchableOpacity, FlatList, useWindowDimensions } from 'react-native';
 import Share from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
+import { SearchingSvg } from '../../../components/Loader';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 
 const PastOrderItem = ({ item }) => {
   // Format date from createdAt
@@ -64,13 +65,15 @@ const PastOrderItem = ({ item }) => {
 };
 
 export default function PastOrderScreen() {
-  const { data: orders, isLoading, isError, refetch } = useUserOrdersQuery();
+  const { width: screenWidth } = useWindowDimensions();
+  const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
+  const { data: orders, isLoading, refetch } = useUserOrdersQuery();
 
   // Loading state
   if (isLoading) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#000000" />
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <SearchingSvg width={stateIllustrationWidth} label="Loading past orders..." />
       </View>
     );
   }
@@ -78,8 +81,8 @@ export default function PastOrderScreen() {
   // Empty state
   if (!orders || orders.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <Text className="text-gray-500">No past orders found</Text>
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <NoItemsFoundSvg width={stateIllustrationWidth} label="No past orders found" />
       </View>
     );
   }

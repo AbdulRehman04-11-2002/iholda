@@ -1,4 +1,4 @@
-import { View, Text, Linking } from 'react-native';
+import { View, Text, Linking, Share } from 'react-native';
 import Animated, { interpolate, SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import Button from '../../../components/Button';
 import Icons from '../../../components/Icons';
@@ -16,6 +16,10 @@ import {
   useToggleBlockUserMutation,
   useToggleFollowUserMutation,
 } from '../../../services/profile/profile.mutation';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import Modal from 'react-native-modal';
+import { createUserProfileShareMessage } from '../../../utils/deepLinks';
 
 type Props = {
   isCurrentUser: boolean;
@@ -36,6 +40,7 @@ const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollow
 
   const [followed, setFollowed] = useState<boolean>(isFollowed);
   const [blocked, setBlocked] = useState<boolean>(false);
+  const [isActionsModalVisible, setIsActionsModalVisible] = useState(false);
 
   useEffect(() => setFollowed(isFollowed), [isFollowed]);
 
@@ -47,11 +52,31 @@ const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollow
   const dispatch = useDispatch();
   const isFocused = useIsFocused();
 
-  const facebook = user?.socialLinks?.find((s: any) => s?.platform === 'facebook')?.link;
   const tiktok = user?.socialLinks?.find((s: any) => s?.platform === 'tiktok')?.link;
   const instagram = user?.socialLinks?.find((s: any) => s?.platform === 'instagram')?.link;
   const website = user?.socialLinks?.find((s: any) => s?.platform === 'website')?.link;
   const snapchat = user?.socialLinks?.find((s: any) => s?.platform === 'snapchat')?.link;
+  const facebook = user?.socialLinks?.find((s: any) => s?.platform === 'facebook')?.link;
+  const youtube = user?.socialLinks?.find((s: any) => s?.platform === 'youtube')?.link;
+  const twitter = user?.socialLinks?.find((s: any) => s?.platform === 'twitter')?.link;
+
+  const socialProfiles = [
+    {
+      key: 'facebook',
+      link: facebook?.trim(),
+      icon: <FontAwesome name="facebook" size={22} color="#fff" />,
+    },
+    { key: 'tiktok', link: tiktok?.trim(), icon: <Icons.TiktokIcon /> },
+    { key: 'instagram', link: instagram?.trim(), icon: <Icons.InstagramIcon /> },
+    { key: 'snapchat', link: snapchat?.trim(), icon: <Icons.SnapchatIcon /> },
+    { key: 'website', link: website?.trim(), icon: <Icons.WebsiteIcon /> },
+    {
+      key: 'youtube',
+      link: youtube?.trim(),
+      icon: <FontAwesome name="youtube-play" size={24} color="#fff" />,
+    },
+    { key: 'twitter', link: twitter?.trim(), icon: <FontAwesome name="twitter" size={22} color="#fff" /> },
+  ].filter(item => !!item.link);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -72,6 +97,7 @@ const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollow
   };
 
   const followUnfollowUser = async (userId: string) => {
+    if (!userId) return;
     const previous = followed;
     setFollowed(!previous);
     try {
@@ -81,6 +107,7 @@ const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollow
     }
   };
   const blockUnblockUser = async (userId: string) => {
+    if (!userId) return;
     const previous = blocked;
     setBlocked(!previous);
     try {
@@ -110,6 +137,44 @@ const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollow
     }
   }
 
+  const openActionsModal = () => {
+    setIsActionsModalVisible(true);
+  };
+
+  const closeActionsModal = () => {
+    setIsActionsModalVisible(false);
+  };
+
+  const onPressBlockUser = () => {
+    if (!otherUser?._id) return;
+    closeActionsModal();
+    blockUnblockUser(otherUser._id);
+  };
+
+  const onPressReportUser = () => {
+    closeActionsModal();
+    navigation.navigate('ReportScreen', { otherUser });
+  };
+
+  const onPressShareProfile = async () => {
+    if (!otherUser?._id) {
+      toast.error('Unable to share profile.');
+      return;
+    }
+    try {
+      await Share.share({
+        message: createUserProfileShareMessage({
+          userId: otherUser._id,
+          username: otherUser?.userName,
+        }),
+      });
+    } catch (error) {
+      console.log('External profile share error:', error);
+    } finally {
+      closeActionsModal();
+    }
+  };
+
   useEffect(() => {
     if (isFocused) getUpdatedUserData();
   }, [isFocused]);
@@ -117,66 +182,81 @@ const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollow
   return (
     <Animated.View className="flex-1 items-end pr-6 absolute right-0" style={animatedStyle}>
       <View className="w-full" style={{ marginTop: units.vh * 3 }}>
-        <Button
-          title={isCurrentUser ? 'Settings' : followed ? 'Followed' : 'Follow'}
-          type="ghost"
-          customContainer={`rounded-md self-center py-1 bg-white border-b1 border-black-o-20 ${
-            isCurrentUser ? 'px-3' : 'w-[85px]'
-          }`}
-          customTextClass={text({ type: 'r12', class: 'text-black' })}
-          onPress={() => {
-            if (isCurrentUser) {
+        {isCurrentUser ? (
+          <Button
+            title="Settings"
+            type="ghost"
+            customContainer="rounded-md self-center py-1 px-3 bg-white border-b1 border-black-o-20"
+            customTextClass={text({ type: 'r12', class: 'text-black' })}
+            onPress={() => {
               navigation.navigate('SettingsStack');
-            } else {
-              followUnfollowUser(otherUser._id);
-            }
-          }}
-        />
-        {!isCurrentUser ? (
-          <Button
-            title={blocked ? 'Unblock' : ' Block'}
-            type="ghost"
-            customContainer="rounded-md self-center py-1 w-[85px] bg-white border-b1 border-black-o-20 mt-2"
-            customTextClass={text({ type: 'r12', class: 'text-black' })}
-            onPress={() => {
-              blockUnblockUser(otherUser._id);
             }}
           />
+        ) : (
+          <View className="flex-row items-center justify-center">
+            <Button
+              title={followed ? 'Followed' : 'Follow'}
+              type="ghost"
+              customContainer="rounded-md self-center py-1 w-[85px] bg-white border-b1 border-black-o-20"
+              customTextClass={text({ type: 'r12', class: 'text-black' })}
+              onPress={() => {
+                followUnfollowUser(otherUser?._id);
+              }}
+            />
+            <TouchableOpacity
+              className="h-[28px] w-[20px] items-center justify-center ml-2"
+              onPress={openActionsModal}
+              activeOpacity={0.8}
+            >
+              <MaterialCommunityIcons name="dots-vertical" size={24} color={'white'} />
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {socialProfiles.length > 0 ? (
+          <View className="items-end mt-10">
+            {socialProfiles.map((item, index) => (
+              <View key={item.key} style={{ marginTop: index === 0 ? 0 : units.vh * 2 }}>
+                <TouchableOpacity
+                  onPress={() => isValidURL(item.link) && Linking.openURL(item.link as string)}
+                >
+                  {item.icon}
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
         ) : null}
-        {!isCurrentUser ? (
-          <Button
-            title={'Report User'}
-            type="ghost"
-            customContainer="rounded-md self-center py-1 w-[85px] bg-white border-b1 border-black-o-20 mt-2"
-            customTextClass={text({ type: 'r12', class: 'text-black' })}
-            onPress={() => {
-              navigation.navigate('ReportScreen', { otherUser });
+      </View>
+      <Modal
+        isVisible={isActionsModalVisible}
+        onBackdropPress={closeActionsModal}
+        onBackButtonPress={closeActionsModal}
+        style={{ justifyContent: 'flex-end', margin: 0 }}
+      >
+        <View className="bg-white px-5 pt-3 pb-7 rounded-tl-[20px] rounded-tr-[20px]">
+          <View className="items-center mb-3">
+            <View className="w-10 h-1 rounded-full bg-[#D5D5D5]" />
+          </View>
 
-              // blockUnblockUser(otherUser._id);
-            }}
-          />
-        ) : null}
+          <TouchableOpacity className="py-3" onPress={onPressBlockUser}>
+            <Text className={text({ type: 'r18', class: 'text-red-500 text-center' })}>
+              {blocked ? 'Unblock User' : 'Block User'}
+            </Text>
+          </TouchableOpacity>
 
-        <View className="justify-around items-center mt-4">
-          {/* Linking.openURL(this.state.url).catch(err => console.error("Couldn't load page", err)); */}
+          <TouchableOpacity className="py-3" onPress={onPressReportUser}>
+            <Text className={text({ type: 'r18', class: 'text-black text-center' })}>
+              Report User
+            </Text>
+          </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => isValidURL(tiktok) && Linking.openURL(tiktok)}>
-            <Icons.TiktokIcon />
-          </TouchableOpacity>
-          <View style={{ height: units.vh * 2 }} />
-          <TouchableOpacity onPress={() => isValidURL(instagram) && Linking.openURL(instagram)}>
-            <Icons.InstagramIcon />
-          </TouchableOpacity>
-          <View style={{ height: units.vh * 2 }} />
-          <TouchableOpacity onPress={() => isValidURL(snapchat) && Linking.openURL(snapchat)}>
-            <Icons.SnapchatIcon />
-          </TouchableOpacity>
-          <View style={{ height: units.vh * 2 }} />
-          <TouchableOpacity onPress={() => isValidURL(website) && Linking.openURL(website)}>
-            <Icons.WebsiteIcon />
+          <TouchableOpacity className="py-3" onPress={onPressShareProfile}>
+            <Text className={text({ type: 'r18', class: 'text-black text-center' })}>
+              Share Profile
+            </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </Modal>
     </Animated.View>
   );
 };

@@ -74,21 +74,24 @@ const restaurantCategory = categories.find(c => c.slug === 'restaurant')!;
 const shoppingCategory = categories.find(c => c.slug === 'shopping')!;
 
 const getInitialSearchType = (initialTab?: string): Categories => {
+  if (initialTab === 'all') return categories[0];
   if (initialTab === 'restaurant') return restaurantCategory;
   if (initialTab === 'shopping') return shoppingCategory;
   return categories[0];
 };
 
+const normalizeInitialSearch = (value?: string) => (value ? value.trim() : '');
+
 const FeedMomentsSearchScreen = () => {
   const navigation: any = useNavigation();
   const { width: screenWidth } = useWindowDimensions();
   const route = useRoute();
-  const params = route.params as { initialTab?: string } | undefined;
+  const params = route.params as { initialTab?: string; initialSearch?: string } | undefined;
   const dispatch = useDispatch();
   const [searchType, setSearchType] = useState<Categories>(
     getInitialSearchType(params?.initialTab)
   );
-  const [searchTxt, setSearchTxt] = useState('');
+  const [searchTxt, setSearchTxt] = useState(normalizeInitialSearch(params?.initialSearch));
   const [refreshing, setRefreshing] = useState(false);
   const [shuffledData, setShuffledData] = useState<any[]>([]);
   const [topUsers, setTopUsers] = useState<any[]>([]);
@@ -100,6 +103,7 @@ const FeedMomentsSearchScreen = () => {
   const { navigate }: any = useAppNavigation<NavigationProp<FeedStackParamList>>();
   const { user } = useSelector(userSelector);
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
+  const normalizedSearchTermForApi = (debouncedSearchTerm ?? '').trim().replace(/^#+/, '');
   const [modalVisible, setModalVisible] = useState(false);
   const isFocused = useIsFocused();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>('');
@@ -107,6 +111,16 @@ const FeedMomentsSearchScreen = () => {
   const isMe = (id: string) => id === user?._id;
   const isRestaurantTab = searchType.slug === 'restaurant';
   const agoraTokenMutation = useAgoraTokenMutation();
+
+  useEffect(() => {
+    if (!params) return;
+    if (params.initialTab || params.initialSearch !== undefined) {
+      setSearchType(getInitialSearchType(params.initialTab));
+    }
+    if (typeof params.initialSearch === 'string') {
+      setSearchTxt(normalizeInitialSearch(params.initialSearch));
+    }
+  }, [params?.initialTab, params?.initialSearch]);
 
   const isUserItem = (item: any) =>
     item &&
@@ -188,11 +202,11 @@ const FeedMomentsSearchScreen = () => {
     }
   };
 
-  const limit = debouncedSearchTerm ? 10 : searchType.slug === 'user' ? 30 : 10;
+  const limit = normalizedSearchTermForApi ? 10 : searchType.slug === 'user' ? 30 : 10;
   const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
     useMetSearchAllInfiniteQuery({
       type: searchType.slug,
-      search: debouncedSearchTerm ?? '',
+      search: normalizedSearchTermForApi,
       limit,
       productCategory: searchType.slug === 'shopping' ? selectedCategoryId || undefined : undefined,
       enabled: !isRestaurantTab,
@@ -235,7 +249,7 @@ const FeedMomentsSearchScreen = () => {
     enabled: isRestaurantTab && !!coords?.latitude && !!coords?.longitude,
   });
 
-  const restaurantSearchTerm = debouncedSearchTerm?.trim().toLowerCase();
+  const restaurantSearchTerm = normalizedSearchTermForApi.toLowerCase();
   const filteredNearbyRestaurants = useMemo(() => {
     if (!isRestaurantTab) return [];
     if (!restaurantSearchTerm) return nearbyRestaurantsQuery.data?.data?.cartpoShops ?? [];

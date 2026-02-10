@@ -11,6 +11,12 @@ export const profileApi = {
     return response.data;
   },
 
+  getUserByUsername: async (username: string) => {
+    const normalizedUsername = username.trim().replace(/^@+/, '');
+    const response = await api.get<UserProfileResponseType>(`/user/get-user/${normalizedUsername}`);
+    return response.data;
+  },
+
   toggleFollowUser: async (userId: string, followed: boolean) => {
     const response = await api.put(followed ? '/social/unfollow-user' : '/social/follow-user', {
       following: userId,

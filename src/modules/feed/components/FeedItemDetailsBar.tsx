@@ -4,9 +4,12 @@ import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import { toast } from 'sonner-native';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
+import { profileApi } from '../../../services/profile/profile.api';
+import { getApiErrorMessage } from '../../../services/client/error';
 
 type FeedItemDetailsBarProps = {
   dispatch: any;
@@ -33,6 +36,8 @@ type FeedItemDetailsBarProps = {
   loggedInUser: any;
   isOtherUserFollowed: boolean;
 };
+
+const TAG_PATTERN = /(@[a-zA-Z0-9._]+|#[a-zA-Z0-9_]+)/g;
 
 const StarRating = ({ rating }: any) => {
   let stars = [];
@@ -92,22 +97,78 @@ const FeedItemDetailsBar = ({
 
   const isUser2AlreadyFollowed = isOtherUserFollowed;
 
-  const renderTextWithBoldHashtags = (captiontext: string) => {
-    if (!captiontext) return '';
-    const words = captiontext.split(' ');
+  const openProfileById = (profileId: string) => {
+    console.log('Opening profile with ID:', profileId);
+    const isCurrentUser = isMe(profileId);
+    dispatch(setOtherUserProfileId(profileId));
+    navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+  };
 
-    return words.map((word, index) => {
-      if (word.startsWith('#')) {
-        // Make hashtags bold
-        return (
-          <Text key={index} style={{ fontWeight: '700' }}>
-            {word}{' '}
+  const onMentionPress = async (mention: string) => {
+    const username = mention.replace(/^@+/, '').trim();
+    if (!username) return;
+
+    try {
+      const response = await profileApi.getUserByUsername(username);
+      const profileId = response?.data?.user?.data?._id;
+      if (!profileId) {
+        toast.error('User not found');
+        return;
+      }
+      openProfileById(profileId);
+    } catch (error) {
+      toast.error('Unable to open profile', { description: getApiErrorMessage(error) });
+    }
+  };
+
+  const onHashtagPress = (hashtag: string) => {
+    if (!hashtag) return;
+    navigate('FeedMomentsSearch', { initialTab: 'all', initialSearch: hashtag });
+  };
+
+  const renderTextWithInteractiveTags = (value: string) => {
+    if (!value) return '';
+
+    const nodes: JSX.Element[] = [];
+    let cursor = 0;
+    let key = 0;
+
+    value.replace(TAG_PATTERN, (token, _group, offset) => {
+      if (offset > cursor) {
+        nodes.push(<Text key={`txt-${key++}`}>{value.slice(cursor, offset)}</Text>);
+      }
+
+      if (token.startsWith('@')) {
+        nodes.push(
+          <Text
+            key={`tag-${key++}`}
+            onPress={() => onMentionPress(token)}
+            style={{ fontWeight: '700', textDecorationLine: 'underline' }}
+          >
+            {token}
           </Text>
         );
       } else {
-        return <Text key={index}>{word} </Text>;
+        nodes.push(
+          <Text
+            key={`tag-${key++}`}
+            onPress={() => onHashtagPress(token)}
+            style={{ fontWeight: '700', textDecorationLine: 'underline' }}
+          >
+            {token}
+          </Text>
+        );
       }
+
+      cursor = offset + token.length;
+      return token;
     });
+
+    if (cursor < value.length) {
+      nodes.push(<Text key={`txt-${key++}`}>{value.slice(cursor)}</Text>);
+    }
+
+    return nodes;
   };
   return (
     <View className="absolute bottom-0 w-full">
@@ -208,11 +269,7 @@ const FeedItemDetailsBar = ({
           <View className="flex-row">
             <TouchableOpacity
               onPress={() => {
-                const isCurrentUser = isMe(userId1 ?? '');
-                if (!isCurrentUser) {
-                  dispatch(setOtherUserProfileId(userId1));
-                }
-                navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+                openProfileById(userId1 ?? '');
               }}
             >
               <Text
@@ -238,11 +295,7 @@ const FeedItemDetailsBar = ({
             {userSecond?.username ? (
               <TouchableOpacity
                 onPress={() => {
-                  const isCurrentUser = isMe(userId2 ?? '');
-                  if (!isCurrentUser) {
-                    dispatch(setOtherUserProfileId(userId2));
-                  }
-                  navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+                  openProfileById(userId2 ?? '');
                 }}
               >
                 <Text
@@ -263,7 +316,7 @@ const FeedItemDetailsBar = ({
               className={text({ type: 'r15', class: 'text-white mt-1 w-[70%]' })}
               style={{ fontSize: 13 }}
             >
-              {renderTextWithBoldHashtags(caption)}
+              {renderTextWithInteractiveTags(caption)}
             </Text>
           )}
           {!!subText && (
@@ -280,7 +333,7 @@ const FeedItemDetailsBar = ({
                   // fontFamily: 'Regular',
                 }}
               >
-                {renderTextWithBoldHashtags(subText)}
+                {renderTextWithInteractiveTags(subText)}
               </Text>
             </TouchableWithoutFeedback>
           )}

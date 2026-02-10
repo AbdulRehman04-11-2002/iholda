@@ -31,28 +31,15 @@ const DiscountQrScreen = ({ route }: any) => {
     setViewHeight(width);
   };
 
-  const { dispatch, reset } = useNavigation<NavigationProp<any>>();
-
-  const navigateToRoot = () => {
-    dispatch(StackActions.popToTop());
-  };
+  const { reset } = useNavigation<NavigationProp<any>>();
 
   const onPressRestaurant = () => {
     reset({
       index: 1,
-      routes: [
-        { name: 'BottomTabs' },
-        {
-          name: 'RestaurentDetail',
-          params: { item: restaurantData },
-        },
-      ],
+      routes: [{ name: 'BottomTabs' }],
     });
   };
-  console.log(route.params.merchantId, 'route.params.merchantId');
-  console.log(route.params.metId, 'route.params.metId');
-  console.log(user, 'user');
-  console.log(matchedUser, 'matchedUser');
+
   const {
     isLoading,
     error,

@@ -49,6 +49,7 @@ type FeedItemViewProps = {
   isProductPost: boolean;
   canGoBack: boolean;
   showCrossIcon: boolean;
+  product?: any;
   goBack: () => void;
   username?: string;
   isMet: boolean;
@@ -194,7 +195,7 @@ const FeedItem = ({
   const unbookmarkMutation = useFeedUnbookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
 
-  const countAllComments = (comments: NormalizedComment[]): number => {
+  const countAllComments = (comments: any): number => {
     return comments.reduce((total, comment) => {
       // Count this comment
       let commentCount = 1;
@@ -338,20 +339,6 @@ const FeedItem = ({
     setIsVisibleRechargeSheet(true);
   };
 
-  const sendGiftData = async () => {
-    const gift = 'strawberry';
-    try {
-      await sendGiftMutation.mutateAsync({ postId, gift });
-      setAppleCount(prev => (AppleCount ? prev - 1 : prev + 1));
-    } catch (error: any) {
-      const parsedError = JSON.parse(error?.message || '');
-      const message = parsedError.message;
-      if (message === 'Insufficient cowries') {
-        setIsVisibleCardSheet(true);
-      }
-    }
-  };
-
   const toggleCommentModal = () => setCommentModal(prev => !prev);
 
   const onPressPostOpts = () => {
@@ -416,6 +403,7 @@ const FeedItem = ({
       setIsVideoLoaded={setIsVideoLoaded}
       audio={audio}
       isFocused={isFocused}
+      product={data?.product}
       currentIndex={currentIndex}
       index={index}
       videoPaused={videoPaused}
@@ -472,6 +460,7 @@ const FeedItemView = ({
   canGoBack,
   showCrossIcon,
   goBack,
+  product,
   username,
   isMet,
   metCount,
@@ -624,6 +613,7 @@ const FeedItemView = ({
           userId1={userId1}
           userId2={userId2}
           navigate={navigate}
+          product={product}
           rating={ratingData?.star ? ratingData?.star : rating}
           restaurantData={restaurantData}
           paddingBottom={canGoBack ? 30 : 12}

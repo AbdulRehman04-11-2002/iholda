@@ -22,6 +22,7 @@ type FeedItemDetailsBarProps = {
     username: string;
     emotion?: string;
   };
+  product?: any;
   caption: string;
   subText: string;
   navigate: any;
@@ -40,12 +41,12 @@ const StarRating = ({ rating }: any) => {
       <Icon
         key={i}
         name={i <= rating ? 'star' : 'star-o'}
-        size={28}
+        size={24}
         color={i <= rating ? '#ffcb57' : 'white'}
       />
     );
   }
-  return <View style={{ flexDirection: 'row', gap: 5, marginHorizontal: 5 }}>{stars}</View>;
+  return <View style={{ flexDirection: 'row', gap: 5 }}>{stars}</View>;
 };
 
 const FeedItemDetailsBar = ({
@@ -59,10 +60,12 @@ const FeedItemDetailsBar = ({
   userId2,
   dispatch,
   rating,
+  product,
   restaurantData,
   loggedInUser: user,
   isOtherUserFollowed,
 }: FeedItemDetailsBarProps) => {
+  console.log('Rendering FeedItemDetailsBar', { product });
   const [isFollowed, setIsFollowed] = useState(false);
   const [isFollowed2, setIsFollowed2] = useState(false);
   const [numOfSubTextLines, setNumOfSubTextLines] = useState<number | undefined>(2);
@@ -170,7 +173,21 @@ const FeedItemDetailsBar = ({
               </TouchableOpacity>
             ) : null}
             <View>
-              {rating && <StarRating rating={rating} />}
+              {rating && (
+                <View className="mx-3">
+                  <StarRating rating={rating} />
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (!product) return;
+                      navigate('ProductDetailScreen', { item: product, previousScreen: 'Feed' });
+                    }}
+                  >
+                    <Text className="text-white text-15 font-bold underline">
+                      Click to view this item
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
 
               <Text
                 onPress={() => {

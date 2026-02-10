@@ -8,6 +8,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import * as Permissions from 'react-native-permissions';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
@@ -41,11 +42,11 @@ export default function PostOptionsBottom({
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const { name: screen } = useRoute();
+  const [isDownloading, setIsDownloading] = React.useState(false);
 
   const postData = post ?? {};
   const postId: string = postData?._id ?? '';
   const media = Array.isArray(postData?.media) ? postData.media : [];
-  const username: string = postData?.user?.userName ?? 'DefaultUser';
   const met = postData?.met;
   const metId: string = typeof met === 'string' ? met : met?._id ?? '';
 
@@ -68,159 +69,163 @@ export default function PostOptionsBottom({
     dispatch(showModal(modalInitialState));
   };
 
-  const downloadAndSaveWatermark = async (url: string) => {
-    const filename = url.split('/').pop();
-    const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
-    const exists = await RNFS.exists(localPath);
-    if (exists) {
-      console.log('Watermark image already exists:', localPath);
-      return localPath;
-    }
-    try {
-      await RNFS.downloadFile({
-        fromUrl: url,
-        toFile: localPath,
-      }).promise;
-      console.log('Watermark image downloaded:', localPath);
-      return localPath;
-    } catch (error) {
-      console.error('Failed to download watermark image:', error);
-      throw error;
-    }
+  const isHttpUrl = (value: unknown): value is string =>
+    typeof value === 'string' && /^https?:\/\//i.test(value);
+
+  const toPrivateIosPath = (absolutePath: string) => {
+    if (Platform.OS !== 'ios') return absolutePath;
+    if (absolutePath.startsWith('/private/')) return absolutePath;
+    if (absolutePath.startsWith('/var/')) return `/private${absolutePath}`;
+    return absolutePath;
   };
 
-  async function downloadAndSaveFontFile(url: string) {
-    const filename = url.split('/').pop();
-    const localPath = `${RNFS.DocumentDirectoryPath}/${filename}`;
+  const toFileUri = (absolutePath: string) => {
+    const normalized = toPrivateIosPath(absolutePath);
+    return normalized.startsWith('file://') ? normalized : `file://${normalized}`;
+  };
 
-    const exists = await RNFS.exists(localPath);
-    if (exists) {
-      console.log('Font file already exists:', localPath);
-      return localPath;
+  const withoutQuery = (url: string) => url.split('?')[0]?.split('#')[0] ?? url;
+
+  const cloudflareStreamManifestToDownloadUrl = (manifestUrl: string) => {
+    const cleaned = withoutQuery(manifestUrl);
+    if (cleaned.includes('/manifest/') && cleaned.endsWith('/video.m3u8')) {
+      return cleaned.replace('/manifest/video.m3u8', '/downloads/default.mp4');
     }
-    try {
-      await RNFS.downloadFile({
-        fromUrl: url,
-        toFile: localPath,
-      }).promise;
-      console.log('Font file downloaded:', localPath);
-      return localPath;
-    } catch (error) {
-      console.error('Failed to download font file:', error);
-      throw error;
+    return manifestUrl;
+  };
+
+  const resolveMediaDownloadUrl = (mediaItem: any): { type: 'photo' | 'video'; url: string } => {
+    const mediaType: string = String(mediaItem?.mediaType ?? '');
+    const type: 'photo' | 'video' = mediaType.includes('video') ? 'video' : 'photo';
+    const mediaId: string = String(mediaItem?.mediaId ?? '');
+
+    if (!mediaId) return { type, url: '' };
+
+    if (isHttpUrl(mediaId)) {
+      if (type === 'video') {
+        const url = cloudflareStreamManifestToDownloadUrl(mediaId);
+        if (withoutQuery(url).toLowerCase().endsWith('.m3u8')) return { type, url: '' };
+        return { type, url };
+      }
+      return { type, url: mediaId };
     }
-  }
-
-  const applyWatermarkAndConvert = async (
-    watermarkPath: string,
-    mediaItem: any,
-    fontPath: string,
-    directoryUri: string
-  ) => {
-    // FFmpegKitConfig.setFontDirectory(
-    //   Platform.OS === 'ios' ? '/System/Library/Fonts' : '/system/fonts'
-    // );
-    let outputMediaPath;
-    let command;
-    const text = `iHolda\\:  ${username}`;
-    const fontSize = 18;
-    const textColor = 'white';
-    // Set the watermark size as a fraction of the media's width.
-    const watermarkScale = 0.032; // Approximately 3.2% of the video width
-
-    const type = mediaItem.mediaType.includes('video') ? 'video' : 'photo';
 
     if (type === 'video') {
-      const m3u8Url = getVideoLink(mediaItem.mediaId);
-      outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.mp4`;
-      command = `-y -i "${m3u8Url}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -c:v libx264 -c:a aac "${outputMediaPath}"`;
-    } else if (type === 'photo') {
-      const imageUrl = getImageLink(mediaItem.mediaId);
-      outputMediaPath = `${directoryUri}iHolda_${mediaItem.mediaId.slice(0, 10)}.jpg`;
-      command = `-y -i "${imageUrl}" -i "${watermarkPath}" -filter_complex "[1:v]scale=iw*${watermarkScale}:-1[wm];[0:v][wm]overlay=x=(main_w-overlay_w)/2:y=main_h-overlay_h-35[video];[video]drawtext=fontfile='${fontPath}':text='${text}':fontcolor=${textColor}:fontsize=${fontSize}:x=(main_w-text_w)/2:y=main_h-text_h-10" -update true "${outputMediaPath}"`;
+      const manifest = getVideoLink(mediaId);
+      const url = cloudflareStreamManifestToDownloadUrl(manifest);
+      if (withoutQuery(url).toLowerCase().endsWith('.m3u8')) return { type, url: '' };
+      return { type, url };
     }
-    console.log('🚀 ~ command:', command);
+    return { type, url: getImageLink(mediaId) };
+  };
 
-    try {
-      if (!command) return;
-      // const res = await FFmpegKit.execute(command);
-      // console.log('🚀 ~ res:', res);
-      // if (outputMediaPath && Platform.OS === 'ios') {
-      //   await CameraRoll.saveAsset(outputMediaPath, { type });
-      // }
-      console.log('Media processing successful:', outputMediaPath);
-      return outputMediaPath;
-    } catch (error) {
-      console.error('Failed to process media:', error);
-      throw error;
+  const guessExtension = (url: string, type: 'photo' | 'video') => {
+    const cleaned = withoutQuery(url);
+    const last = cleaned.split('/').pop() ?? '';
+    const match = last.match(/\.([a-z0-9]+)$/i);
+    const ext = (match?.[1] ?? '').toLowerCase();
+    if (type === 'video') return ext || 'mp4';
+    if (['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(ext)) return ext;
+    return 'jpg';
+  };
+
+  const downloadToCache = async (fromUrl: string, filename: string) => {
+    const toFile = `${RNFS.CachesDirectoryPath}/${filename}`;
+    const res = await RNFS.downloadFile({ fromUrl, toFile }).promise;
+    if (res?.statusCode && res.statusCode >= 400) {
+      throw new Error(`Download failed (${res.statusCode})`);
     }
+    return toFile;
   };
 
   const processMedia = async () => {
-    if (media && media.length > 0) {
-      toast.info('Downloading Media', {
-        description: 'Please wait until all media is downloaded.',
-      });
+    if (isDownloading) return;
+    if (!postId) {
+      toast.error('Unable to download', { description: 'Missing post id.' });
+      return;
+    }
+    if (!Array.isArray(media) || media.length === 0) {
+      toast.info('No media to download', { description: 'This post has no media.' });
+      return;
+    }
 
-      const mediaToBeDownload = media;
+    setIsDownloading(true);
+    toast.info('Downloading media', { description: 'Saving to your camera roll…' });
 
-      try {
-        const apiResponse = await downloadPostMutation.mutateAsync({ postId });
-        if (apiResponse.statusCode !== 200) {
-          toast.error('Failed to prepare download', {
-            description: 'Server responded with an error: ' + apiResponse.statusCode,
-          });
-          return;
+    try {
+      const permissionOk = await (async () => {
+        if (Platform.OS === 'ios') {
+          const perm =
+            // @ts-expect-error Some versions/types may not include this constant.
+            Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY ?? Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY;
+          const status = await Permissions.check(perm);
+          if (status === 'granted' || status === 'limited') return true;
+          const requested = await Permissions.request(perm);
+          return requested === 'granted' || requested === 'limited';
         }
 
-        const fontPath = await downloadAndSaveFontFile(
-          'https://fastupload.io/en/0KmeE3KAZaDm/VjulvranXD5gGw7/BnkmW9Y9azR0y/Roboto-Bold.ttf'
-        );
-        const watermarkPath = await downloadAndSaveWatermark('https://i.ibb.co/fvTC1sb/icon3.png');
-        console.log('🚀 ~ processMedia ~ watermarkPath:', watermarkPath);
+        const sdk = typeof Platform.Version === 'number' ? Platform.Version : 0;
+        // On Android 10+ (API 29+) CameraRoll saves via MediaStore and typically doesn't require
+        // legacy storage permissions. On API <= 28, WRITE_EXTERNAL_STORAGE is needed.
+        if (sdk >= 29) return true;
 
-        await Promise.all(
-          mediaToBeDownload.map(async (mediaItem: any, index: number) => {
-            try {
-              const outputMediaPath = await applyWatermarkAndConvert(
-                watermarkPath,
-                mediaItem,
-                fontPath,
-                Platform.OS === 'ios'
-                  ? `${RNFS.LibraryDirectoryPath}/`
-                  : '/storage/emulated/0/Download/'
-              );
-              console.log(`Media processed successfully: ${outputMediaPath}`);
+        const perm = Permissions.PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE;
+        const status = await Permissions.check(perm);
+        if (status === 'granted') return true;
+        const requested = await Permissions.request(perm);
+        return requested === 'granted';
+      })();
 
-              if (Platform.OS === 'ios' && outputMediaPath) {
-                let localPath = outputMediaPath;
-                if (!localPath.includes('private')) {
-                  localPath = localPath.replace('/var', '/private/var');
-                }
-                console.log('🚀 ~ media.map ~ localPath:', localPath);
-
-                const res = await CameraRoll.saveAsset(localPath);
-              }
-              toast.success(`Media ${index + 1} of ${media.length} downloaded successfully`);
-            } catch (error: any) {
-              console.error(`Failed to process media item ${index + 1}:`, error);
-              toast.error(`Error processing media ${index + 1}`, {
-                description: error.message,
-              });
-            }
-          })
-        );
-
-        toast.success('Media downloaded successfully', {
-          description: 'All media has been successfully processed and downloaded.',
+      if (!permissionOk) {
+        toast.error('Permission required', {
+          description: 'Please allow photo library access to save media.',
         });
-      } catch (error: any) {
-        toast.error('API call failed', {
-          description: 'Failed to download post information: ' + error.message,
-        });
+        return;
       }
-    } else {
-      toast.info('No media to process', { description: 'The media array is empty.' });
+
+      const apiResponse = await downloadPostMutation.mutateAsync({ postId });
+      if (apiResponse?.statusCode && apiResponse.statusCode !== 200) {
+        toast.error('Download not available', {
+          description: `Server responded with status ${apiResponse.statusCode}.`,
+        });
+        return;
+      }
+
+      for (let index = 0; index < media.length; index++) {
+        const mediaItem = media[index];
+        const { type, url } = resolveMediaDownloadUrl(mediaItem);
+        if (!url) {
+          toast.error(`Skipped media ${index + 1}`, {
+            description: type === 'video' ? 'Unsupported video URL.' : 'Missing media URL.',
+          });
+          continue;
+        }
+
+        const ext = guessExtension(url, type);
+        const filename = `iHolda_${postId}_${index + 1}_${Date.now()}.${ext}`;
+
+        try {
+          const localPath = await downloadToCache(url, filename);
+          await CameraRoll.saveAsset(toFileUri(localPath), { type });
+          try {
+            await RNFS.unlink(localPath);
+          } catch {}
+
+          toast.success(`Saved ${index + 1} of ${media.length}`);
+        } catch (error: any) {
+          console.error(`Failed downloading media ${index + 1}:`, error);
+          toast.error(`Failed to save ${index + 1} of ${media.length}`, {
+            description: error?.message ?? 'Unknown error',
+          });
+        }
+      }
+
+      toast.success('Download complete', { description: 'Saved to your camera roll.' });
+    } catch (error: any) {
+      console.error('processMedia failed:', error);
+      toast.error('Download failed', { description: error?.message ?? 'Unknown error' });
+    } finally {
+      setIsDownloading(false);
     }
   };
 

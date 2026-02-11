@@ -30,6 +30,7 @@ export const SOCKET_EVENTS = {
   REJECT_LINK_BUSINESS: 'reject-link-business',
   EMOJI_STREAM: 'emoji-stream',
   GET_STREAM_VIEWERS: 'get-stream-viewers',
+  GET_VIEWERS_COUNT: 'get-viewer-count',
   ACCEPT_INVITE: 'accept-invite',
   REMOVE_COHOST: 'remove-cohost',
 } as const;
@@ -43,8 +44,9 @@ const withSlashSuffix = (event: string, suffix?: string | null) =>
   suffix ? `${event}/${suffix}` : event;
 
 export const socketEvent = {
-  inviteForCohost: () =>
-    withDashSuffix(SOCKET_EVENTS.INVITE_COHOST),
+  inviteForCohost: () => withDashSuffix(SOCKET_EVENTS.INVITE_COHOST),
+  likeStreamForChannel: (channelName?: string | null) =>
+    withDashSuffix(SOCKET_EVENTS.LIKE_STREAM, channelName),
   requestForCohost: (userId?: string | null) =>
     withDashSuffix(SOCKET_EVENTS.REQUEST_FOR_COHOST, userId),
   removeMenuForChannel: (channelName?: string | null) =>

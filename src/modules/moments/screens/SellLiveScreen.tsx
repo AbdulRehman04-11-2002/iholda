@@ -4,6 +4,7 @@ import {
   Image,
   ImageBackground,
   Keyboard,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -144,16 +145,23 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [activityData, setActivityData] = useState<any>([]);
   const [cowriesCount, setCowriesCount] = useState<any>('');
   const [likeCount, setLikeCount] = useState<any>('');
+  const [viewerCount, setViewerCount] = useState<number | null>(null);
   const [dataForCohost, setDataFOrCohost] = useState<any>([]);
   const [removeGuest, setRemoveGuest] = useState<boolean>(false);
   const [removeGuestId, setRemoveGuestId] = useState<string>('');
   console.log('🚀 ~ LiveScreen ~ isBackground:', isBackground);
   const { channelName, streamToken, streamId } = useSelector((state: any) => state.goLive);
+
+  useEffect(() => {
+    setViewerCount(null);
+  }, [channelName]);
   const { user }: any = useSelector(userSelector);
   const { accessToken }: any = useSelector(userCommonInformationSelector);
   const dispatch = useDispatch();
   const [isLiked, setIsLiked] = useState(false);
   const likeAnimation = useRef(new Animated.Value(0)).current;
+  const lastTapRef = useRef(0);
+  const DOUBLE_TAP_DELAY_MS = 280;
   const [followed, setFollowed] = useState<boolean>(false);
   const [showFollowPopup, setShowFollowPopup] = useState<boolean>(false);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
@@ -170,6 +178,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [highlightedItem, setHighlightedItem] = useState<any>(null);
   const [isMicEnabled, setisMicEnabled] = useState(true);
   const [isCameraEnabled, setIsCameraEnabled] = useState(true);
+  const [remoteVideoMutedMap, setRemoteVideoMutedMap] = useState<Record<number, boolean>>({});
+  const [remoteAudioMutedMap, setRemoteAudioMutedMap] = useState<Record<number, boolean>>({});
   // Added state to track remote user connection
   const [remoteUserConnected, setRemoteUserConnected] = useState(false);
   console.log('🚀 ~ SellLiveScreen ~ hightlightMenu:', hightlightMenu);
@@ -221,6 +231,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       agoraEngineRef.current?.release?.(true);
     } catch {}
     agoraEngineRef.current = undefined;
+    setRemoteVideoMutedMap({});
+    setRemoteAudioMutedMap({});
   };
 
   const getRoleForToken = () => (isViewer ? 'subscriber' : 'publisher');
@@ -321,6 +333,18 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
         );
         setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
+        setRemoteVideoMutedMap((prev: Record<number, boolean>) => {
+          if (!Object.prototype.hasOwnProperty.call(prev, Uid)) return prev;
+          const next = { ...prev };
+          delete next[Uid];
+          return next;
+        });
+        setRemoteAudioMutedMap((prev: Record<number, boolean>) => {
+          if (!Object.prototype.hasOwnProperty.call(prev, Uid)) return prev;
+          const next = { ...prev };
+          delete next[Uid];
+          return next;
+        });
 
         if (offlineAccount) {
           setDataFOrCohost((prev: any) => {
@@ -337,6 +361,18 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       agoraEngine.addListener('onUserJoined', (connection, Uid) => {
         // showMessage('A user has joined the live');
         handleUserJoin(Uid);
+      });
+      agoraEngine.addListener('onUserMuteVideo', (connection, Uid, muted) => {
+        setRemoteVideoMutedMap((prev: Record<number, boolean>) => ({
+          ...prev,
+          [Uid]: Boolean(muted),
+        }));
+      });
+      agoraEngine.addListener('onUserMuteAudio', (connection, Uid, muted) => {
+        setRemoteAudioMutedMap((prev: Record<number, boolean>) => ({
+          ...prev,
+          [Uid]: Boolean(muted),
+        }));
       });
       agoraEngine.addListener('onError', (err, msg) => {
         console.log('Agora onError:', err, msg);
@@ -540,6 +576,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       // Reset state
       setRemoteUids([]);
       setSelectedRemoteUser(undefined);
+      setRemoteVideoMutedMap({});
+      setRemoteAudioMutedMap({});
       setIsJoined(false);
       showMessage('You have left the live');
 
@@ -661,6 +699,21 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const handleActivities = (activity: any) => {
     console.log('🚀 ~ handleActivities ~ activity:', activity);
     setActivityData(activity);
+  };
+
+  const handleViewersCount = (payload: any) => {
+    console.log('get-viewers-count response:', payload);
+    const payloadChannelName = payload?.channelName ?? payload?.channel;
+    if (payloadChannelName && channelName && payloadChannelName !== channelName) {
+      return;
+    }
+
+    const nextViewerCount = Number(payload?.viewerCount);
+    if (!Number.isFinite(nextViewerCount)) {
+      return;
+    }
+
+    setViewerCount(Math.max(0, nextViewerCount));
   };
 
   const handleNewLikes = (newLikes: any) => {
@@ -799,6 +852,13 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         .filter((a: any) => a.type === 'join' && a.user?._id)
         .map((a: any) => a.user);
 
+      const parsedViewerCount = Number(data?.viewerCount);
+      if (Number.isFinite(parsedViewerCount)) {
+        setViewerCount(Math.max(0, parsedViewerCount));
+      } else {
+        setViewerCount(users.length);
+      }
+
       setDataFOrCohost({ ...data, host, cohost, users });
       setFollowed(data?.isFollows ?? false);
 
@@ -879,6 +939,13 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       .filter((a: any) => a.type === 'join' && a.user?._id)
       .map((a: any) => a.user);
 
+    const parsedViewerCount = Number(data?.viewerCount);
+    if (Number.isFinite(parsedViewerCount)) {
+      setViewerCount(Math.max(0, parsedViewerCount));
+    } else {
+      setViewerCount(users.length);
+    }
+
     setDataFOrCohost({ ...data, host, cohost, users });
 
     if (isViewer && !streamEndedRef.current) {
@@ -912,8 +979,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       { event: SOCKET_EVENTS.LEAVE_STREAM, handler: handleLeaveStream },
       { event: SOCKET_EVENTS.END_STREAM, handler: handleEndStream },
       { event: SOCKET_EVENTS.LIKE_STREAM, handler: handleNewLikes },
+      { event: socketEvent.likeStreamForChannel(channelName), handler: handleNewLikes },
       { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
       { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
+      { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: handleViewersCount },
       { event: SOCKET_EVENTS.COWRIES_STREAM, handler: handleNewCowriesStream },
       { event: socketEvent.inviteForCohost(user?._id), handler: handleInviteCohost },
       { event: socketEvent.requestForCohost(user?._id), handler: handleRequest },
@@ -955,6 +1024,15 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       void leave({ navigateBack: false });
     };
   }, []);
+
+  useEffect(() => {
+    if (!channelName) return;
+    socketService.emit(SOCKET_EVENTS.GET_VIEWERS_COUNT, {
+      channel: channelName,
+      channelName,
+    });
+  }, [isViewer, channelName]);
+
   const handleLike = () => {
     if (isLiked) return; // Prevent spam clicking
 
@@ -978,6 +1056,19 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         useNativeDriver: true,
       }),
     ]).start(() => setIsLiked(false));
+  };
+
+  const handleStreamTap = () => {
+    if (!isViewer || !isJoined || !channelName || !user?._id) return;
+
+    const now = Date.now();
+    if (now - lastTapRef.current <= DOUBLE_TAP_DELAY_MS) {
+      lastTapRef.current = 0;
+      handleLike();
+      return;
+    }
+
+    lastTapRef.current = now;
   };
 
   const handleComments = () => {
@@ -1035,6 +1126,20 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     }
     setIsCameraEnabled(state);
   };
+
+  const isMainRemoteCameraOff =
+    !!selectedRemoteUser?.uid && Boolean(remoteVideoMutedMap[selectedRemoteUser.uid]);
+  const showMainCameraOffOverlay = isJoined && (
+    (selectedRemoteUser ? isMainRemoteCameraOff : false) || (!selectedRemoteUser && !isViewer && !isCameraEnabled)
+  );
+  const isMainRemoteMuted =
+    !!selectedRemoteUser?.uid && Boolean(remoteAudioMutedMap[selectedRemoteUser.uid]);
+  const showMainMutedBadge = isJoined && (
+    (selectedRemoteUser ? isMainRemoteMuted : false) || (!selectedRemoteUser && !isViewer && !isMicEnabled)
+  );
+  const fallbackViewerCount =
+    (dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0);
+  const liveViewerCount = viewerCount ?? fallbackViewerCount;
   return (
     <ImageBackground
       className="flex-1 bg-black h-full w-full"
@@ -1070,7 +1175,23 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           )}
         </>
       ) : null}
-      <View className="py-8 px-5 flex-1">
+      {showMainCameraOffOverlay && (
+        <View pointerEvents="none" style={styles.cameraOffOverlay}>
+          <Ionicons name="videocam-off" color="#FFFFFF" size={48} />
+          <Text style={styles.cameraOffText}>Camera off</Text>
+        </View>
+      )}
+      {showMainMutedBadge && (
+        <View pointerEvents="none" style={styles.audioMutedBadge}>
+          <Ionicons name="mic-off" color="#FFFFFF" size={16} />
+          <Text style={styles.audioMutedText}>Muted</Text>
+        </View>
+      )}
+      <Pressable
+        style={StyleSheet.absoluteFillObject}
+        onPress={handleStreamTap}
+      />
+      <View className="py-8 px-5 flex-1" pointerEvents="box-none">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-4">
             <View className="min-w-[120px] h-[36] flex-row justify-between border border-white rounded-[29.49px] items-center px-1 bg-black">
@@ -1146,7 +1267,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]"
             >
               <Text className="text-white">
-                {(dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0)}
+                {liveViewerCount}
               </Text>
             </TouchableOpacity>
             <Icons.CrossIcon
@@ -1220,6 +1341,14 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                         ? remoteEntry.uid
                         : undefined;
                     const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0;
+                    const isTileCameraOff =
+                      item?._id === user?._id
+                        ? !isCameraEnabled
+                        : typeof joinedUid === 'number' && Boolean(remoteVideoMutedMap[joinedUid]);
+                    const isTileMuted =
+                      item?._id === user?._id
+                        ? !isMicEnabled
+                        : typeof joinedUid === 'number' && Boolean(remoteAudioMutedMap[joinedUid]);
                     return (
                       <TouchableOpacity
                         onPress={() => {
@@ -1259,6 +1388,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                         ) : (
                           <View style={{ width: 76, height: 118, backgroundColor: 'black' }} />
                         )}
+                        {isTileCameraOff && (
+                          <View pointerEvents="none" style={styles.cameraOffTileOverlay}>
+                            <Ionicons name="videocam-off" color="#FFFFFF" size={18} />
+                          </View>
+                        )}
+                        {isTileMuted && (
+                          <View pointerEvents="none" style={styles.tileMicMutedBadge}>
+                            <Ionicons name="mic-off" color="#FFFFFF" size={12} />
+                          </View>
+                        )}
                         <View className="flex-row items-center absolute bottom-1" style={{ zIndex: 10 }}>
                           <CowriesSmall />
                           <Text className="text-white text-[10.39px] font-medium">
@@ -1286,8 +1425,8 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               chanelName={channelName}
             />
           )}
-          {/* add comment Messaeg ui  */}
-          <View className="mb-4 h-[50%]">
+          {/* add comment message ui  */}
+          <View style={styles.commentsFeedContainer}>
             {myAllActivityData && (
               <FlatList
                 style={{ width: SCREEN_WIDTH * (2 / 3) }}
@@ -1520,6 +1659,63 @@ export default SellLiveScreen;
 
 const styles = StyleSheet.create({
   videoView: { width: sW, height: sH, position: 'absolute' },
+  cameraOffOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  cameraOffText: {
+    marginTop: 8,
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  audioMutedBadge: {
+    position: 'absolute',
+    top: 90,
+    right: 16,
+    zIndex: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    borderRadius: 14,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  audioMutedText: {
+    marginLeft: 4,
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  cameraOffTileOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+  },
+  tileMicMutedBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    zIndex: 10,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+  },
+  commentsFeedContainer: {
+    position: 'absolute',
+    left: 0,
+    bottom: 8,
+    width: SCREEN_WIDTH * (2 / 3),
+    maxHeight: '45%',
+  },
   container: {
     position: 'absolute',
     right: 0,

@@ -4,6 +4,7 @@ import {
   Image,
   ImageBackground,
   Keyboard,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -70,9 +71,7 @@ import ReachargeSheet from '../components/RechargeSheet';
 import FollowCreatorPopup from '../components/FollowCreatorPopup';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
-import {
-  useAgoraTokenMutation,
-} from '../../../services/golive/golive.mutation';
+import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
 import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 import {
   buildChannelPayload,
@@ -117,8 +116,11 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [myAllActivityData, setMyAllActivityData] = useState<any>([]);
   const [cowriesCount, setCowriesCount] = useState<any>('');
   const [likeCount, setLikeCount] = useState<any>('');
+  const [viewerCount, setViewerCount] = useState<number | null>(null);
   const [dataForCohost, setDataFOrCohost] = useState<any>([]);
   const [isCameraEnabled, setIsCameraEnabled] = useState(!Boolean(params?.isViewer));
+  const [remoteVideoMutedMap, setRemoteVideoMutedMap] = useState<Record<number, boolean>>({});
+  const [remoteAudioMutedMap, setRemoteAudioMutedMap] = useState<Record<number, boolean>>({});
   const [isMicEnabled, setisMicEnabled] = useState(!Boolean(params?.isViewer));
   const translateYAnim = useRef(new Animated.Value(0)).current; // Initial position (Y-axis)
   const translateXAnim = useRef(new Animated.Value(0)).current; // Initial position (X-axis)
@@ -161,15 +163,21 @@ const LiveScreen = ({ navigation, route }: any) => {
       followersPayload?.data?.users ?? followersPayload?.data?.data ?? followersPayload?.data ?? [];
 
     if (!Array.isArray(users) || !users.length) return;
-
+    console.log(channelName, 'channelName');
     const updatedData = users.map((item: any) => ({ ...item, isInvited: false }));
     dispatch(setUserList(updatedData));
   }, [dispatch, followersPayload]);
 
   const { channelName, streamToken } = useSelector((state: any) => state.goLive);
 
+  useEffect(() => {
+    setViewerCount(null);
+  }, [channelName]);
+
   const [isLiked, setIsLiked] = useState(false);
   const likeAnimation = useRef(new Animated.Value(0)).current;
+  const lastTapRef = useRef(0);
+  const DOUBLE_TAP_DELAY_MS = 280;
 
   // Initialize the engine when starting the App
   useEffect(() => {
@@ -198,6 +206,8 @@ const LiveScreen = ({ navigation, route }: any) => {
       agoraEngineRef.current?.release?.(true);
     } catch {}
     agoraEngineRef.current = undefined;
+    setRemoteVideoMutedMap({});
+    setRemoteAudioMutedMap({});
     joinInFlightRef.current = false;
     isJoinedRef.current = false;
     setIsJoined(false);
@@ -332,6 +342,18 @@ const LiveScreen = ({ navigation, route }: any) => {
           Array.isArray(prev) ? prev.filter(u => u?.uid !== Uid) : []
         );
         setSelectedRemoteUser((prev: any) => (prev?.uid === Uid ? undefined : prev));
+        setRemoteVideoMutedMap((prev: Record<number, boolean>) => {
+          if (!Object.prototype.hasOwnProperty.call(prev, Uid)) return prev;
+          const next = { ...prev };
+          delete next[Uid];
+          return next;
+        });
+        setRemoteAudioMutedMap((prev: Record<number, boolean>) => {
+          if (!Object.prototype.hasOwnProperty.call(prev, Uid)) return prev;
+          const next = { ...prev };
+          delete next[Uid];
+          return next;
+        });
 
         // Remove the offline user from cohost thumbnails immediately
         if (offlineAccount) {
@@ -339,9 +361,7 @@ const LiveScreen = ({ navigation, route }: any) => {
             if (!prev) return prev;
             return {
               ...prev,
-              cohost: (prev.cohost || []).filter(
-                (ch: any) => ch?.user?._id !== offlineAccount
-              ),
+              cohost: (prev.cohost || []).filter((ch: any) => ch?.user?._id !== offlineAccount),
             };
           });
         }
@@ -349,6 +369,18 @@ const LiveScreen = ({ navigation, route }: any) => {
       agoraEngine.addListener('onUserJoined', (connection, Uid) => {
         // showMessage('A user has joined the live');
         handleUserJoin(Uid);
+      });
+      agoraEngine.addListener('onUserMuteVideo', (connection, Uid, muted) => {
+        setRemoteVideoMutedMap((prev: Record<number, boolean>) => ({
+          ...prev,
+          [Uid]: Boolean(muted),
+        }));
+      });
+      agoraEngine.addListener('onUserMuteAudio', (connection, Uid, muted) => {
+        setRemoteAudioMutedMap((prev: Record<number, boolean>) => ({
+          ...prev,
+          [Uid]: Boolean(muted),
+        }));
       });
       agoraEngine.addListener('onError', (err, msg) => {
         console.log('Agora onError:', err, msg);
@@ -553,6 +585,8 @@ const LiveScreen = ({ navigation, route }: any) => {
       // Reset state
       setRemoteUids([]);
       setSelectedRemoteUser(undefined);
+      setRemoteVideoMutedMap({});
+      setRemoteAudioMutedMap({});
       setIsJoined(false);
       isJoinedRef.current = false;
       joinInFlightRef.current = false;
@@ -618,7 +652,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     console.log('removeUserGuest ~ cohostId:', cohostId, channelName);
     socketService.emit(
       SOCKET_EVENTS.REMOVE_COHOST,
-      buildRemoveCohostPayload(channelName, user?._id, cohostId),
+      buildRemoveCohostPayload(channelName, user?._id, cohostId)
     );
     setRemoveGuest(false);
   };
@@ -640,14 +674,10 @@ const LiveScreen = ({ navigation, route }: any) => {
     });
 
     // Remove from remote UIDs
-    setRemoteUids((prev: any[]) =>
-      prev.filter((r: any) => r?.userAccount !== removedId)
-    );
+    setRemoteUids((prev: any[]) => prev.filter((r: any) => r?.userAccount !== removedId));
 
     // Clear selected if it was this user
-    setSelectedRemoteUser((prev: any) =>
-      prev?.userAccount === removedId ? null : prev
-    );
+    setSelectedRemoteUser((prev: any) => (prev?.userAccount === removedId ? null : prev));
   };
 
   const callRequestForCohost = async () => {
@@ -669,6 +699,21 @@ const LiveScreen = ({ navigation, route }: any) => {
   const handleActivities = (activity: any) => {
     console.log('🚀 ~ handleActivities ~ activity:', activity);
     setActivityData(activity);
+  };
+
+  const handleViewersCount = (payload: any) => {
+    console.log('get-viewers-count response:', payload);
+    const payloadChannelName = payload?.channelName ?? payload?.channel;
+    if (payloadChannelName && channelName && payloadChannelName !== channelName) {
+      return;
+    }
+
+    const nextViewerCount = Number(payload?.viewerCount);
+    if (!Number.isFinite(nextViewerCount)) {
+      return;
+    }
+
+    setViewerCount(Math.max(0, nextViewerCount));
   };
 
   const handleNewCowriesStream = (cowries: any) => {
@@ -719,7 +764,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     setInviteCohostModal(false);
     socketService.emit(
       SOCKET_EVENTS.ACCEPT_INVITE,
-      buildAcceptInvitePayload(channelName, user?._id),
+      buildAcceptInvitePayload(channelName, user?._id)
     );
   };
 
@@ -763,6 +808,13 @@ const LiveScreen = ({ navigation, route }: any) => {
       const users = (data.activities || [])
         .filter((a: any) => a.type === 'join' && a.user?._id)
         .map((a: any) => a.user);
+
+      const parsedViewerCount = Number(data?.viewerCount);
+      if (Number.isFinite(parsedViewerCount)) {
+        setViewerCount(Math.max(0, parsedViewerCount));
+      } else {
+        setViewerCount(users.length);
+      }
 
       setDataFOrCohost({ ...data, host, cohost, users });
       setFollowed(data?.isFollows ?? false);
@@ -838,6 +890,13 @@ const LiveScreen = ({ navigation, route }: any) => {
     const users = (data?.activities || [])
       .filter((a: any) => a.type === 'join' && a.user?._id)
       .map((a: any) => a.user);
+
+    const parsedViewerCount = Number(data?.viewerCount);
+    if (Number.isFinite(parsedViewerCount)) {
+      setViewerCount(Math.max(0, parsedViewerCount));
+    } else {
+      setViewerCount(users.length);
+    }
 
     setDataFOrCohost({ ...data, host, cohost, users });
 
@@ -1020,8 +1079,10 @@ const LiveScreen = ({ navigation, route }: any) => {
       { event: SOCKET_EVENTS.LEAVE_STREAM, handler: handleLeaveStream },
       { event: SOCKET_EVENTS.END_STREAM, handler: handleEndStream },
       { event: SOCKET_EVENTS.LIKE_STREAM, handler: handleNewLikes },
+      { event: socketEvent.likeStreamForChannel(channelName), handler: handleNewLikes },
       { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
       { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
+      { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: handleViewersCount },
       { event: SOCKET_EVENTS.COWRIES_STREAM, handler: handleNewCowriesStream },
       { event: socketEvent.inviteForCohost(), handler: handleInviteCohost },
       { event: socketEvent.requestForCohost(), handler: handleRequest },
@@ -1040,7 +1101,12 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
 
   useEffect(() => {
+    if (!channelName) return;
     socketService.emit(SOCKET_EVENTS.GET_ACTIVITIES, buildChannelPayload(channelName));
+    socketService.emit(SOCKET_EVENTS.GET_VIEWERS_COUNT, {
+      channel: channelName,
+      channelName,
+    });
   }, [isViewer, channelName]);
 
   const switchToHost = () => {
@@ -1082,6 +1148,19 @@ const LiveScreen = ({ navigation, route }: any) => {
     ]).start(() => setIsLiked(false));
   };
 
+  const handleStreamTap = () => {
+    if (!isViewer || !isJoined || !channelName || !user?._id) return;
+
+    const now = Date.now();
+    if (now - lastTapRef.current <= DOUBLE_TAP_DELAY_MS) {
+      lastTapRef.current = 0;
+      handleLike();
+      return;
+    }
+
+    lastTapRef.current = now;
+  };
+
   const likeScale = likeAnimation.interpolate({
     inputRange: [0, 1],
     outputRange: [0, 1.5],
@@ -1121,6 +1200,22 @@ const LiveScreen = ({ navigation, route }: any) => {
     setisMicEnabled(state);
   };
 
+  const isMainRemoteCameraOff =
+    !!selectedRemoteUser?.uid && Boolean(remoteVideoMutedMap[selectedRemoteUser.uid]);
+  const showMainCameraOffOverlay =
+    isJoined &&
+    ((selectedRemoteUser ? isMainRemoteCameraOff : false) ||
+      (!selectedRemoteUser && !isViewer && !isCameraEnabled));
+  const isMainRemoteMuted =
+    !!selectedRemoteUser?.uid && Boolean(remoteAudioMutedMap[selectedRemoteUser.uid]);
+  const showMainMutedBadge =
+    isJoined &&
+    ((selectedRemoteUser ? isMainRemoteMuted : false) ||
+      (!selectedRemoteUser && !isViewer && !isMicEnabled));
+  const fallbackViewerCount =
+    (dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0);
+  const liveViewerCount = viewerCount ?? fallbackViewerCount;
+
   return (
     <>
       <View className="flex-1 bg-black h-full w-full">
@@ -1153,8 +1248,22 @@ const LiveScreen = ({ navigation, route }: any) => {
             )}
           </>
         ) : null}
+        {showMainCameraOffOverlay && (
+          <View pointerEvents="none" style={styles.cameraOffOverlay}>
+            <Ionicons name="videocam-off" color="#FFFFFF" size={48} />
+            <Text style={styles.cameraOffText}>Camera off</Text>
+          </View>
+        )}
+        {showMainMutedBadge && (
+          <View pointerEvents="none" style={styles.audioMutedBadge}>
+            <Ionicons name="mic-off" color="#FFFFFF" size={16} />
+            <Text style={styles.audioMutedText}>Muted</Text>
+          </View>
+        )}
 
-        <View className="py-8 px-5 flex-1">
+        <Pressable style={StyleSheet.absoluteFillObject} onPress={handleStreamTap} />
+
+        <View className="py-8 px-5 flex-1" pointerEvents="box-none">
           <View className="flex-row items-center justify-between">
             <View className="min-w-[120px] h-[36] flex-row justify-between border border-white rounded-[29.49px] items-center px-1 bg-black">
               {activityData?.activities?.map((item: any) => {
@@ -1226,9 +1335,7 @@ const LiveScreen = ({ navigation, route }: any) => {
                 }}
                 className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]"
               >
-                <Text className="text-white">
-                  {(dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0)}
-                </Text>
+                <Text className="text-white">{liveViewerCount}</Text>
               </TouchableOpacity>
               <Icons.CrossIcon
                 color="#fff"
@@ -1283,15 +1390,15 @@ const LiveScreen = ({ navigation, route }: any) => {
                     data={
                       // Exclude the person currently shown in the main view to avoid
                       // duplicate RtcSurfaceView uids (Agora only renders one per uid)
-                      [dataForCohost.host].concat(
-                        dataForCohost.cohost?.map((cohost: any) => cohost.user) || []
-                      ).filter((item: any) => {
-                        // The main view shows selectedRemoteUser or current user's own camera
-                        const mainViewUserId = selectedRemoteUser
-                          ? selectedRemoteUser.userAccount
-                          : user?._id;
-                        return item?._id !== mainViewUserId;
-                      })
+                      [dataForCohost.host]
+                        .concat(dataForCohost.cohost?.map((cohost: any) => cohost.user) || [])
+                        .filter((item: any) => {
+                          // The main view shows selectedRemoteUser or current user's own camera
+                          const mainViewUserId = selectedRemoteUser
+                            ? selectedRemoteUser.userAccount
+                            : user?._id;
+                          return item?._id !== mainViewUserId;
+                        })
                     }
                     keyExtractor={item => item?._id}
                     extraData={selectedRemoteUser}
@@ -1306,6 +1413,16 @@ const LiveScreen = ({ navigation, route }: any) => {
                           ? remoteEntry.uid
                           : undefined;
                       const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0;
+                      const isTileCameraOff =
+                        item?._id === user?._id
+                          ? !isCameraEnabled
+                          : typeof joinedUid === 'number' &&
+                            Boolean(remoteVideoMutedMap[joinedUid]);
+                      const isTileMuted =
+                        item?._id === user?._id
+                          ? !isMicEnabled
+                          : typeof joinedUid === 'number' &&
+                            Boolean(remoteAudioMutedMap[joinedUid]);
                       return (
                         <TouchableOpacity
                           onPress={() => {
@@ -1345,6 +1462,16 @@ const LiveScreen = ({ navigation, route }: any) => {
                             />
                           ) : (
                             <View style={{ width: 76, height: 118, backgroundColor: 'black' }} />
+                          )}
+                          {isTileCameraOff && (
+                            <View pointerEvents="none" style={styles.cameraOffTileOverlay}>
+                              <Ionicons name="videocam-off" color="#FFFFFF" size={18} />
+                            </View>
+                          )}
+                          {isTileMuted && (
+                            <View pointerEvents="none" style={styles.tileMicMutedBadge}>
+                              <Ionicons name="mic-off" color="#FFFFFF" size={12} />
+                            </View>
                           )}
                           {/* <View className="flex-row items-center absolute bottom-1" style={{ zIndex: 10 }}>
                             <CowriesSmall />
@@ -1646,6 +1773,56 @@ const getPermission = async () => {
 
 const styles = StyleSheet.create({
   videoView: { width: sW, height: sH, position: 'absolute' },
+  cameraOffOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+  },
+  cameraOffText: {
+    marginTop: 8,
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  audioMutedBadge: {
+    position: 'absolute',
+    top: 90,
+    right: 16,
+    zIndex: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    borderRadius: 14,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  audioMutedText: {
+    marginLeft: 4,
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  cameraOffTileOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+  },
+  tileMicMutedBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    zIndex: 10,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+  },
   container: {
     position: 'absolute',
     right: 0,

@@ -639,7 +639,30 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleRemoveCohost = (data: any) => {
     console.log('handleRemoveCohost ~ data:', data);
-    const removedId = data?.coHostId || data?.cohostId || data?.userId;
+    const getIdString = (value: any): string => {
+      if (!value) return '';
+      if (typeof value === 'string' || typeof value === 'number') return String(value);
+      return String(
+        value?._id ??
+          value?.id ??
+          value?.userId ??
+          value?.coHostId ??
+          value?.cohostId ??
+          value?.user?._id ??
+          ''
+      );
+    };
+
+    const removedId = getIdString(
+      data?.coHostId ??
+        data?.cohostId ??
+        data?.removedUserId ??
+        data?.removedUser ??
+        data?.coHost ??
+        data?.cohost ??
+        data?.userId ??
+        data?.user
+    );
     if (!removedId) return;
 
     setDataFOrCohost((prev: any) => {
@@ -647,14 +670,50 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       return {
         ...prev,
         cohost: (prev.cohost || []).filter(
-          (ch: any) => ch?.user?._id !== removedId && ch?._id !== removedId
+          (ch: any) => getIdString(ch?.user?._id) !== removedId && getIdString(ch?._id) !== removedId
         ),
       };
     });
 
-    setRemoteUids((prev: any[]) => prev.filter((r: any) => r?.userAccount !== removedId));
+    setRemoteUids((prev: any[]) => prev.filter((r: any) => getIdString(r?.userAccount) !== removedId));
 
-    setSelectedRemoteUser((prev: any) => (prev?.userAccount === removedId ? null : prev));
+    setSelectedRemoteUser((prev: any) =>
+      getIdString(prev?.userAccount) === removedId ? null : prev
+    );
+
+    // If this client was removed as cohost, force role back to viewer.
+    if (removedId === getIdString(user?._id)) {
+      const hostAccountId = getIdString(dataForCohost?.host?._id || dataForCohost?.createdBy);
+      const fallbackRemoteUser =
+        (remoteUids || []).find((r: any) => getIdString(r?.userAccount) === hostAccountId) ??
+        (remoteUids || []).find((r: any) => getIdString(r?.userAccount) !== removedId) ??
+        (remoteUids || [])[0];
+
+      setIsViewer(true);
+      setIsCameraEnabled(false);
+      setisMicEnabled(false);
+      setSelectedRemoteUser(fallbackRemoteUser);
+
+      try {
+        agoraEngineRef.current?.setClientRole(ClientRoleType.ClientRoleAudience);
+        agoraEngineRef.current?.updateChannelMediaOptions({
+          clientRoleType: ClientRoleType.ClientRoleAudience,
+          publishCameraTrack: false,
+          publishMicrophoneTrack: false,
+          autoSubscribeAudio: true,
+          autoSubscribeVideo: true,
+        });
+        agoraEngineRef.current?.muteLocalVideoStream(true);
+        agoraEngineRef.current?.muteLocalAudioStream(true);
+        agoraEngineRef.current?.enableLocalVideo(false);
+        agoraEngineRef.current?.muteAllRemoteAudioStreams(false);
+        agoraEngineRef.current?.muteAllRemoteVideoStreams(false);
+        agoraEngineRef.current?.enableAudio();
+        agoraEngineRef.current?.stopPreview?.();
+      } catch (error) {
+        console.log('Failed to transition removed cohost to viewer:', error);
+      }
+    }
   };
 
   useEffect(() => {
@@ -1113,17 +1172,18 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     setIsCameraEnabled(state);
   };
 
+  const mainRemoteUser = selectedRemoteUser ?? (isViewer ? remoteUids?.[0] : undefined);
   const isMainRemoteCameraOff =
-    !!selectedRemoteUser?.uid && Boolean(remoteVideoMutedMap[selectedRemoteUser.uid]);
+    !!mainRemoteUser?.uid && Boolean(remoteVideoMutedMap[mainRemoteUser.uid]);
   const showMainCameraOffOverlay =
     isJoined &&
-    ((selectedRemoteUser ? isMainRemoteCameraOff : false) ||
+    ((mainRemoteUser ? isMainRemoteCameraOff : false) ||
       (!selectedRemoteUser && !isViewer && !isCameraEnabled));
   const isMainRemoteMuted =
-    !!selectedRemoteUser?.uid && Boolean(remoteAudioMutedMap[selectedRemoteUser.uid]);
+    !!mainRemoteUser?.uid && Boolean(remoteAudioMutedMap[mainRemoteUser.uid]);
   const showMainMutedBadge =
     isJoined &&
-    ((selectedRemoteUser ? isMainRemoteMuted : false) ||
+    ((mainRemoteUser ? isMainRemoteMuted : false) ||
       (!selectedRemoteUser && !isViewer && !isMicEnabled));
   const fallbackViewerCount =
     (dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0);
@@ -1136,9 +1196,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     >
       {isJoined ? (
         <>
-          {isViewer && remoteUids?.length !== 0 && selectedRemoteUser && (
-            <React.Fragment key={selectedRemoteUser.uid}>
-              <RtcSurfaceView canvas={{ uid: selectedRemoteUser.uid }} style={styles.videoView} />
+          {isViewer && remoteUids?.length !== 0 && mainRemoteUser && (
+            <React.Fragment key={mainRemoteUser.uid}>
+              <RtcSurfaceView canvas={{ uid: mainRemoteUser.uid }} style={styles.videoView} />
             </React.Fragment>
           )}
           {!isViewer && (

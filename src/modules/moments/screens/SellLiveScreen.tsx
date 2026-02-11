@@ -1425,7 +1425,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               <FlatList
                 style={{ width: SCREEN_WIDTH * (2 / 3) }}
                 data={myAllActivityData}
-                keyExtractor={item => item.id}
+                maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+                keyExtractor={(item: any, index) =>
+                  `${item?.id ?? item?._id ?? item?.createdAt ?? item?.timestamp ?? 'activity'}-${index}`
+                }
+                showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => {
                   return item?.type === 'comment' ? (
                     <Comments item={item} commentsReply={commentsReply} />

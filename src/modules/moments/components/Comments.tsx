@@ -1,6 +1,5 @@
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import React, { useState } from 'react';
-import { getImageLink } from '../helpers/imageHelpers';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 
@@ -24,9 +23,9 @@ const Comments = ({ item, commentsReply }: any) => {
       <View className="py-2">
         <View className="flex-row items-start gap-2">
           <Image
-            className={`w-8 h-8 ${item?.slogan !== 'Liked the live' && 'rounded-full'}`}
-            resizeMode="contain"
-            source={{ uri: item?.user?.photo }}
+            className="w-8 h-8 rounded-full"
+            resizeMode="cover"
+            source={{ uri: item?.user?.photo || 'https://i.pravatar.cc/100?img=1' }}
           />
           <View className="flex-1 justify-center">
             <View className="flex-row items-center">

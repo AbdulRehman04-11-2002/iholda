@@ -84,6 +84,19 @@ interface ProductDetailPayload {
   } | null;
 }
 
+const normalizeStock = (stock: unknown): number | undefined => {
+  if (typeof stock === 'number' && Number.isFinite(stock)) {
+    return stock >= 0 ? Math.floor(stock) : undefined;
+  }
+  if (typeof stock === 'string') {
+    const parsed = Number(stock);
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      return Math.floor(parsed);
+    }
+  }
+  return undefined;
+};
+
 export const ProductDetailsModal = ({ route }) => {
   const { productId } = route?.params;
   const user = useSelector(userSelector);
@@ -169,14 +182,17 @@ export const ProductDetailsModal = ({ route }) => {
     }
   }, [normalizedProductData?.variants, selectedVariant?._id, productId]);
 
-  const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
+  const selectedStock = normalizeStock(selectedVariant?.stock);
+  const isOutOfStock = selectedVariant ? selectedStock === 0 : false;
 
   // Sync quantity when selected variant or stock changes (same as ProductDetailScreen)
   useEffect(() => {
     if (!selectedVariant) return;
-    const stock = selectedVariant.stock ?? 0;
+    const stock = normalizeStock(selectedVariant.stock);
     if (stock === 0) {
       setQuantity(0);
+    } else if (stock === undefined) {
+      setQuantity(prev => (prev <= 0 ? 1 : prev));
     } else {
       setQuantity(prev => (prev > stock ? stock : prev === 0 ? 1 : prev));
     }
@@ -305,8 +321,12 @@ export const ProductDetailsModal = ({ route }) => {
 
   const handleIncrementQuantity = () => {
     if (isOutOfStock) return;
-    const maxQty = selectedVariant?.stock ?? 0;
-    if (quantity < maxQty) setQuantity(prev => prev + 1);
+    const stock = normalizeStock(selectedVariant?.stock);
+    if (stock === undefined) {
+      setQuantity(prev => prev + 1);
+      return;
+    }
+    if (quantity < stock) setQuantity(prev => prev + 1);
   };
 
   const handleDecrementQuantity = () => {

@@ -1440,12 +1440,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               />
             )}
           </View>
-
-          {isViewer && (
-            <Text className="text-[#fff] text-10 mb-4 font-thin ">
-              Price = £25/order + £3.5 Delivery fee
-            </Text>
-          )}
         </View>
       </View>
       <View className="flex-row px-5 pb-5 items-center justify-between bg-black z-50">

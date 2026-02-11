@@ -1,23 +1,26 @@
 import {
-  FlatList,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
-  Modal,
-  Image,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { sW } from '../../../utils/helpers';
 import { SPACING } from '../../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
 import PillBtn from '../components/PillBtn';
 import EligibleCOD from '../components/EligibleCOD';
+import { RootState } from '../../../store/store';
+import { setLiveOrderPaymentMethod } from '../../../store/shopping/checkoutslice';
 
 const PaymentMethod = ({route}) => {
-  const {productId} = route?.params
   const navigation: any = useNavigation();
+  const dispatch = useDispatch();
+  const liveOrderPaymentMethod = useSelector(
+    (state: RootState) => state.checkout.liveOrderDraft.paymentMethod
+  );
   const PAYMENT_METHODS = [
     'Visa/Mastercard (Stripe)',
     'Bank Cards (Paystack)',
@@ -25,14 +28,14 @@ const PaymentMethod = ({route}) => {
     'Cash on Delivery',
   ];
   const [selectedMethod, setSelectedMethod] = useState('');
-  const [communityPoints, setCommunityPoints] = useState(50);
   const [modalVisible, setModalVisible] = useState(false);
 
   useEffect(() => {
-    if (route?.params?.selectedMethod) {
-      setSelectedMethod(route.params.selectedMethod);
+    const method = route?.params?.selectedMethod ?? liveOrderPaymentMethod;
+    if (method) {
+      setSelectedMethod(method);
     }
-  }, [route?.params?.selectedMethod]);
+  }, [route?.params?.selectedMethod, liveOrderPaymentMethod]);
 
   const handleSelection = (method: string) => {
     if(method === 'Cash on Delivery'){
@@ -86,13 +89,10 @@ const PaymentMethod = ({route}) => {
           </View>
         </ScrollView>
         <PillBtn
-        onPress={() =>
-          navigation.navigate({
-            name: 'ProductDetailsModal',
-            params: { selectedMethod },
-            merge: true,
-          })
-        }
+        onPress={() => {
+          dispatch(setLiveOrderPaymentMethod(selectedMethod || null));
+          navigation.goBack();
+        }}
           lbl={'Add payment method'}
           bg={'#03A9F4'}
           tClr={'#fff'}

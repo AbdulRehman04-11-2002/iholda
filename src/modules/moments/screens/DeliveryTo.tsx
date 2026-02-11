@@ -1,7 +1,6 @@
 import {
   FlatList,
   Image,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -13,21 +12,25 @@ import React, { useState, useEffect } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
-import { SPACING } from '../../../utils/constants';
-import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
-import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
+import {
+  setSelectedUserId,
+  setSelectedUser,
+  setLiveOrderSelectedUser,
+} from '../../../store/shopping/checkoutslice';
+import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { RootState } from '../../../store/store';
 import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 
 const DeliveryTo = ({ route }) => {
   const navigation: any = useNavigation();
   const dispatch = useDispatch();
-  const { productId } = route?.params;
   // Get user data from Redux store
   const { id, avatar } = useSelector(userCommonInformationSelector);
-  const { user } = useSelector(userSelector);
   const savedSelectedUserId = useSelector((state: RootState) => state.checkout.selectedUserId);
   const savedSelectedUser = useSelector((state: RootState) => state.checkout.selectedUser);
+  const liveOrderSelectedUser = useSelector(
+    (state: RootState) => state.checkout.liveOrderDraft.selectedUser
+  );
 
   // Local state
   const [localSelectedUserId, setLocalSelectedUserId] = useState(null); // Initialize as null
@@ -36,7 +39,7 @@ const DeliveryTo = ({ route }) => {
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
 
   useEffect(() => {
-    const existingSelectedUser = route?.params?.existingSelectedUser;
+    const existingSelectedUser = route?.params?.existingSelectedUser ?? liveOrderSelectedUser;
     if (existingSelectedUser?._id) {
       setLocalSelectedUserId(existingSelectedUser._id);
       setLocalSelectedUser(existingSelectedUser);
@@ -52,7 +55,7 @@ const DeliveryTo = ({ route }) => {
     if (savedSelectedUserId) {
       setLocalSelectedUserId(savedSelectedUserId);
     }
-  }, [route?.params?.existingSelectedUser, savedSelectedUser, savedSelectedUserId]);
+  }, [route?.params?.existingSelectedUser, liveOrderSelectedUser, savedSelectedUser, savedSelectedUserId]);
 
   // Debounce search query
   useEffect(() => {
@@ -64,16 +67,8 @@ const DeliveryTo = ({ route }) => {
   }, [searchQuery]);
 
   // Fetch following users data using useInfiniteQuery
-  const {
-    data,
-    isLoading,
-    isError,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    refetch,
-    isFetching,
-  } = useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, isFetching } =
+    useFollowingInfiniteQuery({ search: debouncedSearchQuery, enabled: true });
 
   // Handle selecting a user
   const handleSelectUser = user => {
@@ -84,16 +79,11 @@ const DeliveryTo = ({ route }) => {
   // Handle confirming selection and navigate back
   const handleConfirmSelection = () => {
     dispatch(setSelectedUser(localSelectedUser || null));
+    dispatch(setLiveOrderSelectedUser(localSelectedUser || null));
     if (localSelectedUser?._id) {
       dispatch(setSelectedUserId(localSelectedUser._id));
     }
-    navigation.navigate({
-      name: 'ProductDetailsModal',
-      params: {
-        localSelectedUser: localSelectedUser || null,
-      },
-      merge: true,
-    });
+    navigation.goBack();
   };
 
   // Flatten all pages data

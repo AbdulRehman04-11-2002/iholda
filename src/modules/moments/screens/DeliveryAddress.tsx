@@ -1,8 +1,6 @@
 import {
-  FlatList,
   Image,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -13,12 +11,18 @@ import AntDesign from 'react-native-vector-icons/AntDesign'
 import { sW } from '../../../utils/helpers';
 import { SPACING } from '../../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
 import PillBtn from '../components/PillBtn';
+import { RootState } from '../../../store/store';
+import { setLiveOrderDeliveryAddress } from '../../../store/shopping/checkoutslice';
 
 const DeliveryAddress = ({ route }) => {
   const navigation: any = useNavigation();
+  const dispatch = useDispatch();
   const [selectedId, setSelectedId] = useState(null);
-  const {productId} = route?.params
+  const liveOrderAddress = useSelector(
+    (state: RootState) => state.checkout.liveOrderDraft.deliveryAddress
+  );
   // State for managing all address fields
   const [addressData, setAddressData] = useState({
     addressLine1: '',
@@ -29,10 +33,11 @@ const DeliveryAddress = ({ route }) => {
 
   // Check if we have existing address data for editing
   useEffect(() => {
-    if (route?.params?.existingAddress) {
-      setAddressData(route.params.existingAddress);
+    const existingAddress = route?.params?.existingAddress ?? liveOrderAddress;
+    if (existingAddress) {
+      setAddressData(existingAddress);
     }
-  }, [route?.params?.existingAddress]);
+  }, [route?.params?.existingAddress, liveOrderAddress]);
 
   // Handle changes to any address field
   const handleAddressChange = (field, value) => {
@@ -51,14 +56,8 @@ const DeliveryAddress = ({ route }) => {
       return;
     }
 
-    // Pass the address data back to the previous screen
-    navigation.navigate({
-      name: 'ProductDetailsModal',
-      params: {
-        deliveryAddress: addressData,
-      },
-      merge: true,
-    });
+    dispatch(setLiveOrderDeliveryAddress(addressData));
+    navigation.goBack();
   };
 
   const handleCardPress = (id) => {

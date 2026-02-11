@@ -735,7 +735,10 @@ const Delivery = ({ localSelectedUser, productId }) => {
         >
           <TouchableOpacity
             onPress={() => {
-              navigation.navigate('DeliveryTo', { productId });
+              navigation.navigate('DeliveryTo', {
+                productId,
+                existingSelectedUser: localSelectedUser ?? null,
+              });
             }}
           >
             <Text className="text-black mr-2">
@@ -770,7 +773,10 @@ const DeliveryAddress = ({ deliveryAddress, productId }) => {
         <PillSectionTitle title="Delivery address" />
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate('DeliveryAddress', { productId });
+            navigation.navigate('DeliveryAddress', {
+              productId,
+              existingAddress: deliveryAddress ?? null,
+            });
           }}
           style={{
             flexDirection: 'row',
@@ -811,7 +817,10 @@ const PaymentMethod = ({ paymentMethod, productId }) => {
         <PillSectionTitle title="Payment method" />
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate('PaymentMethod', { productId });
+            navigation.navigate('PaymentMethod', {
+              productId,
+              selectedMethod: paymentMethod ?? '',
+            });
           }}
           style={{
             flexDirection: 'row',

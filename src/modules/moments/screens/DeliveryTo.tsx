@@ -20,7 +20,7 @@ import { RootState } from '../../../store/store';
 import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 
 const DeliveryTo = ({ route }) => {
-  const navigation = useNavigation();
+  const navigation: any = useNavigation();
   const dispatch = useDispatch();
   const { productId } = route?.params;
   // Get user data from Redux store
@@ -34,6 +34,25 @@ const DeliveryTo = ({ route }) => {
   const [localSelectedUser, setLocalSelectedUser] = useState(null); // Initialize as null
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+
+  useEffect(() => {
+    const existingSelectedUser = route?.params?.existingSelectedUser;
+    if (existingSelectedUser?._id) {
+      setLocalSelectedUserId(existingSelectedUser._id);
+      setLocalSelectedUser(existingSelectedUser);
+      return;
+    }
+
+    if (savedSelectedUser?._id) {
+      setLocalSelectedUserId(savedSelectedUser._id);
+      setLocalSelectedUser(savedSelectedUser);
+      return;
+    }
+
+    if (savedSelectedUserId) {
+      setLocalSelectedUserId(savedSelectedUserId);
+    }
+  }, [route?.params?.existingSelectedUser, savedSelectedUser, savedSelectedUserId]);
 
   // Debounce search query
   useEffect(() => {
@@ -64,9 +83,16 @@ const DeliveryTo = ({ route }) => {
 
   // Handle confirming selection and navigate back
   const handleConfirmSelection = () => {
-    navigation.navigate('ProductDetailsModal', {
-      localSelectedUser: localSelectedUser || null,
-      productId: productId,
+    dispatch(setSelectedUser(localSelectedUser || null));
+    if (localSelectedUser?._id) {
+      dispatch(setSelectedUserId(localSelectedUser._id));
+    }
+    navigation.navigate({
+      name: 'ProductDetailsModal',
+      params: {
+        localSelectedUser: localSelectedUser || null,
+      },
+      merge: true,
     });
   };
 

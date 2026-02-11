@@ -16,7 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import PillBtn from '../components/PillBtn';
 
 const DeliveryAddress = ({ route }) => {
-  const navigation = useNavigation();
+  const navigation: any = useNavigation();
   const [selectedId, setSelectedId] = useState(null);
   const {productId} = route?.params
   // State for managing all address fields
@@ -52,10 +52,12 @@ const DeliveryAddress = ({ route }) => {
     }
 
     // Pass the address data back to the previous screen
-    navigation.navigate('ProductDetailsModal', {
-      deliveryAddress: addressData,
-      // Preserve any other params that were passed in
-      ...(route.params || {})
+    navigation.navigate({
+      name: 'ProductDetailsModal',
+      params: {
+        deliveryAddress: addressData,
+      },
+      merge: true,
     });
   };
 

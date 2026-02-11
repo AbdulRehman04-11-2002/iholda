@@ -7,7 +7,7 @@ import {
   Modal,
   Image,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { sW } from '../../../utils/helpers';
 import { SPACING } from '../../../utils/constants';
@@ -27,6 +27,12 @@ const PaymentMethod = ({route}) => {
   const [selectedMethod, setSelectedMethod] = useState('');
   const [communityPoints, setCommunityPoints] = useState(50);
   const [modalVisible, setModalVisible] = useState(false);
+
+  useEffect(() => {
+    if (route?.params?.selectedMethod) {
+      setSelectedMethod(route.params.selectedMethod);
+    }
+  }, [route?.params?.selectedMethod]);
 
   const handleSelection = (method: string) => {
     if(method === 'Cash on Delivery'){
@@ -80,7 +86,13 @@ const PaymentMethod = ({route}) => {
           </View>
         </ScrollView>
         <PillBtn
-        onPress={()=> navigation.navigate('ProductDetailsModal', {productId, selectedMethod})}
+        onPress={() =>
+          navigation.navigate({
+            name: 'ProductDetailsModal',
+            params: { selectedMethod },
+            merge: true,
+          })
+        }
           lbl={'Add payment method'}
           bg={'#03A9F4'}
           tClr={'#fff'}

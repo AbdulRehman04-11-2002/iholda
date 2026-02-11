@@ -37,17 +37,13 @@ import Comments from '../components/Comments';
 import FoodProductModal from '../components/FoodProductModal';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { BrowseItems } from '../components/BrowseItems';
-import SendFruit from '../components/SendFruit';
 import { toast } from 'sonner-native';
 import { ShopIcon } from '../../../../assets';
 import Share from '../../../../assets/svg/Share.svg';
-import AppleWithBg from '../../../../assets/svg/ApplewithBg.svg';
 import Live from '../../../../assets/svg/Video.svg';
-import Gift from '../../../../assets/svg/Gift.svg';
 import Mic from '../../../../assets/svg/Mic.svg';
 import Video from '../../../../assets/svg/VideoLive.svg';
 import SendIcon from '../../../../assets/svg/sendIcon.svg';
-import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
 import Union from '../../../../assets/svg/Union.svg';
 import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import HostModal from '../components/HostModal';
@@ -58,16 +54,12 @@ import socketService from '../../../services/client/Socket';
 import { userSelector } from '../../../store/auth/userSelectors';
 // import { DoubleTap } from '@makakwastaken/react-native-double-tap';
 import CommentsActivity from '../components/CommentsActivity';
-import GiftActivity from '../components/GiftActivity';
-import { getImageLink } from '../helpers/imageHelpers';
 import Crown from '../../../../assets/svg/crown.svg';
 import { setClearSendRequestList, setStreamToken, setUserList } from '../../../store/golive';
 import EmojiButton from '../components/EmojiButton';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Dimensions } from 'react-native';
-import CardSheet from '../components/CardSheet';
-import ReachargeSheet from '../components/RechargeSheet';
 import FollowCreatorPopup from '../components/FollowCreatorPopup';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
@@ -101,7 +93,6 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [browseItemsModalVisible, setBrowseItemsModalVisible] = useState(false);
   // const [first, setfirst] = useState(second)
   const tokenOfAgora = route?.params?.tokenOfAgora;
-  const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
 
   const [isViewer, setIsViewer] = useState(params?.isViewer);
   let skip = useRef(false);
@@ -120,7 +111,6 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [removeGuestId, setRemoveGuestId] = useState<any>('');
   const [activityData, setActivityData] = useState<any>([]);
   const [myAllActivityData, setMyAllActivityData] = useState<any>([]);
-  const [cowriesCount, setCowriesCount] = useState<any>('');
   const [likeCount, setLikeCount] = useState<any>('');
   const [viewerCount, setViewerCount] = useState<number | null>(null);
   const [dataForCohost, setDataFOrCohost] = useState<any>([]);
@@ -133,10 +123,6 @@ const LiveScreen = ({ navigation, route }: any) => {
   const opacityAnim = useRef(new Animated.Value(1)).current; // Initial opacity
   const [emojiName, setEmojiName] = useState('');
   const [socketEmojiSource, setSocketEmojiSource] = useState<any>(null);
-  const [cowriesData, setCowriesData] = useState<any>(null);
-  const [hostId, setHostId] = useState<any>(null);
-  const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
-  const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
   const [isAnimating, setIsAnimating] = useState(false); // State to control visibility
   const [streamEndedModal, setStreamEndedModal] = useState(false);
   const [inviteCohostModal, setInviteCohostModal] = useState(false);
@@ -713,42 +699,6 @@ const LiveScreen = ({ navigation, route }: any) => {
     setViewerCount(Math.max(0, nextViewerCount));
   };
 
-  const handleNewCowriesStream = (cowries: any) => {
-    console.log('🚀 ~ handleCowriesStream ~ cowries listen:', cowries);
-    setCowriesCount(cowries?.cowriesCount);
-    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [cowries]));
-    if (cowries?.message === 'Not enough cowries' && isViewer) {
-      setIsVisibleCardSheet(true);
-    }
-
-    setCowriesData((prevCowriesMap: any) => {
-      const updatedCowriesMap = { ...prevCowriesMap };
-
-      if (cowries?.host && updatedCowriesMap[cowries.host] !== undefined) {
-        updatedCowriesMap[cowries.host] = cowries.cowriesCount; // Update the cowries count for the host
-      }
-
-      console.log('Updated Cowries Map:', updatedCowriesMap);
-
-      return updatedCowriesMap;
-    });
-  };
-
-  const onClose = () => {
-    setIsVisibleCardSheet(false);
-    setIsVisibleRechargeSheet(true);
-  };
-  const handleCowriesStream = (gift: any) => {
-    const socketData = {
-      userId: user?._id,
-      channel: channelName,
-      gift,
-      hostId: hostId,
-    };
-    console.log('🚀 ~ handleCowriesStream ~ socketData:', socketData);
-    socketService.emit(SOCKET_EVENTS.COWRIES_STREAM, socketData);
-  };
-
   const handleInviteCohost = (data: any) => {
     console.log('🚀 ~ handleInviteCohost ~ data:', data);
     if (data && isViewer) {
@@ -782,7 +732,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     try {
       console.log('🚀 ~ handleJoinStream ~ data:', data, data?.user, isViewer, 'isViewer');
 
-      // --- Always normalize & update stream data (cohost list, cowries, etc.) ---
+      // --- Always normalize & update stream data (cohost list, etc.) ---
       const userMap: Record<string, any> = {};
       (data.activities || []).forEach((a: any) => {
         if (a?.user?._id) userMap[a.user._id] = a.user;
@@ -820,20 +770,6 @@ const LiveScreen = ({ navigation, route }: any) => {
       if (isViewer && data?.isFollows === false) {
         setShowFollowPopup(true);
       }
-
-      const cowriesMap: Record<string, number> = {};
-      if (data?.createdBy) {
-        cowriesMap[data.createdBy] = data.cowriesCount || 0;
-      }
-      (data?.coHosts || []).forEach((ch: any) => {
-        if (ch?.user) {
-          cowriesMap[ch.user] = ch.cowriesCount ?? 0;
-        }
-      });
-
-      console.log('Cowries count mapping:', cowriesMap);
-      setHostId(data?.createdBy);
-      setCowriesData(cowriesMap);
 
       // --- Skip Agora setup if already joined (e.g. data update after becoming cohost) ---
       if (isJoinedRef.current || joinInFlightRef.current) return;
@@ -1080,7 +1016,6 @@ const LiveScreen = ({ navigation, route }: any) => {
       { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
       { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
       { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: handleViewersCount },
-      { event: SOCKET_EVENTS.COWRIES_STREAM, handler: handleNewCowriesStream },
       { event: socketEvent.inviteForCohost(), handler: handleInviteCohost },
       { event: socketEvent.requestForCohost(), handler: handleRequest },
       { event: SOCKET_EVENTS.ACCEPT_REQUEST, handler: handleAcceptRequest },
@@ -1360,12 +1295,6 @@ const LiveScreen = ({ navigation, route }: any) => {
                 {likeCount ? likeCount : 0}
               </Text>
             </View>
-            <View className="flex-row items-center">
-              <CowriesSmall />
-              <Text className="text-white text-[12.88px] font-medium">
-                {cowriesData ? cowriesData[hostId] : 0}
-              </Text>
-            </View>
           </View>
 
           <View className="justify-end flex-1 w-full">
@@ -1414,7 +1343,6 @@ const LiveScreen = ({ navigation, route }: any) => {
                           : typeof remoteEntry?.uid === 'number'
                           ? remoteEntry.uid
                           : undefined;
-                      const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0;
                       const isTileCameraOff =
                         item?._id === user?._id
                           ? !isCameraEnabled
@@ -1433,7 +1361,6 @@ const LiveScreen = ({ navigation, route }: any) => {
                             } else if (remoteEntry) {
                               setSelectedRemoteUser(remoteEntry);
                             }
-                            setHostId(item?._id);
                           }}
                           style={{
                             width: 76,
@@ -1475,12 +1402,6 @@ const LiveScreen = ({ navigation, route }: any) => {
                               <Ionicons name="mic-off" color="#FFFFFF" size={12} />
                             </View>
                           )}
-                          {/* <View className="flex-row items-center absolute bottom-1" style={{ zIndex: 10 }}>
-                            <CowriesSmall />
-                            <Text className="text-white text-[10.39px] font-medium">
-                              {cowriesCount}
-                            </Text>
-                          </View> */}
                         </TouchableOpacity>
                       );
                     }}
@@ -1503,8 +1424,6 @@ const LiveScreen = ({ navigation, route }: any) => {
                       <Comments item={item} commentsReply={commentsReply} />
                     ) : item.type === 'like' || item?.type === 'buy' ? (
                       <CommentsActivity item={item} />
-                    ) : item.type === 'gift' ? (
-                      <GiftActivity item={item} />
                     ) : (
                       <></>
                     );
@@ -1601,26 +1520,20 @@ const LiveScreen = ({ navigation, route }: any) => {
 
           {!inputFocus && (
             <>
-              <>
-                {!isViewer ? (
-                  <TouchableOpacity
-                    onPress={() => {
-                      switchCamera(!isCameraEnabled);
-                    }}
-                  >
-                    {isCameraEnabled ? (
-                      <FontAwesome name="video-camera" color="white" size={32} />
-                    ) : (
-                      <Video />
-                    )}
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity onPress={() => handleCowriesStream('apple')}>
-                    <AppleWithBg />
-                  </TouchableOpacity>
-                )}
-              </>
-              {!isViewer ? (
+              {!isViewer && (
+                <TouchableOpacity
+                  onPress={() => {
+                    switchCamera(!isCameraEnabled);
+                  }}
+                >
+                  {isCameraEnabled ? (
+                    <FontAwesome name="video-camera" color="white" size={32} />
+                  ) : (
+                    <Video />
+                  )}
+                </TouchableOpacity>
+              )}
+              {!isViewer && (
                 <TouchableOpacity
                   onPress={() => {
                     switchMic(!isMicEnabled);
@@ -1631,10 +1544,6 @@ const LiveScreen = ({ navigation, route }: any) => {
                   ) : (
                     <Mic />
                   )}
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity onPress={() => setIsVisibleSendFruit(true)}>
-                  <Gift width={30} height={30} />
                 </TouchableOpacity>
               )}
               <TouchableOpacity onPress={() => setIsLiveShare(true)}>
@@ -1724,26 +1633,6 @@ const LiveScreen = ({ navigation, route }: any) => {
           isVisible={browseItemsModalVisible}
           setIsVisible={setBrowseItemsModalVisible}
         />
-
-        <SendFruit
-          isVisibleSendFruit={isVisibleSendFruit}
-          setIsVisibleSendFruit={setIsVisibleSendFruit}
-          cowriesValue={cowriesCount ? cowriesCount : 0}
-          handleCowriesStream={handleCowriesStream}
-        />
-        {isVisibleCardSheet && (
-          <CardSheet
-            isVisibleCardSheet={isVisibleCardSheet}
-            setIsVisibleCardSheet={setIsVisibleCardSheet}
-            onClose={onClose}
-          />
-        )}
-        {isVisibleRechargeSheet && (
-          <ReachargeSheet
-            isVisibleRechargeSheet={isVisibleRechargeSheet}
-            setIsVisibleRechargeSheet={setIsVisibleRechargeSheet}
-          />
-        )}
 
         {/* Follow Creator Popup - shown to viewers who don't follow the host */}
         <FollowCreatorPopup

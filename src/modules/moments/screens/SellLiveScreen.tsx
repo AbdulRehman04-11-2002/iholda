@@ -41,10 +41,8 @@ import SwipeButton from '../../../components/SwipeButton';
 import { BrowseItems } from '../components/BrowseItems';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import SendFruit from '../components/SendFruit';
 import { CommentsBubble, ShopIcon } from '../../../../assets';
 import Share from '../../../../assets/svg/Share.svg';
-import AppleWithBg from '../../../../assets/svg/ApplewithBg.svg';
 import Mic from '../../../../assets/svg/Mic.svg';
 import Video from '../../../../assets/svg/VideoLive.svg';
 import Inventory from '../../../../assets/svg/Inventory.svg';
@@ -57,10 +55,8 @@ import { userCommonInformationSelector, userSelector } from '../../../store/auth
 import socketService from '../../../services/client/Socket';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
 import Crown from '../../../../assets/svg/crown.svg';
-import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
 import Union from '../../../../assets/svg/Union.svg';
 import CommentsActivity from '../components/CommentsActivity';
-import GiftActivity from '../components/GiftActivity';
 import { SellBrowseModal } from '../components/SellBrowseModal';
 import FollowCreatorPopup from '../components/FollowCreatorPopup';
 import { toast } from 'sonner-native';
@@ -121,7 +117,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [isStreamEndedModal, setIsStreamEndedModal] = useState(false);
   const streamEndedRef = useRef(false);
   const [localUid, setLocalUid] = useState(uid); // Local user UID
-  const [isVisibleSendFruit, setIsVisibleSendFruit] = React.useState(false);
   // const { isViewer }: any = params || {};activ
   const isSeller = true; //route params
   const [isViewer, setIsViewer] = useState(route?.params?.isViewer);
@@ -147,7 +142,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const [isBackground, setIsBackground] = useState<any>('');
   const [myAllActivityData, setMyAllActivityData] = useState<any>([]);
   const [activityData, setActivityData] = useState<any>([]);
-  const [cowriesCount, setCowriesCount] = useState<any>('');
   const [likeCount, setLikeCount] = useState<any>('');
   const [viewerCount, setViewerCount] = useState<number | null>(null);
   const [dataForCohost, setDataFOrCohost] = useState<any>([]);
@@ -172,7 +166,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const agoraTokenMutation = useAgoraTokenMutation();
   const [allMenus, setAllMenus] = useState([]);
   const [hightlightMenu, setHightlightMenu] = useState([]);
-  const [cowriesData, setCowriesData] = useState<any>(null);
   const [hostId, setHostId] = useState<any>(null);
   const hostIdRef = useRef<any>(null);
   const [showMenu, setShowMenu] = useState<any>(null);
@@ -747,13 +740,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [newLikes]));
   };
 
-  const handleNewCowriesStream = (cowries: any) => {
-    // console.log('🚀 ~ handleCowriesStream ~ cowries:', cowries);
-    setCowriesCount(cowries?.cowriesCount);
-    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [cowries]));
-    console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
-  };
-
   const handleInviteCohost = (data: any) => {
     console.log('🚀 ~ handleInviteCohost ~ data:', data);
   };
@@ -856,7 +842,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   const handleJoinStream = async (data: any) => {
     console.log('🚀 ~ handleJoinStream ~ data:', data);
     try {
-      // --- Always normalize & update stream data (cohost list, cowries, etc.) ---
+      // --- Always normalize & update stream data (cohost list, etc.) ---
       const userMap: Record<string, any> = {};
       (data.activities || []).forEach((a: any) => {
         if (a?.user?._id) userMap[a.user._id] = a.user;
@@ -891,22 +877,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       if (isViewer && data?.isFollows === false) {
         setShowFollowPopup(true);
       }
-
-      const cowriesMap: Record<string, number> = {};
-      if (data?.createdBy) {
-        cowriesMap[data.createdBy] = data.cowriesCount || 0;
-      }
-      (data?.coHosts || []).forEach((ch: any) => {
-        if (ch?.user) {
-          cowriesMap[ch.user] = ch.cowriesCount ?? 0;
-        }
-      });
-
-      console.log('Cowries count mapping:', cowriesMap);
       console.log('data', data);
       setHostId(data?.createdBy);
       hostIdRef.current = data?.createdBy;
-      setCowriesData(cowriesMap);
 
       // --- Skip Agora setup if already joined (e.g. data update after becoming cohost) ---
       if (isJoinedRef.current || joinInFlightRef.current) return;
@@ -982,17 +955,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     void leave({ navigateBack: true, resetToFeed: !isViewer });
   };
 
-  const handleCowriesStream = (gift: any) => {
-    const socketData = {
-      userId: user?._id,
-      channel: channelName,
-      gift,
-      hostId: hostId,
-    };
-    console.log('🚀 ~ handleCowriesStream ~ socketData:', socketData);
-    socketService.emit(SOCKET_EVENTS.COWRIES_STREAM, socketData);
-  };
-
   console.log(channelName, 'channelName');
   console.log(streamId, 'streamId');
   console.log(user?._id, 'UserId');
@@ -1008,7 +970,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
       { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
       { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: handleViewersCount },
-      { event: SOCKET_EVENTS.COWRIES_STREAM, handler: handleNewCowriesStream },
       { event: socketEvent.inviteForCohost(user?._id), handler: handleInviteCohost },
       { event: socketEvent.requestForCohost(user?._id), handler: handleRequest },
       // { event: socketEvent.streamTokenForUser(user?._id), handler: handleUserToken },
@@ -1310,12 +1271,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               {likeCount ? likeCount : 0}
             </Text>
           </View>
-          <View className="flex-row items-center">
-            <CowriesSmall />
-            <Text className="text-white text-[12.88px] font-medium">
-              {cowriesData ? cowriesData[hostId] : 0}
-            </Text>
-          </View>
         </View>
         <View className="justify-end flex-1 w-full">
           {isLiked && (
@@ -1355,7 +1310,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                         : typeof remoteEntry?.uid === 'number'
                         ? remoteEntry.uid
                         : undefined;
-                    const cowriesCount = cowriesData ? cowriesData[item?._id] || 0 : 0;
                     const isTileCameraOff =
                       item?._id === user?._id
                         ? !isCameraEnabled
@@ -1413,15 +1367,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                             <Ionicons name="mic-off" color="#FFFFFF" size={12} />
                           </View>
                         )}
-                        <View
-                          className="flex-row items-center absolute bottom-1"
-                          style={{ zIndex: 10 }}
-                        >
-                          <CowriesSmall />
-                          <Text className="text-white text-[10.39px] font-medium">
-                            {cowriesCount}
-                          </Text>
-                        </View>
                       </TouchableOpacity>
                     );
                   }}
@@ -1462,8 +1407,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                     <Comments item={item} commentsReply={commentsReply} />
                   ) : item.type === 'like' || item?.type === 'buy' ? (
                     <CommentsActivity item={item} />
-                  ) : item.type === 'gift' ? (
-                    <GiftActivity item={item} />
                   ) : (
                     <></>
                   );
@@ -1586,11 +1529,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               </TouchableOpacity>
             </>
           )
-        ) : (
-          <TouchableOpacity onPress={() => handleCowriesStream('apple')}>
-            <AppleWithBg />
-          </TouchableOpacity>
-        )}
+        ) : null}
         {!inputFocus && (
           <TouchableOpacity onPress={() => setIsLiveShare(true)}>
             <Share />
@@ -1642,13 +1581,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         menus={menus}
         isVisible={isBrowseModal}
         setIsVisible={setIsBrowseModal}
-      />
-
-      <SendFruit
-        isVisibleSendFruit={isVisibleSendFruit}
-        setIsVisibleSendFruit={setIsVisibleSendFruit}
-        cowriesValue={cowriesCount ? cowriesCount : 0}
-        handleCowriesStream={handleCowriesStream}
       />
 
       <GoliveModal

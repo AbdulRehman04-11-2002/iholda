@@ -17,7 +17,6 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
-import socketService from '../../../services/client/Socket';
 // import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import {
   Camera,
@@ -44,12 +43,8 @@ import SellLiveModal from '../components/SellLiveModal';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
-import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
 import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
-import { SOCKET_EVENTS } from '../../../services/socket/events';
-import { buildCreateStreamPayload } from '../../../services/socket/live';
-import { useCreateStreamSocket } from '../hooks/useCreateStreamSocket';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -102,7 +97,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [isLiveText, setIsLiveText] = useState(false);
-  const [activeButton, setActiveButton] = useState('');
+  const [activeButton, setActiveButton] = useState(sellLive ? 'Sell' : 'Casual');
   console.log('🚀 ~ GoliveCameraStart ~ activeButton:', activeButton);
   const [liveTextValue, setLiveTextValue] = useState('Hi, I am going live now. Join me!');
   console.log('🚀 ~ GoliveCameraStart ~ liveTextValue:', liveTextValue);
@@ -113,12 +108,9 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
   const [creatorModal, setCreatorModal] = React.useState<boolean>(false);
-  const [eligibilityModal, setEligibilityModal] = React.useState<boolean>(false);
-  const [eligibilityMessage, setEligibilityMessage] = React.useState<string>('');
   const format = useCameraFormat(device, [{ fps: 30 }]);
   const [linkedStore, setLinkedStore] = useState<any>([]);
   const [activeSellLiveButton, setActiveSellLiveButton] = useState(false);
-  const { user }: any = useSelector(userSelector);
   const hasMicrophonePermission = useMemo(
     () => Camera.getMicrophonePermissionStatus() === 'granted',
     []
@@ -138,21 +130,10 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const dispatch = useDispatch();
   const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
   const renderCount = useRef(0);
-  const defaultCoverMediaId =
-    'https://res.cloudinary.com/dov1jn7bg/image/upload/v1742850197/file_c0zynk.jpg';
 
-  useCreateStreamSocket({
-    menuID,
-    navigation,
-    onLoadingChange: setLoading,
-    onError: (errorMessage?: string) => {
-      setActiveButton('');
-      if (errorMessage) {
-        setEligibilityMessage(errorMessage);
-        setEligibilityModal(true);
-      }
-    },
-  });
+  useEffect(() => {
+    setActiveButton(sellLive ? 'Sell' : 'Casual');
+  }, [sellLive]);
 
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
@@ -257,44 +238,21 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     };
   }, []);
 
-  const CreatGoLive = async () => {
-    if (activeButton === '') {
-      toast.error('Please select type of live casual or sell', { duration: 3000 });
+  const hasSelectedProducts = Array.isArray(menuId) ? menuId.length > 0 : Boolean(menuId);
+  const isSellMode = activeButton === 'Sell';
+
+  const navigateToCover = () => {
+    if (isSellMode && (!menuID || !hasSelectedProducts)) {
+      toast.error('Select at least one product before starting sell live.', { duration: 3000 });
       return;
     }
-    setLoading(true);
-    const payload = buildCreateStreamPayload({
-      text: liveTextValue,
-      mediaId: defaultCoverMediaId,
-      userId: user?._id,
-      streamType: 'casual',
+
+    navigate('GoLiveCover', {
+      liveTextValue,
+      sellLive: isSellMode,
+      menuID,
+      menuId,
     });
-    console.log(payload, 'createstreamm');
-    socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
-  };
-
-  const CreatSellLive = async () => {
-    setLoading(true);
-    const payload = buildCreateStreamPayload({
-      text: liveTextValue,
-      mediaId: defaultCoverMediaId,
-      streamType: 'sell',
-      linkedShop: menuID,
-      menu: menuId,
-      userId: user?._id,
-    });
-
-    console.log(payload, 'Streamdata');
-
-    socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
-
-    //   dispatch(setChannelName(response?.data?.channelName));
-    //   dispatch(setStreamToken(response?.data?.streamToken));
-    //   dispatch(setStreamCreatedBy(response?.data?.createdBy));
-    //   dispatch(setStreamId(response?.data?._id));
-    //   navigation.navigate('GoLiveCountDown', { sellLive: true, menuID });
-
-    // console.log('🚀 ~ CreatGoLive ~ response:', response);
   };
 
   const getAllLinkedSTore = async () => {
@@ -318,7 +276,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
         // fallback if error.message isn't a JSON string
         errorMessage = error.message || errorMessage;
       }
-      setActiveButton('');
+      setActiveButton(sellLive ? 'Sell' : 'Casual');
       toast.error(errorMessage, { duration: 3000 });
     }
   };
@@ -337,30 +295,14 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           <View className="flex-row items-center justify-between w-full">
             <TouchableOpacity
               className="bg-[#FFFFFF] h-[100px] w-[72px] p-2 rounded-[10px] items-center justify-between"
-              onPress={() => {
-                if (activeButton === 'Sell') {
-                  navigate('GoLiveCover', {
-                    liveTextValue,
-                    sellLive: true,
-                    menuID,
-                    menuId,
-                  });
-                } else {
-                  navigate('GoLiveCover', {
-                    liveTextValue,
-                    sellLive: false,
-                    menuID,
-                    menuId,
-                  });
-                }
-              }}
+              onPress={navigateToCover}
             >
               <Text className="text-[10px] text-black">Add Cover</Text>
               <Image source={require('../../../../assets/images/cover-icon.png')} />
             </TouchableOpacity>
             <View className="min-h-[100px] rounded-xl w-[75%] bg-[#2e2e2e] py-2 px-4">
               <View className="flex-row items-center justify-between">
-                <Text className="text-[#8a8a8a]">{sellLive ? 'Catching title' : 'Live Title'}</Text>
+                <Text className="text-[#8a8a8a]">{isSellMode ? 'Selling title' : 'Live Title'}</Text>
                 <TouchableOpacity onPress={() => setIsLiveText(true)}>
                   <Text className="text-white -tracking-tight">Edit</Text>
                 </TouchableOpacity>
@@ -378,9 +320,9 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           </View>
         </View>
         <View className="items-center justify-end mb-10">
-          {activeButton === 'Casual' ? (
+          {!isSellMode ? (
             <TouchableOpacity
-              onPress={CreatGoLive}
+              onPress={navigateToCover}
               className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center"
             >
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
@@ -388,16 +330,18 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
-              onPress={() => {
-                // navigate('GoLiveCountDown', { foodeItem })
-                CreatSellLive();
-              }}
+              onPress={navigateToCover}
               className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center"
             >
               <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
               <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
             </TouchableOpacity>
           )}
+          {isSellMode && !hasSelectedProducts ? (
+            <Text className="text-[#ff9d9d] mt-2 text-center">
+              Select at least one product to continue.
+            </Text>
+          ) : null}
           <View className="flex-row items-center mt-1">
             <TouchableOpacity
               activeOpacity={0.7}
@@ -450,14 +394,6 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             navigation.navigate('LinkStore');
           }}
           onpress2={() => setCreatorModal(false)}
-        />
-        <CreatorErrorModal
-          visible={eligibilityModal}
-          setIsVisible={setEligibilityModal}
-          heading="Notice!"
-          para={eligibilityMessage}
-          buttonText="Close"
-          onpress={() => setEligibilityModal(false)}
         />
       </View>
     </View>

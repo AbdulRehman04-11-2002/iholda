@@ -1,52 +1,59 @@
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  Image,
-  FlatList,
-  ActivityIndicator,
-  Pressable,
-} from 'react-native';
-import React, { useCallback, useEffect, useState } from 'react';
-import Entypo from 'react-native-vector-icons/Entypo';
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import { Camera, useCameraDevice, useCameraPermission, useMicrophonePermission } from 'react-native-vision-camera';
-import SellLiveModal from '../components/SellLiveModal';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
 import socketService from '../../../services/client/Socket';
-import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
 import { SOCKET_EVENTS } from '../../../services/socket/events';
 import { buildCreateStreamPayload } from '../../../services/socket/live';
 import { useCreateStreamSocket } from '../hooks/useCreateStreamSocket';
+import { useUploadImageMutation } from '../../../services/media/media.mutation';
+
+const isHttpUrl = (uri?: string) => typeof uri === 'string' && /^https?:\/\//i.test(uri);
+const getCoverMimeType = (uri?: string) => {
+  if (!uri) return 'image/jpeg';
+  const lower = uri.toLowerCase();
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.heic') || lower.endsWith('.heif')) return 'image/heic';
+  return 'image/jpeg';
+};
+const getCoverFileName = (uri?: string) => {
+  const mimeType = getCoverMimeType(uri);
+  const extension = mimeType.split('/')[1] || 'jpg';
+  return `live-cover-${Date.now()}.${extension}`;
+};
 
 const GoLive = ({ navigation, route }: any) => {
   const { imageUri, liveTextValue, sellLive, menuID, menuId } = route.params ?? {};
   const { user }: any = useSelector(userSelector);
-  const cameraPermission = useCameraPermission();
-  const microphonePermission = useMicrophonePermission();
-  const [rotateCamera, setRotateCamera] = React.useState<'back' | 'front'>('back');
-  const [isVisibleSellLiveModal, setIsVisibleSellLiveModal] = React.useState<boolean>(false);
-  const [creatorModal, setCreatorModal] = React.useState<boolean>(false);
-  const [eligibilityModal, setEligibilityModal] = React.useState<boolean>(false);
-  const [eligibilityMessage, setEligibilityMessage] = React.useState<string>('');
-  const [activeButton, setActiveButton] = useState('');
-  const [loading, setLoading] = useState(false);
 
-  const devices = useCameraDevice(rotateCamera);
-  const device = devices;
-  const linkedBusinessesQuery = useLinkedBusinessesQuery(false);
+  const [streamMode, setStreamMode] = useState<'casual' | 'sell'>(sellLive ? 'sell' : 'casual');
+  const [loading, setLoading] = useState(false);
+  const [eligibilityModal, setEligibilityModal] = useState<boolean>(false);
+  const [eligibilityMessage, setEligibilityMessage] = useState<string>('');
+  const [coverMediaId, setCoverMediaId] = useState<string | null>(
+    isHttpUrl(imageUri) ? imageUri : null
+  );
+
+  const uploadImageMutation = useUploadImageMutation();
+
+  useEffect(() => {
+    setStreamMode(sellLive ? 'sell' : 'casual');
+  }, [sellLive]);
+
+  useEffect(() => {
+    setCoverMediaId(isHttpUrl(imageUri) ? imageUri : null);
+  }, [imageUri]);
 
   useCreateStreamSocket({
     menuID,
     navigation,
     onLoadingChange: setLoading,
     onError: (errorMessage?: string) => {
-      setActiveButton('');
       if (errorMessage) {
         setEligibilityMessage(errorMessage);
         setEligibilityModal(true);
@@ -54,152 +61,166 @@ const GoLive = ({ navigation, route }: any) => {
     },
   });
 
-  const requestPermissions = useCallback(async () => {
-    if (!cameraPermission.hasPermission) {
-      await cameraPermission.requestPermission();
-    }
-    if (!microphonePermission.hasPermission) {
-      await microphonePermission.requestPermission();
-    }
-  }, [cameraPermission, microphonePermission]);
+  const hasCover = Boolean(imageUri);
+  const hasSelectedProducts = useMemo(
+    () => (Array.isArray(menuId) ? menuId.length > 0 : Boolean(menuId)),
+    [menuId]
+  );
+  const isUploadingCover = uploadImageMutation.isPending;
 
-  useEffect(() => {
-    requestPermissions();
-  }, [requestPermissions]);
-
-  const getAllLinkedSTore = async () => {
-    try {
-      const result = await linkedBusinessesQuery.refetch();
-      const linkedStore = result.data?.data ?? [];
-      if (linkedStore.length) {
-        navigation.navigate('LinkStore', {
-          linkedStore,
-        });
-      }
-    } catch (error: any) {
-      console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
-
-      let errorMessage = 'Something went wrong';
-
-      try {
-        const parsedError = JSON.parse(error.message);
-        errorMessage = parsedError.message || errorMessage;
-      } catch (parseError) {
-        // fallback if error.message isn't a JSON string
-        errorMessage = error.message || errorMessage;
-      }
-
-      toast.error('Error', {
-        description: errorMessage,
-        position: 'bottom-center',
-        duration: 3000,
-      });
-    }
+  const openCoverPicker = () => {
+    navigation.navigate('GoLiveCover', {
+      liveTextValue,
+      sellLive: streamMode === 'sell',
+      menuID,
+      menuId,
+    });
   };
 
-  const CreatGoLive = async () => {
-    if (activeButton === '') {
-      toast.error('Please select type of live casual or sell', { duration: 3000 });
-      return;
+  const ensureUploadedCover = useCallback(async () => {
+    if (!imageUri) {
+      toast.error('Cover is required before going live.', { duration: 3000 });
+      return null;
     }
+
+    if (coverMediaId) {
+      return coverMediaId;
+    }
+
+    try {
+      const uploadedUrl = await uploadImageMutation.mutateAsync({
+        uri: imageUri,
+        type: getCoverMimeType(imageUri),
+        name: getCoverFileName(imageUri),
+      });
+      setCoverMediaId(uploadedUrl);
+      return uploadedUrl;
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to upload cover image.', { duration: 3000 });
+      return null;
+    }
+  }, [coverMediaId, imageUri, uploadImageMutation]);
+
+  const createCasualLive = useCallback(async () => {
+    const mediaId = await ensureUploadedCover();
+    if (!mediaId) return;
+
     setLoading(true);
     const payload = buildCreateStreamPayload({
       text: liveTextValue,
-      mediaId: imageUri,
+      mediaId,
       userId: user?._id,
       streamType: 'casual',
     });
     socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
-  };
+  }, [ensureUploadedCover, liveTextValue, user?._id]);
 
-  const cameraToggle = () => {
-    setRotateCamera(prevDevice => (prevDevice === 'back' ? 'front' : 'back'));
-  };
+  const createSellLive = useCallback(async () => {
+    if (!menuID) {
+      toast.error('Please link a store before starting sell live.', { duration: 3000 });
+      return;
+    }
 
-  if (device == null) return <Text className="text-white">Loading...</Text>;
-  if (!cameraPermission.hasPermission)
-    return (
-      <View className="flex-1 bg-black justify-center items-center flex-row">
-        <Text className="text-white text-[20px]">Camera permission is required</Text>
-      </View>
-    );
+    if (!hasSelectedProducts) {
+      toast.error('Select at least one product before starting sell live.', { duration: 3000 });
+      return;
+    }
 
-  const CreatSellLive = async () => {
+    const mediaId = await ensureUploadedCover();
+    if (!mediaId) return;
+
     setLoading(true);
     const payload = buildCreateStreamPayload({
       text: liveTextValue,
-      mediaId: imageUri,
+      mediaId,
       streamType: 'sell',
       linkedShop: menuID,
       menu: menuId,
       userId: user?._id,
     });
     socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
-  };
+  }, [ensureUploadedCover, hasSelectedProducts, liveTextValue, menuID, menuId, user?._id]);
+
+  const isSellMode = streamMode === 'sell';
+  const disablePrimaryAction =
+    loading ||
+    isUploadingCover ||
+    !hasCover ||
+    (isSellMode && (!menuID || !hasSelectedProducts));
 
   return (
     <View className="flex-1 bg-black">
+      {hasCover ? (
+        <Image source={{ uri: imageUri }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
+      ) : null}
+      <View style={styles.backgroundOverlay} />
       <View className="py-8 px-5 flex-1">
         <View className="flex-row items-center justify-between">
-          {/* <Entypo name="cross" color="#fff" size={30} onPress={() => navigation.goBack()} /> */}
           <Icons.CrossIcon color="#fff" onPress={() => navigation.goBack()} />
-          <AntDesign name="sync" size={22} color="#fff" onPress={cameraToggle} />
+          <AntDesign name="sync" size={22} color="#fff" onPress={openCoverPicker} />
         </View>
         <View className="items-center w-full">
           <View className="h-[65%] w-[70%] mt-16 overflow-hidden rounded-xl">
-            <Image
-              className="h-full w-full rounded-md"
-              resizeMode="stretch"
-              source={{ uri: imageUri }}
-            />
-            {/* <Camera className="h-full w-full rounded-md" device={device} isActive={true} /> */}
+            {hasCover ? (
+              <Image className="h-full w-full rounded-md" resizeMode="cover" source={{ uri: imageUri }} />
+            ) : (
+              <View className="h-full w-full rounded-md bg-black/40 items-center justify-center px-8">
+                <Text className="text-white text-center">Upload a cover image to continue.</Text>
+              </View>
+            )}
           </View>
-          <TouchableOpacity className="border border-gray-400 w-full mt-4 py-3 rounded-2xl items-center">
-            <Text className="text-gray-500">{liveTextValue}</Text>
+          <TouchableOpacity
+            onPress={openCoverPicker}
+            className="border border-gray-400 w-full mt-4 py-3 rounded-2xl items-center"
+          >
+            <Text className="text-gray-200">{hasCover ? 'Change cover' : 'Upload cover'}</Text>
           </TouchableOpacity>
+          <View className="border border-gray-400 w-full mt-3 py-3 rounded-2xl items-center">
+            <Text className="text-gray-200">{liveTextValue}</Text>
+          </View>
         </View>
         <View className="items-center justify-end flex-1 mb-5">
-          {!sellLive ? (
-            <TouchableOpacity
-              onPress={CreatGoLive}
-              disabled={loading}
-              className="bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center"
-            >
-              {loading ? (
-                <ActivityIndicator color="#000" />
-              ) : (
-                <>
-                  <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
-                  <Text className="text-[26.26px] text-black">Go Live</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              onPress={CreatSellLive}
-              disabled={loading}
-              className="bg-white h-[56px] flex-row rounded-full w-[306px] items-center justify-center"
-            >
-              {loading ? (
-                <ActivityIndicator color="#000" />
-              ) : (
-                <>
-                  <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
-                  <Text className="text-[26.26px] text-black ml-[4px]">Sell Live</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity
+            onPress={isSellMode ? createSellLive : createCasualLive}
+            disabled={disablePrimaryAction}
+            className={`bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center ${
+              disablePrimaryAction ? 'opacity-70' : ''
+            }`}
+          >
+            {loading || isUploadingCover ? (
+              <ActivityIndicator color="#000" />
+            ) : (
+              <>
+                <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
+                <Text className="text-[26.26px] text-black ml-[4px]">
+                  {isSellMode ? 'Sell Live' : 'Go Live'}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+          {!hasCover ? (
+            <Text className="text-[#ff9d9d] mt-2 text-center">Cover is required before going live.</Text>
+          ) : null}
+          {isSellMode && !hasSelectedProducts ? (
+            <Text className="text-[#ff9d9d] mt-2 text-center">
+              Select at least one product before starting sell live.
+            </Text>
+          ) : null}
+          {isSellMode && !menuID ? (
+            <Text className="text-[#ff9d9d] mt-2 text-center">Link a store before starting sell live.</Text>
+          ) : null}
           <View className="flex-row items-center mt-1">
             <TouchableOpacity
               activeOpacity={0.7}
               hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
               className="px-4 py-2"
-              onPress={() => {
-                setActiveButton('Casual');
-              }}
+              onPress={() => setStreamMode('casual')}
             >
-              <Text className={`text-[18px] font-medium ${activeButton === 'Casual' ? 'text-white' : 'text-[#383838]'}`}>
+              <Text
+                className={`text-[18px] font-medium ${
+                  !isSellMode ? 'text-white' : 'text-[#383838]'
+                }`}
+              >
                 Casual
               </Text>
             </TouchableOpacity>
@@ -208,36 +229,19 @@ const GoLive = ({ navigation, route }: any) => {
               activeOpacity={0.7}
               hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
               className="px-4 py-2"
-              onPress={() => {
-                setCreatorModal(true);
-                setActiveButton('Sell');
-              }}
+              onPress={() => setStreamMode('sell')}
             >
-              <Text className={`text-[18px] font-medium ${activeButton === 'Sell' ? 'text-white' : 'text-[#383838]'}`}>
+              <Text
+                className={`text-[18px] font-medium ${
+                  isSellMode ? 'text-white' : 'text-[#383838]'
+                }`}
+              >
                 Sell
               </Text>
             </TouchableOpacity>
           </View>
         </View>
       </View>
-      <SellLiveModal
-        isVisibleSellLiveModal={isVisibleSellLiveModal}
-        setIsVisibleSellLiveModal={setIsVisibleSellLiveModal}
-      />
-      <CreatorErrorModal
-        visible={creatorModal}
-        setIsVisible={setCreatorModal}
-        heading="Notice"
-        para="You need to be a creator to be able to sell live on iHolda."
-        buttonText="Link Store"
-        buttontext2="Close"
-        button2={true}
-        onpress={() => {
-          setCreatorModal(false);
-          getAllLinkedSTore();
-        }}
-        onpress2={() => setCreatorModal(false)}
-      />
       <CreatorErrorModal
         visible={eligibilityModal}
         setIsVisible={setEligibilityModal}
@@ -251,43 +255,9 @@ const GoLive = ({ navigation, route }: any) => {
 };
 
 const styles = StyleSheet.create({
-  modalContainer: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    margin: 0,
-  },
-  modal: {
-    justifyContent: 'flex-end',
-    margin: 0,
-  },
-  contentContainer: {
-    backgroundColor: 'white',
-    padding: 20,
-    width: '100%',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    height: '90%',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: 'black',
-  },
-  centeredTextContainer: {
-    flex: 1, // Take up all available space
-    justifyContent: 'center', // Center vertically in the container
-    alignItems: 'center', // Center horizontally in the container
-  },
-  noUsersText: {
-    fontSize: 16, // Adjust size as needed
-    color: '#494949', // Adjust color as needed
-    textAlign: 'center', // Ensure text is centered if it wraps to a new line
+  backgroundOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
 });
 

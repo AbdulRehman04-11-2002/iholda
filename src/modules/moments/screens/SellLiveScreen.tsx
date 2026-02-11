@@ -18,7 +18,7 @@ import LiveRequest from '../components/LiveRequestModal';
 import { ViewRanking } from '../components/ViewRanking';
 import { ShareLive } from '../components/ShareLive';
 import GoliveModal from '../components/GoliveModal';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { CommonActions, useNavigation, useRoute } from '@react-navigation/native';
 // Import components for obtaining Android device permissions
 import { PermissionsAndroid, Platform } from 'react-native';
 // Import Agora SDK
@@ -482,10 +482,35 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   };
 
   // Define the leave method called after clicking the leave channel button
-  const leave = async (opts?: { navigateBack?: boolean }) => {
+  const leave = async (opts?: { navigateBack?: boolean; resetToFeed?: boolean }) => {
     console.log('leaveEntered');
+    const resetToFeedHome = () => {
+      const resetAction = CommonActions.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'BottomTabs',
+            params: {
+              screen: 'FeedStack',
+              params: { screen: 'Feed' },
+            },
+          },
+        ],
+      });
+
+      let navRef: any = navigation;
+      while (navRef?.getParent?.()) {
+        navRef = navRef.getParent();
+      }
+      navRef?.dispatch?.(resetAction);
+    };
+
     try {
       if (didCleanupRef.current) {
+        if (opts?.resetToFeed) {
+          resetToFeedHome();
+          return;
+        }
         if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
         return;
       }
@@ -520,12 +545,20 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
       // Navigate back
       cleanupSocketListeners();
+      if (opts?.resetToFeed) {
+        resetToFeedHome();
+        return;
+      }
       if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     } catch (e) {
       console.log('Error leaving stream:', e);
       // Fallback - try to leave again in case of error
       destroyAgoraEngine();
       cleanupSocketListeners();
+      if (opts?.resetToFeed) {
+        resetToFeedHome();
+        return;
+      }
       if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     }
   };
@@ -739,7 +772,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       return;
     }
 
-    void leave({ navigateBack: true });
+    void leave({ navigateBack: true, resetToFeed: !isViewer });
   };
 
   const handleJoinStream = async (data: any) => {
@@ -854,7 +887,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       return;
     }
 
-    void leave({ navigateBack: true });
+    void leave({ navigateBack: true, resetToFeed: !isViewer });
   };
 
   const handleCowriesStream = (gift: any) => {
@@ -1433,7 +1466,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         buttonText1="End"
         onPressButton={() => setIsGoLiveModal(false)}
         onPressButton1={() => {
-          leave();
+          leave({ resetToFeed: true });
         }}
         buttonColor1="#FF3B30"
       />

@@ -32,18 +32,6 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   console.log(data, 'menuKelie');
   const menus = data?.data?.products || [];
   console.log(menus, 'selectProducts');
-  // Get placeholder image based on item name
-  const getPlaceholderImage = name => {
-    const placeholders = {
-      mobile: 'https://placehold.co/200x200/gray/white?text=Mobile',
-      jeans: 'https://placehold.co/200x200/blue/white?text=Jeans',
-      shirt: 'https://placehold.co/200x200/green/white?text=Shirt',
-    };
-
-    return (
-      placeholders[name.toLowerCase()] || 'https://placehold.co/200x200/gray/white?text=Product'
-    );
-  };
 
   const handlePress = (item: any) => {
     // Use _id instead of id for consistency
@@ -83,7 +71,7 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
     console.log(selectedItemIds, 'aDDEd');
     const menuData = {
       channel: channelName,
-      menuId: selectedItemIds, // Use the array of selected IDs
+      menuId: selectedItemIds,
     };
     console.log(menuData, 'AddmenuData');
     socketService.emit(SOCKET_EVENTS.ADD_MENU, menuData);

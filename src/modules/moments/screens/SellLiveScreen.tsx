@@ -351,9 +351,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
             if (!prev) return prev;
             return {
               ...prev,
-              cohost: (prev.cohost || []).filter(
-                (ch: any) => ch?.user?._id !== offlineAccount
-              ),
+              cohost: (prev.cohost || []).filter((ch: any) => ch?.user?._id !== offlineAccount),
             };
           });
         }
@@ -637,7 +635,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
     console.log('removeUserGuest ~ cohostId:', cohostId, channelName);
     socketService.emit(
       SOCKET_EVENTS.REMOVE_COHOST,
-      buildRemoveCohostPayload(channelName, user?._id, cohostId),
+      buildRemoveCohostPayload(channelName, user?._id, cohostId)
     );
     setRemoveGuest(false);
   };
@@ -657,13 +655,9 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       };
     });
 
-    setRemoteUids((prev: any[]) =>
-      prev.filter((r: any) => r?.userAccount !== removedId)
-    );
+    setRemoteUids((prev: any[]) => prev.filter((r: any) => r?.userAccount !== removedId));
 
-    setSelectedRemoteUser((prev: any) =>
-      prev?.userAccount === removedId ? null : prev
-    );
+    setSelectedRemoteUser((prev: any) => (prev?.userAccount === removedId ? null : prev));
   };
 
   useEffect(() => {
@@ -717,7 +711,11 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleNewLikes = (newLikes: any) => {
-    // console.log('🚀 ~ handleNewLikes ~ newLikes:', newLikes);
+    console.log('[like-stream][listen][SellLiveScreen]', {
+      channelName,
+      likeCount: newLikes?.likeCount,
+      payload: newLikes,
+    });
     setLikeCount(newLikes?.likeCount);
     setMyAllActivityData((prev: any) => [...prev, newLikes]);
   };
@@ -1129,14 +1127,16 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const isMainRemoteCameraOff =
     !!selectedRemoteUser?.uid && Boolean(remoteVideoMutedMap[selectedRemoteUser.uid]);
-  const showMainCameraOffOverlay = isJoined && (
-    (selectedRemoteUser ? isMainRemoteCameraOff : false) || (!selectedRemoteUser && !isViewer && !isCameraEnabled)
-  );
+  const showMainCameraOffOverlay =
+    isJoined &&
+    ((selectedRemoteUser ? isMainRemoteCameraOff : false) ||
+      (!selectedRemoteUser && !isViewer && !isCameraEnabled));
   const isMainRemoteMuted =
     !!selectedRemoteUser?.uid && Boolean(remoteAudioMutedMap[selectedRemoteUser.uid]);
-  const showMainMutedBadge = isJoined && (
-    (selectedRemoteUser ? isMainRemoteMuted : false) || (!selectedRemoteUser && !isViewer && !isMicEnabled)
-  );
+  const showMainMutedBadge =
+    isJoined &&
+    ((selectedRemoteUser ? isMainRemoteMuted : false) ||
+      (!selectedRemoteUser && !isViewer && !isMicEnabled));
   const fallbackViewerCount =
     (dataForCohost?.users?.length || 0) + (dataForCohost?.cohost?.length || 0);
   const liveViewerCount = viewerCount ?? fallbackViewerCount;
@@ -1187,10 +1187,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
           <Text style={styles.audioMutedText}>Muted</Text>
         </View>
       )}
-      <Pressable
-        style={StyleSheet.absoluteFillObject}
-        onPress={handleStreamTap}
-      />
+      <Pressable style={StyleSheet.absoluteFillObject} onPress={handleStreamTap} />
       <View className="py-8 px-5 flex-1" pointerEvents="box-none">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-4">
@@ -1266,9 +1263,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               }}
               className="w-[34px] h-[34px] items-center justify-center rounded-full bg-[#ffffff3b]"
             >
-              <Text className="text-white">
-                {liveViewerCount}
-              </Text>
+              <Text className="text-white">{liveViewerCount}</Text>
             </TouchableOpacity>
             <Icons.CrossIcon
               color="#fff"
@@ -1318,22 +1313,18 @@ const SellLiveScreen = ({ navigation, route }: any) => {
             <View className="w-full absolute top-0">
               <ScrollView contentContainerStyle={{ alignItems: 'flex-end' }}>
                 <FlatList
-                  data={
-                    [dataForCohost.host].concat(
-                      dataForCohost.cohost?.map((cohost: any) => cohost.user) || []
-                    ).filter((item: any) => {
+                  data={[dataForCohost.host]
+                    .concat(dataForCohost.cohost?.map((cohost: any) => cohost.user) || [])
+                    .filter((item: any) => {
                       const mainViewUserId = selectedRemoteUser
                         ? selectedRemoteUser.userAccount
                         : user?._id;
                       return item?._id !== mainViewUserId;
-                    })
-                  }
+                    })}
                   keyExtractor={item => item?._id}
                   extraData={selectedRemoteUser}
                   renderItem={({ item }) => {
-                    const remoteEntry = remoteUids?.find(
-                      (r: any) => r?.userAccount === item?._id
-                    );
+                    const remoteEntry = remoteUids?.find((r: any) => r?.userAccount === item?._id);
                     const joinedUid =
                       item?._id === user?._id
                         ? 0
@@ -1398,7 +1389,10 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                             <Ionicons name="mic-off" color="#FFFFFF" size={12} />
                           </View>
                         )}
-                        <View className="flex-row items-center absolute bottom-1" style={{ zIndex: 10 }}>
+                        <View
+                          className="flex-row items-center absolute bottom-1"
+                          style={{ zIndex: 10 }}
+                        >
                           <CowriesSmall />
                           <Text className="text-white text-[10.39px] font-medium">
                             {cowriesCount}
@@ -1754,11 +1748,9 @@ const styles = StyleSheet.create({
 
 const ProductsVerticalList = ({
   inputFocus,
-  isSeller,
   foodItem,
   setIsFoodProductModal,
   btnText,
-  highlightMenuId,
   highlightedItem,
   isViewer,
   navigation,
@@ -1779,6 +1771,8 @@ const ProductsVerticalList = ({
         key={index}
         onPress={() => {
           if (isViewer) {
+            console.log('clicked item id:', item?._id);
+            console.log('channel name:', chanelName);
             navigation.navigate('ProductDetailsModal', {
               productId: item?._id,
               channelName: chanelName,

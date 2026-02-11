@@ -25,8 +25,6 @@ import {
   useCameraPermission,
   useMicrophonePermission,
 } from 'react-native-vision-camera';
-import MeetupAndJobButtons from '../components/MeetupAndJobButtons';
-import PostCameraTabItem from '../components/PostCameraTabItem';
 import usePickImageAndUpload from '../../../hooks/usePickImage';
 import { useSelfieActions } from '../hooks/useSelfieActions';
 import { useDispatch, useSelector } from 'react-redux';
@@ -89,7 +87,6 @@ const GoLiveCover = ({ route, navigation }: any) => {
   const [postType, setPostType] = useState<PostTypes>('Photo');
   const isFocused = useIsFocused();
   const { bottom } = useSafeAreaInsets();
-  const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading, setPickedImage } = usePickImageAndUpload();
   console.log('🚀 ~ GoLiveCover ~ pickImage:', pickImage);
@@ -98,20 +95,13 @@ const GoLiveCover = ({ route, navigation }: any) => {
     () => Camera.getMicrophonePermissionStatus() === 'granted',
     []
   );
-  const {
-    isRecording,
-    onPressRecordButton,
-    cameraRef,
-    loading,
-    setLoading,
-    setIsRecording,
-    setMediaType,
-    elapsedTime,
-  } = useSelfieActions(60, device);
+  const { isRecording, cameraRef, loading, setLoading, setMediaType } = useSelfieActions(
+    60,
+    device
+  );
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
-  const renderCount = useRef(0);
 
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
@@ -154,13 +144,6 @@ const GoLiveCover = ({ route, navigation }: any) => {
   //       navigate('PostPreview', { postType, text: postTxt });
   //     }, 100);
   //   }, [navigate, postTxt, postType, setLoading]);
-
-  const formatTime = useCallback((time: number) => {
-    const newTime = 60 - time;
-    const minutes = Math.floor(newTime / 60);
-    const seconds = newTime % 60;
-    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-  }, []);
 
   //   useEffect(() => {
   //     if (!moments?.length || renderCount.current === 1) return;
@@ -285,7 +268,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
         {loading && postType === 'Photo' ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
-            style={{ zIndex: 999999999999 }}>
+            style={{ zIndex: 999999999999 }}
+          >
             <ActivityIndicator color={'white'} />
             <Text className="text-white text-1 ml-2">Capturing</Text>
           </View>
@@ -294,7 +278,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
         {pickingLoading ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
-            style={{ zIndex: 999999999999 }}>
+            style={{ zIndex: 999999999999 }}
+          >
             <ActivityIndicator color={'white'} />
           </View>
         ) : null}
@@ -302,7 +287,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
           <>
             <View
               style={{ backgroundColor: TEXT_POST_COLOR }}
-              className={`w-full h-full z-40`}></View>
+              className={`w-full h-full z-40`}
+            ></View>
             <TextInput
               value={postTxt}
               onChangeText={setPostTxt}
@@ -322,7 +308,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
         )}
         <View
           className={`flex-1 justify-between px-6 py-6`}
-          style={{ width: width, height: height, paddingBottom: bottom || 16 }}>
+          style={{ width: width, height: height, paddingBottom: bottom || 16 }}
+        >
           <Header
             backIconColor="white"
             onPressRight={onFlipCameraPressed}
@@ -335,7 +322,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
                     className={text({
                       type: postTxt ? 'r14' : 'm14',
                       class: !postTxt ? 'text-black opacity-30' : 'text-white',
-                    })}>
+                    })}
+                  >
                     Next
                   </Text>
                 </Pressable>
@@ -354,7 +342,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
                   if (postType === 'Photo' || postType === 'Video') {
                     takeShot();
                   }
-                }}>
+                }}
+              >
                 <View
                   className={`${
                     postType === 'Photo'
@@ -365,7 +354,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
                     opacity: postType === 'Text' ? 0.5 : 1,
                     justifyContent: 'center',
                     alignItems: 'center',
-                  }}>
+                  }}
+                >
                   {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
@@ -377,7 +367,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
                       borderColor: 'white',
                       borderRadius: 8,
                       overflow: 'hidden',
-                    }}>
+                    }}
+                  >
                     <Image
                       source={{ uri: lastMedia }}
                       className="w-10 h-10 border-2 border-white"

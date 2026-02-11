@@ -25,7 +25,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import { calculateDiagonal, sH, sW, width } from '../../../utils/helpers';
-import GREENBAG from '../../../../assets/svg/GreenBag.svg'
+import GREENBAG from '../../../../assets/svg/GreenBag.svg';
 import {
   GRAY_SHIRT_PNG,
   LARGE_CUP,
@@ -60,7 +60,8 @@ export const ProductDetailsModal = ({ isVisible, setIsVisible }: Props) => {
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      style={styles.modal}>
+      style={styles.modal}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.contentContainer}>
           <View style={styles.header}>
@@ -88,7 +89,8 @@ export const ProductDetailsModal = ({ isVisible, setIsVisible }: Props) => {
                 width: '100%',
                 justifyContent: 'space-around',
                 marginTop: SPACING,
-              }}>
+              }}
+            >
               <PillBtn lbl="Cancel" bg="#fff" tClr="#000" />
               <PillBtn
                 lbl="Order"
@@ -174,11 +176,7 @@ const ProductImage = () => {
         scrollEventThrottle={16}
         keyExtractor={(item, index) => `${item}-${index}`}
         renderItem={({ item }) => (
-          <Image
-            source={{ uri: item }}
-            style={{ width: sW, height: sW }}
-            resizeMode="cover"
-          />
+          <Image source={{ uri: item }} style={{ width: sW, height: sW }} resizeMode="cover" />
         )}
       />
       {ImageData.length > 1 && (
@@ -202,7 +200,8 @@ const ProductImage = () => {
           position: 'absolute',
           right: 0,
           bottom: SPACING,
-        }}>
+        }}
+      >
         <Icon imgSrc={PRODUCT_SHARE} text={'14'} onPress={() => {}} />
         <Icon imgSrc={PRODUCT_HEART} text={'14'} onPress={() => {}} />
       </View>
@@ -222,13 +221,15 @@ const ProductTitle = () => {
         flexWrap: 'wrap',
         paddingHorizontal: SPACING / 2,
         marginVertical: SPACING,
-      }}>
+      }}
+    >
       <Text
         style={{
           fontSize: 23,
           fontWeight: '200',
           width: '60%',
-        }}>
+        }}
+      >
         Stewed beef curry with spinach
       </Text>
       <Text
@@ -236,7 +237,8 @@ const ProductTitle = () => {
           fontSize: 23,
           fontWeight: 'bold',
           color: '#30C04F',
-        }}>
+        }}
+      >
         1300NGN
       </Text>
     </View>
@@ -248,14 +250,16 @@ const Description = () => {
     <View
       style={{
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
           alignContent: 'flex-start',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <PillSectionTitle title="Description" />
         <IncrementDecrement />
       </View>
@@ -263,7 +267,8 @@ const Description = () => {
         style={{
           color: '#000',
           fontWeight: '300',
-        }}>
+        }}
+      >
         Culinary spice of dried fruit from SriLanka. It is obtained from the inner bark of several
         tree species
       </Text>
@@ -372,7 +377,8 @@ const Measurment = () => {
           alignContent: 'flex-end',
           alignItems: 'flex-end',
           justifyContent: 'flex-end',
-        }}>
+        }}
+      >
         {sizes.map((el: any, i: any) => {
           const text = React.useMemo(() => el?.display, []);
           return (
@@ -395,7 +401,8 @@ const Measurment = () => {
                 if (diagonal != 0) return; //prevents rerendering onLayout
                 setDiagonal(calculateDiagonal(width, height));
                 // setButtonDimensions({ width, height });
-              }}>
+              }}
+            >
               <Text>{text}</Text>
               {!el.availabe && (
                 <View
@@ -429,13 +436,15 @@ const Measurment = () => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View className="flex-row content-center items-center">
         <PillSectionTitle title="measurment" />
         <TouchableOpacity
           style={{ marginBottom: SPACING / 2, padding: 2 }}
           className={`bg-[#0D99FF] rounded-3xl ml-2`}
-          onPress={handleSetSizeModalDetails}>
+          onPress={handleSetSizeModalDetails}
+        >
           <AntDesign name="exclamation" size={15} color="#fff" />
         </TouchableOpacity>
       </View>
@@ -465,7 +474,8 @@ const AboutTheSeller = () => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <PillSectionTitle title="About the seller" />
       <View className="flex-row items-start content-center justify-between">
         <View className="flex-row items-center content-center">
@@ -499,7 +509,8 @@ const Delivery = ({ setIsVisible }: any) => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <PillSectionTitle title="delivery" />
       <View className="flex-row items-start content-center justify-between">
         <View>
@@ -513,12 +524,14 @@ const Delivery = ({ setIsVisible }: any) => {
             flexDirection: 'row',
             alignContent: 'center',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <TouchableOpacity
             onPress={() => {
               //   setIsVisible(false);
               //   navigation.navigate('DeliveryTo');
-            }}>
+            }}
+          >
             {/* <Text className="text-black mr-2">To me</Text> */}
           </TouchableOpacity>
           <AntDesign name="right" size={20} color="black" />
@@ -543,7 +556,8 @@ const SecurityAndPrivacy = () => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <PillSectionTitle title="Security and Privacy" />
       <View className="flex-row items-center content-center justify-between">
         <View className="w-[50%]">
@@ -567,7 +581,8 @@ const OrderSuccessfullModal = ({ isVisible, setIsVisible }: any) => {
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      style={styles.modal}>
+      style={styles.modal}
+    >
       <View style={styles.modalContainer}>
         <View
           style={{
@@ -576,19 +591,21 @@ const OrderSuccessfullModal = ({ isVisible, setIsVisible }: any) => {
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-          }}>
+          }}
+        >
           <Text
             style={{
               fontSize: 20,
               fontWeight: 'bold',
               color: '#30C04F',
               marginBottom: SPACING * 2,
-            }}>
+            }}
+          >
             Order Successfull
           </Text>
           <Text>Yay, Oche!</Text>
           <Text>Your order has been been successfully placed</Text>
-            <GREENBAG/>
+          <GREENBAG />
           <TouchableOpacity
             onPress={() => setIsVisible(false)}
             style={{
@@ -600,12 +617,14 @@ const OrderSuccessfullModal = ({ isVisible, setIsVisible }: any) => {
               borderRadius: 50,
               paddingVertical: SPACING / 2,
               borderWidth: 1,
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: '#fff',
                 fontSize: 15,
-              }}>
+              }}
+            >
               Return to Live
             </Text>
           </TouchableOpacity>
@@ -621,7 +640,8 @@ const Reviews = () => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View className="flex-row items-start content-center justify-between">
         <PillSectionTitle title="Reviews" />
         <View className="flex-row items-center content-center">
@@ -647,7 +667,8 @@ const Recomendations = () => {
         style={{
           borderBottomWidth: 1,
           borderBottomColor: isSelected ? '#000' : '#767676',
-        }}>
+        }}
+      >
         <Text className={`${isSelected ? 'text-black' : 'text-[#767676]'}`}>{txt}</Text>
       </TouchableOpacity>
     );
@@ -670,10 +691,12 @@ const Recomendations = () => {
             borderColor: 'rgba(0,0,0,0.2)',
             borderTopRightRadius: 8,
             borderTopLeftRadius: 8,
-          }}>
+          }}
+        >
           <View
             style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}
-            className="absolute z-10 flex-row items-center content-center right-2 top-2 rounded-3xl px-1.5">
+            className="absolute z-10 flex-row items-center content-center right-2 top-2 rounded-3xl px-1.5"
+          >
             <Text className="text-black font-bold ">4.0</Text>
             <AntDesign name="star" color={'#ffc859'} size={15} />
           </View>
@@ -709,10 +732,12 @@ const Recomendations = () => {
           borderRadius: 8,
         }}
         resizeMode="cover"
-        source={{ uri: 'https://picsum.photos/200' }}>
+        source={{ uri: 'https://picsum.photos/200' }}
+      >
         <View
           style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}
-          className="absolute z-10 flex-row items-center content-center right-2 top-2 rounded-3xl px-1.5">
+          className="absolute z-10 flex-row items-center content-center right-2 top-2 rounded-3xl px-1.5"
+        >
           <Text className="text-black font-bold ">4.0</Text>
           <AntDesign name="star" color={'#ffc859'} size={15} />
         </View>
@@ -746,7 +771,8 @@ const Recomendations = () => {
       style={{
         marginTop: SPACING,
         paddingHorizontal: SPACING / 2,
-      }}>
+      }}
+    >
       <View className="flex-row items-center content-center">
         {BUTTONS.map((el: any) => {
           return <Btn txt={el} />;
@@ -774,13 +800,15 @@ const Icon = ({ imgSrc, text, onPress }: any) => {
   return (
     <TouchableOpacity
       style={{ marginTop: 10, alignContent: 'center', alignItems: 'center' }}
-      onPress={onPress}>
+      onPress={onPress}
+    >
       <Image source={imgSrc} />
       <Text
         style={{
           color: '#fff',
           marginTop: -10,
-        }}>
+        }}
+      >
         {text}
       </Text>
     </TouchableOpacity>
@@ -798,7 +826,8 @@ const PillSectionTitle = ({ title }: any) => {
         borderRadius: 50,
         alignSelf: 'flex-start',
         marginBottom: SPACING / 2,
-      }}>
+      }}
+    >
       {title}
     </Text>
   );
@@ -812,14 +841,16 @@ const IncrementDecrement = ({ onIncrement, onDecrement, count = 1 }: any) => {
         flexDirection: 'row',
         alignContent: 'center',
         alignItems: 'center',
-      }}>
+      }}
+    >
       <AntDesign name="minuscircleo" size={20} color={canDecrement ? '#000' : '#a0a0a0'} />
 
       <Text
         style={{
           color: '#000',
           marginHorizontal: SPACING / 2,
-        }}>
+        }}
+      >
         {count}
       </Text>
       <AntDesign name="pluscircleo" size={20} color="black" />
@@ -853,20 +884,23 @@ const MeasurmentDetailModal = ({
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      style={styles.modal}>
+      style={styles.modal}
+    >
       <View
         style={{
           ...styles.modalContainer,
           justifyContent: 'center',
           flex: 0.5,
-        }}>
+        }}
+      >
         <View
           style={{
             ...styles.contentContainer,
             borderTopLeftRadius: 0,
             borderTopRightRadius: 0,
             justifyContent: 'space-around',
-          }}>
+          }}
+        >
           <View style={styles.header}>
             <TouchableOpacity onPress={() => setIsVisible(false)}>
               <AntDesign name="close" size={20} color="black" />

@@ -392,38 +392,6 @@ const LiveScreen = ({ navigation, route }: any) => {
         void renewAgoraToken();
       });
 
-      // IMPORTANT: Register event handlers BEFORE joining the channel
-      // agoraEngine.registerEventHandler({
-      //   onJoinChannelSuccess: (connection, elapsed) => {
-      //     console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
-      //     showMessage('Successfully joined the channel: ' + channelName);
-      // // Enable video
-      //     agoraEngine.enableVideo();
-
-      //// Configure video encoder
-      // agoraEngine.setVideoEncoderConfiguration({
-      //   dimensions: { width: 640, height: 360 },
-      //   frameRate: 15,
-      //   bitrate: 800,
-      //   orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
-      // });
-      //     setIsJoined(true);
-      //   },
-      //   onUserJoined: async (connection, Uid) => {
-      //     console.log('Remote user joined:', Uid, 'Connection:', connection);
-      //     showMessage('Remote user ' + Uid + ' has joined');
-      //     handleUserJoin(Uid);
-      //   },
-      //   onUserOffline: (connection, Uid) => {
-      //     console.log('Remote user offline:', Uid, 'Connection:', connection);
-      //     showMessage('Remote user ' + Uid + ' has left the channel');
-      //     setRemoteUids(0);
-      //   },
-      //   onError: (err, msg) => {
-      //     console.log('Agora Error:', err, msg);
-      //   },
-      // });
-
       // Start preview if not viewer
       if (!isViewer) {
         console.log('Starting preview as broadcaster');
@@ -1122,6 +1090,11 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleNewLikes = (newLikes: any) => {
+    console.log('[like-stream][listen][LiveScreen]', {
+      channelName,
+      likeCount: newLikes?.likeCount,
+      payload: newLikes,
+    });
     setLikeCount(newLikes?.likeCount);
     setMyAllActivityData((prev: any) => [...prev, newLikes]);
   };

@@ -1,5 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, StyleSheet, Image, ScrollView, FlatList, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+  Image,
+  ScrollView,
+  FlatList,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
 import GREENBAG from '../../../../../assets/svg/GreenBag.svg';
@@ -118,51 +128,6 @@ export const ProductDetailsModal = ({ route }) => {
       setIsWishlist(isInWishlist);
     }
   }, [productData?.wishlist, selectedVariant?._id]);
-
-  const handleAddToCart = async () => {
-    if (!selectedVariant) {
-      toast.error('Please select a variant', {
-        description: 'You need to select size before adding to cart',
-      });
-      return;
-    }
-    if (isOutOfStock) {
-      toast.error('Out of stock', {
-        description: 'This variant is currently unavailable. Please choose another.',
-      });
-      return;
-    }
-
-    dispatch(
-      addToCart({
-        product: productData?.product,
-        variant: selectedVariant,
-        quantity: quantity,
-      })
-    );
-
-    toast.success('Item added to cart', {
-      description: 'You can view it in your cart',
-    });
-
-    // If variant was in wishlist, remove it after adding to cart (same as ProductDetailScreen)
-    if (productData?.wishlist && selectedVariant) {
-      const wishlistItem = productData.wishlist.find(
-        (item: { product: string }) => item.product === selectedVariant._id
-      );
-      if (wishlistItem?._id) {
-        try {
-          const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
-          if (response.status) {
-            setIsWishlist(false);
-            refetch();
-          }
-        } catch (error) {
-          console.error('Failed to remove wishlist item after add to cart:', error);
-        }
-      }
-    }
-  };
 
   const handleOrderSuccess = useCallback((data: any) => {
     console.log(data, 'orderrrr');
@@ -444,11 +409,7 @@ const ProductImage = ({
         scrollEventThrottle={16}
         keyExtractor={(item, index) => `${item}-${index}`}
         renderItem={({ item }) => (
-          <Image
-            source={{ uri: item }}
-            style={{ width: sW, height: sW }}
-            resizeMode="cover"
-          />
+          <Image source={{ uri: item }} style={{ width: sW, height: sW }} resizeMode="cover" />
         )}
       />
       {/* Pagination dots */}

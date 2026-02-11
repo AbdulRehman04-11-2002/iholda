@@ -104,7 +104,6 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [commentReply, setCommentReply] = useState<any>();
   const [handleInput, setHandleInput] = useState<any>();
   const inputRef = useRef<any>(null);
-  const [isBackground, setIsBackground] = useState<any>('');
   const [removeGuest, setRemoveGuest] = useState<boolean>(false);
   const [joinLiveModal, setJoinLiveModal] = useState<boolean>(false);
   const [requestSentModal, setRequestSentModal] = useState<boolean>(false);
@@ -651,13 +650,16 @@ const LiveScreen = ({ navigation, route }: any) => {
       return {
         ...prev,
         cohost: (prev.cohost || []).filter(
-          (ch: any) => getIdString(ch?.user?._id) !== removedId && getIdString(ch?._id) !== removedId
+          (ch: any) =>
+            getIdString(ch?.user?._id) !== removedId && getIdString(ch?._id) !== removedId
         ),
       };
     });
 
     // Remove from remote UIDs
-    setRemoteUids((prev: any[]) => prev.filter((r: any) => getIdString(r?.userAccount) !== removedId));
+    setRemoteUids((prev: any[]) =>
+      prev.filter((r: any) => getIdString(r?.userAccount) !== removedId)
+    );
 
     // Clear selected if it was this user
     setSelectedRemoteUser((prev: any) =>
@@ -1476,7 +1478,9 @@ const LiveScreen = ({ navigation, route }: any) => {
                   data={myAllActivityData}
                   maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
                   keyExtractor={(item: any, index) =>
-                    `${item?.id ?? item?._id ?? item?.createdAt ?? item?.timestamp ?? 'activity'}-${index}`
+                    `${
+                      item?.id ?? item?._id ?? item?.createdAt ?? item?.timestamp ?? 'activity'
+                    }-${index}`
                   }
                   showsVerticalScrollIndicator={false}
                   renderItem={({ item }) => {

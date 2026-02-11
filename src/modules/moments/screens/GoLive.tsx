@@ -1,6 +1,13 @@
-import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import AntDesign from 'react-native-vector-icons/AntDesign';
 import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import { useSelector } from 'react-redux';
@@ -32,6 +39,7 @@ const GoLive = ({ navigation, route }: any) => {
   const { user }: any = useSelector(userSelector);
 
   const [streamMode, setStreamMode] = useState<'casual' | 'sell'>(sellLive ? 'sell' : 'casual');
+  const [liveText, setLiveText] = useState<string>(liveTextValue ?? '');
   const [loading, setLoading] = useState(false);
   const [eligibilityModal, setEligibilityModal] = useState<boolean>(false);
   const [eligibilityMessage, setEligibilityMessage] = useState<string>('');
@@ -44,6 +52,10 @@ const GoLive = ({ navigation, route }: any) => {
   useEffect(() => {
     setStreamMode(sellLive ? 'sell' : 'casual');
   }, [sellLive]);
+
+  useEffect(() => {
+    setLiveText(liveTextValue ?? '');
+  }, [liveTextValue]);
 
   useEffect(() => {
     setCoverMediaId(isHttpUrl(imageUri) ? imageUri : null);
@@ -70,7 +82,7 @@ const GoLive = ({ navigation, route }: any) => {
 
   const openCoverPicker = () => {
     navigation.navigate('GoLiveCover', {
-      liveTextValue,
+      liveTextValue: liveText,
       sellLive: streamMode === 'sell',
       menuID,
       menuId,
@@ -107,13 +119,13 @@ const GoLive = ({ navigation, route }: any) => {
 
     setLoading(true);
     const payload = buildCreateStreamPayload({
-      text: liveTextValue,
+      text: liveText,
       mediaId,
       userId: user?._id,
       streamType: 'casual',
     });
     socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
-  }, [ensureUploadedCover, liveTextValue, user?._id]);
+  }, [ensureUploadedCover, liveText, user?._id]);
 
   const createSellLive = useCallback(async () => {
     if (!menuID) {
@@ -131,7 +143,7 @@ const GoLive = ({ navigation, route }: any) => {
 
     setLoading(true);
     const payload = buildCreateStreamPayload({
-      text: liveTextValue,
+      text: liveText,
       mediaId,
       streamType: 'sell',
       linkedShop: menuID,
@@ -139,7 +151,7 @@ const GoLive = ({ navigation, route }: any) => {
       userId: user?._id,
     });
     socketService.emit(SOCKET_EVENTS.CREATE_STREAM, payload);
-  }, [ensureUploadedCover, hasSelectedProducts, liveTextValue, menuID, menuId, user?._id]);
+  }, [ensureUploadedCover, hasSelectedProducts, liveText, menuID, menuId, user?._id]);
 
   const isSellMode = streamMode === 'sell';
   const disablePrimaryAction =
@@ -157,7 +169,6 @@ const GoLive = ({ navigation, route }: any) => {
       <View className="py-8 px-5 flex-1">
         <View className="flex-row items-center justify-between">
           <Icons.CrossIcon color="#fff" onPress={() => navigation.goBack()} />
-          <AntDesign name="sync" size={22} color="#fff" onPress={openCoverPicker} />
         </View>
         <View className="items-center w-full">
           <View className="h-[65%] w-[70%] mt-16 overflow-hidden rounded-xl">
@@ -175,8 +186,16 @@ const GoLive = ({ navigation, route }: any) => {
           >
             <Text className="text-gray-200">{hasCover ? 'Change cover' : 'Upload cover'}</Text>
           </TouchableOpacity>
-          <View className="border border-gray-400 w-full mt-3 py-3 rounded-2xl items-center">
-            <Text className="text-gray-200">{liveTextValue}</Text>
+          <View className="border border-gray-400 w-full mt-3 rounded-2xl px-4 py-2">
+            <TextInput
+              value={liveText}
+              onChangeText={setLiveText}
+              placeholder="Add a live title"
+              placeholderTextColor="#9CA3AF"
+              className="text-gray-200 text-center py-1"
+              selectionColor="#FFFFFF"
+              returnKeyType="done"
+            />
           </View>
         </View>
         <View className="items-center justify-end flex-1 mb-5">

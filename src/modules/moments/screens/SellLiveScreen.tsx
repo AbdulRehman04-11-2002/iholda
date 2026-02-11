@@ -1417,6 +1417,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
               navigation={navigation}
               highlightedItem={highlightedItem}
               chanelName={channelName}
+              hostId={hostId}
             />
           )}
           {/* add comment message ui  */}
@@ -1490,6 +1491,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                   ? navigation.navigate('ProductDetailsModal', {
                       productId: highlightMenuId,
                       channelName,
+                      liveSellerId: hostId,
                     })
                   : toast.error('No Item is displaying');
               }
@@ -1753,6 +1755,7 @@ const ProductsVerticalList = ({
   isViewer,
   navigation,
   chanelName,
+  hostId,
 }: any) => {
   const [isCollapsed, setIsCollapsed] = useState(true);
   const COMPONENT_WIDTH = SCREEN_WIDTH * (1 / 3) - SPACING;
@@ -1774,6 +1777,7 @@ const ProductsVerticalList = ({
             navigation.navigate('ProductDetailsModal', {
               productId: item?._id,
               channelName: chanelName,
+              liveSellerId: hostId,
             });
           } else {
             setIsFoodProductModal(true);

@@ -56,8 +56,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import socketService from '../../../services/client/Socket';
 import { setClearSendRequestList, setStreamToken } from '../../../store/golive';
-// import { DoubleTap } from '@makakwastaken/react-native-double-tap';
-import PlusSvg from '../../../../assets/svg/WhiteBgPlus.svg';
 import Crown from '../../../../assets/svg/crown.svg';
 import CowriesSmall from '../../../../assets/svg/CowriesSmall.svg';
 import Union from '../../../../assets/svg/Union.svg';
@@ -77,6 +75,12 @@ import {
   buildLikePayload,
   buildRemoveCohostPayload,
 } from '../../../services/socket/live';
+import {
+  appendUniqueActivities,
+  mergeActivityPayloadWithIncoming,
+  normalizeActivityList,
+  uniqueActivities,
+} from '../helpers/activityHelpers';
 
 let joinLiveUsers = [
   {
@@ -673,7 +677,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleMyNewComments = (newComment: string) => {
     // console.log('🚀 ~ handleMyNewComments ~ newComment:', newComment);
-    setMyAllActivityData((prev: any) => [...prev, newComment]);
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [newComment]));
   };
 
   useEffect(() => {
@@ -692,7 +696,30 @@ const SellLiveScreen = ({ navigation, route }: any) => {
 
   const handleActivities = (activity: any) => {
     console.log('🚀 ~ handleActivities ~ activity:', activity);
-    setActivityData(activity);
+    const payloadChannelName = activity?.channelName ?? activity?.channel;
+    if (payloadChannelName && channelName && payloadChannelName !== channelName) {
+      return;
+    }
+
+    const incomingActivities = normalizeActivityList(activity);
+    const receivedActivityArray = Array.isArray(activity?.activities) || Array.isArray(activity);
+
+    if (receivedActivityArray) {
+      const nextActivities = uniqueActivities(incomingActivities);
+      const nextPayload = Array.isArray(activity)
+        ? { activities: nextActivities }
+        : { ...activity, activities: nextActivities };
+      setActivityData(nextPayload);
+      setMyAllActivityData(nextActivities);
+      return;
+    }
+
+    if (!incomingActivities.length) {
+      return;
+    }
+
+    setActivityData((prev: any) => mergeActivityPayloadWithIncoming(prev, incomingActivities));
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, incomingActivities));
   };
 
   const handleViewersCount = (payload: any) => {
@@ -717,13 +744,13 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       payload: newLikes,
     });
     setLikeCount(newLikes?.likeCount);
-    setMyAllActivityData((prev: any) => [...prev, newLikes]);
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [newLikes]));
   };
 
   const handleNewCowriesStream = (cowries: any) => {
     // console.log('🚀 ~ handleCowriesStream ~ cowries:', cowries);
     setCowriesCount(cowries?.cowriesCount);
-    setMyAllActivityData((prev: any) => [...prev, cowries]);
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [cowries]));
     console.log('🚀 ~ handleNewCowriesStream ~ cowries?.cowriesCount:', cowries);
   };
 
@@ -1202,9 +1229,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                           source={{ uri: item?.user?.photo }}
                           className="w-[29.28px] h-[29.28px] rounded-full"
                         />
-                        <View className="absolute -bottom-2 left-[30%]">
-                          <PlusSvg />
-                        </View>
                       </View>
                       {/* User1 */}
                       <View className="flex-row items-center ml-1">
@@ -1428,13 +1452,15 @@ const SellLiveScreen = ({ navigation, route }: any) => {
                 data={myAllActivityData}
                 maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
                 keyExtractor={(item: any, index) =>
-                  `${item?.id ?? item?._id ?? item?.createdAt ?? item?.timestamp ?? 'activity'}-${index}`
+                  `${
+                    item?.id ?? item?._id ?? item?.createdAt ?? item?.timestamp ?? 'activity'
+                  }-${index}`
                 }
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => {
                   return item?.type === 'comment' ? (
                     <Comments item={item} commentsReply={commentsReply} />
-                  ) : item.type === 'like' ? (
+                  ) : item.type === 'like' || item?.type === 'buy' ? (
                     <CommentsActivity item={item} />
                   ) : item.type === 'gift' ? (
                     <GiftActivity item={item} />

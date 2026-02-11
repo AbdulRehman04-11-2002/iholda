@@ -82,6 +82,12 @@ import {
   buildAcceptInvitePayload,
   buildRemoveCohostPayload,
 } from '../../../services/socket/live';
+import {
+  appendUniqueActivities,
+  mergeActivityPayloadWithIncoming,
+  normalizeActivityList,
+  uniqueActivities,
+} from '../helpers/activityHelpers';
 
 const LiveScreen = ({ navigation, route }: any) => {
   const { params }: any = useRoute();
@@ -661,12 +667,35 @@ const LiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleMyNewComments = (newComment: string) => {
-    setMyAllActivityData((prev: any) => [...prev, newComment]);
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [newComment]));
   };
 
   const handleActivities = (activity: any) => {
     console.log('🚀 ~ handleActivities ~ activity:', activity);
-    setActivityData(activity);
+    const payloadChannelName = activity?.channelName ?? activity?.channel;
+    if (payloadChannelName && channelName && payloadChannelName !== channelName) {
+      return;
+    }
+
+    const incomingActivities = normalizeActivityList(activity);
+    const receivedActivityArray = Array.isArray(activity?.activities) || Array.isArray(activity);
+
+    if (receivedActivityArray) {
+      const nextActivities = uniqueActivities(incomingActivities);
+      const nextPayload = Array.isArray(activity)
+        ? { activities: nextActivities }
+        : { ...activity, activities: nextActivities };
+      setActivityData(nextPayload);
+      setMyAllActivityData(nextActivities);
+      return;
+    }
+
+    if (!incomingActivities.length) {
+      return;
+    }
+
+    setActivityData((prev: any) => mergeActivityPayloadWithIncoming(prev, incomingActivities));
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, incomingActivities));
   };
 
   const handleViewersCount = (payload: any) => {
@@ -687,7 +716,7 @@ const LiveScreen = ({ navigation, route }: any) => {
   const handleNewCowriesStream = (cowries: any) => {
     console.log('🚀 ~ handleCowriesStream ~ cowries listen:', cowries);
     setCowriesCount(cowries?.cowriesCount);
-    setMyAllActivityData((prev: any) => [...prev, cowries]);
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [cowries]));
     if (cowries?.message === 'Not enough cowries' && isViewer) {
       setIsVisibleCardSheet(true);
     }
@@ -1096,7 +1125,7 @@ const LiveScreen = ({ navigation, route }: any) => {
       payload: newLikes,
     });
     setLikeCount(newLikes?.likeCount);
-    setMyAllActivityData((prev: any) => [...prev, newLikes]);
+    setMyAllActivityData((prev: any) => appendUniqueActivities(prev, [newLikes]));
   };
 
   const handleLike = () => {
@@ -1472,7 +1501,7 @@ const LiveScreen = ({ navigation, route }: any) => {
                   renderItem={({ item }) => {
                     return item?.type === 'comment' ? (
                       <Comments item={item} commentsReply={commentsReply} />
-                    ) : item.type === 'like' ? (
+                    ) : item.type === 'like' || item?.type === 'buy' ? (
                       <CommentsActivity item={item} />
                     ) : item.type === 'gift' ? (
                       <GiftActivity item={item} />

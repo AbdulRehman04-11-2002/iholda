@@ -17,7 +17,7 @@ import LiveRequest from '../components/LiveRequestModal';
 import { ViewRanking } from '../components/ViewRanking';
 import { ShareLive } from '../components/ShareLive';
 import GoliveModal from '../components/GoliveModal';
-import { useRoute } from '@react-navigation/native';
+import { CommonActions, useRoute } from '@react-navigation/native';
 // Import components for obtaining Android device permissions
 import { PermissionsAndroid, Platform } from 'react-native';
 // Import Agora SDK
@@ -118,8 +118,8 @@ const LiveScreen = ({ navigation, route }: any) => {
   const [cowriesCount, setCowriesCount] = useState<any>('');
   const [likeCount, setLikeCount] = useState<any>('');
   const [dataForCohost, setDataFOrCohost] = useState<any>([]);
-  const [isCameraEnabled, setIsCameraEnabled] = useState(false);
-  const [isMicEnabled, setisMicEnabled] = useState(false);
+  const [isCameraEnabled, setIsCameraEnabled] = useState(!Boolean(params?.isViewer));
+  const [isMicEnabled, setisMicEnabled] = useState(!Boolean(params?.isViewer));
   const translateYAnim = useRef(new Animated.Value(0)).current; // Initial position (Y-axis)
   const translateXAnim = useRef(new Animated.Value(0)).current; // Initial position (X-axis)
   const opacityAnim = useRef(new Animated.Value(1)).current; // Initial opacity
@@ -198,6 +198,9 @@ const LiveScreen = ({ navigation, route }: any) => {
       agoraEngineRef.current?.release?.(true);
     } catch {}
     agoraEngineRef.current = undefined;
+    joinInFlightRef.current = false;
+    isJoinedRef.current = false;
+    setIsJoined(false);
   };
 
   const getRoleForToken = () => (isViewer ? 'subscriber' : 'publisher');
@@ -276,30 +279,49 @@ const LiveScreen = ({ navigation, route }: any) => {
         console.log('JOIN CHANNEL SUCCESS EVENT FIRED!', connection);
         showMessage('You are now live!');
         joinInFlightRef.current = false;
+        isJoinedRef.current = true;
+        setIsJoined(true);
 
         // Enable video module for both roles (audience still needs to receive video)
-        agoraEngine.enableVideo();
+        try {
+          agoraEngine.enableVideo();
 
-        if (isViewer) {
-          // Audience should not publish local tracks
-          agoraEngineRef.current?.muteLocalAudioStream(true);
-          agoraEngineRef.current?.muteLocalVideoStream(true);
-        } else {
-          // Host: start with camera and mic on
-          agoraEngineRef.current?.enableLocalVideo(true);
-          agoraEngineRef.current?.muteLocalVideoStream(false);
-          agoraEngineRef.current?.muteLocalAudioStream(false);
-          setIsCameraEnabled(true);
-          setisMicEnabled(true);
-          // Configure video encoder for broadcasters only
-          agoraEngine.setVideoEncoderConfiguration({
-            dimensions: { width: 640, height: 360 },
-            frameRate: 15,
-            bitrate: 800,
-            orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
-          });
+          if (isViewer) {
+            // Audience should not publish local tracks
+            agoraEngineRef.current?.muteLocalAudioStream(true);
+            agoraEngineRef.current?.muteLocalVideoStream(true);
+          } else {
+            // Host: aggressively ensure local camera/mic are publishing.
+            agoraEngineRef.current?.setClientRole(ClientRoleType.ClientRoleBroadcaster);
+            agoraEngineRef.current?.updateChannelMediaOptions({
+              clientRoleType: ClientRoleType.ClientRoleBroadcaster,
+              publishCameraTrack: true,
+              publishMicrophoneTrack: true,
+              autoSubscribeAudio: true,
+              autoSubscribeVideo: true,
+            });
+            agoraEngineRef.current?.enableLocalVideo(true);
+            agoraEngineRef.current?.muteLocalVideoStream(false);
+            agoraEngineRef.current?.muteLocalAudioStream(false);
+            agoraEngineRef.current?.startPreview();
+            setIsCameraEnabled(true);
+            setisMicEnabled(true);
+
+            // Configure video encoder for broadcasters only
+            try {
+              agoraEngine.setVideoEncoderConfiguration({
+                dimensions: { width: 640, height: 360 },
+                frameRate: 15,
+                bitrate: 800,
+                orientationMode: 0, // ORIENTATION_MODE_ADAPTIVE
+              });
+            } catch (encoderError) {
+              console.log('Video encoder configuration failed:', encoderError);
+            }
+          }
+        } catch (joinSetupError) {
+          console.log('Post-join media setup failed:', joinSetupError);
         }
-        setIsJoined(true);
       });
       agoraEngine.addListener('onUserOffline', (connection, Uid) => {
         // Find the userAccount for this uid before removing
@@ -373,6 +395,8 @@ const LiveScreen = ({ navigation, route }: any) => {
       // Start preview if not viewer
       if (!isViewer) {
         console.log('Starting preview as broadcaster');
+        setIsCameraEnabled(true);
+        setisMicEnabled(true);
         agoraEngine.startPreview();
       }
 
@@ -472,9 +496,34 @@ const LiveScreen = ({ navigation, route }: any) => {
     }
   };
 
-  const leave = async (opts?: { navigateBack?: boolean }) => {
+  const leave = async (opts?: { navigateBack?: boolean; resetToFeed?: boolean }) => {
+    const resetToFeedHome = () => {
+      const resetAction = CommonActions.reset({
+        index: 0,
+        routes: [
+          {
+            name: 'BottomTabs',
+            params: {
+              screen: 'FeedStack',
+              params: { screen: 'Feed' },
+            },
+          },
+        ],
+      });
+
+      let navRef: any = navigation;
+      while (navRef?.getParent?.()) {
+        navRef = navRef.getParent();
+      }
+      navRef?.dispatch?.(resetAction);
+    };
+
     try {
       if (didCleanupRef.current) {
+        if (opts?.resetToFeed) {
+          resetToFeedHome();
+          return;
+        }
         if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
         return;
       }
@@ -505,10 +554,17 @@ const LiveScreen = ({ navigation, route }: any) => {
       setRemoteUids([]);
       setSelectedRemoteUser(undefined);
       setIsJoined(false);
+      isJoinedRef.current = false;
+      joinInFlightRef.current = false;
       showMessage('You have left the live');
 
       // Clean up all socket listeners for this screen
       cleanupSocketListeners();
+
+      if (opts?.resetToFeed) {
+        resetToFeedHome();
+        return;
+      }
 
       // Navigate back (fallback if server doesn't respond)
       if (opts?.navigateBack !== false) {
@@ -519,6 +575,10 @@ const LiveScreen = ({ navigation, route }: any) => {
       // Fallback - try to release engine and leave the screen
       destroyAgoraEngine();
       cleanupSocketListeners();
+      if (opts?.resetToFeed) {
+        resetToFeedHome();
+        return;
+      }
       if (opts?.navigateBack !== false && navigation?.canGoBack?.()) navigation.goBack();
     }
   };
@@ -789,7 +849,7 @@ const LiveScreen = ({ navigation, route }: any) => {
     }
 
     // Treat leave-stream as a signal that the stream is no longer available
-    void leave({ navigateBack: true });
+    void leave({ navigateBack: true, resetToFeed: !isViewer });
   };
 
   const emojiMap = {
@@ -849,15 +909,15 @@ const LiveScreen = ({ navigation, route }: any) => {
     }
 
     if (message === 'Stream ended') {
-      void leave({ navigateBack: true });
+      void leave({ navigateBack: true, resetToFeed: !isViewer });
     } else if (message === 'Stream left successfully' && data?.users?.includes(user?._id)) {
       try {
-        void leave({ navigateBack: true });
+        void leave({ navigateBack: true, resetToFeed: !isViewer });
       } catch (error) {
         console.error('Error leaving the channel:', error);
       }
     } else {
-      void leave({ navigateBack: true });
+      void leave({ navigateBack: true, resetToFeed: !isViewer });
     }
   };
   // const leaveStream = async () => {
@@ -1480,7 +1540,7 @@ const LiveScreen = ({ navigation, route }: any) => {
           buttonText="Cancel"
           buttonText1="End"
           onPressButton={() => setIsGoLiveModal(false)}
-          onPressButton1={() => leave()}
+          onPressButton1={() => leave({ resetToFeed: true })}
           buttonColor1="#FF3B30"
         />
         <GoliveModal

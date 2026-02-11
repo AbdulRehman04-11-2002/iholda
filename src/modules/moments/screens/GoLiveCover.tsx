@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import * as Permissions from 'react-native-permissions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
 import { height, width } from '../../../utils/helpers';
@@ -27,7 +27,6 @@ import {
 } from 'react-native-vision-camera';
 import MeetupAndJobButtons from '../components/MeetupAndJobButtons';
 import PostCameraTabItem from '../components/PostCameraTabItem';
-import { MomentsStackParamList } from '../MomentsStackNavigator';
 import usePickImageAndUpload from '../../../hooks/usePickImage';
 import { useSelfieActions } from '../hooks/useSelfieActions';
 import { useDispatch, useSelector } from 'react-redux';
@@ -36,7 +35,6 @@ import { addMoment, resetState } from '../../../store/moments/momentsSlice';
 import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import mime from 'mime';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 
 const getCheckPermissionPromise = async () => {
@@ -79,7 +77,7 @@ async function hasPermission() {
   }
 }
 
-const GoLiveCover = ({ route }: any) => {
+const GoLiveCover = ({ route, navigation }: any) => {
   const { liveTextValue, sellLive, menuID, menuId } = route?.params;
   const cameraPermission = useCameraPermission();
   const microphonePermission = useMicrophonePermission();
@@ -89,12 +87,11 @@ const GoLiveCover = ({ route }: any) => {
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Photo');
-  const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
+  const isFocused = useIsFocused();
   const { bottom } = useSafeAreaInsets();
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
-  const { pickImage, pickedImage, pickingLoading, setPickedImage, captureImageFromCamera } =
-    usePickImageAndUpload();
+  const { pickImage, pickedImage, pickingLoading, setPickedImage } = usePickImageAndUpload();
   console.log('🚀 ~ GoLiveCover ~ pickImage:', pickImage);
   const format = useCameraFormat(device, [{ fps: 30 }]);
   const hasMicrophonePermission = useMemo(
@@ -119,13 +116,17 @@ const GoLiveCover = ({ route }: any) => {
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
     setCameraType((prevType: string) => (prevType === 'front' ? 'back' : 'front'));
-  }, []);
+  }, [isFocused]);
 
   useEffect(() => {
-    if (!isActive) {
+    if (!isActive && isFocused) {
       setIsActive(true);
     }
-  }, [isActive]);
+  }, [isActive, isFocused]);
+
+  useEffect(() => {
+    setIsActive(isFocused);
+  }, [isFocused]);
 
   const getLastMediaFromGallery = async () => {
     if (!(await hasPermission())) {
@@ -170,10 +171,18 @@ const GoLiveCover = ({ route }: any) => {
   useEffect(() => {
     if (!pickedImage) return;
 
-    navigate('GoLive', { imageUri: pickedImage?.uri, liveTextValue, sellLive, menuID, menuId });
+    // Use replace so this camera screen is removed from stack and releases camera resources.
+    setIsActive(false);
+    navigation.replace('GoLive', {
+      imageUri: pickedImage?.uri,
+      liveTextValue,
+      sellLive,
+      menuID,
+      menuId,
+    });
 
     // handleProceed();
-  }, [pickedImage, dispatch]);
+  }, [pickedImage, dispatch, navigation, liveTextValue, sellLive, menuID, menuId]);
 
   const getPermissions = useCallback(async () => {
     if (!cameraPermission.hasPermission) {
@@ -203,7 +212,7 @@ const GoLiveCover = ({ route }: any) => {
       if (nextAppState === 'background') {
         setIsActive(false);
       } else if (nextAppState === 'active') {
-        setIsActive(true);
+        setIsActive(isFocused);
       }
     });
 
@@ -211,22 +220,29 @@ const GoLiveCover = ({ route }: any) => {
       subscription.remove();
     };
   }, []);
-  const takeShot = async cb => {
+  const takeShot = async () => {
+    setLoading(true);
     try {
-      console.log('Photo');
       const photo = await cameraRef?.current?.takePhoto({});
-      if (!photo) {
-        setLoading(false);
-        return;
-      }
-      const base64 = await RNFS.readFile(photo.path, 'base64');
-      console.log(photo, 'photo');
-      if (cb) cb();
-      setPickedImage;
+      if (!photo) return;
 
-      setLoading(false);
+      const rawPath = photo.path || '';
+      const filePath = rawPath.startsWith('file://') ? rawPath.replace('file://', '') : rawPath;
+      const base64 = await RNFS.readFile(filePath, 'base64');
+      const normalizedUri = rawPath.startsWith('file://') ? rawPath : `file://${rawPath}`;
+      const extension = filePath.split('.').pop()?.toLowerCase();
+      const format = extension === 'png' ? 'png' : extension === 'webp' ? 'webp' : 'jpg';
+      const mimeType = format === 'jpg' ? 'image/jpeg' : `image/${format}`;
+
+      setPickedImage({
+        uri: normalizedUri,
+        base64: `data:${mimeType};base64,${base64}`,
+        format,
+        type: mimeType,
+      });
     } catch (error) {
       console.error('Error taking photo:', error);
+    } finally {
       setLoading(false);
     }
   };
@@ -238,7 +254,7 @@ const GoLiveCover = ({ route }: any) => {
           <View style={StyleSheet.absoluteFill}>
             <Camera
               device={device}
-              isActive={isActive}
+              isActive={isActive && isFocused}
               video={true}
               photo={true}
               format={Platform.OS === 'ios' ? undefined : format}
@@ -335,9 +351,8 @@ const GoLiveCover = ({ route }: any) => {
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
                 onPress={() => {
-                  // if (postType === 'Photo') setLoading(true);
                   if (postType === 'Photo' || postType === 'Video') {
-                    captureImageFromCamera();
+                    takeShot();
                   }
                 }}>
                 <View
@@ -354,7 +369,7 @@ const GoLiveCover = ({ route }: any) => {
                   {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
-              <TouchableOpacity onPress={() => pickImage('mixed')} className="items-center">
+              <TouchableOpacity onPress={() => pickImage('photo')} className="items-center">
                 {lastMedia && (
                   <View
                     style={{

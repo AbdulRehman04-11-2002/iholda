@@ -98,7 +98,7 @@ const normalizeStock = (stock: unknown): number | undefined => {
 };
 
 export const ProductDetailsModal = ({ route }) => {
-  const { productId } = route?.params;
+  const { productId, liveSellerId } = route?.params || {};
   const user = useSelector(userSelector);
   const dispatch = useDispatch();
   console.log(productId, 'prId');
@@ -303,11 +303,11 @@ export const ProductDetailsModal = ({ route }) => {
     const data = {
       channel: chanelName,
       menuId: selectedVariant?._id,
-      liveSeller: true,
+      liveSeller: liveSellerId,
       shopId,
       quantity,
       paymentMethod,
-      deliveryAddress,
+      deliveryAddress: 'abc',
       deliveredTo: localSelectedUser?._id,
       totalAmount: selectedVariant?.price * quantity,
     };

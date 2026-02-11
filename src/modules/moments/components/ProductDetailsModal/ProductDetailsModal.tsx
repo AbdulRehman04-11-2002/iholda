@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Text,
   TouchableOpacity,
@@ -22,12 +22,11 @@ import {
   SMALL_CUP,
   XL_CUP,
 } from '../../../../../assets';
-import { channelName, SPACING } from '../../../../utils/constants';
+import { SPACING } from '../../../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
 import PillBtn from '../PillBtn';
-import { calculateDiagonal, sH, sW, width } from '../../../../utils/helpers';
+import { calculateDiagonal, sW } from '../../../../utils/helpers';
 import { useDispatch, useSelector } from 'react-redux';
-import { addToCart } from '../../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import socketService from '../../../../services/client/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
@@ -37,6 +36,11 @@ import {
   useRemoveFromWishListMutation,
 } from '../../../../services/products/products.mutation';
 import { SOCKET_EVENTS, socketEvent } from '../../../../services/socket/events';
+import { RootState } from '../../../../store/store';
+import {
+  clearLiveOrderDraft,
+  setLiveOrderDraftProduct,
+} from '../../../../store/shopping/checkoutslice';
 
 interface Variant {
   _id: string;
@@ -44,30 +48,59 @@ interface Variant {
   size: string;
   price: number;
   stock: number;
+  image?: string[];
+}
+
+interface WishlistItem {
+  _id: string;
+  product: string;
+}
+
+interface ProductShop {
+  _id: string;
+  name?: string;
+  coverImage?: string;
+}
+
+interface ProductDetails {
+  _id: string;
+  name?: string;
+  description?: string;
+  shop?: string | ProductShop;
+  images?: string[];
+  measurementTypeUnit?: string;
+  sharedBy?: string[];
+  bookmarkedBy?: string[];
+}
+
+interface ProductDetailPayload {
+  product: ProductDetails | null;
+  variants: Variant[];
+  wishlist: WishlistItem[];
+  join2save?: {
+    discount?: number;
+    isValid?: boolean;
+    validDuration?: string;
+  } | null;
 }
 
 export const ProductDetailsModal = ({ route }) => {
   const { productId } = route?.params;
   const user = useSelector(userSelector);
+  const dispatch = useDispatch();
   console.log(productId, 'prId');
   const [orderSuccessModal, setOrderSuccessModal] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [localSelectedUser, setLocalSelectedUser] = useState();
-  const [deliveryAddress, setDeliveryAddress] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState(null);
   const [chanelName, setchannelName] = useState(null);
+  const liveOrderDraft = useSelector((state: RootState) => state.checkout.liveOrderDraft);
+  const localSelectedUser = liveOrderDraft?.selectedUser;
+  const deliveryAddress = liveOrderDraft?.deliveryAddress;
+  const paymentMethod = liveOrderDraft?.paymentMethod;
   const navigation = useNavigation();
-  const dispatch = useDispatch();
   const addToWishlistMutation = useAddToWishListMutation();
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
-  useEffect(() => {
-    if (route?.params?.localSelectedUser) {
-      console.log(localSelectedUser, 'loccc');
-      setLocalSelectedUser(route?.params?.localSelectedUser);
-    }
-  }, [route.params?.localSelectedUser]);
 
   useEffect(() => {
     if (route?.params?.channelName) {
@@ -75,18 +108,16 @@ export const ProductDetailsModal = ({ route }) => {
       setchannelName(route?.params?.channelName);
     }
   }, [route?.params?.channelName]);
-  useEffect(() => {
-    // Handle incoming delivery address data
-    if (route?.params?.deliveryAddress) {
-      setDeliveryAddress(route.params.deliveryAddress);
-    }
-  }, [route.params?.deliveryAddress]);
 
   useEffect(() => {
-    if (route?.params?.selectedMethod) {
-      setPaymentMethod(route?.params?.selectedMethod);
-    }
-  }, [route?.params?.selectedMethod]);
+    dispatch(setLiveOrderDraftProduct(productId ?? null));
+  }, [dispatch, productId]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearLiveOrderDraft());
+    };
+  }, [dispatch]);
 
   // Fetch product details using React Query
   const {
@@ -99,12 +130,44 @@ export const ProductDetailsModal = ({ route }) => {
     gcTime: 0,
   });
 
+  const normalizedProductData = useMemo<ProductDetailPayload>(() => {
+    const payload: any = productData;
+    const data = payload?.data ?? payload ?? {};
+    return {
+      product: data?.product ?? null,
+      variants: Array.isArray(data?.variants) ? data.variants : [],
+      wishlist: Array.isArray(data?.wishlist) ? data.wishlist : [],
+      join2save: data?.join2save ?? null,
+    };
+  }, [productData]);
+
+  const shopId = useMemo(() => {
+    const shop = normalizedProductData?.product?.shop;
+    if (!shop) return undefined;
+    return typeof shop === 'string' ? shop : shop._id;
+  }, [normalizedProductData?.product?.shop]);
+
+  const shareCount = normalizedProductData?.product?.sharedBy?.length ?? 0;
+  const bookmarkCount = normalizedProductData?.product?.bookmarkedBy?.length ?? 0;
+  const wishlistCount = normalizedProductData?.wishlist?.length ?? 0;
+
   // Default to first variant when product loads (React Query v5 has no `onSuccess` on queries)
   useEffect(() => {
-    if (selectedVariant) return;
-    const firstVariant = productData?.variants?.[0];
-    if (firstVariant) setSelectedVariant(firstVariant);
-  }, [productData?.variants, selectedVariant]);
+    const variants = normalizedProductData?.variants ?? [];
+    if (!variants.length) {
+      setSelectedVariant(null);
+      setQuantity(1);
+      return;
+    }
+
+    const selectedStillExists = selectedVariant
+      ? variants.some(variant => variant?._id === selectedVariant?._id)
+      : false;
+    if (!selectedVariant || !selectedStillExists) {
+      setSelectedVariant(variants[0]);
+      setQuantity(1);
+    }
+  }, [normalizedProductData?.variants, selectedVariant?._id, productId]);
 
   const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
 
@@ -121,18 +184,21 @@ export const ProductDetailsModal = ({ route }) => {
 
   // Sync isWishlist from product data when selectedVariant changes
   useEffect(() => {
-    if (productData?.wishlist && selectedVariant) {
-      const isInWishlist = productData.wishlist.some(
-        (item: { product: string }) => item.product === selectedVariant._id
+    if (selectedVariant) {
+      const isInWishlist = normalizedProductData.wishlist.some(
+        (item: WishlistItem) => item.product === selectedVariant._id
       );
       setIsWishlist(isInWishlist);
+    } else {
+      setIsWishlist(false);
     }
-  }, [productData?.wishlist, selectedVariant?._id]);
+  }, [normalizedProductData?.wishlist, selectedVariant?._id]);
 
   const handleOrderSuccess = useCallback((data: any) => {
     console.log(data, 'orderrrr');
     setOrderSuccessModal(true);
-  }, []);
+    dispatch(clearLiveOrderDraft());
+  }, [dispatch]);
 
   useEffect(() => {
     if (!chanelName) return undefined;
@@ -147,8 +213,8 @@ export const ProductDetailsModal = ({ route }) => {
       return;
     }
     try {
-      const wishlistItem = productData?.wishlist?.find(
-        (item: { product: string }) => item.product === selectedVariant._id
+      const wishlistItem = normalizedProductData?.wishlist?.find(
+        (item: WishlistItem) => item.product === selectedVariant._id
       );
       const isInWishlist = !!wishlistItem;
       if (isInWishlist && wishlistItem) {
@@ -207,14 +273,22 @@ export const ProductDetailsModal = ({ route }) => {
       toast.error('Please Select Payment Method');
       return;
     }
+    if (!shopId) {
+      toast.error('Shop information is missing for this product');
+      return;
+    }
+    if (!chanelName) {
+      toast.error('Live channel is unavailable. Please re-open this product and try again.');
+      return;
+    }
     console.log(chanelName, 'cnl');
     console.log(selectedVariant, 'varData');
-    console.log(productData, 'prodData');
+    console.log(normalizedProductData, 'prodData');
     const data = {
       channel: chanelName,
       menuId: selectedVariant?._id,
       liveSeller: true,
-      shopId: productData?.product?.shop,
+      shopId,
       quantity,
       paymentMethod,
       deliveryAddress,
@@ -240,13 +314,21 @@ export const ProductDetailsModal = ({ route }) => {
     if (quantity > 1) setQuantity(prev => prev - 1);
   };
 
-  // Generate images array for slider from product data
-  const productImages = productData?.product?.images || [];
-  // If no images are available, use placeholder
-  const images =
-    productImages.length > 0
-      ? productImages.map((img: string) => img)
-      : ['https://picsum.photos/200', 'https://picsum.photos/200'];
+  const images = useMemo(() => {
+    const selectedVariantImages = Array.isArray(selectedVariant?.image) ? selectedVariant.image : [];
+    const allVariantImages = normalizedProductData.variants.flatMap(variant =>
+      Array.isArray(variant?.image) ? variant.image : []
+    );
+    const productImages = Array.isArray(normalizedProductData?.product?.images)
+      ? normalizedProductData.product.images
+      : [];
+
+    const merged = [...selectedVariantImages, ...allVariantImages, ...productImages].filter(
+      (img): img is string => typeof img === 'string' && img.length > 0
+    );
+    const uniqueImages = Array.from(new Set(merged));
+    return uniqueImages.length > 0 ? uniqueImages : ['https://picsum.photos/200'];
+  }, [selectedVariant?.image, normalizedProductData?.variants, normalizedProductData?.product?.images]);
 
   return (
     <View style={styles.modal}>
@@ -269,13 +351,22 @@ export const ProductDetailsModal = ({ route }) => {
                 images={images}
                 onWishlistPress={handleWishlist}
                 isWishlist={isWishlist}
+                shareCount={shareCount}
+                bookmarkCount={bookmarkCount}
+                wishlistCount={wishlistCount}
               />
               <ProductTitle
-                name={productData?.product?.name || 'Product Name'}
+                name={normalizedProductData?.product?.name || 'Product Name'}
                 price={selectedVariant?.price || 0}
               />
+              {normalizedProductData?.join2save?.isValid && (
+                <Join2SaveBanner
+                  discount={normalizedProductData?.join2save?.discount}
+                  validDuration={normalizedProductData?.join2save?.validDuration}
+                />
+              )}
               <Description
-                description={productData?.product?.description || 'No description available'}
+                description={normalizedProductData?.product?.description || 'No description available'}
                 quantity={quantity}
                 onIncrement={handleIncrementQuantity}
                 onDecrement={handleDecrementQuantity}
@@ -283,8 +374,9 @@ export const ProductDetailsModal = ({ route }) => {
               />
               <SeperatorLine />
               <Measurment
-                variants={productData?.variants || []}
+                variants={normalizedProductData?.variants || []}
                 selectedVariant={selectedVariant}
+                measurementTypeUnit={normalizedProductData?.product?.measurementTypeUnit}
                 onSelectVariant={variant => {
                   setSelectedVariant(variant);
                   // Reset quantity when changing variants
@@ -385,10 +477,16 @@ const ProductImage = ({
   images,
   onWishlistPress,
   isWishlist,
+  shareCount,
+  bookmarkCount,
+  wishlistCount,
 }: {
   images: string[];
   onWishlistPress?: () => void;
   isWishlist?: boolean;
+  shareCount?: number;
+  bookmarkCount?: number;
+  wishlistCount?: number;
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -436,10 +534,44 @@ const ProductImage = ({
           bottom: SPACING,
         }}
       >
-        <Icon imgSrc={PRODUCT_SHARE} text={'14'} onPress={() => {}} />
-        <Icon imgSrc={PRODUCT_HEART} text={'14'} onPress={onWishlistPress ?? (() => {})} />
-        <Icon imgSrc={PRODUCT_BOOKMARK} text={'14'} onPress={() => {}} />
+        <Icon imgSrc={PRODUCT_SHARE} text={`${shareCount ?? 0}`} onPress={() => {}} />
+        <Icon
+          imgSrc={PRODUCT_HEART}
+          text={isWishlist ? 'Saved' : `${wishlistCount ?? 0}`}
+          onPress={onWishlistPress ?? (() => {})}
+        />
+        <Icon imgSrc={PRODUCT_BOOKMARK} text={`${bookmarkCount ?? 0}`} onPress={() => {}} />
       </View>
+    </View>
+  );
+};
+
+const Join2SaveBanner = ({
+  discount,
+  validDuration,
+}: {
+  discount?: number;
+  validDuration?: string;
+}) => {
+  const validityText = useMemo(() => {
+    if (!validDuration) return 'Limited-time offer';
+    const expiry = new Date(validDuration);
+    if (Number.isNaN(expiry.getTime())) return 'Limited-time offer';
+    return `Valid till ${expiry.toLocaleString()}`;
+  }, [validDuration]);
+
+  return (
+    <View
+      style={{
+        backgroundColor: '#035244',
+        paddingVertical: SPACING / 2,
+        paddingHorizontal: SPACING / 2,
+      }}
+    >
+      <Text style={{ color: '#FFD000', fontWeight: '700' }}>
+        Join2Save {typeof discount === 'number' ? `${discount}%` : ''}
+      </Text>
+      <Text style={{ color: '#E9E9E9', fontSize: 12, marginTop: 2 }}>{validityText}</Text>
     </View>
   );
 };
@@ -539,10 +671,12 @@ const Description = ({
 const Measurment = ({
   variants,
   selectedVariant,
+  measurementTypeUnit,
   onSelectVariant,
 }: {
   variants: any[];
   selectedVariant: any;
+  measurementTypeUnit?: string;
   onSelectVariant: (variant: any) => void;
 }) => {
   const [diagonal, setDiagonal] = useState(0);
@@ -561,14 +695,16 @@ const Measurment = ({
   const sizeItems = uniqueSizes.map(size => {
     const variantsWithSize = variants.filter(v => v.size === size);
     const hasStock = variantsWithSize.some(v => v.stock > 0);
-    const firstLetter = size.charAt(0).toUpperCase();
 
     return {
       size: size, // Full size name (e.g., "medium")
-      display: firstLetter, // First letter for display (e.g., "M")
+      display: size, // Keep exact backend size (e.g., "100g")
       available: hasStock, // Available if any variant of this size has stock > 0
     };
   });
+
+  const selectedSizeLabel = String(selectedVariant?.size ?? '').toLowerCase();
+  const hasCupSizeGuide = ['small', 'medium', 'large', 'extra-large'].includes(selectedSizeLabel);
 
   const handleSetSizeModalDetails = () => {
     if (!selectedVariant) return;
@@ -582,7 +718,7 @@ const Measurment = ({
     };
 
     // Set the appropriate image and text based on selected size
-    switch (selectedVariant.size) {
+    switch (selectedSizeLabel) {
       case 'small':
         obj.heading = 'Small cup Size guide';
         obj.imageSrc = SMALL_CUP;
@@ -641,14 +777,18 @@ const Measurment = ({
       }}
     >
       <View className="flex-row content-center items-center">
-        <PillSectionTitle title="Measurement" />
-        <TouchableOpacity
-          style={{ marginBottom: SPACING / 2, padding: 2 }}
-          className={`bg-[#0D99FF] rounded-3xl ml-2`}
-          onPress={handleSetSizeModalDetails}
-        >
-          <AntDesign name="exclamation" size={15} color="#fff" />
-        </TouchableOpacity>
+        <PillSectionTitle
+          title={measurementTypeUnit ? `Measurement (${measurementTypeUnit})` : 'Measurement'}
+        />
+        {hasCupSizeGuide && (
+          <TouchableOpacity
+            style={{ marginBottom: SPACING / 2, padding: 2 }}
+            className={`bg-[#0D99FF] rounded-3xl ml-2`}
+            onPress={handleSetSizeModalDetails}
+          >
+            <AntDesign name="exclamation" size={15} color="#fff" />
+          </TouchableOpacity>
+        )}
       </View>
 
       <View
@@ -669,7 +809,7 @@ const Measurment = ({
               borderRadius: 8,
               padding: SPACING / 3,
               marginRight: SPACING / 3,
-              minWidth: SPACING * 2,
+              minWidth: SPACING * 2.8,
               alignContent: 'center',
               alignItems: 'center',
               backgroundColor: selectedVariant?.size === item.size ? '#30C04F' : 'transparent',
@@ -680,7 +820,9 @@ const Measurment = ({
               setDiagonal(calculateDiagonal(width, height));
             }}
           >
-            <Text>{item.display}</Text>
+            <Text numberOfLines={1} style={{ maxWidth: 70 }}>
+              {item.display}
+            </Text>
             {!item.available && (
               <View
                 style={{

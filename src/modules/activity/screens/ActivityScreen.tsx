@@ -170,8 +170,6 @@ const ActivityScreen = () => {
 
       // Initial fetch
       socketService.emit(SOCKET_EVENTS.GET_LIVE_STREAMS, { userId: user?._id, page: 1, limit: 10 });
-
-      // Set up event listener
       socketService.on(SOCKET_EVENTS.GET_LIVE_STREAMS, handleLiveStreams);
     }
 
@@ -547,7 +545,7 @@ const ActivityScreen = () => {
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                     onPress={() => {
                       const stream = liveStreamData.find(
-                        (s: any) => s?.createdBy?._id === item?.sender?._id,
+                        (s: any) => s?.createdBy?._id === item?.sender?._id
                       );
                       if (stream) {
                         isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
@@ -568,7 +566,7 @@ const ActivityScreen = () => {
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                     onPress={() => {
                       const stream = liveStreamData.find(
-                        (s: any) => s?.createdBy?._id === item?.sender?._id,
+                        (s: any) => s?.createdBy?._id === item?.sender?._id
                       );
                       if (stream) {
                         isViewerLive(stream.channelName, stream.streamToken, stream.streamType);

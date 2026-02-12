@@ -63,6 +63,8 @@ const UnifiedLiveScreenContent = ({
   const menus = restaurantMenuPayload?.data?.products || [];
   const fallbackViewerCount = (state.users?.length || 0) + (state.cohosts?.length || 0);
   const liveViewerCount = state.viewerCount ?? fallbackViewerCount;
+  const hostIdForCatalog =
+    state.host?._id ?? state.host?.user?._id ?? state.host?.id ?? state.host?.createdBy ?? null;
 
   const handleClose = () => {
     if (state.isViewer) {
@@ -122,6 +124,7 @@ const UnifiedLiveScreenContent = ({
           host={state.host}
           cohosts={state.cohosts}
           userId={user?._id}
+          onDoubleTap={state.isViewer && state.isJoined ? actions.sendLike : undefined}
           onSelectRemoteUser={actions.setSelectedRemoteUser}
           onPromptRemoveGuest={(guest: any) => {
             actions.setRemoveGuestId(guest);
@@ -173,8 +176,15 @@ const UnifiedLiveScreenContent = ({
       modeContent={
         mode === 'sell' && (
           <SellLiveShell
+            menus={state.menus}
             highlightedItem={state.highlightedItem}
+            isViewer={state.isViewer}
+            inputFocused={state.inputFocused}
             onOpenFoodProduct={sellControls.openFoodProduct}
+            onOpenProduct={(productId: string) => {
+              if (!productId || !hostIdForCatalog) return;
+              navigateToProductDetails(productId, String(hostIdForCatalog));
+            }}
           />
         )
       }

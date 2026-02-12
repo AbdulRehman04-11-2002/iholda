@@ -649,26 +649,30 @@ export const useLiveSessionCore = ({
   const handleDisplayMenu = useCallback(
     (payload: any) => {
       if (!capabilities.catalog) return;
+      if (!isPayloadForCurrentChannel(payload)) return;
       dispatch({ type: 'SET_MENUS', payload: payload?.menuItems?.products || [] });
     },
-    [capabilities.catalog, dispatch]
+    [capabilities.catalog, dispatch, isPayloadForCurrentChannel]
   );
 
   const handleMenuUpdate = useCallback(
     (payload: any) => {
       if (!capabilities.catalog) return;
+      if (!isPayloadForCurrentChannel(payload)) return;
       dispatch({ type: 'SET_MENUS', payload: payload?.menu?.products || [] });
     },
-    [capabilities.catalog, dispatch]
+    [capabilities.catalog, dispatch, isPayloadForCurrentChannel]
   );
 
   const handleHighlightMenu = useCallback(
     (payload: any) => {
       if (!capabilities.catalog) return;
-      const highlighted = payload?.menu?._id ?? payload?.menu ?? null;
+      if (!isPayloadForCurrentChannel(payload)) return;
+      const highlighted =
+        payload?.menu?._id ?? payload?.menu ?? payload?.menuId ?? payload?.highlightMenuId ?? null;
       dispatch({ type: 'SET_HIGHLIGHT_MENU', payload: highlighted });
     },
-    [capabilities.catalog, dispatch]
+    [capabilities.catalog, dispatch, isPayloadForCurrentChannel]
   );
 
   const handlePendingRequests = useCallback(
@@ -762,6 +766,7 @@ export const useLiveSessionCore = ({
       { event: SOCKET_EVENTS.LIKE_STREAM, handler: applyLikePayload },
       { event: socketEvent.likeStreamForChannel(channelName), handler: applyLikePayload },
       { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: applyViewerCountPayload },
+      { event: SOCKET_EVENTS.EMOJI_STREAM, handler: handleEmojiStream },
       { event: socketEvent.emojiStreamForChannel(channelName), handler: handleEmojiStream },
     ];
 
@@ -777,6 +782,9 @@ export const useLiveSessionCore = ({
 
     if (capabilities.catalog) {
       listeners.push({ event: SOCKET_EVENTS.DISPLAY_MENU, handler: handleDisplayMenu });
+      listeners.push({ event: SOCKET_EVENTS.REMOVE_MENU, handler: handleMenuUpdate });
+      listeners.push({ event: SOCKET_EVENTS.ADD_MENU, handler: handleMenuUpdate });
+      listeners.push({ event: SOCKET_EVENTS.HIGHLIGHT_MENU, handler: handleHighlightMenu });
       listeners.push({ event: socketEvent.removeMenuForChannel(channelName), handler: handleMenuUpdate });
       listeners.push({ event: socketEvent.addMenuForChannel(channelName), handler: handleMenuUpdate });
       listeners.push({ event: socketEvent.highlightMenuForChannel(channelName), handler: handleHighlightMenu });
@@ -974,17 +982,21 @@ export const useLiveSessionCore = ({
   const highlightMenu = useCallback(
     (menuId?: string | null) => {
       if (!capabilities.catalog || !channelName || !menuId) return;
+      dispatch({ type: 'SET_HIGHLIGHT_MENU', payload: menuId });
       liveSocketGateway.emitHighlightMenu(channelName, menuId);
     },
-    [capabilities.catalog, channelName]
+    [capabilities.catalog, channelName, dispatch]
   );
 
   const removeMenu = useCallback(
     (menuId?: string | null) => {
       if (!capabilities.catalog || !channelName || !menuId) return;
+      if (stateRef.current.highlightMenuId === menuId) {
+        dispatch({ type: 'SET_HIGHLIGHT_MENU', payload: null });
+      }
       liveSocketGateway.emitRemoveMenu(channelName, menuId);
     },
-    [capabilities.catalog, channelName]
+    [capabilities.catalog, channelName, dispatch]
   );
 
   const placeOrder = useCallback(

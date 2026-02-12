@@ -44,6 +44,53 @@ export const LiveActivityPanel = ({
     return () => clearTimeout(timer);
   }, [latestEmojiEvent, onConsumeEmoji]);
 
+  const emojiControls = (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginTop: 8,
+        width: SCREEN_WIDTH * (2 / 3),
+      }}
+    >
+      {emojiButtons.map(item => (
+        <EmojiButton
+          key={item.emoji}
+          source={item.source}
+          emoji={item.emoji}
+          replayKey={latestEmojiEvent?.emoji === item.emoji ? latestEmojiEvent.at : null}
+          onSendEmoji={onSendEmoji}
+        />
+      ))}
+    </View>
+  );
+
+  const emojiReplayRail = (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: 0,
+        bottom: 0,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: SCREEN_WIDTH * (2 / 3),
+      }}
+    >
+      {emojiButtons.map(item => (
+        <EmojiButton
+          key={`replay-${item.emoji}`}
+          source={item.source}
+          emoji={item.emoji}
+          replayKey={latestEmojiEvent?.emoji === item.emoji ? latestEmojiEvent.at : null}
+          showButton={false}
+        />
+      ))}
+    </View>
+  );
+
   return (
     <View>
       <View style={{ width: SCREEN_WIDTH * (2 / 3), maxHeight: 260 }}>
@@ -68,27 +115,7 @@ export const LiveActivityPanel = ({
         />
       </View>
 
-      {isViewer ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: 8,
-            width: SCREEN_WIDTH * (2 / 3),
-          }}
-        >
-          {emojiButtons.map(item => (
-            <EmojiButton
-              key={item.emoji}
-              source={item.source}
-              emoji={item.emoji}
-              replayKey={latestEmojiEvent?.emoji === item.emoji ? latestEmojiEvent.at : null}
-              onSendEmoji={onSendEmoji}
-            />
-          ))}
-        </View>
-      ) : null}
+      {isViewer ? emojiControls : emojiReplayRail}
     </View>
   );
 };

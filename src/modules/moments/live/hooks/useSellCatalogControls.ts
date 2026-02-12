@@ -68,6 +68,7 @@ export const useSellCatalogControls = (coreActions?: SellCatalogCoreActions) => 
 
   const openFoodProduct = () => {
     if (!capabilities.catalog) return;
+    displayMenu();
     dispatch({ type: 'SET_MODAL', payload: { key: 'foodProduct', value: true } });
   };
 

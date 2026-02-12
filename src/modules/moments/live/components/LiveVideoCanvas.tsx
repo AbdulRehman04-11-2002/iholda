@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { RtcSurfaceView } from 'react-native-agora';
@@ -17,6 +17,7 @@ type LiveVideoCanvasProps = {
   host: any | null;
   cohosts: any[];
   userId?: string;
+  onDoubleTap?: () => void;
   onSelectRemoteUser: (remote: LiveRemoteUser | null) => void;
   onPromptRemoveGuest: (guest: any) => void;
 };
@@ -33,11 +34,28 @@ export const LiveVideoCanvas = ({
   host,
   cohosts,
   userId,
+  onDoubleTap,
   onSelectRemoteUser,
   onPromptRemoveGuest,
 }: LiveVideoCanvasProps) => {
+  const lastTapAtRef = useRef(0);
   const mainRemoteUser = selectedRemoteUser ?? (isViewer ? remoteUids[0] ?? null : null);
   const mainRemoteUid = mainRemoteUser?.uid;
+
+  const handleTouchEnd = useCallback(() => {
+    if (!onDoubleTap) {
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastTapAtRef.current <= 280) {
+      lastTapAtRef.current = 0;
+      onDoubleTap();
+      return;
+    }
+
+    lastTapAtRef.current = now;
+  }, [onDoubleTap]);
 
   const showMainCameraOff = useMemo(() => {
     if (!isJoined) return false;
@@ -63,7 +81,7 @@ export const LiveVideoCanvas = ({
   }, [cohosts, host]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
+    <View style={{ flex: 1, backgroundColor: '#000' }} onTouchEnd={handleTouchEnd}>
       {isJoined ? (
         <>
           {isViewer ? (

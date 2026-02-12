@@ -6,9 +6,16 @@ type EmojiButtonProps = {
   emoji: string;
   replayKey?: number | null;
   onSendEmoji?: (emoji: string) => void;
+  showButton?: boolean;
 };
 
-const EmojiButton = ({ source, emoji, replayKey, onSendEmoji }: EmojiButtonProps) => {
+const EmojiButton = ({
+  source,
+  emoji,
+  replayKey,
+  onSendEmoji,
+  showButton = true,
+}: EmojiButtonProps) => {
   const translateYAnim = useRef(new Animated.Value(0)).current;
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
@@ -53,15 +60,17 @@ const EmojiButton = ({ source, emoji, replayKey, onSendEmoji }: EmojiButtonProps
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        onPress={() => {
-          startAnimation();
-          onSendEmoji?.(emoji);
-        }}
-        style={styles.touchable}
-      >
-        <Image source={source} style={styles.staticImage} />
-      </TouchableOpacity>
+      {showButton ? (
+        <TouchableOpacity
+          onPress={() => {
+            startAnimation();
+            onSendEmoji?.(emoji);
+          }}
+          style={styles.touchable}
+        >
+          <Image source={source} style={styles.staticImage} />
+        </TouchableOpacity>
+      ) : null}
       {isAnimating ? (
         <Animated.View
           style={[

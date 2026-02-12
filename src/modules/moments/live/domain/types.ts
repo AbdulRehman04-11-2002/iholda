@@ -39,7 +39,6 @@ export type LiveOrderEvent = {
 
 export type LiveModalState = {
   liveRequest: boolean;
-  viewRanking: boolean;
   share: boolean;
   endLive: boolean;
   joinLive: boolean;

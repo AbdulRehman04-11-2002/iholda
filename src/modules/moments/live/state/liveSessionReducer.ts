@@ -23,7 +23,6 @@ export type LiveSessionAction =
 
 const initialModalState: LiveSessionRuntimeState['modals'] = {
   liveRequest: false,
-  viewRanking: false,
   share: false,
   endLive: false,
   joinLive: false,

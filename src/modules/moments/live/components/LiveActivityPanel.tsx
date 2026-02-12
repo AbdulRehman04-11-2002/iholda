@@ -16,13 +16,13 @@ type LiveActivityPanelProps = {
 };
 
 const emojiButtons = [
-  { source: require('../../../../assets/images/love.png'), emoji: 'heart_eyes' },
-  { source: require('../../../../assets/images/laugh.png'), emoji: 'rofl' },
-  { source: require('../../../../assets/images/fire.png'), emoji: 'fire' },
-  { source: require('../../../../assets/images/kiss.png'), emoji: 'kiss' },
-  { source: require('../../../../assets/images/sound.png'), emoji: 'mute' },
-  { source: require('../../../../assets/images/clap.png'), emoji: 'hands_up' },
-  { source: require('../../../../assets/images/heart.png'), emoji: 'heart_hands' },
+  { source: require('../../../../../assets/images/love.png'), emoji: 'heart_eyes' },
+  { source: require('../../../../../assets/images/laugh.png'), emoji: 'rofl' },
+  { source: require('../../../../../assets/images/fire.png'), emoji: 'fire' },
+  { source: require('../../../../../assets/images/kiss.png'), emoji: 'kiss' },
+  { source: require('../../../../../assets/images/sound.png'), emoji: 'mute' },
+  { source: require('../../../../../assets/images/clap.png'), emoji: 'hands_up' },
+  { source: require('../../../../../assets/images/heart.png'), emoji: 'heart_hands' },
 ];
 
 export const LiveActivityPanel = ({
@@ -69,7 +69,15 @@ export const LiveActivityPanel = ({
       </View>
 
       {isViewer ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, width: SCREEN_WIDTH * (2 / 3) }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: 8,
+            width: SCREEN_WIDTH * (2 / 3),
+          }}
+        >
           {emojiButtons.map(item => (
             <EmojiButton
               key={item.emoji}

@@ -1,11 +1,18 @@
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
+import Crown from '../../../../../assets/svg/crown.svg';
+import PlusSvg from '../../../../../assets/svg/WhiteBgPlus.svg';
+import ShoppingBag from '../../../../../assets/svg/ShoppingBag.svg';
+import Union from '../../../../../assets/svg/Union.svg';
+import Icons from '../../../../components/Icons';
 
 import { LiveMode } from '../domain/types';
 
 type LiveHeaderProps = {
   mode: LiveMode;
   host: any | null;
+  users?: any[];
+  cohosts?: any[];
   viewerCount: number;
   likeCount: number;
   isViewer: boolean;
@@ -17,6 +24,8 @@ type LiveHeaderProps = {
 export const LiveHeader = ({
   mode,
   host,
+  users = [],
+  cohosts = [],
   viewerCount,
   likeCount,
   isViewer,
@@ -24,45 +33,122 @@ export const LiveHeader = ({
   onFollow,
   onClose,
 }: LiveHeaderProps) => {
+  const participants = [...(users || []), ...(cohosts || [])].slice(0, 2);
+
   return (
     <View
       style={{
-        paddingTop: 44,
-        paddingHorizontal: 12,
-        paddingBottom: 10,
-        backgroundColor: 'rgba(0,0,0,0.25)',
+        paddingTop: 32,
+        paddingHorizontal: 20,
+        paddingBottom: 8,
+        backgroundColor: 'transparent',
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-          <Image
-            source={host?.photo ? { uri: host?.photo } : undefined}
-            style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#3f3f46' }}
-          />
-          <View style={{ marginLeft: 8, flex: 1 }}>
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12 }} numberOfLines={1}>
+        <View
+          style={{
+            minWidth: 120,
+            height: 36,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: '#FFFFFF',
+            borderRadius: 29,
+            paddingHorizontal: 6,
+            backgroundColor: '#000000',
+            flexShrink: 1,
+            marginRight: 8,
+          }}
+        >
+          <View>
+            <Image
+              source={host?.photo ? { uri: host.photo } : undefined}
+              style={{ width: 29, height: 29, borderRadius: 14.5, backgroundColor: '#3f3f46' }}
+            />
+            {isViewer && !followed ? (
+              <View style={{ position: 'absolute', bottom: -8, left: '30%' }}>
+                <PlusSvg />
+              </View>
+            ) : null}
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 6, flex: 1 }}>
+            <View style={{ marginRight: 4 }}>
+              <Crown />
+            </View>
+            <Text style={{ color: '#FFFFFF', fontSize: 10 }} numberOfLines={1}>
               {host?.userName || host?.name || (mode === 'sell' ? 'Sell Live' : 'Live')}
             </Text>
-            <Text style={{ color: '#d4d4d8', fontSize: 11 }}>
-              {viewerCount} viewers · {likeCount} likes
-            </Text>
           </View>
+
           {isViewer && !followed ? (
             <TouchableOpacity
               onPress={onFollow}
-              style={{ backgroundColor: '#52C3FF', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 }}
+              style={{
+                backgroundColor: '#52C3FF',
+                borderRadius: 24,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+                marginLeft: 6,
+              }}
             >
-              <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>Follow</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 8, fontWeight: '500' }}>Follow</Text>
             </TouchableOpacity>
           ) : null}
         </View>
 
-        <TouchableOpacity
-          onPress={onClose}
-          style={{ marginLeft: 10, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.15)' }}
-        >
-          <Text style={{ color: '#fff', fontWeight: '700' }}>Close</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {participants.map((item: any, index: number) => {
+              const photoUri = item?.user?.photo || item?.photo;
+              return (
+                <Image
+                  key={item?._id || item?.user?._id || `${index}`}
+                  source={photoUri ? { uri: photoUri } : undefined}
+                  style={{
+                    width: 25,
+                    height: 25,
+                    borderRadius: 12.5,
+                    backgroundColor: '#3f3f46',
+                    marginLeft: index > 0 ? 4 : 0,
+                  }}
+                />
+              );
+            })}
+          </View>
+
+          <TouchableOpacity
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 17,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: 'rgba(255,255,255,0.23)',
+              marginLeft: 8,
+            }}
+          >
+            <Text style={{ color: '#FFFFFF' }}>{viewerCount || 0}</Text>
+          </TouchableOpacity>
+
+          {mode === 'sell' && isViewer ? (
+            <View style={{ marginLeft: 8 }}>
+              <ShoppingBag />
+            </View>
+          ) : null}
+
+          <TouchableOpacity onPress={onClose} style={{ marginLeft: 8 }}>
+            <Icons.CrossIcon color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 8, paddingLeft: 8 }}>
+        <Union />
+        <Text style={{ color: '#FFFFFF', marginLeft: 4, fontSize: 13, fontWeight: '500' }}>
+          {likeCount || 0}
+        </Text>
       </View>
     </View>
   );

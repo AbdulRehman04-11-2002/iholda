@@ -1,11 +1,16 @@
 import React from 'react';
-import {
-  Keyboard,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+
+import { CommentsBubble, ShopIcon } from '../../../../../assets';
+import Inventory from '../../../../../assets/svg/Inventory.svg';
+import Live from '../../../../../assets/svg/Video.svg';
+import VideoOff from '../../../../../assets/svg/VideoLive.svg';
+import MicOff from '../../../../../assets/svg/Mic.svg';
+import Sales from '../../../../../assets/svg/Sales.svg';
+import SendIcon from '../../../../../assets/svg/sendIcon.svg';
+import Share from '../../../../../assets/svg/Share.svg';
 
 import { LiveMode } from '../domain/types';
 
@@ -55,40 +60,53 @@ export const LiveComposerBar = ({
   onOpenHighlightedProduct,
 }: LiveComposerBarProps) => {
   const isSell = mode === 'sell';
+  const showBottomActions = !inputFocused;
+  const canOpenHighlightedProduct = isSell && isViewer && hasHighlightedItem;
 
   return (
-    <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        {isViewer ? (
-          <TouchableOpacity
-            onPress={isSell ? onOpenHighlightedProduct : onOpenJoinLive}
-            style={{
-              backgroundColor: 'rgba(255,255,255,0.15)',
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: 999,
-            }}
-          >
-            <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>
-              {isSell ? (hasHighlightedItem ? 'Buy' : 'No Item') : 'Join'}
-            </Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={isSell ? onOpenSellBrowse : onOpenLiveRequest}
-            style={{
-              backgroundColor: 'rgba(255,255,255,0.15)',
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: 999,
-            }}
-          >
-            <Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>
-              {isSell ? 'Inventory' : 'Requests'}
-            </Text>
-          </TouchableOpacity>
-        )}
+    <View style={styles.row}>
+      <View style={[styles.leftActions, !showBottomActions && styles.sideHidden]}>
+        {showBottomActions ? (
+          isSell ? (
+            isViewer ? (
+              <TouchableOpacity
+                onPress={onOpenHighlightedProduct}
+                disabled={!canOpenHighlightedProduct}
+                style={[
+                  styles.verticalIconButton,
+                  !canOpenHighlightedProduct && styles.disabledIconButton,
+                ]}
+              >
+                <CommentsBubble width={30} height={30} />
+                <Text style={styles.smallLabel}>comment</Text>
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.sellHostActions}>
+                <TouchableOpacity onPress={onOpenSales} style={styles.verticalIconButton}>
+                  <Sales />
+                  <Text style={styles.smallLabel}>Sales</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={onOpenSellBrowse}
+                  style={[styles.verticalIconButton, styles.sellHostInventory]}
+                >
+                  <Inventory />
+                  <Text style={styles.smallLabel}>Inventory</Text>
+                </TouchableOpacity>
+              </View>
+            )
+          ) : (
+            <TouchableOpacity
+              onPress={isViewer ? onOpenJoinLive : onOpenLiveRequest}
+              style={styles.iconOnlyButton}
+            >
+              <Live />
+            </TouchableOpacity>
+          )
+        ) : null}
+      </View>
 
+      <View style={styles.inputWrapper}>
         <TextInput
           value={inputText}
           onChangeText={onChangeText}
@@ -100,83 +118,125 @@ export const LiveComposerBar = ({
           }}
           returnKeyType="done"
           placeholder="Write comment"
-          placeholderTextColor="#9CA3AF"
-          style={{
-            flex: 1,
-            borderWidth: 1,
-            borderColor: '#22c55e',
-            borderRadius: 999,
-            color: '#FFFFFF',
-            paddingHorizontal: 14,
-            paddingVertical: 11,
-            backgroundColor: 'rgba(0,0,0,0.35)',
-          }}
+          placeholderTextColor="gray"
+          style={styles.input}
         />
-
         {inputFocused ? (
-          <TouchableOpacity
-            onPress={onSendComment}
-            style={{
-              backgroundColor: '#16a34a',
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: 999,
-            }}
-          >
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 11 }}>Send</Text>
+          <TouchableOpacity onPress={onSendComment} style={styles.sendButton}>
+            <SendIcon />
           </TouchableOpacity>
         ) : null}
       </View>
 
-      {!inputFocused ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {!isViewer ? (
-              <TouchableOpacity
-                onPress={() => onOpenSales()}
-                style={{ backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 }}
-              >
-                <Text style={{ color: '#fff', fontSize: 11 }}>{isSell ? 'Sales' : 'Host'}</Text>
+      <View style={[styles.rightActions, !showBottomActions && styles.sideHidden]}>
+        {showBottomActions ? (
+          <>
+            {isSell && isViewer ? (
+              <TouchableOpacity onPress={onOpenBrowseItems} style={styles.iconOnlyButton}>
+                <ShopIcon width={30} height={30} />
               </TouchableOpacity>
             ) : null}
 
-            {isSell ? (
-              <TouchableOpacity
-                onPress={onOpenBrowseItems}
-                style={{ backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 }}
-              >
-                <Text style={{ color: '#fff', fontSize: 11 }}>Shop</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          <View style={{ flexDirection: 'row', gap: 8 }}>
             {!isViewer ? (
               <>
                 <TouchableOpacity
                   onPress={() => onToggleCamera(!isCameraEnabled)}
-                  style={{ backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 }}
+                  style={[styles.iconOnlyButton, styles.spacedRightIcon]}
                 >
-                  <Text style={{ color: '#fff', fontSize: 11 }}>{isCameraEnabled ? 'Cam On' : 'Cam Off'}</Text>
+                  {isCameraEnabled ? (
+                    <FontAwesome name="video-camera" color="#FFFFFF" size={32} />
+                  ) : (
+                    <VideoOff />
+                  )}
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => onToggleMic(!isMicEnabled)}
-                  style={{ backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 }}
+                  style={[styles.iconOnlyButton, styles.spacedRightIcon]}
                 >
-                  <Text style={{ color: '#fff', fontSize: 11 }}>{isMicEnabled ? 'Mic On' : 'Mic Off'}</Text>
+                  {isMicEnabled ? (
+                    <Ionicons name="mic-circle-outline" color="#FFFFFF" size={35} />
+                  ) : (
+                    <MicOff />
+                  )}
                 </TouchableOpacity>
               </>
             ) : null}
 
             <TouchableOpacity
               onPress={onOpenShare}
-              style={{ backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 }}
+              style={[styles.iconOnlyButton, styles.spacedRightIcon]}
             >
-              <Text style={{ color: '#fff', fontSize: 11 }}>Share</Text>
+              <Share />
             </TouchableOpacity>
-          </View>
-        </View>
-      ) : null}
+          </>
+        ) : null}
+      </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  leftActions: {
+    marginRight: 8,
+  },
+  rightActions: {
+    minWidth: 70,
+    marginLeft: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  sellHostActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  sellHostInventory: {
+    marginLeft: 10,
+  },
+  inputWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  input: {
+    color: '#C9CEDA',
+    borderWidth: 1,
+    borderColor: '#22c55e',
+    borderRadius: 999,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    backgroundColor: '#000000',
+  },
+  sendButton: {
+    position: 'absolute',
+    right: 16,
+  },
+  iconOnlyButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  spacedRightIcon: {
+    marginLeft: 8,
+  },
+  verticalIconButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  smallLabel: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: 2,
+    letterSpacing: -0.4,
+  },
+  disabledIconButton: {
+    opacity: 0.45,
+  },
+  sideHidden: {
+    minWidth: 0,
+    marginHorizontal: 0,
+  },
+});

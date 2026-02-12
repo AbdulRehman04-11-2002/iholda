@@ -16,7 +16,6 @@ import { LiveHeader } from '../components/LiveHeader';
 import { LiveVideoCanvas } from '../components/LiveVideoCanvas';
 import { LiveActivityPanel } from '../components/LiveActivityPanel';
 import { LiveComposerBar } from '../components/LiveComposerBar';
-import { CasualLiveShell } from '../components/mode/CasualLiveShell';
 import { SellLiveShell } from '../components/mode/SellLiveShell';
 import { SharedLiveModals } from '../components/modals/SharedLiveModals';
 import { CasualLiveModals } from '../components/modals/CasualLiveModals';
@@ -100,6 +99,8 @@ const UnifiedLiveScreenContent = ({
         <LiveHeader
           mode={mode}
           host={state.host}
+          users={state.users}
+          cohosts={state.cohosts}
           viewerCount={liveViewerCount}
           likeCount={state.likeCount || 0}
           isViewer={state.isViewer}
@@ -170,13 +171,11 @@ const UnifiedLiveScreenContent = ({
         />
       }
       modeContent={
-        mode === 'sell' ? (
+        mode === 'sell' && (
           <SellLiveShell
             highlightedItem={state.highlightedItem}
             onOpenFoodProduct={sellControls.openFoodProduct}
           />
-        ) : (
-          <CasualLiveShell cohostCount={state.cohosts?.length || 0} />
         )
       }
       modals={

@@ -11,7 +11,7 @@
     "test": "jest",
     "postinstall": "patch-package",
     "clean:worklets": "rm -rf node_modules/.cache /tmp/metro-* /tmp/haste-* 2>/dev/null; echo 'Caches cleared. Run: npm install && npm run start:clean'"
-  }, 
+  },
   "dependencies": {
     "@dr.pogodin/react-native-fs": "2.36.2",
     "@gorhom/bottom-sheet": "^5.2.8",

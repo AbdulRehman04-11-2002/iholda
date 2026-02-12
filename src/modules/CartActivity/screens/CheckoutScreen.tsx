@@ -4,7 +4,11 @@ import { useSelector, useDispatch } from 'react-redux';
 import Icon from 'react-native-vector-icons/Feather';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
-import { updateQuantity, removeFromCart, removeAllFromCart } from '../../../store/shopping/shoppingslice';
+import {
+  updateQuantity,
+  removeFromCart,
+  removeAllFromCart,
+} from '../../../store/shopping/shoppingslice';
 import {
   updateDirectPurchaseQuantity,
   removeDirectPurchaseItem,
@@ -117,6 +121,15 @@ const CheckoutScreen = ({ route }) => {
 
   // Calculate the final total
   const finalTotal = subtotal + deliveryFee - discount;
+  const paymentMethodLabels: Record<string, string> = {
+    cod: 'Cash on Delivery',
+    friend_pay: 'Friend Pay',
+    paystack: 'Paystack',
+    stripe: 'Stripe',
+  };
+  const paymentMethodLabel = paymentMethod
+    ? paymentMethodLabels[paymentMethod] || paymentMethod
+    : 'Not selected';
 
   // Effect to get user ID from route params
   useEffect(() => {
@@ -678,7 +691,7 @@ const CheckoutScreen = ({ route }) => {
                   <Icon name="chevron-right" size={20} className="mt-[1px]" />
                 </View>
               </View>
-              <Text className="text-gray-600">{paymentMethod}</Text>
+              <Text className="text-gray-600">{paymentMethodLabel}</Text>
             </TouchableOpacity>
 
             {/* Discount Code */}

@@ -30,13 +30,19 @@ import Icon from 'react-native-vector-icons/SimpleLineIcons';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
-import { setChannelName, setStreamRole, setStreamToken, setStreamType } from '../../../store/golive';
+import {
+  setChannelName,
+  setStreamRole,
+  setStreamToken,
+  setStreamType,
+} from '../../../store/golive';
 import Geolocation from 'react-native-geolocation-service';
 import { locationPermission } from '../../../utils/permissions';
 import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 import { toast } from 'sonner-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -624,7 +630,8 @@ const FeedMomentsSearchScreen = () => {
   };
 
   const getDataForCurrentTab = () => {
-    if (isRestaurantTab) return makePairs(filteredNearbyRestaurants.filter((item: any) => item != null));
+    if (isRestaurantTab)
+      return makePairs(filteredNearbyRestaurants.filter((item: any) => item != null));
     if (!data || !data.pages) return [];
 
     // Function to normalize and validate data items
@@ -695,7 +702,7 @@ const FeedMomentsSearchScreen = () => {
           </TouchableOpacity>
         </View>
         <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="px-2">
-          <Icon name="lock" size={25} />
+          <Ionicons name="cart-outline" size={28} color="#000" />
         </TouchableOpacity>
       </View>
 

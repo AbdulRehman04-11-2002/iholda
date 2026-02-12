@@ -7,9 +7,7 @@ import { RootState } from '../../../store/store';
 import { setPaymentMethod } from '../../../store/shopping/checkoutslice';
 const PaymentMethodScreen = () => {
   const dispatch = useDispatch();
-  const { 
-      paymentMethod, 
-    } = useSelector((state: RootState) => state.checkout);
+  const { paymentMethod } = useSelector((state: RootState) => state.checkout);
   const [selectedMethod, setSelectedMethod] = useState(paymentMethod);
   const navigation = useNavigation();
   const paymentMethods = [
@@ -22,12 +20,15 @@ const PaymentMethodScreen = () => {
   return (
     <View className="flex-1 bg-white">
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full ">
-        <TouchableOpacity onPress={() => {
+        <TouchableOpacity
+          onPress={() => {
             const paymentMethod = selectedMethod;
             navigation.navigate('CheckoutScreen', { paymentMethod });
-                                          }} className="pr-4 flex-row items-center absolute left-4 z-10">
+          }}
+          className="pr-4 flex-row items-center absolute left-4 z-10"
+        >
           <ArrowLeft size={28} name="chevron-left" />
-          <Text className='text-black text-[17px] mb-[1px] -ml-1'>Back</Text>
+          <Text className="text-black text-[17px] mb-[1px] -ml-1">Back</Text>
         </TouchableOpacity>
         <Text className="text-[18px] font-medium flex-1 text-center">Payment method</Text>
       </View>
@@ -49,16 +50,17 @@ const PaymentMethodScreen = () => {
                 } else {
                   // For other methods, just update the state without navigating away
                 }
-              }}>
+              }}
+            >
               <Text className="text-base">{method.label}</Text>
               <View
                 className={`h-6 w-6 items-center justify-center rounded-full border ${
                   selectedMethod === method.id ? '' : 'border border-gray-400'
-                }`}>
+                }`}
+              >
                 <View
-                  className={`${
-                    selectedMethod === method.id && `bg-black h-4 w-4 rounded-full`
-                  }`}></View>
+                  className={`${selectedMethod === method.id && `bg-black h-4 w-4 rounded-full`}`}
+                ></View>
               </View>
             </TouchableOpacity>
           ))}

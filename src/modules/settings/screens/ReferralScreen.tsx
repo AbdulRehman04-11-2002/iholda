@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Linking, Platform, ScrollView } from 'react-native';
-import Header from '../../../components/Header/Header';
+import { ScrollView } from 'react-native';
 import { View, Text, TouchableOpacity } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -10,7 +9,6 @@ import { FacebookIcon } from '../../../../assets/facebook';
 import { LinkIcon } from '../../../../assets/link';
 import { ReferralGiftIcon } from '../../../../assets/referralGift';
 import { useDispatch, useSelector } from 'react-redux';
-import { useFocusEffect } from '@react-navigation/native';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import Share from 'react-native-share';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -101,13 +99,6 @@ export const ReferralScreen = ({ navigation }) => {
         console.log(err);
       });
   };
-
-  useFocusEffect(
-    useCallback(() => {
-      inviteesQuery.refetch();
-      return undefined;
-    }, [inviteesQuery.refetch])
-  );
 
   const userData = useSelector(userSelector)?.user;
   return (

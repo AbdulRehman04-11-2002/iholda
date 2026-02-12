@@ -1,4 +1,4 @@
-import { FlatList, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
@@ -32,6 +32,9 @@ import { useFeedActions } from '../context/FeedActionsContext';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { socketEvent } from '../../../services/socket/events';
+import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
+import { setChannelName, setStreamRole, setStreamToken, setStreamType } from '../../../store/golive';
+import { toast } from 'sonner-native';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -103,6 +106,12 @@ type FeedItemViewProps = {
   isVisibleRechargeSheet: boolean;
   setIsVisibleRechargeSheet: React.Dispatch<React.SetStateAction<boolean>>;
   onCloseRechargeSheet: () => void;
+  isLiveStreamPost: boolean;
+  liveStreamCover: string;
+  liveStreamUsername: string;
+  liveStreamAvatar?: string | null;
+  onPressLiveStream: () => void;
+  isJoiningLive: boolean;
 };
 
 let timer: any = null;
@@ -194,6 +203,8 @@ const FeedItem = ({
   const bookmarkMutation = useFeedBookmarkMutation();
   const unbookmarkMutation = useFeedUnbookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
+  const agoraTokenMutation = useAgoraTokenMutation();
+  const [isJoiningLive, setIsJoiningLive] = useState(false);
 
   const countAllComments = (comments: any): number => {
     return comments.reduce((total, comment) => {
@@ -386,6 +397,69 @@ const FeedItem = ({
     });
   };
 
+  const streamMeta = dataAny?.liveStreamData;
+  const liveChannelName = post?.channelName ?? dataAny?.channelName ?? streamMeta?.channelName;
+  const liveStreamType = String(
+    post?.streamType ?? dataAny?.streamType ?? streamMeta?.streamType ?? 'casual'
+  ).toLowerCase();
+  const liveStreamToken = streamMeta?.streamToken;
+  const isLiveStreamPost = Boolean(
+    (post?.liveStream ?? dataAny?.liveStream) &&
+      liveChannelName &&
+      streamMeta?.isEnded !== true
+  );
+  const liveUser = post?.user ?? dataAny?.user ?? users?.[0]?.user;
+  const liveStreamUsername =
+    [liveUser?.userName, `${liveUser?.firstName ?? ''} ${liveUser?.lastName ?? ''}`.trim()].find(
+      value => Boolean(value && String(value).trim())
+    ) ?? 'username';
+  const liveStreamAvatar = liveUser?.photo ?? null;
+  const liveStreamCover =
+    media?.[0]?.mediaId ?? post?.thumbnail?.mediaId ?? dataAny?.thumbnail?.mediaId ?? sampleImage;
+
+  const onPressLiveStream = async () => {
+    if (!liveChannelName || isJoiningLive) {
+      if (!liveChannelName) {
+        toast.error('Error', { description: 'Invalid channel information' });
+      }
+      return;
+    }
+
+    setIsJoiningLive(true);
+    try {
+      if (liveStreamToken) {
+        dispatch(setStreamToken(liveStreamToken));
+      }
+      dispatch(setChannelName(liveChannelName));
+      dispatch(setStreamRole('subscriber'));
+      dispatch(setStreamType(liveStreamType));
+
+      const response: any = await agoraTokenMutation.mutateAsync({
+        channelName: liveChannelName,
+        role: 'subscriber',
+        userId: user?._id,
+      });
+
+      const token = response?.data?.token;
+      if (!token) {
+        toast.error('Error', { description: 'Unable to join livestream' });
+        return;
+      }
+
+      dispatch(setStreamToken(token));
+      navigate('UnifiedLiveScreen', {
+        mode: liveStreamType === 'sell' ? 'sell' : 'casual',
+        isViewer: true,
+        tokenOfAgora: token,
+        source: 'feed',
+      });
+    } catch (error) {
+      toast.error('Error', { description: 'Unable to join livestream' });
+    } finally {
+      setIsJoiningLive(false);
+    }
+  };
+
   return (
     <FeedItemView
       isProductPost={isProductPost ?? false}
@@ -451,6 +525,12 @@ const FeedItem = ({
       isVisibleRechargeSheet={isVisibleRechargeSheet}
       setIsVisibleRechargeSheet={setIsVisibleRechargeSheet}
       onCloseRechargeSheet={onClose}
+      isLiveStreamPost={isLiveStreamPost}
+      liveStreamCover={liveStreamCover}
+      liveStreamUsername={liveStreamUsername}
+      liveStreamAvatar={liveStreamAvatar}
+      onPressLiveStream={onPressLiveStream}
+      isJoiningLive={isJoiningLive}
     />
   );
 };
@@ -511,13 +591,19 @@ const FeedItemView = ({
   isVisibleRechargeSheet,
   setIsVisibleRechargeSheet,
   onCloseRechargeSheet,
+  isLiveStreamPost,
+  liveStreamCover,
+  liveStreamUsername,
+  liveStreamAvatar,
+  onPressLiveStream,
+  isJoiningLive,
 }: FeedItemViewProps) => {
   const isCurrentInList = isFocused && currentIndex === index;
   const actionBarBottomOffset = canGoBack ? 34 : 24;
 
   return (
     <>
-      {isProductPost && (
+      {isProductPost && !isLiveStreamPost && (
         <View className="absolute bottom-16 left-4 z-10 bg-green-600 rounded-lg px-2 py-1">
           <Text className="text-white font-bold">Join2save 50% with me</Text>
         </View>
@@ -530,10 +616,12 @@ const FeedItemView = ({
             matchedUserUsername={isMet ? username : undefined}
           />
         )}
-        <View className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]">
-          <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
-        </View>
-        {metCount ? (
+        {!isLiveStreamPost && (
+          <View className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]">
+            <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
+          </View>
+        )}
+        {!isLiveStreamPost && metCount ? (
           <View
             className="absolute z-20 flex-row self-center items-center right-8"
             style={{ top: units.vh * 20 }}
@@ -542,7 +630,49 @@ const FeedItemView = ({
           </View>
         ) : null}
 
-        {media.length === 0 ? (
+        {isLiveStreamPost ? (
+          <Pressable className="w-full h-full" onPress={onPressLiveStream}>
+            <Image resizeMode="cover" className="w-full h-full" source={{ uri: liveStreamCover }} />
+            <View
+              className="absolute inset-0"
+              style={{ backgroundColor: 'rgba(0, 0, 0, 0.2)' }}
+              pointerEvents="none"
+            />
+            <View className="absolute self-center bottom-36">
+              <Text
+                className="text-white text-[30px]"
+                style={{ textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 8 }}
+              >
+                Tap to enter live stream
+              </Text>
+            </View>
+            <View className="absolute left-4 bottom-4 items-start">
+              <View className="h-[52px] w-[52px] rounded-full border-2 border-white overflow-hidden bg-[#222]">
+                {liveStreamAvatar ? (
+                  <Image source={{ uri: liveStreamAvatar }} className="h-full w-full" />
+                ) : (
+                  <View className="h-full w-full items-center justify-center">
+                    <Text className="text-white text-base font-semibold">
+                      {liveStreamUsername?.charAt(0)?.toUpperCase() || 'U'}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <Text className="text-white text-[16px] mt-2" numberOfLines={1}>
+                {liveStreamUsername}
+              </Text>
+            </View>
+            <View className="absolute self-center bottom-8 bg-white rounded-full px-8 py-2 flex-row items-center">
+              <Text className="text-[#E10914] text-[36px] font-semibold leading-[38px]">Live</Text>
+              <View className="h-[10px] w-[10px] rounded-full bg-[#E10914] ml-2 mt-1" />
+            </View>
+            {isJoiningLive && (
+              <View className="absolute inset-0 items-center justify-center">
+                <ActivityIndicator size="large" color="#ffffff" />
+              </View>
+            )}
+          </Pressable>
+        ) : media.length === 0 ? (
           <Image resizeMode="cover" className="w-full h-full" source={{ uri: sampleImage }} />
         ) : (
           <View className="h-full ">
@@ -595,51 +725,55 @@ const FeedItemView = ({
           </View>
         )}
 
-        <Commentsui
-          postId={postId}
-          likes={likesCount}
-          useTabHeight={useTabHeight}
-          visible={commentModal}
-          setVisible={toggleCommentModal}
-          comments={comments}
-          commentsCount={totalCommentsCount}
-          data={commentData}
-          setData={setCommentData}
-        />
-        <FeedItemDetailsBar
-          loggedInUser={user}
-          users={users}
-          dispatch={dispatch}
-          userId1={userId1}
-          userId2={userId2}
-          navigate={navigate}
-          product={product}
-          rating={ratingData?.star ? ratingData?.star : rating}
-          restaurantData={restaurantData}
-          paddingBottom={canGoBack ? 30 : 12}
-          userFirst={userFirst}
-          userSecond={userSecond}
-          subText={subText}
-          caption={caption}
-          isOtherUserFollowed={isOtherUserFollowed}
-        />
-        <FeedItemActionBar
-          liked={liked}
-          bookmarked={bookmarked}
-          bookmarks={bookmarkCount}
-          shares={shares}
-          likes={likesCount}
-          rating={ratingData?.star ? ratingData?.star : rating}
-          isVisibleCardSheet={isVisibleCardSheet}
-          setIsVisibleCardSheet={setIsVisibleCardSheet}
-          comments={totalCommentsCount}
-          onPressPostOpts={onPressPostOpts}
-          onPressLike={onPressLike}
-          onPressShare={onPressShare}
-          onPressComment={toggleCommentModal}
-          onPressBookmark={onPressBookmark}
-          bottomOffset={actionBarBottomOffset}
-        />
+        {!isLiveStreamPost && (
+          <>
+            <Commentsui
+              postId={postId}
+              likes={likesCount}
+              useTabHeight={useTabHeight}
+              visible={commentModal}
+              setVisible={toggleCommentModal}
+              comments={comments}
+              commentsCount={totalCommentsCount}
+              data={commentData}
+              setData={setCommentData}
+            />
+            <FeedItemDetailsBar
+              loggedInUser={user}
+              users={users}
+              dispatch={dispatch}
+              userId1={userId1}
+              userId2={userId2}
+              navigate={navigate}
+              product={product}
+              rating={ratingData?.star ? ratingData?.star : rating}
+              restaurantData={restaurantData}
+              paddingBottom={canGoBack ? 30 : 12}
+              userFirst={userFirst}
+              userSecond={userSecond}
+              subText={subText}
+              caption={caption}
+              isOtherUserFollowed={isOtherUserFollowed}
+            />
+            <FeedItemActionBar
+              liked={liked}
+              bookmarked={bookmarked}
+              bookmarks={bookmarkCount}
+              shares={shares}
+              likes={likesCount}
+              rating={ratingData?.star ? ratingData?.star : rating}
+              isVisibleCardSheet={isVisibleCardSheet}
+              setIsVisibleCardSheet={setIsVisibleCardSheet}
+              comments={totalCommentsCount}
+              onPressPostOpts={onPressPostOpts}
+              onPressLike={onPressLike}
+              onPressShare={onPressShare}
+              onPressComment={toggleCommentModal}
+              onPressBookmark={onPressBookmark}
+              bottomOffset={actionBarBottomOffset}
+            />
+          </>
+        )}
       </View>
       {isVisibleCardSheet && (
         <CardSheet

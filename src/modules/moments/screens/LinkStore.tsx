@@ -1,11 +1,4 @@
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  FlatList,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Image, FlatList, StyleSheet } from 'react-native';
 import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { getImageLink } from '../helpers/imageHelpers';
@@ -35,21 +28,20 @@ const LinkStore = ({ navigation, route }: any) => {
                 <Image
                   style={styles.storeImage}
                   source={
-                    item?.photo?.mediaId
-                      ? { uri: getImageLink(item.photo.mediaId) }
+                    item?.coverImage
+                      ? { uri: item.coverImage }
                       : require('../../../../assets/images/business-avatar.png')
                   }
                 />
                 <View style={styles.cardTextWrap}>
-                  <Text
-                    className="font-semibold text-[16.33px] text-black"
-                    numberOfLines={1}>
+                  <Text className="font-semibold text-[16.33px] text-black" numberOfLines={1}>
                     {item?.name}
                   </Text>
                   <Text
                     style={styles.subtitle}
                     className="font-Regular text-[13.27px] text-black opacity-70"
-                    numberOfLines={1}>
+                    numberOfLines={1}
+                  >
                     {item?.address?.slice(0, 10)}
                     {item?.address && item?.businessType ? ' | ' : ''}
                     {item?.businessType}
@@ -58,12 +50,9 @@ const LinkStore = ({ navigation, route }: any) => {
               </View>
               <TouchableOpacity
                 style={styles.selectBtn}
-                onPress={() =>
-                  navigation.navigate('SelectItems', { menuID: item?._id })
-                }>
-                <Text className="font-Regular text-[13.27px] text-black">
-                  Select
-                </Text>
+                onPress={() => navigation.navigate('SelectItems', { menuID: item?._id })}
+              >
+                <Text className="font-Regular text-[13.27px] text-black">Select</Text>
               </TouchableOpacity>
             </View>
           )}

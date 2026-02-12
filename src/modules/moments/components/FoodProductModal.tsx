@@ -30,6 +30,7 @@ const FoodProductModal = ({
   highlightMenu,
 }: Props) => {
   const screenWidth = Dimensions.get('window').width;
+  console.log('🚀 ~ FoodProductModal ~ foodData:', foodData);
 
   return (
     <Modal visible={visible} onRequestClose={() => setIsVisible(false)} transparent>
@@ -57,12 +58,14 @@ const FoodProductModal = ({
               return (
                 <View
                   style={{ width: screenWidth - 40 }}
-                  className="p-[20px] bg-white rounded-[18.75px] mx-[10px]">
+                  className="p-[20px] bg-white rounded-[18.75px] mx-[10px]"
+                >
                   <TouchableOpacity
                     onPress={() => setIsVisible(false)}
                     hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                     style={{ position: 'absolute', top: 12, right: 12, zIndex: 10 }}
-                    className="w-9 h-9 rounded-full bg-[#E5E5E5] justify-center items-center">
+                    className="w-9 h-9 rounded-full bg-[#E5E5E5] justify-center items-center"
+                  >
                     <AntDesign name="close" size={18} color="#333" />
                   </TouchableOpacity>
                   <View className="flex-row items-center justify-between">
@@ -83,7 +86,7 @@ const FoodProductModal = ({
                         Size: <Text className="text-black">{item?.cupSize || 'Medium'}</Text>
                       </Text>
                       <Text className="text-[#6E6E6E] text-[10.31px]">
-                        Delivery to:: <Text className="text-black">None</Text>
+                        Delivery to: <Text className="text-black">None</Text>
                       </Text>
                     </View>
                     <View className="h-[48px] w-[48px] rounded-[24px] bg-[#FF0000] justify-center items-center">
@@ -96,13 +99,17 @@ const FoodProductModal = ({
                     <View className="w-[47%] p-[15.33px] rounded-[4.64px] border border-[#6E6E6E] items-center">
                       <Text className="text-[#6E6E6E] text-[10.31px]">Stock</Text>
                       <View className="px-[23px] mt-[15.32px] py-[11px] w-full border border-[#6E6E6E] rounded-[6.5px] items-center">
-                        <Text className="text-[11.49px] text-[#6E6E6E]">{item?.variants[0]?.stock}</Text>
+                        <Text className="text-[11.49px] text-[#6E6E6E]">
+                          {item?.variants[0]?.stock}
+                        </Text>
                       </View>
                     </View>
                     <View className="w-[47%] p-[15.33px] rounded-[4.64px] border border-[#6E6E6E] items-center">
                       <Text className="text-[#6E6E6E] text-[10.31px]">Price</Text>
                       <View className="px-[23px] mt-[15.32px] py-[11px] w-full border border-[#6E6E6E] rounded-[6.5px] items-center">
-                        <Text className="text-[11.49px] text-[#6E6E6E]">{item?.variants[0]?.price}</Text>
+                        <Text className="text-[11.49px] text-[#6E6E6E]">
+                          {item?.variants[0]?.price}
+                        </Text>
                       </View>
                     </View>
                   </View>
@@ -117,10 +124,9 @@ const FoodProductModal = ({
                           }
                         }
                       }
-                      className="px-[20px] py-[10px] justify-center items-center rounded-[20px] bg-[#707070]">
-                      <Text className="text-[13px] font-medium text-white">
-                        Remove item
-                      </Text>
+                      className="px-[20px] py-[10px] justify-center items-center rounded-[20px] bg-[#707070]"
+                    >
+                      <Text className="text-[13px] font-medium text-white">Remove item</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() =>
@@ -132,10 +138,9 @@ const FoodProductModal = ({
                           }
                         }
                       }
-                      className="px-[24px] py-[10px] justify-center items-center rounded-[20px] bg-[#30C04F]">
-                      <Text className="text-[13px] font-medium text-white">
-                        Display
-                      </Text>
+                      className="px-[24px] py-[10px] justify-center items-center rounded-[20px] bg-[#30C04F]"
+                    >
+                      <Text className="text-[13px] font-medium text-white">Display</Text>
                     </TouchableOpacity>
                   </View>
                 </View>

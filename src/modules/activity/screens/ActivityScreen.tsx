@@ -237,8 +237,6 @@ const ActivityScreen = () => {
         source: 'activity',
       });
     }
-
-    // Emit socket event to get token
   };
 
   const handleLoadMoreLives = useCallback(() => {

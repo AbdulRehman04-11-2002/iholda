@@ -10,6 +10,7 @@ import {
   setChannelName,
   setStreamCreatedBy,
   setStreamId,
+  setStreamType,
   setStreamToken,
 } from '../../../store/golive';
 
@@ -44,6 +45,7 @@ export const useCreateStreamSocket = ({
       dispatch(setStreamToken(golive?.streamToken));
       dispatch(setStreamCreatedBy(golive?.createdBy));
       dispatch(setStreamId(golive?._id));
+      dispatch(setStreamType(golive?.streamType ?? null));
 
       navigation.navigate('GoLiveCountDown', getCountdownRouteParams(golive?.streamType, menuID));
     };

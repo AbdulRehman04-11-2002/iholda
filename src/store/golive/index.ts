@@ -6,6 +6,7 @@ const initialState = {
   streamId: null,
   streamCreatedBy: null,
   streamRole: null,
+  streamType: null,
   isDeepLink: null,
   sendRequestList: [],
   userList: [],
@@ -36,6 +37,9 @@ const goLiveSlice = createSlice({
       console.log('🚀 ~ action strem live:', action.payload);
       state.streamRole = action.payload;
     },
+    setStreamType: (state, action) => {
+      state.streamType = action.payload;
+    },
     setIsDeepLink: (state, action) => {
       console.log('🚀 ~ action strem:', action.payload);
       state.isDeepLink = action.payload;
@@ -62,6 +66,7 @@ export const {
   setClearSendRequestList,
   setUserList,
   setStreamRole,
+  setStreamType,
   setStreamCreatedBy,
   setStreamId,
   setIsDeepLink,

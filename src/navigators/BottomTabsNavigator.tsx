@@ -27,7 +27,7 @@ const commonOptions: BottomTabNavigationOptions = {
 function BottomTabsNavigator() {
   const { user } = useSelector(userSelector);
   const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
-  const { channelName, isDeepLink, streamRole } = useSelector((state: any) => state.goLive);
+  const { channelName, isDeepLink, streamType } = useSelector((state: any) => state.goLive);
   const dispatch = useDispatch();
   let navigation: any = useNavigation();
   const agoraTokenMutation = useAgoraTokenMutation();
@@ -43,8 +43,13 @@ function BottomTabsNavigator() {
       console.log('🚀 ~ isViewerLive ~ response:', response);
       if (response?.statusCode === 200) {
         navigation.navigate('MomentsStackNav', {
-          screen: 'LiveScreen',
-          params: { isViewer: true },
+          screen: 'UnifiedLiveScreen',
+          params: {
+            mode: streamType === 'sell' ? 'sell' : 'casual',
+            isViewer: true,
+            tokenOfAgora: response?.data?.token,
+            source: 'deeplink',
+          },
         });
       }
       dispatch(setChannelName(channelName));
@@ -62,7 +67,7 @@ function BottomTabsNavigator() {
         dispatch(setIsDeepLink(false));
       });
     }
-  }, [channelName]);
+  }, [channelName, dispatch, isDeepLink, streamType]);
 
   return (
     <>

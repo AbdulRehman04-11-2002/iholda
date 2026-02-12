@@ -35,11 +35,19 @@ const GoLiveCountDown = ({ navigation, route }: any) => {
         if (prevIndex === images.length - 1) {
           clearInterval(timer);
           
-          // Pass menuID when navigating forward
+          // Pass mode and menuID when navigating forward
           if (sellLive) {
-            navigation.navigate('SellLiveScreen', { menuID: menuID });
+            navigation.navigate('UnifiedLiveScreen', {
+              mode: 'sell',
+              menuID: menuID,
+              source: 'countdown',
+            });
           } else {
-            navigation.navigate('LiveScreen', { mainHost: true });
+            navigation.navigate('UnifiedLiveScreen', {
+              mode: 'casual',
+              mainHost: true,
+              source: 'countdown',
+            });
           }
           
           return prevIndex;

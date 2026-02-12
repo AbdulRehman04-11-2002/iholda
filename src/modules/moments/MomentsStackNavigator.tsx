@@ -14,7 +14,6 @@ import PostCameraScreen from './screens/PostCameraScreen';
 import PostPreviewScreen from './screens/PostPreviewScreen';
 import { MatchedUserType, PostScreenParams } from '../../types/MomentsTypes';
 import GoLive from './screens/GoLive';
-import LiveScreen from './screens/LiveScreen';
 import GoliveCameraStart from './screens/GoliveCameraStart';
 import GoLiveCover from './screens/GoLiveCover';
 import LinkStore from './screens/LinkStore';
@@ -25,7 +24,8 @@ import OrderDetails from './screens/OrderDetails';
 import DeliveryTo from './screens/DeliveryTo';
 import DeliveryAddress from './screens/DeliveryAddress';
 import PaymentMethod from './screens/PaymentMethod';
-import SellLiveScreen from './screens/SellLiveScreen';
+import UnifiedLiveScreen from './live/screens/UnifiedLiveScreen';
+import { UnifiedLiveParams } from './live/domain/types';
 
 export type MomentsStackParamList = {
   PostCamera: undefined;
@@ -37,7 +37,7 @@ export type MomentsStackParamList = {
   MomentsUpload: undefined | MatchedUserType;
   MomentDetails: undefined;
   GoLive: any;
-  LiveScreen: undefined;
+  UnifiedLiveScreen: UnifiedLiveParams;
   GoliveCameraStart: any;
   GoLiveCover: any;
   LinkStore: any;
@@ -48,7 +48,6 @@ export type MomentsStackParamList = {
   DeliveryTo: any;
   DeliveryAddress: any;
   PaymentMethod: any;
-  SellLiveScreen: any;
 };
 
 const MomentsStack = createNativeStackNavigator<MomentsStackParamList>();
@@ -98,11 +97,10 @@ export default function MomentsStackNavigator() {
         component={PostPreviewScreen}
       />
       <MomentsStack.Screen name="GoLive" options={commonOptions} component={GoLive} />
-      <MomentsStack.Screen name="LiveScreen" options={commonOptions} component={LiveScreen} />
       <MomentsStack.Screen
-        name="SellLiveScreen"
+        name="UnifiedLiveScreen"
         options={commonOptions}
-        component={SellLiveScreen}
+        component={UnifiedLiveScreen}
       />
       <MomentsStack.Screen
         name="GoliveCameraStart"

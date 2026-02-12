@@ -96,6 +96,7 @@ let joinLiveUsers = [
   },
 ];
 const SellLiveScreen = ({ navigation, route }: any) => {
+  const COHOST_FEATURE_ENABLED = false;
   const { params }: any = useRoute();
   const foodeItem = route?.params?.foodeItem;
   const menuID = route?.params?.menuID;
@@ -629,6 +630,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   };
 
   const removeUserGuest = (cohostId: string) => {
+    if (!COHOST_FEATURE_ENABLED) return;
     console.log('removeUserGuest ~ cohostId:', cohostId, channelName);
     socketService.emit(
       SOCKET_EVENTS.REMOVE_COHOST,
@@ -638,6 +640,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
   };
 
   const handleRemoveCohost = (data: any) => {
+    if (!COHOST_FEATURE_ENABLED) return;
     console.log('handleRemoveCohost ~ data:', data);
     const getIdString = (value: any): string => {
       if (!value) return '';
@@ -1029,8 +1032,6 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       { event: SOCKET_EVENTS.SEND_COMMENT, handler: handleMyNewComments },
       { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: handleActivities },
       { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: handleViewersCount },
-      { event: socketEvent.inviteForCohost(user?._id), handler: handleInviteCohost },
-      { event: socketEvent.requestForCohost(user?._id), handler: handleRequest },
       // { event: socketEvent.streamTokenForUser(user?._id), handler: handleUserToken },
       { event: SOCKET_EVENTS.DISPLAY_MENU, handler: getAllMenu },
       { event: socketEvent.removeMenuForChannel(channelName), handler: listenRemoveMenu },
@@ -1038,7 +1039,13 @@ const SellLiveScreen = ({ navigation, route }: any) => {
       { event: socketEvent.highlightMenuForChannel(channelName), handler: listenHighlightMenu },
       { event: socketEvent.updateOrderStatusForUser(user?._id), handler: handleOrderStatusUpdate },
       { event: socketEvent.cancelOrderForUser(user?._id), handler: handleOrderCancellation },
-      { event: SOCKET_EVENTS.REMOVE_COHOST, handler: handleRemoveCohost },
+      ...(COHOST_FEATURE_ENABLED
+        ? [
+            { event: socketEvent.inviteForCohost(user?._id), handler: handleInviteCohost },
+            { event: socketEvent.requestForCohost(user?._id), handler: handleRequest },
+            { event: SOCKET_EVENTS.REMOVE_COHOST, handler: handleRemoveCohost },
+          ]
+        : []),
     ]);
   };
 
@@ -1348,7 +1355,7 @@ const SellLiveScreen = ({ navigation, route }: any) => {
             </Animated.View>
           )}
           {/* Co-host thumbnails on the right */}
-          {dataForCohost?.cohost?.length > 0 && (
+          {COHOST_FEATURE_ENABLED && dataForCohost?.cohost?.length > 0 && (
             <View className="w-full absolute top-0">
               <ScrollView contentContainerStyle={{ alignItems: 'flex-end' }}>
                 <FlatList
@@ -1601,18 +1608,20 @@ const SellLiveScreen = ({ navigation, route }: any) => {
         isVisibleLiveRequest={isVisibleLiveRequest}
         setIsVisibleLiveRequest={setIsVisibleLiveRequest}
       />
-      <HostModal
-        visible={removeGuest}
-        onClose={setRemoveGuest}
-        modalHeading="Remove guest"
-        modalText="Are you sure you want to remove @username from this Live broadcast"
-        // modalText2="Your followers will be notified that you are going live"
-        buttonText="Cancel"
-        buttonText1="Remove"
-        // singleButton={true}
-        onPressButton={() => setRemoveGuest(false)}
-        onPressButton1={() => removeUserGuest(removeGuestId)}
-      />
+      {COHOST_FEATURE_ENABLED && (
+        <HostModal
+          visible={removeGuest}
+          onClose={setRemoveGuest}
+          modalHeading="Remove guest"
+          modalText="Are you sure you want to remove @username from this Live broadcast"
+          // modalText2="Your followers will be notified that you are going live"
+          buttonText="Cancel"
+          buttonText1="Remove"
+          // singleButton={true}
+          onPressButton={() => setRemoveGuest(false)}
+          onPressButton1={() => removeUserGuest(removeGuestId)}
+        />
+      )}
       <ViewRanking isVisible={isViewRanking} setIsVisible={setIsViewRanking} />
       <ShareLive channelName={channelName} isVisible={isLiveShare} setIsVisible={setIsLiveShare} />
       <GoliveModal

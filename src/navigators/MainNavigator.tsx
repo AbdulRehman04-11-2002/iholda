@@ -50,7 +50,7 @@ import MaintenanceModal from '../components/MaintenanceModal';
 import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 import ShoppingSearchScreen from '../modules/feed/screens/ShoppingSearchScreen';
-import { setChannelName, setIsDeepLink } from '../store/golive';
+import { setChannelName, setIsDeepLink, setStreamType } from '../store/golive';
 import ProductDetailScreen from '../modules/feed/screens/ProductDetailScreen';
 import { ShopActivity } from '../modules/CartActivity/ShopActivityStack';
 import CheckoutScreen from '../modules/CartActivity/screens/CheckoutScreen';
@@ -65,9 +65,8 @@ import Join2SaveGroupScreen from '../modules/CartActivity/screens/Join2savegroup
 import CoBuyersScreen from '../modules/CartActivity/screens/CoBuyersScreen';
 import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogScreen';
 import { useEffect } from 'react';
-import SellLiveScreen from '../modules/moments/screens/SellLiveScreen';
 import CommunityVerification from '../modules/requestReference/screens/CommunityVerification';
-import LiveScreen from '../modules/moments/screens/LiveScreen';
+import UnifiedLiveScreen from '../modules/moments/live/screens/UnifiedLiveScreen';
 import DeliveryTo from '../modules/moments/screens/DeliveryTo';
 import { ProductDetailsModal } from '../modules/moments/components/ProductDetailsModal/ProductDetailsModal';
 import DeliveryAddress from '../modules/moments/screens/DeliveryAddress';
@@ -181,6 +180,11 @@ export default function MainNavigator({ fcmToken }: any) {
     if (extractedChannelName) {
       dispatch(setChannelName(extractedChannelName));
       dispatch(setIsDeepLink(true));
+    }
+
+    const extractedStreamType = params['streamType'];
+    if (extractedStreamType === 'sell' || extractedStreamType === 'casual') {
+      dispatch(setStreamType(extractedStreamType));
     }
 
     const otherUserProfileId = params['userId'] || params['profileId'];
@@ -352,11 +356,10 @@ export default function MainNavigator({ fcmToken }: any) {
             component={BrowseCatalogScreen}
           />
           <MainStack.Screen
-            name="SellLiveScreen"
+            name="UnifiedLiveScreen"
             options={commonOptions}
-            component={SellLiveScreen}
+            component={UnifiedLiveScreen}
           />
-          <MainStack.Screen name="LiveScreen" options={commonOptions} component={LiveScreen} />
           <MainStack.Screen name="DeliveryTo" options={commonOptions} component={DeliveryTo} />
           <MainStack.Screen
             name="ProductDetailsModal"

@@ -28,7 +28,7 @@ import Modal from 'react-native-modal';
 import Icons from '../../../components/Icons';
 import { Calendar } from 'react-native-calendars';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
+import { setChannelName, setStreamRole, setStreamToken, setStreamType } from '../../../store/golive';
 import { toast } from 'sonner-native';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
@@ -211,6 +211,7 @@ const ActivityScreen = () => {
     if (streamToken) dispatch(setStreamToken(streamToken));
     dispatch(setChannelName(channelName));
     dispatch(setStreamRole(role));
+    dispatch(setStreamType(streamType ?? 'casual'));
 
     const data = {
       channelName,
@@ -222,14 +223,18 @@ const ActivityScreen = () => {
     console.log(response, 'AGoraResponse');
     console.log(streamType, 'Streamtype');
     if (streamType === 'sell') {
-      navigation.navigate('SellLiveScreen', {
+      navigation.navigate('UnifiedLiveScreen', {
+        mode: 'sell',
         isViewer: true,
         tokenOfAgora: response?.data?.token,
+        source: 'activity',
       });
     } else {
-      navigation.navigate('LiveScreen', {
+      navigation.navigate('UnifiedLiveScreen', {
+        mode: 'casual',
         isViewer: true,
         tokenOfAgora: response?.data?.token,
+        source: 'activity',
       });
     }
 

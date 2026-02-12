@@ -30,7 +30,7 @@ import Icon from 'react-native-vector-icons/SimpleLineIcons';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
-import { setChannelName, setStreamRole, setStreamToken } from '../../../store/golive';
+import { setChannelName, setStreamRole, setStreamToken, setStreamType } from '../../../store/golive';
 import Geolocation from 'react-native-geolocation-service';
 import { locationPermission } from '../../../utils/permissions';
 import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
@@ -173,6 +173,7 @@ const FeedMomentsSearchScreen = () => {
       if (streamToken) dispatch(setStreamToken(streamToken));
       dispatch(setChannelName(channelName));
       dispatch(setStreamRole(role));
+      dispatch(setStreamType(streamType ?? 'casual'));
 
       const response: any = await agoraTokenMutation.mutateAsync({
         channelName,
@@ -187,14 +188,18 @@ const FeedMomentsSearchScreen = () => {
       }
 
       if (streamType === 'sell') {
-        navigation.navigate('SellLiveScreen', {
+        navigation.navigate('UnifiedLiveScreen', {
+          mode: 'sell',
           isViewer: true,
           tokenOfAgora: token,
+          source: 'feed',
         });
       } else {
-        navigation.navigate('LiveScreen', {
+        navigation.navigate('UnifiedLiveScreen', {
+          mode: 'casual',
           isViewer: true,
           tokenOfAgora: token,
+          source: 'feed',
         });
       }
     } catch (error) {

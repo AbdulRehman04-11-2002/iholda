@@ -133,6 +133,7 @@ export const SellLiveShell = ({
       style={{
         alignSelf: 'flex-end',
         width: SHELL_WIDTH,
+        marginTop: 28,
       }}
     >
       <TouchableOpacity onPress={handleToggle} activeOpacity={0.75}>

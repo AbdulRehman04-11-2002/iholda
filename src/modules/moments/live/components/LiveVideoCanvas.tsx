@@ -130,7 +130,7 @@ export const LiveVideoCanvas = ({
           pointerEvents="none"
           style={{
             position: 'absolute',
-            top: 96,
+            top: 85,
             right: 14,
             borderRadius: 12,
             paddingHorizontal: 10,
@@ -191,7 +191,10 @@ export const LiveVideoCanvas = ({
                   }}
                 >
                   {typeof joinedUid === 'number' ? (
-                    <RtcSurfaceView canvas={{ uid: joinedUid }} style={{ width: 76, height: 118 }} />
+                    <RtcSurfaceView
+                      canvas={{ uid: joinedUid }}
+                      style={{ width: 76, height: 118 }}
+                    />
                   ) : (
                     <View style={{ width: 76, height: 118, backgroundColor: '#000' }} />
                   )}

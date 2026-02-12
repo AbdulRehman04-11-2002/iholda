@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
-import { FlatList, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { FlatList, NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
 
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import Comments from '../../components/Comments';
@@ -33,6 +33,14 @@ export const LiveActivityPanel = ({
   onConsumeEmoji,
   onReplyComment,
 }: LiveActivityPanelProps) => {
+  const listRef = useRef<FlatList<any> | null>(null);
+  const shouldAutoScrollRef = useRef(true);
+  const previousActivityCountRef = useRef(activities.length);
+
+  const scrollToBottom = useCallback((animated: boolean) => {
+    listRef.current?.scrollToEnd({ animated });
+  }, []);
+
   const latestEmojiEvent = useMemo(
     () => (emojiEvents.length ? emojiEvents[emojiEvents.length - 1] : null),
     [emojiEvents]
@@ -43,6 +51,22 @@ export const LiveActivityPanel = ({
     const timer = setTimeout(() => onConsumeEmoji(), 180);
     return () => clearTimeout(timer);
   }, [latestEmojiEvent, onConsumeEmoji]);
+
+  useEffect(() => {
+    const previousCount = previousActivityCountRef.current;
+    const nextCount = activities.length;
+    if (nextCount > previousCount && shouldAutoScrollRef.current) {
+      requestAnimationFrame(() => scrollToBottom(previousCount > 0));
+    }
+
+    previousActivityCountRef.current = nextCount;
+  }, [activities.length, scrollToBottom]);
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    const distanceFromBottom = contentSize.height - (layoutMeasurement.height + contentOffset.y);
+    shouldAutoScrollRef.current = distanceFromBottom <= 24;
+  }, []);
 
   const emojiControls = (
     <View
@@ -95,6 +119,7 @@ export const LiveActivityPanel = ({
     <View>
       <View style={{ width: SCREEN_WIDTH * (2 / 3), maxHeight: 260 }}>
         <FlatList
+          ref={listRef}
           data={activities}
           keyExtractor={(item: any, index) =>
             `${item?.id ?? item?._id ?? item?.createdAt ?? item?.timestamp ?? 'activity'}-${index}`
@@ -112,6 +137,13 @@ export const LiveActivityPanel = ({
           }}
           showsVerticalScrollIndicator={false}
           maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          onContentSizeChange={() => {
+            if (shouldAutoScrollRef.current) {
+              scrollToBottom(false);
+            }
+          }}
         />
       </View>
 

@@ -28,19 +28,18 @@ import PillBtn from '../PillBtn';
 import { calculateDiagonal, sW } from '../../../../utils/helpers';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'sonner-native';
-import socketService from '../../../../services/client/Socket';
 import { userSelector } from '../../../../store/auth/userSelectors';
 import { useProductDetailQuery } from '../../../../services/products/products.query';
 import {
   useAddToWishListMutation,
   useRemoveFromWishListMutation,
 } from '../../../../services/products/products.mutation';
-import { SOCKET_EVENTS, socketEvent } from '../../../../services/socket/events';
 import { RootState } from '../../../../store/store';
 import {
   clearLiveOrderDraft,
   setLiveOrderDraftProduct,
 } from '../../../../store/shopping/checkoutslice';
+import { liveSocketGateway } from '../../live/transport/liveSocketGateway';
 
 interface Variant {
   _id: string;
@@ -84,6 +83,16 @@ interface ProductDetailPayload {
   } | null;
 }
 
+type ProductDetailsRouteParams = {
+  productId: string;
+  liveSellerId: string;
+  channelName: string;
+};
+
+type ProductDetailsModalProps = {
+  route: { params: ProductDetailsRouteParams };
+};
+
 const normalizeStock = (stock: unknown): number | undefined => {
   if (typeof stock === 'number' && Number.isFinite(stock)) {
     return stock >= 0 ? Math.floor(stock) : undefined;
@@ -97,16 +106,15 @@ const normalizeStock = (stock: unknown): number | undefined => {
   return undefined;
 };
 
-export const ProductDetailsModal = ({ route }) => {
-  const { productId, liveSellerId } = route?.params || {};
+export const ProductDetailsModal = ({ route }: ProductDetailsModalProps) => {
+  const { productId, liveSellerId, channelName: channelNameParam } =
+    route?.params ?? ({} as ProductDetailsRouteParams);
   const user = useSelector(userSelector);
   const dispatch = useDispatch();
-  console.log(productId, 'prId');
   const [orderSuccessModal, setOrderSuccessModal] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [chanelName, setchannelName] = useState(null);
   const liveOrderDraft = useSelector((state: RootState) => state.checkout.liveOrderDraft);
   const localSelectedUser = liveOrderDraft?.selectedUser;
   const deliveryAddress = liveOrderDraft?.deliveryAddress;
@@ -115,12 +123,10 @@ export const ProductDetailsModal = ({ route }) => {
   const addToWishlistMutation = useAddToWishListMutation();
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
 
-  useEffect(() => {
-    if (route?.params?.channelName) {
-      console.log(route?.params?.channelName, 'gotChannel');
-      setchannelName(route?.params?.channelName);
-    }
-  }, [route?.params?.channelName]);
+  const getMutationMessage = (response: unknown, fallback: string) => {
+    const message = (response as any)?.message;
+    return typeof message === 'string' && message.trim() ? message : fallback;
+  };
 
   useEffect(() => {
     dispatch(setLiveOrderDraftProduct(productId ?? null));
@@ -210,16 +216,15 @@ export const ProductDetailsModal = ({ route }) => {
     }
   }, [normalizedProductData?.wishlist, selectedVariant?._id]);
 
-  const handleOrderSuccess = useCallback((data: any) => {
-    console.log(data, 'orderrrr');
+  const handleOrderSuccess = useCallback((_data: any) => {
     setOrderSuccessModal(true);
     dispatch(clearLiveOrderDraft());
   }, [dispatch]);
 
   useEffect(() => {
-    if (!chanelName) return undefined;
-    return socketService.on(socketEvent.placeOrderForChannel(chanelName), handleOrderSuccess);
-  }, [chanelName, handleOrderSuccess]);
+    if (!channelNameParam) return undefined;
+    return liveSocketGateway.onPlaceOrderForChannel(channelNameParam, handleOrderSuccess);
+  }, [channelNameParam, handleOrderSuccess]);
 
   const handleWishlist = async () => {
     if (!selectedVariant) {
@@ -239,11 +244,7 @@ export const ProductDetailsModal = ({ route }) => {
           setIsWishlist(false);
           toast.success('Product removed from wishlist');
         } else {
-          toast.error(
-            typeof response?.message === 'string' && response.message?.trim?.()
-              ? response.message
-              : 'Failed to remove from wishlist'
-          );
+          toast.error(getMutationMessage(response, 'Failed to remove from wishlist'));
         }
       } else {
         const response = await addToWishlistMutation.mutateAsync(selectedVariant._id);
@@ -251,11 +252,7 @@ export const ProductDetailsModal = ({ route }) => {
           setIsWishlist(true);
           toast.success('Product added to wishlist');
         } else {
-          toast.error(
-            typeof response?.message === 'string' && response.message?.trim?.()
-              ? response.message
-              : 'Failed to add to wishlist'
-          );
+          toast.error(getMutationMessage(response, 'Failed to add to wishlist'));
         }
       }
       refetch();
@@ -293,15 +290,16 @@ export const ProductDetailsModal = ({ route }) => {
       toast.error('Shop information is missing for this product');
       return;
     }
-    if (!chanelName) {
+    if (!channelNameParam) {
       toast.error('Live channel is unavailable. Please re-open this product and try again.');
       return;
     }
-    console.log(chanelName, 'cnl');
-    console.log(selectedVariant, 'varData');
-    console.log(normalizedProductData, 'prodData');
+    if (!liveSellerId) {
+      toast.error('Seller is unavailable. Please re-open this product and try again.');
+      return;
+    }
     const data = {
-      channel: chanelName,
+      channel: channelNameParam,
       menuId: selectedVariant?._id,
       liveSeller: liveSellerId,
       shopId,
@@ -312,8 +310,7 @@ export const ProductDetailsModal = ({ route }) => {
       totalAmount: selectedVariant?.price * quantity,
     };
 
-    console.log(data, 'createOrder');
-    socketService.emit(SOCKET_EVENTS.PLACE_ORDER, data);
+    liveSocketGateway.emitPlaceOrder(data);
     return;
     // Close this modal and show order success
     // setOrderSuccessModal(true);
@@ -871,7 +868,12 @@ const Measurment = ({
   );
 };
 
-const Delivery = ({ localSelectedUser, productId }) => {
+type DeliveryProps = {
+  localSelectedUser: any;
+  productId: string;
+};
+
+const Delivery = ({ localSelectedUser, productId }: DeliveryProps) => {
   const navigation: any = useNavigation();
   return (
     <View
@@ -914,7 +916,12 @@ const Delivery = ({ localSelectedUser, productId }) => {
   );
 };
 
-const DeliveryAddress = ({ deliveryAddress, productId }) => {
+type DeliveryAddressProps = {
+  deliveryAddress: any;
+  productId: string;
+};
+
+const DeliveryAddress = ({ deliveryAddress, productId }: DeliveryAddressProps) => {
   const navigation: any = useNavigation();
 
   return (
@@ -958,7 +965,12 @@ const DeliveryAddress = ({ deliveryAddress, productId }) => {
   );
 };
 
-const PaymentMethod = ({ paymentMethod, productId }) => {
+type PaymentMethodProps = {
+  paymentMethod: string | null | undefined;
+  productId: string;
+};
+
+const PaymentMethod = ({ paymentMethod, productId }: PaymentMethodProps) => {
   const navigation: any = useNavigation();
 
   return (

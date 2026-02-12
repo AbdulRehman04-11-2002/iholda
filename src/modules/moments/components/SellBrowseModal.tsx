@@ -17,9 +17,10 @@ interface Props {
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
   menus: any[];
   menuID: string;
+  onAddMenu?: (menuIds: string[]) => void;
 }
 
-export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID }: Props) => {
+export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID, onAddMenu }: Props) => {
   const [searchText, setSearchText] = useState('');
   const [selectItemModal, setSelectItemModal] = useState(false);
 
@@ -205,6 +206,7 @@ export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID }: Prop
         setIsVisible={setSelectItemModal}
         menuID={menuID}
         SellBrowseModals={setIsVisible}
+        onAddMenu={onAddMenu}
       />
     </Modal>
   );

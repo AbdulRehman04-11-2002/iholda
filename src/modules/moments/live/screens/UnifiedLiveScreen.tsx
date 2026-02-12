@@ -34,7 +34,8 @@ const UnifiedLiveScreenContent = ({
   channelName?: string | null;
 }) => {
   const navigateToProductDetails = useCallback(
-    (productId: string, hostId?: string | null) => {
+    (productId: string, hostId: string) => {
+      if (!channelName || !productId || !hostId) return;
       navigation.navigate('ProductDetailsModal', {
         productId,
         channelName,
@@ -51,8 +52,8 @@ const UnifiedLiveScreenContent = ({
     onNavigateProductDetails: navigateToProductDetails,
   });
 
-  const cohostControls = useCohostControls();
-  const sellControls = useSellCatalogControls();
+  const cohostControls = useCohostControls(actions);
+  const sellControls = useSellCatalogControls(actions);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
   const { user }: any = useSelector(userSelector);
   const { data: restaurantMenuPayload } = useRestaurantMenuQuery(
@@ -131,6 +132,9 @@ const UnifiedLiveScreenContent = ({
         <LiveActivityPanel
           activities={state.activities}
           isViewer={state.isViewer}
+          emojiEvents={state.emojiEvents}
+          onSendEmoji={actions.sendEmoji}
+          onConsumeEmoji={actions.shiftEmojiEvent}
           onReplyComment={(reply: any) => {
             actions.setCommentReply(reply);
             actions.setInputFocused(true);
@@ -212,6 +216,13 @@ const UnifiedLiveScreenContent = ({
               onCloseLiveRequest={() => actions.setModal('liveRequest', false)}
               onCloseJoinLive={() => actions.setModal('joinLive', false)}
               onRequestCohost={cohostControls.requestCohost}
+              pendingRequests={cohostControls.pendingRequests}
+              streamViewers={cohostControls.streamViewers}
+              onRefreshPendingRequests={cohostControls.fetchPendingRequests}
+              onAcceptCohostRequest={cohostControls.acceptCohostRequest}
+              onRejectCohostRequest={cohostControls.rejectCohostRequest}
+              onFetchStreamViewers={cohostControls.fetchStreamViewers}
+              onInviteViewerAsCohost={cohostControls.inviteViewerAsCohost}
               onCloseRequestSent={() => actions.setModal('requestSent', false)}
               onAcceptInvite={cohostControls.acceptInvite}
               onDeclineInvite={cohostControls.declineInvite}
@@ -231,6 +242,7 @@ const UnifiedLiveScreenContent = ({
               onCloseFoodProduct={() => actions.setModal('foodProduct', false)}
               onCloseBrowseItems={() => actions.setModal('browseItems', false)}
               onCloseSellBrowse={() => actions.setModal('sellBrowse', false)}
+              onAddMenu={sellControls.addMenu}
               onRemoveMenu={sellControls.removeMenu}
               onHighlightMenu={sellControls.highlightMenu}
             />

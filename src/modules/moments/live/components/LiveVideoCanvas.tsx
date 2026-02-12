@@ -37,6 +37,7 @@ export const LiveVideoCanvas = ({
   onPromptRemoveGuest,
 }: LiveVideoCanvasProps) => {
   const mainRemoteUser = selectedRemoteUser ?? (isViewer ? remoteUids[0] ?? null : null);
+  const mainRemoteUid = mainRemoteUser?.uid;
 
   const showMainCameraOff = useMemo(() => {
     if (!isJoined) return false;
@@ -138,7 +139,8 @@ export const LiveVideoCanvas = ({
 
               const isMain =
                 (selectedRemoteUser?.userAccount && selectedRemoteUser?.userAccount === account) ||
-                (!selectedRemoteUser && !isViewer && account === userId);
+                (!selectedRemoteUser && !isViewer && account === userId) ||
+                (isViewer && typeof mainRemoteUid === 'number' && remote?.uid === mainRemoteUid);
 
               if (isMain) return null;
 

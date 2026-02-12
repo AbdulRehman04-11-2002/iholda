@@ -4,7 +4,10 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'sonner-native';
 
-import { useAgoraTokenMutation } from '../../../../services/golive/golive.mutation';
+import {
+  useAgoraTokenMutation,
+  useRejectLiveRequestMutation,
+} from '../../../../services/golive/golive.mutation';
 import { socketEvent, SOCKET_EVENTS } from '../../../../services/socket/events';
 import { userSelector } from '../../../../store/auth/userSelectors';
 import { setClearSendRequestList, setStreamToken } from '../../../../store/golive';
@@ -20,7 +23,7 @@ type UseLiveSessionCoreOptions = {
   enabled?: boolean;
   navigation: any;
   routeParams: UnifiedLiveParams;
-  onNavigateProductDetails?: (productId: string, hostId?: string | null) => void;
+  onNavigateProductDetails?: (productId: string, hostId: string) => void;
 };
 
 const toIdString = (value: any): string => {
@@ -105,6 +108,7 @@ export const useLiveSessionCore = ({
 
   const capabilities = useMemo(() => getLiveCapabilities(state.mode), [state.mode]);
   const { mutateAsync: requestAgoraToken } = useAgoraTokenMutation();
+  const { mutateAsync: rejectLiveRequest } = useRejectLiveRequestMutation();
   const agoraGatewayRef = useRef(createAgoraGateway());
   const socketListenersCleanupRef = useRef<(() => void) | null>(null);
   const joinInFlightRef = useRef(false);
@@ -264,6 +268,10 @@ export const useLiveSessionCore = ({
           status: 'idle',
           inputText: '',
           inputFocused: false,
+          pendingCohostRequests: [],
+          streamViewers: [],
+          emojiEvents: [],
+          orderEvent: null,
         },
       });
 
@@ -562,6 +570,12 @@ export const useLiveSessionCore = ({
     async (_payload: any) => {
       if (!capabilities.cohost || !stateRef.current.isViewer || !channelName || !user?._id) return;
 
+      const hasPermission = await requestLivePermissions();
+      if (!hasPermission) {
+        toast.error('Camera/Microphone permission required');
+        return;
+      }
+
       const publisherToken = await requestToken('publisher');
       if (!publisherToken) return;
 
@@ -657,6 +671,64 @@ export const useLiveSessionCore = ({
     [capabilities.catalog, dispatch]
   );
 
+  const handlePendingRequests = useCallback(
+    (payload: any) => {
+      if (!capabilities.cohost) return;
+      const requests = payload?.pendingRequests ?? [];
+      dispatch({ type: 'SET_PENDING_REQUESTS', payload: requests });
+    },
+    [capabilities.cohost, dispatch]
+  );
+
+  const handleStreamViewers = useCallback(
+    (payload: any) => {
+      if (!capabilities.cohost) return;
+      dispatch({ type: 'SET_STREAM_VIEWERS', payload: payload?.viewers ?? [] });
+    },
+    [capabilities.cohost, dispatch]
+  );
+
+  const handleEmojiStream = useCallback(
+    (payload: any) => {
+      if (!isPayloadForCurrentChannel(payload)) return;
+      const emoji = payload?.emoji;
+      if (!emoji) return;
+      dispatch({
+        type: 'PUSH_EMOJI_EVENT',
+        payload: {
+          emoji,
+          userId: payload?.userId ? String(payload.userId) : undefined,
+          at: Date.now(),
+        },
+      });
+    },
+    [dispatch, isPayloadForCurrentChannel]
+  );
+
+  const handleOrderStatusUpdate = useCallback(
+    (payload: any) => {
+      if (!capabilities.catalog) return;
+      dispatch({ type: 'SET_ORDER_EVENT', payload: { type: 'updated', payload } });
+    },
+    [capabilities.catalog, dispatch]
+  );
+
+  const handleOrderCancelled = useCallback(
+    (payload: any) => {
+      if (!capabilities.catalog) return;
+      dispatch({ type: 'SET_ORDER_EVENT', payload: { type: 'cancelled', payload } });
+    },
+    [capabilities.catalog, dispatch]
+  );
+
+  const handleOrderPlaced = useCallback(
+    (payload: any) => {
+      if (!capabilities.catalog) return;
+      dispatch({ type: 'SET_ORDER_EVENT', payload: { type: 'placed', payload } });
+    },
+    [capabilities.catalog, dispatch]
+  );
+
   useEffect(() => {
     dispatch({
       type: 'PATCH',
@@ -676,6 +748,11 @@ export const useLiveSessionCore = ({
     liveSocketGateway.emitGetActivities(channelName);
     liveSocketGateway.emitGetViewersCount(channelName);
 
+    if (capabilities.cohost) {
+      liveSocketGateway.emitGetPendingRequests(channelName, user?._id);
+      liveSocketGateway.emitGetStreamViewers(channelName, user?._id);
+    }
+
     const listeners: Array<{ event: string; handler: (payload: any) => void }> = [
       { event: SOCKET_EVENTS.JOIN_STREAM, handler: (payload: any) => void handleJoinStream(payload) },
       { event: SOCKET_EVENTS.LEAVE_STREAM, handler: handleLeaveStream },
@@ -685,11 +762,14 @@ export const useLiveSessionCore = ({
       { event: SOCKET_EVENTS.LIKE_STREAM, handler: applyLikePayload },
       { event: socketEvent.likeStreamForChannel(channelName), handler: applyLikePayload },
       { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: applyViewerCountPayload },
+      { event: socketEvent.emojiStreamForChannel(channelName), handler: handleEmojiStream },
     ];
 
     if (capabilities.cohost) {
       listeners.push({ event: socketEvent.inviteForCohost(), handler: handleInviteCohost });
       listeners.push({ event: socketEvent.requestForCohost(user?._id), handler: handleCohostRequestFeedback });
+      listeners.push({ event: SOCKET_EVENTS.GET_PENDING_REQUESTS, handler: handlePendingRequests });
+      listeners.push({ event: SOCKET_EVENTS.GET_STREAM_VIEWERS, handler: handleStreamViewers });
       listeners.push({ event: SOCKET_EVENTS.ACCEPT_REQUEST, handler: (payload: any) => void handleAcceptToCohost(payload) });
       listeners.push({ event: SOCKET_EVENTS.ACCEPT_INVITE, handler: (payload: any) => void handleAcceptToCohost(payload) });
       listeners.push({ event: SOCKET_EVENTS.REMOVE_COHOST, handler: handleRemoveCohost });
@@ -700,8 +780,9 @@ export const useLiveSessionCore = ({
       listeners.push({ event: socketEvent.removeMenuForChannel(channelName), handler: handleMenuUpdate });
       listeners.push({ event: socketEvent.addMenuForChannel(channelName), handler: handleMenuUpdate });
       listeners.push({ event: socketEvent.highlightMenuForChannel(channelName), handler: handleHighlightMenu });
-      listeners.push({ event: socketEvent.updateOrderStatusForUser(user?._id), handler: handleHighlightMenu });
-      listeners.push({ event: socketEvent.cancelOrderForUser(user?._id), handler: () => {} });
+      listeners.push({ event: socketEvent.updateOrderStatusForUser(user?._id), handler: handleOrderStatusUpdate });
+      listeners.push({ event: socketEvent.cancelOrderForUser(user?._id), handler: handleOrderCancelled });
+      listeners.push({ event: socketEvent.placeOrderForChannel(channelName), handler: handleOrderPlaced });
     }
 
     socketListenersCleanupRef.current = liveSocketGateway.subscribeMany(listeners);
@@ -724,12 +805,18 @@ export const useLiveSessionCore = ({
     handleCohostRequestFeedback,
     handleDisplayMenu,
     handleEndStream,
+    handleEmojiStream,
     handleHighlightMenu,
+    handleOrderCancelled,
+    handleOrderPlaced,
+    handleOrderStatusUpdate,
+    handlePendingRequests,
     handleInviteCohost,
     handleJoinStream,
     handleLeaveStream,
     handleMenuUpdate,
     handleRemoveCohost,
+    handleStreamViewers,
     user?._id,
   ]);
 
@@ -758,6 +845,22 @@ export const useLiveSessionCore = ({
     liveSocketGateway.emitGetActivities(channelName);
   }, [channelName, user?._id]);
 
+  const sendEmoji = useCallback(
+    (emoji: string) => {
+      if (!emoji || !channelName || !user?._id) return;
+      liveSocketGateway.emitEmoji(user?._id, channelName, emoji);
+      dispatch({
+        type: 'PUSH_EMOJI_EVENT',
+        payload: {
+          emoji,
+          userId: String(user?._id),
+          at: Date.now(),
+        },
+      });
+    },
+    [channelName, dispatch, user?._id]
+  );
+
   const toggleMic = useCallback(
     (enabled: boolean) => {
       agoraGatewayRef.current.setMicEnabled(enabled);
@@ -780,6 +883,69 @@ export const useLiveSessionCore = ({
     setModal('joinLive', false);
     setModal('requestSent', true);
   }, [capabilities.cohost, channelName, setModal, user?._id]);
+
+  const fetchPendingRequests = useCallback(() => {
+    if (!capabilities.cohost || !channelName || !user?._id) return;
+    liveSocketGateway.emitGetPendingRequests(channelName, user?._id);
+  }, [capabilities.cohost, channelName, user?._id]);
+
+  const acceptCohostRequest = useCallback(
+    (senderId: string) => {
+      if (!capabilities.cohost || !channelName || !user?._id || !senderId) return;
+      liveSocketGateway.emitAcceptRequest(channelName, senderId, user?._id);
+      dispatch({
+        type: 'SET_PENDING_REQUESTS',
+        payload: stateRef.current.pendingCohostRequests.filter(
+          (request: any) => toIdString(request?._id ?? request?.user?._id) !== toIdString(senderId)
+        ),
+      });
+    },
+    [capabilities.cohost, channelName, dispatch, user?._id]
+  );
+
+  const rejectCohostRequest = useCallback(
+    async (senderId: string) => {
+      if (!capabilities.cohost || !channelName || !senderId) return;
+      try {
+        await rejectLiveRequest({ channelName, sender: senderId });
+      } catch (error) {
+        console.log('Failed to reject live request:', error);
+      } finally {
+        dispatch({
+          type: 'SET_PENDING_REQUESTS',
+          payload: stateRef.current.pendingCohostRequests.filter(
+            (request: any) => toIdString(request?._id ?? request?.user?._id) !== toIdString(senderId)
+          ),
+        });
+      }
+    },
+    [capabilities.cohost, channelName, dispatch, rejectLiveRequest]
+  );
+
+  const fetchStreamViewers = useCallback(
+    (search?: string) => {
+      if (!capabilities.cohost || !channelName || !user?._id) return;
+      liveSocketGateway.emitGetStreamViewers(channelName, user?._id, search);
+    },
+    [capabilities.cohost, channelName, user?._id]
+  );
+
+  const inviteViewerAsCohost = useCallback(
+    (receiverId: string) => {
+      if (!capabilities.cohost || !channelName || !user?._id || !receiverId) return;
+      liveSocketGateway.emitInviteCohost(channelName, user?._id, receiverId);
+      dispatch({
+        type: 'SET_STREAM_VIEWERS',
+        payload: stateRef.current.streamViewers.map((viewer: any) => {
+          if (toIdString(viewer?._id) !== toIdString(receiverId)) {
+            return viewer;
+          }
+          return { ...viewer, isInvited: true };
+        }),
+      });
+    },
+    [capabilities.cohost, channelName, dispatch, user?._id]
+  );
 
   const acceptInvite = useCallback(() => {
     if (!capabilities.cohost || !channelName || !user?._id) return;
@@ -821,11 +987,24 @@ export const useLiveSessionCore = ({
     [capabilities.catalog, channelName]
   );
 
+  const placeOrder = useCallback(
+    (payload: Record<string, any>) => {
+      if (!capabilities.catalog || !payload) return;
+      liveSocketGateway.emitPlaceOrder(payload);
+    },
+    [capabilities.catalog]
+  );
+
   const openHighlightedProduct = useCallback(() => {
     if (!onNavigateProductDetails || !state.highlightMenuId) return;
     const hostId = toIdString(state.host?._id ?? state.host?.user?._id ?? state.host?.id ?? state.host?.createdBy);
-    onNavigateProductDetails(state.highlightMenuId, hostId || null);
+    if (!hostId) return;
+    onNavigateProductDetails(state.highlightMenuId, hostId);
   }, [onNavigateProductDetails, state.highlightMenuId, state.host]);
+
+  const shiftEmojiEvent = useCallback(() => {
+    dispatch({ type: 'SHIFT_EMOJI_EVENT' });
+  }, [dispatch]);
 
   return {
     state,
@@ -836,16 +1015,24 @@ export const useLiveSessionCore = ({
       endLive,
       sendComment,
       sendLike,
+      sendEmoji,
       toggleMic,
       toggleCamera,
       requestCohost,
+      fetchPendingRequests,
+      acceptCohostRequest,
+      rejectCohostRequest,
+      fetchStreamViewers,
+      inviteViewerAsCohost,
       acceptInvite,
       declineInvite,
       removeCohost,
       displayMenu,
       highlightMenu,
       removeMenu,
+      placeOrder,
       openHighlightedProduct,
+      shiftEmojiEvent,
       setInputText: (value: string) => dispatch({ type: 'PATCH', payload: { inputText: value } }),
       setInputFocused: (value: boolean) => dispatch({ type: 'PATCH', payload: { inputFocused: value } }),
       setCommentReply: (value: any) => dispatch({ type: 'PATCH', payload: { commentReply: value } }),

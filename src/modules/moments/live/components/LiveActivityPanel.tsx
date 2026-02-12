@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
@@ -9,10 +9,41 @@ import EmojiButton from '../../components/EmojiButton';
 type LiveActivityPanelProps = {
   activities: any[];
   isViewer: boolean;
+  emojiEvents: Array<{ emoji: string; userId?: string; at: number }>;
+  onSendEmoji: (emoji: string) => void;
+  onConsumeEmoji: () => void;
   onReplyComment: (value: any) => void;
 };
 
-export const LiveActivityPanel = ({ activities, isViewer, onReplyComment }: LiveActivityPanelProps) => {
+const emojiButtons = [
+  { source: require('../../../../assets/images/love.png'), emoji: 'heart_eyes' },
+  { source: require('../../../../assets/images/laugh.png'), emoji: 'rofl' },
+  { source: require('../../../../assets/images/fire.png'), emoji: 'fire' },
+  { source: require('../../../../assets/images/kiss.png'), emoji: 'kiss' },
+  { source: require('../../../../assets/images/sound.png'), emoji: 'mute' },
+  { source: require('../../../../assets/images/clap.png'), emoji: 'hands_up' },
+  { source: require('../../../../assets/images/heart.png'), emoji: 'heart_hands' },
+];
+
+export const LiveActivityPanel = ({
+  activities,
+  isViewer,
+  emojiEvents,
+  onSendEmoji,
+  onConsumeEmoji,
+  onReplyComment,
+}: LiveActivityPanelProps) => {
+  const latestEmojiEvent = useMemo(
+    () => (emojiEvents.length ? emojiEvents[emojiEvents.length - 1] : null),
+    [emojiEvents]
+  );
+
+  useEffect(() => {
+    if (!latestEmojiEvent) return;
+    const timer = setTimeout(() => onConsumeEmoji(), 180);
+    return () => clearTimeout(timer);
+  }, [latestEmojiEvent, onConsumeEmoji]);
+
   return (
     <View>
       <View style={{ width: SCREEN_WIDTH * (2 / 3), maxHeight: 260 }}>
@@ -39,13 +70,15 @@ export const LiveActivityPanel = ({ activities, isViewer, onReplyComment }: Live
 
       {isViewer ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, width: SCREEN_WIDTH * (2 / 3) }}>
-          <EmojiButton source={require('../../../../assets/images/love.png')} emoji={'heart_eyes'} />
-          <EmojiButton source={require('../../../../assets/images/laugh.png')} emoji={'rofl'} />
-          <EmojiButton source={require('../../../../assets/images/fire.png')} emoji={'fire'} />
-          <EmojiButton source={require('../../../../assets/images/kiss.png')} emoji={'kiss'} />
-          <EmojiButton source={require('../../../../assets/images/sound.png')} emoji={'mute'} />
-          <EmojiButton source={require('../../../../assets/images/clap.png')} emoji={'hands_up'} />
-          <EmojiButton source={require('../../../../assets/images/heart.png')} emoji={'heart_hands'} />
+          {emojiButtons.map(item => (
+            <EmojiButton
+              key={item.emoji}
+              source={item.source}
+              emoji={item.emoji}
+              replayKey={latestEmojiEvent?.emoji === item.emoji ? latestEmojiEvent.at : null}
+              onSendEmoji={onSendEmoji}
+            />
+          ))}
         </View>
       ) : null}
     </View>

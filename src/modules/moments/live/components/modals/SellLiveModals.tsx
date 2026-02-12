@@ -14,6 +14,7 @@ type SellLiveModalsProps = {
   onCloseFoodProduct: () => void;
   onCloseBrowseItems: () => void;
   onCloseSellBrowse: () => void;
+  onAddMenu: (ids: string[]) => void;
   onRemoveMenu: (id?: string | null) => void;
   onHighlightMenu: (id?: string | null) => void;
 };
@@ -28,6 +29,7 @@ export const SellLiveModals = ({
   onCloseFoodProduct,
   onCloseBrowseItems,
   onCloseSellBrowse,
+  onAddMenu,
   onRemoveMenu,
   onHighlightMenu,
 }: SellLiveModalsProps) => {
@@ -53,6 +55,7 @@ export const SellLiveModals = ({
       <SellBrowseModal
         menuID={menuID || ''}
         menus={menus || []}
+        onAddMenu={onAddMenu}
         isVisible={sellBrowseVisible}
         setIsVisible={(value: any) => {
           if (!value) onCloseSellBrowse();

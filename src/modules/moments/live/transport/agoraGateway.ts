@@ -15,10 +15,13 @@ export type AgoraJoinOptions = {
   isViewer: boolean;
 };
 
+type AgoraEventName = Parameters<IRtcEngine['addListener']>[0];
+type AgoraEventHandler = Parameters<IRtcEngine['addListener']>[1];
+
 export type AgoraGateway = {
   getEngine: () => IRtcEngine | undefined;
   create: () => IRtcEngine;
-  addListener: (event: string, handler: (...args: any[]) => void) => void;
+  addListener: (event: AgoraEventName, handler: AgoraEventHandler) => void;
   removeAllListeners: () => void;
   join: (options: AgoraJoinOptions) => number | undefined;
   leave: () => void;
@@ -41,7 +44,6 @@ export const createAgoraGateway = (): AgoraGateway => {
     engine = createAgoraRtcEngine();
     engine.initialize({ appId });
     engine.setChannelProfile(ChannelProfileType.ChannelProfileLiveBroadcasting);
-    engine.setAudienceLatencyLevel(AudienceLatencyLevelType.AudienceLatencyLevelUltraLowLatency);
     engine.enableVideo();
 
     return engine;

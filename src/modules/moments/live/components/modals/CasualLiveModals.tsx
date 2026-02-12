@@ -19,6 +19,13 @@ type CasualLiveModalsProps = {
   onCloseLiveRequest: () => void;
   onCloseJoinLive: () => void;
   onRequestCohost: () => void;
+  pendingRequests: any[];
+  streamViewers: any[];
+  onRefreshPendingRequests: () => void;
+  onAcceptCohostRequest: (senderId: string) => void;
+  onRejectCohostRequest: (senderId: string) => Promise<void> | void;
+  onFetchStreamViewers: (search?: string) => void;
+  onInviteViewerAsCohost: (receiverId: string) => void;
   onCloseRequestSent: () => void;
   onAcceptInvite: () => void;
   onDeclineInvite: () => void;
@@ -39,6 +46,13 @@ export const CasualLiveModals = ({
   onCloseLiveRequest,
   onCloseJoinLive,
   onRequestCohost,
+  pendingRequests,
+  streamViewers,
+  onRefreshPendingRequests,
+  onAcceptCohostRequest,
+  onRejectCohostRequest,
+  onFetchStreamViewers,
+  onInviteViewerAsCohost,
   onCloseRequestSent,
   onAcceptInvite,
   onDeclineInvite,
@@ -52,6 +66,13 @@ export const CasualLiveModals = ({
         setIsVisibleLiveRequest={(value: any) => {
           if (!value) onCloseLiveRequest();
         }}
+        pendingRequests={pendingRequests}
+        streamViewers={streamViewers}
+        onRefreshPendingRequests={onRefreshPendingRequests}
+        onAcceptCohostRequest={onAcceptCohostRequest}
+        onRejectCohostRequest={onRejectCohostRequest}
+        onFetchStreamViewers={onFetchStreamViewers}
+        onInviteViewerAsCohost={onInviteViewerAsCohost}
       />
 
       <GoliveModal

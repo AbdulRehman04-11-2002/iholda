@@ -11,7 +11,15 @@ export type LiveSessionAction =
   | { type: 'SET_REMOTE_AUDIO_MUTED'; payload: { uid: number; muted: boolean } }
   | { type: 'SET_PARTICIPANTS'; payload: { host: any | null; cohosts: any[]; users: any[] } }
   | { type: 'SET_MENUS'; payload: any[] }
-  | { type: 'SET_HIGHLIGHT_MENU'; payload: string | null };
+  | { type: 'SET_HIGHLIGHT_MENU'; payload: string | null }
+  | { type: 'SET_PENDING_REQUESTS'; payload: any[] }
+  | { type: 'SET_STREAM_VIEWERS'; payload: any[] }
+  | { type: 'PUSH_EMOJI_EVENT'; payload: { emoji: string; userId?: string; at: number } }
+  | { type: 'SHIFT_EMOJI_EVENT' }
+  | {
+      type: 'SET_ORDER_EVENT';
+      payload: { type: 'placed' | 'updated' | 'cancelled'; payload: any } | null;
+    };
 
 const initialModalState: LiveSessionRuntimeState['modals'] = {
   liveRequest: false,
@@ -65,6 +73,10 @@ export const createLiveSessionInitialState = (
   showFollowPopup: false,
   inviteData: null,
   removeGuestId: null,
+  pendingCohostRequests: [],
+  streamViewers: [],
+  emojiEvents: [],
+  orderEvent: null,
 
   menus: [],
   highlightMenuId: null,
@@ -173,6 +185,36 @@ export const liveSessionReducer = (
         highlightedItem: action.payload
           ? state.menus.find(item => item?._id === action.payload) ?? null
           : null,
+      };
+
+    case 'SET_PENDING_REQUESTS':
+      return {
+        ...state,
+        pendingCohostRequests: Array.isArray(action.payload) ? action.payload : [],
+      };
+
+    case 'SET_STREAM_VIEWERS':
+      return {
+        ...state,
+        streamViewers: Array.isArray(action.payload) ? action.payload : [],
+      };
+
+    case 'PUSH_EMOJI_EVENT':
+      return {
+        ...state,
+        emojiEvents: [...state.emojiEvents, action.payload].slice(-24),
+      };
+
+    case 'SHIFT_EMOJI_EVENT':
+      return {
+        ...state,
+        emojiEvents: state.emojiEvents.slice(1),
+      };
+
+    case 'SET_ORDER_EVENT':
+      return {
+        ...state,
+        orderEvent: action.payload,
       };
 
     default:

@@ -1,88 +1,68 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, TouchableOpacity, Image, Animated, Dimensions, StyleSheet } from 'react-native';
-import socketService from '../../../services/client/Socket';
-import { useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
-import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
+import { Animated, Dimensions, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-const EmojiButton = ({ source, emoji }: any) => {
-  const { user }: any = useSelector(userSelector);
-  const { channelName } = useSelector((state: any) => state.goLive);
+type EmojiButtonProps = {
+  source: any;
+  emoji: string;
+  replayKey?: number | null;
+  onSendEmoji?: (emoji: string) => void;
+};
+
+const EmojiButton = ({ source, emoji, replayKey, onSendEmoji }: EmojiButtonProps) => {
   const translateYAnim = useRef(new Animated.Value(0)).current;
   const translateXAnim = useRef(new Animated.Value(0)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
-  const [emojiName, setEmojiName] = useState('');
-  const [socketEmojiSource, setSocketEmojiSource] = useState<any>(null);
-  const [isAnimating, setIsAnimating] = useState(false); // State to control visibility
+  const [isAnimating, setIsAnimating] = useState(false);
 
   const screenHeight = Dimensions.get('window').height;
   const screenWidth = Dimensions.get('window').width;
 
-  const emojiMap = {
-    heart_eyes: require('../../../../assets/images/love.png'),
-    rofl: require('../../../../assets/images/laugh.png'),
-    fire: require('../../../../assets/images/fire.png'),
-    kiss: require('../../../../assets/images/kiss.png'),
-    mute: require('../../../../assets/images/sound.png'),
-    hands_up: require('../../../../assets/images/sound.png'),
-    heart_hands: require('../../../../assets/images/heart.png'),
-  };
-
-  useEffect(() => {
-    return socketService.on(socketEvent.emojiStreamForChannel(channelName), handleEmojiStream);
-  }, [channelName]);
-
-  const handleEmojiStream = (data: any) => {
-    setEmojiName(data.emoji);
-    setSocketEmojiSource(emojiMap[data.emoji]);
-    startAnimation(true);
-  };
-
-  const startAnimation = (isSocketListen: boolean = false) => {
-    setIsAnimating(true); // Start animation
+  const startAnimation = () => {
+    setIsAnimating(true);
 
     const randomX = Math.random() * (screenWidth - 50);
     Animated.parallel([
       Animated.timing(translateYAnim, {
         toValue: -screenHeight,
-        duration: 3000,
+        duration: 2500,
         useNativeDriver: true,
       }),
       Animated.timing(translateXAnim, {
         toValue: randomX - screenWidth / 2,
-        duration: 3000,
+        duration: 2500,
         useNativeDriver: true,
       }),
       Animated.timing(opacityAnim, {
         toValue: 0,
-        duration: 3000,
+        duration: 2500,
         useNativeDriver: true,
       }),
     ]).start(() => {
-      // Reset values after animation completes
       translateYAnim.setValue(0);
       translateXAnim.setValue(0);
       opacityAnim.setValue(1);
-      setIsAnimating(false); // Hide the animated emoji
+      setIsAnimating(false);
     });
-
-    if (!isSocketListen) {
-      const socketData = {
-        userId: user?._id,
-        channel: channelName,
-        emoji,
-      };
-      console.log('🚀 ~ handleEmojisStream ~ socketData:', socketData);
-      socketService.emit(SOCKET_EVENTS.EMOJI_STREAM, socketData);
-    }
   };
+
+  useEffect(() => {
+    if (replayKey) {
+      startAnimation();
+    }
+  }, [replayKey]);
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={() => startAnimation(false)} style={styles.touchable}>
+      <TouchableOpacity
+        onPress={() => {
+          startAnimation();
+          onSendEmoji?.(emoji);
+        }}
+        style={styles.touchable}
+      >
         <Image source={source} style={styles.staticImage} />
       </TouchableOpacity>
-      {isAnimating && ( // Conditionally render the animated emoji
+      {isAnimating ? (
         <Animated.View
           style={[
             styles.animatedImage,
@@ -92,9 +72,9 @@ const EmojiButton = ({ source, emoji }: any) => {
             },
           ]}
         >
-          <Image source={socketEmojiSource || source} style={styles.staticImage} />
+          <Image source={source} style={styles.staticImage} />
         </Animated.View>
-      )}
+      ) : null}
     </View>
   );
 };

@@ -3,48 +3,34 @@ import { Text, TouchableOpacity, View, Image, FlatList, StyleSheet } from 'react
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Modal from 'react-native-modal';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
 import { TextInput } from 'react-native';
-import SelectItemList from './SelectItemList';
-import socketService from '../../../services/client/Socket';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
-import { SOCKET_EVENTS } from '../../../services/socket/events';
-
 
 interface Props {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
   menuID: string;
   SellBrowseModals: any;
+  onAddMenu?: (menuIds: string[]) => void;
 }
 
-export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseModals }: Props) => {
-  const [globalClickCount, setGlobalClickCount] = useState<any>(0);
-  const [itemClickNumbers, setItemClickNumbers] = useState<any>({});
-  const [selectedItems, setSelectedItems] = useState<any>([]);
-  const [selectedItemIds, setSelectedItemIds] = useState<any>([]);
+export const SelectItemModal = ({
+  isVisible,
+  setIsVisible,
+  menuID,
+  SellBrowseModals,
+  onAddMenu,
+}: Props) => {
+  const [selectedItems, setSelectedItems] = useState<any[]>([]);
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
 
-  const { channelName } = useSelector((state: any) => state.goLive);
-
   const { data, isLoading } = useRestaurantMenuQuery(menuID);
-  console.log(menuID, 'menuUd');
-  console.log(data, 'menuKelie');
   const menus = data?.data?.products || [];
-  console.log(menus, 'selectProducts');
 
   const handlePress = (item: any) => {
-    // Use _id instead of id for consistency
     const itemId = item._id;
 
-    setGlobalClickCount((prevCount: any) => prevCount + 1);
-    setItemClickNumbers((prevNumbers: any) => {
-      const newNumbers: any = { ...prevNumbers };
-      newNumbers[itemId] = globalClickCount + 1;
-      return newNumbers;
-    });
-
-    // Check if item is already selected to avoid duplicates
     if (!selectedItemIds.includes(itemId)) {
       setSelectedItems((prevItems: any) => [...prevItems, item]);
       setSelectedItemIds((prevIds: any) => [...prevIds, itemId]);
@@ -54,13 +40,6 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   const handleRemove = (itemId: any) => {
     setSelectedItems((prevItems: any) => prevItems.filter((item: any) => item._id !== itemId));
     setSelectedItemIds((prevIds: any) => prevIds.filter((id: any) => id !== itemId));
-
-    // Remove from click numbers as well
-    setItemClickNumbers((prevNumbers: any) => {
-      const newNumbers: any = { ...prevNumbers };
-      delete newNumbers[itemId];
-      return newNumbers;
-    });
   };
 
   const filteredMenus = menus?.filter((item: any) =>
@@ -68,13 +47,8 @@ export const SelectItemModal = ({ isVisible, setIsVisible, menuID, SellBrowseMod
   );
 
   const addMenu = () => {
-    console.log(selectedItemIds, 'aDDEd');
-    const menuData = {
-      channel: channelName,
-      menuId: selectedItemIds,
-    };
-    console.log(menuData, 'AddmenuData');
-    socketService.emit(SOCKET_EVENTS.ADD_MENU, menuData);
+    if (!selectedItemIds.length || !onAddMenu) return;
+    onAddMenu(selectedItemIds);
     setIsVisible(false);
     SellBrowseModals(false);
   };

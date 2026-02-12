@@ -1,148 +1,91 @@
-import React, { useCallback, useEffect } from 'react';
-import { Text, TouchableOpacity, View, Pressable, FlatList, Image } from 'react-native';
+import React, { useEffect } from 'react';
+import { FlatList, Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
+
 import Icons from '../../../components/Icons';
 import { SendRequestModal } from './SendRequestModal';
-import { useSelector } from 'react-redux';
-import { getImageLink } from '../helpers/imageHelpers';
-import socketService from '../../../services/client/Socket';
-import { userSelector } from '../../../store/auth/userSelectors';
-import { useRejectLiveRequestMutation } from '../../../services/golive/golive.mutation';
-import { SOCKET_EVENTS } from '../../../services/socket/events';
-const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => {
-  const [isVisible, setIsVisible] = React.useState(false);
-  const [isLiveRequest, setIsLiveRequest] = React.useState(false);
-  const [pendingRequest, setPendingRequest] = React.useState<any>([]);
-  const rejectRequestMutation = useRejectLiveRequestMutation();
-  const { user }: any = useSelector(userSelector);
-  const { channelName } = useSelector((state: any) => state.goLive);
+
+type LiveRequestProps = {
+  isVisibleLiveRequest: boolean;
+  setIsVisibleLiveRequest: (value: boolean) => void;
+  pendingRequests?: any[];
+  streamViewers?: any[];
+  onRefreshPendingRequests?: () => void;
+  onAcceptCohostRequest?: (senderId: string) => void;
+  onRejectCohostRequest?: (senderId: string) => Promise<void> | void;
+  onFetchStreamViewers?: (search?: string) => void;
+  onInviteViewerAsCohost?: (receiverId: string) => void;
+};
+
+const LiveRequest = ({
+  isVisibleLiveRequest,
+  setIsVisibleLiveRequest,
+  pendingRequests = [],
+  streamViewers = [],
+  onRefreshPendingRequests,
+  onAcceptCohostRequest,
+  onRejectCohostRequest,
+  onFetchStreamViewers,
+  onInviteViewerAsCohost,
+}: LiveRequestProps) => {
+  const [isInviteModalVisible, setInviteModalVisible] = React.useState(false);
 
   useEffect(() => {
-    return socketService.on(SOCKET_EVENTS.GET_PENDING_REQUESTS, handlePendingRequests);
-  }, []);
+    if (!isVisibleLiveRequest) return;
+    onRefreshPendingRequests?.();
+  }, [isVisibleLiveRequest, onRefreshPendingRequests]);
 
-  const handlePendingRequests = (data: any) => {
-    console.log(data?.pendingRequests, 'pendingReqss');
-    if (data?.pendingRequests?.length > 0) {
-      setPendingRequest(data?.pendingRequests || []);
-      setIsLiveRequest(true);
-    } else {
-      setIsLiveRequest(false);
-    }
-  };
+  const hasPendingRequests = pendingRequests.length > 0;
 
-  const acceptRequestUser = async (id: string) => {
-    const sender = id;
-
-    try {
-      socketService.emit(SOCKET_EVENTS.ACCEPT_REQUEST, {
-        channelName: channelName,
-        sender: sender,
-        userId: user?._id,
-      });
-      setPendingRequest((prevState: any[]) =>
-        prevState.filter((request: any) => request._id !== sender)
-      );
-    } catch (error) {
-      console.log('🚀 ~ acceptRequestUser ~ error:', error);
-    }
-  };
-  const rejectRequestUser = async (id: string) => {
-    const sender = id;
-    try {
-      const response = await rejectRequestMutation.mutateAsync({ channelName, sender });
-      console.log('🚀 ~ rejectRequestUser ~ response:', response);
-      // Remove the accepted request from state
-      setPendingRequest((prevState: any[]) =>
-        prevState.filter((request: any) => request._id !== sender)
-      );
-    } catch (error) {
-      console.log('🚀 ~ rejectRequestUser ~ error:', error);
-    }
-  };
-
-  const renderItem = useCallback(
-    ({ item: e }: any) => (
-      <TouchableOpacity
-        // onPress={() => onPressItem(e)}
-        className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-1 mt-4 items-center justify-between"
-      >
-        <View className="flex-row items-center">
-          <Image
-            source={{ uri: e?.photo }}
-            className="h-[46px] w-[46px] rounded-full ml-2"
-            resizeMode="cover"
-          />
-          <Text className="text-[#000] font-medium text-[18px] tracking-[0.2px] ml-4">
-            {e?.userName}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-2">
-          <TouchableOpacity
-            className="bg-[#eeeeee] rounded-md w-[77px] justify-center items-center py-1"
-            onPress={() => rejectRequestUser(e?._id)}
-          >
-            <Text className="text-black text-[11.2px]">Reject</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
-            onPress={() => acceptRequestUser(e?._id)}
-          >
-            <Text className="text-white text-[11.2px]">Accept</Text>
-          </TouchableOpacity>
-        </View>
-      </TouchableOpacity>
-    ),
-    [isVisibleLiveRequest]
-  );
-
-  useEffect(() => {
-    getAllPendingRequest();
-  }, [isVisibleLiveRequest]);
-
-  const getAllPendingRequest = async () => {
-    try {
-      socketService.emit(SOCKET_EVENTS.GET_PENDING_REQUESTS, {
-        channelName: channelName,
-        userId: user?._id,
-      });
-      // console.log('🚀 ~ getAllPendingRequest ~ response:', response?.data?.pendingRequests);
-    } catch (error) {
-      // console.log('🚀 ~ getAllPendingRequest ~ error:', error);
-    }
-  };
   return (
-    <Modal
-      isVisible={isVisibleLiveRequest}
-      //   onBackdropPress={() => setIsVisible(false)}
-      //   onBackButtonPress={() => setIsVisible(false)}
-      className="justify-end m-0"
-    >
+    <Modal isVisible={isVisibleLiveRequest} className="justify-end m-0">
       <View className="flex-1 justify-end items-center m-0">
-        <View className="bg-white w-full py-[20px]  px-[10px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
+        <View className="bg-white w-full py-[20px] px-[10px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View className="flex-row items-center w-full">
-            <Pressable onPress={() => setIsVisibleLiveRequest(false)} className="">
+            <Pressable onPress={() => setIsVisibleLiveRequest(false)}>
               <Icons.CrossIcon />
             </Pressable>
             <Text className="w-1/2 text-center ml-16 text-[#000] text-[15px] tracking-[0.2px] font-bold">
               Live request
             </Text>
           </View>
-          {isLiveRequest ? (
+
+          {hasPendingRequests ? (
             <View className="mt-10">
               <FlatList
-                data={pendingRequest}
+                data={pendingRequests}
+                keyExtractor={(item: any, index) => String(item?._id ?? index)}
                 showsVerticalScrollIndicator={false}
-                keyExtractor={(_, index) => index.toLocaleString()}
-                renderItem={renderItem}
-                //   onEndReached={() => hasNextPage && fetchNextPage()}
                 onEndReachedThreshold={0.7}
                 contentContainerStyle={{ paddingBottom: 130 }}
-                //   ListFooterComponent={() =>
-                //     isFetchingNextPage ? (
-                //       <ActivityIndicator size="small" color="black" style={{ marginVertical: 16 }} />
-                //     ) : null
-                //   }
+                renderItem={({ item }) => (
+                  <TouchableOpacity className="bg-[#F9F9F9] flex-row py-3 rounded-lg px-1 mt-4 items-center justify-between">
+                    <View className="flex-row items-center">
+                      <Image
+                        source={item?.photo ? { uri: item.photo } : undefined}
+                        className="h-[46px] w-[46px] rounded-full ml-2 bg-[#d4d4d8]"
+                        resizeMode="cover"
+                      />
+                      <Text className="text-[#000] font-medium text-[18px] tracking-[0.2px] ml-4">
+                        {item?.userName}
+                      </Text>
+                    </View>
+                    <View className="flex-row items-center gap-2">
+                      <TouchableOpacity
+                        className="bg-[#eeeeee] rounded-md w-[77px] justify-center items-center py-1"
+                        onPress={() => onRejectCohostRequest?.(item?._id)}
+                      >
+                        <Text className="text-black text-[11.2px]">Reject</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
+                        onPress={() => onAcceptCohostRequest?.(item?._id)}
+                      >
+                        <Text className="text-white text-[11.2px]">Accept</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </TouchableOpacity>
+                )}
               />
             </View>
           ) : (
@@ -153,7 +96,7 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
               </Text>
               <TouchableOpacity
                 className="mt-40 bg-black rounded-full w-[174px] justify-center items-center py-[11px]"
-                onPress={() => setIsVisible(true)}
+                onPress={() => setInviteModalVisible(true)}
               >
                 <Text className="text-white text-[13px]">Send Invite</Text>
               </TouchableOpacity>
@@ -161,11 +104,14 @@ const LiveRequest = ({ isVisibleLiveRequest, setIsVisibleLiveRequest }: any) => 
           )}
         </View>
       </View>
+
       <SendRequestModal
-        setIsLiveRequest={setIsVisibleLiveRequest}
-        isVisible={isVisible}
-        setIsVisible={setIsVisible}
+        isVisible={isInviteModalVisible}
+        setIsVisible={setInviteModalVisible}
         setIsVisibleLiveRequest={setIsVisibleLiveRequest}
+        viewers={streamViewers}
+        onSearchViewers={onFetchStreamViewers}
+        onInviteViewer={onInviteViewerAsCohost}
       />
     </Modal>
   );

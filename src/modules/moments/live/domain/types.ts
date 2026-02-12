@@ -26,6 +26,17 @@ export type LiveRemoteUser = {
   userAccount?: string;
 };
 
+export type LiveEmojiEvent = {
+  emoji: string;
+  userId?: string;
+  at: number;
+};
+
+export type LiveOrderEvent = {
+  type: 'placed' | 'updated' | 'cancelled';
+  payload: any;
+};
+
 export type LiveModalState = {
   liveRequest: boolean;
   viewRanking: boolean;
@@ -73,6 +84,10 @@ export type LiveSessionRuntimeState = {
   showFollowPopup: boolean;
   inviteData: any | null;
   removeGuestId: any | null;
+  pendingCohostRequests: any[];
+  streamViewers: any[];
+  emojiEvents: LiveEmojiEvent[];
+  orderEvent: LiveOrderEvent | null;
 
   menus: any[];
   highlightMenuId: string | null;

@@ -1,9 +1,10 @@
 import socketService from '../../../../services/client/Socket';
-import { SOCKET_EVENTS } from '../../../../services/socket/events';
+import { socketEvent, SOCKET_EVENTS } from '../../../../services/socket/events';
 import {
   buildAcceptInvitePayload,
   buildChannelPayload,
   buildCommentPayload,
+  buildGetStreamViewersPayload,
   buildJoinStreamPayload,
   buildLikePayload,
   buildRemoveCohostPayload,
@@ -77,6 +78,18 @@ export const liveSocketGateway = {
     );
   },
 
+  emitInviteCohost(
+    channelName?: string | null,
+    userId?: string | null,
+    receiver?: string | null
+  ) {
+    socketService.emit(SOCKET_EVENTS.INVITE_COHOST, {
+      channelName,
+      userId,
+      receiver,
+    });
+  },
+
   emitAcceptRequest(channelName?: string | null, sender?: string | null, userId?: string | null) {
     socketService.emit(SOCKET_EVENTS.ACCEPT_REQUEST, {
       channelName,
@@ -129,12 +142,58 @@ export const liveSocketGateway = {
     });
   },
 
+  emitGetStreamViewers(channelName?: string | null, userId?: string | null, search?: string) {
+    socketService.emit(
+      SOCKET_EVENTS.GET_STREAM_VIEWERS,
+      buildGetStreamViewersPayload(channelName ?? undefined, userId ?? undefined, search)
+    );
+  },
+
+  emitAddMenu(channelName?: string | null, menuIds?: string[]) {
+    socketService.emit(SOCKET_EVENTS.ADD_MENU, {
+      channel: channelName,
+      menuId: Array.isArray(menuIds) ? menuIds : [],
+    });
+  },
+
   emitEmoji(userId?: string | null, channelName?: string | null, emoji?: string) {
     socketService.emit(SOCKET_EVENTS.EMOJI_STREAM, {
       userId,
       channel: channelName,
       emoji,
     });
+  },
+
+  emitPlaceOrder(payload: Record<string, any>) {
+    socketService.emit(SOCKET_EVENTS.PLACE_ORDER, payload);
+  },
+
+  onEmojiStreamForChannel(channelName: string | null | undefined, handler: EventHandler) {
+    return socketService.on(socketEvent.emojiStreamForChannel(channelName), handler);
+  },
+
+  onPlaceOrderForChannel(channelName: string | null | undefined, handler: EventHandler) {
+    return socketService.on(socketEvent.placeOrderForChannel(channelName), handler);
+  },
+
+  onGetPendingRequests(handler: EventHandler) {
+    return socketService.on(SOCKET_EVENTS.GET_PENDING_REQUESTS, handler);
+  },
+
+  onGetStreamViewers(handler: EventHandler) {
+    return socketService.on(SOCKET_EVENTS.GET_STREAM_VIEWERS, handler);
+  },
+
+  onInviteCohost(handler: EventHandler) {
+    return socketService.on(SOCKET_EVENTS.INVITE_COHOST, handler);
+  },
+
+  onUpdateOrderStatusForUser(userId: string | null | undefined, handler: EventHandler) {
+    return socketService.on(socketEvent.updateOrderStatusForUser(userId), handler);
+  },
+
+  onCancelOrderForUser(userId: string | null | undefined, handler: EventHandler) {
+    return socketService.on(socketEvent.cancelOrderForUser(userId), handler);
   },
 
   on(event: string, handler: EventHandler) {

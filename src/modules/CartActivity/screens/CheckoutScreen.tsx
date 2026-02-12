@@ -169,8 +169,21 @@ const CheckoutScreen = ({ route }) => {
     }
   }, [route.params?.deliveryAddress]);
 
-  const selectedUserName = typeof selectedUser?.userName === 'string' ? selectedUser.userName : '';
-  const normalizedSelectedUserName = selectedUserName.trim();
+  const selectedUserName =
+    typeof selectedUser?.userName === 'string'
+      ? selectedUser.userName
+      : typeof selectedUser?.username === 'string'
+      ? selectedUser.username
+      : '';
+  const trimmedSelectedUserName = selectedUserName.trim();
+  const normalizedSelectedUserName = selectedUserName.replace(/^@/, '').trim();
+  const isFromFriendOrder = Boolean(route.params?.friendOrderId);
+  const selectedUserDisplayName = trimmedSelectedUserName || 'Not selected';
+  const deliveryAddressDisplay =
+    delivery.deliveryAddress ||
+    (isFromFriendOrder && normalizedSelectedUserName
+      ? `@${normalizedSelectedUserName}`
+      : 'Not selected');
   const isDeliveringToAnotherUser =
     Boolean(selectedUserId) &&
     Boolean(currentUserId) &&
@@ -181,21 +194,24 @@ const CheckoutScreen = ({ route }) => {
   // If delivering to someone else, auto-fill the delivery address as "@<receiver username>"
   useEffect(() => {
     if (!isDeliveringToAnotherUser) {
-      if (delivery.deliveryAddress?.startsWith('@')) {
+      if (!isFromFriendOrder && delivery.deliveryAddress?.startsWith('@')) {
         dispatch(setDeliveryAddress(''));
       }
       return;
     }
 
-    const handle = normalizedSelectedUserName.startsWith('@')
-      ? normalizedSelectedUserName.slice(1)
-      : normalizedSelectedUserName;
-    const recipientTag = `@${handle}`;
+    const recipientTag = `@${normalizedSelectedUserName}`;
 
     if (delivery.deliveryAddress !== recipientTag) {
       dispatch(setDeliveryAddress(recipientTag));
     }
-  }, [dispatch, delivery.deliveryAddress, isDeliveringToAnotherUser, normalizedSelectedUserName]);
+  }, [
+    dispatch,
+    delivery.deliveryAddress,
+    isDeliveringToAnotherUser,
+    normalizedSelectedUserName,
+    isFromFriendOrder,
+  ]);
 
   // Effect to get payment method from route params
   useEffect(() => {
@@ -655,7 +671,7 @@ const CheckoutScreen = ({ route }) => {
                 </View>
               </View>
               <Text className="text-gray-600">
-                {selectedUser?.userName ? selectedUser?.userName : 'Not selected'}
+                {selectedUserDisplayName}
               </Text>
             </TouchableOpacity>
 
@@ -676,7 +692,7 @@ const CheckoutScreen = ({ route }) => {
                   <Icon name="chevron-right" size={20} className="mt-[1px]" />
                 </View>
               </View>
-              <Text className="text-gray-600">{delivery.deliveryAddress}</Text>
+              <Text className="text-gray-600">{deliveryAddressDisplay}</Text>
             </TouchableOpacity>
 
             {/* Payment Method */}

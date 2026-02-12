@@ -108,6 +108,15 @@ const BuyRequestScreen = () => {
     dispatch(setFriendOrderRequestId(item._id));
 
     const senderId = item?.sender?._id || item?.sender?.id || item?.sender?.userId;
+    const senderUserName =
+      typeof item?.sender?.userName === 'string'
+        ? item.sender.userName
+        : typeof item?.sender?.username === 'string'
+        ? item.sender.username
+        : '';
+    const normalizedSenderUserName = senderUserName.replace(/^@/, '').trim();
+    const senderTag = normalizedSenderUserName ? `@${normalizedSenderUserName}` : undefined;
+
     if (senderId) {
       dispatch(setSelectedUserId(senderId));
     }
@@ -115,7 +124,12 @@ const BuyRequestScreen = () => {
       dispatch(setSelectedUser(item.sender));
     }
 
-    navigation.navigate('CheckoutScreen', { friendOrderId: item._id });
+    navigation.navigate('CheckoutScreen', {
+      friendOrderId: item._id,
+      selectedUserId: senderId,
+      selectedUser: item.sender,
+      ...(senderTag ? { deliveryAddress: senderTag } : {}),
+    });
   };
 
   // Handle loading state

@@ -1,155 +1,149 @@
-import React from 'react';
-import {
-  FlatList,
-  Image,
-  Modal,
-  Text,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
-  Dimensions,
-} from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
-import AntDesign from 'react-native-vector-icons/AntDesign';
+import React, { useMemo } from 'react';
+import { FlatList, Image, Text, TouchableOpacity, View, Dimensions } from 'react-native';
+import Modal from 'react-native-modal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const DEFAULT_IMAGE = 'https://i.ibb.co/TRtHRG3/Untitled.png';
 
 type Props = {
   visible: boolean;
-  setIsVisible: any;
-  foodData: any;
-  removeMenu: any;
-  highlightMenu: any;
+  setIsVisible: (v: boolean) => void;
+  foodData: any[];
+  removeMenu: (id: string) => void;
+  highlightMenu: (id: string) => void;
 };
 
 const FoodProductModal = ({
   visible,
   setIsVisible,
-  foodData,
+  foodData = [],
   removeMenu,
   highlightMenu,
 }: Props) => {
+  const insets = useSafeAreaInsets();
   const screenWidth = Dimensions.get('window').width;
-  console.log('🚀 ~ FoodProductModal ~ foodData:', foodData);
+  const cardWidth = useMemo(() => screenWidth - 40, [screenWidth]);
 
   return (
-    <Modal visible={visible} onRequestClose={() => setIsVisible(false)} transparent>
-      <View className="flex-1 justify-end items-center pb-[78px]">
-        <TouchableWithoutFeedback onPress={() => setIsVisible(false)}>
-          <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0,0,0,0.5)',
-            }}
-          />
-        </TouchableWithoutFeedback>
-        <Animated.View className="w-full" entering={SlideInDown} pointerEvents="box-none">
-          <FlatList
-            data={foodData}
-            keyExtractor={(item, index) => item?._id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            renderItem={({ item, index }) => {
-              console.log('🚀 ~ FoodProductModal ~ item:', item);
-              return (
-                <View
-                  style={{ width: screenWidth - 40 }}
-                  className="p-[20px] bg-white rounded-[18.75px] mx-[10px]"
-                >
-                  <TouchableOpacity
-                    onPress={() => setIsVisible(false)}
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-                    style={{ position: 'absolute', top: 12, right: 12, zIndex: 10 }}
-                    className="w-9 h-9 rounded-full bg-[#E5E5E5] justify-center items-center"
-                  >
-                    <AntDesign name="close" size={18} color="#333" />
-                  </TouchableOpacity>
-                  <View className="flex-row items-center justify-between">
-                    <Image
-                      source={{
-                        uri: item?.variants?.[0]?.image?.[0] ?? DEFAULT_IMAGE,
-                      }}
-                      className="w-[86.21px] h-[91px] rounded-[3.75px] border border-white"
-                    />
-                    <View className="ml-[7.66px] justify-center gap-[5.75px]">
+    <Modal
+      isVisible={visible}
+      onBackButtonPress={() => setIsVisible(false)}
+      onBackdropPress={() => setIsVisible(false)}
+      backdropOpacity={0.55}
+      animationIn="slideInUp"
+      animationOut="slideOutDown"
+      useNativeDriver
+      hideModalContentWhileAnimating
+      // ✅ THIS fixes "full screen modal look"
+      style={{ margin: 0, justifyContent: 'flex-end' }}
+    >
+      {/* Bottom area (DON'T use flex-1 here) */}
+      <View style={{ paddingBottom: Math.max(insets.bottom, 12) }} className="w-full pt-3">
+        <FlatList
+          data={foodData}
+          keyExtractor={(item, index) => item?._id ?? String(index)}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20 }}
+          ItemSeparatorComponent={() => <View className="w-5" />}
+          renderItem={({ item, index }) => {
+            const img = item?.variants?.[0]?.image?.[0] ?? DEFAULT_IMAGE;
+            const stock = item?.variants?.[0]?.stock ?? '--';
+            const price = item?.variants?.[0]?.price ?? '--';
+
+            return (
+              <View
+                style={{ width: cardWidth }}
+                className="bg-white rounded-[18.75px] border-2 border-[#2B78FF] p-5"
+              >
+                {/* Header row */}
+                <View className="flex-row items-center justify-between">
+                  <Image
+                    source={{ uri: img }}
+                    className="w-[86.21px] h-[91px] rounded-[3.75px] border border-white bg-gray-100"
+                  />
+
+                  <View className="flex-1 ml-2">
+                    <View className="gap-[5.75px]">
                       <Text className="text-[#6E6E6E] text-[10.31px]">
-                        Product name: <Text className="text-black">{item?.name}</Text>
+                        Product name:{' '}
+                        <Text className="text-black font-semibold">{item?.name ?? '-'}</Text>
                       </Text>
+
                       <Text className="text-[#6E6E6E] text-[10.31px]">
-                        Category: <Text className="text-black">{item?.category}</Text>
+                        Category:{' '}
+                        <Text className="text-black font-semibold">{item?.category ?? '-'}</Text>
                       </Text>
+
                       <Text className="text-[#6E6E6E] text-[10.31px]">
-                        Size: <Text className="text-black">{item?.cupSize || 'Medium'}</Text>
+                        Size:{' '}
+                        <Text className="text-black font-semibold">
+                          {item?.cupSize || 'Medium'}
+                        </Text>
                       </Text>
+
                       <Text className="text-[#6E6E6E] text-[10.31px]">
-                        Delivery to: <Text className="text-black">None</Text>
+                        Delivery to: <Text className="text-black font-semibold">Worldwide</Text>
                       </Text>
-                    </View>
-                    <View className="h-[48px] w-[48px] rounded-[24px] bg-[#FF0000] justify-center items-center">
-                      <Text className="text-white text-[13.41px] font-bold leading-[24.5]">{`#00${
-                        index + 1
-                      }`}</Text>
                     </View>
                   </View>
-                  <View className="mt-[22.84px] flex-row justify-between">
-                    <View className="w-[47%] p-[15.33px] rounded-[4.64px] border border-[#6E6E6E] items-center">
-                      <Text className="text-[#6E6E6E] text-[10.31px]">Stock</Text>
-                      <View className="px-[23px] mt-[15.32px] py-[11px] w-full border border-[#6E6E6E] rounded-[6.5px] items-center">
-                        <Text className="text-[11.49px] text-[#6E6E6E]">
-                          {item?.variants[0]?.stock}
-                        </Text>
-                      </View>
-                    </View>
-                    <View className="w-[47%] p-[15.33px] rounded-[4.64px] border border-[#6E6E6E] items-center">
-                      <Text className="text-[#6E6E6E] text-[10.31px]">Price</Text>
-                      <View className="px-[23px] mt-[15.32px] py-[11px] w-full border border-[#6E6E6E] rounded-[6.5px] items-center">
-                        <Text className="text-[11.49px] text-[#6E6E6E]">
-                          {item?.variants[0]?.price}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                  <View className="flex-row justify-center items-center pt-[20px] gap-[12px]">
-                    <TouchableOpacity
-                      onPress={() =>
-                        // setIsVisible(false)
-                        {
-                          removeMenu(item?._id);
-                          if (!item.length) {
-                            setIsVisible(false);
-                          }
-                        }
-                      }
-                      className="px-[20px] py-[10px] justify-center items-center rounded-[20px] bg-[#707070]"
-                    >
-                      <Text className="text-[13px] font-medium text-white">Remove item</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() =>
-                        // setIsVisible(false)
-                        {
-                          highlightMenu(item?._id);
-                          if (!item.length) {
-                            setIsVisible(false);
-                          }
-                        }
-                      }
-                      className="px-[24px] py-[10px] justify-center items-center rounded-[20px] bg-[#30C04F]"
-                    >
-                      <Text className="text-[13px] font-medium text-white">Display</Text>
-                    </TouchableOpacity>
+
+                  <View className="h-[48px] w-[48px] rounded-full bg-[#FF0000] justify-center items-center ml-2">
+                    <Text className="text-white text-[13.41px] font-extrabold">
+                      {`#00${index + 1}`}
+                    </Text>
                   </View>
                 </View>
-              );
-            }}
-          />
-        </Animated.View>
+
+                {/* Stock / Price */}
+                <View className="mt-6 flex-row justify-between">
+                  <View className="w-[47%] p-4 rounded-[6px] border border-[#6E6E6E] items-center">
+                    <Text className="text-[#6E6E6E] text-[10.31px]">Stock</Text>
+                    <View className="mt-3 w-full py-3 border border-[#6E6E6E] rounded-[8px] items-center">
+                      <Text className="text-[11.49px] text-[#6E6E6E]">{stock}</Text>
+                    </View>
+                  </View>
+
+                  <View className="w-[47%] p-4 rounded-[6px] border border-[#6E6E6E] items-center">
+                    <Text className="text-[#6E6E6E] text-[10.31px]">Price</Text>
+                    <View className="mt-3 w-full py-3 border border-[#6E6E6E] rounded-[8px] items-center">
+                      <Text className="text-[11.49px] text-[#6E6E6E]">{price}</Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Buttons */}
+                <View className="flex-row justify-center items-center pt-5 gap-3">
+                  <TouchableOpacity
+                    onPress={() => {
+                      removeMenu(item?._id);
+                      setIsVisible(false);
+                    }}
+                    className="px-5 py-2.5 justify-center items-center rounded-full bg-[#707070]"
+                    activeOpacity={0.85}
+                  >
+                    <Text className="text-[13px] font-medium text-white">Remove item</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      highlightMenu(item?._id);
+                      setIsVisible(false);
+                    }}
+                    className="px-6 py-2.5 justify-center items-center rounded-full bg-[#30C04F]"
+                    activeOpacity={0.85}
+                  >
+                    <Text className="text-[13px] font-medium text-white">Display</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          }}
+        />
       </View>
     </Modal>
   );
 };
+
 export default FoodProductModal;

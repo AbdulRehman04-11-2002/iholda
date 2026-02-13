@@ -12,7 +12,6 @@ import { useSubmitVerificationMutation } from '../../../services/references/refe
 
 const LocalCreatorScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
-  const { token } = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
   const { user } = userData;
   const [communityPoints, setCommunityPoints] = useState(false);

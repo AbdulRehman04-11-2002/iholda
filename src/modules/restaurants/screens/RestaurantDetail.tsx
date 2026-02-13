@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Platform, Share, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import {
+  Linking,
+  Platform,
+  Share,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -43,6 +51,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     const payload = restaurantResponse?.data ?? restaurantResponse?.shop ?? restaurantResponse;
     return (payload as Restaurant) ?? initialRestaurant;
   }, [restaurantResponse, initialRestaurant]);
+  console.log(restaurantData, 'restaurantData');
   const businessLink: boolean = route?.params?.businessLink;
   const businessUnLink: boolean = route?.params?.businessUnLink;
   const { singleUser = false } = route?.params;
@@ -95,7 +104,9 @@ const RestaurentDetail = ({ route, navigation }: any) => {
           restaurantName: restaurantData?.name,
         }),
         url: appLink,
-        title: restaurantData?.name ? `Check out ${restaurantData.name}` : 'Check out this restaurant',
+        title: restaurantData?.name
+          ? `Check out ${restaurantData.name}`
+          : 'Check out this restaurant',
       });
       handleCloseBottomSheet();
     } catch (error) {
@@ -196,7 +207,10 @@ const RestaurentDetail = ({ route, navigation }: any) => {
         : undefined;
     return itemShopId === currentRestaurantId;
   });
-  const restaurantCartQuantity = restaurantCartItems.reduce((total, item) => total + item.quantity, 0);
+  const restaurantCartQuantity = restaurantCartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
   const restaurantCartTotal = restaurantCartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0

@@ -20,14 +20,14 @@ import { useInviteesQuery } from '../../../services/settings/settings.query';
 export const ReferralScreen = ({ navigation }) => {
   const { handleReferralCopy } = useUserProfileActions();
   const inviteesQuery = useInviteesQuery();
-  const { invitedInvitees, pendingInvitees } = useMemo(() => {
+  const { verifiedInvitees, pendingInvitees } = useMemo(() => {
     const payload: any = inviteesQuery.data;
-    const invited = payload?.data?.invitedInvitees ?? payload?.invitedInvitees ?? [];
+    const invited = payload?.data?.verifiedInvitees ?? payload?.verifiedInvitees ?? [];
     const pending = payload?.data?.pendingInvitees ?? payload?.pendingInvitees ?? [];
 
     if (Array.isArray(invited) || Array.isArray(pending)) {
       return {
-        invitedInvitees: (Array.isArray(invited) ? invited : []).slice(0, 5),
+        verifiedInvitees: (Array.isArray(invited) ? invited : []).slice(0, 5),
         pendingInvitees: (Array.isArray(pending) ? pending : []).slice(0, 5),
       };
     }
@@ -39,12 +39,12 @@ export const ReferralScreen = ({ navigation }) => {
       [];
 
     return {
-      invitedInvitees: invitees.filter((u: any) => !!u?.isInviterRewarded).slice(0, 5),
+      verifiedInvitees: invitees.filter((u: any) => !!u?.isInviterRewarded).slice(0, 5),
       pendingInvitees: invitees.filter((u: any) => !u?.isInviterRewarded).slice(0, 5),
     };
   }, [inviteesQuery.data]);
 
-  const invitedInviteesWithEmptyObjects = [...invitedInvitees];
+  const invitedInviteesWithEmptyObjects = [...verifiedInvitees];
   const pendingInviteesWithEmptyObjects = [...pendingInvitees];
   const [pendingModal, setPendingModal] = useState(false);
   const dispatch = useDispatch();
@@ -172,7 +172,7 @@ export const ReferralScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
         <View className="ml-5">
-          <Text className="mb-2">{`Invited (${invitedInvitees?.length}/5)`}</Text>
+          <Text className="mb-2">{`Invited (${verifiedInvitees?.length}/5)`}</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}

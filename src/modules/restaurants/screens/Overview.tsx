@@ -169,7 +169,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
       ) : null}
       <View style={{ flexDirection: 'row' }} className="py-2">
         <Text className={text({ type: 'r14' })} style={{ color: 'grey' }}>
-          opening times:
+          Opening times:
         </Text>
         <View>
           <Text>

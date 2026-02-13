@@ -10,7 +10,7 @@ interface Props {
   onpress: any;
 }
 
-const TrialModalCard = ({ visible, onClose, onpress }: Props) => {
+const TrialModalCard = ({ visible, onClose }: Props) => {
   const navigation: any = useNavigation();
   return (
     <Modal

@@ -46,9 +46,11 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
     if (Array.isArray(imageField) && imageField.length > 0) {
       const first = imageField[0];
       if (typeof first === 'string') return first;
-      if (first && typeof first === 'object' && typeof first.mediaId === 'string') return first.mediaId;
+      if (first && typeof first === 'object' && typeof first.mediaId === 'string')
+        return first.mediaId;
     }
-    if (typeof imageField === 'object' && typeof imageField.mediaId === 'string') return imageField.mediaId;
+    if (typeof imageField === 'object' && typeof imageField.mediaId === 'string')
+      return imageField.mediaId;
     return undefined;
   }, []);
 
@@ -167,37 +169,53 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
 
       if (isProductMessage) {
         const product = typeof item.product === 'object' ? (item.product as any) : null;
+        const v0 = Array.isArray((item as any)?.variants) ? (item as any).variants[0] : null;
         const productName = product?.name || 'Product';
-        const productImage = resolveProductImage(product);
-        const priceValue = product?.variants?.[0]?.price ?? product?.price;
+
+        const productImage =
+          (Array.isArray(v0?.image) && typeof v0.image[0] === 'string' && v0.image[0]) ||
+          resolveProductImage(product) ||
+          'https://picsum.photos/400';
+
+        // ✅ price: prefer message variant price -> fallback to product.price -> fallback
+        const priceValue = v0?.price ?? product?.price;
         const priceLabel =
-          typeof priceValue === 'number' ? `${priceValue} CFA` : priceValue ? String(priceValue) : 'Price unavailable';
+          typeof priceValue === 'number'
+            ? `${priceValue} CFA`
+            : priceValue
+            ? String(priceValue)
+            : 'Price unavailable';
 
         return (
-          <View
-            className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}
-          >
+          <View className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
             <View className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <Image source={{ uri: productImage }} className="w-full h-28 bg-gray-200" />
+              <Image
+                source={{ uri: productImage }}
+                className="w-full h-28 bg-gray-200"
+                resizeMode="cover"
+              />
               <View className="p-2">
                 <Text numberOfLines={1} className="text-[12px] text-black font-semibold">
                   {productName}
                 </Text>
                 <Text className="text-[10px] text-gray-500 mt-1">{priceLabel}</Text>
+
                 <TouchableOpacity
                   onPress={() => handleViewProduct(product)}
                   className="mt-2 bg-[#ECE9F9] py-1.5 rounded-md"
                 >
                   <Text className="text-[11px] text-center text-black">View item</Text>
                 </TouchableOpacity>
+
                 <TouchableOpacity
-                  onPress={() => handleAddToCartProduct(product)}
+                  onPress={() => handleAddToCartProduct(product, v0)} // pass v0 if you want exact variant
                   className="mt-2 bg-[#ECE9F9] py-1.5 rounded-md"
                 >
                   <Text className="text-[11px] text-center text-black">Add to cart</Text>
                 </TouchableOpacity>
               </View>
             </View>
+
             <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
               {formattedDate}
             </Text>
@@ -298,8 +316,8 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
                 el?.messageType === 'voice_note'
                   ? 'w-full my-3'
                   : el?.messageType === 'product'
-                    ? 'w-full h-[280px] my-4'
-                    : 'w-full h-48 my-8'
+                  ? 'w-full h-[280px] my-4'
+                  : 'w-full h-48 my-8'
               }
               key={el?._id ?? i}
             >

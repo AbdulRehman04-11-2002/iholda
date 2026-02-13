@@ -23,6 +23,11 @@ export const useLiveActivity = () => {
         return;
       }
 
+      const nextLikeCount = Number(activityPayload?.likeCount);
+      if (Number.isFinite(nextLikeCount)) {
+        dispatch({ type: 'PATCH', payload: { likeCount: Math.max(0, nextLikeCount) } });
+      }
+
       const incomingActivities = normalizeActivityList(activityPayload);
       const isBulkPayload =
         Array.isArray(activityPayload?.activities) || Array.isArray(activityPayload);

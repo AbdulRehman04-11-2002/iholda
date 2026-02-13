@@ -1,5 +1,6 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Keyboard, KeyboardEvent, Platform, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LiveMode } from '../domain/types';
 
@@ -22,6 +23,43 @@ export const SharedLiveLayout = ({
   modeContent,
   modals,
 }: SharedLiveLayoutProps) => {
+  const { bottom: safeBottom } = useSafeAreaInsets();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    const onKeyboardShow = (event: KeyboardEvent) => {
+      const nextHeight = event?.endCoordinates?.height;
+      setKeyboardHeight(typeof nextHeight === 'number' ? nextHeight : 0);
+    };
+
+    const onKeyboardHide = () => {
+      setKeyboardHeight(0);
+    };
+
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSubscription = Keyboard.addListener(showEvent, onKeyboardShow);
+    const hideSubscription = Keyboard.addListener(hideEvent, onKeyboardHide);
+    const frameSubscription =
+      Platform.OS === 'ios'
+        ? Keyboard.addListener('keyboardWillChangeFrame', onKeyboardShow)
+        : null;
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+      frameSubscription?.remove();
+    };
+  }, []);
+
+  const composerBottom = useMemo(() => {
+    const baseBottom = Math.max(20, safeBottom + 8);
+    const keyboardLift = keyboardHeight > 0 ? Math.max(0, keyboardHeight - safeBottom) : 0;
+    return baseBottom + keyboardLift;
+  }, [keyboardHeight, safeBottom]);
+
+  const activityBottom = composerBottom + 68;
+
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }} accessibilityLabel={`live-layout-${mode}`}>
       {video}
@@ -29,8 +67,12 @@ export const SharedLiveLayout = ({
       {modeContent ? (
         <View style={{ position: 'absolute', top: 96, right: 12, left: 12 }}>{modeContent}</View>
       ) : null}
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: 88 }}>{activity}</View>
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: 20 }}>{composer}</View>
+      <View style={{ position: 'absolute', left: 12, right: 12, bottom: activityBottom }}>
+        {activity}
+      </View>
+      <View style={{ position: 'absolute', left: 12, right: 12, bottom: composerBottom }}>
+        {composer}
+      </View>
       {modals}
     </View>
   );

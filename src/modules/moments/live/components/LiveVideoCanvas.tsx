@@ -22,6 +22,22 @@ type LiveVideoCanvasProps = {
   onPromptRemoveGuest: (guest: any) => void;
 };
 
+const toIdString = (value: any): string => {
+  if (!value) return '';
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+
+  return String(
+    value?._id ??
+      value?.id ??
+      value?.userId ??
+      value?.userAccount ??
+      value?.user?._id ??
+      value?.coHostId ??
+      value?.cohostId ??
+      ''
+  );
+};
+
 export const LiveVideoCanvas = ({
   isJoined,
   isViewer,
@@ -41,6 +57,7 @@ export const LiveVideoCanvas = ({
   const lastTapAtRef = useRef(0);
   const mainRemoteUser = selectedRemoteUser ?? (isViewer ? remoteUids[0] ?? null : null);
   const mainRemoteUid = mainRemoteUser?.uid;
+  const currentUserId = toIdString(userId);
 
   const handleTouchEnd = useCallback(() => {
     if (!onDoubleTap) {
@@ -76,9 +93,31 @@ export const LiveVideoCanvas = ({
   }, [isJoined, isMicEnabled, isViewer, mainRemoteUser, remoteAudioMutedMap]);
 
   const tileUsers = useMemo(() => {
-    const hostEntry = host ? [host] : [];
-    return hostEntry.concat((cohosts || []).map(item => item?.user || item));
+    const participants: Array<{ role: 'host' | 'cohost'; user: any }> = [];
+
+    if (host) {
+      participants.push({
+        role: 'host',
+        user: host?.user || host,
+      });
+    }
+
+    (cohosts || []).forEach((entry: any) => {
+      participants.push({
+        role: 'cohost',
+        user: entry?.user || entry,
+      });
+    });
+
+    return participants;
   }, [cohosts, host]);
+
+  const hostId = useMemo(
+    () => toIdString(host?._id ?? host?.user?._id ?? host?.createdBy ?? host?.id ?? host),
+    [host]
+  );
+
+  const isHostUser = Boolean(hostId) && hostId === currentUserId;
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }} onTouchEnd={handleTouchEnd}>
@@ -149,23 +188,43 @@ export const LiveVideoCanvas = ({
         <View style={{ position: 'absolute', top: 110, right: 10 }}>
           <FlatList
             data={tileUsers}
-            keyExtractor={(item, idx) => `${item?._id || item?.id || idx}`}
-            renderItem={({ item }) => {
-              const account = item?._id;
-              const remote = remoteUids.find(entry => entry.userAccount === account);
-              const joinedUid = account === userId ? 0 : remote?.uid;
+            keyExtractor={(item, idx) => `${item?.role}-${toIdString(item?.user)}-${idx}`}
+            renderItem={({ item: tile }) => {
+              const participant = tile?.user;
+              const account = toIdString(participant);
+              const remote = remoteUids.find(
+                entry => toIdString(entry?.userAccount) === account
+              );
+              const joinedUid = account === currentUserId ? 0 : remote?.uid;
 
               const isMain =
-                (selectedRemoteUser?.userAccount && selectedRemoteUser?.userAccount === account) ||
-                (!selectedRemoteUser && !isViewer && account === userId) ||
+                (selectedRemoteUser?.userAccount &&
+                  toIdString(selectedRemoteUser?.userAccount) === account) ||
+                (!selectedRemoteUser && !isViewer && account === currentUserId) ||
                 (isViewer && typeof mainRemoteUid === 'number' && remote?.uid === mainRemoteUid);
 
               if (isMain) return null;
 
+              const showTileCameraOff =
+                account === currentUserId
+                  ? !isViewer && !isCameraEnabled
+                  : Boolean(typeof remote?.uid === 'number' && remoteVideoMutedMap[remote.uid]);
+
+              const showTileAudioMuted =
+                account === currentUserId
+                  ? !isViewer && !isMicEnabled
+                  : Boolean(typeof remote?.uid === 'number' && remoteAudioMutedMap[remote.uid]);
+
+              const canRemoveCohost =
+                isHostUser &&
+                tile?.role === 'cohost' &&
+                account !== currentUserId &&
+                Boolean(account);
+
               return (
                 <TouchableOpacity
                   onPress={() => {
-                    if (account === userId) {
+                    if (account === currentUserId) {
                       onSelectRemoteUser(null);
                       return;
                     }
@@ -175,8 +234,8 @@ export const LiveVideoCanvas = ({
                     }
                   }}
                   onLongPress={() => {
-                    if (host?._id === userId && account !== userId) {
-                      onPromptRemoveGuest(item);
+                    if (canRemoveCohost) {
+                      onPromptRemoveGuest(participant);
                     }
                   }}
                   style={{
@@ -198,6 +257,58 @@ export const LiveVideoCanvas = ({
                   ) : (
                     <View style={{ width: 76, height: 118, backgroundColor: '#000' }} />
                   )}
+
+                  {showTileCameraOff || showTileAudioMuted ? (
+                    <View
+                      pointerEvents="none"
+                      style={{
+                        position: 'absolute',
+                        top: 6,
+                        right: 6,
+                        borderRadius: 12,
+                        paddingHorizontal: 5,
+                        paddingVertical: 3,
+                        backgroundColor: 'rgba(0,0,0,0.65)',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}
+                    >
+                      {showTileCameraOff ? (
+                        <Ionicons name="videocam-off" color="#fff" size={11} />
+                      ) : null}
+                      {showTileAudioMuted ? (
+                        <Ionicons
+                          name="mic-off"
+                          color="#fff"
+                          size={11}
+                          style={{ marginLeft: showTileCameraOff ? 4 : 0 }}
+                        />
+                      ) : null}
+                    </View>
+                  ) : null}
+
+                  {canRemoveCohost ? (
+                    <TouchableOpacity
+                      onPress={() => onPromptRemoveGuest(participant)}
+                      style={{
+                        position: 'absolute',
+                        left: 5,
+                        right: 5,
+                        bottom: 6,
+                        borderRadius: 4,
+                        backgroundColor: 'rgba(239, 68, 68, 0.9)',
+                        paddingVertical: 2,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Text
+                        numberOfLines={1}
+                        style={{ color: '#fff', fontSize: 8, fontWeight: '700' }}
+                      >
+                        Remove cohost
+                      </Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </TouchableOpacity>
               );
             }}

@@ -10,7 +10,6 @@ import MainProfessionProfileScreen from './screens/MainProfessionProfile';
 import OtherUserProfileScreen from './screens/OtherUserProfileScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import SideProfessionProfileScreen from './screens/SideProfessionProfile';
-import FollowersScreen from './screens/FollowersScreen';
 import { SlideRecordScreen } from './screens/SlideRecordScreen';
 import Meetups from './screens/Meetups';
 import Verification from './screens/Verification';

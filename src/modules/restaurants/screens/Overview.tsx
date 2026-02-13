@@ -237,7 +237,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
             style={{ width: data?.photos[1] ? '60%' : '99%', borderRadius: 30 }}
             className="h-full"
             source={{
-              uri: getImageLink(data?.photos[0]?.mediaId),
+              uri: data?.photos[0],
             }}
           />
 
@@ -257,14 +257,14 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
                   height: data?.photos[2] ? '49%' : '100%',
                 }}
                 source={{
-                  uri: getImageLink(data?.photos[1]?.mediaId),
+                  uri: data?.photos[1],
                 }}
               />
               {data?.photos[2] ? (
                 <Image
                   style={{ width: '100%', borderRadius: 20, height: '49%' }}
                   source={{
-                    uri: getImageLink(data?.photos[2]?.mediaId),
+                    uri: data?.photos[2],
                   }}
                 />
               ) : null}

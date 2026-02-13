@@ -73,7 +73,9 @@ const FoodProductModal = ({
 
                       <Text className="text-[#6E6E6E] text-[10.31px]">
                         Category:{' '}
-                        <Text className="text-black font-semibold">{item?.category ?? '-'}</Text>
+                        <Text className="text-black font-semibold">
+                          {item?.category?.name ?? '-'}
+                        </Text>
                       </Text>
 
                       <Text className="text-[#6E6E6E] text-[10.31px]">

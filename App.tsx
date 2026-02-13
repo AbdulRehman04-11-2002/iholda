@@ -54,7 +54,10 @@ const App = () => {
   const content = (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }} edges={['top', 'left', 'right']}>
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: 'white' }}
+          edges={['top', 'left', 'right']}
+        >
           <CustomErrorModal
             errorText="Please check your internet connection and try again."
             visible={networkErrorVisible}

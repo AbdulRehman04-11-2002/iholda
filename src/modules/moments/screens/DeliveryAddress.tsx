@@ -1,13 +1,6 @@
-import {
-  Image,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from 'react-native'
-import React, { useEffect, useState } from 'react'
-import AntDesign from 'react-native-vector-icons/AntDesign'
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 import { sW } from '../../../utils/helpers';
 import { SPACING } from '../../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
@@ -28,7 +21,7 @@ const DeliveryAddress = ({ route }) => {
     addressLine1: '',
     postalCode: '',
     townCity: '',
-    phoneNumber: ''
+    phoneNumber: '',
   });
 
   // Check if we have existing address data for editing
@@ -43,7 +36,7 @@ const DeliveryAddress = ({ route }) => {
   const handleAddressChange = (field, value) => {
     setAddressData(prev => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -60,7 +53,7 @@ const DeliveryAddress = ({ route }) => {
     navigation.goBack();
   };
 
-  const handleCardPress = (id) => {
+  const handleCardPress = id => {
     setSelectedId(id);
   };
 
@@ -93,9 +86,7 @@ const DeliveryAddress = ({ route }) => {
               alignItems: 'center',
             }}
           >
-            {isSelected && (
-              <View className="h-[12px] w-[12px] rounded-full bg-white" />
-            )}
+            {isSelected && <View className="h-[12px] w-[12px] rounded-full bg-white" />}
           </View>
           <Image
             source={{ uri: 'https://picsum.photos/200' }}
@@ -107,7 +98,9 @@ const DeliveryAddress = ({ route }) => {
           <View className="pt-[7.55px] flex-row items-center justify-between px-2">
             <View className="gap-[3.78px]">
               <Text className="font-Regular text-[9.44px] text-[#A3A3A3]">{'Seller Location'}</Text>
-              <Text className="font-medium text-[15.1px] text-[#000]">{'Location details here'}</Text>
+              <Text className="font-medium text-[15.1px] text-[#000]">
+                {'Location details here'}
+              </Text>
             </View>
           </View>
         </View>
@@ -116,65 +109,46 @@ const DeliveryAddress = ({ route }) => {
   };
 
   return (
-    <View className='bg-white py-5 w-full rounded-t-3xl h-full'>
-      <View className='flex-row justify-between items-center mx-4 mb-2'>
+    <View className="bg-white py-5 w-full rounded-t-3xl h-full">
+      <View className="flex-row justify-between items-center mx-4 mb-2">
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <View className='flex-row items-center content-center'>
+          <View className="flex-row items-center content-center">
             <AntDesign name="left" size={20} color="black" />
-            <Text className='text-black'>Back</Text>
+            <Text className="text-black">Back</Text>
           </View>
         </TouchableOpacity>
         <Text className="w-1/2 text-center text-[#000] text-[15px] tracking-[0.2px] font-bold">
           Delivery to
         </Text>
-        <View className='px-3'/>
+        <View className="px-3" />
       </View>
       <View className="border-b-2 border-gray-200"></View>
       <ScrollView>
         <Text className="text-[#aeaeae] ml-4 mt-4 font-Thin">{'1). Input address'}</Text>
-        <PaymentInput 
-          heading="Address line 1" 
-          placeholder="2 abc street" 
+        <PaymentInput
+          heading="Address line 1"
+          placeholder="2 abc street"
           value={addressData.addressLine1}
-          onChangeText={(text) => handleAddressChange('addressLine1', text)}
+          onChangeText={text => handleAddressChange('addressLine1', text)}
         />
-        <PaymentInput 
-          heading="Postal code" 
-          placeholder="input" 
+        <PaymentInput
+          heading="Postal code"
+          placeholder="input"
           value={addressData.postalCode}
-          onChangeText={(text) => handleAddressChange('postalCode', text)}
+          onChangeText={text => handleAddressChange('postalCode', text)}
         />
-        <PaymentInput 
-          heading="Town/City" 
-          placeholder="input" 
+        <PaymentInput
+          heading="Town/City"
+          placeholder="input"
           value={addressData.townCity}
-          onChangeText={(text) => handleAddressChange('townCity', text)}
+          onChangeText={text => handleAddressChange('townCity', text)}
         />
-        <PaymentInput 
-          heading="Confirm phone number" 
-          placeholder="+44 767497998" 
+        <PaymentInput
+          heading="Confirm phone number"
+          placeholder="+44 767497998"
           value={addressData.phoneNumber}
-          onChangeText={(text) => handleAddressChange('phoneNumber', text)}
+          onChangeText={text => handleAddressChange('phoneNumber', text)}
         />
-        {/* <Text className="text-[#595959] ml-4 mt-4 font-bold self-center">Or</Text>
-        <Text className="text-[#aeaeae] ml-4 mt-4 font-Thin">
-          {'2). Select a Pickup location '}
-        </Text>
-        <FlatList
-          data={[1, 2, 3, 4]}
-          numColumns={2}
-          showsVerticalScrollIndicator={false}
-          keyExtractor={(_, index) => index.toString()}
-          renderItem={renderItem}
-          onEndReachedThreshold={0.7}
-          contentContainerStyle={{
-            paddingBottom: 130,
-            gap: SPACING / 2,
-            alignContent: 'center',
-            alignItems: 'center',
-          }}
-          columnWrapperStyle={{ gap: SPACING / 2 }}
-        /> */}
       </ScrollView>
       <PillBtn
         lbl={'Confirm'}
@@ -203,9 +177,17 @@ const PaymentInput = ({ heading, placeholder, value, onChangeText }) => {
         placeholder={placeholder}
         value={value}
         onChangeText={onChangeText}
-        className="text-base text-black m-4 px-4 h-10 rounded-lg"
-        style={{ borderWidth: 1, borderColor: '#aeaeae' }}
         placeholderTextColor="#aeaeae"
+        className="text-[16px] text-black mx-4 my-4 px-4 rounded-lg"
+        style={{
+          borderWidth: 1,
+          borderColor: '#aeaeae',
+          height: 44, // give it a bit more breathing room than 40
+          lineHeight: 20, // prevents glyph clipping
+          paddingVertical: 10, // explicit vertical padding
+          textAlignVertical: 'center', // Android: fixes top/bottom crop
+          includeFontPadding: false, // Android: reduces weird extra padding & clipping issues
+        }}
       />
     </View>
   );

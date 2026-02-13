@@ -1,21 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  LayoutChangeEvent,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Image, LayoutChangeEvent, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationProp, StackActions, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import { useSelector } from 'react-redux';
 import { text } from '../../../theme/text';
-import { formatDateDifference, units, width } from '../../../utils/helpers';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import QRCode from 'react-native-qrcode-svg';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useCalculateDiscountQuery } from '../../../services/discount/discount.query';
@@ -25,7 +14,6 @@ const DiscountQrScreen = ({ route }: any) => {
   const matchedUser = route?.params.user;
   const { user } = useSelector(userSelector);
   const [viewHeight, setViewHeight] = useState(0);
-  const restaurantData = route.params?.restaurantData;
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width } = event.nativeEvent.layout;
     setViewHeight(width);
@@ -135,10 +123,5 @@ const DiscountQrScreen = ({ route }: any) => {
     </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  contentContainer: { paddingLeft: units.vw * 12 },
-  image: { height: units.vh * 30, width: '100%' },
-});
 
 export default DiscountQrScreen;

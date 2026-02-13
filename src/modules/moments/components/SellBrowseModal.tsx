@@ -18,9 +18,17 @@ interface Props {
   menus: any[];
   menuID: string;
   onAddMenu?: (menuIds: string[]) => void;
+  onRemoveMenu?: (menuId?: string | null) => void;
 }
 
-export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID, onAddMenu }: Props) => {
+export const SellBrowseModal = ({
+  isVisible,
+  setIsVisible,
+  menus,
+  menuID,
+  onAddMenu,
+  onRemoveMenu,
+}: Props) => {
   const [searchText, setSearchText] = useState('');
   const [selectItemModal, setSelectItemModal] = useState(false);
 
@@ -83,7 +91,10 @@ export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID, onAddM
               </View>
 
               {/* Delete icon top-right */}
-              <TouchableOpacity className="absolute top-[14px] right-[8px]">
+              <TouchableOpacity
+                className="absolute top-[14px] right-[8px]"
+                onPress={() => onRemoveMenu?.(item?._id)}
+              >
                 <AntDesign name="delete" size={18} color="red" />
               </TouchableOpacity>
 
@@ -121,7 +132,7 @@ export const SellBrowseModal = ({ isVisible, setIsVisible, menus, menuID, onAddM
         </View>
       );
     },
-    []
+    [onRemoveMenu]
   );
 
   return (

@@ -4,7 +4,6 @@ import { useSelector } from 'react-redux';
 
 import { RootState } from '../../../../store/store';
 import { useToggleFollowUserMutation } from '../../../../services/profile/profile.mutation';
-import { useRestaurantMenuQuery } from '../../../../services/restaurants/restaurants.query';
 import { userSelector } from '../../../../store/auth/userSelectors';
 import { LiveMode, UnifiedLiveParams } from '../domain/types';
 import { SharedLiveLayout } from '../components/SharedLiveLayout';
@@ -55,12 +54,6 @@ const UnifiedLiveScreenContent = ({
   const sellControls = useSellCatalogControls(actions);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
   const { user }: any = useSelector(userSelector);
-  const { data: restaurantMenuPayload } = useRestaurantMenuQuery(
-    routeParams?.menuID,
-    mode === 'sell' && !!routeParams?.menuID
-  );
-
-  const menus = restaurantMenuPayload?.data?.products || [];
   const fallbackViewerCount = (state.users?.length || 0) + (state.cohosts?.length || 0);
   const liveViewerCount = state.viewerCount ?? fallbackViewerCount;
   const hostIdForCatalog =
@@ -243,7 +236,6 @@ const UnifiedLiveScreenContent = ({
           {capabilities.catalog ? (
             <SellLiveModals
               menuID={routeParams?.menuID}
-              menus={menus}
               liveMenus={state.menus}
               foodProductVisible={state.modals.foodProduct}
               browseItemsVisible={state.modals.browseItems}

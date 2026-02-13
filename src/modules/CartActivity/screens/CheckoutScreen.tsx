@@ -98,7 +98,8 @@ const CheckoutScreen = ({ route }) => {
 
   // Determine which items to show
   const cartItems = items.filter(item => item.selected);
-  const productsToShow = isDirectPurchaseMode ? directPurchaseItems : cartItems;
+  const useDirectPurchaseMode = isDirectPurchaseMode && directPurchaseItems.length > 0;
+  const productsToShow = useDirectPurchaseMode ? directPurchaseItems : cartItems;
 
   const getNormalizedStock = (item: any) =>
     typeof item?.stock === 'number' && Number.isFinite(item.stock) ? item.stock : undefined;
@@ -115,7 +116,7 @@ const CheckoutScreen = ({ route }) => {
   const unavailableItems = productsToShow.filter(isItemUnavailable);
   console.log(productsToShow, 'productsToShow');
   // Calculate subtotal
-  const subtotal = isDirectPurchaseMode
+  const subtotal = useDirectPurchaseMode
     ? directPurchaseItems.reduce((total, item) => total + item.price * item.quantity, 0)
     : totalAmount;
 
@@ -514,7 +515,7 @@ const CheckoutScreen = ({ route }) => {
           <View className="flex-row items-center ">
             <TouchableOpacity
               onPress={() =>
-                isDirectPurchaseMode
+                useDirectPurchaseMode
                   ? handleDirectQuantityUpdate(index, 'decrease')
                   : handleCartQuantityUpdate(item._id, item.variantId, 'decrease')
               }
@@ -531,7 +532,7 @@ const CheckoutScreen = ({ route }) => {
             <Text className="px-2">{item.quantity}</Text>
             <TouchableOpacity
               onPress={() =>
-                isDirectPurchaseMode
+                useDirectPurchaseMode
                   ? handleDirectQuantityUpdate(index, 'increase')
                   : handleCartQuantityUpdate(item._id, item.variantId, 'increase')
               }

@@ -14,12 +14,11 @@ import Header from '../../../components/Header/Header';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { Restaurant } from '../types';
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import Icons from '../../../components/Icons';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import PastOrder from '../../moments/components/PastOrderSheet';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
+import type { RootState } from '../../../store/store';
 import {
   useBookmarkRestaurantMutation,
   useCheckRestaurantVisitStatusMutation,
@@ -67,7 +66,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const { mutate: likeRestaurant } = useLikeRestaurantMutation();
   const { mutate: getVisitStatus, isPending: getVisitStatusLoading } =
     useCheckRestaurantVisitStatusMutation();
-  const { cardItems, totalCardItemPrice } = useSelector((state: any) => state.retaurantDatail);
+  const { items: shoppingItems } = useSelector((state: RootState) => state.shoppingSlice);
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');
   const avatar =
@@ -186,6 +185,23 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     );
   }
 
+  const currentRestaurantId = restaurantData._id;
+  const restaurantCartItems = shoppingItems.filter(item => {
+    if (!item.selected) return false;
+    const itemShopId =
+      typeof item.shopId === 'string'
+        ? item.shopId
+        : typeof (item as any)?.shop === 'string'
+        ? (item as any).shop
+        : undefined;
+    return itemShopId === currentRestaurantId;
+  });
+  const restaurantCartQuantity = restaurantCartItems.reduce((total, item) => total + item.quantity, 0);
+  const restaurantCartTotal = restaurantCartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
+
   const RenderedComponent =
     [
       <Overview
@@ -195,7 +211,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
         businessLink={businessLink}
         businessUnLink={businessUnLink}
       />,
-      <Menu id={restaurantData._id} key={1} cartBarVisible={cardItems?.length > 0} />,
+      <Menu id={restaurantData._id} key={1} cartBarVisible={restaurantCartQuantity > 0} />,
       <Reviews id={restaurantData._id} key={2} />,
     ]?.[index] || [];
 
@@ -280,7 +296,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
           setIsPastOrder={setIsPastOrder}
           restaurantData={restaurantData}
         />
-        {cardItems?.length > 0 && index === 1 && (
+        {restaurantCartQuantity > 0 && index === 1 && (
           <View
             style={{
               position: 'absolute',
@@ -334,7 +350,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
                         fontWeight: '900',
                       }}
                     >
-                      {cardItems?.length ?? 0}
+                      {restaurantCartQuantity}
                     </Text>
                   </View>
                 </View>
@@ -361,7 +377,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
                     flexShrink: 1, // allow price to shrink/truncate before disappearing
                   }}
                 >
-                  {`${totalCardItemPrice ?? 0} NGN`}
+                  {`${restaurantCartTotal} NGN`}
                 </Text>
               </View>
               <TouchableOpacity

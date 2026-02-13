@@ -1,29 +1,66 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet, Text, Image, TouchableOpacity } from 'react-native';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import Antdesign from 'react-native-vector-icons/AntDesign';
-import { useDispatch, useSelector } from 'react-redux';
-import { setRestaurantCardItems } from '../../../store/restaurant/retaurantDatailSlice';
+import { useDispatch } from 'react-redux';
+import { addToCart } from '../../../store/shopping/shoppingslice';
+import { toast } from 'sonner-native';
 
 interface OwnProps {
   item: any;
+  shopId?: string;
 }
-const MenuItem = ({ item }: OwnProps) => {
+const MenuItem = ({ item, shopId }: OwnProps) => {
   const dispatch = useDispatch();
 
-  const addItem = (item: any) => {
-    const price = item?.variants?.[0]?.price ?? item?.price ?? 0;
+  const addItem = (productItem: any) => {
+    if (!productItem?._id) {
+      toast.error('Unable to add item to cart');
+      return;
+    }
+
+    const primaryVariant = productItem?.variants?.[0];
+    const stock = primaryVariant?.stock ?? productItem?.stock;
+    if (typeof stock === 'number' && stock <= 0) {
+      toast.error('Out of stock', { description: 'This item is currently unavailable' });
+      return;
+    }
+
+    const price = Number(primaryVariant?.price ?? productItem?.price ?? 0);
+
     dispatch(
-      setRestaurantCardItems({
-        ...item,
-        price,
+      addToCart({
+        product: {
+          _id: productItem._id,
+          name: productItem?.name ?? 'Product',
+          image:
+            (Array.isArray(primaryVariant?.image)
+              ? primaryVariant?.image?.[0]
+              : primaryVariant?.image) ??
+            productItem?.photos?.[0]?.mediaId ??
+            productItem?.image ??
+            '',
+          shop: productItem?.shop ?? shopId,
+          shopId: productItem?.shop ?? productItem?.shopId ?? shopId,
+        },
+        variant: {
+          _id: primaryVariant?._id ?? `${productItem._id}-default`,
+          price,
+          size: primaryVariant?.size ?? '',
+          color: primaryVariant?.color ?? '',
+          stock,
+          image: primaryVariant?.image,
+        },
+        quantity: 1,
       })
     );
+    toast.success('Item added to cart');
   };
 
-  const stringTransform = (str: string) => {
-    let validStr = str.slice(0, 20);
-    if (str.length > 20) {
+  const stringTransform = (str?: string) => {
+    const source = String(str ?? '');
+    let validStr = source.slice(0, 20);
+    if (source.length > 20) {
       validStr += '...';
     }
     return validStr;

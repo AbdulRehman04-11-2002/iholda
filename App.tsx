@@ -21,6 +21,15 @@ export { storage } from './src/storage/storage';
 
 LogBox.ignoreAllLogs();
 
+const TOP_SAFE_AREA_DISABLED_ROUTES = new Set([
+  'Feed',
+  'ProductDetailScreen',
+  'RestaurentDetail',
+  'Profile',
+  'OtherUserProfile',
+  'OtherUserProfileMain',
+]);
+
 // if (!__DEV__) {
 //   Sentry.init({
 //     dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
@@ -30,6 +39,7 @@ LogBox.ignoreAllLogs();
 
 const App = () => {
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
+  const [activeRouteName, setActiveRouteName] = React.useState<string | undefined>();
 
   const checkNetworkStatus = async () => {
     const state = await NetInfo.fetch();
@@ -51,12 +61,14 @@ const App = () => {
     return unsubscribe;
   }, []);
 
+  const shouldDisableTopSafeArea = !!activeRouteName && TOP_SAFE_AREA_DISABLED_ROUTES.has(activeRouteName);
+
   const content = (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <SafeAreaView
           style={{ flex: 1, backgroundColor: 'white' }}
-          edges={['top', 'left', 'right']}
+          edges={shouldDisableTopSafeArea ? ['left', 'right'] : ['top', 'left', 'right']}
         >
           <CustomErrorModal
             errorText="Please check your internet connection and try again."
@@ -64,7 +76,7 @@ const App = () => {
             onClose={checkNetworkStatus}
             buttonTitle="Try Again"
           />
-          <MainNavigator />
+          <MainNavigator onRouteChange={setActiveRouteName} />
         </SafeAreaView>
       </QueryClientProvider>
       <Toaster richColors />

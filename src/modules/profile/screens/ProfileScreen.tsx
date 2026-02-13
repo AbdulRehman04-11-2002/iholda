@@ -34,6 +34,7 @@ const selectMessagePagination = (state: RootState) => ({
 const ProfileScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const activeY = useSharedValue(0);
+  const { top } = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -194,6 +195,7 @@ const ProfileScreen = ({ route }: any) => {
             hederThumbnail={avatar ?? ''}
             monthAndYear={joinedMonthAndYear}
             onPressTabItem={onPressTabItem}
+            top={top}
           />
         }
       />

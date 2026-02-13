@@ -170,7 +170,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     return (
       <BottomSheetModalProvider>
         <View className="flex-1 bg-white">
-          <View style={{ position: 'absolute', top: 0, left: 30 }}>
+          <View style={{ position: 'absolute', top: top + 8, left: 30 }}>
             <Header backIconColor="#FFFF" showBackIcon />
           </View>
           <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
@@ -219,7 +219,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     <BottomSheetModalProvider>
       <View className="flex-1 bg-white">
         <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
-        <View style={{ position: 'absolute', top: 0, left: 30 }}>
+        <View style={{ position: 'absolute', top: top + 8, left: 30 }}>
           <Header backIconColor="#FFFF" showBackIcon />
         </View>
 

@@ -22,6 +22,7 @@ import { SearchShopping } from '../components/Search/SearchShopping';
 import { ReviewItem } from '../components/ReviewItem';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
@@ -62,6 +63,7 @@ interface ProductDetail {
 }
 
 const ProductDetailScreen = ({ route }: any) => {
+  const { top, bottom: safeBottom } = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const { item: routeItem, itemId: routeItemId, initialVariant, Wishlist } = route.params;
   const productId = routeItemId ?? routeItem?._id;
@@ -684,7 +686,7 @@ const ProductDetailScreen = ({ route }: any) => {
                 resizeMode="cover"
               />
             </TouchableOpacity>
-            <View className="absolute top-[5%] flex-row space-x-2 z-10">
+            <View className="absolute flex-row space-x-2 z-10" style={{ top: top + 8, left: 0, right: 0 }}>
               <View className="flex-row justify-between w-full px-4">
                 <TouchableOpacity
                   onPress={handleBackPress}
@@ -964,7 +966,10 @@ const ProductDetailScreen = ({ route }: any) => {
       />
 
       {/* Bottom Buttons */}
-      <View className="flex-row p-4 border-t border-gray-200 absolute bottom-0 left-0 right-0 bg-white">
+      <View
+        className="flex-row p-4 border-t border-gray-200 absolute bottom-0 left-0 right-0 bg-white"
+        style={{ paddingBottom: safeBottom + 8 }}
+      >
         <TouchableOpacity
           onPress={handleWishlist}
           className={`px-4 border-[#FF04F2] border-[1px] mr-2 py-2 rounded-full items-center ${

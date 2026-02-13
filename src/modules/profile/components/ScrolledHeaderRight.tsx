@@ -26,9 +26,16 @@ type Props = {
   activeY: SharedValue<number>;
   user: any;
   isFollowed: boolean;
+  top?: number;
 };
 
-const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollowed }: Props) => {
+const ScrolledHeaderRight = ({
+  activeY,
+  isCurrentUser,
+  user: otherUser,
+  isFollowed,
+  top = 0,
+}: Props) => {
   const navigation: any = useNavigation();
   // const { user } = otherUser ? { user: otherUser } : useSelector(userSelector);
   const { user: user1 } = useSelector(userSelector);
@@ -181,7 +188,7 @@ const ScrolledHeaderRight = ({ activeY, isCurrentUser, user: otherUser, isFollow
 
   return (
     <Animated.View className="flex-1 items-end pr-6 absolute right-0" style={animatedStyle}>
-      <View className="w-full" style={{ marginTop: units.vh * 3 }}>
+      <View className="w-full" style={{ marginTop: units.vh * 3 + top }}>
         {isCurrentUser ? (
           <Button
             title="Settings"

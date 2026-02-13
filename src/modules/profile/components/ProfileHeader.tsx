@@ -35,6 +35,7 @@ type Props = {
   flatListRef: any;
   otherUserProfile?: any;
   isFollowed: boolean;
+  top?: number;
 };
 
 const ProfileHeader = ({
@@ -53,6 +54,7 @@ const ProfileHeader = ({
   flatListRef,
   otherUserProfile,
   isFollowed,
+  top = 0,
 }: Props) => {
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
@@ -118,7 +120,7 @@ const ProfileHeader = ({
           {!isCurrentUser ? (
             <TouchableOpacity
               onPress={navigation.goBack}
-              style={{ position: 'absolute', top: 35, left: 15 }}
+              style={{ position: 'absolute', top: top + 8, left: 15 }}
             >
               <MaterialIcon name="keyboard-backspace" size={24} color={'white'} />
             </TouchableOpacity>
@@ -172,6 +174,7 @@ const ProfileHeader = ({
             user={user}
             activeY={activeY}
             isCurrentUser={isCurrentUser}
+            top={top}
           />
         )}
       </Animated.View>

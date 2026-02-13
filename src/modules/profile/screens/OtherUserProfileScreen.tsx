@@ -162,7 +162,7 @@ const OtherUserProfileScreen = () => {
         <View className="flex-1 bg-white">
           {userNotFound ? (
             <View className="flex-1 mx-6 my-3">
-              <CustomHeader showBackIcon />
+              <CustomHeader showBackIcon customTopHeight={top + 8} />
               <View className="flex-1 items-center justify-center mx-5">
                 <NoItemsFoundSvg
                   width={stateIllustrationWidth}

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import colors from '../../../theme/colors';
 import Modal from 'react-native-modal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FeedHeader from '../components/FeedHeader';
 import FeedItem from '../components/FeedItem';
 import PostOptionsBottom from '../components/PostOptionsBottom';
@@ -21,6 +22,7 @@ import { useFeedScreenController } from '../hooks/useFeedScreenController';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
 
 const FeedScreen = () => {
+  const { top } = useSafeAreaInsets();
   const {
     searchQuery,
     setSearchQuery,
@@ -85,7 +87,12 @@ const FeedScreen = () => {
   return (
     <FeedActionsProvider value={actions}>
       <>
-        <FeedHeader refetch={refetch} setSearchQuery={setSearchQuery} searchQuery={searchQuery} />
+        <FeedHeader
+          refetch={refetch}
+          setSearchQuery={setSearchQuery}
+          searchQuery={searchQuery}
+          topInset={top}
+        />
         {isLoading ||
           (refreshing && Platform.OS === 'ios' ? (
             <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">

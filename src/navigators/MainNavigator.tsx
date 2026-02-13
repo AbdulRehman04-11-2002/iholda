@@ -80,7 +80,19 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-export default function MainNavigator({ fcmToken }: any) {
+const getActiveRouteName = (state: any): string | undefined => {
+  if (!state?.routes?.length) return undefined;
+  const route = state.routes[state.index ?? 0];
+  if (route?.state) return getActiveRouteName(route.state);
+  return route?.name;
+};
+
+type MainNavigatorProps = {
+  fcmToken?: string;
+  onRouteChange?: (routeName: string | undefined) => void;
+};
+
+export default function MainNavigator({ fcmToken, onRouteChange }: MainNavigatorProps) {
   const [forceRender, setForceRender] = React.useState(0);
   const navigationRef = useNavigationContainerRef();
   const pendingOtherUserProfileIdRef = React.useRef<string | null>(null);
@@ -281,8 +293,12 @@ export default function MainNavigator({ fcmToken }: any) {
       <NavigationContainer
         key={forceRender}
         ref={navigationRef}
+        onStateChange={state => {
+          onRouteChange?.(getActiveRouteName(state));
+        }}
         onReady={() => {
           tryConsumePendingDeepLinks();
+          onRouteChange?.(getActiveRouteName(navigationRef.getRootState()));
         }}
       >
         <MainStack.Navigator

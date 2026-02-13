@@ -19,9 +19,10 @@ interface FeedHeaderProps {
   refetch: () => void;
   setSearchQuery: (query: string) => void;
   searchQuery: string;
+  topInset?: number;
 }
 
-const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) => {
+const FeedHeader = ({ refetch, setSearchQuery, searchQuery, topInset = 0 }: FeedHeaderProps) => {
   const { navigate }: any = useAppNavigation<NavigationProp<AuthStackParamList>>();
   const dispatch = useDispatch();
   const postsProgresses = useSelector(progressSelector);
@@ -29,7 +30,10 @@ const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) =
   // const [sound, setSound] = useState<Audio.Sound>();
 
   return (
-    <View className="flex-row items-center justify-between absolute z-50 pt-5">
+    <View
+      className="flex-row items-center justify-between absolute z-50"
+      style={{ paddingTop: topInset + 8 }}
+    >
       <View className="flex-row px-4 pb-3">
         {rating !== null ? (
           <TouchableOpacity

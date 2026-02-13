@@ -30,6 +30,8 @@ export interface Restaurant {
   createdAt: string;
   updatedAt: string;
   phone?: string;
+  pendingLinkedUsers?: Array<string | { _id: string }>;
+  linkedUsers?: Array<string | { _id: string }>;
 }
 
 type User = {

@@ -32,6 +32,20 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
   const { navigate, goBack }: any = useNavigation();
   const linkBusinessMutation = useLinkBusinessMutation();
   const unlinkBusinessMutation = useUnlinkBusinessMutation();
+  const showBusinessAction = businessLink || businessUnLink;
+
+  const getLinkedUserId = (linkedUser: any) => {
+    if (typeof linkedUser === 'string') return linkedUser;
+    return linkedUser?._id ?? '';
+  };
+
+  const pendingLinkedUsers = Array.isArray(data?.pendingLinkedUsers) ? data.pendingLinkedUsers : [];
+  const linkedUsers = Array.isArray(data?.linkedUsers) ? data.linkedUsers : [];
+
+  const isPendingLinked =
+    !!user?._id && pendingLinkedUsers.some(linkedUser => getLinkedUserId(linkedUser) === user._id);
+  const isAlreadyLinked =
+    !!user?._id && linkedUsers.some(linkedUser => getLinkedUserId(linkedUser) === user._id);
 
   const item = data;
   const linkedTheBusiness = async () => {
@@ -282,7 +296,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
           justifyContent: 'center',
         }}
       >
-        {!businessLink && !businessUnLink ? (
+        {!showBusinessAction ? (
           <TouchableOpacity
             onPress={() => {
               if (singleUser) {
@@ -308,7 +322,42 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
           >
             <Text style={{ color: 'white' }}>Get discount code</Text>
           </TouchableOpacity>
-        ) : !businessUnLink ? (
+        ) : isPendingLinked ? (
+          <TouchableOpacity
+            activeOpacity={1}
+            disabled
+            style={{
+              backgroundColor: '#6B7280',
+              height: 45,
+              borderRadius: 50,
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingHorizontal: 40,
+              flexDirection: 'row',
+              gap: 5,
+              elevation: 2,
+            }}
+          >
+            <Text style={{ color: 'white' }}>Your business is being linked</Text>
+          </TouchableOpacity>
+        ) : isAlreadyLinked ? (
+          <TouchableOpacity
+            onPress={() => setIsUnlinked(true)}
+            style={{
+              backgroundColor: '#AD1717',
+              height: 45,
+              borderRadius: 50,
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingHorizontal: 50,
+              flexDirection: 'row',
+              gap: 5,
+              elevation: 2,
+            }}
+          >
+            <Text style={{ color: 'white' }}>Unlink Business</Text>
+          </TouchableOpacity>
+        ) : (
           <TouchableOpacity
             onPress={() => setIsLinked(true)}
             style={{
@@ -324,23 +373,6 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
             }}
           >
             <Text style={{ color: 'white' }}>Link Business</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={() => setIsUnlinked(true)}
-            style={{
-              backgroundColor: '#AD1717',
-              height: 45,
-              borderRadius: 50,
-              justifyContent: 'center',
-              alignItems: 'center',
-              paddingHorizontal: 50,
-              flexDirection: 'row',
-              gap: 5,
-              elevation: 2,
-            }}
-          >
-            <Text style={{ color: 'white' }}>Unlink Businesse</Text>
           </TouchableOpacity>
         )}
       </View>

@@ -22,7 +22,6 @@ import PaymentCompleted from './screens/PaymentCompleted';
 import CreatorEarningSummary from './screens/CreatorEarningSummary';
 import Earning from './screens/Earning';
 import EarningDetail from './screens/EarningDetail';
-import LinkedBusinesses from './screens/LinkedBusinesses';
 import BusinessProfile from './screens/BusinessProfile';
 import RequestBusinessSent from './screens/RequestBusinessSent';
 import BusinessRequestAcceptAndReject from './screens/BusinessRequestAcceptAndReject';
@@ -164,11 +163,6 @@ export default function SettingsStackNavigator() {
         options={commonOptions}
         name="StartFreeTrial"
         component={StartFreeTrial}
-      />
-      <SettingsStack.Screen
-        options={commonOptions}
-        name="LinkedBusinesses"
-        component={LinkedBusinesses}
       />
       <SettingsStack.Screen
         options={commonOptions}

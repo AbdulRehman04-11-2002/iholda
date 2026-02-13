@@ -11,16 +11,18 @@ interface Props {
 }
 
 const TrialModalCard = ({ visible, onClose, onpress }: Props) => {
-  const navigation:any = useNavigation()
+  const navigation: any = useNavigation();
   return (
-    <Modal 
-    isVisible={visible}
-    onBackdropPress={() => onClose()}
-    onBackButtonPress={() => onClose()}>
+    <Modal
+      isVisible={visible}
+      onBackdropPress={() => onClose()}
+      onBackButtonPress={() => onClose()}
+    >
       <View className="flex-1 justify-center items-center ">
         <Animated.View
           className="justify-center items-center bg-white rounded-[20px] w-full"
-          entering={SlideInDown}>
+          entering={SlideInDown}
+        >
           <Image
             source={require('../../../../assets/images/trial.png')}
             className="rounded-tl-[20px] w-full rounded-tr-[20px]"
@@ -34,11 +36,13 @@ const TrialModalCard = ({ visible, onClose, onpress }: Props) => {
               You will get notifications about when your trial is about to end and more.
             </Text>
             <View className="flex-row items-center justify-center w-full">
-              <TouchableOpacity onPress={()=>
-              {
-                onClose()
-                navigation.navigate('LinkedBusinesses')}
-                } className="py-[12px] ml-[6px] px-[35.5px] bg-[#00A3FF] rounded-full">
+              <TouchableOpacity
+                onPress={() => {
+                  onClose();
+                  navigation.navigate('SearchBusiness');
+                }}
+                className="py-[12px] ml-[6px] px-[35.5px] bg-[#00A3FF] rounded-full"
+              >
                 <Text className="font-bold text-[12px] text-[#fff]">CONTINUE</Text>
               </TouchableOpacity>
             </View>

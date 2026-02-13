@@ -45,7 +45,7 @@ const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) =
             <View>
               <TouchableOpacity
                 onPress={() => navigate('ShoppingSearch')}
-                className="justify-start items-center self-start"
+                className="justify-start items-center self-start bg-black/40 rounded-full"
               >
                 <Icons.PlasticLineIcon />
               </TouchableOpacity>
@@ -126,16 +126,12 @@ const FeedHeader = ({ refetch, setSearchQuery, searchQuery }: FeedHeaderProps) =
                 </TouchableOpacity>
               </View>
             </View>
-            <View className="">
-              <Pressable
-                onPress={() => navigate('ShopActivity')}
-                // onPress={playSound}
-                // onPress={() => navigate('RestaurentDetail')}
-                className="justify-start items-center self-start bg-black rounded-full"
-              >
-                <CartBagIcon />
-              </Pressable>
-            </View>
+            <Pressable
+              onPress={() => navigate('ShopActivity')}
+              className="justify-start items-center self-start bg-black/40 p-[3.9px] rounded-full"
+            >
+              <CartBagIcon size={38} />
+            </Pressable>
           </>
         )}
       </View>

@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, StyleSheet, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity, Pressable } from 'react-native';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
+import { useNavigation } from '@react-navigation/native';
 
 interface OwnProps {
   item: any;
@@ -12,6 +13,7 @@ interface OwnProps {
 }
 const MenuItem = ({ item, shopId }: OwnProps) => {
   const dispatch = useDispatch();
+  const navigation = useNavigation<any>();
 
   const addItem = (productItem: any) => {
     if (!productItem?._id) {
@@ -70,9 +72,21 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
     (item?.photos?.[0]?.mediaId ? getImageLink(item.photos[0].mediaId) : undefined) ||
     'https://i.ibb.co/TRtHRG3/Untitled.png';
   const price = item?.variants?.[0]?.price ?? item?.price ?? 0;
+  const openProductDetails = (productItem: any) => {
+    if (!productItem?._id) {
+      toast.error('Unable to open product details');
+      return;
+    }
+    navigation.navigate('ProductDetailScreen', {
+      item: productItem,
+      itemId: productItem._id,
+    });
+  };
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.9}
+      onPress={() => openProductDetails(item)}
       style={{
         shadowColor: '#000',
         shadowOffset: {
@@ -97,15 +111,18 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
             <Text className="text-[12px] text-[#818181]">{stringTransform(item?.name)}</Text>
             <Text className="text-[12px] font-bold text-[#222222]">{`${price}NGN`}</Text>
           </View>
-          <TouchableOpacity onPress={() => addItem(item)}>
+          <Pressable
+            onPress={event => {
+              event.stopPropagation();
+              addItem(item);
+            }}
+          >
             <Antdesign name="pluscircle" color={'#222222'} size={33} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
-
-const styles = StyleSheet.create({});
 
 export default MenuItem;

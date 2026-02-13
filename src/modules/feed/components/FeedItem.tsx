@@ -33,7 +33,12 @@ import type { FeedItemVM } from '../adapters/feedItemAdapter';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { socketEvent } from '../../../services/socket/events';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
-import { setChannelName, setStreamRole, setStreamToken, setStreamType } from '../../../store/golive';
+import {
+  setChannelName,
+  setStreamRole,
+  setStreamToken,
+  setStreamType,
+} from '../../../store/golive';
 import { toast } from 'sonner-native';
 
 const sampleImage =
@@ -404,9 +409,7 @@ const FeedItem = ({
   ).toLowerCase();
   const liveStreamToken = streamMeta?.streamToken;
   const isLiveStreamPost = Boolean(
-    (post?.liveStream ?? dataAny?.liveStream) &&
-      liveChannelName &&
-      streamMeta?.isEnded !== true
+    (post?.liveStream ?? dataAny?.liveStream) && liveChannelName && streamMeta?.isEnded !== true
   );
   const liveUser = post?.user ?? dataAny?.user ?? users?.[0]?.user;
   const liveStreamUsername =
@@ -640,7 +643,7 @@ const FeedItemView = ({
             />
             <View className="absolute self-center bottom-36">
               <Text
-                className="text-white text-[30px]"
+                className="text-white text-[20px]"
                 style={{ textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 8 }}
               >
                 Tap to enter live stream
@@ -662,8 +665,8 @@ const FeedItemView = ({
                 {liveStreamUsername}
               </Text>
             </View>
-            <View className="absolute self-center bottom-8 bg-white rounded-full px-8 py-2 flex-row items-center">
-              <Text className="text-[#E10914] text-[36px] font-semibold leading-[38px]">Live</Text>
+            <View className="absolute self-center bottom-12 bg-white rounded-full px-6 flex-row items-center">
+              <Text className="text-[#E10914] text-[20px] font-semibold leading-[38px]">Live</Text>
               <View className="h-[10px] w-[10px] rounded-full bg-[#E10914] ml-2 mt-1" />
             </View>
             {isJoiningLive && (

@@ -62,14 +62,14 @@ const OrderDetails = ({ navigation, route }: any) => {
       </View>
 
       <View className="bg-white p-3 w-[90%] self-center rounded-lg">
-        <View className="flex-row items-center content-center justify-between">
-          <Text className="text-black font-bold">
-            {orderData?.merchant?._id
-              ? `Seller ID: ${orderData.merchant._id.slice(0, 8)}...`
-              : 'Seller name'}
-          </Text>
-          <Text className="text-[#6B6E82] underline">order No #{orderData?.orderNumber}</Text>
-        </View>
+        <Text className="text-black font-bold" numberOfLines={1} ellipsizeMode="tail">
+          {orderData?.merchant?._id ? `Seller ID: ${orderData.merchant._id}` : 'Seller ID: —'}
+        </Text>
+        <Text className="text-[#6B6E82] underline" numberOfLines={1} ellipsizeMode="tail">
+          {orderData?.orderNumber != null
+            ? `Order No #${String(orderData.orderNumber).padStart(4, '0')}`
+            : `Order No #${orderData?._id?.slice(-6) ?? '—'}`}
+        </Text>
         <Text className="text-black mt-3">
           Delivery Address :{' '}
           <Text className="text-[#001AFF] underline">{orderData?.deliveryAddress}</Text>

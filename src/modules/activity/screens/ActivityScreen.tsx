@@ -28,7 +28,12 @@ import Modal from 'react-native-modal';
 import Icons from '../../../components/Icons';
 import { Calendar } from 'react-native-calendars';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import { setChannelName, setStreamRole, setStreamToken, setStreamType } from '../../../store/golive';
+import {
+  setChannelName,
+  setStreamRole,
+  setStreamToken,
+  setStreamType,
+} from '../../../store/golive';
 import { toast } from 'sonner-native';
 import JoinLiveModal from '../../moments/components/JoinLiveModal';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
@@ -766,11 +771,20 @@ const Orders = () => {
     const timeAgo = getTimeDifference(item.createdAt);
 
     return (
-      <View className="flex-row justify-between items-center content-center py-2 my-3">
-        <View className="flex-row items-center content-center">
+      <TouchableOpacity
+        onPress={() => handleViewPress(item._id)}
+        className="flex-row items-center py-2 my-3"
+      >
+        {/* LEFT: allow shrinking + truncate */}
+        <View className="flex-row items-center flex-1 min-w-0">
           {getOrderIcon(orderType)}
-          <View className="ml-2">
-            <Text className="text-[#5d5d5d] text-20 font-semibold">
+
+          <View className="ml-2 flex-1 min-w-0">
+            <Text
+              className="text-[#5d5d5d] text-20 font-semibold"
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
               {orderType === 'Gift Order'
                 ? 'Gift Order 🎁'
                 : orderType === 'Wish Granted'
@@ -783,7 +797,8 @@ const Orders = () => {
                       : item._id?.slice(-6) ?? '—'
                   }`}
             </Text>
-            <Text className="text-[#5d5d5d] text-10">
+
+            <Text className="text-[#5d5d5d] text-10" numberOfLines={1} ellipsizeMode="tail">
               {item.orderStatus ?? 'Your order has been placed'}
               {item.items?.length
                 ? ` · ${item.items.length} item${item.items.length !== 1 ? 's' : ''}`
@@ -792,8 +807,7 @@ const Orders = () => {
             </Text>
           </View>
         </View>
-
-        <View>
+        <View className="ml-3 shrink-0">
           <TouchableOpacity
             onPress={() => handleViewPress(item._id)}
             className="bg-[#30C04F] px-6 py-2 rounded"
@@ -801,7 +815,7 @@ const Orders = () => {
             <Text className="text-white">View</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 

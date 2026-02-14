@@ -31,16 +31,36 @@ const LiveRequest = ({
   const [isInviteModalVisible, setInviteModalVisible] = React.useState(false);
 
   useEffect(() => {
-    if (!isVisibleLiveRequest) return;
+    if (!isVisibleLiveRequest) {
+      // Clean up when modal closes
+      setInviteModalVisible(false);
+      return;
+    }
     onRefreshPendingRequests?.();
   }, [isVisibleLiveRequest, onRefreshPendingRequests]);
 
   const hasPendingRequests = pendingRequests.length > 0;
 
   return (
-    <Modal isVisible={isVisibleLiveRequest} className="justify-end m-0">
-      <View className="flex-1 justify-end items-center m-0">
-        <View className="bg-white w-full py-[20px] px-[10px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
+    <Modal 
+      isVisible={isVisibleLiveRequest} 
+      onBackdropPress={() => setIsVisibleLiveRequest(false)}
+      onBackButtonPress={() => setIsVisibleLiveRequest(false)}
+      backdropOpacity={0.5}
+      useNativeDriver={true}
+      hideModalContentWhileAnimating={true}
+      avoidKeyboard={true}
+      statusBarTranslucent={true}
+      animationIn="slideInUp"
+      animationOut="slideOutDown"
+      animationInTiming={300}
+      animationOutTiming={300}
+      backdropTransitionInTiming={300}
+      backdropTransitionOutTiming={300}
+      className="justify-end m-0"
+    >
+      <View className="flex-1 justify-end items-center m-0" pointerEvents="box-none">
+        <View className="bg-white w-full py-[20px] px-[10px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]" pointerEvents="auto">
           <View className="flex-row items-center w-full">
             <Pressable onPress={() => setIsVisibleLiveRequest(false)}>
               <Icons.CrossIcon />

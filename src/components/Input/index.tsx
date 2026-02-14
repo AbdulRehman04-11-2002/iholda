@@ -28,7 +28,7 @@ const Input = ({
       <Pressable
         onPress={onPressLeftIcon}
         className="absolute items-center ml-4 top-0 bottom-0 justify-center z-10">
-        <Icons.TakePhotoIcon />
+        {leftIcon}
       </Pressable>
     )}
     {!!statusText && (

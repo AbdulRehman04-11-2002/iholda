@@ -132,8 +132,12 @@ const SavedScreen = () => {
       await RNShare.share({
         message: `${productName}${priceText ? `\n${priceText}` : ''}`,
       });
-    } catch (error) {
-      toast.error('Failed to share');
+    } catch (error: any) {
+      // react-native-share throws error on cancel, so check if it's an actual error
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('Share error:', error);
+        toast.error('Failed to share');
+      }
     }
   };
 

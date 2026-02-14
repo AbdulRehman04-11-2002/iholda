@@ -24,10 +24,11 @@ import FeedItem from '../components/FeedItem';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
 import { FeedActionsProvider } from '../context/FeedActionsContext';
+import { BookmarkStateProvider } from '../context/BookmarkStateContext';
 import { createFeedItemVM } from '../adapters/feedItemAdapter';
 
 import { usePostDetailQuery } from '../../../services/feed/feed.query';
-import { useFeedBookmarkMutation, useFeedShareMutation } from '../../../services/feed/feed.mutation';
+import { useFeedBookmarkMutation, useFeedUnbookmarkMutation, useFeedShareMutation } from '../../../services/feed/feed.mutation';
 import { feedKeys } from '../../../services/feed/feed.keys';
 import { useMetsForUsersQuery } from '../../../services/profile/profile.query';
 import { profileKeys } from '../../../services/profile/profile.keys';
@@ -102,6 +103,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   }, [showCarousel, postId, metItems]);
 
   const bookmarkMutation = useFeedBookmarkMutation();
+  const unbookmarkMutation = useFeedUnbookmarkMutation();
   const shareMutation = useFeedShareMutation();
 
   const openShare = (id: string) => {
@@ -155,21 +157,50 @@ const FeedDetailView = ({ route, navigation }: any) => {
     );
   };
 
-  const bookmarkPost = (targetPostId: string) => {
-    if (bookmarkMutation.isLoading) return;
-    bookmarkMutation.mutate(targetPostId, {
-      onSuccess() {
-        updatePostCaches(targetPostId, (p: ShareBookmarkPatch) => {
-          const current = Boolean(p.isBookmarked);
-          const currentCount = Number(p.bookmarkCount ?? 0);
-          return {
-            ...p,
-            isBookmarked: !current,
-            bookmarkCount: current ? Math.max(0, currentCount - 1) : currentCount + 1,
-          };
-        });
-      },
-    });
+  const bookmarkPost = (targetPostId: string, isBookmarked: boolean) => {
+    if (bookmarkMutation.isLoading || unbookmarkMutation.isLoading) return;
+    
+    if (isBookmarked) {
+      // Remove bookmark
+      unbookmarkMutation.mutate(targetPostId, {
+        onSuccess() {
+          toast.success('Bookmark removed');
+          updatePostCaches(targetPostId, (p: ShareBookmarkPatch) => {
+            const currentCount = Number(p.bookmarkCount ?? 0);
+            return {
+              ...p,
+              isBookmarked: false,
+              bookmarkCount: Math.max(0, currentCount - 1),
+            };
+          });
+        },
+        onError() {
+          toast.error('Unbookmark Failed', {
+            description: 'Could not remove bookmark. Please try again.',
+          });
+        },
+      });
+    } else {
+      // Add bookmark
+      bookmarkMutation.mutate(targetPostId, {
+        onSuccess() {
+          toast.success('Post bookmarked');
+          updatePostCaches(targetPostId, (p: ShareBookmarkPatch) => {
+            const currentCount = Number(p.bookmarkCount ?? 0);
+            return {
+              ...p,
+              isBookmarked: true,
+              bookmarkCount: currentCount + 1,
+            };
+          });
+        },
+        onError() {
+          toast.error('Bookmark Failed', {
+            description: 'Could not bookmark the post. Please try again.',
+          });
+        },
+      });
+    }
   };
 
   const scollToIndex = (index: number) => {
@@ -248,10 +279,11 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const currentPostId: string | undefined = currentPost?._id;
 
   return (
-    <FeedActionsProvider
-      value={{
-        openPostOptions: payload => {
-          setSelectedPostId(payload.postId);
+    <BookmarkStateProvider>
+      <FeedActionsProvider
+        value={{
+          openPostOptions: payload => {
+            setSelectedPostId(payload.postId);
           setShowDelete(Boolean(payload.createdBy && (payload.userId1 === user?._id || payload.userId2 === user?._id)));
           setIsPostOptionsVisible(true);
         },
@@ -344,6 +376,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
         <PostOptionsBottom
           showDelete={showDelete}
           post={currentPost}
+          postId={currentPostId || ''}
           isVisible={isPostOptionsVisible}
           onClose={() => setIsPostOptionsVisible(false)}
           bookmarkPost={bookmarkPost}
@@ -376,7 +409,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
           )}
         />
       </>
-    </FeedActionsProvider>
+      </FeedActionsProvider>
+    </BookmarkStateProvider>
   );
 };
 

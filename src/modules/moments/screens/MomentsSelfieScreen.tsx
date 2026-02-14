@@ -49,6 +49,7 @@ import { saveNewPost } from '../../../store/uiSlice';
 import { uploadFile } from '../../../services/client/Upload';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import RNFetchBlob from 'react-native-blob-util';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import { useCreateMetMutation } from '../../../services/moments/moments.mutation';
 import { getApiErrorMessage } from '../../../services/client/error';
 type LocationAddress = {
@@ -407,31 +408,85 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
 
         dispatch(updateProgress({ id, progress: 45 }));
 
+        // Process video path for iOS
+        let processedVideoPath = resultUri;
+        if (Platform.OS === 'ios') {
+          if (resultUri.startsWith('file://')) {
+            processedVideoPath = resultUri.replace('file://', '');
+          }
+          if (processedVideoPath.startsWith('/var/')) {
+            processedVideoPath = processedVideoPath.replace('/var/', '/private/var/');
+          }
+        }
+
+        // Validate paths before wrapping
+        if (!processedVideoPath || processedVideoPath.trim() === '') {
+          throw new Error('Invalid video path after processing');
+        }
+
+        const thumbnailPath = thumbnail.path || '';
+        if (!thumbnailPath || thumbnailPath.trim() === '') {
+          throw new Error('Invalid thumbnail path');
+        }
+
         uploadData = [
           {
             name: 'media',
             filename: resultUri.split('/').pop(),
             type: mime.getType(resultUri),
-            data: RNFetchBlob.wrap(resultUri),
+            data: RNFetchBlob.wrap(processedVideoPath),
           },
           {
             name: 'thumbnail',
-            filename: thumbnail.path?.split('/')?.pop(),
-            type: mime.getType(thumbnail.path) || 'image/jpeg',
-            data: RNFetchBlob.wrap(thumbnail.path),
+            filename: thumbnailPath.split('/').pop(),
+            type: mime.getType(thumbnailPath) || 'image/jpeg',
+            data: RNFetchBlob.wrap(thumbnailPath),
           },
         ];
       } else {
+        // Process photo path
+        let processedPhotoPath = mediaUri;
+        if (Platform.OS === 'ios') {
+          if (mediaUri.startsWith('file://')) {
+            processedPhotoPath = mediaUri.replace('file://', '');
+          }
+          if (processedPhotoPath.startsWith('/var/')) {
+            processedPhotoPath = processedPhotoPath.replace('/var/', '/private/var/');
+          }
+          
+          // Verify file exists before proceeding
+          try {
+            const photoExists = await RNFS.exists(processedPhotoPath);
+            if (!photoExists) {
+              // Try alternative path
+              const altPath = processedPhotoPath.replace('/private/var/', '/var/');
+              const altExists = await RNFS.exists(altPath);
+              if (altExists) {
+                processedPhotoPath = altPath;
+              } else {
+                throw new Error('Met photo file not found');
+              }
+            }
+          } catch (error) {
+            console.error('Met photo file check error:', error);
+            throw error;
+          }
+        } else {
+          // Android - just remove file:// prefix if present
+          processedPhotoPath = mediaUri.replace('file://', '');
+        }
+
+        // Validate path before wrapping
+        if (!processedPhotoPath || processedPhotoPath.trim() === '') {
+          throw new Error('Invalid photo path after processing');
+        }
+
         uploadData = [
           {
             name: 'photo',
             filename: mediaUri.split('/').pop(),
             type: mime.getType(mediaUri) || 'image/jpeg',
-            data: RNFetchBlob.wrap(
-              Platform.OS === 'ios'
-                ? mediaUri.replace('file://', '').replace('/var', '/private/var')
-                : mediaUri
-            ),
+            data: RNFetchBlob.wrap(processedPhotoPath),
           },
         ];
       }

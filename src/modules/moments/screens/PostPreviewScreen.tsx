@@ -83,13 +83,10 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const createHashtagMutation = useCreateHashtagMutation();
   const getAllHashtagsMutation = useGetAllHashtagsMutation();
   const [captionData, setCaptionData] = useState<any>([]);
-  console.log('🚀 ~ PostPreviewScreen ~ captionData:', captionData);
-  console.log('🚀 ~ PostPreviewScreen ~ hashTagOrMention:', hashTagOrMention);
   const [textInputValue, setTextInputValue] = useState<any>('');
   // console.log('textinput,', textInputValue);
 
   const [userList, setUserList] = useState<any>([]);
-  console.log('🚀 ~ PostPreviewScreen ~ userList:', userList);
   const captionInputRef = useRef<TextInput>(null);
 
   const handleAddHashtag = (hashText: any) => {
@@ -139,30 +136,22 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       if (tagName) {
         toggleListVisibility('hashtag');
         try {
-          console.log('Processing completed hashtag:', tagName);
           const response: any = await getHashtagByNameMutation.mutateAsync({ name: tagName });
-          console.log('Hashtag API response:', response);
 
           // If hashtag doesn't exist, create it
           const found = response?.data?.data ?? response?.data ?? response?.data?.data?.data;
 
           if (!found) {
-            console.log('Hashtag not found, creating new one');
             const createResponse = await createHashtagMutation.mutateAsync({ name: tagName });
-            console.log('Create hashtag response:', createResponse);
           }
         } catch (error) {
-          console.log('Error in hashtag API:', error);
           try {
-            console.log('Creating new hashtag after error');
             const createResponse = await createHashtagMutation.mutateAsync({ name: tagName });
             const response: any = await getAllHashtagsMutation.mutateAsync();
             setAllHashtags(
               response?.data?.data?.data ?? response?.data?.data ?? response?.data ?? []
             );
-            console.log('Create hashtag response:', createResponse);
           } catch (innerError) {
-            console.log('Error creating hashtag:', innerError);
           }
         }
       }
@@ -206,7 +195,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
   const moments = useSelector(allMomentsSelector);
 
   const openPostSheet = () => {
-    console.log('Something');
     setIsPostVisibilityVisible(true);
   };
 
@@ -214,8 +202,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     setIsPostVisibilityVisible(false);
   };
   const createPost = filesData => {
-    console.log('🚀 ~ createPost ~ filesData:', filesData);
-
     // Handle errors and inappropriate content
     if (filesData?.status === 400) {
       toast.error('Unable to upload', {
@@ -252,7 +238,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
     try {
       const responseData = filesData.resData?.data;
-      console.log(responseData, 'responseData');
       if (responseData) {
         // Handle both video and image formats from response
         if (responseData.data && responseData.data.video) {
@@ -295,12 +280,9 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
     }
 
-    console.log('Post creation request:', reqObj);
-
     // Make the API call
     mutateAsync(reqObj)
       .then(data => {
-        console.log('Post created successfully:', data);
         dispatch(completeProgress({ id: filesData?.id }));
         dispatch(saveNewPost(true));
         toast.success('Success', {
@@ -309,7 +291,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         });
       })
       .catch(err => {
-        console.log(err, 'errs');
         toast.error(getApiErrorMessage(err));
         dispatch(completeProgress({ id: filesData?.id }));
       });
@@ -332,7 +313,12 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       }
 
       const mediaUri = moments[0]?.localUri;
+      
       if (!mediaUri) {
+        toast.error('No media found', {
+          description: 'Please select a photo or video to post.',
+          duration: 2000,
+        });
         setIsLoading(false);
         return;
       }
@@ -342,7 +328,6 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
 
       // Determine if media is video or image
       const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
-      console.log(isVideo, 'isVideo');
 
       // Add post to state with thumbnail for UI update
       dispatch(
@@ -393,29 +378,68 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
           // Prepare upload data array
           const uploadData = [];
 
+          // Process video path for iOS
+          let processedVideoPath = result;
+          if (Platform.OS === 'ios') {
+            if (result.startsWith('file://')) {
+              processedVideoPath = result.replace('file://', '');
+            }
+            if (processedVideoPath.startsWith('/var/')) {
+              processedVideoPath = processedVideoPath.replace('/var/', '/private/var/');
+            }
+            
+            // Verify file exists before proceeding
+            try {
+              const videoExists = await RNFS.exists(processedVideoPath);
+              if (!videoExists) {
+                // Try alternative path
+                const altPath = processedVideoPath.replace('/private/var/', '/var/');
+                const altExists = await RNFS.exists(altPath);
+                if (altExists) {
+                  processedVideoPath = altPath;
+                } else {
+                  throw new Error('Compressed video file not found');
+                }
+              }
+            } catch (error) {
+              console.error('Video file check error:', error);
+              throw error;
+            }
+          }
+
+          // Validate processedVideoPath before wrapping
+          if (!processedVideoPath || processedVideoPath.trim() === '') {
+            throw new Error('Invalid processed video path');
+          }
+
           // Add video
           uploadData.push({
             name: 'media',
             filename: result?.split('/')?.pop(),
             type: mime.getType(result),
-            data: RNFetchBlob.wrap(
-              Platform.OS === 'ios'
-                ? result.replace('file://', '').replace('/var', '/private/var')
-                : result
-            ),
+            data: RNFetchBlob.wrap(processedVideoPath),
           });
 
           // Add thumbnail
           if (thumbnailResult?.path) {
-            uploadData.push({
-              name: 'thumbnail',
-              filename: thumbnailResult.path?.split('/')?.pop(),
-              type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-              data: RNFetchBlob.wrap(thumbnailResult.path),
-            });
+            const thumbnailPath = thumbnailResult.path;
+            
+            // Validate thumbnail path
+            if (!thumbnailPath || thumbnailPath.trim() === '') {
+              console.warn('Invalid thumbnail path, skipping thumbnail upload');
+            } else {
+              uploadData.push({
+                name: 'thumbnail',
+                filename: thumbnailPath?.split('/')?.pop(),
+                type: mime.getType(thumbnailPath) || 'image/jpeg',
+                data: RNFetchBlob.wrap(thumbnailPath),
+              });
+            }
           }
 
           // Call uploadFile function with modified progress callback for continuous progress
+          const accessToken = storage.getString('accessToken');
+          
           uploadFile(
             uploadData,
             (data, responseId) => {
@@ -437,25 +461,63 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                 })
               );
             },
-            storage.getString('accessToken')
+            accessToken
           );
         } else {
           // For image posts - simpler process
           const uploadData = [];
+
+          // Process iOS file path
+          let processedUri = mediaUri;
+          if (Platform.OS === 'ios') {
+            // Handle different iOS URI formats
+            if (mediaUri.startsWith('file://')) {
+              processedUri = mediaUri.replace('file://', '');
+            }
+            // Fix /var path to /private/var
+            if (processedUri.startsWith('/var/')) {
+              processedUri = processedUri.replace('/var/', '/private/var/');
+            }
+          }
+
+          // Check if file exists on iOS
+          if (Platform.OS === 'ios') {
+            try {
+              const exists = await RNFS.exists(processedUri);
+              
+              if (!exists) {
+                // Try alternative path without /private
+                const altPath = processedUri.replace('/private/var/', '/var/');
+                const altExists = await RNFS.exists(altPath);
+                
+                if (altExists) {
+                  processedUri = altPath;
+                } else {
+                  throw new Error('File not found at expected location');
+                }
+              }
+            } catch (error) {
+              console.error('File existence check error:', error);
+              throw error;
+            }
+          }
+
+          // Validate processedUri before wrapping
+          if (!processedUri || processedUri.trim() === '') {
+            throw new Error('Invalid processed file path');
+          }
 
           // Add image
           uploadData.push({
             name: 'photo',
             filename: mediaUri?.split('/')?.pop(),
             type: mime.getType(mediaUri) || 'image/jpeg',
-            data: RNFetchBlob.wrap(
-              Platform.OS === 'ios'
-                ? mediaUri.replace('file://', '').replace('/var', '/private/var')
-                : mediaUri
-            ),
+            data: RNFetchBlob.wrap(processedUri),
           });
 
           // Call uploadFile function
+          const accessToken = storage.getString('accessToken');
+          
           uploadFile(
             uploadData,
             (data, responseId) => {
@@ -476,21 +538,24 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                 })
               );
             },
-            storage.getString('accessToken')
+            accessToken
           );
         }
       } catch (error) {
         console.error('Media upload error:', error);
         dispatch(completeProgress({ id: trackingId }));
         toast.error('Upload failed', {
-          description: 'There was an error uploading your media.',
-          duration: 2000,
+          description: error?.message || 'There was an error uploading your media.',
+          duration: 3000,
         });
       }
     } catch (error) {
-      console.log('makePost error:', error);
+      console.error('makePost error:', error);
       setIsLoading(false);
-      toast.error('Something went wrong. Please try again.');
+      toast.error('Something went wrong. Please try again.', {
+        description: error?.message || 'Unknown error occurred',
+        duration: 3000,
+      });
     }
   };
 
@@ -524,9 +589,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
       toggleListVisibility('hashtag');
       const response: any = await getAllHashtagsMutation.mutateAsync();
       setAllHashtags(response?.data?.data?.data ?? response?.data?.data ?? response?.data ?? []);
-      console.log('🚀 ~ getAllHashTags ~ response:', response);
     } catch (error) {
-      console.log('🚀 ~ getAllHashTags ~ error:', error);
     }
   };
   return (

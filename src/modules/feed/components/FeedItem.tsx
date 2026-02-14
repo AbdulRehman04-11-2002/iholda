@@ -29,6 +29,7 @@ import {
 } from '../../../services/feed/feed.mutation';
 import { usePostCommentsQuery } from '../../../services/feed/feed.query';
 import { useFeedActions } from '../context/FeedActionsContext';
+import { useBookmarkState } from '../context/BookmarkStateContext';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { socketEvent } from '../../../services/socket/events';
@@ -184,12 +185,27 @@ const FeedItem = ({
   const showCrossIcon = !showOnlyPost;
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(dataAny?.isLiked || false);
-  const [bookmarked, setBookmarked] = useState(
-    dataAny?.isBookmarked || dataAny?.bookmarkDetails?.isBookmarked || false
-  );
-  const [bookmarkCount, setBookmarkCount] = useState(
-    dataAny?.bookmarkCount || dataAny?.entityDetails?.bookmarkCount || 0
-  );
+  
+  // Use global bookmark state
+  const { bookmarkState, setBookmarkState } = useBookmarkState(id);
+  
+  // Initialize bookmark state from data on mount and when data changes
+  useEffect(() => {
+    const isBookmarkedFromData = dataAny?.isBookmarked || dataAny?.bookmarkDetails?.isBookmarked || false;
+    const bookmarkCountFromData = dataAny?.bookmarkCount || dataAny?.entityDetails?.bookmarkCount || 0;
+    
+    // Only set if we don't have state yet or if data changed
+    if (!bookmarkState || 
+        bookmarkState.isBookmarked !== isBookmarkedFromData || 
+        bookmarkState.bookmarkCount !== bookmarkCountFromData) {
+      setBookmarkState(isBookmarkedFromData, bookmarkCountFromData);
+    }
+  }, [dataAny?.isBookmarked, dataAny?.bookmarkDetails?.isBookmarked, dataAny?.bookmarkCount, dataAny?.entityDetails?.bookmarkCount, bookmarkState, setBookmarkState]);
+  
+  // Get current bookmark values from global state
+  const bookmarked = bookmarkState?.isBookmarked ?? false;
+  const bookmarkCount = bookmarkState?.bookmarkCount ?? 0;
+  
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
@@ -379,25 +395,33 @@ const FeedItem = ({
 
   const onPressBookmark = () => {
     if (!bookmarked) {
+      // Optimistically update global state
+      setBookmarkState(true, bookmarkCount + 1);
+      
       bookmarkMutation.mutate(id, {
         onSuccess: () => {
-          setBookmarkCount(prev => prev + 1);
-          setBookmarked(prev => !prev);
+          // State already updated optimistically
         },
         onError: error => {
           console.error('Bookmark error:', error);
+          // Revert on error
+          setBookmarkState(false, bookmarkCount);
         },
       });
       return;
     }
 
+    // Optimistically update global state
+    setBookmarkState(false, Math.max(0, bookmarkCount - 1));
+    
     unbookmarkMutation.mutate(id, {
       onSuccess: () => {
-        setBookmarkCount(prev => prev - 1);
-        setBookmarked(prev => !prev);
+        // State already updated optimistically
       },
       onError: error => {
-        console.error('Bookmark error:', error);
+        console.error('Unbookmark error:', error);
+        // Revert on error
+        setBookmarkState(true, bookmarkCount);
       },
     });
   };
@@ -700,7 +724,7 @@ const FeedItemView = ({
                     }}
                     onPress={() => onPressMedia(item.mediaType.includes('video'))}
                   >
-                    {item.mediaType.includes('video') ? (
+                    {item?.mediaType?.includes('video') ? (
                       <VideoWithLoader
                         isLoaded={isVideoLoaded}
                         setIsLoaded={setIsVideoLoaded}

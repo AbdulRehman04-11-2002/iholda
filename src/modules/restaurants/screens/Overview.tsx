@@ -61,7 +61,6 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
         });
       }
     } catch (error) {
-      console.log('🚀 ~ linkedTheBusiness ~ error:', error);
     }
   };
 
@@ -77,7 +76,6 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
         goBack();
       }
     } catch (error) {
-      console.log('🚀 ~ unlinkedTheBusiness ~ error:', error);
     }
   };
 

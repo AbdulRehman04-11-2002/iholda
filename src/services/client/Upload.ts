@@ -28,7 +28,7 @@ export const uploadFile = async (
   token: string
 ) => {
   try {
-    const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+    const authHeaders: { [key: string]: string } = token ? { Authorization: `Bearer ${token}` } : {};
 
     // First determine what we're uploading
     const videoItem = data.find(item => item.name === 'media');
@@ -39,14 +39,26 @@ export const uploadFile = async (
     const isVideoUpload = !!videoItem;
     const isPhotoUpload = !!photoItem;
 
-    console.log(data, 'uploadData');
-
     // Upload video if it exists
     let videoResponse = null;
     if (isVideoUpload) {
-      const filePath = videoItem.data.replace('ReactNativeBlobUtil-file://', '');
+      const rawPath = videoItem.data;
+      
+      // Validate the data is already wrapped or is a valid path
+      let videoData;
+      if (typeof rawPath === 'string' && rawPath.startsWith('ReactNativeBlobUtil-file://')) {
+        // Already wrapped by RNFetchBlob.wrap() - use as is
+        videoData = rawPath;
+      } else {
+        // Clean and wrap the path
+        const cleanPath = String(rawPath).replace('file://', '');
+        if (!cleanPath || cleanPath.trim() === '') {
+          throw new Error('Invalid video file path');
+        }
+        videoData = RNFetchBlob.wrap(cleanPath);
+      }
+      
       const videoUploadUrl = `${API_BASE_URL}media/video`;
-      console.log(`Uploading video to ${videoUploadUrl}`);
 
       const videoUploadResponse = await RNFetchBlob.fetch(
         'POST',
@@ -60,7 +72,7 @@ export const uploadFile = async (
             name: 'videos', // Match the key from Postman (videos for video upload)
             filename: videoItem.filename,
             type: videoItem.type,
-            data: RNFetchBlob.wrap(filePath), // Properly format the file data
+            data: videoData,
           },
         ]
       ).uploadProgress((written, total) => {
@@ -69,7 +81,6 @@ export const uploadFile = async (
         const progress = Math.min((written / total) * maxProgress, maxProgress - 1);
         const progressPercentage = Math.floor(progress);
 
-        console.log(`Video upload progress: ${progressPercentage}%`);
         onProgress(id, progressPercentage);
       });
 
@@ -81,7 +92,6 @@ export const uploadFile = async (
         );
       }
       videoResponse = parseUploadResponse(videoUploadResponse.data, 'Video upload');
-      console.log('Video upload response:', videoResponse);
 
       if (videoResponse.status !== true) {
         throw new Error(videoResponse.message || 'Video upload failed');
@@ -91,9 +101,23 @@ export const uploadFile = async (
     // Upload thumbnail if it exists (only for videos)
     let thumbnailResponse = null;
     if (thumbnailItem) {
-      const thumbnailPath = thumbnailItem.data.replace('ReactNativeBlobUtil-file://', '');
+      const rawThumbnailPath = thumbnailItem.data;
+      
+      // Validate the data is already wrapped or is a valid path
+      let thumbnailData;
+      if (typeof rawThumbnailPath === 'string' && rawThumbnailPath.startsWith('ReactNativeBlobUtil-file://')) {
+        // Already wrapped by RNFetchBlob.wrap() - use as is
+        thumbnailData = rawThumbnailPath;
+      } else {
+        // Clean and wrap the path
+        const cleanPath = String(rawThumbnailPath).replace('file://', '');
+        if (!cleanPath || cleanPath.trim() === '') {
+          throw new Error('Invalid thumbnail file path');
+        }
+        thumbnailData = RNFetchBlob.wrap(cleanPath);
+      }
+      
       const thumbnailUploadUrl = `${API_BASE_URL}media/image`;
-      console.log(`Uploading thumbnail to ${thumbnailUploadUrl}`);
 
       const thumbnailUploadResponse = await RNFetchBlob.fetch(
         'POST',
@@ -107,7 +131,7 @@ export const uploadFile = async (
             name: 'images', // Match the key from Postman
             filename: thumbnailItem.filename,
             type: thumbnailItem.type,
-            data: RNFetchBlob.wrap(thumbnailPath),
+            data: thumbnailData,
           },
         ]
       ).uploadProgress((written, total) => {
@@ -115,7 +139,6 @@ export const uploadFile = async (
         const progress = 50 + Math.min((written / total) * 49, 49);
         const progressPercentage = Math.floor(progress);
 
-        console.log(`Thumbnail upload progress: ${progressPercentage}%`);
         onProgress(id, progressPercentage);
       });
 
@@ -125,7 +148,6 @@ export const uploadFile = async (
         );
       }
       thumbnailResponse = parseUploadResponse(thumbnailUploadResponse.data, 'Thumbnail upload');
-      console.log('Thumbnail upload response:', thumbnailResponse);
 
       if (thumbnailResponse.status !== true) {
         throw new Error(thumbnailResponse.message || 'Thumbnail upload failed');
@@ -135,9 +157,24 @@ export const uploadFile = async (
     // Upload photo if it exists (for photo posts)
     let photoResponse = null;
     if (isPhotoUpload) {
-      const photoPath = photoItem.data.replace('ReactNativeBlobUtil-file://', '');
+      const rawPhotoPath = photoItem.data;
+      
+      // Validate the data is already wrapped or is a valid path
+      let photoData;
+      if (typeof rawPhotoPath === 'string' && rawPhotoPath.startsWith('ReactNativeBlobUtil-file://')) {
+        // Already wrapped by RNFetchBlob.wrap() - use as is
+        photoData = rawPhotoPath;
+      } else {
+        // Clean and wrap the path
+        const cleanPath = String(rawPhotoPath).replace('file://', '');
+        
+        if (!cleanPath || cleanPath.trim() === '') {
+          throw new Error('Invalid photo file path');
+        }
+        photoData = RNFetchBlob.wrap(cleanPath);
+      }
+      
       const photoUploadUrl = `${API_BASE_URL}media/image`;
-      console.log(`Uploading photo to ${photoUploadUrl}`);
 
       const photoUploadResponse = await RNFetchBlob.fetch(
         'POST',
@@ -151,14 +188,13 @@ export const uploadFile = async (
             name: 'images', // Match the key from Postman (images for photo upload)
             filename: photoItem.filename,
             type: photoItem.type,
-            data: RNFetchBlob.wrap(photoPath),
+            data: photoData,
           },
         ]
       ).uploadProgress((written, total) => {
         const progress = Math.min((written / total) * 100, 99);
         const progressPercentage = Math.floor(progress);
 
-        console.log(`Photo upload progress: ${progressPercentage}%`);
         onProgress(id, progressPercentage);
       });
 
@@ -168,7 +204,6 @@ export const uploadFile = async (
         );
       }
       photoResponse = parseUploadResponse(photoUploadResponse.data, 'Photo upload');
-      console.log('Photo upload response:', photoResponse);
 
       if (photoResponse.status !== true) {
         throw new Error(photoResponse.message || 'Photo upload failed');
@@ -191,12 +226,16 @@ export const uploadFile = async (
     onProgress(id, 100);
 
     // Call success callback
-    console.log(combinedResponse, 'combinedResponse');
     onSuccess(combinedResponse, id);
 
     return combinedResponse;
   } catch (error) {
     console.error('Upload error:', error);
+    console.error('Upload error details:', {
+      message: (error as Error).message,
+      stack: (error as Error).stack,
+      name: (error as Error).name,
+    });
 
     // Format error response
     const errorResult = {
@@ -204,6 +243,8 @@ export const uploadFile = async (
       message: (error as Error).message || 'Upload failed',
       id: id,
     };
+
+    console.error('Error result:', errorResult);
 
     // Call success callback with error info
     onSuccess(errorResult, id);

@@ -41,7 +41,7 @@ const usePickImage = () => {
             reject(new Error(response.errorMessage));
           } else if (response?.assets && response.assets.length > 0) {
             const source = response.assets[0];
-            console.log(source, 'source')
+            
             // Make sure source.uri exists before trying to get format
             if (source.uri) {
               const imageFormat = getImageFormatFromUrl(source.uri);
@@ -60,19 +60,16 @@ const usePickImage = () => {
                 resolve(imageData);
                
             } else {
-              console.log('No URI returned from image picker');
               setPickingLoading(false);
               reject(new Error('No URI returned from image picker'));
             }
           } else {
-            console.log('No assets returned from image picker');
             setPickingLoading(false);
             reject(new Error('No assets returned from image picker'));
           }
         });
       });
     } catch (error) {
-      console.log('🚀 ~ pickImage ~ error:', error);
       setPickingLoading(false);
       throw error; // Re-throw to allow caller to handle
     }
@@ -115,19 +112,16 @@ const usePickImage = () => {
               setPickingLoading(false);
               resolve(imageData);
             } else {
-              console.log('Missing URI or base64 from camera');
               setPickingLoading(false);
               reject(new Error('Missing URI or base64 from camera'));
             }
           } else {
-            console.log('No assets returned from camera');
             setPickingLoading(false);
             reject(new Error('No assets returned from camera'));
           }
         });
       });
     } catch (error) {
-      console.log('🚀 ~ captureImageFromCamera ~ error:', error);
       setPickingLoading(false);
       throw error;
     }

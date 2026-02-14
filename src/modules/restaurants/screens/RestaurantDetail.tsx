@@ -98,7 +98,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
     if (!restaurantData?._id) return;
     try {
       const appLink = createRestaurantAppLink(restaurantData._id);
-      await Share.share({
+      const result = await Share.share({
         message: createRestaurantShareMessage({
           shopId: restaurantData._id,
           restaurantName: restaurantData?.name,
@@ -108,9 +108,16 @@ const RestaurentDetail = ({ route, navigation }: any) => {
           ? `Check out ${restaurantData.name}`
           : 'Check out this restaurant',
       });
+      
+      // Handle the result properly
+      if (result.action === Share.sharedAction || result.action === Share.dismissedAction) {
+        handleCloseBottomSheet();
+      }
+    } catch (error: any) {
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('Failed to share restaurant:', error);
+      }
       handleCloseBottomSheet();
-    } catch (error) {
-      console.error('Failed to share restaurant:', error);
     }
   }, [handleCloseBottomSheet, restaurantData?._id, restaurantData?.name]);
 

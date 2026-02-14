@@ -174,8 +174,12 @@ const CoBuyerScreen = () => {
       await RNShare.share({
         message: 'Join our shopping group to save! Use this link to join our Join2Save group.',
       });
-    } catch (error) {
-      toast.error('Failed to share group');
+    } catch (error: any) {
+      // react-native-share throws error on cancel, so check if it's an actual error
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('Share group error:', error);
+        toast.error('Failed to share group');
+      }
     }
   };
 

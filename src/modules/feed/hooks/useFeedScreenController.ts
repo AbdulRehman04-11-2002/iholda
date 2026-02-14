@@ -9,6 +9,7 @@ import { feedKeys } from '../../../services/feed/feed.keys';
 import { useFeedInfiniteQuery } from '../../../services/feed/feed.query';
 import {
   useFeedBookmarkMutation,
+  useFeedUnbookmarkMutation,
   useFeedShareMutation,
 } from '../../../services/feed/feed.mutation';
 import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
@@ -20,11 +21,13 @@ import type { OpenPostOptionsPayload } from '../context/FeedActionsContext';
 import type { RootState } from '../../../store/store';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
 import type { FeedPost } from '../../../types/FeedTypes';
+import { useBookmarkContext } from '../context/BookmarkStateContext';
 
 export const useFeedScreenController = () => {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const isFocused = useIsFocused();
+  const bookmarkContext = useBookmarkContext();
 
   const { selectedPost } = useSelector(restaurantReviewSelector);
   const { newPost } = useSelector((state: RootState) => state.ui);
@@ -164,31 +167,88 @@ export const useFeedScreenController = () => {
 
   const openPostOptions = useCallback(
     (payload: OpenPostOptionsPayload) => {
-      setModalSelectedPost(payload.data);
-      setPostId(payload.postId);
+      const targetPostId = payload.postId;
+      setPostId(targetPostId);
       setShowDelete(
         Boolean(
           payload.createdBy && (payload.userId1 === user?._id || payload.userId2 === user?._id)
         )
       );
+      
+      // Always try to get the latest data from cache first
+      const updatedPost = feedRawItems.find((item: any) => {
+        const itemId = item?.met?.post?._id || item?._id || item?.post?._id;
+        return itemId === targetPostId;
+      });
+      
+      // Use cache data if available, otherwise fallback to payload data
+      setModalSelectedPost(updatedPost || payload.data);
       setIsPostOptionsVisible(true);
     },
-    [user?._id]
+    [user?._id, feedRawItems]
   );
 
+  // Sync modalSelectedPost with cache updates (for real-time updates after bookmark)
+  useEffect(() => {
+    if (!postId || !isPostOptionsVisible) return;
+    
+    // Find the updated post data from feedRawItems (which comes from cache)
+    const updatedPost = feedRawItems.find((item: any) => {
+      const itemId = item?.met?.post?._id || item?._id || item?.post?._id;
+      return itemId === postId;
+    });
+    
+    if (updatedPost) {
+      setModalSelectedPost(updatedPost);
+    }
+  }, [feedRawItems, postId, isPostOptionsVisible]);
+
   const bookmarkPostMutation = useFeedBookmarkMutation();
+  const unbookmarkPostMutation = useFeedUnbookmarkMutation();
+  
   const handleBookmarkPost = useCallback(
-    (id: string) => {
-      if (bookmarkPostMutation.isLoading) return;
-      bookmarkPostMutation.mutate(id, {
-        onError: () => {
-          toast.error('Bookmark Failed', {
-            description: 'Could not bookmark the post. Please try again.',
-          });
-        },
-      });
+    (id: string, isBookmarked: boolean) => {
+      if (bookmarkPostMutation.isLoading || unbookmarkPostMutation.isLoading) return;
+      
+      if (isBookmarked) {
+        // Optimistically update global state
+        bookmarkContext.updateBookmark(id, false);
+        
+        // If already bookmarked, remove bookmark
+        unbookmarkPostMutation.mutate(id, {
+          onSuccess: () => {
+            toast.success('Bookmark removed');
+            // Global state already updated optimistically
+          },
+          onError: () => {
+            toast.error('Unbookmark Failed', {
+              description: 'Could not remove bookmark. Please try again.',
+            });
+            // Revert global state on error
+            bookmarkContext.updateBookmark(id, true);
+          },
+        });
+      } else {
+        // Optimistically update global state
+        bookmarkContext.updateBookmark(id, true);
+        
+        // If not bookmarked, add bookmark
+        bookmarkPostMutation.mutate(id, {
+          onSuccess: () => {
+            toast.success('Post bookmarked');
+            // Global state already updated optimistically
+          },
+          onError: () => {
+            toast.error('Bookmark Failed', {
+              description: 'Could not bookmark the post. Please try again.',
+            });
+            // Revert global state on error
+            bookmarkContext.updateBookmark(id, false);
+          },
+        });
+      }
     },
-    [bookmarkPostMutation]
+    [bookmarkPostMutation, unbookmarkPostMutation, bookmarkContext]
   );
 
   return {

@@ -16,21 +16,24 @@ import { useDeleteUserPostMutation } from '../../../services/feed/feed.mutation'
 import { useDeleteMetMutation } from '../../../services/met/met.mutation';
 import { useDownloadPostMutation } from '../../../services/feed/feed.mutation';
 import { createPostShareMessage } from '../../../utils/deepLinks';
+import { useBookmarkState } from '../context/BookmarkStateContext';
 
 interface Props {
   isVisible: boolean;
   onClose: () => void;
   post: any;
+  postId: string;
   callback?: () => void;
   showDelete: boolean;
   openShareModal?: () => void;
-  bookmarkPost: (postId: string) => void;
+  bookmarkPost: (postId: string, isBookmarked: boolean) => void;
 }
 
 export default function PostOptionsBottom({
   isVisible,
   onClose,
   post = {},
+  postId,
   callback,
   showDelete,
   openShareModal,
@@ -45,10 +48,16 @@ export default function PostOptionsBottom({
   const [isDownloading, setIsDownloading] = React.useState(false);
 
   const postData = post ?? {};
-  const postId: string = postData?._id ?? '';
   const media = Array.isArray(postData?.media) ? postData.media : [];
   const met = postData?.met;
   const metId: string = typeof met === 'string' ? met : met?._id ?? '';
+  
+  // Use global bookmark state
+  const { bookmarkState } = useBookmarkState(postId);
+  
+  // Get bookmark status from global state
+  const isBookmarked = bookmarkState?.isBookmarked ?? false;
+  const bookmarkCountValue = bookmarkState?.bookmarkCount ?? 0;
 
   const sharePostExternally = async () => {
     if (!postId) {
@@ -57,11 +66,25 @@ export default function PostOptionsBottom({
     }
 
     try {
-      await Share.share({
+      const result = await Share.share({
         message: createPostShareMessage({ postId }),
       });
-    } catch (error) {
-      console.log('External share error:', error);
+      
+      // Handle the result properly on iOS
+      if (result.action === Share.sharedAction) {
+        // Content was shared
+        if (result.activityType) {
+          // Shared with specific activity type
+        }
+      } else if (result.action === Share.dismissedAction) {
+        // Share sheet was dismissed
+      }
+    } catch (error: any) {
+      // Only show error if it's an actual error, not a cancellation
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('External share error:', error);
+        toast.error('Share failed', { description: error?.message });
+      }
     }
   };
 
@@ -328,14 +351,14 @@ export default function PostOptionsBottom({
             <View className="items-center">
               <TouchableOpacity
                 onPress={() => {
-                  onClose();
-                  bookmarkPost(postId);
+                  bookmarkPost(postId, isBookmarked);
+                  // Don't close modal - let user continue interacting
                 }}
                 className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
               >
-                <FontAwesome name="bookmark" color={'white'} size={20} />
+                <FontAwesome name={isBookmarked ? 'bookmark' : 'bookmark-o'} color={'white'} size={20} />
               </TouchableOpacity>
-              <Text className="text-black text-[14px] mt-2">Save</Text>
+              <Text className="text-black text-[14px] mt-2">{isBookmarked ? 'Saved' : 'Save'}</Text>
             </View>
             <View className="items-center">
               <TouchableOpacity
@@ -351,9 +374,9 @@ export default function PostOptionsBottom({
             </View>
             <View className="items-center">
               <TouchableOpacity
-                onPress={() => {
+                onPress={async () => {
+                  await sharePostExternally();
                   onClose();
-                  void sharePostExternally();
                 }}
                 className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
               >

@@ -1,4 +1,4 @@
-package com.ihold.user
+package com.mod.iholda
 
 import android.app.Application
 import com.facebook.react.PackageList

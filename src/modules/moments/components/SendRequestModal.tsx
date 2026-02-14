@@ -27,17 +27,22 @@ export const SendRequestModal = ({
   const [searchText, setSearchText] = useState('');
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible) {
+      // Reset search when modal closes
+      setSearchText('');
+      return;
+    }
     const timer = setTimeout(() => {
       onSearchViewers?.(searchText.trim());
     }, 300);
     return () => clearTimeout(timer);
   }, [isVisible, onSearchViewers, searchText]);
 
-  const closeAll = useCallback(() => {
+  const closeSendModal = useCallback(() => {
+    setSearchText('');
     setIsVisible(false);
-    setIsVisibleLiveRequest?.(false);
-  }, [setIsVisible, setIsVisibleLiveRequest]);
+    // Don't close parent modal - let user stay in LiveRequestModal
+  }, [setIsVisible]);
 
   const filteredViewers = useMemo(() => {
     if (!searchText.trim()) return viewers;
@@ -48,14 +53,28 @@ export const SendRequestModal = ({
   return (
     <Modal
       isVisible={isVisible}
-      onBackdropPress={closeAll}
-      onBackButtonPress={closeAll}
+      onBackdropPress={closeSendModal}
+      onBackButtonPress={closeSendModal}
+      onModalHide={() => {
+        // Ensure cleanup after modal closes
+        setSearchText('');
+      }}
+      backdropOpacity={0.5}
+      useNativeDriver={true}
+      hideModalContentWhileAnimating={true}
+      avoidKeyboard={true}
+      animationIn="slideInUp"
+      animationOut="slideOutDown"
+      animationInTiming={300}
+      animationOutTiming={300}
+      backdropTransitionInTiming={300}
+      backdropTransitionOutTiming={300}
       className="justify-end m-0"
     >
-      <View className="flex-1 justify-end items-center m-0">
-        <View className="bg-white w-full p-[20px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
+      <View className="flex-1 justify-end items-center m-0" pointerEvents="box-none">
+        <View className="bg-white w-full p-[20px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]" pointerEvents="auto">
           <View className="flex-row justify-between items-center">
-            <TouchableOpacity onPress={closeAll}>
+            <TouchableOpacity onPress={closeSendModal}>
               <Icons.CrossIcon color="#000" />
             </TouchableOpacity>
             <Text className="w-1/2 text-center text-[#000] text-[15px] tracking-[0.2px] font-bold">

@@ -22,6 +22,7 @@ import { useSelector } from 'react-redux';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { Video as VideoCompressor } from 'react-native-compressor';
 import RNFetchBlob from 'react-native-blob-util';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import { createThumbnail } from 'react-native-create-thumbnail';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import { addPost, completeProgress, updateProgress } from '../../../store/chat/chatProgressSlice';
@@ -276,26 +277,66 @@ export const SlideRecordScreen = ({ navigation }: any) => {
       // Prepare upload data array
       const uploadData = [];
 
+      // Process video path for iOS
+      let processedVideoPath = newVideoUri;
+      if (Platform.OS === 'ios') {
+        if (newVideoUri.startsWith('file://')) {
+          processedVideoPath = newVideoUri.replace('file://', '');
+        }
+        if (processedVideoPath.startsWith('/var/')) {
+          processedVideoPath = processedVideoPath.replace('/var/', '/private/var/');
+        }
+        
+        // Verify file exists before proceeding
+        try {
+          const videoExists = await RNFS.exists(processedVideoPath);
+          if (!videoExists) {
+            // Try alternative path
+            const altPath = processedVideoPath.replace('/private/var/', '/var/');
+            const altExists = await RNFS.exists(altPath);
+            if (altExists) {
+              processedVideoPath = altPath;
+            } else {
+              throw new Error('Slide video file not found');
+            }
+          }
+        } catch (error) {
+          console.error('Slide video file check error:', error);
+          throw error;
+        }
+      } else {
+        // Android - just remove file:// prefix if present
+        processedVideoPath = newVideoUri.replace('file://', '');
+      }
+
+      // Validate processedVideoPath before wrapping
+      if (!processedVideoPath || processedVideoPath.trim() === '') {
+        throw new Error('Invalid processed video path');
+      }
+
       // Add video
       uploadData.push({
         name: 'media',
         filename: newVideoUri?.split('/')?.pop(),
         type: mime.getType(newVideoUri),
-        data: RNFetchBlob.wrap(
-          Platform.OS === 'ios'
-            ? newVideoUri.replace('file://', '').replace('/var', '/private/var')
-            : newVideoUri
-        ),
+        data: RNFetchBlob.wrap(processedVideoPath),
       });
 
       // Add thumbnail
       if (thumbnailResult?.path) {
-        uploadData.push({
-          name: 'thumbnail',
-          filename: thumbnailResult.path?.split('/')?.pop(),
-          type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-          data: RNFetchBlob.wrap(thumbnailResult.path),
-        });
+        const thumbnailPath = thumbnailResult.path;
+        
+        // Validate thumbnail path
+        if (!thumbnailPath || thumbnailPath.trim() === '') {
+          console.warn('Invalid thumbnail path, skipping thumbnail upload');
+        } else {
+          uploadData.push({
+            name: 'thumbnail',
+            filename: thumbnailPath?.split('/')?.pop(),
+            type: mime.getType(thumbnailPath) || 'image/jpeg',
+            data: RNFetchBlob.wrap(thumbnailPath),
+          });
+        }
       }
 
       // Call uploadFile function with modified progress handler

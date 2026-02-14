@@ -12,6 +12,7 @@ import Header from '../../../components/Header/Header';
 import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import mime from 'mime';
+import * as RNFS from '@dr.pogodin/react-native-fs';
 import Antdesign from 'react-native-vector-icons/AntDesign';
 import { Video as VideCompressor, Image as ImageCompresor } from 'react-native-compressor';
 import { createThumbnail } from 'react-native-create-thumbnail';
@@ -147,21 +148,58 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
     const id = generateUniqueId();
 
+    // Validate and process media path
+    let processedMediaPath = media?.uri;
+    if (!processedMediaPath || processedMediaPath.trim() === '') {
+      setIsLoading(false);
+      toast.error('Invalid media path');
+      return;
+    }
+
+    // Verify file exists for iOS
+    if (Platform.OS === 'ios') {
+      try {
+        const exists = await RNFS.exists(processedMediaPath);
+        if (!exists) {
+          // Try alternative path
+          const altPath = processedMediaPath.replace('/private/var/', '/var/');
+          const altExists = await RNFS.exists(altPath);
+          if (altExists) {
+            processedMediaPath = altPath;
+          } else {
+            throw new Error('Review media file not found');
+          }
+        }
+      } catch (error) {
+        console.error('Review media file check error:', error);
+        setIsLoading(false);
+        toast.error('Media file not found');
+        return;
+      }
+    }
+
     const uploadData = [
       {
         name: isVideo ? 'media' : 'photo', // Use 'media' for videos, 'photo' for images
         filename: media?.name,
         type: media?.type,
-        data: RNFetchBlob.wrap(media?.uri),
+        data: RNFetchBlob.wrap(processedMediaPath),
       },
     ];
     if (isVideo && thumbnailResult?.path) {
-      uploadData.push({
-        name: 'thumbnail',
-        filename: thumbnailResult.path?.split('/')?.pop(),
-        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-        data: RNFetchBlob.wrap(thumbnailResult.path),
-      });
+      const thumbnailPath = thumbnailResult.path;
+      
+      // Validate thumbnail path
+      if (!thumbnailPath || thumbnailPath.trim() === '') {
+        console.warn('Invalid thumbnail path, skipping thumbnail upload');
+      } else {
+        uploadData.push({
+          name: 'thumbnail',
+          filename: thumbnailPath.split('/').pop(),
+          type: mime.getType(thumbnailPath) || 'image/jpeg',
+          data: RNFetchBlob.wrap(thumbnailPath),
+        });
+      }
     }
     uploadFile(
       uploadData,
@@ -350,22 +388,59 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
     const media: any = imageObject?.uri ? imageObject : videoObject;
     const id = generateUniqueId();
 
+    // Validate and process media path
+    let processedMediaPath = media?.uri;
+    if (!processedMediaPath || processedMediaPath.trim() === '') {
+      setIsLoading(false);
+      toast.error('Invalid media path');
+      return;
+    }
+
+    // Verify file exists for iOS
+    if (Platform.OS === 'ios') {
+      try {
+        const exists = await RNFS.exists(processedMediaPath);
+        if (!exists) {
+          // Try alternative path
+          const altPath = processedMediaPath.replace('/private/var/', '/var/');
+          const altExists = await RNFS.exists(altPath);
+          if (altExists) {
+            processedMediaPath = altPath;
+          } else {
+            throw new Error('Product review media file not found');
+          }
+        }
+      } catch (error) {
+        console.error('Product review media file check error:', error);
+        setIsLoading(false);
+        toast.error('Media file not found');
+        return;
+      }
+    }
+
     const uploadData = [
       {
         name: isVideo ? 'media' : 'photo',
         filename: media?.name,
         type: media?.type,
-        data: RNFetchBlob.wrap(media?.uri),
+        data: RNFetchBlob.wrap(processedMediaPath),
       },
     ];
     
     if (isVideo && thumbnailResult?.path) {
-      uploadData.push({
-        name: 'thumbnail',
-        filename: thumbnailResult.path?.split('/')?.pop(),
-        type: mime.getType(thumbnailResult.path) || 'image/jpeg',
-        data: RNFetchBlob.wrap(thumbnailResult.path),
-      });
+      const thumbnailPath = thumbnailResult.path;
+      
+      // Validate thumbnail path
+      if (!thumbnailPath || thumbnailPath.trim() === '') {
+        console.warn('Invalid thumbnail path, skipping thumbnail upload');
+      } else {
+        uploadData.push({
+          name: 'thumbnail',
+          filename: thumbnailPath.split('/').pop(),
+          type: mime.getType(thumbnailPath) || 'image/jpeg',
+          data: RNFetchBlob.wrap(thumbnailPath),
+        });
+      }
     }
 
     uploadFile(

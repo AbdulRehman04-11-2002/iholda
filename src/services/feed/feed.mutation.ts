@@ -31,8 +31,26 @@ const updatePostInInfiniteFeed = (
     const posts = pagePosts.map(post => {
       const id = post?.met?.post?._id ? post.met.post._id : post?._id;
       if (id !== postId) return post;
+      
       const nextPost = { ...post };
+      
+      // Update the main post object
       updater(nextPost);
+      
+      // Also update nested structures if they exist
+      if (nextPost.met?.post) {
+        nextPost.met = {
+          ...nextPost.met,
+          post: { ...nextPost.met.post }
+        };
+        updater(nextPost.met.post);
+      }
+      
+      if (nextPost.post && typeof nextPost.post === 'object') {
+        nextPost.post = { ...nextPost.post };
+        updater(nextPost.post);
+      }
+      
       changed = true;
       return nextPost;
     });

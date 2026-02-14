@@ -169,15 +169,21 @@ const ScrolledHeaderRight = ({
       return;
     }
     try {
-      await Share.share({
+      const result = await Share.share({
         message: createUserProfileShareMessage({
           userId: otherUser._id,
           username: otherUser?.userName,
         }),
       });
-    } catch (error) {
-      console.log('External profile share error:', error);
-    } finally {
+      
+      // Handle the result properly on iOS
+      if (result.action === Share.sharedAction || result.action === Share.dismissedAction) {
+        closeActionsModal();
+      }
+    } catch (error: any) {
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('External profile share error:', error);
+      }
       closeActionsModal();
     }
   };

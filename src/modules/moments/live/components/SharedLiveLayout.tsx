@@ -70,10 +70,12 @@ export const SharedLiveLayout = ({
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: activityBottom }}>
         {activity}
       </View>
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: composerBottom }}>
+      <View style={{ position: 'absolute', left: 12, right: 12, bottom: composerBottom }} pointerEvents="box-none">
         {composer}
       </View>
-      {modals}
+      <View pointerEvents="box-none">
+        {modals}
+      </View>
     </View>
   );
 };

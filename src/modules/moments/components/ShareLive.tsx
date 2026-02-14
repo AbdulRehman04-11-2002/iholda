@@ -38,13 +38,24 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
     return `${baseUrl}/?channelName=${channelName}`;
   }
 
-  const shareLink = () => {
+  const shareLink = async () => {
     const url = generateDeepLink(channelName);
-    Share.share({
-      message: `Check this out: ${url}`,
-    })
-      .then(result => console.log(result))
-      .catch(error => console.error(error));
+    try {
+      const result = await Share.share({
+        message: `Check this out: ${url}`,
+      });
+      
+      // Handle the result properly
+      if (result.action === Share.sharedAction) {
+        // Successfully shared
+      } else if (result.action === Share.dismissedAction) {
+        // Share was dismissed
+      }
+    } catch (error: any) {
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('Share error:', error);
+      }
+    }
   };
 
   return (

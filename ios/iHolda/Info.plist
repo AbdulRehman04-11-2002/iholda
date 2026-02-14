@@ -71,6 +71,8 @@
 	<string>Our app needs access to your microphone to record audio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Our app needs access to your photo library to select photos.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Our app needs access to save photos and videos to your library.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIAppFonts</key>

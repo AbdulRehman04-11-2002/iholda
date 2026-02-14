@@ -18,10 +18,11 @@ import FeedItem from '../components/FeedItem';
 import PostOptionsBottom from '../components/PostOptionsBottom';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal.tsx';
 import { FeedActionsProvider } from '../context/FeedActionsContext';
+import { BookmarkStateProvider } from '../context/BookmarkStateContext';
 import { useFeedScreenController } from '../hooks/useFeedScreenController';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
 
-const FeedScreen = () => {
+const FeedScreenContent = () => {
   const { top } = useSafeAreaInsets();
   const {
     searchQuery,
@@ -93,14 +94,11 @@ const FeedScreen = () => {
           searchQuery={searchQuery}
           topInset={top}
         />
-        {isLoading ||
-          (refreshing && Platform.OS === 'ios' ? (
-            <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">
-              <ActivityIndicator color={colors.saffron} size={'large'} />
-            </View>
-          ) : (
-            false
-          ))}
+        {(isLoading || refreshing) && Platform.OS === 'ios' && (
+          <View className="absolute self-center z-40 justify-end items-center h-[100px] w-full">
+            <ActivityIndicator color={colors.saffron} size={'large'} />
+          </View>
+        )}
 
         <View style={{ flex: 1, backgroundColor: 'black' }}>
           <View
@@ -135,7 +133,7 @@ const FeedScreen = () => {
                     refreshing={refreshing}
                     onRefresh={onRefresh}
                     colors={[colors.saffron]}
-                    tintColor={colors.saffron}
+                    tintColor={'transparent'}
                   />
                 }
                 ref={flatListRef}
@@ -159,7 +157,6 @@ const FeedScreen = () => {
                 pagingEnabled
                 decelerationRate="fast"
                 snapToAlignment="start"
-                refreshing={refreshing}
                 onEndReached={onEndReached}
                 onEndReachedThreshold={0.5}
               />
@@ -170,6 +167,7 @@ const FeedScreen = () => {
             showDelete={showDelete}
             callback={refreshFeed}
             post={modalSelectedPost}
+            postId={postId}
             isVisible={isPostOptionsVisible}
             onClose={() => setIsPostOptionsVisible(false)}
             bookmarkPost={handleBookmarkPost}
@@ -202,6 +200,14 @@ const FeedScreen = () => {
         </View>
       </>
     </FeedActionsProvider>
+  );
+};
+
+const FeedScreen = () => {
+  return (
+    <BookmarkStateProvider>
+      <FeedScreenContent />
+    </BookmarkStateProvider>
   );
 };
 

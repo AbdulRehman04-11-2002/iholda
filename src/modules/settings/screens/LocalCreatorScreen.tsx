@@ -36,7 +36,6 @@ const LocalCreatorScreen = ({ navigation }: any) => {
       }
     }
   };
-  console.log(data, 'basicData');
   const { metCount, cp, localReviewCount, followersCount }: any = data ? data.data : {};
 
   return (

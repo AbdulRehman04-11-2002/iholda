@@ -112,14 +112,14 @@ const FollowersScreen = ({ route, navigation }: any) => {
         <Input
           style={{
             backgroundColor: '#f4f4f4',
-            textAlign: 'right',
-            paddingRight: 50,
+            color: 'black',
           }}
+          cursorColor="black"
           onChangeText={setSearchQuery}
           placeholderTextColor={colors['black-o-30']}
           placeholder="search"
           customInputClass="text-black py-2"
-          rightIcon={<Icons.MagnitudeIcon color={colors['black-o-80']} />}
+          leftIcon={<Icons.MagnitudeIcon color={colors['black-o-80']} />}
         />
       </View>
       {isLoading ? (

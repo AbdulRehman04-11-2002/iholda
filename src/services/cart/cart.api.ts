@@ -14,7 +14,7 @@ export const cartApi = {
   },
 
   getUserOrdersByRestaurant: async (restaurantId: string) => {
-    const response = await api.get(`/user/orders/${restaurantId}`);
+    const response = await api.get(`/user/orders?restaurantId=${restaurantId}`);
     return response.data;
   },
 

@@ -43,7 +43,7 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
           : firstItem?.name ?? `Order #${item?.orderNumber ?? item?._id}`;
 
       return (
-        <View className="flex-row py-3 rounded-lg px-2 mt-4 items-center justify-between pr-4">
+        <View className="flex-row py-3 rounded-lg px-2 items-center justify-between pr-4">
           <View className="flex-row items-center flex-1">
             <Image
               source={{ uri: imageUri }}
@@ -56,7 +56,8 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
                 {displayName}
               </Text>
               <Text className="text-[#727272] text-[11px] mt-0.5">
-                #{item?.orderNumber} · {item?.amountAfterDiscount ?? item?.amount} {item?.currencyUnit ?? ''}
+                #{item?.orderNumber} · {item?.amountAfterDiscount ?? item?.amount}{' '}
+                {item?.currencyUnit ?? ''}
               </Text>
               {item?.orderStatus ? (
                 <Text className="text-[#0A0A0A] text-[10px] mt-0.5">{item.orderStatus}</Text>
@@ -71,7 +72,8 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
               paddingHorizontal: 15,
               paddingVertical: 5,
             }}
-            onPress={() => handleSelectOrder(item?._id)}>
+            onPress={() => handleSelectOrder(item?._id)}
+          >
             <Text className="text-black text-[11.2px]">Select</Text>
           </TouchableOpacity>
         </View>
@@ -85,12 +87,14 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
       isVisible={isPastOrder}
       onBackdropPress={() => setIsPastOrder(false)}
       onBackButtonPress={() => setIsPastOrder(false)}
-      className="justify-end m-0">
+      className="justify-end m-0"
+    >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white w-full py-[20px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View
             style={{ justifyContent: 'space-between', marginHorizontal: 10 }}
-            className="flex-row items-center w-full">
+            className="flex-row items-center w-full"
+          >
             <Pressable onPress={() => setIsPastOrder(false)} className="ml-15">
               <Icons.CrossIcon />
             </Pressable>
@@ -99,7 +103,8 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
             </Text>
             <TouchableOpacity onPress={handleSkip}>
               <Text
-                style={{ color: '#727272', fontSize: 16, marginRight: 20, fontStyle: 'italic' }}>
+                style={{ color: '#727272', fontSize: 16, marginRight: 20, fontStyle: 'italic' }}
+              >
                 Skip
               </Text>
             </TouchableOpacity>
@@ -119,7 +124,9 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
               </View>
             ) : !orders?.length ? (
               <View className="flex-1 justify-center items-center py-12">
-                <Text className="text-[#727272] text-center">No past orders for this restaurant</Text>
+                <Text className="text-[#727272] text-center">
+                  No past orders for this restaurant
+                </Text>
               </View>
             ) : (
               <FlatList

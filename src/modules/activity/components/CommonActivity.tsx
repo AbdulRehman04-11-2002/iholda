@@ -10,7 +10,6 @@ type Props = {
   onPressAvatar?: () => void;
   avatars: {
     user1: string;
-    user2: string;
   };
   time?: string;
   onPress?: () => void;
@@ -30,7 +29,8 @@ const CommonActivity = ({
     <View className="flex-row">
       <TouchableOpacity
         onPress={onPressAvatar}
-        className="rounded-full bg-gray-400 justify-center items-center">
+        className="rounded-full bg-gray-400 justify-center items-center"
+      >
         <Image source={{ uri: avatars.user1 }} className="w-11 h-11 rounded-full" />
       </TouchableOpacity>
     </View>

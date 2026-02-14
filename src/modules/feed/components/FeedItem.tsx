@@ -185,27 +185,38 @@ const FeedItem = ({
   const showCrossIcon = !showOnlyPost;
   const { rating } = useSelector(restaurantReviewSelector);
   const [liked, setLiked] = useState<boolean>(dataAny?.isLiked || false);
-  
+
   // Use global bookmark state
   const { bookmarkState, setBookmarkState } = useBookmarkState(id);
-  
+
   // Initialize bookmark state from data on mount and when data changes
   useEffect(() => {
-    const isBookmarkedFromData = dataAny?.isBookmarked || dataAny?.bookmarkDetails?.isBookmarked || false;
-    const bookmarkCountFromData = dataAny?.bookmarkCount || dataAny?.entityDetails?.bookmarkCount || 0;
-    
+    const isBookmarkedFromData =
+      dataAny?.isBookmarked || dataAny?.bookmarkDetails?.isBookmarked || false;
+    const bookmarkCountFromData =
+      dataAny?.bookmarkCount || dataAny?.entityDetails?.bookmarkCount || 0;
+
     // Only set if we don't have state yet or if data changed
-    if (!bookmarkState || 
-        bookmarkState.isBookmarked !== isBookmarkedFromData || 
-        bookmarkState.bookmarkCount !== bookmarkCountFromData) {
+    if (
+      !bookmarkState ||
+      bookmarkState.isBookmarked !== isBookmarkedFromData ||
+      bookmarkState.bookmarkCount !== bookmarkCountFromData
+    ) {
       setBookmarkState(isBookmarkedFromData, bookmarkCountFromData);
     }
-  }, [dataAny?.isBookmarked, dataAny?.bookmarkDetails?.isBookmarked, dataAny?.bookmarkCount, dataAny?.entityDetails?.bookmarkCount, bookmarkState, setBookmarkState]);
-  
+  }, [
+    dataAny?.isBookmarked,
+    dataAny?.bookmarkDetails?.isBookmarked,
+    dataAny?.bookmarkCount,
+    dataAny?.entityDetails?.bookmarkCount,
+    bookmarkState,
+    setBookmarkState,
+  ]);
+
   // Get current bookmark values from global state
   const bookmarked = bookmarkState?.isBookmarked ?? false;
   const bookmarkCount = bookmarkState?.bookmarkCount ?? 0;
-  
+
   const [commentData, setCommentData] = useState<Comment[]>([]);
   const [commentModal, setCommentModal] = useState(false);
   const [activeIndex0, setActiveIndex0] = useState(0);
@@ -397,7 +408,7 @@ const FeedItem = ({
     if (!bookmarked) {
       // Optimistically update global state
       setBookmarkState(true, bookmarkCount + 1);
-      
+
       bookmarkMutation.mutate(id, {
         onSuccess: () => {
           // State already updated optimistically
@@ -413,7 +424,7 @@ const FeedItem = ({
 
     // Optimistically update global state
     setBookmarkState(false, Math.max(0, bookmarkCount - 1));
-    
+
     unbookmarkMutation.mutate(id, {
       onSuccess: () => {
         // State already updated optimistically
@@ -604,7 +615,6 @@ const FeedItemView = ({
   subText,
   userFirst,
   userSecond,
-  isOtherUserFollowed,
   liked,
   bookmarked,
   bookmarkCount,
@@ -780,7 +790,6 @@ const FeedItemView = ({
               userSecond={userSecond}
               subText={subText}
               caption={caption}
-              isOtherUserFollowed={isOtherUserFollowed}
             />
             <FeedItemActionBar
               liked={liked}

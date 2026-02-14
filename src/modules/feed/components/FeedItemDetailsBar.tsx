@@ -34,7 +34,6 @@ type FeedItemDetailsBarProps = {
   userId2: string;
   users: any;
   loggedInUser: any;
-  isOtherUserFollowed: boolean;
 };
 
 const TAG_PATTERN = /(@[a-zA-Z0-9._]+|#[a-zA-Z0-9_]+)/g;
@@ -68,34 +67,10 @@ const FeedItemDetailsBar = ({
   product,
   restaurantData,
   loggedInUser: user,
-  isOtherUserFollowed,
 }: FeedItemDetailsBarProps) => {
-  console.log('Rendering FeedItemDetailsBar', { product });
-  const [isFollowed, setIsFollowed] = useState(false);
-  const [isFollowed2, setIsFollowed2] = useState(false);
   const [numOfSubTextLines, setNumOfSubTextLines] = useState<number | undefined>(2);
-  const toggleFollowMutation = useToggleFollowUserMutation();
-
-  const followUnfollowUser = async (userId: string, userNum: number) => {
-    try {
-      toggleFollowMutation.mutate(
-        { userId, followed: false },
-        {
-          onSuccess: () => {
-            if (userNum === 1) setIsFollowed(true);
-            else setIsFollowed2(true);
-          },
-        }
-      );
-    } catch (error) {
-      // console.log('🚀 ~ followUnfollowUser ~ error:', error);
-    }
-  };
 
   const isMe = (id: string) => id === user?._id;
-  const isUser1AlreadyFollowed = isOtherUserFollowed;
-
-  const isUser2AlreadyFollowed = isOtherUserFollowed;
 
   const openProfileById = (profileId: string) => {
     console.log('Opening profile with ID:', profileId);
@@ -202,14 +177,6 @@ const FeedItemDetailsBar = ({
               className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center"
             >
               <Image source={{ uri: userFirst?.avatar }} className="w-11 h-11 rounded-full" />
-              {isMe(userId1) || isFollowed ? null : isUser1AlreadyFollowed ? null : (
-                <TouchableOpacity
-                  onPress={() => followUnfollowUser(userId1, 1)}
-                  className="h-[20] w-[20] bg-[#05a9f4] absolute bottom-[-10] left-3 items-center justify-center rounded-full"
-                >
-                  <Text className="text-white text-15">+</Text>
-                </TouchableOpacity>
-              )}
             </TouchableOpacity>
             {userSecond?.username.length > 0 ? (
               <TouchableOpacity
@@ -223,14 +190,6 @@ const FeedItemDetailsBar = ({
                 className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400"
               >
                 <Image source={{ uri: userSecond?.avatar }} className="w-11 h-11 rounded-full" />
-                {isMe(userId2) || isFollowed2 ? null : isUser2AlreadyFollowed ? null : (
-                  <TouchableOpacity
-                    onPress={() => followUnfollowUser(userId2, 2)}
-                    className="h-[20] w-[20] bg-[#05a9f4] absolute bottom-[-10] left-3 items-center justify-center rounded-full"
-                  >
-                    <Text className="text-white text-15">+</Text>
-                  </TouchableOpacity>
-                )}
               </TouchableOpacity>
             ) : null}
             <View>

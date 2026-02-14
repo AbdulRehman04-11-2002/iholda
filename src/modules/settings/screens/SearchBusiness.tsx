@@ -72,11 +72,11 @@ const SearchBusiness = ({ navigation }: any) => {
                     className="w-[49%] pb-[20.6px]"
                   >
                     <View>
-                      <TouchableOpacity className="p-[4.5px] bg-red-500 absolute right-[8px] top-[8px] z-50 rounded-[5px] rounded-bl-none">
+                      {/* <TouchableOpacity className="p-[4.5px] bg-red-500 absolute right-[8px] top-[8px] z-50 rounded-[5px] rounded-bl-none">
                         <Text className="font-bold text-[9.3px] tracking-[0.23px] text-white">
                           20%
                         </Text>
-                      </TouchableOpacity>
+                      </TouchableOpacity> */}
                       <Image
                         source={{ uri: item?.coverImage }}
                         className="w-full rounded-[5.14px] h-[240px]"

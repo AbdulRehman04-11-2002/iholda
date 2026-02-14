@@ -67,12 +67,11 @@ export default function ReportPost({ navigation, route }: any) {
     const reqObj: any = { reason };
     if (otherUser) reqObj['reportedUser'] = otherUser._id;
     else reqObj['post'] = postId;
-
+    console.log('🚀 ~ reportPost ~ reqObj:', reqObj);
     mutate(reqObj, {
       onSuccess(data) {
         toast('Thank you!', {
-          description: `${otherUser ? 'Content' : 'User'} reported successfully`,
-          position: 'bottom-center',
+          description: `${otherUser ? 'User' : 'Content'} reported successfully`,
         });
 
         navigation.goBack();

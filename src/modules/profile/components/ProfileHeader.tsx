@@ -92,7 +92,7 @@ const ProfileHeader = ({
       >
         <Image
           source={{
-            uri: referenceUser?.user?.photo?.mediaId,
+            uri: referenceUser?.user?.photo,
           }}
           className="w-8 h-8 rounded-full"
         />

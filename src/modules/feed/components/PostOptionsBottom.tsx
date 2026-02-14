@@ -488,6 +488,20 @@ export default function PostOptionsBottom({
                 <Text className="text-black text-[14px] mt-2">Delete</Text>
               </View>
             ) : null}
+            {!showDelete ? (
+              <View className="items-center">
+                <TouchableOpacity
+                  onPress={() => {
+                    onClose();
+                    navigation.navigate('ReportScreen', { postId });
+                  }}
+                  className="bg-[#7F7F7F] rounded-full flex-row items-center justify-center h-12 w-12"
+                >
+                  <MaterialCommunityIcons name="flag-outline" color={'white'} size={20} />
+                </TouchableOpacity>
+                <Text className="text-black text-[14px] mt-2">Report</Text>
+              </View>
+            ) : null}
           </View>
         </View>
       </Modal>

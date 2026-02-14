@@ -185,10 +185,17 @@ export const useLikeUnlikePostMutation = () =>
     ) => Promise<LikeUnlikePostResponse>,
   });
 
-export const useReportPostMutation = () =>
-  useMutation({
+export const useReportPostMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
     mutationFn: feedApi.reportPost,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        predicate: q => isFeedListQueryKey(q.queryKey),
+      });
+    },
   });
+};
 
 export const useAddCommentMutation = () =>
   useMutation({

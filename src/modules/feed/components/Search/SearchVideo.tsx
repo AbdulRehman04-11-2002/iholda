@@ -52,8 +52,15 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
       className="w-[49.8%] mb-1"
       onPress={() => {
         const targetPostId = post?._id ?? post?.post?._id ?? post?.met ?? post?.postId;
+        const isMoment =
+          Boolean(post?.met) ||
+          Boolean(post?.post?.met) ||
+          (Array.isArray(post?.metUsers) && post.metUsers.length >= 2) ||
+          (Array.isArray(post?.post?.metUsers) && post.post.metUsers.length >= 2);
         if (targetPostId) {
-          navigation.navigate('FeedDetailView', { postId: targetPostId });
+          navigation.navigate(isMoment ? 'MomentDetailView' : 'FeedDetailView', {
+            postId: targetPostId,
+          });
         }
       }}
     >

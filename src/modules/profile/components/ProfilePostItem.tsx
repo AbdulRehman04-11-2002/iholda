@@ -226,7 +226,14 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
     );
   }
   const met = item?.post?.met ?? item?.met;
-  const metCount = item?.metCount ? item?.metCount : item?.met?.metCount;
+  const groupedPosts = Array.isArray(item?.posts) ? item.posts : [];
+  const groupedPrimary = groupedPosts[0];
+  const groupedPrimaryPost = groupedPrimary?.post;
+  const metCount = groupedPosts.length
+    ? item?.totalMets ?? groupedPrimary?.metCount ?? 0
+    : item?.metCount
+    ? item?.metCount
+    : item?.met?.metCount;
   const isMet = item?.met?._id;
   const metUsers = isMet ? met?.users.map((el: any) => ({ user: el })) : [];
 
@@ -243,7 +250,9 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
     return { user: entry };
   };
 
-  const users = Array.isArray(rawUsers)
+  const users = groupedPosts.length
+    ? (Array.isArray(item?.users) ? item.users : []).map((u: any) => ({ user: u }))
+    : Array.isArray(rawUsers)
     ? rawUsers.map(normalizeUserEntry).filter(Boolean)
     : [normalizeUserEntry(rawUsers)].filter(Boolean);
 
@@ -252,7 +261,13 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
     users.find((e: any) => e?.user?._id !== user?._id) ??
     users[0];
 
-  const media = item?.entityDetails?.media ?? item?.media;
+  const media =
+    groupedPosts.length && groupedPrimaryPost
+      ? groupedPrimaryPost?.media
+      : item?.entityDetails?.media ?? item?.media;
+  const thumbnail = groupedPosts.length
+    ? groupedPrimaryPost?.thumbnail?.mediaId ?? groupedPrimaryPost?.thumbnail
+    : item?.thumbnail?.mediaId || item?.entityDetails?.thumbnail?.mediaId;
 
   // Handle navigation for moments tab
   const handleNavigation = () => {
@@ -262,8 +277,8 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
       return;
     }
     if (activeIndex === 1) {
-      const targetPostId = item?.post?._id;
-      if (targetPostId) navigation.navigate('FeedDetailView', { postId: targetPostId });
+      const targetPostId = groupedPosts.length ? groupedPrimaryPost?._id : item?.post?._id;
+      if (targetPostId) navigation.navigate('MomentDetailView', { postId: targetPostId });
     }
   };
 
@@ -293,7 +308,7 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
         <Image
           className="h-full w-full"
           source={{
-            uri: item?.thumbnail?.mediaId || item?.entityDetails?.thumbnail?.mediaId,
+            uri: thumbnail,
           }}
         />
       )}

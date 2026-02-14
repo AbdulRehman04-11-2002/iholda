@@ -326,7 +326,8 @@ const FeedItem = ({
     return socketService.on(socketEvent.newCommentForPost(postId), handleSocketComment);
   }, [handleSocketComment, postId]);
 
-  const onSingleTap = () => (!gotoDetailOnPress ? null : navigate('FeedDetailView', { postId }));
+  const onSingleTap = () =>
+    !gotoDetailOnPress ? null : navigate(isMet ? 'MomentDetailView' : 'FeedDetailView', { postId });
 
   const onDoubleTap = () =>
     likePost(

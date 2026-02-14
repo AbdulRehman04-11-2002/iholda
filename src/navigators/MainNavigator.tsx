@@ -28,6 +28,7 @@ import AddReview from '../modules/restaurants/screens/AddReview';
 import PostReview from '../modules/restaurants/screens/PostReview';
 import { ReviewSuccess } from '../modules/restaurants/screens/ReviewSuccess';
 import FeedDetailView from '../modules/feed/screens/FeedDetailView';
+import MomentDetailView from '../modules/feed/screens/MomentDetailView';
 import OtherUserProfileScreen from '../modules/profile/screens/OtherUserProfileScreen';
 import DiscountUserSelect from '../modules/restaurants/screens/DiscountUserSelect';
 import DiscountQrScreen from '../modules/restaurants/screens/DiscountQrScreen';
@@ -480,6 +481,11 @@ export default function MainNavigator({ fcmToken, onRouteChange }: MainNavigator
             name="FeedDetailView"
             options={commonOptions}
             component={FeedDetailView}
+          />
+          <MainStack.Screen
+            name="MomentDetailView"
+            options={commonOptions}
+            component={MomentDetailView}
           />
 
           <MainStack.Screen

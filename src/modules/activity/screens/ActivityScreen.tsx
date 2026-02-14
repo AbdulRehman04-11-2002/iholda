@@ -127,13 +127,19 @@ const ActivityScreen = () => {
   const openFeedDetail = useCallback(
     (notification: any) => {
       const targetPostId = getTargetPostId(notification);
+      const isMomentNotification =
+        Boolean(notification?.met?.post?._id) ||
+        Boolean(notification?.post?.met) ||
+        (Array.isArray(notification?.post?.metUsers) && notification.post.metUsers.length >= 2);
 
       if (!targetPostId) {
-        console.warn('Unable to open FeedDetailView – missing postId', notification);
+        console.warn('Unable to open detail view – missing postId', notification);
         return;
       }
 
-      navigation.navigate('FeedDetailView', { postId: targetPostId });
+      navigation.navigate(isMomentNotification ? 'MomentDetailView' : 'FeedDetailView', {
+        postId: targetPostId,
+      });
     },
     [getTargetPostId, navigation]
   );

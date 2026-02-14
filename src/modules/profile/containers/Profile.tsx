@@ -6,7 +6,7 @@ import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
 import {
   useBookmarksInfiniteQuery,
-  useUserMomentsInfiniteQuery,
+  useUserMomentsGroupedInfiniteQuery,
   useUserPostsInfiniteQuery,
   useWishlistInfiniteQuery,
 } from '../../../services/profile/profile.query';
@@ -42,7 +42,7 @@ const Profile = ({
   const isFocused = useIsFocused();
 
   const postsQuery = useUserPostsInfiniteQuery(metsUserId, activeIndex === 0);
-  const momentsQuery = useUserMomentsInfiniteQuery(metsUserId, activeIndex === 1);
+  const momentsQuery = useUserMomentsGroupedInfiniteQuery(metsUserId, activeIndex === 1);
   const wishlistQuery = useWishlistInfiniteQuery(metsUserId, activeIndex === 2);
   const bookmarksUserId = otherUser ? metsUserId : user?._id;
   const bookmarksQuery = useBookmarksInfiniteQuery(

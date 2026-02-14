@@ -125,6 +125,20 @@ export const useUserMomentsInfiniteQuery = (userId: string | undefined, enabled 
     enabled: !!userId && enabled,
   });
 
+export const useUserMomentsGroupedInfiniteQuery = (userId: string | undefined, enabled = true) =>
+  useInfiniteQuery({
+    queryKey: userId ? [...profileKeys.userMoments(userId), 'grouped'] : profileKeys.all(),
+    queryFn: ({ pageParam = 1 }) =>
+      profileContentApi.getUserMomentsGrouped({
+        userId: userId as string,
+        page: pageParam as number,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage: any, _pages: any, lastPageParam: number) =>
+      lastPage?.data?.pagination?.hasNextPage ? lastPageParam + 1 : undefined,
+    enabled: !!userId && enabled,
+  });
+
 export const useWishlistInfiniteQuery = (userId: string | undefined, enabled = true) =>
   useInfiniteQuery<WishlistResponse>({
     queryKey: profileKeys.wishlist(userId),

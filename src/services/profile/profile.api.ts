@@ -171,6 +171,11 @@ export const profileContentApi = {
     return response.data;
   },
 
+  getUserMomentsGrouped: async ({ userId, page = 1 }: { userId: string; page?: number }) => {
+    const response = await api.get('/met/grouped', { params: { creatorId: userId, page } });
+    return response.data;
+  },
+
   getWishlist: async ({ userId, page = 1 }: { userId?: string; page?: number }) => {
     const response = await api.get<WishlistResponse>('/wishlist/', {
       params: { ...(userId ? { user: userId } : {}), page },

@@ -109,6 +109,13 @@ export default function PostOptionsBottom({
 
   const withoutQuery = (url: string) => url.split('?')[0]?.split('#')[0] ?? url;
 
+  const headerValue = (headers: Record<string, string> | undefined, key: string) => {
+    if (!headers) return '';
+    const lowerKey = key.toLowerCase();
+    const matchedKey = Object.keys(headers).find(headerKey => headerKey.toLowerCase() === lowerKey);
+    return matchedKey ? String(headers[matchedKey] ?? '') : '';
+  };
+
   const cloudflareStreamManifestToDownloadUrl = (manifestUrl: string) => {
     const cleaned = withoutQuery(manifestUrl);
     if (cleaned.includes('/manifest/') && cleaned.endsWith('/video.m3u8')) {
@@ -152,13 +159,90 @@ export default function PostOptionsBottom({
     return 'jpg';
   };
 
-  const downloadToCache = async (fromUrl: string, filename: string) => {
-    const toFile = `${RNFS.CachesDirectoryPath}/${filename}`;
-    const res = await RNFS.downloadFile({ fromUrl, toFile }).promise;
+  const extensionFromContentType = (value: string, type: 'photo' | 'video') => {
+    const contentType = value.split(';')[0]?.trim().toLowerCase();
+    if (!contentType) return '';
+
+    if (type === 'photo') {
+      if (contentType === 'image/jpeg' || contentType === 'image/jpg') return 'jpg';
+      if (contentType === 'image/png') return 'png';
+      if (contentType === 'image/webp') return 'webp';
+      if (contentType === 'image/heic') return 'heic';
+      if (contentType === 'image/heif') return 'heif';
+      if (contentType === 'image/gif') return 'gif';
+      return '';
+    }
+
+    if (contentType === 'video/quicktime') return 'mov';
+    if (contentType === 'video/mp4') return 'mp4';
+    if (contentType === 'video/x-m4v') return 'm4v';
+    return '';
+  };
+
+  const resolveSaveCandidates = (absolutePath: string) => {
+    const candidates = new Set<string>();
+    const normalizedPrivate = toPrivateIosPath(absolutePath);
+    const normalizedVar = normalizedPrivate.replace(/^\/private\/var\//, '/var/');
+
+    candidates.add(toFileUri(normalizedPrivate));
+    candidates.add(toFileUri(absolutePath));
+
+    if (normalizedVar !== normalizedPrivate) {
+      candidates.add(toFileUri(normalizedVar));
+    }
+
+    return Array.from(candidates);
+  };
+
+  const saveToCameraRoll = async (absolutePath: string, type: 'photo' | 'video') => {
+    const candidates = Platform.OS === 'ios' ? resolveSaveCandidates(absolutePath) : [toFileUri(absolutePath)];
+    let lastError: any;
+
+    for (const candidate of candidates) {
+      try {
+        await CameraRoll.saveAsset(candidate, { type });
+        return;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw lastError ?? new Error('Failed to save media to camera roll');
+  };
+
+  const downloadToCache = async ({
+    fromUrl,
+    basename,
+    fallbackExt,
+    type,
+  }: {
+    fromUrl: string;
+    basename: string;
+    fallbackExt: string;
+    type: 'photo' | 'video';
+  }) => {
+    const tempFile = `${RNFS.CachesDirectoryPath}/${basename}.tmp`;
+    const res = await RNFS.downloadFile({ fromUrl, toFile: tempFile }).promise;
     if (res?.statusCode && res.statusCode >= 400) {
       throw new Error(`Download failed (${res.statusCode})`);
     }
-    return toFile;
+
+    const responseContentType =
+      headerValue((res?.headers as Record<string, string> | undefined) ?? undefined, 'content-type') ?? '';
+    const extFromHeader = extensionFromContentType(responseContentType, type);
+    const finalExt = extFromHeader || fallbackExt;
+    const finalFile = `${RNFS.CachesDirectoryPath}/${basename}.${finalExt}`;
+
+    if (finalFile !== tempFile) {
+      await RNFS.moveFile(tempFile, finalFile);
+    }
+
+    const stat = await RNFS.stat(finalFile);
+    if (!stat?.size || Number(stat.size) <= 0) {
+      throw new Error('Downloaded file is empty');
+    }
+
+    return finalFile;
   };
 
   const processMedia = async () => {
@@ -178,9 +262,9 @@ export default function PostOptionsBottom({
     try {
       const permissionOk = await (async () => {
         if (Platform.OS === 'ios') {
-          const perm =
-            // @ts-expect-error Some versions/types may not include this constant.
-            Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY_ADD_ONLY ?? Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY;
+          const iosPermissions = Permissions.PERMISSIONS.IOS as Record<string, string | undefined>;
+          const perm = iosPermissions.PHOTO_LIBRARY_ADD_ONLY ?? iosPermissions.PHOTO_LIBRARY ?? '';
+          if (!perm) return false;
           const status = await Permissions.check(perm);
           if (status === 'granted' || status === 'limited') return true;
           const requested = await Permissions.request(perm);
@@ -225,14 +309,17 @@ export default function PostOptionsBottom({
         }
 
         const ext = guessExtension(url, type);
-        const filename = `iHolda_${postId}_${index + 1}_${Date.now()}.${ext}`;
+        const basename = `iHolda_${postId}_${index + 1}_${Date.now()}`;
+        let downloadedPath = '';
 
         try {
-          const localPath = await downloadToCache(url, filename);
-          await CameraRoll.saveAsset(toFileUri(localPath), { type });
-          try {
-            await RNFS.unlink(localPath);
-          } catch {}
+          downloadedPath = await downloadToCache({
+            fromUrl: url,
+            basename,
+            fallbackExt: ext,
+            type,
+          });
+          await saveToCameraRoll(downloadedPath, type);
 
           toast.success(`Saved ${index + 1} of ${media.length}`);
         } catch (error: any) {
@@ -240,6 +327,12 @@ export default function PostOptionsBottom({
           toast.error(`Failed to save ${index + 1} of ${media.length}`, {
             description: error?.message ?? 'Unknown error',
           });
+        } finally {
+          if (downloadedPath) {
+            try {
+              await RNFS.unlink(downloadedPath);
+            } catch {}
+          }
         }
       }
 

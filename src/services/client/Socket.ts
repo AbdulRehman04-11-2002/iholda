@@ -24,7 +24,9 @@ class WSService {
   private hasListener(event: string, handler: EventHandler, once?: boolean) {
     return this.listeners.some(
       listener =>
-        listener.event === event && listener.handler === handler && Boolean(listener.once) === Boolean(once)
+        listener.event === event &&
+        listener.handler === handler &&
+        Boolean(listener.once) === Boolean(once)
     );
   }
 
@@ -224,7 +226,7 @@ class WSService {
 
   on(event: string, cb: EventHandler) {
     if (!event || typeof cb !== 'function') return () => {};
-    
+
     if (!this.hasListener(event, cb, false)) {
       const listener: ListenerRegistration = {
         event,

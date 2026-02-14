@@ -58,7 +58,7 @@ export const SharedLiveLayout = ({
     return baseBottom + keyboardLift;
   }, [keyboardHeight, safeBottom]);
 
-  const activityBottom = composerBottom + 68;
+  const activityBottom = composerBottom + 112;
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }} accessibilityLabel={`live-layout-${mode}`}>

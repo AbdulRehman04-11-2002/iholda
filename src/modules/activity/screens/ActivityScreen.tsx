@@ -374,7 +374,6 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                   />
@@ -391,7 +390,6 @@ const ActivityScreen = () => {
                     }
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                   />
@@ -406,7 +404,6 @@ const ActivityScreen = () => {
                     }
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                   />
@@ -418,7 +415,6 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                   />
@@ -433,7 +429,6 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                   />
@@ -474,11 +469,10 @@ const ActivityScreen = () => {
                     time={getTimeDifference(item.createdAt)}
                     subTitle={item.body}
                     avatars={{
-                      user1: item?.receiver?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
+                      user1: item?.sender?.photo,
                     }}
-                    onPressAvatar={() => navigateToUserProfile(item?.receiver?._id)}
-                    onPress={() => navigateToUserProfile(item?.receiver?._id)}
+                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    onPress={() => navigateToUserProfile(item?.sender?._id)}
                   />
                 ) : item.type === 'Followed' ? (
                   <CommonActivity
@@ -487,7 +481,6 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                     onPress={() => navigateToUserProfile(item?.sender?._id)}
@@ -530,7 +523,6 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.restaurant?.coverImage?.mediaId,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() =>
                       navigation.navigate('RestaurentDetail', { item: item.restaurant })
@@ -546,14 +538,11 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                     onPress={() => {
-                      const stream = liveStreamData.find(
-                        (s: any) => s?.createdBy?._id === item?.sender?._id
-                      );
-                      if (stream) {
+                      const stream = item.liveStream;
+                      if (stream && !stream.isEnded) {
                         isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
                       } else {
                         toast.info('This live stream may have ended.');
@@ -567,17 +556,14 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                     onPress={() => {
-                      const stream = liveStreamData.find(
-                        (s: any) => s?.createdBy?._id === item?.sender?._id
-                      );
-                      if (stream) {
+                      const stream = item.liveStream;
+                      if (stream && !stream.isEnded) {
                         isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
                       } else {
-                        toast.info('This live stream may have ended.');
+                        toast.info('This live stream has ended');
                       }
                     }}
                   />
@@ -588,7 +574,6 @@ const ActivityScreen = () => {
                     subTitle={item.body}
                     avatars={{
                       user1: item?.sender?.photo,
-                      user2: 'https://i.pravatar.cc/150?img=36',
                     }}
                     onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
                     onPress={() => {

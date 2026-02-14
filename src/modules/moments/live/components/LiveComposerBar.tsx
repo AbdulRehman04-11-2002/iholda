@@ -60,14 +60,37 @@ export const LiveComposerBar = ({
   onOpenHighlightedProduct,
 }: LiveComposerBarProps) => {
   const isSell = mode === 'sell';
-  const showBottomActions = !inputFocused;
   const canOpenHighlightedProduct = isSell && isViewer && hasHighlightedItem;
 
   return (
-    <View style={styles.row}>
-      <View style={[styles.leftActions, !showBottomActions && styles.sideHidden]}>
-        {showBottomActions ? (
-          isSell ? (
+    <View style={styles.container}>
+      <View style={styles.commentRow}>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            value={inputText}
+            onChangeText={onChangeText}
+            onFocus={onFocusInput}
+            onBlur={onBlurInput}
+            onSubmitEditing={() => {
+              onSendComment();
+              Keyboard.dismiss();
+            }}
+            returnKeyType="done"
+            placeholder="Write comment"
+            placeholderTextColor="gray"
+            style={styles.input}
+          />
+          {inputFocused ? (
+            <TouchableOpacity onPress={onSendComment} style={styles.sendButton}>
+              <SendIcon />
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      </View>
+
+      <View style={styles.row}>
+        <View style={styles.leftActions}>
+          {isSell ? (
             isViewer ? (
               <TouchableOpacity
                 onPress={onOpenHighlightedProduct}
@@ -102,90 +125,75 @@ export const LiveComposerBar = ({
             >
               <Live />
             </TouchableOpacity>
-          )
-        ) : null}
-      </View>
+          )}
+        </View>
 
-      <View style={styles.inputWrapper}>
-        <TextInput
-          value={inputText}
-          onChangeText={onChangeText}
-          onFocus={onFocusInput}
-          onBlur={onBlurInput}
-          onSubmitEditing={() => {
-            onSendComment();
-            Keyboard.dismiss();
-          }}
-          returnKeyType="done"
-          placeholder="Write comment"
-          placeholderTextColor="gray"
-          style={styles.input}
-        />
-        {inputFocused ? (
-          <TouchableOpacity onPress={onSendComment} style={styles.sendButton}>
-            <SendIcon />
-          </TouchableOpacity>
-        ) : null}
-      </View>
+        <View style={styles.actionsSpacer} />
 
-      <View style={[styles.rightActions, !showBottomActions && styles.sideHidden]}>
-        {showBottomActions ? (
-          <>
-            {isSell && isViewer ? (
-              <TouchableOpacity onPress={onOpenBrowseItems} style={styles.iconOnlyButton}>
-                <ShopIcon width={30} height={30} />
-              </TouchableOpacity>
-            ) : null}
-
-            {!isViewer ? (
-              <>
-                <TouchableOpacity
-                  onPress={() => onToggleCamera(!isCameraEnabled)}
-                  style={[styles.iconOnlyButton, styles.spacedRightIcon]}
-                >
-                  {isCameraEnabled ? (
-                    <FontAwesome name="video-camera" color="#FFFFFF" size={32} />
-                  ) : (
-                    <VideoOff />
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => onToggleMic(!isMicEnabled)}
-                  style={[styles.iconOnlyButton, styles.spacedRightIcon]}
-                >
-                  {isMicEnabled ? (
-                    <Ionicons name="mic-circle-outline" color="#FFFFFF" size={35} />
-                  ) : (
-                    <MicOff />
-                  )}
-                </TouchableOpacity>
-              </>
-            ) : null}
-
-            <TouchableOpacity
-              onPress={onOpenShare}
-              style={[styles.iconOnlyButton, styles.spacedRightIcon]}
-            >
-              <Share />
+        <View style={styles.rightActions}>
+          {isSell && isViewer ? (
+            <TouchableOpacity onPress={onOpenBrowseItems} style={styles.iconOnlyButton}>
+              <ShopIcon width={30} height={30} />
             </TouchableOpacity>
-          </>
-        ) : null}
+          ) : null}
+
+          {!isViewer ? (
+            <>
+              <TouchableOpacity
+                onPress={() => onToggleCamera(!isCameraEnabled)}
+                style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+              >
+                {isCameraEnabled ? (
+                  <FontAwesome name="video-camera" color="#FFFFFF" size={32} />
+                ) : (
+                  <VideoOff />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => onToggleMic(!isMicEnabled)}
+                style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+              >
+                {isMicEnabled ? (
+                  <Ionicons name="mic-circle-outline" color="#FFFFFF" size={35} />
+                ) : (
+                  <MicOff />
+                )}
+              </TouchableOpacity>
+            </>
+          ) : null}
+
+          <TouchableOpacity
+            onPress={onOpenShare}
+            style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+          >
+            <Share />
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+  },
+  commentRow: {
+    marginBottom: 8,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   leftActions: {
     marginRight: 8,
+    alignItems: 'flex-start',
+  },
+  actionsSpacer: {
+    flex: 1,
   },
   rightActions: {
     minWidth: 70,
-    marginLeft: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
@@ -234,9 +242,5 @@ const styles = StyleSheet.create({
   },
   disabledIconButton: {
     opacity: 0.45,
-  },
-  sideHidden: {
-    minWidth: 0,
-    marginHorizontal: 0,
   },
 });

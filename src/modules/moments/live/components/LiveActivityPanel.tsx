@@ -1,5 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { FlatList, NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
+import {
+  FlatList,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  StyleSheet,
+  View,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
@@ -25,6 +31,7 @@ const emojiButtons = [
   { source: require('../../../../../assets/images/clap.png'), emoji: 'hands_up' },
   { source: require('../../../../../assets/images/heart.png'), emoji: 'heart_hands' },
 ];
+const ACTIVITY_PANEL_WIDTH = SCREEN_WIDTH * (2 / 3);
 
 export const LiveActivityPanel = ({
   activities,
@@ -76,7 +83,7 @@ export const LiveActivityPanel = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         marginTop: 8,
-        width: SCREEN_WIDTH * (2 / 3),
+        width: ACTIVITY_PANEL_WIDTH,
       }}
     >
       {emojiButtons.map(item => (
@@ -101,7 +108,7 @@ export const LiveActivityPanel = ({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        width: SCREEN_WIDTH * (2 / 3),
+        width: ACTIVITY_PANEL_WIDTH,
       }}
     >
       {emojiButtons.map(item => (
@@ -118,10 +125,21 @@ export const LiveActivityPanel = ({
 
   return (
     <View>
-      <View style={{ width: SCREEN_WIDTH * (2 / 3), maxHeight: 260, position: 'relative' }}>
+      <View style={styles.panel}>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <LinearGradient
+            colors={['rgba(9,12,18,0.64)', 'rgba(9,12,18,0.38)', 'rgba(9,12,18,0.22)']}
+            start={{ x: 0.4, y: 0 }}
+            end={{ x: 0.8, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.panelTint} />
+        </View>
+
         <FlatList
           ref={listRef}
           data={activities}
+          contentContainerStyle={styles.listContent}
           keyExtractor={(item: any, index) =>
             `${item?.id ?? item?._id ?? item?.createdAt ?? item?.timestamp ?? 'activity'}-${index}`
           }
@@ -148,16 +166,19 @@ export const LiveActivityPanel = ({
         />
         <View
           pointerEvents="none"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 34,
-          }}
+          style={styles.topFade}
         >
           <LinearGradient
-            colors={['rgba(0,0,0,0.75)', 'rgba(0,0,0,0.45)', 'rgba(0,0,0,0)']}
+            colors={['rgba(0,0,0,0.82)', 'rgba(0,0,0,0.52)', 'rgba(0,0,0,0)']}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={{ flex: 1 }}
+          />
+        </View>
+
+        <View pointerEvents="none" style={styles.bottomFade}>
+          <LinearGradient
+            colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.62)']}
             start={{ x: 0.5, y: 0 }}
             end={{ x: 0.5, y: 1 }}
             style={{ flex: 1 }}
@@ -169,3 +190,39 @@ export const LiveActivityPanel = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  panel: {
+    width: ACTIVITY_PANEL_WIDTH,
+    maxHeight: 260,
+    position: 'relative',
+    borderRadius: 16,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: 'rgba(0,0,0,0.12)',
+  },
+  panelTint: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.02)',
+  },
+  listContent: {
+    paddingTop: 6,
+    paddingBottom: 8,
+    paddingHorizontal: 8,
+  },
+  topFade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 34,
+  },
+  bottomFade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 24,
+  },
+});

@@ -21,9 +21,6 @@ import SelectItems from './screens/SelectItems';
 import GoLiveCountDown from './screens/GoLiveCountDown';
 import Sales from './screens/Sales';
 import OrderDetails from './screens/OrderDetails';
-import DeliveryTo from './screens/DeliveryTo';
-import DeliveryAddress from './screens/DeliveryAddress';
-import PaymentMethod from './screens/PaymentMethod';
 import UnifiedLiveScreen from './live/screens/UnifiedLiveScreen';
 import { UnifiedLiveParams } from './live/domain/types';
 
@@ -45,9 +42,6 @@ export type MomentsStackParamList = {
   GoLiveCountDown: any;
   Sales: any;
   OrderDetails: any;
-  DeliveryTo: any;
-  DeliveryAddress: any;
-  PaymentMethod: any;
 };
 
 const MomentsStack = createNativeStackNavigator<MomentsStackParamList>();
@@ -117,13 +111,6 @@ export default function MomentsStackNavigator() {
       />
       <MomentsStack.Screen name="Sales" options={commonOptions} component={Sales} />
       <MomentsStack.Screen name="OrderDetails" options={commonOptions} component={OrderDetails} />
-      <MomentsStack.Screen name="DeliveryTo" options={commonOptions} component={DeliveryTo} />
-      <MomentsStack.Screen
-        name="DeliveryAddress"
-        options={commonOptions}
-        component={DeliveryAddress}
-      />
-      <MomentsStack.Screen name="PaymentMethod" options={commonOptions} component={PaymentMethod} />
     </MomentsStack.Navigator>
   );
 }

@@ -8,6 +8,9 @@ import {
   updateQuantity,
   removeFromCart,
   removeAllFromCart,
+  updateLiveQuantity,
+  removeFromLiveCart,
+  removeAllFromLiveCart,
 } from '../../../store/shopping/shoppingslice';
 import {
   updateDirectPurchaseQuantity,
@@ -42,11 +45,17 @@ import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
 import SuccessOrderModal from '../components/SuccessOrderModal';
+import { liveSocketGateway } from '../../moments/live/transport/liveSocketGateway';
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   // Get state from Redux
   const { items, totalAmount } = useSelector((state: RootState) => state.shoppingSlice);
+  const {
+    items: sellLiveItems,
+    totalAmount: sellLiveTotalAmount,
+    context: sellLiveContext,
+  } = useSelector((state: RootState) => state.shoppingSlice.live);
   const {
     directPurchaseItems,
     isDirectPurchaseMode,
@@ -64,6 +73,16 @@ const CheckoutScreen = ({ route }) => {
   // Check if we're coming from product detail with direct purchase
   const directPurchase = route.params?.directPurchase;
   const directProduct = route.params?.product;
+  const [checkoutSource, setCheckoutSource] = useState<'default' | 'sellLive'>(
+    route.params?.checkoutSource === 'sellLive' ? 'sellLive' : 'default'
+  );
+  const [liveCheckoutMeta, setLiveCheckoutMeta] = useState<{
+    channelName: string | null;
+    liveSellerId: string | null;
+  }>({
+    channelName: route.params?.channelName ?? sellLiveContext.channelName ?? null,
+    liveSellerId: route.params?.liveSellerId ?? sellLiveContext.liveSellerId ?? null,
+  });
   const [messageModal, showMessageModal] = useState(false);
   const [messageModalNo, setMessageModalNo] = useState(1);
   // State for submitting order
@@ -81,14 +100,39 @@ const CheckoutScreen = ({ route }) => {
   const [pendingRemoval, setPendingRemoval] = useState<
     | null
     | { type: 'directPurchase'; index: number }
-    | { type: 'cart'; productId: any; variantId: any }
+    | { type: 'cart'; productId: any; variantId: any; source: 'default' | 'sellLive' }
   >(null);
+
+  const isSellLiveCheckout = checkoutSource === 'sellLive';
+  const resolvedLiveChannelName = liveCheckoutMeta.channelName ?? sellLiveContext.channelName;
+  const resolvedLiveSellerId = liveCheckoutMeta.liveSellerId ?? sellLiveContext.liveSellerId;
+
+  useEffect(() => {
+    if (route.params?.checkoutSource === 'sellLive' || route.params?.checkoutSource === 'default') {
+      setCheckoutSource(route.params.checkoutSource);
+    }
+  }, [route.params?.checkoutSource]);
+
+  useEffect(() => {
+    if (typeof route.params?.channelName === 'string' || typeof route.params?.liveSellerId === 'string') {
+      setLiveCheckoutMeta(current => ({
+        channelName:
+          typeof route.params?.channelName === 'string'
+            ? route.params.channelName
+            : current.channelName,
+        liveSellerId:
+          typeof route.params?.liveSellerId === 'string'
+            ? route.params.liveSellerId
+            : current.liveSellerId,
+      }));
+    }
+  }, [route.params?.channelName, route.params?.liveSellerId]);
   // Initialize direct purchase from route params if needed
   useEffect(() => {
     if (directPurchase && directProduct && directPurchaseItems.length === 0) {
       dispatch(setDirectPurchase(directProduct));
     }
-  }, [directPurchase, directProduct]);
+  }, [directPurchase, directProduct, directPurchaseItems.length, dispatch]);
 
   const resolveImageUri = (value?: string) => {
     if (!value) return getImageLink();
@@ -98,8 +142,11 @@ const CheckoutScreen = ({ route }) => {
 
   // Determine which items to show
   const cartItems = items.filter(item => item.selected);
+  const selectedSellLiveItems = sellLiveItems.filter(item => item.selected);
+  const selectedCartItems = isSellLiveCheckout ? selectedSellLiveItems : cartItems;
+  const activeCartSourceItems = isSellLiveCheckout ? sellLiveItems : items;
   const useDirectPurchaseMode = isDirectPurchaseMode && directPurchaseItems.length > 0;
-  const productsToShow = useDirectPurchaseMode ? directPurchaseItems : cartItems;
+  const productsToShow = useDirectPurchaseMode ? directPurchaseItems : selectedCartItems;
 
   const getNormalizedStock = (item: any) =>
     typeof item?.stock === 'number' && Number.isFinite(item.stock) ? item.stock : undefined;
@@ -118,6 +165,8 @@ const CheckoutScreen = ({ route }) => {
   // Calculate subtotal
   const subtotal = useDirectPurchaseMode
     ? directPurchaseItems.reduce((total, item) => total + item.price * item.quantity, 0)
+    : isSellLiveCheckout
+    ? sellLiveTotalAmount
     : totalAmount;
 
   // Calculate the final total
@@ -284,11 +333,18 @@ const CheckoutScreen = ({ route }) => {
 
   // Handle quantity updates for cart items
   const handleCartQuantityUpdate = (productId, variantId, action) => {
-    const item = items.find(item => item._id === productId && item.variantId === variantId);
+    const item = activeCartSourceItems.find(
+      item => item._id === productId && item.variantId === variantId
+    );
 
     if (item) {
       if (action === 'decrease' && item.quantity <= 1) {
-        setPendingRemoval({ type: 'cart', productId, variantId });
+        setPendingRemoval({
+          type: 'cart',
+          productId,
+          variantId,
+          source: isSellLiveCheckout ? 'sellLive' : 'default',
+        });
       } else {
         if (
           action === 'increase' &&
@@ -305,7 +361,11 @@ const CheckoutScreen = ({ route }) => {
         const newQuantity =
           action === 'increase' ? item.quantity + 1 : Math.max(1, item.quantity - 1);
 
-        dispatch(updateQuantity({ productId, variantId, quantity: newQuantity }));
+        if (isSellLiveCheckout) {
+          dispatch(updateLiveQuantity({ productId, variantId, quantity: newQuantity }));
+        } else {
+          dispatch(updateQuantity({ productId, variantId, quantity: newQuantity }));
+        }
       }
     }
   };
@@ -364,6 +424,38 @@ const CheckoutScreen = ({ route }) => {
         ...(productsToShow[0]?.isWishlist ? { isWishlist: true } : {}),
         totalAmount: finalTotal,
       };
+
+      if (isSellLiveCheckout) {
+        if (!resolvedLiveChannelName) {
+          toast.error('Live channel is unavailable. Please return to the live stream and try again.');
+          return;
+        }
+        if (!resolvedLiveSellerId) {
+          toast.error('Live seller is unavailable. Please return to the live stream and try again.');
+          return;
+        }
+
+        productsToShow.forEach(item => {
+          liveSocketGateway.emitPlaceOrder({
+            channel: resolvedLiveChannelName,
+            menuId: item.variantId,
+            liveSeller: resolvedLiveSellerId,
+            shopId: item.shopId,
+            quantity: item.quantity,
+            paymentMethod,
+            deliveryAddress: delivery.deliveryAddress,
+            deliveredTo: selectedUserId,
+            totalAmount: Number(item.price) * Number(item.quantity),
+          });
+        });
+
+        if (!useDirectPurchaseMode) {
+          dispatch(removeAllFromLiveCart());
+        }
+        dispatch(resetCheckoutState());
+        setSuccessModalVisible(true);
+        return;
+      }
 
       const response: any = await placeOrderMutation.mutateAsync(orderRequest);
 
@@ -577,13 +669,18 @@ const CheckoutScreen = ({ route }) => {
             }
           } else {
             dispatch(
-              removeFromCart({
-                productId: pendingRemoval.productId,
-                variantId: pendingRemoval.variantId,
-              })
+              pendingRemoval.source === 'sellLive'
+                ? removeFromLiveCart({
+                    productId: pendingRemoval.productId,
+                    variantId: pendingRemoval.variantId,
+                  })
+                : removeFromCart({
+                    productId: pendingRemoval.productId,
+                    variantId: pendingRemoval.variantId,
+                  })
             );
             toast.success('Item removed');
-            if (cartItems.length <= 1) {
+            if (selectedCartItems.length <= 1) {
               navigation.goBack();
             }
           }

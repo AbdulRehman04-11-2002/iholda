@@ -26,20 +26,201 @@ export interface CartItem {
   isWishlist?: boolean; 
 }
 
-// Define the state type
-interface CartState {
+interface CartBucketState {
   items: CartItem[];
   totalAmount: number;
   totalQuantity: number;
   totalSelectedItems: number;
 }
 
-// Initial state
-const initialState: CartState = {
+export interface LiveCartContext {
+  channelName: string | null;
+  liveSellerId: string | null;
+}
+
+export interface LiveCartState extends CartBucketState {
+  context: LiveCartContext;
+}
+
+// Define the state type
+export interface CartState extends CartBucketState {
+  live: LiveCartState;
+}
+
+const createEmptyCartBucketState = (): CartBucketState => ({
   items: [],
   totalAmount: 0,
   totalQuantity: 0,
-  totalSelectedItems: 0
+  totalSelectedItems: 0,
+});
+
+export const createEmptyLiveCartState = (): LiveCartState => ({
+  ...createEmptyCartBucketState(),
+  context: {
+    channelName: null,
+    liveSellerId: null,
+  },
+});
+
+export const createInitialCartState = (): CartState => ({
+  ...createEmptyCartBucketState(),
+  live: createEmptyLiveCartState(),
+});
+
+// Initial state
+const initialState: CartState = createInitialCartState();
+
+const applyCartItemAdd = (
+  target: CartBucketState,
+  payload: {
+    product: any;
+    variant: Variant;
+    quantity: number;
+  }
+) => {
+  const { product, variant, quantity } = payload;
+  const normalizedStock = normalizeStock(variant?.stock);
+
+  const existingItemIndex = target.items.findIndex(
+    item => item._id === product._id && item.variantId === variant._id
+  );
+
+  if (existingItemIndex >= 0) {
+    const existingItem = target.items[existingItemIndex];
+    const requestedQuantity = existingItem.quantity + quantity;
+    existingItem.stock = normalizedStock ?? existingItem.stock;
+
+    if (normalizedStock !== undefined) {
+      existingItem.inStock = normalizedStock > 0;
+      if (normalizedStock > 0) {
+        existingItem.quantity = Math.min(requestedQuantity, normalizedStock);
+      }
+    } else {
+      existingItem.inStock = existingItem.inStock ?? true;
+      existingItem.quantity = requestedQuantity;
+    }
+  } else {
+    // Use variant image first (e.g. variant.image[0] or variant.image), then product.image, then fallback
+    const variantWithImage = variant as Variant & { image?: string | string[] };
+    const image =
+      (Array.isArray(variantWithImage?.image) ? variantWithImage.image?.[0] : variantWithImage?.image) ??
+      product?.image ??
+      'https://picsum.photos/200';
+
+    const requestedQuantity = Math.max(1, quantity);
+    const resolvedQuantity =
+      normalizedStock !== undefined && normalizedStock > 0
+        ? Math.min(requestedQuantity, normalizedStock)
+        : requestedQuantity;
+
+    target.items.push({
+      _id: product._id,
+      name: product.name,
+      image: typeof image === 'string' ? image : 'https://picsum.photos/200',
+      price: variant.price,
+      stock: normalizedStock,
+      quantity: resolvedQuantity,
+      selected: true,
+      shopId: product.shop ?? product.shopId,
+      size: variant.size,
+      color: variant.color,
+      variantId: variant._id,
+      inStock: normalizedStock === undefined ? true : normalizedStock > 0,
+    });
+  }
+
+  updateTotals(target);
+};
+
+const applyCartItemRemove = (
+  target: CartBucketState,
+  payload: { productId: string; variantId: string }
+) => {
+  const { productId, variantId } = payload;
+  target.items = target.items.filter(item => !(item._id === productId && item.variantId === variantId));
+  updateTotals(target);
+};
+
+const applyCartQuantityUpdate = (
+  target: CartBucketState,
+  payload: {
+    productId: string;
+    variantId: string;
+    quantity: number;
+  }
+) => {
+  const { productId, variantId, quantity } = payload;
+  const item = target.items.find(item => item._id === productId && item.variantId === variantId);
+
+  if (item) {
+    if (quantity <= 0) {
+      target.items = target.items.filter(item => !(item._id === productId && item.variantId === variantId));
+    } else {
+      const normalizedStock = normalizeStock(item.stock);
+      if (normalizedStock !== undefined) {
+        item.inStock = normalizedStock > 0;
+        item.quantity =
+          normalizedStock > 0 ? Math.min(quantity, normalizedStock) : Math.min(item.quantity, quantity);
+      } else {
+        item.inStock = item.inStock ?? true;
+        item.quantity = quantity;
+      }
+    }
+  }
+
+  updateTotals(target);
+};
+
+const applyToggleItemSelection = (
+  target: CartBucketState,
+  payload: {
+    productId: string;
+    variantId: string;
+  }
+) => {
+  const { productId, variantId } = payload;
+  const item = target.items.find(item => item._id === productId && item.variantId === variantId);
+
+  if (item) {
+    item.selected = !item.selected;
+  }
+
+  updateTotals(target);
+};
+
+const applyToggleAllSelection = (target: CartBucketState, selected: boolean) => {
+  target.items.forEach(item => {
+    item.selected = selected;
+  });
+
+  updateTotals(target);
+};
+
+const clearCartBucket = (target: CartBucketState) => {
+  target.items = [];
+  target.totalAmount = 0;
+  target.totalQuantity = 0;
+  target.totalSelectedItems = 0;
+};
+
+const applyLiveContext = (
+  target: LiveCartState,
+  payload: { channelName?: string | null; liveSellerId?: string | null }
+) => {
+  target.context = {
+    channelName: payload.channelName ?? null,
+    liveSellerId: payload.liveSellerId ?? null,
+  };
+};
+
+const isSameLiveContext = (
+  target: LiveCartState,
+  payload: { channelName?: string | null; liveSellerId?: string | null }
+) => {
+  return (
+    target.context.channelName === (payload.channelName ?? null) &&
+    target.context.liveSellerId === (payload.liveSellerId ?? null)
+  );
 };
 
 const cartSlice = createSlice({
@@ -51,79 +232,16 @@ const cartSlice = createSlice({
       variant: Variant;
       quantity: number;
     }>) => {
-      const { product, variant, quantity } = action.payload;
-      const normalizedStock = normalizeStock(variant?.stock);
-      
-      const existingItemIndex = state.items.findIndex(
-        item => item._id === product._id && item.variantId === variant._id
-      );
-      
-      if (existingItemIndex >= 0) {
-        // If the item already exists in the cart, update its quantity
-        const existingItem = state.items[existingItemIndex];
-        const requestedQuantity = existingItem.quantity + quantity;
-        existingItem.stock = normalizedStock ?? existingItem.stock;
-
-        if (normalizedStock !== undefined) {
-          existingItem.inStock = normalizedStock > 0;
-          if (normalizedStock > 0) {
-            existingItem.quantity = Math.min(requestedQuantity, normalizedStock);
-          }
-        } else {
-          existingItem.inStock = existingItem.inStock ?? true;
-          existingItem.quantity = requestedQuantity;
-        }
-      } else {
-        // Use variant image first (e.g. variant.image[0] or variant.image), then product.image, then fallback
-        const variantWithImage = variant as Variant & { image?: string | string[] };
-        const image =
-          (Array.isArray(variantWithImage?.image) ? variantWithImage.image?.[0] : variantWithImage?.image) ??
-          product?.image ??
-          'https://picsum.photos/200';
-
-        const requestedQuantity = Math.max(1, quantity);
-        const resolvedQuantity =
-          normalizedStock !== undefined && normalizedStock > 0
-            ? Math.min(requestedQuantity, normalizedStock)
-            : requestedQuantity;
-
-        // If it's a new item, add it to the cart
-        state.items.push({
-          _id: product._id,
-          name: product.name,
-          image: typeof image === 'string' ? image : 'https://picsum.photos/200',
-          price: variant.price,
-          stock: normalizedStock,
-          quantity: resolvedQuantity,
-          selected: true,
-          shopId: product.shop ?? product.shopId,
-          size: variant.size,
-          color: variant.color,
-          variantId: variant._id,
-          inStock: normalizedStock === undefined ? true : normalizedStock > 0
-        });
-      }
-      
-      // Update totals
-      updateTotals(state);
+      applyCartItemAdd(state, action.payload);
     },
     
     removeFromCart: (state, action: PayloadAction<{ productId: string, variantId: string }>) => {
-      const { productId, variantId } = action.payload;
-      state.items = state.items.filter(
-        item => !(item._id === productId && item.variantId === variantId)
-      );
-      
-      // Update totals
-      updateTotals(state);
+      applyCartItemRemove(state, action.payload);
     },
 
     //remove all from cart
     removeAllFromCart: (state) => {
-      state.items = [];
-      state.totalAmount = 0;
-      state.totalQuantity = 0;
-      state.totalSelectedItems = 0;
+      clearCartBucket(state);
     },
     
     updateQuantity: (state, action: PayloadAction<{ 
@@ -131,59 +249,103 @@ const cartSlice = createSlice({
       variantId: string, 
       quantity: number 
     }>) => {
-      const { productId, variantId, quantity } = action.payload;
-      const item = state.items.find(
-        item => item._id === productId && item.variantId === variantId
-      );
-      
-      if (item) {
-        if (quantity <= 0) {
-          // Remove item if quantity is 0 or negative
-          state.items = state.items.filter(
-            item => !(item._id === productId && item.variantId === variantId)
-          );
-        } else {
-          const normalizedStock = normalizeStock(item.stock);
-          if (normalizedStock !== undefined) {
-            item.inStock = normalizedStock > 0;
-            item.quantity =
-              normalizedStock > 0 ? Math.min(quantity, normalizedStock) : Math.min(item.quantity, quantity);
-          } else {
-            item.inStock = item.inStock ?? true;
-            item.quantity = quantity;
-          }
-        }
-      }
-      
-      // Update totals
-      updateTotals(state);
+      applyCartQuantityUpdate(state, action.payload);
     },
     
     toggleSelectItem: (state, action: PayloadAction<{ 
       productId: string, 
       variantId: string 
     }>) => {
-      const { productId, variantId } = action.payload;
-      const item = state.items.find(
-        item => item._id === productId && item.variantId === variantId
-      );
-      
-      if (item) {
-        item.selected = !item.selected;
-      }
-      
-      // Update totals
-      updateTotals(state);
+      applyToggleItemSelection(state, action.payload);
     },
     
     toggleSelectAll: (state, action: PayloadAction<boolean>) => {
-      const selectAll = action.payload;
-      state.items.forEach(item => {
-        item.selected = selectAll;
-      });
-      
-      // Update totals
-      updateTotals(state);
+      applyToggleAllSelection(state, action.payload);
+    },
+
+    addToLiveCart: (
+      state,
+      action: PayloadAction<{
+        product: any;
+        variant: Variant;
+        quantity: number;
+        channelName?: string | null;
+        liveSellerId?: string | null;
+      }>
+    ) => {
+      const { channelName, liveSellerId } = action.payload;
+
+      if (
+        state.live.items.length > 0 &&
+        !isSameLiveContext(state.live, {
+          channelName,
+          liveSellerId,
+        })
+      ) {
+        clearCartBucket(state.live);
+      }
+
+      applyLiveContext(state.live, { channelName, liveSellerId });
+      applyCartItemAdd(state.live, action.payload);
+    },
+
+    removeFromLiveCart: (
+      state,
+      action: PayloadAction<{
+        productId: string;
+        variantId: string;
+      }>
+    ) => {
+      applyCartItemRemove(state.live, action.payload);
+
+      if (!state.live.items.length) {
+        applyLiveContext(state.live, { channelName: null, liveSellerId: null });
+      }
+    },
+
+    removeAllFromLiveCart: state => {
+      clearCartBucket(state.live);
+      applyLiveContext(state.live, { channelName: null, liveSellerId: null });
+    },
+
+    updateLiveQuantity: (
+      state,
+      action: PayloadAction<{
+        productId: string;
+        variantId: string;
+        quantity: number;
+      }>
+    ) => {
+      applyCartQuantityUpdate(state.live, action.payload);
+
+      if (!state.live.items.length) {
+        applyLiveContext(state.live, { channelName: null, liveSellerId: null });
+      }
+    },
+
+    toggleSelectLiveItem: (
+      state,
+      action: PayloadAction<{
+        productId: string;
+        variantId: string;
+      }>
+    ) => {
+      applyToggleItemSelection(state.live, action.payload);
+    },
+
+    toggleSelectAllLive: (state, action: PayloadAction<boolean>) => {
+      applyToggleAllSelection(state.live, action.payload);
+    },
+
+    setLiveCartContext: (
+      state,
+      action: PayloadAction<{ channelName?: string | null; liveSellerId?: string | null }>
+    ) => {
+      applyLiveContext(state.live, action.payload);
+    },
+
+    clearLiveCartContext: state => {
+      applyLiveContext(state.live, { channelName: null, liveSellerId: null });
     },
     
     
@@ -191,7 +353,7 @@ const cartSlice = createSlice({
 });
 
 // Helper function to update cart totals
-function updateTotals(state: CartState) {
+function updateTotals(state: CartBucketState) {
   state.totalQuantity = state.items.reduce((total, item) => total + item.quantity, 0);
   state.totalAmount = state.items.reduce((total, item) => 
     total + (item.selected ? item.price * item.quantity : 0), 0
@@ -214,6 +376,14 @@ export const {
   updateQuantity, 
   toggleSelectItem, 
   toggleSelectAll,
+  addToLiveCart,
+  removeFromLiveCart,
+  removeAllFromLiveCart,
+  updateLiveQuantity,
+  toggleSelectLiveItem,
+  toggleSelectAllLive,
+  setLiveCartContext,
+  clearLiveCartContext,
 } = cartSlice.actions;
 
 export default cartSlice.reducer;

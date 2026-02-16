@@ -32,13 +32,6 @@ interface DeliveryInfo {
   pickupDetails?: PickupLocation; // Full pickup details
 }
 
-interface LiveOrderDraft {
-  productId: string | null;
-  selectedUser: any | null;
-  deliveryAddress: any | null;
-  paymentMethod: string | null;
-}
-
 // Define the type for checkout state
 interface CheckoutState {
   friendId?: string | null;
@@ -46,7 +39,6 @@ interface CheckoutState {
   directPurchaseItems: CartItem[];
   selectedUserId: string | null;
   selectedUser: any | null;
-  liveOrderDraft: LiveOrderDraft;
   delivery: DeliveryInfo;
   paymentMethod: string;
   deliveryFee: number;
@@ -62,12 +54,6 @@ const initialState: CheckoutState = {
   directPurchaseItems: [],
   selectedUser:null,
   selectedUserId: null,
-  liveOrderDraft: {
-    productId: null,
-    selectedUser: null,
-    deliveryAddress: null,
-    paymentMethod: null,
-  },
   friendId: null,
   friendOrderRequestId: null,
   delivery: {
@@ -136,38 +122,6 @@ const checkoutSlice = createSlice({
 
     setSelectedUser: (state, action: PayloadAction<any | null>) => {
       state.selectedUser = action.payload;
-    },
-
-    setLiveOrderDraftProduct: (state, action: PayloadAction<string | null>) => {
-      const nextProductId = action.payload;
-      if (state.liveOrderDraft.productId === nextProductId) return;
-      state.liveOrderDraft = {
-        productId: nextProductId,
-        selectedUser: null,
-        deliveryAddress: null,
-        paymentMethod: null,
-      };
-    },
-
-    setLiveOrderSelectedUser: (state, action: PayloadAction<any | null>) => {
-      state.liveOrderDraft.selectedUser = action.payload;
-    },
-
-    setLiveOrderDeliveryAddress: (state, action: PayloadAction<any | null>) => {
-      state.liveOrderDraft.deliveryAddress = action.payload;
-    },
-
-    setLiveOrderPaymentMethod: (state, action: PayloadAction<string | null>) => {
-      state.liveOrderDraft.paymentMethod = action.payload;
-    },
-
-    clearLiveOrderDraft: (state) => {
-      state.liveOrderDraft = {
-        productId: null,
-        selectedUser: null,
-        deliveryAddress: null,
-        paymentMethod: null,
-      };
     },
     
     // Enhanced delivery address actions
@@ -311,12 +265,6 @@ const checkoutSlice = createSlice({
       state.directPurchaseItems = [];
       state.selectedUserId = null;
       state.selectedUser = null;
-      state.liveOrderDraft = {
-        productId: null,
-        selectedUser: null,
-        deliveryAddress: null,
-        paymentMethod: null,
-      };
       state.delivery = {
         type: 'address',
         deliveryAddress: '',
@@ -348,11 +296,6 @@ export const {
   applyDiscount,
   removeDiscount,
   setSelectedUser,
-  setLiveOrderDraftProduct,
-  setLiveOrderSelectedUser,
-  setLiveOrderDeliveryAddress,
-  setLiveOrderPaymentMethod,
-  clearLiveOrderDraft,
   setFriendId,
   setFriendOrderRequestId,
   resetCheckoutState,

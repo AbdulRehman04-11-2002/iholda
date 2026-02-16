@@ -68,10 +68,6 @@ import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogSc
 import { useEffect } from 'react';
 import CommunityVerification from '../modules/requestReference/screens/CommunityVerification';
 import UnifiedLiveScreen from '../modules/moments/live/screens/UnifiedLiveScreen';
-import DeliveryTo from '../modules/moments/screens/DeliveryTo';
-import { ProductDetailsModal } from '../modules/moments/components/ProductDetailsModal/ProductDetailsModal';
-import DeliveryAddress from '../modules/moments/screens/DeliveryAddress';
-import PaymentMethod from '../modules/moments/screens/PaymentMethod';
 import { storage } from '../storage/storage';
 import { setOtherUserProfileId } from '../store/uiSlice';
 
@@ -376,22 +372,6 @@ export default function MainNavigator({ fcmToken, onRouteChange }: MainNavigator
             name="UnifiedLiveScreen"
             options={commonOptions}
             component={UnifiedLiveScreen}
-          />
-          <MainStack.Screen name="DeliveryTo" options={commonOptions} component={DeliveryTo} />
-          <MainStack.Screen
-            name="ProductDetailsModal"
-            options={commonOptions}
-            component={ProductDetailsModal}
-          />
-          <MainStack.Screen
-            name="DeliveryAddress"
-            options={commonOptions}
-            component={DeliveryAddress}
-          />
-          <MainStack.Screen
-            name="PaymentMethod"
-            options={commonOptions}
-            component={PaymentMethod}
           />
           <MainStack.Screen
             name="MomentsStackNav"

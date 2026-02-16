@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import React from 'react';
 import WhiteHeart from '../../../../assets/svg/WhiteHeart.svg';
 import ShoppingBag from '../../../../assets/svg/ShoppingBag.svg';
@@ -28,20 +28,17 @@ const CommentsActivity = ({ item }: any) => {
       : 'liked the live';
 
   return (
-    <View className="py-2">
-      <View className="flex-row gap-2 items-center">
-        <View className="w-8 h-8 items-center justify-center">
+    <View style={styles.wrapper}>
+      <View style={styles.row}>
+        <View style={styles.iconWrap}>
           {activityType === 'buy' ? <ShoppingBag /> : <WhiteHeart />}
         </View>
-        <View className="justify-center pl-1">
-          <View className={`flex-row items-center`}>
-            <Text
-              className={`text-[16px] ${
-                isCurrentUser ? 'text-green-500' : 'text-white'
-              } `}>
+        <View style={styles.content}>
+          <View style={styles.textRow}>
+            <Text style={[styles.usernameText, isCurrentUser && styles.currentUserText]}>
               {isCurrentUser ? 'You' : activityUser?.userName || 'Someone'}
               {'  '}
-              <Text className="text-gray-400 text-[12px]">{actionText}</Text>
+              <Text style={styles.actionText}>{actionText}</Text>
             </Text>
           </View>
         </View>
@@ -51,3 +48,46 @@ const CommentsActivity = ({ item }: any) => {
 };
 
 export default CommentsActivity;
+
+const styles = StyleSheet.create({
+  wrapper: {
+    paddingVertical: 4,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    backgroundColor: 'rgba(8,10,14,0.5)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+  },
+  iconWrap: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  content: {
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  textRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  usernameText: {
+    fontSize: 14,
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  actionText: {
+    color: '#9ca3af',
+    fontSize: 12,
+    fontWeight: '400',
+  },
+  currentUserText: {
+    color: '#22c55e',
+  },
+});

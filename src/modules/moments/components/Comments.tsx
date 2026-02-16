@@ -1,54 +1,57 @@
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import React, { useState } from 'react';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 
 const Comments = ({ item, commentsReply }: any) => {
-  console.log('🚀 ~ Comments ~ item:', item);
   const { user } = useSelector(userSelector);
   const [pinnedComment, setPinnedComment] = useState<any>(null);
 
   const pinComment = (item: any) => {
-    console.log('🚀 ~ pinComment ~ item:', item);
     setPinnedComment(item);
   };
 
   const unpinComment = () => {
     setPinnedComment(null);
   };
+
+  const isCurrentUser = item?.user?._id === user?._id;
+
   return (
     <TouchableOpacity
       onLongPress={() => pinComment(item)}
-      onPress={() => commentsReply(item?.userName)}>
-      <View className="py-2">
-        <View className="flex-row items-start gap-2">
+      activeOpacity={0.85}
+      onPress={() => commentsReply(item?.userName)}
+    >
+      <View style={styles.wrapper}>
+        <View style={styles.row}>
           <Image
-            className="w-8 h-8 rounded-full"
+            style={styles.avatar}
             resizeMode="cover"
             source={{ uri: item?.user?.photo || 'https://i.pravatar.cc/100?img=1' }}
           />
-          <View className="flex-1 justify-center">
-            <View className="flex-row items-center">
-              <Text className={`text-[13px] font-semibold ${item?.user._id === user?._id ? 'text-green-500' : 'text-white'}`}>
-                {item?.user._id === user?._id ? 'You' : item?.user.userName}
+          <View style={styles.content}>
+            <View style={styles.headerRow}>
+              <Text style={[styles.username, isCurrentUser && styles.currentUserText]}>
+                {isCurrentUser ? 'You' : item?.user?.userName || item?.userName || 'Someone'}
               </Text>
               {item?.slogan && (
-                <Text className="text-gray-400 text-[12px] ml-2">{item?.slogan}</Text>
+                <Text style={styles.slogan} numberOfLines={1}>
+                  {item?.slogan}
+                </Text>
               )}
-              {pinnedComment?.user._id === item?.user._id && (
+              {pinnedComment?.user?._id === item?.user?._id && (
                 <TouchableOpacity
                   onPress={unpinComment}
-                  className="min-h-[17.35px] ml-4 px-[5px] bg-white rounded-[9px] flex-row items-center justify-between">
-                  <Text className="text-black text-[10px]">Pinned</Text>
+                  style={styles.pinBadge}
+                >
+                  <Text style={styles.pinText}>Pinned</Text>
                   <Image source={require('../../../../assets/images/cross-circle.png')} />
                 </TouchableOpacity>
               )}
             </View>
             {item?.text && (
-              <Text
-                className={`text-[12px] mt-1 ${
-                  item?.user._id === user?._id ? 'text-green-500' : 'text-white'
-                }`}>
+              <Text style={[styles.commentText, isCurrentUser && styles.currentUserText]}>
                 {item.text}
               </Text>
             )}
@@ -60,3 +63,67 @@ const Comments = ({ item, commentsReply }: any) => {
 };
 
 export default Comments;
+
+const styles = StyleSheet.create({
+  wrapper: {
+    paddingVertical: 4,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    backgroundColor: 'rgba(8,10,14,0.5)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+  },
+  avatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  username: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  slogan: {
+    marginLeft: 8,
+    color: '#9ca3af',
+    fontSize: 12,
+    flexShrink: 1,
+  },
+  commentText: {
+    marginTop: 3,
+    color: '#FFFFFF',
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  currentUserText: {
+    color: '#22c55e',
+  },
+  pinBadge: {
+    minHeight: 17,
+    marginLeft: 8,
+    paddingHorizontal: 6,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pinText: {
+    color: '#000000',
+    fontSize: 10,
+    marginRight: 4,
+  },
+});

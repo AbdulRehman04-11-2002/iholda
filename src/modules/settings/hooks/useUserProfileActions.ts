@@ -12,7 +12,7 @@ import { settingsApi } from '../../../services/settings/settings.api';
 import { clearStoredTokens } from '../../../services/client/authToken';
 import { authKeys } from '../../../services/auth/auth.keys';
 import { getApiErrorMessage, UNEXPECTED_ERROR_MESSAGE } from '../../../services/client/error';
-import { removeAllFromCart } from '../../../store/shopping/shoppingslice';
+import { removeAllFromCart, removeAllFromLiveCart } from '../../../store/shopping/shoppingslice';
 
 const CART_STORAGE_KEY = 'shoppingSlice:v1';
 
@@ -81,6 +81,7 @@ export const useUserProfileActions = () => {
         dispatch(clearUser());
         dispatch(resetToken());
         dispatch(removeAllFromCart());
+        dispatch(removeAllFromLiveCart());
         navigation.dispatch(
           CommonActions.reset({
             index: 0,
@@ -123,6 +124,7 @@ export const useUserProfileActions = () => {
       dispatch(clearUser());
       dispatch(resetToken());
       dispatch(removeAllFromCart());
+      dispatch(removeAllFromLiveCart());
 
       // Delete tokens from storage
       try {
@@ -161,6 +163,7 @@ export const useUserProfileActions = () => {
       dispatch(clearUser());
       dispatch(resetToken());
       dispatch(removeAllFromCart());
+      dispatch(removeAllFromLiveCart());
 
       // Delete tokens from storage
       try {

@@ -12,7 +12,7 @@ import chatSlice from './chat/chatSlice';
 import chatProgressSlice from './chat/chatProgressSlice';
 import retaurantDatailSlice from './restaurant/retaurantDatailSlice';
 import goLiveSlice from './golive';
-import cartSlice from './shopping/shoppingslice';
+import cartSlice, { createEmptyLiveCartState } from './shopping/shoppingslice';
 import checkoutSlice from './shopping/checkoutslice';
 import type { CartItem } from './shopping/shoppingslice';
 import { storage } from '../storage/storage';
@@ -90,6 +90,18 @@ const loadPersistedCartState = (): PersistedCartState | undefined => {
 
 const persistedCartState = loadPersistedCartState();
 
+const toPersistableCartState = (state: {
+  items: CartItem[];
+  totalAmount: number;
+  totalQuantity: number;
+  totalSelectedItems: number;
+}) => ({
+  items: state.items,
+  totalAmount: state.totalAmount,
+  totalQuantity: state.totalQuantity,
+  totalSelectedItems: state.totalSelectedItems,
+});
+
 export const store = configureStore({
   reducer: {
     user: userSlice,
@@ -110,20 +122,27 @@ export const store = configureStore({
   },
   preloadedState: persistedCartState
     ? {
-        shoppingSlice: persistedCartState,
+        shoppingSlice: {
+          ...persistedCartState,
+          live: createEmptyLiveCartState(),
+        },
       }
     : undefined,
 });
 
-let previousShoppingState = store.getState().shoppingSlice;
+let previousPersistedShoppingState = JSON.stringify(
+  toPersistableCartState(store.getState().shoppingSlice)
+);
 store.subscribe(() => {
-  const currentShoppingState = store.getState().shoppingSlice;
-  if (currentShoppingState === previousShoppingState) {
+  const currentPersistableShoppingState = JSON.stringify(
+    toPersistableCartState(store.getState().shoppingSlice)
+  );
+  if (currentPersistableShoppingState === previousPersistedShoppingState) {
     return;
   }
-  previousShoppingState = currentShoppingState;
+  previousPersistedShoppingState = currentPersistableShoppingState;
   try {
-    storage.set(CART_STORAGE_KEY, JSON.stringify(currentShoppingState));
+    storage.set(CART_STORAGE_KEY, currentPersistableShoppingState);
   } catch {}
 });
 

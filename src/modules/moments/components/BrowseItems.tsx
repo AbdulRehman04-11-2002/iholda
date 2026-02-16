@@ -6,7 +6,7 @@ import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Modal from 'react-native-modal';
 import { useDispatch } from 'react-redux';
-import { addToCart } from '../../../store/shopping/shoppingslice';
+import { addToLiveCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { sW } from '../../../utils/helpers';
 import { useProductsInfiniteQuery } from '../../../services/products/products.query';
@@ -14,9 +14,11 @@ import { useProductsInfiniteQuery } from '../../../services/products/products.qu
 interface Props {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  channelName?: string | null;
+  liveSellerId?: string | null;
 }
 
-export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
+export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId }: Props) => {
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const dispatch = useDispatch();
@@ -43,6 +45,11 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
 
   // Handle adding to cart
   const handleAddToCart = item => {
+    if (!channelName || !liveSellerId) {
+      toast.error('Live order session is unavailable');
+      return;
+    }
+
     const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
     if (variant) {
       if (typeof variant.stock === 'number' && variant.stock <= 0) {
@@ -51,7 +58,7 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
       }
 
       dispatch(
-        addToCart({
+        addToLiveCart({
           product: {
             _id: item._id,
             name: item.name || 'Product',
@@ -66,6 +73,8 @@ export const BrowseItems = ({ isVisible, setIsVisible }: Props) => {
             stock: variant.stock,
           },
           quantity: 1,
+          channelName,
+          liveSellerId,
         })
       );
 

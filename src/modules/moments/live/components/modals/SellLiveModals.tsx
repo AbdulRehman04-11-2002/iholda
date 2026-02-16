@@ -7,6 +7,8 @@ import { SellBrowseModal } from '../../../components/SellBrowseModal';
 type SellLiveModalsProps = {
   menuID?: string;
   liveMenus: any[];
+  channelName?: string | null;
+  liveSellerId?: string | null;
   foodProductVisible: boolean;
   browseItemsVisible: boolean;
   sellBrowseVisible: boolean;
@@ -21,6 +23,8 @@ type SellLiveModalsProps = {
 export const SellLiveModals = ({
   menuID,
   liveMenus,
+  channelName,
+  liveSellerId,
   foodProductVisible,
   browseItemsVisible,
   sellBrowseVisible,
@@ -48,6 +52,8 @@ export const SellLiveModals = ({
         setIsVisible={(value: any) => {
           if (!value) onCloseBrowseItems();
         }}
+        channelName={channelName}
+        liveSellerId={liveSellerId}
       />
 
       <SellBrowseModal

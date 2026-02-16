@@ -23,8 +23,8 @@ import { ReviewItem } from '../components/ReviewItem';
 import { SelectUserBottomModal } from '../components/SelectUserBottomModal';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useDispatch } from 'react-redux';
-import { addToCart } from '../../../store/shopping/shoppingslice';
+import { useDispatch, useSelector } from 'react-redux';
+import { addToCart, addToLiveCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
@@ -48,6 +48,7 @@ import {
   useRemoveBookmarkMutation,
 } from '../../../services/bookmarks/bookmarks.mutation';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
+import type { RootState } from '../../../store/store';
 
 interface Variant {
   _id: string;
@@ -65,11 +66,20 @@ interface ProductDetail {
 const ProductDetailScreen = ({ route }: any) => {
   const { top, bottom: safeBottom } = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
-  const { item: routeItem, itemId: routeItemId, initialVariant, Wishlist } = route.params;
+  const {
+    item: routeItem,
+    itemId: routeItemId,
+    initialVariant,
+    Wishlist,
+    channelName: liveChannelName,
+    liveSellerId,
+    isSellLive = false,
+  } = route.params ?? {};
   const productId = routeItemId ?? routeItem?._id;
   const navigation: any = useNavigation();
   const isMounted = React.useRef(true);
   const dispatch = useDispatch();
+  const sellLiveCartCount = useSelector((state: RootState) => state.shoppingSlice.live.totalQuantity);
   const addToWishlistMutation = useAddToWishListMutation();
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
   const getJoinToSaveForVariantMutation = useGetJoinToSaveForVariantMutation();
@@ -138,6 +148,10 @@ const ProductDetailScreen = ({ route }: any) => {
       });
       return;
     }
+    if (isSellLive && (!liveChannelName || !liveSellerId)) {
+      toast.error('Live order session is unavailable. Please reopen this product from the stream.');
+      return;
+    }
     // Extract shop ID - handle both string and Shop object
     const shopId =
       typeof productData?.product?.shop === 'string'
@@ -166,7 +180,11 @@ const ProductDetailScreen = ({ route }: any) => {
     // Dispatch the action to set direct purchase mode and product
     dispatch(setDirectPurchase(productToOrder));
     // Navigate to checkout with the current product details
-    navigation.navigate('CheckoutScreen');
+    navigation.navigate('CheckoutScreen', {
+      checkoutSource: isSellLive ? 'sellLive' : 'default',
+      channelName: isSellLive ? liveChannelName ?? null : undefined,
+      liveSellerId: isSellLive ? liveSellerId ?? null : undefined,
+    });
   };
   // Ensure variant is selected by default when productData loads
   useEffect(() => {
@@ -282,14 +300,30 @@ const ProductDetailScreen = ({ route }: any) => {
       });
       return;
     }
+    if (isSellLive && (!liveChannelName || !liveSellerId)) {
+      toast.error('Live order session is unavailable. Please reopen this product from the stream.');
+      return;
+    }
 
-    dispatch(
-      addToCart({
-        product: productData?.product,
-        variant: selectedVariant,
-        quantity: quantity,
-      })
-    );
+    if (isSellLive) {
+      dispatch(
+        addToLiveCart({
+          product: productData?.product,
+          variant: selectedVariant,
+          quantity: quantity,
+          channelName: liveChannelName ?? null,
+          liveSellerId: liveSellerId ?? null,
+        })
+      );
+    } else {
+      dispatch(
+        addToCart({
+          product: productData?.product,
+          variant: selectedVariant,
+          quantity: quantity,
+        })
+      );
+    }
     toast.success('Item added to cart');
 
     // If user is viewing this product from their wishlist, remove it from wishlist after adding to cart.
@@ -625,7 +659,16 @@ const ProductDetailScreen = ({ route }: any) => {
             key={item._id}
             item={item}
             onPress={() => {
-              navigation.navigate('ProductDetailScreen', { item });
+              navigation.navigate('ProductDetailScreen', {
+                item,
+                ...(isSellLive
+                  ? {
+                      isSellLive: true,
+                      channelName: liveChannelName ?? null,
+                      liveSellerId: liveSellerId ?? null,
+                    }
+                  : {}),
+              });
             }}
           />
         ))}
@@ -695,10 +738,21 @@ const ProductDetailScreen = ({ route }: any) => {
                   <AntIcon name="close" size={35} color={'white'} />
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('ShopActivity')}
+                  onPress={() => {
+                    if (isSellLive) {
+                      navigation.navigate('CheckoutScreen', {
+                        checkoutSource: 'sellLive',
+                        channelName: liveChannelName ?? null,
+                        liveSellerId: liveSellerId ?? null,
+                      });
+                      return;
+                    }
+
+                    navigation.navigate('ShopActivity');
+                  }}
                   className="rounded-full"
                 >
-                  <CartBagIcon />
+                  <CartBagIcon count={isSellLive ? sellLiveCartCount : undefined} />
                 </TouchableOpacity>
               </View>
             </View>

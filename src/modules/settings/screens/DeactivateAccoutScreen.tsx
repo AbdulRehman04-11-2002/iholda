@@ -13,7 +13,7 @@ import { toast } from 'sonner-native';
 import { CommonActions } from '@react-navigation/native';
 import { clearStoredTokens } from '../../../services/client/authToken';
 import { useDeactivateAccountMutation } from '../../../services/settings/settings.mutation';
-import { removeAllFromCart } from '../../../store/shopping/shoppingslice';
+import { removeAllFromCart, removeAllFromLiveCart } from '../../../store/shopping/shoppingslice';
 
 const CART_STORAGE_KEY = 'shoppingSlice:v1';
 
@@ -56,6 +56,7 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
           dispatch(clearUser());
           dispatch(resetToken());
           dispatch(removeAllFromCart());
+          dispatch(removeAllFromLiveCart());
           try {
             (storage as any).delete?.('tokensAndQueryId');
             (storage as any).delete?.(CART_STORAGE_KEY);

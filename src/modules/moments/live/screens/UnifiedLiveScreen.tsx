@@ -34,10 +34,11 @@ const UnifiedLiveScreenContent = ({
   const navigateToProductDetails = useCallback(
     (productId: string, hostId: string) => {
       if (!channelName || !productId || !hostId) return;
-      navigation.navigate('ProductDetailsModal', {
-        productId,
+      navigation.navigate('ProductDetailScreen', {
+        itemId: productId,
         channelName,
         liveSellerId: hostId,
+        isSellLive: true,
       });
     },
     [channelName, navigation]
@@ -237,6 +238,8 @@ const UnifiedLiveScreenContent = ({
             <SellLiveModals
               menuID={routeParams?.menuID}
               liveMenus={state.menus}
+              channelName={state.channelName}
+              liveSellerId={hostIdForCatalog ? String(hostIdForCatalog) : null}
               foodProductVisible={state.modals.foodProduct}
               browseItemsVisible={state.modals.browseItems}
               sellBrowseVisible={state.modals.sellBrowse}

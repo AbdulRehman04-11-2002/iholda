@@ -166,8 +166,9 @@ const DeliveryAddressScreen = () => {
             isDefault,
             label: 'Home' // Default label
           });
-          
-          navigation.navigate('CheckoutScreen');
+          if (newAddress) {
+            navigation.goBack();
+          }
         }
       } else if (selectedOption.startsWith('pickup-')) {
         // If pickup location is selected

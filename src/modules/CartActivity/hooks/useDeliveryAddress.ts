@@ -26,12 +26,12 @@ export const useDeliveryAddress = () => {
   // Helper functions
   const selectAddress = (address: Address) => {
     dispatch(setDeliveryAddressDetails(address));
-    navigation.navigate('CheckoutScreen');
+    navigation.goBack();
   };
   
   const selectPickupLocation = (location: PickupLocation) => {
     dispatch(setPickupLocation(location));
-    navigation.navigate('CheckoutScreen');
+    navigation.goBack();
   };
   
   const saveNewAddress = (addressData: Omit<Address, 'id'>) => {

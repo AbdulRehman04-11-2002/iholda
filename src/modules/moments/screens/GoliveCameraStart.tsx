@@ -258,12 +258,28 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   const getAllLinkedSTore = async () => {
     try {
       const result = await linkedBusinessesQuery.refetch();
-      const linkedStore = result.data?.data ?? [];
-      if (linkedStore.length) {
-        navigate('LinkStore', {
-          linkedStore,
-        });
+      const payload = result?.data;
+
+      const linkedStore =
+        (Array.isArray(payload?.data) && payload.data) ||
+        (Array.isArray(payload?.data?.linkedBusinesses) && payload.data.linkedBusinesses) ||
+        (Array.isArray(payload?.data?.businesses) && payload.data.businesses) ||
+        (Array.isArray(payload?.linkedBusinesses) && payload.linkedBusinesses) ||
+        (Array.isArray(payload?.businesses) && payload.businesses) ||
+        [];
+
+      if (!linkedStore.length) {
+        setActiveButton('Casual');
+        toast.error('Please link a store before starting sell live.', { duration: 3000 });
+        return;
       }
+
+      if (linkedStore.length === 1 && linkedStore?.[0]?._id) {
+        navigate('SelectItems', { menuID: linkedStore[0]._id });
+        return;
+      }
+
+      navigate('LinkStore', { linkedStore });
     } catch (error: any) {
       console.log('🚀 ~ getAllLinkedSTore ~ error:', error);
 
@@ -362,7 +378,11 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
               className="px-4 py-2"
               onPress={() => {
                 setActiveButton('Sell');
-                getAllLinkedSTore();
+                if (menuID) {
+                  navigate('SelectItems', { menuID });
+                  return;
+                }
+                void getAllLinkedSTore();
               }}
             >
               <Text className={`text-[18px] font-medium ${activeButton === 'Sell' ? 'text-white' : 'text-[#383838]'}`}>

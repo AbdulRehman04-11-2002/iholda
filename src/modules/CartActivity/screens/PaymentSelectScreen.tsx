@@ -22,8 +22,10 @@ const PaymentMethodScreen = () => {
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full ">
         <TouchableOpacity
           onPress={() => {
-            const paymentMethod = selectedMethod;
-            navigation.navigate('CheckoutScreen', { paymentMethod });
+            if (selectedMethod) {
+              dispatch(setPaymentMethod(selectedMethod));
+            }
+            navigation.goBack();
           }}
           className="pr-4 flex-row items-center absolute left-4 z-10"
         >

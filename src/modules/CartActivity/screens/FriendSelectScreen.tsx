@@ -12,8 +12,9 @@ import {
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
+import { setFriendId } from '../../../store/shopping/checkoutslice';
 
 const FriendSelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -22,6 +23,7 @@ const FriendSelectScreen = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const navigation = useNavigation();
+  const dispatch = useDispatch();
 
   // Debounce search query to avoid too many API calls
   useEffect(() => {
@@ -34,9 +36,10 @@ const FriendSelectScreen = () => {
 
   // Handle navigation back
   const handleNavigateBack = useCallback(() => {
-    navigation.navigate('CheckoutScreen', { friendId: selectedUserId, friendData: selectedUser });
+    dispatch(setFriendId(selectedUserId));
+    navigation.goBack();
     return true;
-  }, [navigation, selectedUserId, selectedUser]);
+  }, [dispatch, navigation, selectedUserId]);
 
   // Fetch following users data using useInfiniteQuery
   const {

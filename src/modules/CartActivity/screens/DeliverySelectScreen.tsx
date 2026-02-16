@@ -65,7 +65,7 @@ const DeliverySelectScreen = () => {
   const handleConfirmSelection = () => {
     dispatch(setSelectedUserId(localSelectedUserId));
     dispatch(setSelectedUser(localSelectedUser));
-    navigation.navigate('CheckoutScreen');
+    navigation.goBack();
   };
 
   // Flatten all pages data
@@ -130,7 +130,7 @@ const DeliverySelectScreen = () => {
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full">
         <TouchableOpacity
-          onPress={handleConfirmSelection}
+          onPress={() => navigation.goBack()}
           className="pr-4 flex-row items-center absolute left-4 z-10"
         >
           <ArrowLeft size={28} name="chevron-left" />

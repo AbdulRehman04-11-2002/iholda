@@ -115,33 +115,11 @@ export const liveSessionReducer = (
       };
 
     case 'UPSERT_REMOTE_UID': {
-      const existingIndex = state.remoteUids.findIndex(
-        item =>
-          item.uid === action.payload.uid ||
-          (Boolean(action.payload.userAccount) && item.userAccount === action.payload.userAccount)
+      const exists = state.remoteUids.some(
+        item => item.uid === action.payload.uid || item.userAccount === action.payload.userAccount
       );
-
-      if (existingIndex >= 0) {
-        const existing = state.remoteUids[existingIndex];
-        const merged = {
-          ...existing,
-          ...action.payload,
-          userAccount: action.payload.userAccount ?? existing.userAccount,
-        };
-
-        if (existing.uid === merged.uid && existing.userAccount === merged.userAccount) {
-          return state;
-        }
-
-        const nextRemote = [...state.remoteUids];
-        nextRemote[existingIndex] = merged;
-
-        return {
-          ...state,
-          remoteUids: nextRemote,
-          selectedRemoteUser:
-            state.selectedRemoteUser?.uid === existing.uid ? merged : state.selectedRemoteUser,
-        };
+      if (exists) {
+        return state;
       }
 
       const nextRemote = [...state.remoteUids, action.payload];

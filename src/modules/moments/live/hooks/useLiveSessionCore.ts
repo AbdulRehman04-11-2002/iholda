@@ -320,9 +320,7 @@ export const useLiveSessionCore = ({
 
     gateway.addListener('onUserJoined', (_connection: any, uid: number) => {
       const info = gateway.getEngine()?.getUserInfoByUid(uid);
-      const remoteAccount = toIdString(info?.userAccount);
-
-      if (remoteAccount && remoteAccount === toIdString(user?._id)) {
+      if (!info || toIdString(info?.userAccount) === toIdString(user?._id)) {
         return;
       }
 
@@ -330,22 +328,7 @@ export const useLiveSessionCore = ({
         type: 'UPSERT_REMOTE_UID',
         payload: {
           uid,
-          userAccount: remoteAccount || undefined,
-        },
-      });
-    });
-
-    gateway.addListener('onUserInfoUpdated', (uid: number, info: any) => {
-      const remoteAccount = toIdString(info?.userAccount);
-      if (!remoteAccount || remoteAccount === toIdString(user?._id)) {
-        return;
-      }
-
-      dispatch({
-        type: 'UPSERT_REMOTE_UID',
-        payload: {
-          uid,
-          userAccount: remoteAccount,
+          userAccount: info?.userAccount,
         },
       });
     });

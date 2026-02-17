@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { FlatList, Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
 
@@ -30,14 +30,16 @@ const LiveRequest = ({
 }: LiveRequestProps) => {
   const [isInviteModalVisible, setInviteModalVisible] = React.useState(false);
 
+  const onRefreshRef = useRef(onRefreshPendingRequests);
+  onRefreshRef.current = onRefreshPendingRequests;
+
   useEffect(() => {
     if (!isVisibleLiveRequest) {
-      // Clean up when modal closes
       setInviteModalVisible(false);
       return;
     }
-    onRefreshPendingRequests?.();
-  }, [isVisibleLiveRequest, onRefreshPendingRequests]);
+    onRefreshRef.current?.();
+  }, [isVisibleLiveRequest]);
 
   const hasPendingRequests = pendingRequests.length > 0;
 

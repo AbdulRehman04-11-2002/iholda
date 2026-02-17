@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
 
@@ -26,17 +26,19 @@ export const SendRequestModal = ({
 }: Props) => {
   const [searchText, setSearchText] = useState('');
 
+  const onSearchViewersRef = useRef(onSearchViewers);
+  onSearchViewersRef.current = onSearchViewers;
+
   useEffect(() => {
     if (!isVisible) {
-      // Reset search when modal closes
       setSearchText('');
       return;
     }
     const timer = setTimeout(() => {
-      onSearchViewers?.(searchText.trim());
+      onSearchViewersRef.current?.(searchText.trim());
     }, 300);
     return () => clearTimeout(timer);
-  }, [isVisible, onSearchViewers, searchText]);
+  }, [isVisible, searchText]);
 
   const closeSendModal = useCallback(() => {
     setSearchText('');

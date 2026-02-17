@@ -21,6 +21,7 @@ import type { WishlistEntry } from '../../../types/ProductTypes';
 import { useRemoveFromWishListMutation } from '../../../services/products/products.mutation';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { profileKeys } from '../../../services';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
@@ -68,6 +69,9 @@ const WishlistScreen = () => {
       queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
       queryClient.invalidateQueries({
         queryKey: productsKeys.detail(item?.product?._id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: profileKeys.all(),
       });
     } catch (error) {
       console.error('Error removing from wishlist:', error);
@@ -181,7 +185,10 @@ const WishlistScreen = () => {
   // Handle empty wishlist
   if (wishlistItems.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center bg-white p-4" style={{ paddingBottom: 72 }}>
+      <View
+        className="flex-1 justify-center items-center bg-white p-4"
+        style={{ paddingBottom: 72 }}
+      >
         <NoItemsFoundSvg width={stateIllustrationWidth} label="Your wishlist is empty" />
       </View>
     );

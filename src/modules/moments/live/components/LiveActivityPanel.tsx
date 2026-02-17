@@ -6,7 +6,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import Comments from '../../components/Comments';
@@ -126,16 +125,6 @@ export const LiveActivityPanel = ({
   return (
     <View>
       <View style={styles.panel}>
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <LinearGradient
-            colors={['rgba(9,12,18,0.64)', 'rgba(9,12,18,0.38)', 'rgba(9,12,18,0.22)']}
-            start={{ x: 0.4, y: 0 }}
-            end={{ x: 0.8, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.panelTint} />
-        </View>
-
         <FlatList
           ref={listRef}
           data={activities}
@@ -164,26 +153,6 @@ export const LiveActivityPanel = ({
             }
           }}
         />
-        <View
-          pointerEvents="none"
-          style={styles.topFade}
-        >
-          <LinearGradient
-            colors={['rgba(0,0,0,0.82)', 'rgba(0,0,0,0.52)', 'rgba(0,0,0,0)']}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            style={{ flex: 1 }}
-          />
-        </View>
-
-        <View pointerEvents="none" style={styles.bottomFade}>
-          <LinearGradient
-            colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0.62)']}
-            start={{ x: 0.5, y: 0 }}
-            end={{ x: 0.5, y: 1 }}
-            style={{ flex: 1 }}
-          />
-        </View>
       </View>
 
       {isViewer ? emojiControls : emojiReplayRail}
@@ -196,31 +165,11 @@ const styles = StyleSheet.create({
     width: ACTIVITY_PANEL_WIDTH,
     maxHeight: 260,
     position: 'relative',
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(0,0,0,0.12)',
-  },
-  panelTint: {
-    flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.02)',
+    backgroundColor: 'transparent',
   },
   listContent: {
     paddingTop: 6,
     paddingBottom: 8,
     paddingHorizontal: 8,
-  },
-  topFade: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 34,
-  },
-  bottomFade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 24,
   },
 });

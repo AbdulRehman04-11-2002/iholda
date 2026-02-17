@@ -71,10 +71,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    backgroundColor: 'rgba(8,10,14,0.5)',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    borderColor: 'transparent',
   },
   avatar: {
     width: 32,

@@ -575,11 +575,6 @@ export const useLiveSessionCore = ({
         toast.error('Camera/Microphone permission required');
         return;
       }
-
-      const publisherToken = await requestToken('publisher');
-      if (!publisherToken) return;
-
-      agoraGatewayRef.current.renewToken(publisherToken);
       agoraGatewayRef.current.setBroadcasterRole();
       dispatch({
         type: 'PATCH',
@@ -598,7 +593,6 @@ export const useLiveSessionCore = ({
       capabilities.cohost,
       channelName,
       dispatch,
-      requestToken,
       setModal,
       user?._id,
     ]

@@ -8,6 +8,7 @@ export const SOCKET_EVENTS = {
   SEND_COMMENT: 'send-comment',
   REQUEST_FOR_COHOST: 'request-for-cohost',
   INVITE_COHOST: 'invite-cohost',
+  INVITE_FOR_COHOST: 'invite-for-cohost',
   ACCEPT_REQUEST: 'accept-request',
   GET_PENDING_REQUESTS: 'get-pending-requests',
   DISPLAY_MENU: 'display-menu',
@@ -44,10 +45,6 @@ const withSlashSuffix = (event: string, suffix?: string | null) =>
 
 export const socketEvent = {
   inviteForCohost: () => withDashSuffix(SOCKET_EVENTS.INVITE_COHOST),
-  acceptRequestForUser: (userId?: string | null) =>
-    withDashSuffix(SOCKET_EVENTS.ACCEPT_REQUEST, userId),
-  acceptInviteForUser: (userId?: string | null) =>
-    withDashSuffix(SOCKET_EVENTS.ACCEPT_INVITE, userId),
   likeStreamForChannel: (channelName?: string | null) =>
     withDashSuffix(SOCKET_EVENTS.LIKE_STREAM, channelName),
   requestForCohost: (userId?: string | null) =>

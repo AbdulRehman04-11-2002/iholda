@@ -113,7 +113,6 @@ export const useLiveSessionCore = ({
   const socketListenersCleanupRef = useRef<(() => void) | null>(null);
   const joinInFlightRef = useRef(false);
   const tokenRefreshInFlightRef = useRef(false);
-  const cohostPromotionInFlightRef = useRef(false);
   const didCleanupRef = useRef(false);
   const stateRef = useRef(state);
 
@@ -501,61 +500,6 @@ export const useLiveSessionCore = ({
         },
       });
 
-      const selfId = toIdString(user?._id);
-      const isSelfNowCohost =
-        capabilities.cohost &&
-        stateRef.current.isViewer &&
-        !cohostPromotionInFlightRef.current &&
-        Boolean(selfId) &&
-        normalized.cohosts.some((entry: any) => {
-          const candidateId = toIdString(
-            entry?.user?._id ??
-              entry?.user ??
-              entry?._id ??
-              entry?.coHostId ??
-              entry?.cohostId
-          );
-          return candidateId === selfId;
-        });
-
-      if (isSelfNowCohost) {
-        cohostPromotionInFlightRef.current = true;
-        try {
-          const hasPermission = await requestLivePermissions();
-          if (!hasPermission) {
-            toast.error('Camera/Microphone permission required');
-            return;
-          }
-
-          const publisherToken = await requestToken('publisher');
-          if (!publisherToken) return;
-
-          agoraGatewayRef.current.renewToken(publisherToken);
-          agoraGatewayRef.current.setBroadcasterRole();
-
-          const nextRoleState = {
-            isViewer: false,
-            isCameraEnabled: true,
-            isMicEnabled: true,
-          };
-          dispatch({
-            type: 'PATCH',
-            payload: nextRoleState,
-          });
-          stateRef.current = {
-            ...stateRef.current,
-            ...nextRoleState,
-          };
-
-          liveSocketGateway.emitJoinStream(channelName, user?._id);
-          setModal('requestSent', false);
-          setModal('inviteCohost', false);
-        } finally {
-          cohostPromotionInFlightRef.current = false;
-        }
-        return;
-      }
-
       liveSocketGateway.emitGetActivities(channelName);
       if (capabilities.catalog) {
         liveSocketGateway.emitDisplayMenu(channelName);
@@ -565,14 +509,10 @@ export const useLiveSessionCore = ({
     },
     [
       capabilities.catalog,
-      capabilities.cohost,
       channelName,
       dispatch,
       ensureJoinedAgora,
       isPayloadForCurrentChannel,
-      requestToken,
-      setModal,
-      user?._id,
     ]
   );
 
@@ -645,51 +585,31 @@ export const useLiveSessionCore = ({
 
   const handleAcceptToCohost = useCallback(
     async (_payload: any) => {
-      if (
-        !capabilities.cohost ||
-        !stateRef.current.isViewer ||
-        !channelName ||
-        !user?._id ||
-        cohostPromotionInFlightRef.current
-      ) {
+      if (!capabilities.cohost || !stateRef.current.isViewer || !channelName || !user?._id) return;
+
+      const hasPermission = await requestLivePermissions();
+      if (!hasPermission) {
+        toast.error('Camera/Microphone permission required');
         return;
       }
 
-      cohostPromotionInFlightRef.current = true;
+      const publisherToken = await requestToken('publisher');
+      if (!publisherToken) return;
 
-      try {
-        const hasPermission = await requestLivePermissions();
-        if (!hasPermission) {
-          toast.error('Camera/Microphone permission required');
-          return;
-        }
-
-        const publisherToken = await requestToken('publisher');
-        if (!publisherToken) return;
-
-        agoraGatewayRef.current.renewToken(publisherToken);
-        agoraGatewayRef.current.setBroadcasterRole();
-
-        const nextRoleState = {
+      agoraGatewayRef.current.renewToken(publisherToken);
+      agoraGatewayRef.current.setBroadcasterRole();
+      dispatch({
+        type: 'PATCH',
+        payload: {
           isViewer: false,
           isCameraEnabled: true,
           isMicEnabled: true,
-        };
-        dispatch({
-          type: 'PATCH',
-          payload: nextRoleState,
-        });
-        stateRef.current = {
-          ...stateRef.current,
-          ...nextRoleState,
-        };
+        },
+      });
 
-        liveSocketGateway.emitJoinStream(channelName, user?._id);
-        setModal('requestSent', false);
-        setModal('inviteCohost', false);
-      } finally {
-        cohostPromotionInFlightRef.current = false;
-      }
+      liveSocketGateway.emitJoinStream(channelName, user?._id);
+      setModal('requestSent', false);
+      setModal('inviteCohost', false);
     },
     [
       capabilities.cohost,
@@ -729,7 +649,6 @@ export const useLiveSessionCore = ({
       });
 
       if (removedId === toIdString(user?._id)) {
-        cohostPromotionInFlightRef.current = false;
         agoraGatewayRef.current.setViewerRole();
         dispatch({
           type: 'PATCH',
@@ -875,8 +794,6 @@ export const useLiveSessionCore = ({
       listeners.push({ event: SOCKET_EVENTS.GET_STREAM_VIEWERS, handler: handleStreamViewers });
       listeners.push({ event: SOCKET_EVENTS.ACCEPT_REQUEST, handler: (payload: any) => void handleAcceptToCohost(payload) });
       listeners.push({ event: SOCKET_EVENTS.ACCEPT_INVITE, handler: (payload: any) => void handleAcceptToCohost(payload) });
-      listeners.push({ event: socketEvent.acceptRequestForUser(user?._id), handler: (payload: any) => void handleAcceptToCohost(payload) });
-      listeners.push({ event: socketEvent.acceptInviteForUser(user?._id), handler: (payload: any) => void handleAcceptToCohost(payload) });
       listeners.push({ event: SOCKET_EVENTS.REMOVE_COHOST, handler: handleRemoveCohost });
     }
 

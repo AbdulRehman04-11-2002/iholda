@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 
 import type { RootState } from '../store/store';
 import Bag from '../../assets/svg/Bag.svg';
+import YellowBag from '../../assets/svg/YellowBag.svg';
 
 type Props = {
   count?: number | string | null;
@@ -22,7 +23,7 @@ const normalizeCount = (value: Props['count']) => {
 
 const CartBagIcon = ({
   count,
-  size = 42,
+  size = 40,
   maxCount = 99,
   textColor = 'white',
   textOffsetY = 3,
@@ -35,7 +36,11 @@ const CartBagIcon = ({
 
   return (
     <View testID={testID} style={{ width: size, height: size }}>
-      <Bag width={size} height={size} />
+      {textColor === '#FFE600' ? (
+        <YellowBag width={size} height={size} />
+      ) : (
+        <Bag width={size} height={size} />
+      )}
       {showCount ? (
         <View
           pointerEvents="none"

@@ -60,8 +60,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     backgroundColor: 'rgba(8,10,14,0.5)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
   },
   iconWrap: {
     width: 32,

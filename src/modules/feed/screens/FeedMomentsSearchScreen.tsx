@@ -689,17 +689,17 @@ const FeedMomentsSearchScreen = () => {
           onPress={() => navigation.navigate('FeedStack')}
         />
         <View className="w-[85%] flex-row items-center">
+          <TouchableOpacity className="absolute left-3 top-1/2 -translate-y-1/2">
+            <Icons.SearchIcon color="#979797" width="20" height="20" />
+          </TouchableOpacity>
           <TextInput
             value={searchTxt}
             onChangeText={setSearchTxt}
             placeholder="Search..."
             style={{ color: 'black' }}
-            className="rounded-[45px] border border-[#CECECE] w-full text-[#0000006b] text-[14px] pl-[27px] py-[8px] pr-[15px]"
+            className="rounded-[45px] border border-[#CECECE] w-full text-[#0000006b] text-[14px] pl-[45px] py-[8px] pr-[15px]"
             placeholderTextColor="#0000006b"
           />
-          <TouchableOpacity className="absolute right-5">
-            <Icons.SearchIcon color="#979797" width="20" height="20" />
-          </TouchableOpacity>
         </View>
         <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="px-2">
           <Ionicons name="cart-outline" size={28} color="#000" />

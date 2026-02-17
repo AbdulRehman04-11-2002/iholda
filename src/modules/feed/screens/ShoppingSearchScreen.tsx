@@ -160,11 +160,9 @@ const ShoppingSearchScreen = () => {
                 borderWidth: 1,
                 backgroundColor: 'transparent',
               }}
-              className="rounded-[45px] text-[14px] pl-[27px] py-[8px] pr-[40px]"
+              className="rounded-[45px] text-[14px] pl-[45px] py-[8px] pr-[16px]"
             />
-
-            {/* Search icon inside input */}
-            <TouchableOpacity className="absolute right-3 top-1/2 -translate-y-1/2">
+            <TouchableOpacity className="absolute left-3 top-[43%] -translate-y-1/2">
               <Icons.SearchIcon color="#FFE600" width="20" height="20" />
             </TouchableOpacity>
           </View>

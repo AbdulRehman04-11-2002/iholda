@@ -151,7 +151,6 @@ const UnifiedLiveScreenContent = ({
             mode={mode}
             isViewer={state.isViewer}
             inputText={state.inputText}
-            inputFocused={state.inputFocused}
             isMicEnabled={state.isMicEnabled}
             isCameraEnabled={state.isCameraEnabled}
             hasHighlightedItem={Boolean(state.highlightMenuId)}
@@ -171,7 +170,6 @@ const UnifiedLiveScreenContent = ({
                 navigation.navigate('Sales');
               }
             }}
-            onOpenHighlightedProduct={actions.openHighlightedProduct}
           />
         }
         modeContent={

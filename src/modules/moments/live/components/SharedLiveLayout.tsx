@@ -23,7 +23,7 @@ export const SharedLiveLayout = ({
   modeContent,
   modals,
 }: SharedLiveLayoutProps) => {
-  const { bottom: safeBottom } = useSafeAreaInsets();
+  const { top: safeTop, bottom: safeBottom } = useSafeAreaInsets();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   useEffect(() => {
@@ -58,7 +58,8 @@ export const SharedLiveLayout = ({
     return baseBottom + keyboardLift;
   }, [keyboardHeight, safeBottom]);
 
-  const activityBottom = composerBottom + 112;
+  const activityBottom = composerBottom + (keyboardHeight > 0 ? 88 : 112);
+  const activityTop = safeTop + 108;
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }} accessibilityLabel={`live-layout-${mode}`}>
@@ -67,7 +68,17 @@ export const SharedLiveLayout = ({
       {modeContent ? (
         <View style={{ position: 'absolute', top: 96, right: 12, left: 12 }}>{modeContent}</View>
       ) : null}
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: activityBottom }}>
+      <View
+        style={{
+          position: 'absolute',
+          left: 12,
+          right: 12,
+          top: activityTop,
+          bottom: activityBottom,
+          justifyContent: 'flex-end',
+          overflow: 'hidden',
+        }}
+      >
         {activity}
       </View>
       <View style={{ position: 'absolute', left: 12, right: 12, bottom: composerBottom }} pointerEvents="box-none">

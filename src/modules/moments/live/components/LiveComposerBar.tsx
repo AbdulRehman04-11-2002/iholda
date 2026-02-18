@@ -18,7 +18,6 @@ type LiveComposerBarProps = {
   mode: LiveMode;
   isViewer: boolean;
   inputText: string;
-  inputFocused: boolean;
   isMicEnabled: boolean;
   isCameraEnabled: boolean;
   hasHighlightedItem: boolean;
@@ -34,14 +33,12 @@ type LiveComposerBarProps = {
   onOpenBrowseItems: () => void;
   onOpenSellBrowse: () => void;
   onOpenSales: () => void;
-  onOpenHighlightedProduct: () => void;
 };
 
 export const LiveComposerBar = ({
   mode,
   isViewer,
   inputText,
-  inputFocused,
   isMicEnabled,
   isCameraEnabled,
   hasHighlightedItem,
@@ -57,7 +54,6 @@ export const LiveComposerBar = ({
   onOpenBrowseItems,
   onOpenSellBrowse,
   onOpenSales,
-  onOpenHighlightedProduct,
 }: LiveComposerBarProps) => {
   const isSell = mode === 'sell';
   const canOpenHighlightedProduct = isSell && isViewer && hasHighlightedItem;
@@ -80,44 +76,33 @@ export const LiveComposerBar = ({
             placeholderTextColor="gray"
             style={styles.input}
           />
-          {inputFocused ? (
-            <TouchableOpacity onPress={onSendComment} style={styles.sendButton}>
-              <SendIcon />
-            </TouchableOpacity>
-          ) : null}
+          <TouchableOpacity
+            onPress={onSendComment}
+            style={styles.sendButton}
+            disabled={!inputText.trim()}
+            activeOpacity={0.7}
+          >
+            <SendIcon />
+          </TouchableOpacity>
         </View>
       </View>
 
       <View style={styles.row}>
         <View style={styles.leftActions}>
-          {isSell ? (
-            isViewer ? (
-              <TouchableOpacity
-                onPress={onOpenHighlightedProduct}
-                disabled={!canOpenHighlightedProduct}
-                style={[
-                  styles.verticalIconButton,
-                  !canOpenHighlightedProduct && styles.disabledIconButton,
-                ]}
-              >
-                <CommentsBubble width={30} height={30} />
-                <Text style={styles.smallLabel}>comment</Text>
+          {isSell && !isViewer ? (
+            <View style={styles.sellHostActions}>
+              <TouchableOpacity onPress={onOpenSales} style={styles.verticalIconButton}>
+                <Sales />
+                <Text style={styles.smallLabel}>Sales</Text>
               </TouchableOpacity>
-            ) : (
-              <View style={styles.sellHostActions}>
-                <TouchableOpacity onPress={onOpenSales} style={styles.verticalIconButton}>
-                  <Sales />
-                  <Text style={styles.smallLabel}>Sales</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={onOpenSellBrowse}
-                  style={[styles.verticalIconButton, styles.sellHostInventory]}
-                >
-                  <Inventory />
-                  <Text style={styles.smallLabel}>Inventory</Text>
-                </TouchableOpacity>
-              </View>
-            )
+              <TouchableOpacity
+                onPress={onOpenSellBrowse}
+                style={[styles.verticalIconButton, styles.sellHostInventory]}
+              >
+                <Inventory />
+                <Text style={styles.smallLabel}>Inventory</Text>
+              </TouchableOpacity>
+            </View>
           ) : (
             <TouchableOpacity
               onPress={isViewer ? onOpenJoinLive : onOpenLiveRequest}
@@ -221,6 +206,8 @@ const styles = StyleSheet.create({
   sendButton: {
     position: 'absolute',
     right: 16,
+    height: '100%',
+    justifyContent: 'center',
   },
   iconOnlyButton: {
     alignItems: 'center',

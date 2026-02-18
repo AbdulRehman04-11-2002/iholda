@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, FlatList, ScrollView, TouchableOpacity } from '
 import CustomHeader from '../../../components/Header/CustomHeader';
 import Video from 'react-native-video';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import Screen from '../../../components/Screen';
 
 const postPerformance = [
   {
@@ -57,7 +58,7 @@ const EarningDetail = () => {
     setIsPaused(!isPaused);
   };
   return (
-    <View className="flex-1 bg-white">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-white">
       <ScrollView>
         <View style={{ paddingHorizontal: 20, paddingVertical: 15.5 }}>
           <CustomHeader
@@ -115,7 +116,7 @@ const EarningDetail = () => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

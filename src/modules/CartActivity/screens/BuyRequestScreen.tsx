@@ -21,6 +21,7 @@ import {
 import type { CartItem } from '../../../store/shopping/shoppingslice';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import Screen from '../../../components/Screen';
 
 const BuyRequestScreen = () => {
   const navigation: any = useNavigation();
@@ -135,33 +136,42 @@ const BuyRequestScreen = () => {
   // Handle loading state
   if (isLoading) {
     return (
-      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
-        <SearchingSvg width={stateIllustrationWidth} label="Loading buy requests..." />
-      </View>
+      <Screen background="white" statusBarStyle="dark-content">
+        <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+          <SearchingSvg width={stateIllustrationWidth} label="Loading buy requests..." />
+        </View>
+      </Screen>
     );
   }
 
   // Handle error state
   if (isError) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <Text className="text-red-500">Failed to load friend order requests</Text>
-        <TouchableOpacity
-          className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
-          onPress={() => refetch()}
-        >
-          <Text>Retry</Text>
-        </TouchableOpacity>
-      </View>
+      <Screen background="white" statusBarStyle="dark-content">
+        <View className="flex-1 justify-center items-center bg-white">
+          <Text className="text-red-500">Failed to load friend order requests</Text>
+          <TouchableOpacity
+            className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
+            onPress={() => refetch()}
+          >
+            <Text>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </Screen>
     );
   }
 
   // Handle empty requests
   if (!data || data.friendsOrders.length === 0) {
     return (
-      <View className="flex-1 justify-center items-center bg-white p-4" style={{ paddingBottom: 72 }}>
-        <NoItemsFoundSvg width={stateIllustrationWidth} label="No friend order requests" />
-      </View>
+      <Screen background="white" statusBarStyle="dark-content">
+        <View
+          className="flex-1 justify-center items-center bg-white p-4"
+          style={{ paddingBottom: 72 }}
+        >
+          <NoItemsFoundSvg width={stateIllustrationWidth} label="No friend order requests" />
+        </View>
+      </Screen>
     );
   }
 
@@ -220,15 +230,17 @@ const BuyRequestScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <FlatList
-        data={data.friendsOrders}
-        keyExtractor={item => item._id}
-        renderItem={({ item }) => <BuyRequestItem item={item} />}
-        refreshing={isLoading}
-        onRefresh={refetch}
-      />
-    </View>
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
+        <FlatList
+          data={data.friendsOrders}
+          keyExtractor={item => item._id}
+          renderItem={({ item }) => <BuyRequestItem item={item} />}
+          refreshing={isLoading}
+          onRefresh={refetch}
+        />
+      </View>
+    </Screen>
   );
 };
 

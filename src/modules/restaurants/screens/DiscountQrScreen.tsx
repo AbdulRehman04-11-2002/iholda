@@ -8,6 +8,7 @@ import { text } from '../../../theme/text';
 import QRCode from 'react-native-qrcode-svg';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useCalculateDiscountQuery } from '../../../services/discount/discount.query';
+import Screen from '../../../components/Screen';
 
 const DiscountQrScreen = ({ route }: any) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -39,11 +40,11 @@ const DiscountQrScreen = ({ route }: any) => {
   });
   console.log(discountData, 'discountData');
   if (isLoading) {
-    return <ActivityIndicator size="large" color="#00ff00" />;
+    return <Screen statusBarStyle="dark-content"><ActivityIndicator size="large" color="#00ff00" /></Screen>;
   }
 
   if (error) {
-    return <Text>Error loading discount data</Text>;
+    return <Screen statusBarStyle="dark-content"><Text>Error loading discount data</Text></Screen>;
   }
 
   const qrPayload = {
@@ -54,7 +55,7 @@ const DiscountQrScreen = ({ route }: any) => {
   };
 
   return (
-    <ScrollView
+    <Screen statusBarStyle="dark-content"><ScrollView
       className="bg-black px-7 pb-6 flex-1"
       contentContainerStyle={{
         paddingTop: top + 16,
@@ -120,7 +121,7 @@ const DiscountQrScreen = ({ route }: any) => {
         onPress={onPressRestaurant}
         customContainer="self-center px-10 mt-16"
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

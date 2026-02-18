@@ -9,6 +9,7 @@ import { tokensSelector, userSelector } from '../../../store/auth/userSelectors'
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { useLocalCreatorQuery } from '../../../services/references/references.query';
 import { useSubmitVerificationMutation } from '../../../services/references/references.mutation';
+import Screen from '../../../components/Screen';
 
 const LocalCreatorScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -39,7 +40,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
   const { metCount, cp, localReviewCount, followersCount }: any = data ? data.data : {};
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-[20px] py-[15.5px]">
         <CustomHeader
           showBackIcon
@@ -156,7 +157,7 @@ const LocalCreatorScreen = ({ navigation }: any) => {
         btnText1="Cancel"
         btnText2="REVIEW NOW"
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

@@ -3,6 +3,7 @@ import React, { useCallback, useState } from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useOrderDetailsQuery } from '../../../services/orders/orders.query';
+import Screen from '../../../components/Screen';
 
 const OrderDetails = ({ navigation, route }: any) => {
   const { orderId } = route.params;
@@ -26,23 +27,23 @@ const OrderDetails = ({ navigation, route }: any) => {
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <Screen statusBarStyle="dark-content"><View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <Text>Loading order details...</Text>
-      </View>
+      </View></Screen>
     );
   }
 
   if (error) {
     const errorMessage = error instanceof Error ? error.message : 'Failed to fetch order details';
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <Screen statusBarStyle="dark-content"><View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <Text style={{ color: 'red' }}>{errorMessage}</Text>
-      </View>
+      </View></Screen>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#e1e1e1' }}>
+    <Screen statusBarStyle="dark-content"><View style={{ flex: 1, backgroundColor: '#e1e1e1' }}>
       <View style={{ paddingHorizontal: 20, paddingVertical: 15.5 }}>
         <CustomHeader
           showBackText="Back"
@@ -94,7 +95,7 @@ const OrderDetails = ({ navigation, route }: any) => {
       <View className="border border-black-o-40 self-center rounded-3xl absolute bottom-8">
         <Text className="text-black font-bold py-2 px-10">Cancel</Text>
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

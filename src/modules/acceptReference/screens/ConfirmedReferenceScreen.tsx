@@ -6,13 +6,14 @@ import { CustomReferenceButton } from '../../../modules/requestReference/compone
 import { height } from '../../../utils/helpers';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useSelector } from 'react-redux';
+import Screen from '../../../components/Screen';
 
 export const ConfirmedReferenceScreen = ({ navigation, route }: any) => {
   const isSmallScreen = height < 700;
   const selectedNotification = useSelector((state: any) => state.notification.selectedNotification);
   const { type } = route.params;
   return (
-    <View className="px-6 flex-1">
+    <Screen statusBarStyle="dark-content"><View className="px-6 flex-1">
       <CustomHeader
         showBackIcon
         centerComponent={<Text className={text({ type: 'm16', class: 'text-lg' })}>Confirmed</Text>}
@@ -44,6 +45,6 @@ export const ConfirmedReferenceScreen = ({ navigation, route }: any) => {
           onPress={() => navigation.navigate('BottomTabs', { screen: 'ActivityStack' })}
         />
       </View>
-    </View>
+    </View></Screen>
   );
 };

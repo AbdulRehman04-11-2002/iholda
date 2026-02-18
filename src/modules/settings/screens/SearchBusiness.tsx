@@ -14,6 +14,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useDispatch } from 'react-redux';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
+import Screen from '../../../components/Screen';
 
 const SearchBusiness = ({ navigation }: any) => {
   const [isSearchValue, setIsSearchValue] = useState('');
@@ -32,7 +33,7 @@ const SearchBusiness = ({ navigation }: any) => {
   }, [data]);
 
   return (
-    <View className="py-[24px]">
+    <Screen statusBarStyle="dark-content"><View className="py-[24px]">
       <ScrollView>
         <View className="py-[24px] px-[27px] relative flex-row items-center">
           <MaterialIcons
@@ -102,7 +103,7 @@ const SearchBusiness = ({ navigation }: any) => {
           </View>
         )}
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

@@ -6,6 +6,7 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { MomentsStackParamList } from '../../moments/MomentsStackNavigator';
+import Screen from '../../../components/Screen';
 
 const ReferralCodeSuccessfulScreen = ({ route }: any) => {
   const result = route.params?.result?.data ?? route.params?.result;
@@ -26,7 +27,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
   const inviterUsername = referralUser?.userName ?? '';
 
   return (
-    <View className="flex-1 bg-blue justify-evenly px-7">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-blue justify-evenly px-7">
       <ScrollView className="flex-1" contentContainerStyle={{ flex: 1 }}>
         <View className="flex-1 justify-evenly ">
           <View>
@@ -124,7 +125,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
           />
         </View>
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

@@ -36,6 +36,7 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import TrialModalCard from '../components/TrialCardModal';
 import { usePostMeetupFromQrMutation } from '../../../services/moments/moments.mutation';
 import { toast } from 'sonner-native';
+import Screen from '../../../components/Screen';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -232,7 +233,7 @@ const ScanDiscountCode = () => {
   }, [isFocused]);
 
   return (
-    <>
+    <Screen statusBarStyle="dark-content"><>
       <ScrollView>
         <View className="bg-black px-7 pb-6">
           <Header showBackIcon backIconColor="white" />
@@ -271,7 +272,7 @@ const ScanDiscountCode = () => {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </>
+    </></Screen>
   );
 };
 

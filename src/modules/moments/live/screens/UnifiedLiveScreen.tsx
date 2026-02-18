@@ -19,6 +19,7 @@ import { SellLiveShell } from '../components/mode/SellLiveShell';
 import { SharedLiveModals } from '../components/modals/SharedLiveModals';
 import { CasualLiveModals } from '../components/modals/CasualLiveModals';
 import { SellLiveModals } from '../components/modals/SellLiveModals';
+import Screen from '../../../../components/Screen';
 
 const UnifiedLiveScreenContent = ({
   mode,
@@ -89,171 +90,178 @@ const UnifiedLiveScreenContent = ({
     state.removeGuestId;
 
   return (
-    <SharedLiveLayout
-      mode={mode}
-      header={
-        <LiveHeader
-          mode={mode}
-          host={state.host}
-          users={state.users}
-          cohosts={state.cohosts}
-          viewerCount={liveViewerCount}
-          likeCount={state.likeCount || 0}
-          isViewer={state.isViewer}
-          followed={state.followed}
-          onFollow={handleFollowHost}
-          onClose={handleClose}
-        />
-      }
-      video={
-        <LiveVideoCanvas
-          isJoined={state.isJoined}
-          isViewer={state.isViewer}
-          isCameraEnabled={state.isCameraEnabled}
-          isMicEnabled={state.isMicEnabled}
-          remoteUids={state.remoteUids}
-          selectedRemoteUser={state.selectedRemoteUser}
-          remoteVideoMutedMap={state.remoteVideoMutedMap}
-          remoteAudioMutedMap={state.remoteAudioMutedMap}
-          host={state.host}
-          cohosts={state.cohosts}
-          userId={user?._id}
-          onDoubleTap={state.isViewer && state.isJoined ? actions.sendLike : undefined}
-          onSelectRemoteUser={actions.setSelectedRemoteUser}
-          onPromptRemoveGuest={(guest: any) => {
-            actions.setRemoveGuestId(guest);
-            actions.setModal('removeGuest', true);
-          }}
-        />
-      }
-      activity={
-        <LiveActivityPanel
-          activities={state.activities}
-          isViewer={state.isViewer}
-          emojiEvents={state.emojiEvents}
-          onSendEmoji={actions.sendEmoji}
-          onConsumeEmoji={actions.shiftEmojiEvent}
-          onReplyComment={(reply: any) => {
-            actions.setCommentReply(reply);
-            actions.setInputFocused(true);
-          }}
-        />
-      }
-      composer={
-        <LiveComposerBar
-          mode={mode}
-          isViewer={state.isViewer}
-          inputText={state.inputText}
-          inputFocused={state.inputFocused}
-          isMicEnabled={state.isMicEnabled}
-          isCameraEnabled={state.isCameraEnabled}
-          hasHighlightedItem={Boolean(state.highlightMenuId)}
-          onChangeText={actions.setInputText}
-          onFocusInput={() => actions.setInputFocused(true)}
-          onBlurInput={() => actions.setInputFocused(false)}
-          onSendComment={actions.sendComment}
-          onOpenShare={() => actions.setModal('share', true)}
-          onToggleMic={actions.toggleMic}
-          onToggleCamera={actions.toggleCamera}
-          onOpenJoinLive={() => actions.setModal('joinLive', true)}
-          onOpenLiveRequest={() => actions.setModal('liveRequest', true)}
-          onOpenBrowseItems={sellControls.openBrowseItems}
-          onOpenSellBrowse={sellControls.openSellBrowse}
-          onOpenSales={() => {
-            if (mode === 'sell') {
-              navigation.navigate('Sales');
-            }
-          }}
-          onOpenHighlightedProduct={actions.openHighlightedProduct}
-        />
-      }
-      modeContent={
-        mode === 'sell' && (
-          <SellLiveShell
-            menus={state.menus}
-            highlightedItem={state.highlightedItem}
+    <Screen
+      background="black"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
+      <SharedLiveLayout
+        mode={mode}
+        header={
+          <LiveHeader
+            mode={mode}
+            host={state.host}
+            users={state.users}
+            cohosts={state.cohosts}
+            viewerCount={liveViewerCount}
+            likeCount={state.likeCount || 0}
             isViewer={state.isViewer}
-            inputFocused={state.inputFocused}
-            onOpenFoodProduct={sellControls.openFoodProduct}
-            onOpenProduct={(productId: string) => {
-              if (!productId || !hostIdForCatalog) return;
-              navigateToProductDetails(productId, String(hostIdForCatalog));
-            }}
-          />
-        )
-      }
-      modals={
-        <>
-          <SharedLiveModals
-            channelName={state.channelName}
-            shareVisible={state.modals.share}
-            endLiveVisible={state.modals.endLive}
-            streamEndedVisible={state.modals.streamEnded}
-            showFollowPopup={state.showFollowPopup && state.isViewer}
             followed={state.followed}
-            hostName={state.host?.userName}
-            hostPhoto={state.host?.photo}
             onFollow={handleFollowHost}
-            onCloseShare={() => actions.setModal('share', false)}
-            onCloseEndLive={() => actions.setModal('endLive', false)}
-            onCloseStreamEnded={() => actions.setModal('streamEnded', false)}
-            onConfirmEndLive={actions.endLive}
-            onConfirmStreamEnded={() => {
-              actions.setModal('streamEnded', false);
-              actions.leave({ navigateBack: true, emitLeave: false });
-            }}
-            onCloseFollowPopup={() => actions.setShowFollowPopup(false)}
+            onClose={handleClose}
           />
-
-          {capabilities.cohost ? (
-            <CasualLiveModals
-              liveRequestVisible={state.modals.liveRequest}
-              joinLiveVisible={state.modals.joinLive}
-              requestSentVisible={state.modals.requestSent}
-              inviteVisible={state.modals.inviteCohost}
-              removeGuestVisible={state.modals.removeGuest}
-              removeGuestName={state.removeGuestId?.userName}
-              inviterName={state.inviteData?.inviter?.userName}
-              inviterPhoto={state.inviteData?.inviter?.photo}
-              userPhoto={user?.photo}
-              onCloseLiveRequest={() => actions.setModal('liveRequest', false)}
-              onCloseJoinLive={() => actions.setModal('joinLive', false)}
-              onRequestCohost={cohostControls.requestCohost}
-              pendingRequests={cohostControls.pendingRequests}
-              streamViewers={cohostControls.streamViewers}
-              onRefreshPendingRequests={cohostControls.fetchPendingRequests}
-              onAcceptCohostRequest={cohostControls.acceptCohostRequest}
-              onRejectCohostRequest={cohostControls.rejectCohostRequest}
-              onFetchStreamViewers={cohostControls.fetchStreamViewers}
-              onInviteViewerAsCohost={cohostControls.inviteViewerAsCohost}
-              onCloseRequestSent={() => actions.setModal('requestSent', false)}
-              onAcceptInvite={cohostControls.acceptInvite}
-              onDeclineInvite={cohostControls.declineInvite}
-              onCloseRemoveGuest={() => actions.setModal('removeGuest', false)}
-              onConfirmRemoveGuest={() => cohostControls.removeCohost(removeGuestId)}
+        }
+        video={
+          <LiveVideoCanvas
+            isJoined={state.isJoined}
+            isViewer={state.isViewer}
+            isCameraEnabled={state.isCameraEnabled}
+            isMicEnabled={state.isMicEnabled}
+            remoteUids={state.remoteUids}
+            selectedRemoteUser={state.selectedRemoteUser}
+            remoteVideoMutedMap={state.remoteVideoMutedMap}
+            remoteAudioMutedMap={state.remoteAudioMutedMap}
+            host={state.host}
+            cohosts={state.cohosts}
+            userId={user?._id}
+            onDoubleTap={state.isViewer && state.isJoined ? actions.sendLike : undefined}
+            onSelectRemoteUser={actions.setSelectedRemoteUser}
+            onPromptRemoveGuest={(guest: any) => {
+              actions.setRemoveGuestId(guest);
+              actions.setModal('removeGuest', true);
+            }}
+          />
+        }
+        activity={
+          <LiveActivityPanel
+            activities={state.activities}
+            isViewer={state.isViewer}
+            emojiEvents={state.emojiEvents}
+            onSendEmoji={actions.sendEmoji}
+            onConsumeEmoji={actions.shiftEmojiEvent}
+            onReplyComment={(reply: any) => {
+              actions.setCommentReply(reply);
+              actions.setInputFocused(true);
+            }}
+          />
+        }
+        composer={
+          <LiveComposerBar
+            mode={mode}
+            isViewer={state.isViewer}
+            inputText={state.inputText}
+            inputFocused={state.inputFocused}
+            isMicEnabled={state.isMicEnabled}
+            isCameraEnabled={state.isCameraEnabled}
+            hasHighlightedItem={Boolean(state.highlightMenuId)}
+            onChangeText={actions.setInputText}
+            onFocusInput={() => actions.setInputFocused(true)}
+            onBlurInput={() => actions.setInputFocused(false)}
+            onSendComment={actions.sendComment}
+            onOpenShare={() => actions.setModal('share', true)}
+            onToggleMic={actions.toggleMic}
+            onToggleCamera={actions.toggleCamera}
+            onOpenJoinLive={() => actions.setModal('joinLive', true)}
+            onOpenLiveRequest={() => actions.setModal('liveRequest', true)}
+            onOpenBrowseItems={sellControls.openBrowseItems}
+            onOpenSellBrowse={sellControls.openSellBrowse}
+            onOpenSales={() => {
+              if (mode === 'sell') {
+                navigation.navigate('Sales');
+              }
+            }}
+            onOpenHighlightedProduct={actions.openHighlightedProduct}
+          />
+        }
+        modeContent={
+          mode === 'sell' && (
+            <SellLiveShell
+              menus={state.menus}
+              highlightedItem={state.highlightedItem}
+              isViewer={state.isViewer}
+              inputFocused={state.inputFocused}
+              onOpenFoodProduct={sellControls.openFoodProduct}
+              onOpenProduct={(productId: string) => {
+                if (!productId || !hostIdForCatalog) return;
+                navigateToProductDetails(productId, String(hostIdForCatalog));
+              }}
             />
-          ) : null}
-
-          {capabilities.catalog ? (
-            <SellLiveModals
-              menuID={routeParams?.menuID}
-              liveMenus={state.menus}
+          )
+        }
+        modals={
+          <>
+            <SharedLiveModals
               channelName={state.channelName}
-              liveSellerId={hostIdForCatalog ? String(hostIdForCatalog) : null}
-              foodProductVisible={state.modals.foodProduct}
-              browseItemsVisible={state.modals.browseItems}
-              sellBrowseVisible={state.modals.sellBrowse}
-              onCloseFoodProduct={() => actions.setModal('foodProduct', false)}
-              onCloseBrowseItems={() => actions.setModal('browseItems', false)}
-              onCloseSellBrowse={() => actions.setModal('sellBrowse', false)}
-              onAddMenu={sellControls.addMenu}
-              onRemoveMenu={sellControls.removeMenu}
-              onHighlightMenu={sellControls.highlightMenu}
+              shareVisible={state.modals.share}
+              endLiveVisible={state.modals.endLive}
+              streamEndedVisible={state.modals.streamEnded}
+              showFollowPopup={state.showFollowPopup && state.isViewer}
+              followed={state.followed}
+              hostName={state.host?.userName}
+              hostPhoto={state.host?.photo}
+              onFollow={handleFollowHost}
+              onCloseShare={() => actions.setModal('share', false)}
+              onCloseEndLive={() => actions.setModal('endLive', false)}
+              onCloseStreamEnded={() => actions.setModal('streamEnded', false)}
+              onConfirmEndLive={actions.endLive}
+              onConfirmStreamEnded={() => {
+                actions.setModal('streamEnded', false);
+                actions.leave({ navigateBack: true, emitLeave: false });
+              }}
+              onCloseFollowPopup={() => actions.setShowFollowPopup(false)}
             />
-          ) : null}
-        </>
-      }
-    />
+
+            {capabilities.cohost ? (
+              <CasualLiveModals
+                liveRequestVisible={state.modals.liveRequest}
+                joinLiveVisible={state.modals.joinLive}
+                requestSentVisible={state.modals.requestSent}
+                inviteVisible={state.modals.inviteCohost}
+                removeGuestVisible={state.modals.removeGuest}
+                removeGuestName={state.removeGuestId?.userName}
+                inviterName={state.inviteData?.inviter?.userName}
+                inviterPhoto={state.inviteData?.inviter?.photo}
+                userPhoto={user?.photo}
+                onCloseLiveRequest={() => actions.setModal('liveRequest', false)}
+                onCloseJoinLive={() => actions.setModal('joinLive', false)}
+                onRequestCohost={cohostControls.requestCohost}
+                pendingRequests={cohostControls.pendingRequests}
+                streamViewers={cohostControls.streamViewers}
+                onRefreshPendingRequests={cohostControls.fetchPendingRequests}
+                onAcceptCohostRequest={cohostControls.acceptCohostRequest}
+                onRejectCohostRequest={cohostControls.rejectCohostRequest}
+                onFetchStreamViewers={cohostControls.fetchStreamViewers}
+                onInviteViewerAsCohost={cohostControls.inviteViewerAsCohost}
+                onCloseRequestSent={() => actions.setModal('requestSent', false)}
+                onAcceptInvite={cohostControls.acceptInvite}
+                onDeclineInvite={cohostControls.declineInvite}
+                onCloseRemoveGuest={() => actions.setModal('removeGuest', false)}
+                onConfirmRemoveGuest={() => cohostControls.removeCohost(removeGuestId)}
+              />
+            ) : null}
+
+            {capabilities.catalog ? (
+              <SellLiveModals
+                menuID={routeParams?.menuID}
+                liveMenus={state.menus}
+                channelName={state.channelName}
+                liveSellerId={hostIdForCatalog ? String(hostIdForCatalog) : null}
+                foodProductVisible={state.modals.foodProduct}
+                browseItemsVisible={state.modals.browseItems}
+                sellBrowseVisible={state.modals.sellBrowse}
+                onCloseFoodProduct={() => actions.setModal('foodProduct', false)}
+                onCloseBrowseItems={() => actions.setModal('browseItems', false)}
+                onCloseSellBrowse={() => actions.setModal('sellBrowse', false)}
+                onAddMenu={sellControls.addMenu}
+                onRemoveMenu={sellControls.removeMenu}
+                onHighlightMenu={sellControls.highlightMenu}
+              />
+            ) : null}
+          </>
+        }
+      />
+    </Screen>
   );
 };
 

@@ -5,6 +5,7 @@ import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../components/BusinessCardModal';
 import socketService from '../../../services/client/Socket';
 import { socketEvent } from '../../../services/socket/events';
+import Screen from '../../../components/Screen';
 
 const RequestBusinessSent = ({ navigation, route }: any) => {
   const isSmallScreen = height < 700;
@@ -40,7 +41,7 @@ const RequestBusinessSent = ({ navigation, route }: any) => {
     ]);
   }, [response?.data.sender]);
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-[20px] py-[20px]">
         <CustomHeader
           showBackIcon
@@ -78,7 +79,7 @@ const RequestBusinessSent = ({ navigation, route }: any) => {
         btnText1="Cancel"
         btnText2="Link Business"
       /> */}
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

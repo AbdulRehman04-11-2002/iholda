@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { text } from '../../../theme/text';
+import Screen from '../../../components/Screen';
 
 const GoLiveCountDown = ({ navigation, route }: any) => {
   const { sellLive = false, menuID = null } = route?.params || {};
@@ -144,7 +145,7 @@ const GoLiveCountDown = ({ navigation, route }: any) => {
   });
 
   return (
-    <View style={styles.container}>
+    <Screen statusBarStyle="dark-content"><View style={styles.container}>
       <View style={styles.topBar}>
         <Text className={`${text({ type: 'm18' })} text-white text-center`}>Going Live</Text>
       </View>
@@ -177,7 +178,7 @@ const GoLiveCountDown = ({ navigation, route }: any) => {
 
         {sellLive && <Text style={styles.metaText}>Menu: {menuID ?? '—'}</Text>}
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

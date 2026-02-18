@@ -10,6 +10,7 @@ import CheckIcon from '../../../../assets/svg/check-icon.svg';
 import CrossIcon from '../../../../assets/svg/cross-icon.svg';
 import TextInfoModal from '../components/TextInfoModal';
 import Tooltip from 'react-native-walkthrough-tooltip';
+import Screen from '../../../components/Screen';
 
 const StartFreeTrial = () => {
   const navigation = useNavigation();
@@ -162,7 +163,7 @@ const StartFreeTrial = () => {
   };
 
   return (
-    <ScrollView>
+    <Screen statusBarStyle="dark-content"><ScrollView>
       <View className="flex-1 bg-white">
         <View
           className="flex-row items-center justify-between p-3"
@@ -250,7 +251,7 @@ const StartFreeTrial = () => {
         <TrialModalCard visible={trialModal} onClose={() => setTrialModal(false)} onpress={{}} />
         {/* <TextInfoModal visible={infoModal} onClose={() => setInfoModal(false)} text={infoContent} /> */}
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

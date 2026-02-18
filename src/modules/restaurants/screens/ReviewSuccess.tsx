@@ -4,6 +4,7 @@ import {text} from '../../../theme/text';
 import Octicons from 'react-native-vector-icons/Octicons';
 import {CustomReferenceButton} from '../../../modules/requestReference/components/CustomReferenceButton';
 import {height} from '../../../utils/helpers';
+import Screen from '../../../components/Screen';
 
 export const ReviewSuccess = ({navigation, route}: any) => {
   const isSmallScreen = height < 700;
@@ -11,7 +12,7 @@ export const ReviewSuccess = ({navigation, route}: any) => {
   const reviewType = isProduct ? 'product' : 'business';
   
   return (
-    <View className="px-6 flex-1">
+    <Screen statusBarStyle="dark-content"><View className="px-6 flex-1">
       <View
         className={`flex-1 items-center justify-between ${
           isSmallScreen ? 'my-20' : 'my-28'
@@ -43,6 +44,6 @@ export const ReviewSuccess = ({navigation, route}: any) => {
           onPress={() => navigation.navigate('BottomTabs')}
         />
       </View>
-    </View>
+    </View></Screen>
   );
 };

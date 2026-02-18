@@ -15,6 +15,7 @@ import {
   useLinkBusinessMutation,
   useUnlinkBusinessMutation,
 } from '../../../services/business/business.mutation';
+import Screen from '../../../components/Screen';
 
 interface Props {
   data: Restaurant;
@@ -148,7 +149,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
   );
 
   return (
-    <ScrollView
+    <Screen statusBarStyle="dark-content"><ScrollView
       style={{
         backgroundColor: '#f9f9f9',
         paddingTop: 20,
@@ -401,7 +402,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
         btnText2={'Unlink'}
         btnColor="#AD1717"
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

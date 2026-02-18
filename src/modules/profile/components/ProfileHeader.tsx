@@ -17,6 +17,7 @@ import ScrolledHeaderRight from './ScrolledHeaderRight';
 import type { User, UserPublicProfile } from '../../../types/AuthTypes';
 import { useDispatch } from 'react-redux';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
   avatar: string;
@@ -54,8 +55,10 @@ const ProfileHeader = ({
   flatListRef,
   otherUserProfile,
   isFollowed,
-  top = 0,
+  top,
 }: Props) => {
+  const { top: safeTop } = useSafeAreaInsets();
+  const resolvedTop = top ?? safeTop;
   const headerImageHeight = units.vh * 40;
   const tabHeight = units.vh * 8;
   const dispatch = useDispatch();
@@ -120,7 +123,7 @@ const ProfileHeader = ({
           {!isCurrentUser ? (
             <TouchableOpacity
               onPress={navigation.goBack}
-              style={{ position: 'absolute', top: top + 8, left: 15 }}
+              style={{ position: 'absolute', top: resolvedTop + 8, left: 15 }}
             >
               <MaterialIcon name="keyboard-backspace" size={24} color={'white'} />
             </TouchableOpacity>
@@ -174,7 +177,7 @@ const ProfileHeader = ({
             user={user}
             activeY={activeY}
             isCurrentUser={isCurrentUser}
-            top={top}
+            top={resolvedTop}
           />
         )}
       </Animated.View>

@@ -22,6 +22,7 @@ import { useRemoveFromWishListMutation } from '../../../services/products/produc
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { profileKeys } from '../../../services';
+import Screen from '../../../components/Screen';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
@@ -145,24 +146,28 @@ const WishlistScreen = () => {
   // Handle loading state
   if (isLoading) {
     return (
-      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
-        <SearchingSvg width={stateIllustrationWidth} label="Loading wishlist..." />
-      </View>
+      <Screen background="white" statusBarStyle="dark-content">
+        <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+          <SearchingSvg width={stateIllustrationWidth} label="Loading wishlist..." />
+        </View>
+      </Screen>
     );
   }
 
   // Handle error state
   if (isError) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <Text className="text-red-500">Failed to load wishlist</Text>
-        <TouchableOpacity
-          className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
-          onPress={() => refetch()}
-        >
-          <Text>Retry</Text>
-        </TouchableOpacity>
-      </View>
+      <Screen background="white" statusBarStyle="dark-content">
+        <View className="flex-1 justify-center items-center bg-white">
+          <Text className="text-red-500">Failed to load wishlist</Text>
+          <TouchableOpacity
+            className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
+            onPress={() => refetch()}
+          >
+            <Text>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </Screen>
     );
   }
 
@@ -185,12 +190,14 @@ const WishlistScreen = () => {
   // Handle empty wishlist
   if (wishlistItems.length === 0) {
     return (
-      <View
-        className="flex-1 justify-center items-center bg-white p-4"
-        style={{ paddingBottom: 72 }}
-      >
-        <NoItemsFoundSvg width={stateIllustrationWidth} label="Your wishlist is empty" />
-      </View>
+      <Screen background="white" statusBarStyle="dark-content">
+        <View
+          className="flex-1 justify-center items-center bg-white p-4"
+          style={{ paddingBottom: 72 }}
+        >
+          <NoItemsFoundSvg width={stateIllustrationWidth} label="Your wishlist is empty" />
+        </View>
+      </Screen>
     );
   }
 
@@ -244,34 +251,36 @@ const WishlistScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <FlatList
-        data={wishlistItems}
-        keyExtractor={(item, index) => {
-          const variantId = getVariantId(item);
-          if (variantId) return variantId;
-          const recordId = getWishlistRecordId(item);
-          if (recordId) return recordId;
-          return String(index);
-        }}
-        renderItem={renderWishlistItem}
-        onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage) {
-            fetchNextPage();
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
+        <FlatList
+          data={wishlistItems}
+          keyExtractor={(item, index) => {
+            const variantId = getVariantId(item);
+            if (variantId) return variantId;
+            const recordId = getWishlistRecordId(item);
+            if (recordId) return recordId;
+            return String(index);
+          }}
+          renderItem={renderWishlistItem}
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage) {
+              fetchNextPage();
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <View className="py-4">
+                <ActivityIndicator size="small" color="#FF04F2" />
+              </View>
+            ) : null
           }
-        }}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={
-          isFetchingNextPage ? (
-            <View className="py-4">
-              <ActivityIndicator size="small" color="#FF04F2" />
-            </View>
-          ) : null
-        }
-        refreshing={isLoading}
-        onRefresh={refetch}
-      />
-    </View>
+          refreshing={isLoading}
+          onRefresh={refetch}
+        />
+      </View>
+    </Screen>
   );
 };
 

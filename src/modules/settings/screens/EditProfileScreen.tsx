@@ -14,6 +14,7 @@ import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
+import Screen from '../../../components/Screen';
 
 export const EditProfileScreen = ({ navigation }: any) => {
   const userData: any = useSelector(userSelector)?.user;
@@ -28,7 +29,7 @@ export const EditProfileScreen = ({ navigation }: any) => {
   } = useUserUpdateActions();
   console.log(userData?.socialLinks, 'userData?.socialLinks');
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="flex-1 px-6">
         <CustomHeader showBackIcon title="Edit profile" />
         <View className="flex-1 justify-between mb-20">
@@ -95,6 +96,6 @@ export const EditProfileScreen = ({ navigation }: any) => {
           </View>
         </View>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

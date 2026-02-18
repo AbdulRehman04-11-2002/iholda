@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StatusBar, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import BasketScreen from './screens/BasketScreen';
@@ -7,6 +7,7 @@ import WishlistScreen from './screens/WishlistScreen';
 import BuyRequestScreen from './screens/BuyRequestScreen';
 import SavedScreen from './screens/SavedScreen';
 import PastOrderScreen from './screens/PastOrderScreen';
+import Screen from '../../components/Screen';
 
 const Header = () => {
   const navigation = useNavigation();
@@ -73,13 +74,14 @@ export const ShopActivity = () => {
   const ActiveScreenComponent = screens[activeTab];
   
   return (
-    <View className="flex-1 bg-white">
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-      <Header />
-      <CustomTabBar activeTab={activeTab} setActiveTab={setActiveTab} />
-      <View className="flex-1">
-        <ActiveScreenComponent />
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
+        <Header />
+        <CustomTabBar activeTab={activeTab} setActiveTab={setActiveTab} />
+        <View className="flex-1">
+          <ActiveScreenComponent />
+        </View>
       </View>
-    </View>
+    </Screen>
   );
 };

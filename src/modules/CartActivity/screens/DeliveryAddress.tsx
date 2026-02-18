@@ -17,6 +17,7 @@ import type { Address, PickupLocation } from '../../../store/shopping/checkoutsl
 import { toast } from 'sonner-native';
 import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
 import { locationPermission } from '../../../utils/permissions';
+import Screen from '../../../components/Screen';
 
 const DeliveryAddressScreen = () => {
   const navigation = useNavigation();
@@ -213,41 +214,48 @@ const DeliveryAddressScreen = () => {
   );
 
   return (
-    <View className="flex-1 bg-white">
-      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full ">
-        <TouchableOpacity onPress={() => navigation.goBack()} className="pr-4 flex-row items-center absolute left-4 z-10">
-          <ArrowLeft size={28} name="chevron-left" />
-          <Text className='text-black text-[17px] mb-[1px] -ml-1'>Back</Text>
-        </TouchableOpacity>
-        <Text className="text-[18px] font-medium flex-1 text-center">Delivery Address</Text>
-      </View>
-      
-      <ScrollView className="flex-1">
-        {/* Saved Addresses Section */}
-        {savedAddresses.length > 0 && (
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
+        <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full ">
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className="pr-4 flex-row items-center absolute left-4 z-10"
+          >
+            <ArrowLeft size={28} name="chevron-left" />
+            <Text className="text-black text-[17px] mb-[1px] -ml-1">Back</Text>
+          </TouchableOpacity>
+          <Text className="text-[18px] font-medium flex-1 text-center">Delivery Address</Text>
+        </View>
+
+        <ScrollView className="flex-1">
+          {/* Saved Addresses Section */}
+          {savedAddresses.length > 0 && (
+            <View className="p-4">
+              <Text className="text-sm text-gray-500 mb-2">Saved Addresses</Text>
+              {savedAddresses.map(renderSavedAddress)}
+            </View>
+          )}
+
+          {/* New Address Section */}
           <View className="p-4">
-            <Text className="text-sm text-gray-500 mb-2">Saved Addresses</Text>
-            {savedAddresses.map(renderSavedAddress)}
-          </View>
-        )}
-        
-        {/* New Address Section */}
-        <View className="p-4">
-          <Text className="text-sm text-gray-500 mb-2">1) Input address</Text>
-          
-          <View className="mb-3">
-            <Text className="mb-1 text-sm font-medium">Address line 1</Text>
-            <TextInput
-              placeholderTextColor={'gray'}
-              className={`border rounded-md p-3 text-base text-black ${errors.addressLine1 ? 'border-red-500' : 'border-gray-300'}`}
-              value={addressLine1}
-              onChangeText={(t) => { setAddressLine1(t); clearFieldError('addressLine1'); }}
-              placeholder="Street address"
-            />
-            {errors.addressLine1 ? (
-              <Text className="mt-1 text-sm text-red-500">{errors.addressLine1}</Text>
-            ) : null}
-          </View>
+            <Text className="text-sm text-gray-500 mb-2">1) Input address</Text>
+
+            <View className="mb-3">
+              <Text className="mb-1 text-sm font-medium">Address line 1</Text>
+              <TextInput
+                placeholderTextColor={'gray'}
+                className={`border rounded-md p-3 text-base text-black ${errors.addressLine1 ? 'border-red-500' : 'border-gray-300'}`}
+                value={addressLine1}
+                onChangeText={t => {
+                  setAddressLine1(t);
+                  clearFieldError('addressLine1');
+                }}
+                placeholder="Street address"
+              />
+              {errors.addressLine1 ? (
+                <Text className="mt-1 text-sm text-red-500">{errors.addressLine1}</Text>
+              ) : null}
+            </View>
 
           <View className="mb-3">
             <Text className="mb-1 text-sm font-medium">Postal code</Text>
@@ -387,18 +395,19 @@ const DeliveryAddressScreen = () => {
               })}
             </ScrollView>
           )}
+          </View>
+        </ScrollView>
+
+        <View className="p-4 border-t border-gray-200">
+          <TouchableOpacity
+            className="bg-black py-4 rounded-full items-center"
+            onPress={handleConfirm}
+          >
+            <Text className="text-white font-medium">Confirm</Text>
+          </TouchableOpacity>
         </View>
-      </ScrollView>
-      
-      <View className="p-4 border-t border-gray-200">
-        <TouchableOpacity 
-          className="bg-black py-4 rounded-full items-center"
-          onPress={handleConfirm}
-        >
-          <Text className="text-white font-medium">Confirm</Text>
-        </TouchableOpacity>
       </View>
-    </View>
+    </Screen>
   );
 };
 

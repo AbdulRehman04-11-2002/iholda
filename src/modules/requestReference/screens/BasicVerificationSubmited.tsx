@@ -2,12 +2,13 @@ import { View, Text, ScrollView, Image, TouchableOpacity } from 'react-native';
 import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { height } from '../../../utils/helpers';
+import Screen from '../../../components/Screen';
 
 const BasicVerificationSubmited = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-[20px] py-[15.5px]">
         <CustomHeader showBackIcon centerComponent={<Text className="text-base ">Complete</Text>} />
       </View>
@@ -35,7 +36,7 @@ const BasicVerificationSubmited = ({ navigation }: any) => {
           <Text className="text-[18.4px] tracking-[0.71px] text-black">Close</Text>
         </TouchableOpacity>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

@@ -5,6 +5,7 @@ import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../components/BusinessCardModal';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { useDispatch } from 'react-redux';
+import Screen from '../../../components/Screen';
 
 const BusinessRequestAcceptAndReject = ({ navigation, route }: any) => {
   const isSmallScreen = height < 700;
@@ -13,7 +14,7 @@ const BusinessRequestAcceptAndReject = ({ navigation, route }: any) => {
   const dispatch = useDispatch();
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, backgroundColor: '#fff' }}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1, backgroundColor: '#fff' }}>
       <View className="px-[5px] py-[40px]">
         <CustomHeader
           showBackIcon
@@ -76,7 +77,7 @@ const BusinessRequestAcceptAndReject = ({ navigation, route }: any) => {
         btnText1="Cancel"
         btnText2="Link Business"
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

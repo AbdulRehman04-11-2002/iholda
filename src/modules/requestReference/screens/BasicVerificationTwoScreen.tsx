@@ -8,6 +8,7 @@ import * as Yup from 'yup';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { CustomReferenceButton } from '../components/CustomReferenceButton';
 import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
+import Screen from '../../../components/Screen';
 
 const verificationSchema = Yup.object().shape({
   fullName: Yup.string()
@@ -107,7 +108,7 @@ export const BasicVerificationTwoScreen = () => {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="px-6 flex-1">
         <Header
           showBackIcon
@@ -213,6 +214,6 @@ export const BasicVerificationTwoScreen = () => {
           )}
         </Formik>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

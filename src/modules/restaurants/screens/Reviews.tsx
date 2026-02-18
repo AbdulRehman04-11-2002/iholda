@@ -20,6 +20,7 @@ import Ionicons from 'react-native-vector-icons/Fontisto';
 import { setSelectedPost } from '../../../store/restaurant/restaurantSlice';
 import Icon from 'react-native-vector-icons/Entypo';
 import { useRestaurantRatingsQuery } from '../../../services/rating/rating.query';
+import Screen from '../../../components/Screen';
 
 type ReviewType = 'all' | 'service' | 'food' | 'hygiene';
 
@@ -66,7 +67,7 @@ export default function Reviews({ id = '' }) {
   }, [ratingsPayload]);
 
   return (
-    <View className="px-2">
+    <Screen statusBarStyle="dark-content"><View className="px-2">
       <Text className={text({ type: 'b18', class: 'pl-1 pt-5' })}>Sort reviews by</Text>
 
       <View className="flex-row mt-4 pl-1">
@@ -278,6 +279,6 @@ export default function Reviews({ id = '' }) {
           </Modal>
         </View>
       )}
-    </View>
+    </View></Screen>
   );
 }

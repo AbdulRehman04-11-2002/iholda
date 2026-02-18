@@ -21,6 +21,7 @@ import { FeedActionsProvider } from '../context/FeedActionsContext';
 import { BookmarkStateProvider } from '../context/BookmarkStateContext';
 import { useFeedScreenController } from '../hooks/useFeedScreenController';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
+import Screen from '../../../components/Screen';
 
 const FeedScreenContent = () => {
   const { top } = useSafeAreaInsets();
@@ -87,7 +88,12 @@ const FeedScreenContent = () => {
 
   return (
     <FeedActionsProvider value={actions}>
-      <>
+      <Screen
+        background="black"
+        topInset="none"
+        statusBarStyle="light-content"
+        statusBarBackgroundColor="transparent"
+      >
         <FeedHeader
           refetch={refetch}
           setSearchQuery={setSearchQuery}
@@ -198,7 +204,7 @@ const FeedScreenContent = () => {
             )}
           />
         </View>
-      </>
+      </Screen>
     </FeedActionsProvider>
   );
 };

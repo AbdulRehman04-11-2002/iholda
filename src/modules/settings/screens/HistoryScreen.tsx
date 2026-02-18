@@ -4,6 +4,7 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Exchnage from '../../../../assets/svg/exchange-icon.svg';
 import CashOut from '../../../../assets/svg/cash-out.svg';
+import Screen from '../../../components/Screen';
 
 const hsitoryData = [
   {
@@ -63,7 +64,7 @@ const hsitoryData = [
 ];
 const HistoryScreen = ({ navigation }: any) => {
   return (
-    <View className="flex-1 bg-white">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-white">
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         <View className="px-[15px]">
           <CustomHeader
@@ -125,7 +126,7 @@ const HistoryScreen = ({ navigation }: any) => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

@@ -9,6 +9,7 @@ import { tokensSelector, userSelector } from '../../../store/auth/userSelectors'
 import { setUserInfo } from '../../../store/auth/userSlice';
 import { useCommunityVerificationQuery } from '../../../services/references/references.query';
 import { useSubmitVerificationMutation } from '../../../services/references/references.mutation';
+import Screen from '../../../components/Screen';
 
 const CommunityVerification = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
@@ -43,7 +44,7 @@ const CommunityVerification = ({ navigation }: any) => {
   const { verifiedUsersCount, visitCount, isCommunityVerified } = data?.data || {};
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-5 py-4">
         <CustomHeader
           showBackIcon
@@ -124,7 +125,7 @@ const CommunityVerification = ({ navigation }: any) => {
         btnText1="CLOSE"
         isSingleBtn
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

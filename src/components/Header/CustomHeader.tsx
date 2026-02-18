@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icons from '../../components/Icons';
 import { useAppNavigation } from '../../hooks/useAppNavigation';
 import { getHitSlop } from '../../utils/helpers';
@@ -21,6 +22,7 @@ type Props = {
   importIcon?: boolean;
   crossIcon?: boolean;
   customIcon?: React.ReactNode;
+  useSafeTopInset?: boolean;
 };
 
 const CustomHeader = ({
@@ -38,13 +40,18 @@ const CustomHeader = ({
   customIcon,
   leftComponent,
   onPressLeft,
+  useSafeTopInset = false,
 }: Props) => {
   const { goBack } = useAppNavigation<{ goBack: () => void }>();
+  const { top } = useSafeAreaInsets();
 
   return (
     <View
       className="flex-row items-center justify-between py-0 min-h-0 z-10"
-      style={{ marginTop: customTopHeight !== undefined ? customTopHeight : 8 }}>
+      style={{
+        marginTop:
+          customTopHeight !== undefined ? customTopHeight : useSafeTopInset ? top + 8 : 8,
+      }}>
       <View className="w-1/4">
         {leftComponent ? (
           <Pressable onPress={onPressLeft} hitSlop={getHitSlop({ value: 20 })}>

@@ -9,6 +9,7 @@ import { selectUser } from '../../../store/userDataSlice';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
+import Screen from '../../../components/Screen';
 
 const validationSchema = Yup.object().shape({
   number: Yup.string()
@@ -50,7 +51,7 @@ export const MobileMoneyScreen = ({ navigation }: any) => {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="px-6">
         <CustomHeader
           showBackIcon
@@ -101,6 +102,6 @@ export const MobileMoneyScreen = ({ navigation }: any) => {
           </Formik>
         </View>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

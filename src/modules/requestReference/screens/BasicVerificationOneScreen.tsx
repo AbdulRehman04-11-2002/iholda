@@ -5,6 +5,7 @@ import {text} from '../../../theme/text';
 import {CustomReferenceButton} from '../components/CustomReferenceButton';
 import {height} from '../../../utils/helpers';
 import {useRequestReferenceAction} from '../hooks/useRequestReferenceActions';
+import Screen from '../../../components/Screen';
 
 export const BasicVerificationOneScreen = () => {
   const {selectedOption, selectOption, handleNavigation1} =
@@ -12,7 +13,7 @@ export const BasicVerificationOneScreen = () => {
   const isSmallScreen = height < 700;
 
   return (
-    <View className="px-6 flex-1">
+    <Screen statusBarStyle="dark-content"><View className="px-6 flex-1">
       <Header
         showBackIcon
         centerComponent={
@@ -65,6 +66,6 @@ export const BasicVerificationOneScreen = () => {
           <CustomReferenceButton title="Next" onPress={handleNavigation1} />
         </View>
       </View>
-    </View>
+    </View></Screen>
   );
 };

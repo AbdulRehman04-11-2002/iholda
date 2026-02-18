@@ -14,6 +14,7 @@ import Video, { ResizeMode } from 'react-native-video';
 import Header from '../../../components/Header/Header';
 import { height } from '../../../utils/helpers';
 import { verticalScale } from '../../../utils/helpers';
+import Screen from '../../../components/Screen';
 const TestVideo = require('../../../../assets/testVideo.mp4');
 
 const window = Dimensions.get('window');
@@ -67,7 +68,7 @@ export const TutorialScreen = () => {
   };
 
   return (
-    <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
       <Header
         customTopHeight={Platform.OS === 'ios' ? 2 : undefined}
         showBackIcon
@@ -106,6 +107,6 @@ export const TutorialScreen = () => {
           />
         </View>
       </Modal>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

@@ -61,6 +61,7 @@ import {
   useGetAllHashtagsMutation,
   useGetHashtagsMutation,
 } from '../../../services/hashtag/hashtag.mutation';
+import Screen from '../../../components/Screen';
 
 const KeyboardAvoid = ({ children }: any) =>
   Platform.OS === 'ios' ? (
@@ -593,7 +594,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
     }
   };
   return (
-    <>
+    <Screen statusBarStyle="dark-content"><>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
         <View className="flex-1">
           <KeyboardAvoid>
@@ -855,7 +856,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
         setIsVisible={setIsShareUserListVisible}
         modalOpen={false}
       />
-    </>
+    </></Screen>
   );
 };
 

@@ -5,6 +5,7 @@ import { View, Text, TextInput, ScrollView, ActivityIndicator } from 'react-nati
 import { height } from '../../../utils/helpers';
 import { moderateScale } from '../../../utils/helpers';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
+import Screen from '../../../components/Screen';
 
 export const FeedbackScreen = () => {
   const { handleDeleteAccount } = useUserProfileActions();
@@ -27,7 +28,7 @@ export const FeedbackScreen = () => {
   };
   
   return (
-    <ScrollView className="px-6" contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView className="px-6" contentContainerStyle={{ flexGrow: 1 }}>
       <Header
         showBackIcon
         centerComponent={
@@ -71,6 +72,6 @@ export const FeedbackScreen = () => {
           )}
         </View>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

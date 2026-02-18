@@ -21,6 +21,7 @@ import useDebouncedValue from '../../../hooks/useDebounce';
 import SearchRestaurant from '../../feed/components/Search/SearchRestaurant';
 import { useRestaurantsInfiniteQuery } from '../../../services/restaurants/restaurants.query';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
+import Screen from '../../../components/Screen';
 
 const RestaurantSingleUserList = () => {
   const navigation: any = useNavigation();
@@ -92,7 +93,7 @@ const RestaurantSingleUserList = () => {
   );
 
   return (
-    <View className="bg-white flex-1">
+    <Screen statusBarStyle="dark-content"><View className="bg-white flex-1">
       <View className="px-4">
         <Header
           leftComponent={
@@ -180,7 +181,7 @@ const RestaurantSingleUserList = () => {
           </View>
         </View>
       </Modal>
-    </View>
+    </View></Screen>
   );
 };
 

@@ -14,6 +14,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { locationPermission } from '../../../utils/permissions';
 import MapView, { Marker, Region } from 'react-native-maps';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
+import Screen from '../../../components/Screen';
 
 type RouteParams = {
   coords?: { latitude: number; longitude: number };
@@ -228,26 +229,27 @@ const DeliveryMapScreen = () => {
   const showLoader = isLocating && !coords;
 
   return (
-    <View className="flex-1 bg-white">
-      <MapView
-        ref={mapRef}
-        style={StyleSheet.absoluteFillObject}
-        initialRegion={DEFAULT_REGION}
-        region={region ?? undefined}
-        showsUserLocation
-        onPress={event => {
-          const { latitude, longitude } = event.nativeEvent.coordinate;
-          setCoords({ latitude, longitude });
-          setPredictions([]);
-        }}
-      >
-        {coords ? (
-          <Marker
-            coordinate={{ latitude: coords.latitude, longitude: coords.longitude }}
-            title="Selected location"
-          />
-        ) : null}
-      </MapView>
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
+        <MapView
+          ref={mapRef}
+          style={StyleSheet.absoluteFillObject}
+          initialRegion={DEFAULT_REGION}
+          region={region ?? undefined}
+          showsUserLocation
+          onPress={event => {
+            const { latitude, longitude } = event.nativeEvent.coordinate;
+            setCoords({ latitude, longitude });
+            setPredictions([]);
+          }}
+        >
+          {coords ? (
+            <Marker
+              coordinate={{ latitude: coords.latitude, longitude: coords.longitude }}
+              title="Selected location"
+            />
+          ) : null}
+        </MapView>
 
       <View className="absolute top-4 left-4 right-4 z-20">
         <View
@@ -311,15 +313,16 @@ const DeliveryMapScreen = () => {
         )}
       </View>
 
-      {showLoader ? (
-        <View className="absolute inset-0 items-center justify-center z-10">
-          <View className="px-4 py-3 rounded-xl items-center" style={styles.loaderSurface}>
-            <ActivityIndicator size="large" color="#000" />
-            <Text className="mt-2 text-gray-500">Fetching your location...</Text>
+        {showLoader ? (
+          <View className="absolute inset-0 items-center justify-center z-10">
+            <View className="px-4 py-3 rounded-xl items-center" style={styles.loaderSurface}>
+              <ActivityIndicator size="large" color="#000" />
+              <Text className="mt-2 text-gray-500">Fetching your location...</Text>
+            </View>
           </View>
-        </View>
-      ) : null}
-    </View>
+        ) : null}
+      </View>
+    </Screen>
   );
 };
 

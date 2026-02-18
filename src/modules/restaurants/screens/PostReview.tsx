@@ -37,6 +37,7 @@ import { useCreateProductReviewMutation } from '../../../services/products/produ
 import { toast } from 'sonner-native';
 import { getReviewErrorMessage } from '../../../services/client/error';
 import { generateUniqueId } from '../../../utils/helpers';
+import Screen from '../../../components/Screen';
 
 const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
@@ -560,7 +561,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   }, []);
 
   return (
-    <AppKeyboardAvoidView>
+    <Screen statusBarStyle="dark-content"><AppKeyboardAvoidView>
       <View className="flex-1 justify-center ">
         {isLoading && (
           <View className="absolute w-full h-full z-[999999999] justify-center items-center">
@@ -751,7 +752,7 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           </View>
         )}
       </View>
-    </AppKeyboardAvoidView>
+    </AppKeyboardAvoidView></Screen>
   );
 };
 

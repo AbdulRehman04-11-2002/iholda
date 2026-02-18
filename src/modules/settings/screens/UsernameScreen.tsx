@@ -6,6 +6,7 @@ import Header from '../../../components/Header/Header';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
+import Screen from '../../../components/Screen';
 
 const UsernameScreen = () => {
   const { handleUsernamePress } = useUserUpdateActions();
@@ -19,7 +20,7 @@ const UsernameScreen = () => {
   });
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 20 }}>
+    <Screen statusBarStyle="dark-content"><View style={{ flex: 1, paddingHorizontal: 20 }}>
       <CustomHeader showBackIcon centerComponent={<Text style={{ fontSize: 14 }}>Username</Text>} />
       <Formik
         initialValues={{ username: '' }}
@@ -64,7 +65,7 @@ const UsernameScreen = () => {
           </View>
         )}
       </Formik>
-    </View>
+    </View></Screen>
   );
 };
 

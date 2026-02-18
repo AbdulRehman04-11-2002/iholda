@@ -14,6 +14,7 @@ import { CommonActions } from '@react-navigation/native';
 import { clearStoredTokens } from '../../../services/client/authToken';
 import { useDeactivateAccountMutation } from '../../../services/settings/settings.mutation';
 import { removeAllFromCart, removeAllFromLiveCart } from '../../../store/shopping/shoppingslice';
+import Screen from '../../../components/Screen';
 
 const CART_STORAGE_KEY = 'shoppingSlice:v1';
 
@@ -84,7 +85,7 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="flex-1 px-6">
         <Header
           showBackIcon
@@ -175,6 +176,6 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
           </View>
         </Modal>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

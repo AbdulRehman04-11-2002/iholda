@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux';
 import { userEmailSelector } from '../../../store/auth/userSelectors';
 import { VerifyOTPMessage } from '../../../types/AuthTypes';
 import { useVerifyOtpMutation } from '../../../services/auth/auth.mutation';
+import Screen from '../../../components/Screen';
 
 const ConfirmOtpScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
@@ -68,7 +69,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
   };
 
   return (
-    <View className="flex-1 bg-blue justify-center" style={{ paddingHorizontal: 10 }}>
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-blue justify-center" style={{ paddingHorizontal: 10 }}>
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -127,7 +128,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
         />
       </ScrollView>
       <ErrorModal errorText={confirmMutationErrorMessage} />
-    </View>
+    </View></Screen>
   );
 };
 

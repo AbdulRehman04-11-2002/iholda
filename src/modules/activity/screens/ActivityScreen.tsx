@@ -38,6 +38,7 @@ import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { useNotificationsInfiniteQuery } from '../../../services/notifications/notifications.query';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
 import { SOCKET_EVENTS } from '../../../services/socket/events';
+import Screen from '../../../components/Screen';
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
@@ -263,82 +264,83 @@ const ActivityScreen = () => {
   // Delete or comment out this useEffect:
 
   return (
-    <View className="flex-1 bg-white px-6">
-      <Text />
-      <Header
-        showBackIcon
-        centerComponent={
-          <Text className="text-black text-30 font-bold align-center">Activity</Text>
-        }
-      />
-      <Text />
-      <View className="flex-row items-center content-center" style={{ width: sW, marginLeft: -24 }}>
-        {TABS.map(el => {
-          const isSelected = selectedTab === el;
-          return (
-            <TouchableOpacity
-              onPress={() => {
-                setSelectedTab(el);
-              }}
-              style={{
-                width: '50%',
-                padding: 10,
-                justifyContent: 'center',
-                alignContent: 'center',
-                alignItems: 'center',
-                borderBottomWidth: 1,
-                borderColor: isSelected ? '#000' : '#999',
-              }}
-            >
-              <Text
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white px-6">
+        <Text />
+        <Header
+          showBackIcon
+          centerComponent={
+            <Text className="text-black text-30 font-bold align-center">Activity</Text>
+          }
+        />
+        <Text />
+        <View className="flex-row items-center content-center" style={{ width: sW, marginLeft: -24 }}>
+          {TABS.map(el => {
+            const isSelected = selectedTab === el;
+            return (
+              <TouchableOpacity
+                onPress={() => {
+                  setSelectedTab(el);
+                }}
                 style={{
-                  color: isSelected ? '#000' : '#999',
+                  width: '50%',
+                  padding: 10,
+                  justifyContent: 'center',
+                  alignContent: 'center',
+                  alignItems: 'center',
+                  borderBottomWidth: 1,
+                  borderColor: isSelected ? '#000' : '#999',
                 }}
               >
-                {el}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-      {selectedTab === TABS[0] ? (
-        <>
-          {liveStreamData.length > 0 && (
-            <LiveUsersList
-              onpress={isViewerLive}
-              data={liveStreamData}
-              onEndReached={handleLoadMoreLives}
-              isFetching={isFetchingLive}
-            />
-          )}
-          {!notifications.length ? (
-            <View
-              style={{
-                flex: 1,
-                backgroundColor: 'white',
-                justifyContent: 'center',
-                alignItems: 'center',
-                opacity: 0.9,
-              }}
-            >
-              {isLoading ? (
-                <ActivityIndicator
-                  style={{ marginBottom: 40 }}
-                  color={colors.saffron}
-                  size="large"
-                />
-              ) : (
-                <Text style={{ fontSize: 16, color: 'black' }}>No Activity found.</Text>
-              )}
-            </View>
-          ) : (
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              style={{ marginTop: 8 }}
-              data={notifications}
-              keyExtractor={(n, idx) => String(n?._id ?? `notification-${idx}`)}
-              refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}
-              renderItem={({ item }) => {
+                <Text
+                  style={{
+                    color: isSelected ? '#000' : '#999',
+                  }}
+                >
+                  {el}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        {selectedTab === TABS[0] ? (
+          <>
+            {liveStreamData.length > 0 && (
+              <LiveUsersList
+                onpress={isViewerLive}
+                data={liveStreamData}
+                onEndReached={handleLoadMoreLives}
+                isFetching={isFetchingLive}
+              />
+            )}
+            {!notifications.length ? (
+              <View
+                style={{
+                  flex: 1,
+                  backgroundColor: 'white',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  opacity: 0.9,
+                }}
+              >
+                {isLoading ? (
+                  <ActivityIndicator
+                    style={{ marginBottom: 40 }}
+                    color={colors.saffron}
+                    size="large"
+                  />
+                ) : (
+                  <Text style={{ fontSize: 16, color: 'black' }}>No Activity found.</Text>
+                )}
+              </View>
+            ) : (
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                style={{ marginTop: 8 }}
+                data={notifications}
+                keyExtractor={(n, idx) => String(n?._id ?? `notification-${idx}`)}
+                refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}
+                renderItem={({ item }) => {
                 // console.log('🚀 ~ ActivityScreen ~ item:', item);
                 return item.type === 'Met' ? (
                   <SharedMomentActivity
@@ -589,38 +591,39 @@ const ActivityScreen = () => {
                     }}
                   />
                 ) : null;
-              }}
-              onEndReached={() => {
-                if (hasNextPage && !isFetchingNextPage) {
-                  fetchNextPage();
-                }
-              }}
-              onEndReachedThreshold={0.65}
-              ListFooterComponent={renderFooter}
-            />
-          )}
-        </>
-      ) : (
-        <Orders />
-      )}
-      <JoinLiveModal
-        visible={isJoinLiveModal}
-        onClose={() => setIsJoinLiveModal(false)}
-        modalHeading="Join Live"
-        image1={streamRole?.sender?.photo}
-        image2={streamRole?.receiver?.photo}
-        modalText={`@${streamRole?.body}`}
-        modalText2="Your followers will be notified that you are going live"
-        buttonText="Reject"
-        buttonText1="Accept"
-        // singleButton={true}
-        onPressButton={() => setIsJoinLiveModal(false)}
-        onPressButton1={() => {
-          setIsJoinLiveModal(false);
-          isViewerLive(channelName, 'publisher');
-        }}
-      />
-    </View>
+                }}
+                onEndReached={() => {
+                  if (hasNextPage && !isFetchingNextPage) {
+                    fetchNextPage();
+                  }
+                }}
+                onEndReachedThreshold={0.65}
+                ListFooterComponent={renderFooter}
+              />
+            )}
+          </>
+        ) : (
+          <Orders />
+        )}
+        <JoinLiveModal
+          visible={isJoinLiveModal}
+          onClose={() => setIsJoinLiveModal(false)}
+          modalHeading="Join Live"
+          image1={streamRole?.sender?.photo}
+          image2={streamRole?.receiver?.photo}
+          modalText={`@${streamRole?.body}`}
+          modalText2="Your followers will be notified that you are going live"
+          buttonText="Reject"
+          buttonText1="Accept"
+          // singleButton={true}
+          onPressButton={() => setIsJoinLiveModal(false)}
+          onPressButton1={() => {
+            setIsJoinLiveModal(false);
+            isViewerLive(channelName, 'publisher');
+          }}
+        />
+      </View>
+    </Screen>
   );
 };
 

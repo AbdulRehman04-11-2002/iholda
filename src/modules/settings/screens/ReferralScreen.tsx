@@ -16,6 +16,7 @@ import { PendingBalanceModal } from '../../../components/PendingInviteesModal';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
 import { useInviteesQuery } from '../../../services/settings/settings.query';
+import Screen from '../../../components/Screen';
 
 export const ReferralScreen = ({ navigation }) => {
   const { handleReferralCopy } = useUserProfileActions();
@@ -102,7 +103,7 @@ export const ReferralScreen = ({ navigation }) => {
 
   const userData = useSelector(userSelector)?.user;
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-5">
         <CustomHeader
           showBackIcon
@@ -216,6 +217,6 @@ export const ReferralScreen = ({ navigation }) => {
         onClose={() => setPendingModal(false)}
         invitees={pendingInvitees}
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

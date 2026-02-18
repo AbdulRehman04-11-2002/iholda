@@ -5,6 +5,7 @@ import * as yup from 'yup';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
+import Screen from '../../../components/Screen';
 
 const NameScreen = () => {
   const { handleNamePress } = useUserUpdateActions();
@@ -18,7 +19,7 @@ const NameScreen = () => {
   });
 
   return (
-    <View style={{ flex: 1, paddingHorizontal: 20 }}>
+    <Screen statusBarStyle="dark-content"><View style={{ flex: 1, paddingHorizontal: 20 }}>
       <CustomHeader showBackIcon centerComponent={<Text style={{ fontSize: 14 }}>Name</Text>} />
       <Formik
         initialValues={{ firstName: '' }}
@@ -61,7 +62,7 @@ const NameScreen = () => {
           </View>
         )}
       </Formik>
-    </View>
+    </View></Screen>
   );
 };
 

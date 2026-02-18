@@ -30,6 +30,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { setTokensAndQueryId } from '../../../store/auth/userSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import Screen from '../../../components/Screen';
 
 const privacyPolicyInfo = [
   {
@@ -431,7 +432,7 @@ const CreateUnlockPinScreen = () => {
   };
 
   return (
-    <ScrollView
+    <Screen statusBarStyle="dark-content"><ScrollView
       className="flex-1"
       contentContainerStyle={{
         flexGrow: 1,
@@ -535,7 +536,7 @@ const CreateUnlockPinScreen = () => {
           </View>
         </BottomSheet>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

@@ -30,6 +30,7 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import Screen from '../../../components/Screen';
 
 const AddReview = ({ route }: any) => {
   const [lastMedia, setLastMedia] = useState<string | null>(null);
@@ -129,7 +130,7 @@ const AddReview = ({ route }: any) => {
   }, []);
 
   return (
-    <>
+    <Screen statusBarStyle="dark-content"><>
       <View className="flex-1 justify-between">
         {isFocused && device ? (
           <Camera
@@ -295,7 +296,7 @@ const AddReview = ({ route }: any) => {
           </View>
         </View>
       </View>
-    </>
+    </></Screen>
   );
 };
 

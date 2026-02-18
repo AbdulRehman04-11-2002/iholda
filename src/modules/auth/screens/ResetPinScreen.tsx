@@ -15,6 +15,7 @@ import { parseApiError } from '../../../utils/helpers';
 import { useResetPinCodeFromCodeMutation } from '../../../services/auth/auth.mutation';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
+import Screen from '../../../components/Screen';
 
 const ResetPinScreen = () => {
   const { params } = useRoute<RouteProp<AuthStackParamList, 'ResetPin'>>();
@@ -41,7 +42,7 @@ const ResetPinScreen = () => {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="flex-1 bg-blue justify-center px-7">
         {/* <KeyboardAvoidingView behavior="position"> */}
         <View style={{ gap: 50 }}>
@@ -74,7 +75,7 @@ const ResetPinScreen = () => {
         {/* </KeyboardAvoidingView> */}
         <ErrorModal errorText={parseApiError(error)} />
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

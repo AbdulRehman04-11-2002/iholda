@@ -7,7 +7,6 @@ import {
   Image,
   TextInput,
   FlatList,
-  StatusBar,
   ActivityIndicator,
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
@@ -16,6 +15,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/checkoutslice';
 import { RootState } from '../../../store/store';
 import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
+import Screen from '../../../components/Screen';
 
 const DeliverySelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -124,9 +124,8 @@ const DeliverySelectScreen = () => {
   );
 
   return (
-    <View className="flex-1 bg-white">
-      <StatusBar barStyle="dark-content" backgroundColor="white" />
-
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full">
         <TouchableOpacity
@@ -191,7 +190,8 @@ const DeliverySelectScreen = () => {
           <Text className="text-white text-center font-bold">Confirm Selection</Text>
         </TouchableOpacity>
       </View>
-    </View>
+      </View>
+    </Screen>
   );
 };
 

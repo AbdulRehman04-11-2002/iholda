@@ -4,6 +4,7 @@ import {useMemo, useState} from 'react';
 import {View, Text, ScrollView, TouchableOpacity} from 'react-native';
 import {RadioButton} from 'react-native-radio-buttons-group';
 import {height} from '../../../utils/helpers';
+import Screen from '../../../components/Screen';
 
 export const LanguageScreen = ({navigation}: any) => {
   const isSmallScreen = height < 700;
@@ -31,7 +32,7 @@ export const LanguageScreen = ({navigation}: any) => {
   const [selectedId, setSelectedId] = useState('1');
 
   return (
-    <ScrollView
+    <Screen statusBarStyle="dark-content"><ScrollView
       contentContainerStyle={{flexGrow: 1}}
       showsVerticalScrollIndicator={false}>
       <View className="flex-1 px-6">
@@ -72,6 +73,6 @@ export const LanguageScreen = ({navigation}: any) => {
           </View>
         </View>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

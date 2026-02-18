@@ -5,6 +5,7 @@ import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet
 import Icons from '../../../components/Icons';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Screen from '../../../components/Screen';
 
 // Locale configuration for the Calendar
 LocaleConfig.locales['en'] = {
@@ -88,7 +89,7 @@ const Earning = ({ navigation }: any) => {
   };
 
   return (
-    <BottomSheetModalProvider>
+    <Screen statusBarStyle="dark-content"><BottomSheetModalProvider>
       <View className="flex-1 bg-white">
         <View className="px-5 py-4">
           <CustomHeader
@@ -251,7 +252,7 @@ const Earning = ({ navigation }: any) => {
           </BottomSheetModal>
         </View>
       </View>
-    </BottomSheetModalProvider>
+    </BottomSheetModalProvider></Screen>
   );
 };
 

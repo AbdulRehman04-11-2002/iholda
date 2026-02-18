@@ -6,6 +6,7 @@ import * as Yup from 'yup';
 import { height } from '../../../utils/helpers';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
+import Screen from '../../../components/Screen';
 
 const validationSchema = Yup.object().shape({
   oldPassword: Yup.string()
@@ -31,7 +32,7 @@ export const ChangePinScreen = () => {
     confirmPassword: '',
   };
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-6">
         <CustomHeader
           showBackIcon
@@ -96,6 +97,6 @@ export const ChangePinScreen = () => {
           )}
         </Formik>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

@@ -12,6 +12,7 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import { useSelector } from 'react-redux';
 import socketService from '../../../services/client/Socket';
 import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
+import Screen from '../../../components/Screen';
 
 const buttonText = [
   {
@@ -85,7 +86,7 @@ const Sales = ({ navigation }: any) => {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="flex-1 bg-white">
         {/* Header */}
         <View className="px-[20px] py-[24px]">
@@ -296,7 +297,7 @@ const Sales = ({ navigation }: any) => {
           )}
         </View>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

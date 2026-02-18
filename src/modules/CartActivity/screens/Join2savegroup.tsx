@@ -10,6 +10,7 @@ import { useJoinToSaveGroupsForVariantQuery } from '../../../services/products/p
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useJoinToSaveGroupMutation } from '../../../services/products/products.mutation';
+import Screen from '../../../components/Screen';
 
 interface Group {
   id: string;
@@ -112,73 +113,77 @@ const Join2SaveGroupScreen = () => {
 
   if (isLoading || joinToSaveMutation.isPending) {
     return (
-      <View className="flex-1 justify-center items-center bg-white">
-        <ActivityIndicator size="large" color="#10b981" />
-      </View>
+      <Screen background="white" statusBarStyle="dark-content">
+        <View className="flex-1 justify-center items-center bg-white">
+          <ActivityIndicator size="large" color="#10b981" />
+        </View>
+      </Screen>
     );
   }
 
   return (
-    <View className="flex-1 bg-white p-3">
-      <View className="flex-row items-center mb-4">
-        <TouchableOpacity className="absolute left-0 z-10" onPress={handleGoBack}>
-          <View className="flex-row items-center">
-            <Icon name="chevron-left" size={30} color="black" />
-            <Text>Back</Text>
-          </View>
-        </TouchableOpacity>
-        <View className="flex-1 items-center">
-          <Text className="text-xl font-bold">Join2Save</Text>
-        </View>
-      </View>
-
-      <View className="flex-row mb-4 mx-4">
-        <Text className="text-lg">Groups</Text>
-        <View className="flex-1" />
-        <Text className="text-lg text-gray-500">Action</Text>
-      </View>
-
-      {groups?.length === 0 ? (
-        <View className="flex-1 justify-center items-center">
-          <Text className="text-lg text-gray-500">No groups available</Text>
-        </View>
-      ) : (
-        <ScrollView>
-          {groups.map(group => (
-            <View
-              key={group.id}
-              className="flex-row items-center bg-green-100 rounded-lg px-2 p-3 mb-4"
-            >
-              <View className="flex-row mr-4">
-                {group.profileUrls.map((photo, idx) => (
-                  <Image
-                    key={idx}
-                    source={photo}
-                    className="w-10 h-10 rounded-full -ml-2"
-                    style={{ borderWidth: 2, borderColor: 'white' }}
-                  />
-                ))}
-              </View>
-              <Text className="flex-1">
-                {group?.profiles}/{group?.totalSlots}
-              </Text>
-              <TouchableOpacity
-                onPress={() =>
-                  group?.userIds?.includes(currentUserId)
-                    ? handleViewGroup(group.id)
-                    : handleJoinGroup(group.id, shopId)
-                }
-                className="bg-green-600 px-4 py-2 rounded-lg"
-              >
-                <Text className="text-white">
-                  {group?.userIds?.includes(currentUserId) ? 'View' : 'Join'}
-                </Text>
-              </TouchableOpacity>
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white p-3">
+        <View className="flex-row items-center mb-4">
+          <TouchableOpacity className="absolute left-0 z-10" onPress={handleGoBack}>
+            <View className="flex-row items-center">
+              <Icon name="chevron-left" size={30} color="black" />
+              <Text>Back</Text>
             </View>
-          ))}
-        </ScrollView>
-      )}
-    </View>
+          </TouchableOpacity>
+          <View className="flex-1 items-center">
+            <Text className="text-xl font-bold">Join2Save</Text>
+          </View>
+        </View>
+
+        <View className="flex-row mb-4 mx-4">
+          <Text className="text-lg">Groups</Text>
+          <View className="flex-1" />
+          <Text className="text-lg text-gray-500">Action</Text>
+        </View>
+
+        {groups?.length === 0 ? (
+          <View className="flex-1 justify-center items-center">
+            <Text className="text-lg text-gray-500">No groups available</Text>
+          </View>
+        ) : (
+          <ScrollView>
+            {groups.map(group => (
+              <View
+                key={group.id}
+                className="flex-row items-center bg-green-100 rounded-lg px-2 p-3 mb-4"
+              >
+                <View className="flex-row mr-4">
+                  {group.profileUrls.map((photo, idx) => (
+                    <Image
+                      key={idx}
+                      source={photo}
+                      className="w-10 h-10 rounded-full -ml-2"
+                      style={{ borderWidth: 2, borderColor: 'white' }}
+                    />
+                  ))}
+                </View>
+                <Text className="flex-1">
+                  {group?.profiles}/{group?.totalSlots}
+                </Text>
+                <TouchableOpacity
+                  onPress={() =>
+                    group?.userIds?.includes(currentUserId)
+                      ? handleViewGroup(group.id)
+                      : handleJoinGroup(group.id, shopId)
+                  }
+                  className="bg-green-600 px-4 py-2 rounded-lg"
+                >
+                  <Text className="text-white">
+                    {group?.userIds?.includes(currentUserId) ? 'View' : 'Join'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </ScrollView>
+        )}
+      </View>
+    </Screen>
   );
 };
 

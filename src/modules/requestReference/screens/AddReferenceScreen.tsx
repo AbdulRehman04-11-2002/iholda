@@ -7,6 +7,7 @@ import {useRequestReferenceAction} from '../hooks/useRequestReferenceActions';
 import {useSelector} from 'react-redux';
 import {useEffect} from 'react';
 import React from 'react';
+import Screen from '../../../components/Screen';
 
 export const AddReferenceScreen = React.memo(() => {
   const {
@@ -31,7 +32,7 @@ export const AddReferenceScreen = React.memo(() => {
   }, []);
 
   return (
-    <View className="px-6 flex-1">
+    <Screen statusBarStyle="dark-content"><View className="px-6 flex-1">
       <Header
         showBackIcon
         centerComponent={
@@ -62,6 +63,6 @@ export const AddReferenceScreen = React.memo(() => {
           onEndReachedThreshold={0.3}
         />
       )}
-    </View>
+    </View></Screen>
   );
 });

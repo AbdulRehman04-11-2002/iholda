@@ -10,6 +10,7 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import { toast } from 'sonner-native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserUpdateActions } from '../hooks/useUserUpdateActions';
+import Screen from '../../../components/Screen';
 
 function isValidURL(str: string): boolean {
   if (!str) return false;
@@ -160,7 +161,7 @@ export const SocialMediaScreen = () => {
   };
 
   return (
-    <View className="px-6">
+    <Screen statusBarStyle="dark-content"><View className="px-6">
       <CustomHeader
         showBackIcon
         centerComponent={<Text style={{ fontSize: 16, fontWeight: '500' }}>Add Social media</Text>}
@@ -245,6 +246,6 @@ export const SocialMediaScreen = () => {
           );
         })}
       </View>
-    </View>
+    </View></Screen>
   );
 };

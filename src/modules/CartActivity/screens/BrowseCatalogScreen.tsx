@@ -18,6 +18,7 @@ import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
 import { useProductsInfiniteQuery } from '../../../services/products/products.query';
+import Screen from '../../../components/Screen';
 
 const BrowseCatalogScreen = () => {
   const navigation = useNavigation();
@@ -137,71 +138,73 @@ const BrowseCatalogScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-gray-100">
-      {/* Header */}
-      <View className="flex-row justify-between items-center p-4">
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="close" size={24} color="black" />
-        </TouchableOpacity>
-        <Text className="text-base font-medium">Browse Catalog</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')}>
-          <CartBagIcon size={34} textOffsetY={3} />
-        </TouchableOpacity>
-      </View>
+    <Screen background="#f3f4f6" statusBarStyle="dark-content">
+      <View className="flex-1 bg-gray-100">
+        {/* Header */}
+        <View className="flex-row justify-between items-center p-4">
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Ionicons name="close" size={24} color="black" />
+          </TouchableOpacity>
+          <Text className="text-base font-medium">Browse Catalog</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')}>
+            <CartBagIcon size={34} textOffsetY={3} />
+          </TouchableOpacity>
+        </View>
 
-      {/* Search Bar */}
-      <View className="px-8 mb-6">
-        <View className="flex-row items-center bg-gray-200 rounded-full px-6">
-          <Feather name="search" size={20} color="gray" />
-          <TextInput
-            placeholder="Search products..."
-            className="ml-2 flex-1 text-gray-800"
-            placeholderTextColor="gray"
-            value={searchInput}
-            onChangeText={handleSearch}
-          />
-          {searchInput.length > 0 && (
-            <TouchableOpacity onPress={clearSearch}>
-              <Ionicons name="close-circle" size={20} color="gray" />
-            </TouchableOpacity>
+        {/* Search Bar */}
+        <View className="px-8 mb-6">
+          <View className="flex-row items-center bg-gray-200 rounded-full px-6">
+            <Feather name="search" size={20} color="gray" />
+            <TextInput
+              placeholder="Search products..."
+              className="ml-2 flex-1 text-gray-800"
+              placeholderTextColor="gray"
+              value={searchInput}
+              onChangeText={handleSearch}
+            />
+            {searchInput.length > 0 && (
+              <TouchableOpacity onPress={clearSearch}>
+                <Ionicons name="close-circle" size={20} color="gray" />
+              </TouchableOpacity>
+            )}
+          </View>
+          {isLoading && searchQuery !== '' && (
+            <Text className="text-xs text-gray-500 mt-1 ml-2">Searching...</Text>
           )}
         </View>
-        {isLoading && searchQuery !== '' && (
-          <Text className="text-xs text-gray-500 mt-1 ml-2">Searching...</Text>
+
+        {/* Product Grid */}
+        {isError ? (
+          renderProductsError()
+        ) : (
+          <FlatList
+            data={products}
+            renderItem={renderItem}
+            keyExtractor={item => item._id}
+            numColumns={2}
+            columnWrapperStyle={{ justifyContent: 'space-between', paddingHorizontal: 16 }}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20, flexGrow: 1 }}
+            onEndReached={() => {
+              if (hasNextPage && !isFetchingNextPage) {
+                fetchNextPage();
+              }
+            }}
+            onEndReachedThreshold={0.5}
+            ListFooterComponent={
+              isFetchingNextPage ? (
+                <View className="py-4 items-center">
+                  <ActivityIndicator size="small" color="#006400" />
+                </View>
+              ) : null
+            }
+            refreshing={isLoading && !isFetchingNextPage && searchQuery === ''}
+            onRefresh={refetch}
+            ListEmptyComponent={renderEmptyList}
+          />
         )}
       </View>
-
-      {/* Product Grid */}
-      {isError ? (
-        renderProductsError()
-      ) : (
-        <FlatList
-          data={products}
-          renderItem={renderItem}
-          keyExtractor={item => item._id}
-          numColumns={2}
-          columnWrapperStyle={{ justifyContent: 'space-between', paddingHorizontal: 16 }}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20, flexGrow: 1 }}
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) {
-              fetchNextPage();
-            }
-          }}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            isFetchingNextPage ? (
-              <View className="py-4 items-center">
-                <ActivityIndicator size="small" color="#006400" />
-              </View>
-            ) : null
-          }
-          refreshing={isLoading && !isFetchingNextPage && searchQuery === ''}
-          onRefresh={refetch}
-          ListEmptyComponent={renderEmptyList}
-        />
-      )}
-    </View>
+    </Screen>
   );
 };
 

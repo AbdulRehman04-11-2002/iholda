@@ -13,6 +13,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import SelectItemList from '../components/SelectItemList';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
+import Screen from '../../../components/Screen';
 
 type Product = any; // keep as any since your API shape is dynamic
 
@@ -111,7 +112,7 @@ const SelectItems = ({ navigation, route }: any) => {
   );
 
   return (
-    <View style={styles.screen}>
+    <Screen statusBarStyle="dark-content"><View style={styles.screen}>
       <View style={styles.headerWrap}>
         <CustomHeader
           showBackIcon
@@ -221,7 +222,7 @@ const SelectItems = ({ navigation, route }: any) => {
           </View>
         </View>
       )}
-    </View>
+    </View></Screen>
   );
 };
 

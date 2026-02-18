@@ -2,6 +2,7 @@ import React from 'react';
 import {ActivityIndicator, View} from 'react-native';
 import {WebView} from 'react-native-webview';
 import colors from '../../../theme/colors';
+import Screen from '../../../components/Screen';
 
 export default function PrivacyPolicy() {
   const IndicatorLoadingView = () => {
@@ -12,12 +13,12 @@ export default function PrivacyPolicy() {
     );
   };
   return (
-    <View className="bg-blue flex-1">
+    <Screen statusBarStyle="dark-content"><View className="bg-blue flex-1">
       <WebView
         renderLoading={IndicatorLoadingView}
         startInLoadingState={true}
         source={{uri: 'https://www.iholda.com/privacy-policy'}}
       />
-    </View>
+    </View></Screen>
   );
 }

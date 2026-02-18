@@ -17,6 +17,7 @@ import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice'
 import { clearStoredTokens, setStoredTokens } from '../../../services/client/authToken';
 import { API_BASE_URL } from '../../../services/client/baseUrl';
 import { useSetReferralCodeMutation } from '../../../services/auth/auth.mutation';
+import Screen from '../../../components/Screen';
 
 const EnterReferralCodeScreen = ({ route }: any) => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -144,7 +145,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
   const imageUri = userImage.userImage || getImageLink(userInfo.user?.photo?.mediaId);
 
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
       <View className="flex-1 bg-blue px-7 justify-evenly pt-14">
         <Text className={text({ type: 'm18', class: 'text-white text-center mb-8' })}>
           Referral code
@@ -199,7 +200,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
           buttonTitle="CLOSE"
         />
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

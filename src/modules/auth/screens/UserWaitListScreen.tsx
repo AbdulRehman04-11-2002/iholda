@@ -10,6 +10,7 @@ import { text } from '../../../theme/text';
 import { horizontalScale, verticalScale, moderateScale } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useWaitingNumberQuery } from '../../../services/auth/auth.query';
+import Screen from '../../../components/Screen';
 
 const UserWaitListScreen = ({ route }) => {
   const { accessToken } = route.params;
@@ -19,7 +20,7 @@ const UserWaitListScreen = ({ route }) => {
   const copyToClipboard = (value: string) => Clipboard.setString(value);
 
   return (
-    <View className="pt-10 bg-petrol flex-1 px-7">
+    <Screen statusBarStyle="dark-content"><View className="pt-10 bg-petrol flex-1 px-7">
       <ScrollView showsVerticalScrollIndicator={false}>
         <View className="flex-1 justify-evenly pb-10">
           <View
@@ -153,7 +154,7 @@ const UserWaitListScreen = ({ route }) => {
           </View>
         </View>
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

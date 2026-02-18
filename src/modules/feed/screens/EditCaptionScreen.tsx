@@ -17,6 +17,7 @@ import { CustomReferenceButton } from '../../requestReference/components/CustomR
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useEditPostCaptionMutation } from '../../../services/feed/feed.mutation';
+import Screen from '../../../components/Screen';
 
 const EditPostCaptionScreen = ({ route }) => {
   const navigation = useNavigation();
@@ -44,7 +45,7 @@ const EditPostCaptionScreen = ({ route }) => {
   };
 
   return (
-    <ScrollView className="flex-1 bg-black" contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView className="flex-1 bg-black" contentContainerStyle={{ flexGrow: 1 }}>
       <TouchableOpacity className="absolute top-4 left-4 z-50" onPress={() => navigation.goBack()}>
         <Icons.ArrowLeftIcon color={'white'} />
       </TouchableOpacity>
@@ -77,7 +78,7 @@ const EditPostCaptionScreen = ({ route }) => {
         title="Save"
         onPress={handleSavePress}
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

@@ -9,6 +9,7 @@ import Icons from '../../../components/Icons';
 import Button from '../../../components/Button';
 import { toast } from 'sonner-native';
 import { useReportPostMutation } from '../../../services/feed/feed.mutation';
+import Screen from '../../../components/Screen';
 
 export default function ReportPost({ navigation, route }: any) {
   const isSmallScreen = height < 700;
@@ -80,7 +81,7 @@ export default function ReportPost({ navigation, route }: any) {
   };
 
   return (
-    <ScrollView
+    <Screen statusBarStyle="dark-content"><ScrollView
       contentContainerStyle={{ flexGrow: 1, backgroundColor: 'white' }}
       showsVerticalScrollIndicator={false}
     >
@@ -144,6 +145,6 @@ export default function ReportPost({ navigation, route }: any) {
           </View>
         </View>
       </View>
-    </ScrollView>
+    </ScrollView></Screen>
   );
 }

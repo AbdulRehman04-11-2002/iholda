@@ -17,6 +17,7 @@ import { tokensSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
 import { Image as ImageCompressor } from 'react-native-compressor';
 import { useVerifySelfieMutation } from '../../../services/references/references.mutation';
+import Screen from '../../../components/Screen';
 
 const SelfieTakenScreen = ({ navigation }: any) => {
   const [cameraPermission, setCameraPermission] = useState<boolean>(false);
@@ -92,16 +93,16 @@ const SelfieTakenScreen = ({ navigation }: any) => {
     }
   };
 
-  if (device == null) return <Text>Loading...</Text>;
+  if (device == null) return <Screen statusBarStyle="dark-content"><Text>Loading...</Text></Screen>;
   if (!cameraPermission)
     return (
-      <View className="flex-1 bg-black justify-center items-center flex-row">
+      <Screen statusBarStyle="dark-content"><View className="flex-1 bg-black justify-center items-center flex-row">
         <Text className="text-white text-2xl">Camera permission is required</Text>
-      </View>
+      </View></Screen>
     );
 
   return (
-    <View className="flex-1 bg-black py-6 px-1.5">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-black py-6 px-1.5">
       <View className="flex-1 rounded-3xl border border-white">
         {!photo && (
           <TouchableOpacity className="p-6 z-10" onPress={() => navigation.goBack()}>
@@ -158,7 +159,7 @@ const SelfieTakenScreen = ({ navigation }: any) => {
         btnText1="Close"
         isSingleBtn={true}
       />
-    </View>
+    </View></Screen>
   );
 };
 

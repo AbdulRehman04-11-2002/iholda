@@ -21,6 +21,7 @@ import Icons from '../../../components/Icons';
 import InlineVoiceRecorder from '../components/InlineVoiceRecorder';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import Screen from '../../../components/Screen';
 const selectChatPagination = (state: RootState) => ({
   currentPage: state.chat.chats.currentPage,
   totalPages: state.chat.chats.totalPages,
@@ -144,28 +145,47 @@ const ProfileScreen = ({ route }: any) => {
 
   if (currentUserQuery.isLoading && !data?.data?.user) {
     return (
-      <View className="flex-1 items-center justify-center bg-white" style={{ paddingBottom: 72 }}>
-        <SearchingSvg width={stateIllustrationWidth} label="Loading profile..." />
-      </View>
+      <Screen
+        background="white"
+        topInset="none"
+        statusBarStyle="light-content"
+        statusBarBackgroundColor="transparent"
+      >
+        <View className="flex-1 items-center justify-center bg-white" style={{ paddingBottom: 72 }}>
+          <SearchingSvg width={stateIllustrationWidth} label="Loading profile..." />
+        </View>
+      </Screen>
     );
   }
 
   if ((currentUserQuery.isError || !data?.data?.user) && !currentUserQuery.isFetching) {
     return (
-      <View className="flex-1 items-center justify-center bg-white px-6" style={{ paddingBottom: 72 }}>
-        <NoItemsFoundSvg width={stateIllustrationWidth} label="Unable to load profile" />
-        <TouchableOpacity
-          className="mt-5 px-4 py-2 bg-gray-200 rounded-full"
-          onPress={() => refetch()}
-        >
-          <Text>Retry</Text>
-        </TouchableOpacity>
-      </View>
+      <Screen
+        background="white"
+        topInset="none"
+        statusBarStyle="light-content"
+        statusBarBackgroundColor="transparent"
+      >
+        <View className="flex-1 items-center justify-center bg-white px-6" style={{ paddingBottom: 72 }}>
+          <NoItemsFoundSvg width={stateIllustrationWidth} label="Unable to load profile" />
+          <TouchableOpacity
+            className="mt-5 px-4 py-2 bg-gray-200 rounded-full"
+            onPress={() => refetch()}
+          >
+            <Text>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </Screen>
     );
   }
 
   return (
-    <View className="flex-1 bg-white">
+    <Screen
+      background="white"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
       <Animated.FlatList
         numColumns={4}
         ref={flatListRef}
@@ -233,7 +253,7 @@ const ProfileScreen = ({ route }: any) => {
           )}
         </View>
       )}
-    </View>
+    </Screen>
   );
 };
 

@@ -32,6 +32,7 @@ import { uploadFile } from '../../../services/client/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
 import { useCreatePostMutation } from '../../../services/profile/profile.mutation';
 import { getApiErrorMessage } from '../../../services/client/error';
+import Screen from '../../../components/Screen';
 
 const formatTime = (totalSeconds: number) => {
   const minutes = Math.floor(totalSeconds / 60);
@@ -373,7 +374,7 @@ export const SlideRecordScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'black' }}>
+    <Screen statusBarStyle="dark-content"><View style={{ flex: 1, backgroundColor: 'black' }}>
       <View className="flex-1 bg-black">
         <View
           style={{ marginTop: 20, flex: 1 }}
@@ -460,6 +461,6 @@ export const SlideRecordScreen = ({ navigation }: any) => {
           )}
         </View>
       </View>
-    </View>
+    </View></Screen>
   );
 };

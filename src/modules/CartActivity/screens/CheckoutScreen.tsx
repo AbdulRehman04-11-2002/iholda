@@ -46,6 +46,7 @@ import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
 import SuccessOrderModal from '../components/SuccessOrderModal';
 import { liveSocketGateway } from '../../moments/live/transport/liveSocketGateway';
+import Screen from '../../../components/Screen';
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -639,246 +640,246 @@ const CheckoutScreen = ({ route }) => {
   );
 
   return (
-    <View className="flex-1 bg-white">
-      <SuccessOrderModal
-        visible={successModalVisible}
-        onClose={handleSuccessClose}
-        user={{ user: { userName: username } }}
-      />
-      <MessageModal
-        visible={messageModal}
-        onClose={messageModalClose}
-        setMessageModalNo={setMessageModalNo}
-      />
-      <AppModal
-        visible={pendingRemoval !== null}
-        setVisible={value => {
-          if (!value) setPendingRemoval(null);
-        }}
-        btn1Txt="Cancel"
-        btn2Txt="Remove"
-        text="Do you want to remove this item?"
-        onPressBtn1={() => setPendingRemoval(null)}
-        onPressBtn2={() => {
-          if (!pendingRemoval) return;
-          if (pendingRemoval.type === 'directPurchase') {
-            dispatch(removeDirectPurchaseItem(pendingRemoval.index));
-            toast.success('Item removed');
-            if (directPurchaseItems.length <= 1) {
-              navigation.goBack();
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
+        <SuccessOrderModal
+          visible={successModalVisible}
+          onClose={handleSuccessClose}
+          user={{ user: { userName: username } }}
+        />
+        <MessageModal
+          visible={messageModal}
+          onClose={messageModalClose}
+          setMessageModalNo={setMessageModalNo}
+        />
+        <AppModal
+          visible={pendingRemoval !== null}
+          setVisible={value => {
+            if (!value) setPendingRemoval(null);
+          }}
+          btn1Txt="Cancel"
+          btn2Txt="Remove"
+          text="Do you want to remove this item?"
+          onPressBtn1={() => setPendingRemoval(null)}
+          onPressBtn2={() => {
+            if (!pendingRemoval) return;
+            if (pendingRemoval.type === 'directPurchase') {
+              dispatch(removeDirectPurchaseItem(pendingRemoval.index));
+              toast.success('Item removed');
+              if (directPurchaseItems.length <= 1) {
+                navigation.goBack();
+              }
+            } else {
+              dispatch(
+                pendingRemoval.source === 'sellLive'
+                  ? removeFromLiveCart({
+                      productId: pendingRemoval.productId,
+                      variantId: pendingRemoval.variantId,
+                    })
+                  : removeFromCart({
+                      productId: pendingRemoval.productId,
+                      variantId: pendingRemoval.variantId,
+                    })
+              );
+              toast.success('Item removed');
+              if (selectedCartItems.length <= 1) {
+                navigation.goBack();
+              }
             }
-          } else {
-            dispatch(
-              pendingRemoval.source === 'sellLive'
-                ? removeFromLiveCart({
-                    productId: pendingRemoval.productId,
-                    variantId: pendingRemoval.variantId,
-                  })
-                : removeFromCart({
-                    productId: pendingRemoval.productId,
-                    variantId: pendingRemoval.variantId,
-                  })
-            );
-            toast.success('Item removed');
-            if (selectedCartItems.length <= 1) {
-              navigation.goBack();
-            }
-          }
-          setPendingRemoval(null);
-        }}
-      />
-      <StripePaymentModal
-        visible={stripePaymentModalVisible}
-        onClose={() => setStripePaymentModalVisible(false)}
-        onSuccess={handlePlaceOrder}
-        amount={finalTotal}
-        currency="xof"
-      />
-      <PaystackPaymentModal
-        visible={paystackPaymentModalVisible}
-        onClose={() => setPaystackPaymentModalVisible(false)}
-        onSuccess={handlePlaceOrder}
-        amount={finalTotal}
-        currency="ngn"
-      />
-      {/* Header */}
-      <View className="flex-row items-center p-4 border-b border-gray-200">
-        {/* Left side - Back with icon */}
-        <View className="flex-row items-center">
-          <TouchableOpacity onPress={() => navigation.goBack()} className="flex-row items-center">
-            <Icon name="chevron-left" size={24} color="#000" />
-            <Text className="ml-1">Back</Text>
-          </TouchableOpacity>
+            setPendingRemoval(null);
+          }}
+        />
+        <StripePaymentModal
+          visible={stripePaymentModalVisible}
+          onClose={() => setStripePaymentModalVisible(false)}
+          onSuccess={handlePlaceOrder}
+          amount={finalTotal}
+          currency="xof"
+        />
+        <PaystackPaymentModal
+          visible={paystackPaymentModalVisible}
+          onClose={() => setPaystackPaymentModalVisible(false)}
+          onSuccess={handlePlaceOrder}
+          amount={finalTotal}
+          currency="ngn"
+        />
+        {/* Header */}
+        <View className="flex-row items-center p-4 border-b border-gray-200">
+          {/* Left side - Back with icon */}
+          <View className="flex-row items-center">
+            <TouchableOpacity onPress={() => navigation.goBack()} className="flex-row items-center">
+              <Icon name="chevron-left" size={24} color="#000" />
+              <Text className="ml-1">Back</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Center - Checkout title */}
+          <View className="flex-1 flex-row justify-center">
+            <Text className="text-xl font-bold">Checkout</Text>
+          </View>
+
+          {/* Right side - Empty view for balance */}
+          <View style={{ width: 60 }}></View>
         </View>
 
-        {/* Center - Checkout title */}
-        <View className="flex-1 flex-row justify-center">
-          <Text className="text-xl font-bold">Checkout</Text>
-        </View>
+        <ScrollView className="flex-1">
+          {/* Products */}
+          <View className="p-4">
+            {productsToShow.length > 0 ? (
+              productsToShow.map((item, index) => renderProduct(item, index))
+            ) : (
+              <View className="p-8 items-center">
+                <Text className="text-lg text-gray-500">No items to checkout</Text>
+              </View>
+            )}
+          </View>
 
-        {/* Right side - Empty view for balance */}
-        <View style={{ width: 60 }}></View>
-      </View>
+          {/* Only show the rest if we have products */}
+          {productsToShow.length > 0 && (
+            <>
+              <View className="p-4 border-t border-gray-200">
+                <Text className="font-semibold mb-3">Delivery method:</Text>
+                <View className="flex-row items-center justify-between mb-2">
+                  <View className="flex-row items-center">
+                    <Text className="ml-2">Standard Delivery (1-3 days)</Text>
+                  </View>
+                  <RadioButton
+                    selected={deliveryFee === 0}
+                    onSelect={() => dispatch(setDeliveryFee(0))}
+                  />
+                </View>
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center">
+                    <Text className="ml-2">Express Delivery (Same day)</Text>
+                  </View>
+                  <RadioButton
+                    selected={deliveryFee === 1000}
+                    onSelect={() => dispatch(setDeliveryFee(1000))}
+                  />
+                </View>
+              </View>
+              {/* Delivery Address */}
+              <TouchableOpacity
+                onPress={() => navigation.navigate('DeliverySelectScreen')}
+                className="p-4 border-t border-gray-200"
+              >
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="font-semibold">Delivery to:</Text>
+                  <View className="flex-row items-center">
+                    <Text className="text-blue-500">Select</Text>
+                    <Icon name="chevron-right" size={20} className="mt-[1px]" />
+                  </View>
+                </View>
+                <Text className="text-gray-600">{selectedUserDisplayName}</Text>
+              </TouchableOpacity>
 
-      <ScrollView className="flex-1">
-        {/* Products */}
-        <View className="p-4">
-          {productsToShow.length > 0 ? (
-            productsToShow.map((item, index) => renderProduct(item, index))
-          ) : (
-            <View className="p-8 items-center">
-              <Text className="text-lg text-gray-500">No items to checkout</Text>
-            </View>
+              {/* Delivery method options */}
+              <TouchableOpacity
+                onPress={() => {
+                  if (!isDeliveringToAnotherUser) navigation.navigate('DeliveryAddressScreen');
+                }}
+                disabled={isDeliveringToAnotherUser}
+                className="p-4 border-t border-gray-200"
+              >
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="font-semibold">Delivery Address</Text>
+                  <View className="flex-row items-center">
+                    <Text className="text-blue-500">
+                      {isDeliveringToAnotherUser ? 'Auto' : 'Select'}
+                    </Text>
+                    <Icon name="chevron-right" size={20} className="mt-[1px]" />
+                  </View>
+                </View>
+                <Text className="text-gray-600">{deliveryAddressDisplay}</Text>
+              </TouchableOpacity>
+
+              {/* Payment Method */}
+              <TouchableOpacity
+                onPress={() => navigation.navigate('PaymentSelectScreen')}
+                className="p-4 border-t border-gray-200"
+              >
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="font-semibold">Payment method</Text>
+                  <View className="flex-row items-center">
+                    <Text className="text-blue-500">Select</Text>
+                    <Icon name="chevron-right" size={20} className="mt-[1px]" />
+                  </View>
+                </View>
+                <Text className="text-gray-600">{paymentMethodLabel}</Text>
+              </TouchableOpacity>
+
+              {/* Discount Code */}
+              <View className="p-4 border-t border-gray-200">
+                <View className="flex-row justify-between">
+                  <TextInput
+                    className="border border-gray-300 rounded-lg p-3 bg-gray-300 px-8 w-max"
+                    placeholderTextColor={'black'}
+                    placeholder="Discount code"
+                    value={discountCodeInput}
+                    onChangeText={setDiscountCodeInput}
+                    editable={discount === 0}
+                  />
+                  <TouchableOpacity
+                    onPress={handleDiscountAction}
+                    className={`${
+                      discount > 0 ? 'bg-red-500' : 'bg-gray-600'
+                    } rounded-lg justify-center items-center px-4`}
+                  >
+                    <Text className="text-white px-2"> {discount > 0 ? 'Remove' : 'Apply'}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* Order Summary */}
+              <View className="p-4 border-t border-gray-200">
+                {unavailableItems.length > 0 && (
+                  <View className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3">
+                    <Text className="text-red-600 text-sm">
+                      Some items in this order are out of stock. Remove or update them to continue.
+                    </Text>
+                  </View>
+                )}
+                <Text className="font-semibold mb-3">Order Summary:</Text>
+                <View className="flex-row justify-between mb-2">
+                  <Text className="text-gray-600">Subtotal</Text>
+                  <Text>{subtotal.toLocaleString()} CFA</Text>
+                </View>
+                <View className="flex-row justify-between mb-2">
+                  <Text className="text-gray-600">Delivery fee</Text>
+                  <Text>{deliveryFee.toLocaleString()} CFA</Text>
+                </View>
+                {discount > 0 && (
+                  <View className="flex-row justify-between mb-2">
+                    <Text className="text-gray-600">Discount</Text>
+                    <Text className="text-green-600">-{discount.toLocaleString()} CFA</Text>
+                  </View>
+                )}
+                <View className="flex-row justify-between mt-2 pt-2 border-t border-gray-200">
+                  <Text className="font-bold">Total</Text>
+                  <Text className="font-bold text-lg">{finalTotal.toLocaleString()} CFA</Text>
+                </View>
+              </View>
+            </>
           )}
-        </View>
+        </ScrollView>
 
-        {/* Only show the rest if we have products */}
+        {/* Order Button */}
         {productsToShow.length > 0 && (
-          <>
-            <View className="p-4 border-t border-gray-200">
-              <Text className="font-semibold mb-3">Delivery method:</Text>
-              <View className="flex-row items-center justify-between mb-2">
-                <View className="flex-row items-center">
-                  <Text className="ml-2">Standard Delivery (1-3 days)</Text>
-                </View>
-                <RadioButton
-                  selected={deliveryFee === 0}
-                  onSelect={() => dispatch(setDeliveryFee(0))}
-                />
-              </View>
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center">
-                  <Text className="ml-2">Express Delivery (Same day)</Text>
-                </View>
-                <RadioButton
-                  selected={deliveryFee === 1000}
-                  onSelect={() => dispatch(setDeliveryFee(1000))}
-                />
-              </View>
-            </View>
-            {/* Delivery Address */}
+          <View className="p-4 border-t border-gray-200">
             <TouchableOpacity
-              onPress={() => navigation.navigate('DeliverySelectScreen')}
-              className="p-4 border-t border-gray-200"
+              onPress={handleOrderNow}
+              className="bg-red-500 p-4 rounded-full"
+              disabled={isSubmitting || unavailableItems.length > 0}
+              style={{ opacity: isSubmitting || unavailableItems.length > 0 ? 0.7 : 1 }}
             >
-              <View className="flex-row justify-between items-center mb-2">
-                <Text className="font-semibold">Delivery to:</Text>
-                <View className="flex-row items-center">
-                  <Text className="text-blue-500">Select</Text>
-                  <Icon name="chevron-right" size={20} className="mt-[1px]" />
-                </View>
-              </View>
-              <Text className="text-gray-600">
-                {selectedUserDisplayName}
+              <Text className="text-white text-center font-bold">
+                {isSubmitting ? 'Processing...' : 'Order now'}
               </Text>
             </TouchableOpacity>
-
-            {/* Delivery method options */}
-            <TouchableOpacity
-              onPress={() => {
-                if (!isDeliveringToAnotherUser) navigation.navigate('DeliveryAddressScreen');
-              }}
-              disabled={isDeliveringToAnotherUser}
-              className="p-4 border-t border-gray-200"
-            >
-              <View className="flex-row justify-between items-center mb-2">
-                <Text className="font-semibold">Delivery Address</Text>
-                <View className="flex-row items-center">
-                  <Text className="text-blue-500">
-                    {isDeliveringToAnotherUser ? 'Auto' : 'Select'}
-                  </Text>
-                  <Icon name="chevron-right" size={20} className="mt-[1px]" />
-                </View>
-              </View>
-              <Text className="text-gray-600">{deliveryAddressDisplay}</Text>
-            </TouchableOpacity>
-
-            {/* Payment Method */}
-            <TouchableOpacity
-              onPress={() => navigation.navigate('PaymentSelectScreen')}
-              className="p-4 border-t border-gray-200"
-            >
-              <View className="flex-row justify-between items-center mb-2">
-                <Text className="font-semibold">Payment method</Text>
-                <View className="flex-row items-center">
-                  <Text className="text-blue-500">Select</Text>
-                  <Icon name="chevron-right" size={20} className="mt-[1px]" />
-                </View>
-              </View>
-              <Text className="text-gray-600">{paymentMethodLabel}</Text>
-            </TouchableOpacity>
-
-            {/* Discount Code */}
-            <View className="p-4 border-t border-gray-200">
-              <View className="flex-row justify-between">
-                <TextInput
-                  className="border border-gray-300 rounded-lg p-3 bg-gray-300 px-8 w-max"
-                  placeholderTextColor={'black'}
-                  placeholder="Discount code"
-                  value={discountCodeInput}
-                  onChangeText={setDiscountCodeInput}
-                  editable={discount === 0}
-                />
-                <TouchableOpacity
-                  onPress={handleDiscountAction}
-                  className={`${
-                    discount > 0 ? 'bg-red-500' : 'bg-gray-600'
-                  } rounded-lg justify-center items-center px-4`}
-                >
-                  <Text className="text-white px-2"> {discount > 0 ? 'Remove' : 'Apply'}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Order Summary */}
-            <View className="p-4 border-t border-gray-200">
-              {unavailableItems.length > 0 && (
-                <View className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3">
-                  <Text className="text-red-600 text-sm">
-                    Some items in this order are out of stock. Remove or update them to continue.
-                  </Text>
-                </View>
-              )}
-              <Text className="font-semibold mb-3">Order Summary:</Text>
-              <View className="flex-row justify-between mb-2">
-                <Text className="text-gray-600">Subtotal</Text>
-                <Text>{subtotal.toLocaleString()} CFA</Text>
-              </View>
-              <View className="flex-row justify-between mb-2">
-                <Text className="text-gray-600">Delivery fee</Text>
-                <Text>{deliveryFee.toLocaleString()} CFA</Text>
-              </View>
-              {discount > 0 && (
-                <View className="flex-row justify-between mb-2">
-                  <Text className="text-gray-600">Discount</Text>
-                  <Text className="text-green-600">-{discount.toLocaleString()} CFA</Text>
-                </View>
-              )}
-              <View className="flex-row justify-between mt-2 pt-2 border-t border-gray-200">
-                <Text className="font-bold">Total</Text>
-                <Text className="font-bold text-lg">{finalTotal.toLocaleString()} CFA</Text>
-              </View>
-            </View>
-          </>
+          </View>
         )}
-      </ScrollView>
-
-      {/* Order Button */}
-      {productsToShow.length > 0 && (
-        <View className="p-4 border-t border-gray-200">
-          <TouchableOpacity
-            onPress={handleOrderNow}
-            className="bg-red-500 p-4 rounded-full"
-            disabled={isSubmitting || unavailableItems.length > 0}
-            style={{ opacity: isSubmitting || unavailableItems.length > 0 ? 0.7 : 1 }}
-          >
-            <Text className="text-white text-center font-bold">
-              {isSubmitting ? 'Processing...' : 'Order now'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
+      </View>
+    </Screen>
   );
 };
 

@@ -37,6 +37,7 @@ import { getReviewErrorMessage } from '../../../services/client/error';
 import { createRestaurantAppLink, createRestaurantShareMessage } from '../../../utils/deepLinks';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
+import Screen from '../../../components/Screen';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { width: screenWidth } = useWindowDimensions();
@@ -187,7 +188,12 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   if (!restaurantData) {
     return (
       <BottomSheetModalProvider>
-        <View className="flex-1 bg-white">
+        <Screen
+          background="white"
+          topInset="none"
+          statusBarStyle="light-content"
+          statusBarBackgroundColor="transparent"
+        >
           <View style={{ position: 'absolute', top: top + 8, left: 30 }}>
             <Header backIconColor="#FFFF" showBackIcon />
           </View>
@@ -198,7 +204,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
               <NoItemsFoundSvg width={stateIllustrationWidth} label="Restaurant not found" />
             )}
           </View>
-        </View>
+        </Screen>
       </BottomSheetModalProvider>
     );
   }
@@ -238,7 +244,12 @@ const RestaurentDetail = ({ route, navigation }: any) => {
 
   return (
     <BottomSheetModalProvider>
-      <View className="flex-1 bg-white">
+      <Screen
+        background="white"
+        topInset="none"
+        statusBarStyle="light-content"
+        statusBarBackgroundColor="transparent"
+      >
         <Spinner visible={spinner} textContent={'Loading...'} textStyle={{ color: 'white' }} />
         <View style={{ position: 'absolute', top: top + 8, left: 30 }}>
           <Header backIconColor="#FFFF" showBackIcon />
@@ -423,7 +434,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
             </View>
           </View>
         )}
-      </View>
+      </Screen>
     </BottomSheetModalProvider>
   );
 };

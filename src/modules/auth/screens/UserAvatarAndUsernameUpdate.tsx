@@ -28,6 +28,7 @@ import { useUploadImageMutation } from '../../../services/media/media.mutation';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
 import Header from '../../../components/Header/Header';
+import Screen from '../../../components/Screen';
 
 const UserAvatarAndUsernameUpdate = () => {
   const dispatch = useAppDispatch();
@@ -139,7 +140,7 @@ const UserAvatarAndUsernameUpdate = () => {
   const isLoading = uploadImage.isPending || usernameUpdate.isPending;
 
   return (
-    <KeyboardAvoidingView
+    <Screen statusBarStyle="dark-content"><KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={{ flex: 1 }}
     >
@@ -250,7 +251,7 @@ const UserAvatarAndUsernameUpdate = () => {
 
         <ErrorModal errorText={errorMessage ? confirmMutationErrorMessage : undefined} />
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingView></Screen>
   );
 };
 

@@ -16,13 +16,14 @@ import Heart from '../../../../assets/svg/Heart.svg';
 import Share from '../../../../assets/svg/share-icon.svg';
 import Bookmark from '../../../../assets/svg/bookmark-icon.svg';
 import { useNavigation } from '@react-navigation/native';
+import Screen from '../../../components/Screen';
 
 const BusinessProfile = () => {
   const navigation :any = useNavigation()
   const [isLinked, setIsLinked] = useState(false);
   const [isUnlinked, setIsUnlinked] = useState(false);
   return (
-    <ScrollView showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><ScrollView showsVerticalScrollIndicator={false}>
       <ImageBackground
         source={require('../../../.././assets/images/resturant.png')}
         className="h-[358px]">
@@ -166,7 +167,7 @@ const BusinessProfile = () => {
         btnText2={'Unlink'}
         btnColor="#AD1717"
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

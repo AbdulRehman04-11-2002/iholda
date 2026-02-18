@@ -39,6 +39,7 @@ import { profileKeys } from '../../../services/profile/profile.keys';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
 import type { FeedPost, FeedPostByIdResponse } from '../../../types/FeedTypes';
 import type { MetForUsersItem, MetsForUsersResponse } from '../../../types/MetTypes';
+import Screen from '../../../components/Screen';
 
 const IMG_SIZE = 65;
 const SPACING = 16 * 2;
@@ -290,7 +291,7 @@ const MomentDetailView = ({ route, navigation }: any) => {
   const currentPostId: string | undefined = currentPost?._id;
 
   return (
-    <BookmarkStateProvider>
+    <Screen statusBarStyle="dark-content"><BookmarkStateProvider>
       <FeedActionsProvider
         value={{
           openPostOptions: payload => {
@@ -427,7 +428,7 @@ const MomentDetailView = ({ route, navigation }: any) => {
           />
         </>
       </FeedActionsProvider>
-    </BookmarkStateProvider>
+    </BookmarkStateProvider></Screen>
   );
 };
 

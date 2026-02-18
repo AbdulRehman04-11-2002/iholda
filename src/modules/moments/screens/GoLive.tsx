@@ -18,6 +18,7 @@ import { SOCKET_EVENTS } from '../../../services/socket/events';
 import { buildCreateStreamPayload } from '../../../services/socket/live';
 import { useCreateStreamSocket } from '../hooks/useCreateStreamSocket';
 import { useUploadImageMutation } from '../../../services/media/media.mutation';
+import Screen from '../../../components/Screen';
 
 const isHttpUrl = (uri?: string) => typeof uri === 'string' && /^https?:\/\//i.test(uri);
 const getCoverMimeType = (uri?: string) => {
@@ -161,7 +162,7 @@ const GoLive = ({ navigation, route }: any) => {
     (isSellMode && (!menuID || !hasSelectedProducts));
 
   return (
-    <View className="flex-1 bg-black">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-black">
       {hasCover ? (
         <Image source={{ uri: imageUri }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
       ) : null}
@@ -269,7 +270,7 @@ const GoLive = ({ navigation, route }: any) => {
         buttonText="Close"
         onpress={() => setEligibilityModal(false)}
       />
-    </View>
+    </View></Screen>
   );
 };
 

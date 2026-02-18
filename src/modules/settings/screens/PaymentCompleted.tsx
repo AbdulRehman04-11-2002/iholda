@@ -1,11 +1,12 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import React, { useState } from 'react';
 import PaymentCardModal from '../components/PaymentCardModal';
+import Screen from '../../../components/Screen';
 
 const PaymentCompleted = ({ navigation }: any) => {
   const [paymentCardModal, setPaymentCardModal] = useState(true);
   return (
-    <View className="flex-1 bg-white">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-white">
       <View className="flex-1 justify-center items-center">
         <Image source={require('../../../../assets/images/Tick-Button.png')} />
         <Text className="mt-[15px] text-black text-[24px]">Application sent.</Text>
@@ -31,7 +32,7 @@ const PaymentCompleted = ({ navigation }: any) => {
         desc="Your application has been sent and will be automatically accepted within few hours."
         btnText="Return"
       />
-    </View>
+    </View></Screen>
   );
 };
 

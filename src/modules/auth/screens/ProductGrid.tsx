@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList } from 'react-native';
 // import { Icon } from 'react-native-vector-icons/Icon';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import Screen from '../../../components/Screen';
 
 interface Product {
     item: any
@@ -10,7 +11,7 @@ interface Product {
 
 export const ProductCard = ({ item,setModalVisible }: Product) => {
   return (
-    <View className="w-[48%] bg-white rounded-lg mb-4 overflow-hidden">
+    <Screen statusBarStyle="dark-content"><View className="w-[48%] bg-white rounded-lg mb-4 overflow-hidden">
       {/* Product Image Container */}
       <View className="relative">
         <Image 
@@ -47,7 +48,7 @@ export const ProductCard = ({ item,setModalVisible }: Product) => {
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

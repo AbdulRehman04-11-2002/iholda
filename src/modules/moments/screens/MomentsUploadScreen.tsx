@@ -26,6 +26,7 @@ import { Restaurant } from '../../../modules/restaurants/types';
 import { locationPermission } from '../../../utils/permissions';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
+import Screen from '../../../components/Screen';
 
 const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [moments, setMoments] = useState<Restaurant[]>([]);
@@ -91,7 +92,7 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
   }, [nearbyRestaurantsQuery.data]);
 
   return (
-    <ScrollView
+    <Screen statusBarStyle="dark-content"><ScrollView
       className="bg-black px-7 pb-6 flex-1"
       contentContainerStyle={{
         paddingTop: top + 16,
@@ -175,7 +176,7 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
         onPress={navigateToRoot}
         customContainer="self-center px-10 mt-16"
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

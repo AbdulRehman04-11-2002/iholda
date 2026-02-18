@@ -11,6 +11,7 @@ import OtpPhoneConfirmationModal from '../components/OtpEmailConfirmationModal';
 import { useSignInActions } from '../hooks/useSignInActions';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
+import Screen from '../../../components/Screen';
 
 const SignInScreen = () => {
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
@@ -33,7 +34,7 @@ const SignInScreen = () => {
   } = useSignInActions();
 
   return (
-    <AppKeyboardAvoidView>
+    <Screen statusBarStyle="dark-content"><AppKeyboardAvoidView>
       <Animated.View
         className={'flex-1 bg-blue justify-center px-7 pt-10'}
         style={{ paddingTop: 40 }}>
@@ -91,7 +92,7 @@ const SignInScreen = () => {
           buttonTitle="CLOSE"
         />
       </Animated.View>
-    </AppKeyboardAvoidView>
+    </AppKeyboardAvoidView></Screen>
   );
 };
 

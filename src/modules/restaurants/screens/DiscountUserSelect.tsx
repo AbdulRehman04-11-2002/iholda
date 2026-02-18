@@ -5,13 +5,14 @@ import { text } from '../../../theme/text';
 import Header from '../../../components/Header/Header';
 import { useRecentMetsQuery } from '../../../services/met/met.query';
 import { useUpdateMetDiscountMutation } from '../../../services/met/met.mutation';
+import Screen from '../../../components/Screen';
 
 const DiscountUserSelect = ({ route, navigation }: any) => {
   const { data, isLoading } = useRecentMetsQuery();
   const { mutate } = useUpdateMetDiscountMutation();
 
   return (
-    <ScrollView style={{ backgroundColor: '#fff', paddingTop: 20, paddingHorizontal: 20 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView style={{ backgroundColor: '#fff', paddingTop: 20, paddingHorizontal: 20 }}>
       <Header showBackIcon title="Select User 2" />
 
       <View className="h-10" />
@@ -69,7 +70,7 @@ const DiscountUserSelect = ({ route, navigation }: any) => {
           </Text>
         </View>
       ) : null}
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

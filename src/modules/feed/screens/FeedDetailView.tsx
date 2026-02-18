@@ -27,6 +27,7 @@ import {
 import { feedKeys } from '../../../services/feed/feed.keys';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
 import type { FeedPost, FeedPostByIdResponse } from '../../../types/FeedTypes';
+import Screen from '../../../components/Screen';
 
 type ShareBookmarkPatch = {
   _id: string;
@@ -159,7 +160,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const currentPostId: string | undefined = post?._id;
 
   return (
-    <BookmarkStateProvider>
+    <Screen statusBarStyle="dark-content"><BookmarkStateProvider>
       <FeedActionsProvider
         value={{
           openPostOptions: payload => {
@@ -254,7 +255,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
           />
         </>
       </FeedActionsProvider>
-    </BookmarkStateProvider>
+    </BookmarkStateProvider></Screen>
   );
 };
 

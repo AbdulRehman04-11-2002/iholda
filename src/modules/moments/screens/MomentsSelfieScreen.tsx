@@ -580,7 +580,12 @@ const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } })
   };
 
   return (
-    <Screen background="black">
+    <Screen
+      background="black"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
       <KeyboardAvoid>
         <View className="flex-1 bg-black px-4" style={{ paddingBottom: sizes.bottom }}>
           <View

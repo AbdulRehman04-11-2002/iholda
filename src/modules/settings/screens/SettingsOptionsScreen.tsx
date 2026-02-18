@@ -7,6 +7,7 @@ import React from 'react';
 import BusinessCardModal from '../components/BusinessCardModal';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
+import Screen from '../../../components/Screen';
 
 export const SettingsOptionScreen = ({ navigation }: any) => {
   const { logout, isLoading } = useUserProfileActions();
@@ -17,7 +18,7 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
     setBusinessCardModal(false);
   };
   return (
-    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
       <SettingsHeader />
       <Pressable
         className="flex-row items-center bg-zinc-200 px-6 py-3 mx-6 mt-4 rounded-2xl"
@@ -88,6 +89,6 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
         btnText1="CANCEL"
         btnText2="SEE PLANS"
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

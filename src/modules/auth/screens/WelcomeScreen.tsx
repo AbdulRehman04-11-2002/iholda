@@ -7,13 +7,14 @@ import {WelcomeComments} from '../../../utils/fixtures';
 
 import {AuthStackParamList} from '../AuthStackNavigator';
 import UserCommentItem from '../components/UserCommentItem';
+import Screen from '../../../components/Screen';
 
 const WelcomeScreen = () => {
   const {top} = useSafeAreaInsets();
   const {navigate} = useAppNavigation<NavigationProp<AuthStackParamList>>();
 
   return (
-    <View className="flex-1 justify-center">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 justify-center">
       <ScrollView
         className="bg-blue px-10 py-2"
         showsVerticalScrollIndicator={false}
@@ -32,7 +33,7 @@ const WelcomeScreen = () => {
           />
         </View>
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

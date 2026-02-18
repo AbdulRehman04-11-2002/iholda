@@ -43,6 +43,7 @@ import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 import { toast } from 'sonner-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import Screen from '../../../components/Screen';
 type Categories =
   | { slug: 'all'; name: 'All' }
   | { slug: 'video'; name: 'Videos' }
@@ -680,7 +681,7 @@ const FeedMomentsSearchScreen = () => {
   const showInitialLoader = shouldShowLoader && currentTabData.length === 0;
 
   return (
-    <View className="bg-white flex-1">
+    <Screen statusBarStyle="dark-content"><View className="bg-white flex-1">
       <View className="py-[24px] px-[27px] relative flex-row items-center">
         <MaterialIcons
           name="arrow-back-ios"
@@ -785,7 +786,7 @@ const FeedMomentsSearchScreen = () => {
           />
         )}
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

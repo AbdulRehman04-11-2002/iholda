@@ -11,6 +11,7 @@ import { useRoute } from '@react-navigation/native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useAcceptOrRejectSeedRequestMutation } from '../../../services/profile/profile.mutation';
 import { useReferenceResponseMutation } from '../../../services/references/references.mutation';
+import Screen from '../../../components/Screen';
 
 export const ConfirmReferenceScreen = ({ navigation }: any) => {
   const { params }: any = useRoute();
@@ -60,7 +61,7 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View className="px-6 flex-1">
+    <Screen statusBarStyle="dark-content"><View className="px-6 flex-1">
       <CustomHeader
         showBackIcon
         centerComponent={
@@ -106,6 +107,6 @@ export const ConfirmReferenceScreen = ({ navigation }: any) => {
           </View>
         </View>
       </View>
-    </View>
+    </View></Screen>
   );
 };

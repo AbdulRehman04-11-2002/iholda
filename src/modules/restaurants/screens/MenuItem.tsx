@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { useNavigation } from '@react-navigation/native';
+import Screen from '../../../components/Screen';
 
 interface OwnProps {
   item: any;
@@ -84,7 +85,7 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
   };
 
   return (
-    <TouchableOpacity
+    <Screen statusBarStyle="dark-content"><TouchableOpacity
       activeOpacity={0.9}
       onPress={() => openProductDetails(item)}
       style={{
@@ -121,7 +122,7 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
           </Pressable>
         </View>
       </View>
-    </TouchableOpacity>
+    </TouchableOpacity></Screen>
   );
 };
 

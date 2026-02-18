@@ -27,6 +27,7 @@ import {
 } from '../../../services/profile/profile.query';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
 import { getApiErrorMessage } from '../../../services/client/error';
+import Screen from '../../../components/Screen';
 
 const FollowersScreen = ({ route, navigation }: any) => {
   const [tabIndex, setTabIndex] = useState<0 | 1 | 2>(route.params.index);
@@ -77,7 +78,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
       : suggestionsQuery.isLoading;
 
   return (
-    <View className="bg-white flex-1">
+    <Screen statusBarStyle="dark-content"><View className="bg-white flex-1">
       <View className="px-5">
         <CustomHeader
           showBackIcon
@@ -201,7 +202,7 @@ const FollowersScreen = ({ route, navigation }: any) => {
           )}
         />
       )}
-    </View>
+    </View></Screen>
   );
 };
 

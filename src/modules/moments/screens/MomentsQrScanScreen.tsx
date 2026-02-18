@@ -26,6 +26,7 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { useUserUpdateActions } from '../../settings/hooks/useUserUpdateActions';
 import { usePostMeetupFromQrMutation } from '../../../services/moments/moments.mutation';
 import { toast } from 'sonner-native';
+import Screen from '../../../components/Screen';
 
 const throttle = (func: any, delay: number) => {
   let throttling = false;
@@ -243,7 +244,7 @@ const MomentsQrScanScreen = () => {
   });
 
   return (
-    <>
+    <Screen statusBarStyle="dark-content"><>
       <ScrollView>
         <View className="bg-black px-7 pb-6">
           <Header
@@ -309,7 +310,7 @@ const MomentsQrScanScreen = () => {
         text2="Your location must be close to the other user's location. Please make sure you're nearby and try again."
         buttonCallback={() => handleErrorModalFunctionality()}
       />
-    </>
+    </></Screen>
   );
 };
 

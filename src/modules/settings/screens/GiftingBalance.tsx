@@ -6,6 +6,7 @@ import Timer from '../../../../assets/svg/timer.svg';
 import { BottomSheetModal, BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import Icons from '../../../components/Icons';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
+import Screen from '../../../components/Screen';
 
 // Locale configuration for the Calendar
 LocaleConfig.locales['en'] = {
@@ -172,7 +173,7 @@ const GiftingBalance = ({ navigation }: any) => {
     return `${day}-${monthShort}`;
   };
   return (
-    <BottomSheetModalProvider>
+    <Screen statusBarStyle="dark-content"><BottomSheetModalProvider>
       <View className="flex-1 bg-white">
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
           <View className="px-[15px]">
@@ -431,7 +432,7 @@ const GiftingBalance = ({ navigation }: any) => {
           </TouchableOpacity>
         </View>
       </View>
-    </BottomSheetModalProvider>
+    </BottomSheetModalProvider></Screen>
   );
 };
 

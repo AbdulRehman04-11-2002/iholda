@@ -2,12 +2,13 @@ import { View, Text, TouchableOpacity, Image, FlatList, StyleSheet } from 'react
 import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { getImageLink } from '../helpers/imageHelpers';
+import Screen from '../../../components/Screen';
 
 const LinkStore = ({ navigation, route }: any) => {
   const { linkedStore } = route?.params ?? [];
 
   return (
-    <View style={styles.screen}>
+    <Screen statusBarStyle="dark-content"><View style={styles.screen}>
       <View style={styles.headerWrap}>
         <CustomHeader
           showBackIcon
@@ -58,7 +59,7 @@ const LinkStore = ({ navigation, route }: any) => {
           )}
         />
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

@@ -11,6 +11,7 @@ import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { deleteReferenceUser } from '../../../store/userReference/userReferenceSlice';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { toast } from 'sonner-native';
+import Screen from '../../../components/Screen';
 
 export const BasicVerificationThreeScreen = () => {
   const { handleAddReference1, handleAddReference2, handleFinalNavigation } =
@@ -22,7 +23,7 @@ export const BasicVerificationThreeScreen = () => {
   const referenceUsers = useSelector((state: any) => state.userReference.referenceUsers);
 
   return (
-    <View className="px-6 flex-1">
+    <Screen statusBarStyle="dark-content"><View className="px-6 flex-1">
       <Header
         showBackIcon
         centerComponent={
@@ -112,6 +113,6 @@ export const BasicVerificationThreeScreen = () => {
         </View>
         <CustomReferenceButton title="Submit" onPress={handleFinalNavigation} />
       </View>
-    </View>
+    </View></Screen>
   );
 };

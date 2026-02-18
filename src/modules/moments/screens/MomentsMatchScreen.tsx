@@ -10,6 +10,7 @@ import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { MatchedUserType } from '../../../types/MomentsTypes';
 import { getImageLink } from '../helpers/imageHelpers';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
+import Screen from '../../../components/Screen';
 
 const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   // const matchedUser = useSelector(matchedUserSelector);
@@ -20,7 +21,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
   const profilePhoto = data?.data.user.photo;
 
   return (
-    <View className="flex-1 bg-black px-7">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-black px-7">
       <Header showBackIcon backIconColor="white" />
       <View className="flex-1 justify-evenly">
         <View>
@@ -61,7 +62,7 @@ const MomentsMatchScreen = ({ route }: { route?: { params: MatchedUserType } }) 
           onPress={() => matchedUser && navigate('MomentsSelfie', { ...matchedUser })}
         />
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

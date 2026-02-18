@@ -12,6 +12,7 @@ import { useDispatch } from 'react-redux';
 import { setTokensAndQueryId } from '../../../store/auth/userSlice';
 import { setStoredTokens } from '../../../services/client/authToken';
 import { useResetPinCodeConfirmMutation } from '../../../services/auth/auth.mutation';
+import Screen from '../../../components/Screen';
 
 const EnterOptScreen = ({ route }: any) => {
   const [otp, setOtp] = useState('');
@@ -85,7 +86,7 @@ const EnterOptScreen = ({ route }: any) => {
   };
 
   return (
-    <View
+    <Screen statusBarStyle="dark-content"><View
       className="flex-1 bg-blue justify-center"
       style={{ paddingHorizontal: horizontalScale(12) }}
     >
@@ -151,7 +152,7 @@ const EnterOptScreen = ({ route }: any) => {
         />
       </ScrollView>
       <ErrorModal errorText={confirmMutationErrorMessage} />
-    </View>
+    </View></Screen>
   );
 };
 

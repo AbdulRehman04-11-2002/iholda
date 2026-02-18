@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import Icon from 'react-native-vector-icons/Entypo';
 import AddUser from '../../../../assets/svg/AddUser.svg';
 import { useNavigation } from '@react-navigation/native';
+import Screen from '../../../components/Screen';
 const Join2SaveModal = ({ visible, onClose, productData, selectedVariant, joinToSaveId, join2SaveGroupData }: any) => {
 const navigation = useNavigation();
 console.log(selectedVariant, 'join2save');
@@ -21,7 +22,7 @@ console.log(selectedVariant, 'join2save');
   const peopleCount = parsePeopleCount(condition);
 
   return (
-    <Modal
+    <Screen statusBarStyle="dark-content"><Modal
       animationType="slide"
       transparent={true}
       visible={visible}
@@ -81,7 +82,7 @@ console.log(selectedVariant, 'join2save');
           </TouchableOpacity>
         </View>
       </View>
-    </Modal>
+    </Modal></Screen>
   );
 };
 

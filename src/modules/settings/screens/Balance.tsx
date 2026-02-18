@@ -5,10 +5,11 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Exclamation from '../../../../assets/svg/Exclamation.svg';
 import Cowries from '../../../../assets/svg/Cowries.svg';
 import Money from '../../../../assets/svg/Money-Icon.svg';
+import Screen from '../../../components/Screen';
 
 const Balance = ({ navigation }: any) => {
   return (
-    <View className="flex-1 bg-white">
+    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-white">
       <View className="px-[15px]">
         <CustomHeader
           leftComponent={
@@ -121,7 +122,7 @@ const Balance = ({ navigation }: any) => {
           <Text className="font-medium text-[24.5px] leading-[28.71px] text-white">Close</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

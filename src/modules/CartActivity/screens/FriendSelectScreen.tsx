@@ -7,7 +7,6 @@ import {
   Image,
   TextInput,
   FlatList,
-  StatusBar,
   ActivityIndicator,
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
@@ -15,6 +14,7 @@ import { userCommonInformationSelector } from '../../../store/auth/userSelectors
 import { useDispatch, useSelector } from 'react-redux';
 import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 import { setFriendId } from '../../../store/shopping/checkoutslice';
+import Screen from '../../../components/Screen';
 
 const FriendSelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -132,9 +132,8 @@ const FriendSelectScreen = () => {
   );
 
   return (
-    <View className="flex-1 bg-white">
-      <StatusBar barStyle="dark-content" backgroundColor="white" />
-
+    <Screen background="white" statusBarStyle="dark-content">
+      <View className="flex-1 bg-white">
       {/* Header */}
       <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full">
         <TouchableOpacity
@@ -214,7 +213,8 @@ const FriendSelectScreen = () => {
           </View>
         </>
       )}
-    </View>
+      </View>
+    </Screen>
   );
 };
 

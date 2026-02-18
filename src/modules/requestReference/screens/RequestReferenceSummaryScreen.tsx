@@ -10,6 +10,7 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
 import { useState } from 'react';
+import Screen from '../../../components/Screen';
 
 export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
   const userData: any = useSelector(userSelector)?.user;
@@ -33,7 +34,7 @@ export const RequestReferenceSummaryScreen = ({ navigation }: any) => {
   };
 console.log(userData.basicVerification, 'BasicVerify')
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View className="px-6">
         <CustomHeader
           showBackIcon
@@ -92,6 +93,6 @@ console.log(userData.basicVerification, 'BasicVerify')
         btnText1="CLOSE"
         isSingleBtn
       />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };

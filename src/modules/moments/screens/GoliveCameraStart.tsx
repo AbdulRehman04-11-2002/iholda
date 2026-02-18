@@ -45,6 +45,7 @@ import Icons from '../../../components/Icons';
 import CreatorErrorModal from '../components/CreatorErrorModal';
 import { toast } from 'sonner-native';
 import { useLinkedBusinessesQuery } from '../../../services/moments/moments.query';
+import Screen from '../../../components/Screen';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -297,7 +298,12 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
     }
   };
   return (
-    <View className="flex-1 bg-black">
+    <Screen
+      background="black"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
       <View className="py-8 px-5 flex-1">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -416,7 +422,7 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
           onpress2={() => setCreatorModal(false)}
         />
       </View>
-    </View>
+    </Screen>
   );
 };
 

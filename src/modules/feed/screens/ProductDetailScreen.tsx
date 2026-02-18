@@ -30,6 +30,7 @@ import { toast } from 'sonner-native';
 import CartBagIcon from '../../../components/CartBagIcon';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
+import Screen from '../../../components/Screen';
 import {
   useProductDetailQuery,
   useProductReviewsInfiniteQuery,
@@ -620,9 +621,16 @@ const ProductDetailScreen = ({ route }: any) => {
 
   if (isProductLoading) {
     return (
-      <View className="flex-1 justify-center items-center pb-16">
-        <SearchingSvg width={stateIllustrationWidth} label="Loading product..." />
-      </View>
+      <Screen
+        background="white"
+        topInset="none"
+        statusBarStyle="light-content"
+        statusBarBackgroundColor="transparent"
+      >
+        <View className="flex-1 justify-center items-center pb-16">
+          <SearchingSvg width={stateIllustrationWidth} label="Loading product..." />
+        </View>
+      </Screen>
     );
   }
 
@@ -706,7 +714,12 @@ const ProductDetailScreen = ({ route }: any) => {
   );
 
   return (
-    <View style={{ flex: 1 }}>
+    <Screen
+      background="white"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View className="flex-1 bg-white">
           {/* Main product image */}
@@ -1061,7 +1074,7 @@ const ProductDetailScreen = ({ route }: any) => {
         swipeToCloseEnabled
         doubleTapToZoomEnabled
       />
-    </View>
+    </Screen>
   );
 };
 

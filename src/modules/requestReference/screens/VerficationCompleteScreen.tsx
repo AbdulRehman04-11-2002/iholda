@@ -4,11 +4,12 @@ import Octicons from 'react-native-vector-icons/Octicons';
 import { CustomReferenceButton } from '../components/CustomReferenceButton';
 import { height } from '../../../utils/helpers';
 import { text } from '../../../theme/text';
+import Screen from '../../../components/Screen';
 
 export const VerificationCompleteScreen = ({ navigation }: any) => {
   const isSmallScreen = height < 700;
   return (
-    <View className="px-6 flex-1">
+    <Screen statusBarStyle="dark-content"><View className="px-6 flex-1">
       <Header
         showBackIcon
         centerComponent={
@@ -27,6 +28,6 @@ export const VerificationCompleteScreen = ({ navigation }: any) => {
           onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Summary' }] })}
         />
       </View>
-    </View>
+    </View></Screen>
   );
 };

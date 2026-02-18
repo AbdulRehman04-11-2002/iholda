@@ -37,6 +37,7 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import mime from 'mime';
+import Screen from '../../../components/Screen';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -306,7 +307,12 @@ const PostCameraScreen = () => {
   }, [setMediaType]);
 
   return (
-    <View style={StyleSheet.absoluteFill}>
+    <Screen
+      background="black"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
       <View className="flex-1 justify-between bg-black">
         {device && isActive ? (
           <View style={StyleSheet.absoluteFill}>
@@ -471,7 +477,7 @@ const PostCameraScreen = () => {
           </View>
         </View>
       </View>
-    </View>
+    </Screen>
   );
 };
 

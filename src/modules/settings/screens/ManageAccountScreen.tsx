@@ -1,10 +1,11 @@
 import Header from '../../../components/Header/Header';
 import {View, Text} from 'react-native';
 import {CustomSettingOption} from '../components/CustomSettingOption';
+import Screen from '../../../components/Screen';
 
 export const ManageAccountScreen = ({navigation}: any) => {
   return (
-    <View className="px-6">
+    <Screen statusBarStyle="dark-content"><View className="px-6">
       <Header
         showBackIcon
         centerComponent={
@@ -26,6 +27,6 @@ export const ManageAccountScreen = ({navigation}: any) => {
           onPress={() => navigation.navigate('DeactivateAccount')}
         />
       </View>
-    </View>
+    </View></Screen>
   );
 };

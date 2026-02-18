@@ -2,6 +2,7 @@ import { ScrollView, View } from 'react-native';
 import { Text } from 'react-native';
 import MenuItem from './MenuItem';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
+import Screen from '../../../components/Screen';
 
 interface Props {
   id: string;
@@ -14,7 +15,7 @@ const Menu = ({ id, cartBarVisible }: Props) => {
   const { data } = useRestaurantMenuQuery(id);
   const menus = data?.data?.products ?? [];
   return (
-    <View className="flex-1">
+    <Screen statusBarStyle="dark-content"><View className="flex-1">
       <ScrollView
         style={{
           backgroundColor: '#fff',
@@ -30,7 +31,7 @@ const Menu = ({ id, cartBarVisible }: Props) => {
             })}
         </View>
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

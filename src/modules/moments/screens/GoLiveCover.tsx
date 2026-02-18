@@ -34,6 +34,7 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import * as RNFS from '@dr.pogodin/react-native-fs';
+import Screen from '../../../components/Screen';
 
 const getCheckPermissionPromise = async () => {
   if (Platform.OS === 'android') {
@@ -231,7 +232,12 @@ const GoLiveCover = ({ route, navigation }: any) => {
   };
 
   return (
-    <View style={StyleSheet.absoluteFill}>
+    <Screen
+      background="black"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
       <View className="flex-1  justify-between bg-black">
         {device && isActive ? (
           <View style={StyleSheet.absoluteFill}>
@@ -381,7 +387,7 @@ const GoLiveCover = ({ route, navigation }: any) => {
           </View>
         </View>
       </View>
-    </View>
+    </Screen>
   );
 };
 

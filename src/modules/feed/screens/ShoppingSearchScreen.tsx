@@ -20,6 +20,7 @@ import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
 import colors from '../../../theme/colors';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
+import Screen from '../../../components/Screen';
 
 const ShoppingSearchScreen = () => {
   const navigation = useNavigation<any>();
@@ -133,7 +134,7 @@ const ShoppingSearchScreen = () => {
   const showInitialLoader = shouldShowLoader && shoppingData.length === 0;
 
   return (
-    <View className="bg-white flex-1">
+    <Screen statusBarStyle="dark-content"><View className="bg-white flex-1">
       <View className="bg-[#055345]">
         <View className="py-[24px] px-2 flex-row items-center">
           {/* Back */}
@@ -228,7 +229,7 @@ const ShoppingSearchScreen = () => {
           />
         )}
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

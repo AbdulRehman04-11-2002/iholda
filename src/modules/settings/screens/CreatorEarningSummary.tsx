@@ -2,10 +2,11 @@ import { View, Text, Image, TouchableOpacity } from 'react-native';
 import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import Illustration from '../../../../assets/svg/Illustration.svg'
+import Screen from '../../../components/Screen';
 
 const CreatorEarningSummary = ({ navigation }: any) => {
   return (
-    <View className="flex-1">
+    <Screen statusBarStyle="dark-content"><View className="flex-1">
       <View className="px-[20px] py-[15.5px]">
         <CustomHeader showBackIcon centerComponent={<Text className="text-base ">Earnings</Text>} />
       </View>
@@ -23,7 +24,7 @@ const CreatorEarningSummary = ({ navigation }: any) => {
           <Text className="font-bold text-white text-[12px]">Explore local restaurants</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </View></Screen>
   );
 };
 

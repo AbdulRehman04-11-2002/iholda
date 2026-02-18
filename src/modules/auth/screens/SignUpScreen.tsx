@@ -20,6 +20,7 @@ import { toast } from 'sonner-native';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Input from '../../../components/Input';
 import { useVerifyEmailBeforeRegisterMutation } from '../../../services/auth/auth.mutation';
+import Screen from '../../../components/Screen';
 
 const SignUpScreen = ({ route }: any) => {
   const { navigate, goBack } = useAppNavigation<NavigationProp<AuthStackParamList>>();
@@ -82,7 +83,7 @@ const SignUpScreen = ({ route }: any) => {
   };
 
   return (
-    <View className="pt-10 bg-blue flex-1 px-7 justify-center">
+    <Screen statusBarStyle="dark-content"><View className="pt-10 bg-blue flex-1 px-7 justify-center">
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -176,7 +177,7 @@ const SignUpScreen = ({ route }: any) => {
           </View>
         ) : null}
       </ScrollView>
-    </View>
+    </View></Screen>
   );
 };
 

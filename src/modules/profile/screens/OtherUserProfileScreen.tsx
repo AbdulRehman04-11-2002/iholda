@@ -25,6 +25,7 @@ import { useUserProfileQuery } from '../../../services/profile/profile.query';
 import InlineVoiceRecorder from '../components/InlineVoiceRecorder';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import Screen from '../../../components/Screen';
 
 const OtherUserProfileScreen = () => {
   const navigation = useNavigation();
@@ -159,10 +160,15 @@ const OtherUserProfileScreen = () => {
   return (
     <FlingGestureHandler direction={Directions.RIGHT} onHandlerStateChange={onRightFling}>
       <FlingGestureHandler direction={Directions.LEFT} onHandlerStateChange={onLeftFling}>
-        <View className="flex-1 bg-white">
+        <Screen
+          background="white"
+          topInset="none"
+          statusBarStyle="light-content"
+          statusBarBackgroundColor="transparent"
+        >
           {userNotFound ? (
             <View className="flex-1 mx-6 my-3">
-              <CustomHeader showBackIcon customTopHeight={top + 8} />
+              <CustomHeader showBackIcon useSafeTopInset />
               <View className="flex-1 items-center justify-center mx-5">
                 <NoItemsFoundSvg
                   width={stateIllustrationWidth}
@@ -250,7 +256,7 @@ const OtherUserProfileScreen = () => {
               )}
             </View>
           )}
-        </View>
+        </Screen>
       </FlingGestureHandler>
     </FlingGestureHandler>
   );

@@ -9,6 +9,7 @@ import { MomentsStackParamList } from '../MomentsStackNavigator';
 import { getImageLink } from '../helpers/imageHelpers';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 import { useCalculateDiscountQuery } from '../../../services/discount/discount.query';
+import Screen from '../../../components/Screen';
 
 const MomentsQRCodeScreen = () => {
   const [viewHeight, setViewHeight] = useState(0);
@@ -47,7 +48,7 @@ const MomentsQRCodeScreen = () => {
   }
 
   return (
-    <ScrollView className="bg-black px-7 pb-6 flex-1">
+    <Screen statusBarStyle="dark-content"><ScrollView className="bg-black px-7 pb-6 flex-1">
       <Header
         showBackIcon
         backIconColor="white"
@@ -93,7 +94,7 @@ const MomentsQRCodeScreen = () => {
         </View>
       </View>
       <View style={{ height: 20 }} />
-    </ScrollView>
+    </ScrollView></Screen>
   );
 };
 

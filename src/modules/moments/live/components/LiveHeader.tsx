@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Crown from '../../../../../assets/svg/crown.svg';
 import PlusSvg from '../../../../../assets/svg/WhiteBgPlus.svg';
 import ShoppingBag from '../../../../../assets/svg/ShoppingBag.svg';
@@ -33,12 +34,13 @@ export const LiveHeader = ({
   onFollow,
   onClose,
 }: LiveHeaderProps) => {
+  const { top } = useSafeAreaInsets();
   const participants = [...(users || []), ...(cohosts || [])].slice(0, 2);
 
   return (
     <View
       style={{
-        paddingTop: 32,
+        paddingTop: top + 8,
         paddingHorizontal: 20,
         paddingBottom: 8,
         backgroundColor: 'transparent',

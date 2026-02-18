@@ -99,3 +99,6 @@ export * from './settings/settings.api';
 export * from './settings/settings.keys';
 export * from './settings/settings.query';
 export * from './settings/settings.mutation';
+export * from './wallet/wallet.api';
+export * from './wallet/wallet.keys';
+export * from './wallet/wallet.query';

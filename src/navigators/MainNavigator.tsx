@@ -7,8 +7,6 @@ import {
 } from '@react-navigation/native-stack';
 import { userAppInit } from '../hooks/useAppInit';
 import AuthStackNavigator from '../modules/auth/AuthStackNavigator';
-import JobApplyingStackNavigator from '../modules/jobApplying/JobApplyingStackNavigator';
-import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../store/auth/userSelectors';
@@ -47,7 +45,6 @@ import FreindTreeCalculateScreen from '../modules/profile/screens/FreindTreeCalc
 import EditPostCaptionScreen from '../modules/feed/screens/EditCaptionScreen';
 import RestaurantSingleUserList from '../modules/restaurants/screens/RestaurantSingleUserListScreen';
 import MaintenanceModal from '../components/MaintenanceModal';
-import Discount from '../modules/restaurants/screens/Discount';
 import FeedMomentsSearchScreen from '../modules/feed/screens/FeedMomentsSearchScreen';
 import ShoppingSearchScreen from '../modules/feed/screens/ShoppingSearchScreen';
 import { setChannelName, setIsDeepLink, setStreamType } from '../store/golive';
@@ -393,16 +390,6 @@ export default function MainNavigator({ fcmToken, onRouteChange }: MainNavigator
             name="LeaderBoardStack"
             options={commonOptions}
             component={LeaderBoardStackNavigator}
-          />
-          <MainStack.Screen
-            name="JobPostingStack"
-            options={commonOptions}
-            component={JobPostingStackNavigator}
-          />
-          <MainStack.Screen
-            name="JopApplyingStack"
-            options={commonOptions}
-            component={JobApplyingStackNavigator}
           />
           <MainStack.Screen
             name="RequestReferenceStack"

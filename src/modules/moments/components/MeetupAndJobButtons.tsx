@@ -72,26 +72,6 @@ const MeetupAndJobButtons = ({ flow, isAbsolute = true }: Props) => {
             Go Live
           </Text>
         </Pressable>
-        {/* <Pressable
-          hitSlop={getHitSlop({ value: 20, left: 10, right: 40 })}
-          onPress={() => {
-            if (flow === 'meetup') {
-              navigate('JobPostingStack');
-            }
-
-            if (flow === 'post') {
-              goBack();
-              navigate('JobPostingStack');
-            }
-          }}>
-          <Text
-            className={text({
-              type: 'r15',
-              class: flow === 'job' ? 'text-black' : 'text-black-o-40',
-            })}>
-            Job
-          </Text>
-        </Pressable> */}
       </View>
     </View>
   );

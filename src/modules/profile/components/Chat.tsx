@@ -339,7 +339,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
           {activeProgress.map((e: progressState) => (
             <View key={e.id} style={styles.progressItem}>
               <CircularProgress
-                value={e.progress}
+                value={Math.round(e.progress)}
                 inActiveStrokeColor={'#ffff'}
                 inActiveStrokeOpacity={1}
                 progressValueColor={'#fff'}

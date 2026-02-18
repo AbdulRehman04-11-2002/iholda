@@ -11,6 +11,11 @@ export type progressState = {
 
 const progressInitialState: progressState[] = [];
 
+const normalizeProgress = (progress: number): number => {
+  if (!Number.isFinite(progress)) return 0;
+  return Math.max(0, Math.min(100, Math.round(progress)));
+};
+
 const modalSlice = createSlice({
   name: 'chatProgress',
   initialState: progressInitialState,
@@ -21,7 +26,8 @@ const modalSlice = createSlice({
     updateProgress: (state, action: PayloadAction<{ progress: number; id: any }>) => {
       const index = state.findIndex(e => e.id === action.payload.id);
       if (index < 0) return;
-      state[index].progress = action.payload.progress;
+      const nextProgress = normalizeProgress(action.payload.progress);
+      state[index].progress = Math.max(state[index].progress, nextProgress);
     },
     completeProgress: (state, action: PayloadAction<{ id: any }>) => {
       console.log();

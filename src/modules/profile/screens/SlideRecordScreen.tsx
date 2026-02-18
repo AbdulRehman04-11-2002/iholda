@@ -253,14 +253,18 @@ export const SlideRecordScreen = ({ navigation }: any) => {
     navigation.goBack();
 
     try {
+      let compressionProgress = 0;
+
       // Compress video first
       const result = await VideoCompressor.compress(
         recordedVideo,
         { compressionMethod: 'auto' },
         cProgress => {
           // Compression takes first 40% of the total progress
-          const progress = Math.min(40, cProgress * 40);
-          dispatch(updateProgress({ id, progress }));
+          const normalizedCompression = Math.max(0, Math.min(1, Number(cProgress) || 0));
+          const progress = Math.round(normalizedCompression * 40);
+          compressionProgress = Math.max(compressionProgress, progress);
+          dispatch(updateProgress({ id, progress: compressionProgress }));
         }
       );
 
@@ -353,7 +357,8 @@ export const SlideRecordScreen = ({ navigation }: any) => {
         id,
         (postId, uploadProgress) => {
           // Network upload takes remaining 55% of the total progress
-          const totalProgress = 45 + uploadProgress * 0.55;
+          const normalizedUpload = Math.max(0, Math.min(100, Number(uploadProgress) || 0));
+          const totalProgress = Math.round(45 + normalizedUpload * 0.55);
           dispatch(
             updateProgress({
               id: postId,

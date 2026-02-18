@@ -108,6 +108,8 @@ const UnifiedLiveScreenContent = ({
             likeCount={state.likeCount || 0}
             isViewer={state.isViewer}
             followed={state.followed}
+            channelName={state.channelName}
+            liveSellerId={hostIdForCatalog ? String(hostIdForCatalog) : null}
             onFollow={handleFollowHost}
             onClose={handleClose}
           />
@@ -135,6 +137,7 @@ const UnifiedLiveScreenContent = ({
         }
         activity={
           <LiveActivityPanel
+            mode={mode}
             activities={state.activities}
             isViewer={state.isViewer}
             emojiEvents={state.emojiEvents}

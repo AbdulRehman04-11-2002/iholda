@@ -11,8 +11,10 @@ import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import Comments from '../../components/Comments';
 import CommentsActivity from '../../components/CommentsActivity';
 import EmojiButton from '../../components/EmojiButton';
+import { LiveMode } from '../domain/types';
 
 type LiveActivityPanelProps = {
+  mode: LiveMode;
   activities: any[];
   isViewer: boolean;
   emojiEvents: Array<{ emoji: string; userId?: string; at: number }>;
@@ -33,6 +35,7 @@ const emojiButtons = [
 const ACTIVITY_PANEL_WIDTH = SCREEN_WIDTH * (2 / 3);
 
 export const LiveActivityPanel = ({
+  mode,
   activities,
   isViewer,
   emojiEvents,
@@ -122,6 +125,8 @@ export const LiveActivityPanel = ({
     </View>
   );
 
+  const showEmoji = mode === 'casual';
+
   return (
     <View pointerEvents="box-none">
       <View style={styles.panel}>
@@ -155,7 +160,7 @@ export const LiveActivityPanel = ({
         />
       </View>
 
-      {isViewer ? emojiControls : emojiReplayRail}
+      {showEmoji ? (isViewer ? emojiControls : emojiReplayRail) : null}
     </View>
   );
 };

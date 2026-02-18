@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View, Image, FlatList, ActivityIndicator } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
-import Entypo from 'react-native-vector-icons/Entypo';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Modal from 'react-native-modal';
@@ -44,7 +43,7 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
   const products = data?.pages.flatMap(page => page.data) || [];
 
   // Handle adding to cart
-  const handleAddToCart = item => {
+  const handleAddToCart = useCallback((item: any) => {
     if (!channelName || !liveSellerId) {
       toast.error('Live order session is unavailable');
       return;
@@ -82,7 +81,7 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
     } else {
       toast.error('Cannot add to cart', { description: 'Product variant not available' });
     }
-  };
+  }, [channelName, dispatch, liveSellerId]);
 
   // Clear search
   const clearSearch = useCallback(() => {
@@ -91,49 +90,52 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
   }, []);
 
   // Render product item
-  const renderItem = useCallback(({ item }) => {
-    const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
-    const imageUri = item.image || 'https://picsum.photos/200';
-    const price = variant ? variant.price : '0';
+  const renderItem = useCallback(
+    ({ item }) => {
+      const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
+      const imageUri = item.image || 'https://picsum.photos/200';
+      const price = variant ? variant.price : '0';
 
-    return (
-      <TouchableOpacity
-        style={{
-          width: ItemWidth,
-        }}
-        className="rounded-[15px] border-2 border-[#0000001a]"
-      >
-        <Image
-          source={{ uri: imageUri }}
-          style={{ height: ItemWidth, width: ItemWidth, borderRadius: 15 }}
-          resizeMode="cover"
-        />
-        <View
+      return (
+        <TouchableOpacity
           style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            width: '100%',
-            paddingHorizontal: SPACING / 2,
-            alignContent: 'center',
-            alignItems: 'center',
-            paddingVertical: SPACING / 2,
+            width: ItemWidth,
           }}
+          className="rounded-[15px] border-2 border-[#0000001a]"
         >
-          <View>
-            <Text className="text-black font-[200] text-[10px]" numberOfLines={1}>
-              {item.name}
-            </Text>
-            <Text style={{ color: '#000', fontWeight: 'bold', marginTop: SPACING / 2 }}>
-              {typeof price === 'number' ? `${price} CFA` : price}
-            </Text>
+          <Image
+            source={{ uri: imageUri }}
+            style={{ height: ItemWidth, width: ItemWidth, borderRadius: 15 }}
+            resizeMode="cover"
+          />
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              width: '100%',
+              paddingHorizontal: SPACING / 2,
+              alignContent: 'center',
+              alignItems: 'center',
+              paddingVertical: SPACING / 2,
+            }}
+          >
+            <View>
+              <Text className="text-black font-[200] text-[10px]" numberOfLines={1}>
+                {item.name}
+              </Text>
+              <Text style={{ color: '#000', fontWeight: 'bold', marginTop: SPACING / 2 }}>
+                {typeof price === 'number' ? `${price} CFA` : price}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={() => handleAddToCart(item)}>
+              <AntDesign name="pluscircle" size={30} color="black" />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity onPress={() => handleAddToCart(item)}>
-            <AntDesign name="pluscircle" size={30} color="black" />
-          </TouchableOpacity>
-        </View>
-      </TouchableOpacity>
-    );
-  }, []);
+        </TouchableOpacity>
+      );
+    },
+    [ItemWidth, SPACING, handleAddToCart]
+  );
 
   // Render empty list component
   const renderEmptyList = () => {

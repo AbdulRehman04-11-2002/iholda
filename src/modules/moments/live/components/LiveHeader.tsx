@@ -1,11 +1,14 @@
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Crown from '../../../../../assets/svg/crown.svg';
 import PlusSvg from '../../../../../assets/svg/WhiteBgPlus.svg';
-import ShoppingBag from '../../../../../assets/svg/ShoppingBag.svg';
 import Union from '../../../../../assets/svg/Union.svg';
+import CartBagIcon from '../../../../components/CartBagIcon';
 import Icons from '../../../../components/Icons';
+import type { RootState } from '../../../../store/store';
 
 import { LiveMode } from '../domain/types';
 
@@ -18,6 +21,8 @@ type LiveHeaderProps = {
   likeCount: number;
   isViewer: boolean;
   followed: boolean;
+  channelName?: string | null;
+  liveSellerId?: string | null;
   onFollow: () => void;
   onClose: () => void;
 };
@@ -31,11 +36,16 @@ export const LiveHeader = ({
   likeCount,
   isViewer,
   followed,
+  channelName,
+  liveSellerId,
   onFollow,
   onClose,
 }: LiveHeaderProps) => {
   const { top } = useSafeAreaInsets();
+  const navigation = useNavigation<any>();
+  const liveCartCount = useSelector((state: RootState) => state.shoppingSlice.live.totalQuantity);
   const participants = [...(users || []), ...(cohosts || [])].slice(0, 2);
+  const showSellLiveCart = mode === 'sell' && isViewer;
 
   return (
     <View
@@ -47,55 +57,70 @@ export const LiveHeader = ({
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View
-          style={{
-            minWidth: 120,
-            height: 36,
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            borderWidth: 1,
-            borderColor: '#FFFFFF',
-            borderRadius: 29,
-            paddingHorizontal: 6,
-            backgroundColor: '#000000',
-            flexShrink: 1,
-            marginRight: 8,
-          }}
-        >
-          <View>
-            <Image
-              source={host?.photo ? { uri: host.photo } : undefined}
-              style={{ width: 29, height: 29, borderRadius: 14.5, backgroundColor: '#3f3f46' }}
-            />
-            {isViewer && !followed ? (
-              <View style={{ position: 'absolute', bottom: -8, left: '30%' }}>
-                <PlusSvg />
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1, marginRight: 8 }}>
+          <View
+            style={{
+              minWidth: 120,
+              height: 36,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              borderWidth: 1,
+              borderColor: '#FFFFFF',
+              borderRadius: 29,
+              paddingHorizontal: 6,
+              backgroundColor: '#000000',
+              flexShrink: 1,
+            }}
+          >
+            <View>
+              <Image
+                source={host?.photo ? { uri: host.photo } : undefined}
+                style={{ width: 29, height: 29, borderRadius: 14.5, backgroundColor: '#3f3f46' }}
+              />
+              {isViewer && !followed ? (
+                <View style={{ position: 'absolute', bottom: -8, left: '30%' }}>
+                  <PlusSvg />
+                </View>
+              ) : null}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 6, flex: 1 }}>
+              <View style={{ marginRight: 4 }}>
+                <Crown />
               </View>
+              <Text style={{ color: '#FFFFFF', fontSize: 10 }} numberOfLines={1}>
+                {host?.userName || host?.name || (mode === 'sell' ? 'Sell Live' : 'Live')}
+              </Text>
+            </View>
+
+            {isViewer && !followed ? (
+              <TouchableOpacity
+                onPress={onFollow}
+                style={{
+                  backgroundColor: '#52C3FF',
+                  borderRadius: 24,
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  marginLeft: 6,
+                }}
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 8, fontWeight: '500' }}>Follow</Text>
+              </TouchableOpacity>
             ) : null}
           </View>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 6, flex: 1 }}>
-            <View style={{ marginRight: 4 }}>
-              <Crown />
-            </View>
-            <Text style={{ color: '#FFFFFF', fontSize: 10 }} numberOfLines={1}>
-              {host?.userName || host?.name || (mode === 'sell' ? 'Sell Live' : 'Live')}
-            </Text>
-          </View>
-
-          {isViewer && !followed ? (
+          {showSellLiveCart ? (
             <TouchableOpacity
-              onPress={onFollow}
-              style={{
-                backgroundColor: '#52C3FF',
-                borderRadius: 24,
-                paddingHorizontal: 10,
-                paddingVertical: 4,
-                marginLeft: 6,
-              }}
+              onPress={() =>
+                navigation.navigate('CheckoutScreen', {
+                  checkoutSource: 'sellLive',
+                  channelName: channelName ?? null,
+                  liveSellerId: liveSellerId ?? null,
+                })
+              }
+              style={{ marginLeft: 6 }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 8, fontWeight: '500' }}>Follow</Text>
+              <CartBagIcon count={liveCartCount} textColor={'green'} size={34} textOffsetY={3} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -133,12 +158,6 @@ export const LiveHeader = ({
           >
             <Text style={{ color: '#FFFFFF' }}>{viewerCount || 0}</Text>
           </TouchableOpacity>
-
-          {mode === 'sell' && isViewer ? (
-            <View style={{ marginLeft: 8 }}>
-              <ShoppingBag />
-            </View>
-          ) : null}
 
           <TouchableOpacity onPress={onClose} style={{ marginLeft: 8 }}>
             <Icons.CrossIcon color="#FFFFFF" />

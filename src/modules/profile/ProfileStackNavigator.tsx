@@ -3,12 +3,8 @@ import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-
-import CompletedJobDetailsScreen from './screens/CompletedJobDetailsScreen';
-import MainProfessionProfileScreen from './screens/MainProfessionProfile';
 import OtherUserProfileScreen from './screens/OtherUserProfileScreen';
 import ProfileScreen from './screens/ProfileScreen';
-import SideProfessionProfileScreen from './screens/SideProfessionProfile';
 import { SlideRecordScreen } from './screens/SlideRecordScreen';
 import Meetups from './screens/Meetups';
 import Verification from './screens/Verification';
@@ -19,9 +15,6 @@ import Community from './containers/Community';
 type ProfileStackParamList = {
   Profile: undefined;
   OtherUserProfile: undefined;
-  CompletedJobDetails: undefined;
-  MainProfessionProfile: undefined;
-  SideProfessionProfile: undefined;
   Followers: undefined;
   Meetups: undefined;
   Verification: undefined;
@@ -44,21 +37,6 @@ export default function ProfileStackNavigator() {
         options={commonOptions}
         name="OtherUserProfile"
         component={OtherUserProfileScreen}
-      />
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="MainProfessionProfile"
-        component={MainProfessionProfileScreen}
-      />
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="SideProfessionProfile"
-        component={SideProfessionProfileScreen}
-      />
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="CompletedJobDetails"
-        component={CompletedJobDetailsScreen}
       />
       <ProfileStack.Screen
         options={commonOptions}

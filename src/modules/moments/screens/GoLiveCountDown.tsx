@@ -145,40 +145,42 @@ const GoLiveCountDown = ({ navigation, route }: any) => {
   });
 
   return (
-    <Screen statusBarStyle="dark-content"><View style={styles.container}>
-      <View style={styles.topBar}>
-        <Text className={`${text({ type: 'm18' })} text-white text-center`}>Going Live</Text>
+    <Screen statusBarStyle="dark-content" background="black">
+      <View style={styles.container}>
+        <View style={styles.topBar}>
+          <Text className={`${text({ type: 'm18' })} text-white text-center`}>Going Live</Text>
+        </View>
+
+        <View style={styles.center}>
+          <Animated.View
+            style={[styles.ring, { transform: [{ scale: ringScale }], opacity: ringOpacity }]}
+          />
+
+          <View style={styles.circle}>
+            <Animated.Text style={[styles.countText, { transform: [{ scale }], opacity }]}>
+              {currentValue}
+            </Animated.Text>
+          </View>
+
+          <View style={{ height: 18 }} />
+
+          <View style={styles.subRow}>
+            <Text style={styles.subText}>Preparing your Live</Text>
+            <Animated.Text style={[styles.dot, { opacity: dots1 }]}>.</Animated.Text>
+            <Animated.Text style={[styles.dot, { opacity: dots2 }]}>.</Animated.Text>
+            <Animated.Text style={[styles.dot, { opacity: dots3 }]}>.</Animated.Text>
+          </View>
+
+          <View style={{ height: 18 }} />
+
+          <View style={styles.progressTrack}>
+            <Animated.View style={[styles.progressFill, { width: progressWidth }]} />
+          </View>
+
+          {sellLive && <Text style={styles.metaText}>Menu: {menuID ?? '—'}</Text>}
+        </View>
       </View>
-
-      <View style={styles.center}>
-        <Animated.View
-          style={[styles.ring, { transform: [{ scale: ringScale }], opacity: ringOpacity }]}
-        />
-
-        <View style={styles.circle}>
-          <Animated.Text style={[styles.countText, { transform: [{ scale }], opacity }]}>
-            {currentValue}
-          </Animated.Text>
-        </View>
-
-        <View style={{ height: 18 }} />
-
-        <View style={styles.subRow}>
-          <Text style={styles.subText}>Preparing your Live</Text>
-          <Animated.Text style={[styles.dot, { opacity: dots1 }]}>.</Animated.Text>
-          <Animated.Text style={[styles.dot, { opacity: dots2 }]}>.</Animated.Text>
-          <Animated.Text style={[styles.dot, { opacity: dots3 }]}>.</Animated.Text>
-        </View>
-
-        <View style={{ height: 18 }} />
-
-        <View style={styles.progressTrack}>
-          <Animated.View style={[styles.progressFill, { width: progressWidth }]} />
-        </View>
-
-        {sellLive && <Text style={styles.metaText}>Menu: {menuID ?? '—'}</Text>}
-      </View>
-    </View></Screen>
+    </Screen>
   );
 };
 
@@ -186,7 +188,7 @@ export default GoLiveCountDown;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
-  topBar: { paddingTop: 32, paddingHorizontal: 20, paddingBottom: 10 },
+  topBar: { paddingTop: 16, paddingHorizontal: 20 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
 
   ring: {

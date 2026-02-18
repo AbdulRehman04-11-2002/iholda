@@ -16,7 +16,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import { text } from '../../../theme/text';
-import { height, width } from '../../../utils/helpers';
 import FontAwesome6 from 'react-native-vector-icons/AntDesign';
 import {
   Camera,
@@ -90,22 +89,22 @@ const PostCameraScreen = () => {
   const [postTxt, setPostTxt] = useState('');
   const [postType, setPostType] = useState<PostTypes>('Video');
   const { navigate } = useNavigation<NavigationProp<MomentsStackParamList>>();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom, top } = useSafeAreaInsets();
   const moments = useSelector(allMomentsSelector);
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading } = usePickImageAndUpload();
-  
+
   // Simplified camera format
   const format = useCameraFormat(device, [
     { videoResolution: { width: 1280, height: 720 } },
-    { fps: 30 }
+    { fps: 30 },
   ]);
-  
+
   const hasMicrophonePermission = useMemo(
     () => microphonePermission.hasPermission,
     [microphonePermission.hasPermission]
   );
-  
+
   const {
     isRecording,
     onPressRecordButton,
@@ -116,7 +115,7 @@ const PostCameraScreen = () => {
     setMediaType,
     elapsedTime,
   } = useSelfieActions(60, device);
-  
+
   const isRecordingRef = useRef(isRecording);
   isRecordingRef.current = isRecording;
   const dispatch = useDispatch();
@@ -130,7 +129,7 @@ const PostCameraScreen = () => {
     } else {
       // When screen loses focus, deactivate camera immediately
       setIsActive(false);
-      
+
       // If recording, stop it when navigating away
       if (isRecordingRef.current && cameraRef.current) {
         try {
@@ -146,12 +145,17 @@ const PostCameraScreen = () => {
       // Clean up when this effect runs again or component unmounts
       setIsActive(false);
     };
-  }, [isFocused, cameraPermission.hasPermission, microphonePermission.hasPermission, setIsRecording]);
+  }, [
+    isFocused,
+    cameraPermission.hasPermission,
+    microphonePermission.hasPermission,
+    setIsRecording,
+  ]);
 
   // Improved camera flip handler with proper timing
   const onFlipCameraPressed = useCallback(() => {
     setIsActive(false);
-    
+
     // Wait for camera to fully deactivate
     setTimeout(() => {
       setCameraType(prevType => (prevType === 'front' ? 'back' : 'front'));
@@ -189,10 +193,10 @@ const PostCameraScreen = () => {
 
   const handleProceed = useCallback(() => {
     if (postType === 'Text' && !postTxt?.length) return;
-    
+
     // Ensure camera is deactivated before navigation
     setIsActive(false);
-    
+
     setTimeout(() => {
       setLoading(false);
       navigate('PostPreview', { postType, text: postTxt });
@@ -246,14 +250,14 @@ const PostCameraScreen = () => {
       dispatch(resetState());
       await getPermissions();
     };
-    
+
     setupCamera();
-    
+
     // Comprehensive cleanup function
     return () => {
       // Ensure camera is deactivated
       setIsActive(false);
-      
+
       // Stop recording if active
       if (isRecordingRef.current && cameraRef.current) {
         try {
@@ -263,7 +267,7 @@ const PostCameraScreen = () => {
           console.log('Error stopping recording on unmount:', error);
         }
       }
-      
+
       // Reset state
       dispatch(resetState());
     };
@@ -275,7 +279,7 @@ const PostCameraScreen = () => {
       if (nextAppState === 'background' || nextAppState === 'inactive') {
         // Deactivate camera when app goes to background
         setIsActive(false);
-        
+
         // Stop recording if active
         if (isRecordingRef.current && cameraRef.current) {
           try {
@@ -297,14 +301,17 @@ const PostCameraScreen = () => {
   }, [isFocused, setIsRecording]);
 
   // Handle post type changes
-  const handlePostTypeChange = useCallback((newType: PostTypes) => {
-    setIsActive(false);
-    setPostType(newType);
-    setMediaType(newType === 'Photo' ? 'PHOTO' : 'VIDEO');
-    
-    // Allow time for state to update before reactivating
-    setTimeout(() => setIsActive(true), 300);
-  }, [setMediaType]);
+  const handlePostTypeChange = useCallback(
+    (newType: PostTypes) => {
+      setIsActive(false);
+      setPostType(newType);
+      setMediaType(newType === 'Photo' ? 'PHOTO' : 'VIDEO');
+
+      // Allow time for state to update before reactivating
+      setTimeout(() => setIsActive(true), 300);
+    },
+    [setMediaType]
+  );
 
   return (
     <Screen
@@ -323,7 +330,7 @@ const PostCameraScreen = () => {
               photo={postType === 'Photo'}
               format={format}
               onInitialized={() => setIsInitialized(true)}
-              onError={(error) => console.error("Camera error:", error)}
+              onError={error => console.error('Camera error:', error)}
               ref={cameraRef}
               audio={hasMicrophonePermission}
               style={StyleSheet.absoluteFill}
@@ -343,7 +350,8 @@ const PostCameraScreen = () => {
         {loading && postType === 'Photo' ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
-            style={{ zIndex: 999999999999 }}>
+            style={{ zIndex: 999999999999 }}
+          >
             <ActivityIndicator color={'white'} />
             <Text className="text-white text-1 ml-2">Capturing</Text>
           </View>
@@ -352,7 +360,8 @@ const PostCameraScreen = () => {
         {pickingLoading ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
-            style={{ zIndex: 999999999999 }}>
+            style={{ zIndex: 999999999999 }}
+          >
             <ActivityIndicator color={'white'} />
           </View>
         ) : null}
@@ -360,7 +369,8 @@ const PostCameraScreen = () => {
           <>
             <View
               style={{ backgroundColor: TEXT_POST_COLOR }}
-              className={`w-full h-full z-40`}></View>
+              className={`w-full h-full z-40`}
+            ></View>
             <TextInput
               value={postTxt}
               onChangeText={setPostTxt}
@@ -380,7 +390,8 @@ const PostCameraScreen = () => {
         )}
         <View
           className={`flex-1 justify-between px-6`}
-          style={{ width: width, height: height, paddingBottom: bottom || 16 }}>
+          style={{ paddingBottom: bottom || 16, paddingTop: top }}
+        >
           <Header
             showBackIcon
             backIconColor="white"
@@ -394,7 +405,8 @@ const PostCameraScreen = () => {
                     className={text({
                       type: postTxt ? 'r14' : 'm14',
                       class: !postTxt ? 'text-black opacity-30' : 'text-white',
-                    })}>
+                    })}
+                  >
                     Next
                   </Text>
                 </Pressable>
@@ -407,19 +419,22 @@ const PostCameraScreen = () => {
                 style={{
                   alignSelf: 'center',
                   color: 'white',
-                }}>
+                }}
+              >
                 {formatTime(elapsedTime)}
               </Text>
             ) : (
               <View className="flex-row self-center" style={{ paddingLeft: 55 }}>
                 <PostCameraTabItem
                   onPress={() => handlePostTypeChange('Photo')}
-                  isActive={postType === 'Photo'}>
+                  isActive={postType === 'Photo'}
+                >
                   Photo
                 </PostCameraTabItem>
                 <PostCameraTabItem
                   onPress={() => handlePostTypeChange('Video')}
-                  isActive={postType === 'Video'}>
+                  isActive={postType === 'Video'}
+                >
                   Video
                 </PostCameraTabItem>
               </View>
@@ -438,7 +453,8 @@ const PostCameraScreen = () => {
                   if (postType === 'Photo' || postType === 'Video') {
                     onPressRecordButton();
                   }
-                }}>
+                }}
+              >
                 <View
                   className={`${
                     postType === 'Photo'
@@ -449,7 +465,8 @@ const PostCameraScreen = () => {
                     opacity: postType === 'Text' ? 0.5 : 1,
                     justifyContent: 'center',
                     alignItems: 'center',
-                  }}>
+                  }}
+                >
                   {loading && postType === 'Video' && <ActivityIndicator />}
                 </View>
               </Pressable>
@@ -461,7 +478,8 @@ const PostCameraScreen = () => {
                       borderColor: 'white',
                       borderRadius: 8,
                       overflow: 'hidden',
-                    }}>
+                    }}
+                  >
                     <Image
                       source={{ uri: lastMedia }}
                       className="w-10 h-10 border-2 border-white"

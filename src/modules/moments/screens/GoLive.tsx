@@ -156,121 +156,132 @@ const GoLive = ({ navigation, route }: any) => {
 
   const isSellMode = streamMode === 'sell';
   const disablePrimaryAction =
-    loading ||
-    isUploadingCover ||
-    !hasCover ||
-    (isSellMode && (!menuID || !hasSelectedProducts));
+    loading || isUploadingCover || !hasCover || (isSellMode && (!menuID || !hasSelectedProducts));
 
   return (
-    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-black">
-      {hasCover ? (
-        <Image source={{ uri: imageUri }} resizeMode="cover" style={StyleSheet.absoluteFillObject} />
-      ) : null}
-      <View style={styles.backgroundOverlay} />
-      <View className="py-8 px-5 flex-1">
-        <View className="flex-row items-center justify-between">
-          <Icons.CrossIcon color="#fff" onPress={() => navigation.goBack()} />
-        </View>
-        <View className="items-center w-full">
-          <View className="h-[65%] w-[70%] mt-16 overflow-hidden rounded-xl">
-            {hasCover ? (
-              <Image className="h-full w-full rounded-md" resizeMode="cover" source={{ uri: imageUri }} />
-            ) : (
-              <View className="h-full w-full rounded-md bg-black/40 items-center justify-center px-8">
-                <Text className="text-white text-center">Upload a cover image to continue.</Text>
-              </View>
-            )}
+    <Screen statusBarStyle="dark-content" topInset="none" background="black">
+      <View className="flex-1 bg-black">
+        {hasCover ? (
+          <Image
+            source={{ uri: imageUri }}
+            resizeMode="cover"
+            style={StyleSheet.absoluteFillObject}
+          />
+        ) : null}
+        <View style={styles.backgroundOverlay} />
+        <View className="py-8 px-5 flex-1">
+          <View className="flex-row items-center justify-between">
+            <Icons.CrossIcon color="#fff" onPress={() => navigation.goBack()} />
           </View>
-          <TouchableOpacity
-            onPress={openCoverPicker}
-            className="border border-gray-400 w-full mt-4 py-3 rounded-2xl items-center"
-          >
-            <Text className="text-gray-200">{hasCover ? 'Change cover' : 'Upload cover'}</Text>
-          </TouchableOpacity>
-          <View className="border border-gray-400 w-full mt-3 rounded-2xl px-4 py-2">
-            <TextInput
-              value={liveText}
-              onChangeText={setLiveText}
-              placeholder="Add a live title"
-              placeholderTextColor="#9CA3AF"
-              className="text-gray-200 text-center py-1"
-              selectionColor="#FFFFFF"
-              returnKeyType="done"
-            />
+          <View className="items-center w-full">
+            <View className="h-[65%] w-[70%] mt-16 overflow-hidden rounded-xl">
+              {hasCover ? (
+                <Image
+                  className="h-full w-full rounded-md"
+                  resizeMode="cover"
+                  source={{ uri: imageUri }}
+                />
+              ) : (
+                <View className="h-full w-full rounded-md bg-black/40 items-center justify-center px-8">
+                  <Text className="text-white text-center">Upload a cover image to continue.</Text>
+                </View>
+              )}
+            </View>
+            <TouchableOpacity
+              onPress={openCoverPicker}
+              className="border border-gray-400 w-full mt-4 py-3 rounded-2xl items-center"
+            >
+              <Text className="text-gray-200">{hasCover ? 'Change cover' : 'Upload cover'}</Text>
+            </TouchableOpacity>
+            <View className="border border-gray-400 w-full mt-3 rounded-2xl px-4 py-2">
+              <TextInput
+                value={liveText}
+                onChangeText={setLiveText}
+                placeholder="Add a live title"
+                placeholderTextColor="#9CA3AF"
+                className="text-gray-200 text-center py-1"
+                selectionColor="#FFFFFF"
+                returnKeyType="done"
+              />
+            </View>
           </View>
-        </View>
-        <View className="items-center justify-end flex-1 mb-5">
-          <TouchableOpacity
-            onPress={isSellMode ? createSellLive : createCasualLive}
-            disabled={disablePrimaryAction}
-            className={`bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center ${
-              disablePrimaryAction ? 'opacity-70' : ''
-            }`}
-          >
-            {loading || isUploadingCover ? (
-              <ActivityIndicator color="#000" />
-            ) : (
-              <>
-                <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
-                <Text className="text-[26.26px] text-black ml-[4px]">
-                  {isSellMode ? 'Sell Live' : 'Go Live'}
+          <View className="items-center justify-end flex-1 mb-5">
+            <TouchableOpacity
+              onPress={isSellMode ? createSellLive : createCasualLive}
+              disabled={disablePrimaryAction}
+              className={`bg-white h-[56px] rounded-full flex-row w-[306px] items-center justify-center ${
+                disablePrimaryAction ? 'opacity-70' : ''
+              }`}
+            >
+              {loading || isUploadingCover ? (
+                <ActivityIndicator color="#000" />
+              ) : (
+                <>
+                  <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
+                  <Text className="text-[26.26px] text-black ml-[4px]">
+                    {isSellMode ? 'Sell Live' : 'Go Live'}
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+            {!hasCover ? (
+              <Text className="text-[#ff9d9d] mt-2 text-center">
+                Cover is required before going live.
+              </Text>
+            ) : null}
+            {isSellMode && !hasSelectedProducts ? (
+              <Text className="text-[#ff9d9d] mt-2 text-center">
+                Select at least one product before starting sell live.
+              </Text>
+            ) : null}
+            {isSellMode && !menuID ? (
+              <Text className="text-[#ff9d9d] mt-2 text-center">
+                Link a store before starting sell live.
+              </Text>
+            ) : null}
+            <View className="flex-row items-center mt-1">
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+                className="px-4 py-2"
+                onPress={() => setStreamMode('casual')}
+              >
+                <Text
+                  className={`text-[18px] font-medium ${
+                    !isSellMode ? 'text-white' : 'text-[#383838]'
+                  }`}
+                >
+                  Casual
                 </Text>
-              </>
-            )}
-          </TouchableOpacity>
-          {!hasCover ? (
-            <Text className="text-[#ff9d9d] mt-2 text-center">Cover is required before going live.</Text>
-          ) : null}
-          {isSellMode && !hasSelectedProducts ? (
-            <Text className="text-[#ff9d9d] mt-2 text-center">
-              Select at least one product before starting sell live.
-            </Text>
-          ) : null}
-          {isSellMode && !menuID ? (
-            <Text className="text-[#ff9d9d] mt-2 text-center">Link a store before starting sell live.</Text>
-          ) : null}
-          <View className="flex-row items-center mt-1">
-            <TouchableOpacity
-              activeOpacity={0.7}
-              hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
-              className="px-4 py-2"
-              onPress={() => setStreamMode('casual')}
-            >
-              <Text
-                className={`text-[18px] font-medium ${
-                  !isSellMode ? 'text-white' : 'text-[#383838]'
-                }`}
+              </TouchableOpacity>
+              <View className="h-[15px] w-[2px] bg-white" />
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+                className="px-4 py-2"
+                onPress={() => setStreamMode('sell')}
               >
-                Casual
-              </Text>
-            </TouchableOpacity>
-            <View className="h-[15px] w-[2px] bg-white" />
-            <TouchableOpacity
-              activeOpacity={0.7}
-              hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
-              className="px-4 py-2"
-              onPress={() => setStreamMode('sell')}
-            >
-              <Text
-                className={`text-[18px] font-medium ${
-                  isSellMode ? 'text-white' : 'text-[#383838]'
-                }`}
-              >
-                Sell
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  className={`text-[18px] font-medium ${
+                    isSellMode ? 'text-white' : 'text-[#383838]'
+                  }`}
+                >
+                  Sell
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
+        <CreatorErrorModal
+          visible={eligibilityModal}
+          setIsVisible={setEligibilityModal}
+          heading="Notice!"
+          para={eligibilityMessage}
+          buttonText="Close"
+          onpress={() => setEligibilityModal(false)}
+        />
       </View>
-      <CreatorErrorModal
-        visible={eligibilityModal}
-        setIsVisible={setEligibilityModal}
-        heading="Notice!"
-        para={eligibilityMessage}
-        buttonText="Close"
-        onpress={() => setEligibilityModal(false)}
-      />
-    </View></Screen>
+    </Screen>
   );
 };
 

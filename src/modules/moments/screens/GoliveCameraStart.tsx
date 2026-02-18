@@ -300,11 +300,10 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
   return (
     <Screen
       background="black"
-      topInset="none"
       statusBarStyle="light-content"
       statusBarBackgroundColor="transparent"
     >
-      <View className="py-8 px-5 flex-1">
+      <View className="py-5 px-5 flex-1">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icons.ArrowLeftIcon color={'#fff'} />
@@ -324,7 +323,9 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
             </TouchableOpacity>
             <View className="min-h-[100px] rounded-xl w-[75%] bg-[#2e2e2e] py-2 px-4">
               <View className="flex-row items-center justify-between">
-                <Text className="text-[#8a8a8a]">{isSellMode ? 'Selling title' : 'Live Title'}</Text>
+                <Text className="text-[#8a8a8a]">
+                  {isSellMode ? 'Selling title' : 'Live Title'}
+                </Text>
                 <TouchableOpacity onPress={() => setIsLiveText(true)}>
                   <Text className="text-white -tracking-tight">Edit</Text>
                 </TouchableOpacity>
@@ -373,7 +374,11 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
                 setActiveButton('Casual');
               }}
             >
-              <Text className={`text-[18px] font-medium ${activeButton === 'Casual' ? 'text-white' : 'text-[#383838]'}`}>
+              <Text
+                className={`text-[18px] font-medium ${
+                  activeButton === 'Casual' ? 'text-white' : 'text-[#383838]'
+                }`}
+              >
                 Casual
               </Text>
             </TouchableOpacity>
@@ -391,7 +396,11 @@ const GoliveCameraStart = ({ navigation, route }: any) => {
                 void getAllLinkedSTore();
               }}
             >
-              <Text className={`text-[18px] font-medium ${activeButton === 'Sell' ? 'text-white' : 'text-[#383838]'}`}>
+              <Text
+                className={`text-[18px] font-medium ${
+                  activeButton === 'Sell' ? 'text-white' : 'text-[#383838]'
+                }`}
+              >
                 Sell
               </Text>
             </TouchableOpacity>

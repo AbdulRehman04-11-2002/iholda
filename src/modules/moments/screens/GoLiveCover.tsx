@@ -85,9 +85,8 @@ const GoLiveCover = ({ route, navigation }: any) => {
   const [isActive, setIsActive] = useState<boolean>(true);
   const [lastMedia, setLastMedia] = useState<string | null>(null);
   const [postTxt, setPostTxt] = useState('');
-  const [postType, setPostType] = useState<PostTypes>('Photo');
   const isFocused = useIsFocused();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom, top } = useSafeAreaInsets();
   const device = useCameraDevice(cameraType);
   const { pickImage, pickedImage, pickingLoading, setPickedImage } = usePickImageAndUpload();
   console.log('🚀 ~ GoLiveCover ~ pickImage:', pickImage);
@@ -137,20 +136,6 @@ const GoLiveCover = ({ route, navigation }: any) => {
       console.error('Error retrieving the last media from gallery:', error);
     }
   };
-
-  //   const handleProceed = useCallback(() => {
-  //     if (postType === 'Text' && !postTxt?.length) return;
-  //     setTimeout(() => {
-  //       setLoading(false);
-  //       navigate('PostPreview', { postType, text: postTxt });
-  //     }, 100);
-  //   }, [navigate, postTxt, postType, setLoading]);
-
-  //   useEffect(() => {
-  //     if (!moments?.length || renderCount.current === 1) return;
-
-  //     handleProceed();
-  //   }, [moments, handleProceed]);
 
   useEffect(() => {
     if (!pickedImage) return;
@@ -271,7 +256,7 @@ const GoLiveCover = ({ route, navigation }: any) => {
             )}
           </View>
         )}
-        {loading && postType === 'Photo' ? (
+        {loading ? (
           <View
             className="absolute h-full w-full items-center justify-center flex-row"
             style={{ zIndex: 999999999999 }}
@@ -289,51 +274,15 @@ const GoLiveCover = ({ route, navigation }: any) => {
             <ActivityIndicator color={'white'} />
           </View>
         ) : null}
-        {postType === 'Text' && (
-          <>
-            <View
-              style={{ backgroundColor: TEXT_POST_COLOR }}
-              className={`w-full h-full z-40`}
-            ></View>
-            <TextInput
-              value={postTxt}
-              onChangeText={setPostTxt}
-              style={{
-                position: 'absolute',
-                top: '35%',
-                zIndex: 9999,
-                fontSize: 19,
-                alignSelf: 'center',
-                color: 'black',
-                textAlign: 'center',
-              }}
-              placeholder="Type something"
-              cursorColor="black"
-            />
-          </>
-        )}
         <View
           className={`flex-1 justify-between px-6 py-6`}
-          style={{ width: width, height: height, paddingBottom: bottom || 16 }}
+          style={{ width: width, height: height, paddingBottom: bottom || 16, paddingTop: top }}
         >
           <Header
             backIconColor="white"
             onPressRight={onFlipCameraPressed}
             rightComponent={
-              postType !== 'Text' ? (
-                <FontAwesome6 style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />
-              ) : (
-                <Pressable>
-                  <Text
-                    className={text({
-                      type: postTxt ? 'r14' : 'm14',
-                      class: !postTxt ? 'text-black opacity-30' : 'text-white',
-                    })}
-                  >
-                    Next
-                  </Text>
-                </Pressable>
-              )
+              <FontAwesome6 style={{ paddingTop: 3 }} name="sync" size={22} color="#fff" />
             }
           />
           <View className="mb-12">
@@ -344,26 +293,16 @@ const GoLiveCover = ({ route, navigation }: any) => {
 
               <Pressable
                 className="bg-white w-20 h-20 rounded-[40px] items-center justify-center"
-                onPress={() => {
-                  if (postType === 'Photo' || postType === 'Video') {
-                    takeShot();
-                  }
-                }}
+                onPress={takeShot}
               >
                 <View
-                  className={`${
-                    postType === 'Photo'
-                      ? 'bg-white border-[0px]'
-                      : `${isRecording ? 'bg-red-600' : 'bg-saffron'} border-[3px]`
-                  } w-16 rounded-[32px] h-16`}
+                  className={'bg-white border-[0px] w-16 rounded-[32px] h-16'}
                   style={{
-                    opacity: postType === 'Text' ? 0.5 : 1,
+                    opacity: 1,
                     justifyContent: 'center',
                     alignItems: 'center',
                   }}
-                >
-                  {loading && postType === 'Video' && <ActivityIndicator />}
-                </View>
+                ></View>
               </Pressable>
               <TouchableOpacity onPress={() => pickImage('photo')} className="items-center">
                 {lastMedia && (

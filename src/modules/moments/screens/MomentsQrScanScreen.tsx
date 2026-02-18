@@ -244,8 +244,8 @@ const MomentsQrScanScreen = () => {
   });
 
   return (
-    <Screen statusBarStyle="dark-content"><>
-      <ScrollView>
+    <Screen background="black" statusBarStyle="light-content">
+      <ScrollView className="bg-white">
         <View className="bg-black px-7 pb-6">
           <Header
             showBackIcon
@@ -310,7 +310,7 @@ const MomentsQrScanScreen = () => {
         text2="Your location must be close to the other user's location. Please make sure you're nearby and try again."
         buttonCallback={() => handleErrorModalFunctionality()}
       />
-    </></Screen>
+    </Screen>
   );
 };
 

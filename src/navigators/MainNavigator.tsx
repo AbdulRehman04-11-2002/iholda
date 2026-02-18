@@ -8,7 +8,6 @@ import {
 import { userAppInit } from '../hooks/useAppInit';
 import AuthStackNavigator from '../modules/auth/AuthStackNavigator';
 import JobApplyingStackNavigator from '../modules/jobApplying/JobApplyingStackNavigator';
-import AssignedJobStackNavigator from '../modules/jobDashboard/AssignedJobStackNavigator';
 import JobPostingStackNavigator from '../modules/jobposting/JobPostingStackNavigator';
 import MomentsStackNavigator from '../modules/moments/MomentsStackNavigator';
 import { useDispatch, useSelector } from 'react-redux';
@@ -404,11 +403,6 @@ export default function MainNavigator({ fcmToken, onRouteChange }: MainNavigator
             name="JopApplyingStack"
             options={commonOptions}
             component={JobApplyingStackNavigator}
-          />
-          <MainStack.Screen
-            name="AssignedJobStack"
-            options={commonOptions}
-            component={AssignedJobStackNavigator}
           />
           <MainStack.Screen
             name="RequestReferenceStack"

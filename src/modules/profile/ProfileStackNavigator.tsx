@@ -3,7 +3,6 @@ import {
   createNativeStackNavigator,
   NativeStackNavigationOptions,
 } from '@react-navigation/native-stack';
-import JobDashboardStackNavigator from '../../modules/jobDashboard/JobDashboardStackNavigator';
 
 import CompletedJobDetailsScreen from './screens/CompletedJobDetailsScreen';
 import MainProfessionProfileScreen from './screens/MainProfessionProfile';
@@ -20,9 +19,6 @@ import Community from './containers/Community';
 type ProfileStackParamList = {
   Profile: undefined;
   OtherUserProfile: undefined;
-  JobDashboardStack: {
-    screen?: 'JobDashboard' | 'PostedJob';
-  };
   CompletedJobDetails: undefined;
   MainProfessionProfile: undefined;
   SideProfessionProfile: undefined;
@@ -63,11 +59,6 @@ export default function ProfileStackNavigator() {
         options={commonOptions}
         name="CompletedJobDetails"
         component={CompletedJobDetailsScreen}
-      />
-      <ProfileStack.Screen
-        options={commonOptions}
-        name="JobDashboardStack"
-        component={JobDashboardStackNavigator}
       />
       <ProfileStack.Screen
         options={commonOptions}

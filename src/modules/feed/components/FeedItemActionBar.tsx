@@ -1,4 +1,4 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Icons from '../../../components/Icons';
 import { text } from '../../../theme/text';
 import { getHitSlop } from '../../../utils/helpers';
@@ -37,13 +37,13 @@ const FeedItemActionBar = ({
   bottomOffset = 24,
 }: FeedItemActionBarProps) => (
   <View
-    className="absolute right-4 z-30 w-9"
+    className="absolute right-4 z-30 w-10"
     style={{
       bottom: bottomOffset,
     }}
   >
     <TouchableOpacity className="mb-7 items-center" onPress={onPressLike} hitSlop={getHitSlop({})}>
-      <View className="w-8 h-8 items-center justify-center">
+      <View className="w-9 h-9 items-center justify-center">
         {liked ? (
           <Feather name="heart" color={'red'} size={30} />
         ) : (
@@ -59,7 +59,7 @@ const FeedItemActionBar = ({
       onPress={onPressComment}
       hitSlop={getHitSlop({})}
     >
-      <View className="w-8 h-8 items-center justify-center">
+      <View className="w-9 h-9 items-center justify-center">
         <Icons.CommentIcon />
       </View>
       <Text className={text({ type: 'r10', class: 'text-white text-center mt-1 w-8' })}>
@@ -67,7 +67,7 @@ const FeedItemActionBar = ({
       </Text>
     </TouchableOpacity>
     <TouchableOpacity className="mb-7 items-center" onPress={onPressShare} hitSlop={getHitSlop({})}>
-      <View className="w-8 h-8 items-center justify-center">
+      <View className="w-9 h-9 items-center justify-center">
         <Icons.ShareIcon />
       </View>
       <Text className={text({ type: 'r10', class: 'text-white text-center mt-1 w-8' })}>
@@ -79,7 +79,7 @@ const FeedItemActionBar = ({
       onPress={onPressBookmark}
       hitSlop={getHitSlop({})}
     >
-      <View className="w-8 h-8 items-center justify-center">
+      <View className="w-9 h-9 items-center justify-center">
         <Icons.BookmarkIcon fill={bookmarked ? '#30b7ff' : 'white'} />
       </View>
       <Text className={text({ type: 'r10', class: 'text-white text-center mt-1 w-8' })}>
@@ -91,7 +91,7 @@ const FeedItemActionBar = ({
       onPress={onPressPostOpts}
       hitSlop={getHitSlop({})}
     >
-      <View className="w-8 h-8 items-center justify-center">
+      <View className="w-9 h-9 items-center justify-center">
         <Feather name="dots-three-horizontal" color={'white'} size={30} />
       </View>
     </TouchableOpacity>

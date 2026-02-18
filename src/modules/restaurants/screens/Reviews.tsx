@@ -67,9 +67,8 @@ export default function Reviews({ id = '' }) {
   }, [ratingsPayload]);
 
   return (
-    <Screen statusBarStyle="dark-content"><View className="px-2">
-      <Text className={text({ type: 'b18', class: 'pl-1 pt-5' })}>Sort reviews by</Text>
-
+    <View className="px-2 py-6">
+      <Text className={text({ type: 'b18', class: 'pl-1' })}>Sort reviews by</Text>
       <View className="flex-row mt-4 pl-1">
         <FlatList
           data={reviewsTypes}
@@ -279,6 +278,6 @@ export default function Reviews({ id = '' }) {
           </Modal>
         </View>
       )}
-    </View></Screen>
+    </View>
   );
 }

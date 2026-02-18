@@ -15,7 +15,7 @@ const Menu = ({ id, cartBarVisible }: Props) => {
   const { data } = useRestaurantMenuQuery(id);
   const menus = data?.data?.products ?? [];
   return (
-    <Screen statusBarStyle="dark-content"><View className="flex-1">
+    <View className="flex-1">
       <ScrollView
         style={{
           backgroundColor: '#fff',
@@ -31,7 +31,7 @@ const Menu = ({ id, cartBarVisible }: Props) => {
             })}
         </View>
       </ScrollView>
-    </View></Screen>
+    </View>
   );
 };
 

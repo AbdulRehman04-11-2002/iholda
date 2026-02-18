@@ -61,8 +61,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
           item,
         });
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const unlinkedTheBusiness = async () => {
@@ -76,8 +75,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
       if (response?.statusCode === 200) {
         goBack();
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const discountNotice = () => (
@@ -149,7 +147,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
   );
 
   return (
-    <Screen statusBarStyle="dark-content"><ScrollView
+    <ScrollView
       style={{
         backgroundColor: '#f9f9f9',
         paddingTop: 20,
@@ -402,7 +400,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
         btnText2={'Unlink'}
         btnColor="#AD1717"
       />
-    </ScrollView></Screen>
+    </ScrollView>
   );
 };
 

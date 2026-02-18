@@ -33,9 +33,9 @@ const SearchBusiness = ({ navigation }: any) => {
   }, [data]);
 
   return (
-    <Screen statusBarStyle="dark-content"><View className="py-[24px]">
+    <Screen statusBarStyle="dark-content">
       <ScrollView>
-        <View className="py-[24px] px-[27px] relative flex-row items-center">
+        <View className="py-[16px] px-[27px] relative flex-row items-center">
           <MaterialIcons
             name="arrow-back-ios"
             color="#000"
@@ -60,7 +60,7 @@ const SearchBusiness = ({ navigation }: any) => {
             <ActivityIndicator color="#30C04F" />
           </View>
         ) : (
-          <View className="pb-[26px] pt-[26px] px-[17px] flex-row justify-between flex-wrap">
+          <View className="px-[17px] flex-row justify-between flex-wrap">
             {restaurantData.length ? (
               restaurantData.map((item: any) => {
                 return (
@@ -103,7 +103,7 @@ const SearchBusiness = ({ navigation }: any) => {
           </View>
         )}
       </ScrollView>
-    </View></Screen>
+    </Screen>
   );
 };
 

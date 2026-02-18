@@ -266,15 +266,16 @@ const ActivityScreen = () => {
   return (
     <Screen background="white" statusBarStyle="dark-content">
       <View className="flex-1 bg-white px-6">
-        <Text />
         <Header
           showBackIcon
           centerComponent={
             <Text className="text-black text-30 font-bold align-center">Activity</Text>
           }
         />
-        <Text />
-        <View className="flex-row items-center content-center" style={{ width: sW, marginLeft: -24 }}>
+        <View
+          className="flex-row items-center content-center"
+          style={{ width: sW, marginLeft: -24 }}
+        >
           {TABS.map(el => {
             const isSelected = selectedTab === el;
             return (
@@ -339,258 +340,262 @@ const ActivityScreen = () => {
                 style={{ marginTop: 8 }}
                 data={notifications}
                 keyExtractor={(n, idx) => String(n?._id ?? `notification-${idx}`)}
-                refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}
+                refreshControl={
+                  <RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />
+                }
                 renderItem={({ item }) => {
-                // console.log('🚀 ~ ActivityScreen ~ item:', item);
-                return item.type === 'Met' ? (
-                  <SharedMomentActivity
-                    avatars={{
-                      user1: item?.met?.users[0]?.user?.photo,
-                      user2: item?.met?.users[1]?.user?.photo,
-                    }}
-                    onPress={() => openFeedDetail(item)}
-                    momentThumbnail={
-                      item.post?.mediaType === 'image' ? item.post?.media[0]?.mediaId : ''
-                    }
-                    title={item.title}
-                    subTitle={item.body}
-                    time={getTimeDifference(item.createdAt)}
-                    onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
-                  />
-                ) : item.type === 'Reference-Check' ? (
-                  <MultipleUsersActivity
-                    title={item.title}
-                    lastUserUsername=""
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    user1Photo={item?.sender?.photo}
-                    user2Photo={userData?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                    momentThumbnail={
-                      item?.post?.mediaType?.includes('image')
-                        ? item?.post?.media?.[0]?.mediaId
-                        : ''
-                    }
-                    onPress={() => handlePress(item)}
-                  />
-                ) : item.type === 'Invite' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Shared' ? (
-                  <CommonActivity
-                    time={getTimeDifference(item.createdAt)}
-                    title={item.title}
-                    subTitle={item.body}
-                    onPress={() => openFeedDetail(item)}
-                    postThumbnail={
-                      item?.post?.mediaType?.includes('image')
-                        ? item?.post?.media?.[0]?.mediaId
-                        : ''
-                    }
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Post-Downloaded' ? (
-                  <CommonActivity
-                    time={getTimeDifference(item.createdAt)}
-                    title={item.title}
-                    subTitle={item.body}
-                    onPress={() => openFeedDetail(item)}
-                    postThumbnail={
-                      item?.post?.mediaType?.includes('image') ? item?.post?.media[0]?.mediaId : ''
-                    }
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Comment-Post' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    onPress={() => openFeedDetail(item)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Plastic-Deposit' ||
-                  item.type === 'Verification' ||
-                  item.type === 'Like-Post' ||
-                  item.type === 'Amount-Withdrawn' ||
-                  item.type === 'Reward_CP' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Like-Met' ? (
-                  <MultipleUsersActivity
-                    onPress={() => openFeedDetail(item)}
-                    time={getTimeDifference(item.createdAt)}
-                    user1Photo={item?.met?.users[0]?.user?.photo}
-                    user2Photo={item?.met?.users[1]?.user?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
-                    title={item.title}
-                    lastUserUsername=""
-                    subTitle={item.body}
-                    momentThumbnail={
-                      item?.post?.mediaType?.includes('image')
-                        ? item?.post?.media?.[0]?.mediaId
-                        : ''
-                    }
-                  />
-                ) : item.type === 'Friend-Seed' ? (
-                  <FriendTreeActivity
-                    title={item.title}
-                    lastUserUsername=""
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    user1Photo={item?.sender?.photo}
-                    user2Photo={userData?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                    extraContainerClass="bg-[#f0f0f0]"
-                    tree
-                    onPress={() => handleFriendTreePress(item)}
-                  />
-                ) : item.type === 'Reference-Accepted' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Followed' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Boost-Like' ? (
-                  <MultipleUsersActivity
-                    title={item.title}
-                    lastUserUsername=""
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    user1Photo={item?.sender?.photo}
-                    user2Photo={userData?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                    momentThumbnail={
-                      item?.post?.mediaType?.includes('image')
-                        ? item?.post?.media?.[0]?.mediaId
-                        : ''
-                    }
-                    onPress={() => openFeedDetail(item)}
-                  />
-                ) : item.type === 'Friend-Tree' ? (
-                  <FriendTreeActivity
-                    title={item.title}
-                    lastUserUsername=""
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    user1Photo={item?.sender?.photo}
-                    user2Photo={userData?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                    extraContainerClass="bg-[#ddfbe9]"
-                    tree
-                    onPress={() => handlePress(item, item?._id)}
-                  />
-                ) : item.type === 'New-Restaurant' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.restaurant?.coverImage?.mediaId,
-                    }}
-                    onPressAvatar={() =>
-                      navigation.navigate('RestaurentDetail', { item: item.restaurant })
-                    }
-                    onPress={() =>
-                      navigation.navigate('RestaurentDetail', { item: item.restaurant })
-                    }
-                  />
-                ) : item.type === 'New-Livestream' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => {
-                      const stream = item.liveStream;
-                      if (stream && !stream.isEnded) {
-                        isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
-                      } else {
-                        toast.info('This live stream may have ended.');
+                  // console.log('🚀 ~ ActivityScreen ~ item:', item);
+                  return item.type === 'Met' ? (
+                    <SharedMomentActivity
+                      avatars={{
+                        user1: item?.met?.users[0]?.user?.photo,
+                        user2: item?.met?.users[1]?.user?.photo,
+                      }}
+                      onPress={() => openFeedDetail(item)}
+                      momentThumbnail={
+                        item.post?.mediaType === 'image' ? item.post?.media[0]?.mediaId : ''
                       }
-                    }}
-                  />
-                ) : item.type === 'Share-Stream' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => {
-                      const stream = item.liveStream;
-                      if (stream && !stream.isEnded) {
-                        isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
-                      } else {
-                        toast.info('This live stream has ended');
+                      title={item.title}
+                      subTitle={item.body}
+                      time={getTimeDifference(item.createdAt)}
+                      onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
+                      onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
+                    />
+                  ) : item.type === 'Reference-Check' ? (
+                    <MultipleUsersActivity
+                      title={item.title}
+                      lastUserUsername=""
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      user1Photo={item?.sender?.photo}
+                      user2Photo={userData?.photo}
+                      onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                      onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                      momentThumbnail={
+                        item?.post?.mediaType?.includes('image')
+                          ? item?.post?.media?.[0]?.mediaId
+                          : ''
                       }
-                    }}
-                  />
-                ) : item.type === 'Request-For-Cohost' ? (
-                  <CommonActivity
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => {
-                      dispatch(setStreamRole(item));
-                      dispatch(setChannelName(item?.liveStream.channelName));
-                      setIsJoinLiveModal(true);
-                    }}
-                  />
-                ) : null;
+                      onPress={() => handlePress(item)}
+                    />
+                  ) : item.type === 'Invite' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    />
+                  ) : item.type === 'Shared' ? (
+                    <CommonActivity
+                      time={getTimeDifference(item.createdAt)}
+                      title={item.title}
+                      subTitle={item.body}
+                      onPress={() => openFeedDetail(item)}
+                      postThumbnail={
+                        item?.post?.mediaType?.includes('image')
+                          ? item?.post?.media?.[0]?.mediaId
+                          : ''
+                      }
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    />
+                  ) : item.type === 'Post-Downloaded' ? (
+                    <CommonActivity
+                      time={getTimeDifference(item.createdAt)}
+                      title={item.title}
+                      subTitle={item.body}
+                      onPress={() => openFeedDetail(item)}
+                      postThumbnail={
+                        item?.post?.mediaType?.includes('image')
+                          ? item?.post?.media[0]?.mediaId
+                          : ''
+                      }
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    />
+                  ) : item.type === 'Comment-Post' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      onPress={() => openFeedDetail(item)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    />
+                  ) : item.type === 'Plastic-Deposit' ||
+                    item.type === 'Verification' ||
+                    item.type === 'Like-Post' ||
+                    item.type === 'Amount-Withdrawn' ||
+                    item.type === 'Reward_CP' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                    />
+                  ) : item.type === 'Like-Met' ? (
+                    <MultipleUsersActivity
+                      onPress={() => openFeedDetail(item)}
+                      time={getTimeDifference(item.createdAt)}
+                      user1Photo={item?.met?.users[0]?.user?.photo}
+                      user2Photo={item?.met?.users[1]?.user?.photo}
+                      onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
+                      onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
+                      title={item.title}
+                      lastUserUsername=""
+                      subTitle={item.body}
+                      momentThumbnail={
+                        item?.post?.mediaType?.includes('image')
+                          ? item?.post?.media?.[0]?.mediaId
+                          : ''
+                      }
+                    />
+                  ) : item.type === 'Friend-Seed' ? (
+                    <FriendTreeActivity
+                      title={item.title}
+                      lastUserUsername=""
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      user1Photo={item?.sender?.photo}
+                      user2Photo={userData?.photo}
+                      onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                      onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                      extraContainerClass="bg-[#f0f0f0]"
+                      tree
+                      onPress={() => handleFriendTreePress(item)}
+                    />
+                  ) : item.type === 'Reference-Accepted' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      onPress={() => navigateToUserProfile(item?.sender?._id)}
+                    />
+                  ) : item.type === 'Followed' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      onPress={() => navigateToUserProfile(item?.sender?._id)}
+                    />
+                  ) : item.type === 'Boost-Like' ? (
+                    <MultipleUsersActivity
+                      title={item.title}
+                      lastUserUsername=""
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      user1Photo={item?.sender?.photo}
+                      user2Photo={userData?.photo}
+                      onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                      onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                      momentThumbnail={
+                        item?.post?.mediaType?.includes('image')
+                          ? item?.post?.media?.[0]?.mediaId
+                          : ''
+                      }
+                      onPress={() => openFeedDetail(item)}
+                    />
+                  ) : item.type === 'Friend-Tree' ? (
+                    <FriendTreeActivity
+                      title={item.title}
+                      lastUserUsername=""
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      user1Photo={item?.sender?.photo}
+                      user2Photo={userData?.photo}
+                      onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                      onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                      extraContainerClass="bg-[#ddfbe9]"
+                      tree
+                      onPress={() => handlePress(item, item?._id)}
+                    />
+                  ) : item.type === 'New-Restaurant' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.restaurant?.coverImage?.mediaId,
+                      }}
+                      onPressAvatar={() =>
+                        navigation.navigate('RestaurentDetail', { item: item.restaurant })
+                      }
+                      onPress={() =>
+                        navigation.navigate('RestaurentDetail', { item: item.restaurant })
+                      }
+                    />
+                  ) : item.type === 'New-Livestream' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      onPress={() => {
+                        const stream = item.liveStream;
+                        if (stream && !stream.isEnded) {
+                          isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
+                        } else {
+                          toast.info('This live stream may have ended.');
+                        }
+                      }}
+                    />
+                  ) : item.type === 'Share-Stream' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      onPress={() => {
+                        const stream = item.liveStream;
+                        if (stream && !stream.isEnded) {
+                          isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
+                        } else {
+                          toast.info('This live stream has ended');
+                        }
+                      }}
+                    />
+                  ) : item.type === 'Request-For-Cohost' ? (
+                    <CommonActivity
+                      title={item.title}
+                      time={getTimeDifference(item.createdAt)}
+                      subTitle={item.body}
+                      avatars={{
+                        user1: item?.sender?.photo,
+                      }}
+                      onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      onPress={() => {
+                        dispatch(setStreamRole(item));
+                        dispatch(setChannelName(item?.liveStream.channelName));
+                        setIsJoinLiveModal(true);
+                      }}
+                    />
+                  ) : null;
                 }}
                 onEndReached={() => {
                   if (hasNextPage && !isFetchingNextPage) {

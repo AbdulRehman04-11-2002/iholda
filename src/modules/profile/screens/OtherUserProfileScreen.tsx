@@ -19,7 +19,6 @@ import {
   setReelSelectedUserId,
 } from '../../../store/uiSlice';
 import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
-import { Directions, FlingGestureHandler, State } from 'react-native-gesture-handler';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useUserProfileQuery } from '../../../services/profile/profile.query';
 import InlineVoiceRecorder from '../components/InlineVoiceRecorder';

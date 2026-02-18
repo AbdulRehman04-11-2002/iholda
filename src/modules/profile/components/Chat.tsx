@@ -338,19 +338,26 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
         <View style={styles.progressSection}>
           {activeProgress.map((e: progressState) => (
             <View key={e.id} style={styles.progressItem}>
-              <CircularProgress
-                value={Math.round(e.progress)}
-                inActiveStrokeColor={'#ffff'}
-                inActiveStrokeOpacity={1}
-                progressValueColor={'#fff'}
-                valueSuffix={'%'}
-                activeStrokeWidth={2}
-                inActiveStrokeWidth={2}
-                radius={20}
-                progressValueFontSize={11}
-                valueSuffixStyle={{ fontSize: 11 }}
-                progressValueStyle={{ fontWeight: '500' }}
-              />
+              <View style={styles.progressCircle}>
+                <CircularProgress
+                  value={Math.round(e.progress)}
+                  inActiveStrokeColor={'#ffff'}
+                  inActiveStrokeOpacity={1}
+                  activeStrokeWidth={2}
+                  inActiveStrokeWidth={2}
+                  radius={20}
+                  showProgressValue={false}
+                />
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                  allowFontScaling={false}
+                  style={styles.progressLabel}
+                >
+                  {Math.round(e.progress)}%
+                </Text>
+              </View>
             </View>
           ))}
         </View>
@@ -385,6 +392,21 @@ const styles = StyleSheet.create({
     height: 80,
     padding: 8,
     marginHorizontal: 5,
+  },
+  progressCircle: {
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressLabel: {
+    position: 'absolute',
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '600',
+    textAlign: 'center',
+    minWidth: 30,
+    includeFontPadding: false,
   },
 });
 

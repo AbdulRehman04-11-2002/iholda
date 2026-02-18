@@ -681,112 +681,114 @@ const FeedMomentsSearchScreen = () => {
   const showInitialLoader = shouldShowLoader && currentTabData.length === 0;
 
   return (
-    <Screen statusBarStyle="dark-content"><View className="bg-white flex-1">
-      <View className="py-[24px] px-[27px] relative flex-row items-center">
-        <MaterialIcons
-          name="arrow-back-ios"
-          color="#000"
-          size={24}
-          onPress={() => navigation.navigate('FeedStack')}
-        />
-        <View className="w-[85%] flex-row items-center">
-          <TouchableOpacity className="absolute left-3 top-1/2 -translate-y-1/2">
-            <Icons.SearchIcon color="#979797" width="20" height="20" />
+    <Screen background="white" statusBarStyle="light-content">
+      <View className="bg-white flex-1">
+        <View className="py-[24px] px-[27px] relative flex-row items-center">
+          <MaterialIcons
+            name="arrow-back-ios"
+            color="#000"
+            size={24}
+            onPress={() => navigation.navigate('FeedStack')}
+          />
+          <View className="w-[85%] flex-row items-center">
+            <TouchableOpacity className="absolute left-3 top-1/2 -translate-y-1/2">
+              <Icons.SearchIcon color="#979797" width="20" height="20" />
+            </TouchableOpacity>
+            <TextInput
+              value={searchTxt}
+              onChangeText={setSearchTxt}
+              placeholder="Search..."
+              style={{ color: 'black' }}
+              className="rounded-[45px] border border-[#CECECE] w-full text-[#0000006b] text-[14px] pl-[45px] py-[8px] pr-[15px]"
+              placeholderTextColor="#0000006b"
+            />
+          </View>
+          <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="px-2">
+            <Ionicons name="cart-outline" size={28} color="#000" />
           </TouchableOpacity>
-          <TextInput
-            value={searchTxt}
-            onChangeText={setSearchTxt}
-            placeholder="Search..."
-            style={{ color: 'black' }}
-            className="rounded-[45px] border border-[#CECECE] w-full text-[#0000006b] text-[14px] pl-[45px] py-[8px] pr-[15px]"
-            placeholderTextColor="#0000006b"
+        </View>
+
+        <View className="flex-row">
+          <FlatList
+            data={categories}
+            horizontal
+            keyExtractor={e => e.slug}
+            showsHorizontalScrollIndicator={false}
+            renderItem={({ item: c, index }) => (
+              <TouchableOpacity
+                onPress={() => {
+                  if (searchType === c) return;
+                  setIsTabLoading(!data || isDataEmpty());
+                  setSearchType(c);
+                }}
+                className={`${
+                  searchType.slug === c.slug && 'border-[#000] border-b-[2px]'
+                } px-[18px] py-[5px] flex-row items-center`}
+              >
+                {c?.name.toLocaleLowerCase() === 'live' && (
+                  <View className="h-[8px] w-[8px] rounded-full bg-[#F13F59] mr-[4px]" />
+                )}
+                <Text
+                  className={`text-[14.72px] ${
+                    searchType.slug === c.slug
+                      ? 'text-black font-bold'
+                      : 'text-[#767676] font-Regular'
+                  }`}
+                >
+                  {c.name}
+                </Text>
+              </TouchableOpacity>
+            )}
           />
         </View>
-        <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="px-2">
-          <Ionicons name="cart-outline" size={28} color="#000" />
-        </TouchableOpacity>
-      </View>
-
-      <View className="flex-row">
-        <FlatList
-          data={categories}
-          horizontal
-          keyExtractor={e => e.slug}
-          showsHorizontalScrollIndicator={false}
-          renderItem={({ item: c, index }) => (
-            <TouchableOpacity
-              onPress={() => {
-                if (searchType === c) return;
-                setIsTabLoading(!data || isDataEmpty());
-                setSearchType(c);
-              }}
-              className={`${
-                searchType.slug === c.slug && 'border-[#000] border-b-[2px]'
-              } px-[18px] py-[5px] flex-row items-center`}
-            >
-              {c?.name.toLocaleLowerCase() === 'live' && (
-                <View className="h-[8px] w-[8px] rounded-full bg-[#F13F59] mr-[4px]" />
-              )}
-              <Text
-                className={`text-[14.72px] ${
-                  searchType.slug === c.slug
-                    ? 'text-black font-bold'
-                    : 'text-[#767676] font-Regular'
-                }`}
-              >
-                {c.name}
-              </Text>
-            </TouchableOpacity>
-          )}
-        />
-      </View>
-      <View className="w-full h-[1px] bg-[#707070]" />
-      {searchType.slug === 'shopping' && (
-        <ProductCategories
-          onSelectCategory={handleCategorySelect}
-          selectedCategoryId={selectedCategoryId}
-        />
-      )}
-      <View style={{ height: 10 }} />
-
-      <View className="flex-1">
-        {showInitialLoader ? (
-          <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
-            <SearchingSvg width={emptyStateWidth} label="Searching..." />
-          </View>
-        ) : (
-          <FlatList
-            contentContainerStyle={{
-              paddingBottom: 120,
-              flexGrow: currentTabData.length === 0 ? 1 : 0,
-            }}
-            data={currentTabData}
-            keyExtractor={(item, i) => item?._id || i.toString()}
-            renderItem={({ item, index }) => (
-              <View>
-                {Array.isArray(item) ? (
-                  <View className="flex-row w-full justify-between">
-                    {renderItem(item[0], index)}
-                    {renderItem(item[1], index)}
-                  </View>
-                ) : (
-                  renderItem(item, index)
-                )}
-              </View>
-            )}
-            ListEmptyComponent={!showInitialLoader ? renderEmptyComponent() : null}
-            onEndReached={onEndReached}
-            onEndReachedThreshold={0.3}
-            ListFooterComponent={
-              !isRestaurantTab && isFetchingNextPage ? (
-                <ActivityIndicator size={28} color={colors.saffron} />
-              ) : null
-            }
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        <View className="w-full h-[1px] bg-[#707070]" />
+        {searchType.slug === 'shopping' && (
+          <ProductCategories
+            onSelectCategory={handleCategorySelect}
+            selectedCategoryId={selectedCategoryId}
           />
         )}
+        <View style={{ height: 10 }} />
+
+        <View className="flex-1">
+          {showInitialLoader ? (
+            <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+              <SearchingSvg width={emptyStateWidth} label="Searching..." />
+            </View>
+          ) : (
+            <FlatList
+              contentContainerStyle={{
+                paddingBottom: 120,
+                flexGrow: currentTabData.length === 0 ? 1 : 0,
+              }}
+              data={currentTabData}
+              keyExtractor={(item, i) => item?._id || i.toString()}
+              renderItem={({ item, index }) => (
+                <View>
+                  {Array.isArray(item) ? (
+                    <View className="flex-row w-full justify-between">
+                      {renderItem(item[0], index)}
+                      {renderItem(item[1], index)}
+                    </View>
+                  ) : (
+                    renderItem(item, index)
+                  )}
+                </View>
+              )}
+              ListEmptyComponent={!showInitialLoader ? renderEmptyComponent() : null}
+              onEndReached={onEndReached}
+              onEndReachedThreshold={0.3}
+              ListFooterComponent={
+                !isRestaurantTab && isFetchingNextPage ? (
+                  <ActivityIndicator size={28} color={colors.saffron} />
+                ) : null
+              }
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            />
+          )}
+        </View>
       </View>
-    </View></Screen>
+    </Screen>
   );
 };
 

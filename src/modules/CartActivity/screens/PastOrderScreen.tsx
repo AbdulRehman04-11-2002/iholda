@@ -5,7 +5,6 @@ import { useNavigation } from '@react-navigation/native';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
-import Screen from '../../../components/Screen';
 
 const PastOrderItem = ({ item }) => {
   // Format date from createdAt
@@ -73,36 +72,30 @@ export default function PastOrderScreen() {
   // Loading state
   if (isLoading) {
     return (
-      <Screen background="white" statusBarStyle="dark-content">
-        <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
-          <SearchingSvg width={stateIllustrationWidth} label="Loading past orders..." />
-        </View>
-      </Screen>
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <SearchingSvg width={stateIllustrationWidth} label="Loading past orders..." />
+      </View>
     );
   }
 
   // Empty state
   if (!orders || orders.length === 0) {
     return (
-      <Screen background="white" statusBarStyle="dark-content">
-        <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
-          <NoItemsFoundSvg width={stateIllustrationWidth} label="No past orders found" />
-        </View>
-      </Screen>
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <NoItemsFoundSvg width={stateIllustrationWidth} label="No past orders found" />
+      </View>
     );
   }
 
   return (
-    <Screen background="white" statusBarStyle="dark-content">
-      <View className="flex-1 bg-white">
-        <FlatList
-          data={orders}
-          keyExtractor={item => item._id}
-          renderItem={({ item }) => <PastOrderItem item={item} />}
-          refreshing={isLoading}
-          onRefresh={refetch}
-        />
-      </View>
-    </Screen>
+    <View className="flex-1 bg-white">
+      <FlatList
+        data={orders}
+        keyExtractor={item => item._id}
+        renderItem={({ item }) => <PastOrderItem item={item} />}
+        refreshing={isLoading}
+        onRefresh={refetch}
+      />
+    </View>
   );
 }

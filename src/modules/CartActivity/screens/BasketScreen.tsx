@@ -13,7 +13,6 @@ import { useNavigation } from '@react-navigation/native';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
-import Screen from '../../../components/Screen';
 
 const BasketScreen = ({}) => {
   const dispatch = useDispatch();
@@ -157,51 +156,49 @@ const BasketScreen = ({}) => {
   };
 
   return (
-    <Screen background="white" statusBarStyle="dark-content">
-      <View className="flex-1 bg-white">
-        <View className="flex-1">
-          {/* Header with total items */}
-          <View className="p-4 border-b border-gray-200 flex-row justify-between items-center">
-            <Text className="text-xl font-bold">My Cart</Text>
-            <Text className="text-gray-600">{totalQuantity} items</Text>
-          </View>
-
-          {/* Select All Radio Button */}
-          <TouchableOpacity onPress={handleToggleSelectAll} className="flex-row items-center p-4">
-            <View className="w-6 h-6 rounded-full border-2 border-gray-400 justify-center items-center mr-2 bg-white">
-              {selectAll && <View className="w-3 h-3 rounded-full bg-black" />}
-            </View>
-            <Text className="text-lg font-bold">All</Text>
-          </TouchableOpacity>
-
-          {/* Cart Items */}
-          <FlatList
-            data={items}
-            keyExtractor={item => `${item._id}-${item.variantId}`}
-            renderItem={renderItem}
-            ListEmptyComponent={
-              <View className="p-8 items-center">
-                <Text className="text-lg text-gray-500">Your cart is empty</Text>
-              </View>
-            }
-            contentContainerStyle={{ paddingHorizontal: 0, paddingBottom: 120 }}
-          />
+    <View className="flex-1 bg-white">
+      <View className="flex-1">
+        {/* Header with total items */}
+        <View className="p-4 border-b border-gray-200 flex-row justify-between items-center">
+          <Text className="text-xl font-bold">My Cart</Text>
+          <Text className="text-gray-600">{totalQuantity} items</Text>
         </View>
 
-        {/* Fixed Total and Checkout Button at Bottom */}
-        {items.length > 0 && (
-          <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3">
-            <View className="flex-row justify-between items-center mb-3">
-              <Text className="text-gray-600">Total selected ({totalSelectedItems} items)</Text>
-              <Text className="text-xl font-bold">{totalAmount.toLocaleString()}CFA</Text>
-            </View>
-            <TouchableOpacity onPress={handleCheckout} className="bg-red-500 p-4 rounded-full">
-              <Text className="text-white text-center font-bold">Check out</Text>
-            </TouchableOpacity>
+        {/* Select All Radio Button */}
+        <TouchableOpacity onPress={handleToggleSelectAll} className="flex-row items-center p-4">
+          <View className="w-6 h-6 rounded-full border-2 border-gray-400 justify-center items-center mr-2 bg-white">
+            {selectAll && <View className="w-3 h-3 rounded-full bg-black" />}
           </View>
-        )}
+          <Text className="text-lg font-bold">All</Text>
+        </TouchableOpacity>
+
+        {/* Cart Items */}
+        <FlatList
+          data={items}
+          keyExtractor={item => `${item._id}-${item.variantId}`}
+          renderItem={renderItem}
+          ListEmptyComponent={
+            <View className="p-8 items-center">
+              <Text className="text-lg text-gray-500">Your cart is empty</Text>
+            </View>
+          }
+          contentContainerStyle={{ paddingHorizontal: 0, paddingBottom: 120 }}
+        />
       </View>
-    </Screen>
+
+      {/* Fixed Total and Checkout Button at Bottom */}
+      {items.length > 0 && (
+        <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-gray-600">Total selected ({totalSelectedItems} items)</Text>
+            <Text className="text-xl font-bold">{totalAmount.toLocaleString()}CFA</Text>
+          </View>
+          <TouchableOpacity onPress={handleCheckout} className="bg-red-500 p-4 rounded-full">
+            <Text className="text-white text-center font-bold">Check out</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
   );
 };
 

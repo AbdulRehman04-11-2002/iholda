@@ -18,7 +18,6 @@ import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/boo
 import RNShare from 'react-native-share';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
-import Screen from '../../../components/Screen';
 
 const FALLBACK_IMAGE = 'https://picsum.photos/200';
 
@@ -147,46 +146,37 @@ const SavedScreen = () => {
   // -------------------------
   if (isLoading) {
     return (
-      <Screen background="white" statusBarStyle="dark-content">
-        <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
-          <SearchingSvg width={stateIllustrationWidth} label="Loading saved items..." />
-        </View>
-      </Screen>
+      <View className="flex-1 justify-center items-center bg-white" style={{ paddingBottom: 72 }}>
+        <SearchingSvg width={stateIllustrationWidth} label="Loading saved items..." />
+      </View>
     );
   }
 
   if (isError) {
     return (
-      <Screen background="white" statusBarStyle="dark-content">
-        <View className="flex-1 justify-center items-center bg-white">
-          <Text className="text-red-500">Failed to load bookmarks</Text>
-          <TouchableOpacity
-            className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
-            onPress={() => refetch()}
-          >
-            <Text>Retry</Text>
-          </TouchableOpacity>
-        </View>
-      </Screen>
+      <View className="flex-1 justify-center items-center bg-white">
+        <Text className="text-red-500">Failed to load bookmarks</Text>
+        <TouchableOpacity
+          className="mt-4 px-4 py-2 bg-gray-200 rounded-full"
+          onPress={() => refetch()}
+        >
+          <Text>Retry</Text>
+        </TouchableOpacity>
+      </View>
     );
   }
 
   if (bookmarkItems.length === 0) {
     return (
-      <Screen background="white" statusBarStyle="dark-content">
-        <View
-          className="flex-1 justify-center items-center bg-white p-4"
-          style={{ paddingBottom: 72 }}
-        >
-          <NoItemsFoundSvg width={stateIllustrationWidth} label="You haven't saved any items yet" />
-        </View>
-      </Screen>
+      <View
+        className="flex-1 justify-center items-center bg-white p-4"
+        style={{ paddingBottom: 72 }}
+      >
+        <NoItemsFoundSvg width={stateIllustrationWidth} label="You haven't saved any items yet" />
+      </View>
     );
   }
 
-  // -------------------------
-  // Render item (UI unchanged)
-  // -------------------------
   const renderBookmarkItem = ({ item }: { item: any }) => {
     const product = item?.entityDetails;
     const variant = getFirstVariant(product);
@@ -241,28 +231,26 @@ const SavedScreen = () => {
   };
 
   return (
-    <Screen background="white" statusBarStyle="dark-content">
-      <View className="flex-1 bg-white">
-        <FlatList
-          data={bookmarkItems}
-          keyExtractor={(item: any) => String(item?._id ?? item?.entity)}
-          renderItem={renderBookmarkItem}
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) fetchNextPage();
-          }}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            isFetchingNextPage ? (
-              <View className="py-4">
-                <ActivityIndicator size="small" color="#000000" />
-              </View>
-            ) : null
-          }
-          refreshing={isLoading}
-          onRefresh={refetch}
-        />
-      </View>
-    </Screen>
+    <View className="flex-1 bg-white">
+      <FlatList
+        data={bookmarkItems}
+        keyExtractor={(item: any) => String(item?._id ?? item?.entity)}
+        renderItem={renderBookmarkItem}
+        onEndReached={() => {
+          if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+        }}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View className="py-4">
+              <ActivityIndicator size="small" color="#000000" />
+            </View>
+          ) : null
+        }
+        refreshing={isLoading}
+        onRefresh={refetch}
+      />
+    </View>
   );
 };
 

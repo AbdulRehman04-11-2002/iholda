@@ -10,7 +10,7 @@ const SellLiveModal = ({ isVisibleSellLiveModal, setIsVisibleSellLiveModal }: an
       isVisible={isVisibleSellLiveModal}
       //   onBackdropPress={() => setIsVisible(false)}
       //   onBackButtonPress={() => setIsVisible(false)}
-      className="justify-end m-0">
+      style={{ margin: 0, justifyContent: 'flex-end' }}>
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white p-[20px] w-full rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View className="items-center w-full justify-center">

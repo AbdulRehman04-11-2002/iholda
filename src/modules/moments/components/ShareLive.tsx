@@ -63,7 +63,7 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
       isVisible={isVisible}
       onBackdropPress={() => setIsVisible(false)}
       onBackButtonPress={() => setIsVisible(false)}
-      className="justify-end m-0"
+      style={{ margin: 0, justifyContent: 'flex-end' }}
     >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white w-full p-[20px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]">

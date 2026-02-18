@@ -59,7 +59,7 @@ const LiveRequest = ({
       animationOutTiming={300}
       backdropTransitionInTiming={300}
       backdropTransitionOutTiming={300}
-      className="justify-end m-0"
+      style={{ margin: 0, justifyContent: 'flex-end' }}
     >
       <View className="flex-1 justify-end items-center m-0" pointerEvents="box-none">
         <View className="bg-white w-full py-[20px] px-[10px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]" pointerEvents="auto">

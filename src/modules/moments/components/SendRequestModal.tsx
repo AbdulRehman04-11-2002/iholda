@@ -71,7 +71,7 @@ export const SendRequestModal = ({
       animationOutTiming={300}
       backdropTransitionInTiming={300}
       backdropTransitionOutTiming={300}
-      className="justify-end m-0"
+      style={{ margin: 0, justifyContent: 'flex-end' }}
     >
       <View className="flex-1 justify-end items-center m-0" pointerEvents="box-none">
         <View className="bg-white w-full p-[20px] rounded-tl-[20px] rounded-tr-[20px] h-[90%]" pointerEvents="auto">

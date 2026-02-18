@@ -64,7 +64,7 @@ export const SelectItemModal = ({
         setIsVisible(false);
         SellBrowseModals(false);
       }}
-      className="flex-1 m-0"
+      style={{ margin: 0, justifyContent: 'flex-end' }}
     >
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white w-full rounded-tl-[20px] rounded-tr-[20px] h-[90%]">

@@ -1,6 +1,4 @@
 import {
-  PermissionsAndroid,
-  Platform,
   Text,
   TouchableOpacity,
   View,
@@ -17,6 +15,7 @@ import { tokensSelector } from '../../../store/auth/userSelectors';
 import mime from 'mime';
 import { Image as ImageCompressor } from 'react-native-compressor';
 import { useVerifySelfieMutation } from '../../../services/references/references.mutation';
+import { requestCameraPermission } from '../../../utils/permissions';
 import Screen from '../../../components/Screen';
 
 const SelfieTakenScreen = ({ navigation }: any) => {
@@ -31,23 +30,12 @@ const SelfieTakenScreen = ({ navigation }: any) => {
   const device = devices;
 
   useEffect(() => {
-    const requestCameraPermission = async () => {
-      if (Platform.OS === 'android') {
-        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA, {
-          title: 'Camera Permission',
-          message: 'This app needs access to your camera',
-          buttonNeutral: 'Ask Me Later',
-          buttonNegative: 'Cancel',
-          buttonPositive: 'OK',
-        });
-        setCameraPermission(granted === PermissionsAndroid.RESULTS.GRANTED);
-      } else {
-        const permission: any = await Camera.requestCameraPermission();
-        setCameraPermission(permission === 'authorized');
-      }
+    const loadCameraPermission = async () => {
+      const granted = await requestCameraPermission();
+      setCameraPermission(granted);
     };
 
-    requestCameraPermission();
+    loadCameraPermission();
   }, []);
 
   const takePhoto = async () => {

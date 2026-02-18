@@ -8,7 +8,6 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import * as Permissions from 'react-native-permissions';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { getImageLink, getVideoLink } from '../../moments/helpers/imageHelpers';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
@@ -17,6 +16,7 @@ import { useDeleteMetMutation } from '../../../services/met/met.mutation';
 import { useDownloadPostMutation } from '../../../services/feed/feed.mutation';
 import { createPostShareMessage } from '../../../utils/deepLinks';
 import { useBookmarkState } from '../context/BookmarkStateContext';
+import { requestSaveToGalleryPermission } from '../../../utils/permissions';
 
 interface Props {
   isVisible: boolean;
@@ -260,28 +260,7 @@ export default function PostOptionsBottom({
     toast.info('Downloading media', { description: 'Saving to your camera roll…' });
 
     try {
-      const permissionOk = await (async () => {
-        if (Platform.OS === 'ios') {
-          const iosPermissions = Permissions.PERMISSIONS.IOS as Record<string, string | undefined>;
-          const perm = iosPermissions.PHOTO_LIBRARY_ADD_ONLY ?? iosPermissions.PHOTO_LIBRARY ?? '';
-          if (!perm) return false;
-          const status = await Permissions.check(perm);
-          if (status === 'granted' || status === 'limited') return true;
-          const requested = await Permissions.request(perm);
-          return requested === 'granted' || requested === 'limited';
-        }
-
-        const sdk = typeof Platform.Version === 'number' ? Platform.Version : 0;
-        // On Android 10+ (API 29+) CameraRoll saves via MediaStore and typically doesn't require
-        // legacy storage permissions. On API <= 28, WRITE_EXTERNAL_STORAGE is needed.
-        if (sdk >= 29) return true;
-
-        const perm = Permissions.PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE;
-        const status = await Permissions.check(perm);
-        if (status === 'granted') return true;
-        const requested = await Permissions.request(perm);
-        return requested === 'granted';
-      })();
+      const permissionOk = await requestSaveToGalleryPermission();
 
       if (!permissionOk) {
         toast.error('Permission required', {

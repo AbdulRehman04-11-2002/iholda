@@ -11,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import * as Permissions from 'react-native-permissions';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
@@ -34,47 +33,8 @@ import { PostTypes } from '../../../types/MomentsTypes';
 import { TEXT_POST_COLOR } from '../constants';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import * as RNFS from '@dr.pogodin/react-native-fs';
+import { requestMediaLibraryPermission } from '../../../utils/permissions';
 import Screen from '../../../components/Screen';
-
-const getCheckPermissionPromise = async () => {
-  if (Platform.OS === 'android') {
-    return Promise.all([
-      Permissions.check(Permissions.PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE),
-      Permissions.check(Permissions.PERMISSIONS.ANDROID.READ_MEDIA_VIDEO),
-    ]).then(
-      ([readExternalStorage, readMediaVideo]) =>
-        readExternalStorage === 'granted' && readMediaVideo === 'granted'
-    );
-  } else {
-    const readExternalStorage = await Permissions.check(Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY);
-    const readMediaVideo = await Permissions.check(Permissions.PERMISSIONS.IOS.CAMERA);
-    return readExternalStorage === 'granted' && readMediaVideo === 'granted';
-  }
-};
-
-async function hasPermission() {
-  const hasPermission = await getCheckPermissionPromise();
-  if (hasPermission) {
-    return true;
-  }
-
-  if (Platform.OS === 'android') {
-    const statuses = await Permissions.requestMultiple([
-      Permissions.PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE,
-      Permissions.PERMISSIONS.ANDROID.READ_MEDIA_VIDEO,
-    ]);
-    return (
-      statuses[Permissions.PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE] === 'granted' &&
-      statuses[Permissions.PERMISSIONS.ANDROID.READ_MEDIA_VIDEO] === 'granted'
-    );
-  } else {
-    const [readExternalStorage, readMediaVideo] = await Promise.all([
-      Permissions.request(Permissions.PERMISSIONS.IOS.PHOTO_LIBRARY),
-      Permissions.request(Permissions.PERMISSIONS.IOS.CAMERA),
-    ]);
-    return readExternalStorage === 'granted' && readMediaVideo === 'granted';
-  }
-}
 
 const GoLiveCover = ({ route, navigation }: any) => {
   const { liveTextValue, sellLive, menuID, menuId } = route?.params;
@@ -119,7 +79,7 @@ const GoLiveCover = ({ route, navigation }: any) => {
   }, [isFocused]);
 
   const getLastMediaFromGallery = async () => {
-    if (!(await hasPermission())) {
+    if (!(await requestMediaLibraryPermission())) {
       return;
     }
     try {

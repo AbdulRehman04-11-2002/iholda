@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { CommonActions } from '@react-navigation/native';
-import { PermissionsAndroid, Platform } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'sonner-native';
 
@@ -18,6 +17,7 @@ import { useLiveActivity } from './useLiveActivity';
 import { getLiveCapabilities } from '../domain/capabilities';
 import { useLiveSession } from '../state/LiveSessionContext';
 import { UnifiedLiveParams } from '../domain/types';
+import { requestCameraAndMicrophonePermission } from '../../../../utils/permissions';
 
 type UseLiveSessionCoreOptions = {
   enabled?: boolean;
@@ -77,21 +77,7 @@ const normalizeJoinPayload = (payload: any) => {
   };
 };
 
-const requestLivePermissions = async () => {
-  if (Platform.OS !== 'android') {
-    return true;
-  }
-
-  const granted = await PermissionsAndroid.requestMultiple([
-    PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
-    PermissionsAndroid.PERMISSIONS.CAMERA,
-  ]);
-
-  return (
-    granted[PermissionsAndroid.PERMISSIONS.CAMERA] === 'granted' &&
-    granted[PermissionsAndroid.PERMISSIONS.RECORD_AUDIO] === 'granted'
-  );
-};
+const requestLivePermissions = async () => requestCameraAndMicrophonePermission();
 
 export const useLiveSessionCore = ({
   enabled = true,

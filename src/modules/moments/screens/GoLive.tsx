@@ -159,7 +159,7 @@ const GoLive = ({ navigation, route }: any) => {
     loading || isUploadingCover || !hasCover || (isSellMode && (!menuID || !hasSelectedProducts));
 
   return (
-    <Screen statusBarStyle="dark-content" topInset="none" background="black">
+    <Screen statusBarStyle="dark-content" background="black">
       <View className="flex-1 bg-black">
         {hasCover ? (
           <Image
@@ -168,8 +168,7 @@ const GoLive = ({ navigation, route }: any) => {
             style={StyleSheet.absoluteFillObject}
           />
         ) : null}
-        <View style={styles.backgroundOverlay} />
-        <View className="py-8 px-5 flex-1">
+        <View className="py-8 px-5 flex-1 bg-black">
           <View className="flex-row items-center justify-between">
             <Icons.CrossIcon color="#fff" onPress={() => navigation.goBack()} />
           </View>
@@ -284,12 +283,5 @@ const GoLive = ({ navigation, route }: any) => {
     </Screen>
   );
 };
-
-const styles = StyleSheet.create({
-  backgroundOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-  },
-});
 
 export default GoLive;

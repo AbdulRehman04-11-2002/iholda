@@ -28,6 +28,7 @@ import { feedKeys } from '../../../services/feed/feed.keys';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
 import type { FeedPost, FeedPostByIdResponse } from '../../../types/FeedTypes';
 import Screen from '../../../components/Screen';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type ShareBookmarkPatch = {
   _id: string;
@@ -39,6 +40,7 @@ type ShareBookmarkPatch = {
 const FeedDetailView = ({ route, navigation }: any) => {
   const queryClient = useQueryClient();
   const { user } = useSelector(userSelector);
+  const { top } = useSafeAreaInsets();
 
   const postId: string | undefined = route?.params?.postId;
 
@@ -54,7 +56,8 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const postQuery = usePostDetailQuery(postId);
   const post = postQuery.data?.data;
 
-  const isMomentPost = Boolean(post?.met) && Array.isArray(post?.metUsers) && post.metUsers.length >= 2;
+  const isMomentPost =
+    Boolean(post?.met) && Array.isArray(post?.metUsers) && post.metUsers.length >= 2;
 
   useEffect(() => {
     if (!post?._id || !isMomentPost) return;
@@ -74,11 +77,14 @@ const FeedDetailView = ({ route, navigation }: any) => {
     targetPostId: string,
     updater: (post: ShareBookmarkPatch) => ShareBookmarkPatch
   ) => {
-    queryClient.setQueryData(feedKeys.detail(targetPostId), (old: FeedPostByIdResponse | undefined) => {
-      if (!old?.data?._id) return old;
-      const patch = updater(old.data as unknown as ShareBookmarkPatch);
-      return { ...old, data: { ...old.data, ...patch } as FeedPost };
-    });
+    queryClient.setQueryData(
+      feedKeys.detail(targetPostId),
+      (old: FeedPostByIdResponse | undefined) => {
+        if (!old?.data?._id) return old;
+        const patch = updater(old.data as unknown as ShareBookmarkPatch);
+        return { ...old, data: { ...old.data, ...patch } as FeedPost };
+      }
+    );
   };
 
   const sharePost = () => {
@@ -160,14 +166,15 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const currentPostId: string | undefined = post?._id;
 
   return (
-    <Screen statusBarStyle="dark-content"><BookmarkStateProvider>
+    <BookmarkStateProvider>
       <FeedActionsProvider
         value={{
           openPostOptions: payload => {
             setSelectedPostId(payload.postId);
             setShowDelete(
               Boolean(
-                payload.createdBy && (payload.userId1 === user?._id || payload.userId2 === user?._id)
+                payload.createdBy &&
+                  (payload.userId1 === user?._id || payload.userId2 === user?._id)
               )
             );
             setIsPostOptionsVisible(true);
@@ -176,7 +183,10 @@ const FeedDetailView = ({ route, navigation }: any) => {
         }}
       >
         <>
-          <View className="absolute top-0 left-0 w-full h-full bg-black">
+          <View
+            className="absolute top-0 left-0 w-full h-full bg-black"
+            style={{ paddingTop: top }}
+          >
             {loading || errorText ? (
               <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
                 {loading ? (
@@ -192,6 +202,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
             <TouchableOpacity
               className="absolute top-8 left-3 z-[9999999]"
               onPress={() => navigation.goBack()}
+              style={{ paddingTop: top }}
             >
               <Ionicons name="arrow-back" size={30} color="white" />
             </TouchableOpacity>
@@ -255,7 +266,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
           />
         </>
       </FeedActionsProvider>
-    </BookmarkStateProvider></Screen>
+    </BookmarkStateProvider>
   );
 };
 

@@ -244,9 +244,9 @@ const MomentsQrScanScreen = () => {
   });
 
   return (
-    <Screen background="black" statusBarStyle="light-content">
+    <Screen background="black">
       <ScrollView className="bg-white">
-        <View className="bg-black px-7 pb-6">
+        <View className="px-7 pb-6 bg-black">
           <Header
             showBackIcon
             backIconColor="white"

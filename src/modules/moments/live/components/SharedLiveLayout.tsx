@@ -69,6 +69,7 @@ export const SharedLiveLayout = ({
         <View style={{ position: 'absolute', top: 96, right: 12, left: 12 }}>{modeContent}</View>
       ) : null}
       <View
+        pointerEvents="box-none"
         style={{
           position: 'absolute',
           left: 12,
@@ -76,6 +77,7 @@ export const SharedLiveLayout = ({
           top: activityTop,
           bottom: activityBottom,
           justifyContent: 'flex-end',
+          alignItems: 'flex-start',
           overflow: 'hidden',
         }}
       >

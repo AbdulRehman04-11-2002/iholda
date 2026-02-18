@@ -123,7 +123,7 @@ export const LiveActivityPanel = ({
   );
 
   return (
-    <View>
+    <View pointerEvents="box-none">
       <View style={styles.panel}>
         <FlatList
           ref={listRef}

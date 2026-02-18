@@ -143,122 +143,104 @@ const OtherUserProfileScreen = () => {
         <Slide key={2} otherProfile={true} username={username} />,
       ]?.[index] || null;
 
-  const onRightFling = ({ nativeEvent }: any) => {
-    if (nativeEvent.state === State.ACTIVE && !data?.data?.user?.deactivated) {
-      dispatch(setRecordButtonFalse());
-      setIndex(prevIndex => Math.max(prevIndex - 1, 0));
-    }
-  };
-
-  const onLeftFling = ({ nativeEvent }: any) => {
-    if (nativeEvent.state === State.ACTIVE && !data?.data?.user?.deactivated) {
-      dispatch(setRecordButtonFalse());
-      setIndex(prevIndex => Math.min(prevIndex + 1, 2));
-    }
-  };
-
   return (
-    <FlingGestureHandler direction={Directions.RIGHT} onHandlerStateChange={onRightFling}>
-      <FlingGestureHandler direction={Directions.LEFT} onHandlerStateChange={onLeftFling}>
-        <Screen
-          background="white"
-          topInset="none"
-          statusBarStyle="light-content"
-          statusBarBackgroundColor="transparent"
-        >
-          {userNotFound ? (
-            <View className="flex-1 mx-6 my-3">
-              <CustomHeader showBackIcon useSafeTopInset />
-              <View className="flex-1 items-center justify-center mx-5">
-                <NoItemsFoundSvg
-                  width={stateIllustrationWidth}
-                  label="User not found or deleted profile"
-                />
-              </View>
-            </View>
-          ) : data ? (
-            <Animated.FlatList
-              ref={flatListRef}
-              numColumns={3}
-              data={[RenderedComponent]}
-              onScroll={scrollHandler}
-              stickyHeaderIndices={[0]}
-              ListFooterComponent={<View className="h-10" />}
-              nestedScrollEnabled={false}
-              className={'flex-1'}
-              renderItem={({ item }) => item}
-              ListHeaderComponent={
-                <ProfileHeader
-                  flatListRef={flatListRef}
-                  navigation={navigation}
-                  navigate={navigation.push}
-                  user={data?.data?.user}
-                  top={top}
-                  avatar={avatar ?? ''}
-                  activeY={activeY}
-                  username={username ?? ''}
-                  activeIndex={index}
-                  key={'profileHeader'}
-                  invitedBy={invitedBy}
-                  isCurrentUser={false}
-                  hederThumbnail={avatar ?? ''}
-                  monthAndYear={joinedMonthAndYear}
-                  onPressTabItem={onPressTabItem}
-                  otherUserProfile={true}
-                  isFollowed={data?.data?.isFollowing}
-                />
-              }
+    <Screen
+      background="white"
+      topInset="none"
+      statusBarStyle="light-content"
+      statusBarBackgroundColor="transparent"
+    >
+      {userNotFound ? (
+        <View className="flex-1 mx-6 my-3">
+          <CustomHeader showBackIcon useSafeTopInset />
+          <View className="flex-1 items-center justify-center mx-5">
+            <NoItemsFoundSvg
+              width={stateIllustrationWidth}
+              label="User not found or deleted profile"
             />
+          </View>
+        </View>
+      ) : data ? (
+        <Animated.FlatList
+          ref={flatListRef}
+          numColumns={3}
+          data={[RenderedComponent]}
+          onScroll={scrollHandler}
+          stickyHeaderIndices={[0]}
+          ListFooterComponent={<View className="h-10" />}
+          nestedScrollEnabled={false}
+          className={'flex-1'}
+          renderItem={({ item }) => item}
+          ListHeaderComponent={
+            <ProfileHeader
+              flatListRef={flatListRef}
+              navigation={navigation}
+              navigate={navigation.push}
+              user={data?.data?.user}
+              top={top}
+              avatar={avatar ?? ''}
+              activeY={activeY}
+              username={username ?? ''}
+              activeIndex={index}
+              key={'profileHeader'}
+              invitedBy={invitedBy}
+              isCurrentUser={false}
+              hederThumbnail={avatar ?? ''}
+              monthAndYear={joinedMonthAndYear}
+              onPressTabItem={onPressTabItem}
+              otherUserProfile={true}
+              isFollowed={data?.data?.isFollowing}
+            />
+          }
+        />
+      ) : (
+        <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+          {userQuery.isError ? (
+            <View className="items-center px-5">
+              <NoItemsFoundSvg width={stateIllustrationWidth} label="Unable to load profile" />
+              <TouchableOpacity
+                className="mt-5 px-4 py-2 bg-gray-200 rounded-full"
+                onPress={() => userQuery.refetch()}
+              >
+                <Text>Retry</Text>
+              </TouchableOpacity>
+            </View>
           ) : (
-            <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
-              {userQuery.isError ? (
-                <View className="items-center px-5">
-                  <NoItemsFoundSvg width={stateIllustrationWidth} label="Unable to load profile" />
-                  <TouchableOpacity
-                    className="mt-5 px-4 py-2 bg-gray-200 rounded-full"
-                    onPress={() => userQuery.refetch()}
-                  >
-                    <Text>Retry</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <SearchingSvg width={stateIllustrationWidth} label="Loading profile..." />
-              )}
-            </View>
+            <SearchingSvg width={stateIllustrationWidth} label="Loading profile..." />
           )}
+        </View>
+      )}
 
-          {isRecordButtonVisible && (
-            <View
-              style={{
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderWidth: 0.8,
-                borderColor: '#DDDDDD',
-              }}
-            >
-              {isInlineVoiceRecorderVisible ? (
-                <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
-              ) : (
-                <View className="flex-row items-center">
-                  <TouchableOpacity
-                    className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
-                    onPress={() => navigation.navigate('SlideRecord')}
-                  >
-                    <View className="w-9 h-9 bg-red-500 rounded-full" />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    className="w-[75px] h-[75px] bg-transparent border-2 border-black rounded-full flex items-center justify-center ml-4"
-                    onPress={() => setIsInlineVoiceRecorderVisible(true)}
-                  >
-                    <Icons.CircleMicrophoneIcon color="#000" />
-                  </TouchableOpacity>
-                </View>
-              )}
+      {isRecordButtonVisible && (
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: 0.8,
+            borderColor: '#DDDDDD',
+          }}
+        >
+          {isInlineVoiceRecorderVisible ? (
+            <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
+          ) : (
+            <View className="flex-row items-center">
+              <TouchableOpacity
+                className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
+                onPress={() => navigation.navigate('SlideRecord')}
+              >
+                <View className="w-9 h-9 bg-red-500 rounded-full" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="w-[75px] h-[75px] bg-transparent border-2 border-black rounded-full flex items-center justify-center ml-4"
+                onPress={() => setIsInlineVoiceRecorderVisible(true)}
+              >
+                <Icons.CircleMicrophoneIcon color="#000" />
+              </TouchableOpacity>
             </View>
           )}
-        </Screen>
-      </FlingGestureHandler>
-    </FlingGestureHandler>
+        </View>
+      )}
+    </Screen>
   );
 };
 

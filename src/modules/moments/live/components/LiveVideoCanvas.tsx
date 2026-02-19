@@ -249,7 +249,7 @@ export const LiveVideoCanvas = ({
                     backgroundColor: '#000',
                   }}
                 >
-                  {typeof joinedUid === 'number' ? (
+                  {!showTileCameraOff && typeof joinedUid === 'number' ? (
                     <RtcSurfaceView
                       canvas={{ uid: joinedUid }}
                       style={{ width: 76, height: 118 }}

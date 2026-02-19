@@ -295,7 +295,7 @@ export const useLiveSessionCore = ({
 
   const endLive = useCallback(() => {
     if (!channelName || !user?._id) return;
-    liveSocketGateway.emitEndStream(channelName, user?._id);
+    liveSocketGateway.emitLeaveStream(channelName, user?._id);
     leave({ resetToFeed: true, emitLeave: false });
   }, [channelName, leave, user?._id]);
 
@@ -534,19 +534,6 @@ export const useLiveSessionCore = ({
     [dispatch, isPayloadForCurrentChannel, leave, setModal]
   );
 
-  const handleEndStream = useCallback(
-    (_payload: any) => {
-      if (stateRef.current.isViewer) {
-        dispatch({ type: 'PATCH', payload: { streamEnded: true } });
-        setModal('streamEnded', true);
-        return;
-      }
-
-      leave({ navigateBack: true, resetToFeed: true, emitLeave: false });
-    },
-    [dispatch, leave, setModal]
-  );
-
   const handleInviteCohost = useCallback(
     (payload: any) => {
       if (!capabilities.cohost || !stateRef.current.isViewer) return;
@@ -753,7 +740,7 @@ export const useLiveSessionCore = ({
     const listeners: Array<{ event: string; handler: (payload: any) => void }> = [
       { event: SOCKET_EVENTS.JOIN_STREAM, handler: (payload: any) => void handleJoinStream(payload) },
       { event: SOCKET_EVENTS.LEAVE_STREAM, handler: handleLeaveStream },
-      { event: SOCKET_EVENTS.END_STREAM, handler: handleEndStream },
+      { event: socketEvent.leaveStreamForChannel(channelName), handler: handleLeaveStream },
       { event: SOCKET_EVENTS.GET_ACTIVITIES, handler: applyActivityPayload },
       { event: SOCKET_EVENTS.SEND_COMMENT, handler: applyActivityPayload },
       { event: SOCKET_EVENTS.LIKE_STREAM, handler: applyLikePayload },
@@ -805,7 +792,6 @@ export const useLiveSessionCore = ({
     handleAcceptToCohost,
     handleCohostRequestFeedback,
     handleDisplayMenu,
-    handleEndStream,
     handleEmojiStream,
     handleHighlightMenu,
     handleOrderCancelled,

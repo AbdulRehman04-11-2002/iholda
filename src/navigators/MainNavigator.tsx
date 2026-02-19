@@ -60,7 +60,6 @@ import { SlideRecordScreen } from '../modules/profile/screens/SlideRecordScreen'
 import Join2SaveCartScreen from '../modules/CartActivity/screens/Join2SaveCartScreen';
 import Join2SaveGroupScreen from '../modules/CartActivity/screens/Join2savegroup';
 import CoBuyersScreen from '../modules/CartActivity/screens/CoBuyersScreen';
-import BrowseCatalogScreen from '../modules/CartActivity/screens/BrowseCatalogScreen';
 import { useEffect } from 'react';
 import CommunityVerification from '../modules/requestReference/screens/CommunityVerification';
 import UnifiedLiveScreen from '../modules/moments/live/screens/UnifiedLiveScreen';
@@ -347,11 +346,6 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
             name="CoBuyersScreen"
             options={commonOptions}
             component={CoBuyersScreen}
-          />
-          <MainStack.Screen
-            name="BrowseCatalogScreen"
-            options={commonOptions}
-            component={BrowseCatalogScreen}
           />
           <MainStack.Screen
             name="UnifiedLiveScreen"

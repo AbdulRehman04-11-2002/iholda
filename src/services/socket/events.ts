@@ -2,7 +2,6 @@ export const SOCKET_EVENTS = {
   CREATE_STREAM: 'create-stream',
   JOIN_STREAM: 'join-stream',
   LEAVE_STREAM: 'leave-stream',
-  END_STREAM: 'end-stream',
   LIKE_STREAM: 'like-stream',
   GET_ACTIVITIES: 'get-activities',
   SEND_COMMENT: 'send-comment',
@@ -45,6 +44,8 @@ const withSlashSuffix = (event: string, suffix?: string | null) =>
 
 export const socketEvent = {
   inviteForCohost: () => withDashSuffix(SOCKET_EVENTS.INVITE_COHOST),
+  leaveStreamForChannel: (channelName?: string | null) =>
+    withDashSuffix(SOCKET_EVENTS.LEAVE_STREAM, channelName),
   likeStreamForChannel: (channelName?: string | null) =>
     withDashSuffix(SOCKET_EVENTS.LIKE_STREAM, channelName),
   requestForCohost: (userId?: string | null) =>

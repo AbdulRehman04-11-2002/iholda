@@ -28,7 +28,7 @@ import {
   resetCheckoutState,
 } from '../../../store/shopping/checkoutslice';
 import type { RootState } from '../../../store/store';
-import { useNavigation } from '@react-navigation/native';
+import { StackActions, useNavigation } from '@react-navigation/native';
 import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 import {
   usePlaceOrderMutation,
@@ -508,8 +508,7 @@ const CheckoutScreen = ({ route }) => {
     }
   };
 
-  const handleSuccessClose = () => {
-    setSuccessModalVisible(false);
+  const resetToFeedRoot = () => {
     navigation.reset({
       index: 0,
       routes: [
@@ -522,6 +521,92 @@ const CheckoutScreen = ({ route }) => {
         },
       ],
     });
+  };
+
+  const findPreviousRouteIndex = (
+    routes: Array<{ name?: string; state?: any }>,
+    fromIndex: number,
+    predicate: (route: { name?: string; state?: any }) => boolean
+  ) => {
+    for (let index = fromIndex - 1; index >= 0; index -= 1) {
+      if (predicate(routes[index])) return index;
+    }
+
+    return -1;
+  };
+
+  const routeContainsUnifiedLive = (route?: { name?: string; state?: any }) => {
+    if (!route) return false;
+    if (route.name === 'UnifiedLiveScreen') return true;
+
+    let nestedState = route.state;
+    while (nestedState && Array.isArray(nestedState.routes) && nestedState.routes.length > 0) {
+      const nestedIndex =
+        typeof nestedState.index === 'number' ? nestedState.index : nestedState.routes.length - 1;
+      const nestedRoute = nestedState.routes[nestedIndex];
+      if (!nestedRoute) return false;
+      if (nestedRoute.name === 'UnifiedLiveScreen') return true;
+      nestedState = nestedRoute.state;
+    }
+
+    return false;
+  };
+
+  const handleSuccessClose = () => {
+    setSuccessModalVisible(false);
+    if (!isSellLiveCheckout) {
+      resetToFeedRoot();
+      return;
+    }
+
+    try {
+      const state = navigation.getState?.();
+      const routes = Array.isArray(state?.routes) ? state.routes : [];
+      const activeIndex =
+        typeof state?.index === 'number'
+          ? Math.min(Math.max(state.index, 0), Math.max(routes.length - 1, 0))
+          : routes.length - 1;
+
+      if (!routes.length || activeIndex <= 0) {
+        resetToFeedRoot();
+        return;
+      }
+
+      const unifiedLiveIndex = findPreviousRouteIndex(
+        routes,
+        activeIndex,
+        route => route?.name === 'UnifiedLiveScreen'
+      );
+      if (unifiedLiveIndex >= 0) {
+        navigation.dispatch(StackActions.pop(activeIndex - unifiedLiveIndex));
+        return;
+      }
+
+      const momentsStackLiveIndex = findPreviousRouteIndex(
+        routes,
+        activeIndex,
+        route => route?.name === 'MomentsStackNav' && routeContainsUnifiedLive(route)
+      );
+      if (momentsStackLiveIndex >= 0) {
+        navigation.dispatch(StackActions.pop(activeIndex - momentsStackLiveIndex));
+        return;
+      }
+
+      const bottomTabsIndex = findPreviousRouteIndex(
+        routes,
+        activeIndex,
+        route => route?.name === 'BottomTabs'
+      );
+      if (bottomTabsIndex >= 0) {
+        navigation.dispatch(StackActions.pop(activeIndex - bottomTabsIndex));
+        return;
+      }
+
+      resetToFeedRoot();
+    } catch (error) {
+      console.error('Failed to return to live context after checkout success:', error);
+      resetToFeedRoot();
+    }
   };
 
   // Handle Order Now button press

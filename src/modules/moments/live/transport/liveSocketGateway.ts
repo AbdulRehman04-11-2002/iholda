@@ -36,7 +36,7 @@ export const liveSocketGateway = {
   },
 
   emitEndStream(channelName?: string | null, userId?: string | null) {
-    socketService.emit(SOCKET_EVENTS.END_STREAM, {
+    socketService.emit(SOCKET_EVENTS.LEAVE_STREAM, {
       channel: channelName,
       channelName,
       userId,

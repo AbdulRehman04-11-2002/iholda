@@ -1,6 +1,5 @@
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React from 'react';
-import { text } from '../../../theme/text';
 
 interface ownProps {
   onpress: any;
@@ -12,7 +11,7 @@ interface ownProps {
 const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) => {
   const renderItem: React.FC<{ item: any }> = ({ item }) => {
     return (
-      <View style={{ paddingRight: 8 }}>
+      <View style={styles.itemContainer}>
         <View
           className="rounded-full bg-red-600 absolute items-center"
           style={{
@@ -45,8 +44,8 @@ const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) =>
 
         <Text
           numberOfLines={1}
-          className={text({ type: 'r10', class: 'pt-1 mr-1.5 ' })}
-          style={{ textAlign: 'center', lineHeight: 14, paddingBottom: 2 }}>
+          ellipsizeMode="tail"
+          style={styles.userName}>
           {item?.createdBy?.userName}
         </Text>
       </View>
@@ -75,11 +74,24 @@ const styles = StyleSheet.create({
   container: {
     alignContent: 'center',
     paddingTop: 8,
-    paddingBottom: 0,
+    paddingBottom: 4,
     marginBottom: 0,
-    maxHeight: 100,
   },
   contentContainer: {
-    paddingBottom: 4,
+    paddingBottom: 6,
+  },
+  itemContainer: {
+    paddingRight: 8,
+    paddingBottom: 2,
+  },
+  userName: {
+    fontSize: 10,
+    fontFamily: 'Regular',
+    textAlign: 'center',
+    marginTop: 4,
+    marginRight: 6,
+    lineHeight: Platform.select({ ios: 14, android: 18, default: 16 }),
+    includeFontPadding: true,
+    paddingBottom: Platform.OS === 'android' ? 2 : 0,
   },
 });

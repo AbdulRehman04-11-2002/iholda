@@ -22,6 +22,7 @@ import { useRemoveFromWishListMutation } from '../../../services/products/produc
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { profileKeys } from '../../../services';
+import Screen from '../../../components/Screen';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
@@ -58,25 +59,41 @@ const WishlistScreen = () => {
     toStableId(item?.variant?._id) ??
     toStableId(item?.product);
 
+  const getProductId = (item: any): string | null =>
+    toStableId(item?.product?.product?._id) ??
+    toStableId(item?.product?.product) ??
+    toStableId(item?.productId);
+
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useProductsWishlistInfiniteQuery();
 
   const removeFromWishlist = async (item: any) => {
     const wishlistRecordId = getWishlistRecordId(item);
+    const productId = getProductId(item);
+
+    if (!wishlistRecordId) {
+      toast.error('Unable to remove this item right now');
+      return;
+    }
+
     try {
-      let removalId = wishlistRecordId;
-      await removeFromWishlistMutation.mutateAsync(removalId);
-      queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
-      queryClient.invalidateQueries({
-        queryKey: productsKeys.detail(item?.product?._id),
-      });
-      queryClient.invalidateQueries({
-        queryKey: profileKeys.all(),
-      });
+      await removeFromWishlistMutation.mutateAsync(wishlistRecordId);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() }),
+        queryClient.invalidateQueries({ queryKey: profileKeys.all() }),
+        productId
+          ? queryClient.invalidateQueries({ queryKey: productsKeys.detail(productId) })
+          : queryClient.invalidateQueries({
+              predicate: query =>
+                Array.isArray(query.queryKey) &&
+                query.queryKey[0] === productsKeys.all()[0] &&
+                query.queryKey[1] === 'detail',
+            }),
+      ]);
     } catch (error) {
       console.error('Error removing from wishlist:', error);
       toast.error('Failed to remove from wishlist');
-      queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
+      await queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
     }
   };
 

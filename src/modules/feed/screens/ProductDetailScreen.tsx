@@ -50,6 +50,9 @@ import {
 } from '../../../services/bookmarks/bookmarks.mutation';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
 import type { RootState } from '../../../store/store';
+import { useQueryClient } from '@tanstack/react-query';
+import { productsKeys } from '../../../services/products/products.keys';
+import { profileKeys } from '../../../services/profile/profile.keys';
 
 interface Variant {
   _id: string;
@@ -80,7 +83,10 @@ const ProductDetailScreen = ({ route }: any) => {
   const navigation: any = useNavigation();
   const isMounted = React.useRef(true);
   const dispatch = useDispatch();
-  const sellLiveCartCount = useSelector((state: RootState) => state.shoppingSlice.live.totalQuantity);
+  const queryClient = useQueryClient();
+  const sellLiveCartCount = useSelector(
+    (state: RootState) => state.shoppingSlice.live.totalQuantity
+  );
   const addToWishlistMutation = useAddToWishListMutation();
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
   const getJoinToSaveForVariantMutation = useGetJoinToSaveForVariantMutation();
@@ -117,6 +123,22 @@ const ProductDetailScreen = ({ route }: any) => {
 
   const bookmarkCount = productData?.product?.bookmarkedBy?.length ?? 0;
   const shareCount = productData?.product?.sharedBy?.length ?? 0;
+
+  const invalidateWishlistRelatedQueries = React.useCallback(async () => {
+    const currentProductId = productData?.product?._id ?? productId;
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() }),
+      queryClient.invalidateQueries({ queryKey: profileKeys.all() }),
+      currentProductId
+        ? queryClient.invalidateQueries({ queryKey: productsKeys.detail(currentProductId) })
+        : queryClient.invalidateQueries({
+            predicate: query =>
+              Array.isArray(query.queryKey) &&
+              query.queryKey[0] === productsKeys.all()[0] &&
+              query.queryKey[1] === 'detail',
+          }),
+    ]);
+  }, [productData?.product?._id, productId, queryClient]);
 
   // Handle success side effects (replaces onSuccess callback)
   useEffect(() => {
@@ -335,6 +357,7 @@ const ProductDetailScreen = ({ route }: any) => {
           const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
           if (response.status) {
             setIsWishlist(false);
+            await invalidateWishlistRelatedQueries();
             refetch();
           }
         } catch (error) {
@@ -565,19 +588,8 @@ const ProductDetailScreen = ({ route }: any) => {
         if (response.status) {
           // Update local state
           setIsWishlist(false);
-          // Update the product data to reflect the removal
-          // if (productData && productData.wishlist) {
-          //   const updatedWishlist = productData.wishlist.filter(
-          //     item => item._id !== wishlistItem._id
-          //   );
-          //   // Create a new productData object with updated wishlist
-          //   const updatedProductData = {
-          //     ...productData,
-          //     wishlist: updatedWishlist
-          //   };
-          //   // Update the cached data if you have a way to do so
-          //   // This is a workaround if you can't use queryClient
-          // }
+          await invalidateWishlistRelatedQueries();
+
           toast.success('Product removed from wishlist');
         } else {
           toast.error(
@@ -742,7 +754,10 @@ const ProductDetailScreen = ({ route }: any) => {
                 resizeMode="cover"
               />
             </TouchableOpacity>
-            <View className="absolute flex-row space-x-2 z-10" style={{ top: top + 8, left: 0, right: 0 }}>
+            <View
+              className="absolute flex-row space-x-2 z-10"
+              style={{ top: top + 8, left: 0, right: 0 }}
+            >
               <View className="flex-row justify-between w-full px-4">
                 <TouchableOpacity
                   onPress={handleBackPress}

@@ -54,6 +54,7 @@ export const SellLiveModals = ({
         }}
         channelName={channelName}
         liveSellerId={liveSellerId}
+        liveMenus={liveMenus}
       />
 
       <SellBrowseModal

@@ -1,23 +1,46 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View, Image, FlatList, ActivityIndicator } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Text, TouchableOpacity, View, Image, FlatList } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Entypo from 'react-native-vector-icons/Entypo';
 import Input from '../../../components/Input';
+import CartBagIcon from '../../../components/CartBagIcon';
 import colors from '../../../theme/colors';
 import Modal from 'react-native-modal';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { addToLiveCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { sW } from '../../../utils/helpers';
-import { useProductsInfiniteQuery } from '../../../services/products/products.query';
+import { getImageLink } from '../helpers/imageHelpers';
+import type { RootState } from '../../../store/store';
 
 interface Props {
   isVisible: boolean;
   setIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
   channelName?: string | null;
   liveSellerId?: string | null;
+  liveMenus?: any[];
 }
 
-export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId }: Props) => {
+const DEFAULT_IMAGE = 'https://picsum.photos/200';
+
+const getProductId = (item: any) => String(item?._id ?? item?.id ?? '');
+
+const getProductImage = (item: any) =>
+  item?.variants?.[0]?.image?.[0] ??
+  item?.image ??
+  (item?.photos?.[0]?.mediaId ? getImageLink(item.photos[0].mediaId) : undefined) ??
+  DEFAULT_IMAGE;
+
+export const BrowseItems = ({
+  isVisible,
+  setIsVisible,
+  channelName,
+  liveSellerId,
+  liveMenus = [],
+}: Props) => {
+  const navigation = useNavigation<any>();
+  const liveCartCount = useSelector((state: RootState) => state.shoppingSlice.live.totalQuantity);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const dispatch = useDispatch();
@@ -35,53 +58,62 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
     };
   }, [searchInput]);
 
-  // Fetch products using useInfiniteQuery
-  const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
-    useProductsInfiniteQuery({ search: searchQuery, enabled: isVisible });
+  const activeLiveMenus = useMemo(() => (Array.isArray(liveMenus) ? liveMenus : []), [liveMenus]);
 
-  // Flatten all pages data
-  const products = data?.pages.flatMap(page => page.data) || [];
+  const visibleProducts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return activeLiveMenus;
+
+    return activeLiveMenus.filter(item =>
+      String(item?.name ?? '')
+        .toLowerCase()
+        .includes(query)
+    );
+  }, [activeLiveMenus, searchQuery]);
 
   // Handle adding to cart
-  const handleAddToCart = useCallback((item: any) => {
-    if (!channelName || !liveSellerId) {
-      toast.error('Live order session is unavailable');
-      return;
-    }
-
-    const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
-    if (variant) {
-      if (typeof variant.stock === 'number' && variant.stock <= 0) {
-        toast.error('Out of stock', { description: 'This item is currently unavailable' });
+  const handleAddToCart = useCallback(
+    (item: any) => {
+      if (!channelName || !liveSellerId) {
+        toast.error('Live order session is unavailable');
         return;
       }
 
-      dispatch(
-        addToLiveCart({
-          product: {
-            _id: item._id,
-            name: item.name || 'Product',
-            image: item.image || 'https://picsum.photos/200',
-            shopId: item.shop,
-          },
-          variant: {
-            _id: variant._id,
-            price: variant.price,
-            size: variant.size,
-            color: variant.color,
-            stock: variant.stock,
-          },
-          quantity: 1,
-          channelName,
-          liveSellerId,
-        })
-      );
+      const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
+      if (variant) {
+        if (typeof variant.stock === 'number' && variant.stock <= 0) {
+          toast.error('Out of stock', { description: 'This item is currently unavailable' });
+          return;
+        }
 
-      toast.success('Item added to cart');
-    } else {
-      toast.error('Cannot add to cart', { description: 'Product variant not available' });
-    }
-  }, [channelName, dispatch, liveSellerId]);
+        dispatch(
+          addToLiveCart({
+            product: {
+              _id: item._id,
+              name: item.name || 'Product',
+              image: item.image || 'https://picsum.photos/200',
+              shopId: item.shop,
+            },
+            variant: {
+              _id: variant._id,
+              price: variant.price,
+              size: variant.size,
+              color: variant.color,
+              stock: variant.stock,
+            },
+            quantity: 1,
+            channelName,
+            liveSellerId,
+          })
+        );
+
+        toast.success('Item added to cart');
+      } else {
+        toast.error('Cannot add to cart', { description: 'Product variant not available' });
+      }
+    },
+    [channelName, dispatch, liveSellerId]
+  );
 
   // Clear search
   const clearSearch = useCallback(() => {
@@ -89,68 +121,69 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
     setSearchQuery('');
   }, []);
 
+  const handleOpenCheckout = useCallback(() => {
+    setIsVisible(false);
+    navigation.navigate('CheckoutScreen', {
+      checkoutSource: 'sellLive',
+      channelName: channelName ?? null,
+      liveSellerId: liveSellerId ?? null,
+    });
+  }, [channelName, liveSellerId, navigation, setIsVisible]);
+
   // Render product item
   const renderItem = useCallback(
     ({ item }) => {
       const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
-      const imageUri = item.image || 'https://picsum.photos/200';
-      const price = variant ? variant.price : '0';
+      const imageUri = getProductImage(item);
+      const price = variant?.price ?? item?.price ?? '0';
 
       return (
-        <TouchableOpacity
+        <View
           style={{
             width: ItemWidth,
           }}
-          className="rounded-[15px] border-2 border-[#0000001a]"
+          className="mb-4"
         >
-          <Image
-            source={{ uri: imageUri }}
-            style={{ height: ItemWidth, width: ItemWidth, borderRadius: 15 }}
-            resizeMode="cover"
-          />
           <View
+            className="bg-white rounded-lg overflow-hidden"
             style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              width: '100%',
-              paddingHorizontal: SPACING / 2,
-              alignContent: 'center',
-              alignItems: 'center',
-              paddingVertical: SPACING / 2,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.08,
+              shadowRadius: 3,
+              elevation: 2,
             }}
           >
-            <View>
-              <Text className="text-black font-[200] text-[10px]" numberOfLines={1}>
+            <Image
+              source={{ uri: imageUri }}
+              style={{ width: '100%', height: ItemWidth + 40 }}
+              resizeMode="cover"
+            />
+            <View className="p-2">
+              <Text className="text-xs text-gray-800" numberOfLines={2}>
                 {item.name}
               </Text>
-              <Text style={{ color: '#000', fontWeight: 'bold', marginTop: SPACING / 2 }}>
-                {typeof price === 'number' ? `${price} CFA` : price}
-              </Text>
+              <View className="flex-row justify-between items-center mt-1">
+                <Text className="text-red-500 font-medium text-sm">
+                  {typeof price === 'number' ? `${price} CFA` : price}
+                </Text>
+                <TouchableOpacity className="bg-green-800 rounded-full p-1" onPress={() => handleAddToCart(item)}>
+                  <Entypo name="plus" size={16} color="#FFD700" />
+                </TouchableOpacity>
+              </View>
             </View>
-            <TouchableOpacity onPress={() => handleAddToCart(item)}>
-              <AntDesign name="pluscircle" size={30} color="black" />
-            </TouchableOpacity>
           </View>
-        </TouchableOpacity>
+        </View>
       );
     },
-    [ItemWidth, SPACING, handleAddToCart]
+    [ItemWidth, handleAddToCart]
   );
 
   // Render empty list component
   const renderEmptyList = () => {
-    if (isLoading && !isFetchingNextPage) {
-      return (
-        <View className="flex-1 justify-center items-center py-10">
-          <ActivityIndicator size="small" color="black" />
-          <Text className="mt-2 text-gray-500">Loading products...</Text>
-        </View>
-      );
-    }
-
     return (
       <View className="flex-1 justify-center items-center p-4">
-        <Text className="text-gray-500 text-lg">No products found</Text>
+        <Text className="text-gray-500 text-lg">No live items found</Text>
         {searchQuery ? (
           <TouchableOpacity
             className="mt-2 px-4 py-2 bg-gray-200 rounded-full"
@@ -163,16 +196,6 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
     );
   };
 
-  // Render error state
-  const renderError = () => (
-    <View className="flex-1 justify-center items-center py-10">
-      <Text className="text-red-500 mb-2">Failed to load products</Text>
-      <TouchableOpacity className="px-4 py-2 bg-gray-200 rounded-full" onPress={() => refetch()}>
-        <Text>Retry</Text>
-      </TouchableOpacity>
-    </View>
-  );
-
   return (
     <Modal
       isVisible={isVisible}
@@ -183,13 +206,24 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
       <View className="flex-1 justify-end items-center m-0">
         <View className="bg-white p-[20px] w-full rounded-tl-[20px] rounded-tr-[20px] h-[90%]">
           <View className="flex-row justify-between items-center">
-            <TouchableOpacity onPress={() => setIsVisible(false)}>
-              <AntDesign name="close" size={20} color="black" />
-            </TouchableOpacity>
-            <Text className="w-1/2 text-center text-[#000] text-[15px] tracking-[0.2px] font-bold">
+            <View style={{ width: 36, alignItems: 'flex-start' }}>
+              <TouchableOpacity onPress={() => setIsVisible(false)}>
+                <AntDesign name="close" size={20} color="black" />
+              </TouchableOpacity>
+            </View>
+            <Text
+              style={{ flex: 1, textAlign: 'center' }}
+              className="text-[#000] text-[15px] tracking-[0.2px] font-bold"
+            >
               Browse Items
             </Text>
-            <View />
+            <TouchableOpacity
+              onPress={handleOpenCheckout}
+              style={{ width: 36, alignItems: 'flex-end' }}
+              activeOpacity={0.8}
+            >
+              <CartBagIcon count={liveCartCount} textColor="green" size={34} textOffsetY={3} />
+            </TouchableOpacity>
           </View>
 
           <View className="my-8">
@@ -203,7 +237,7 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
               value={searchInput}
               onChangeText={setSearchInput}
               placeholderTextColor={colors['black-o-30']}
-              placeholder="Search Products"
+              placeholder="Search Live Items"
               customInputClass="text-black py-2"
               rightComponent={
                 searchInput.length > 0 ? (
@@ -213,34 +247,18 @@ export const BrowseItems = ({ isVisible, setIsVisible, channelName, liveSellerId
                 ) : null
               }
             />
-            {isLoading && searchQuery !== '' && (
-              <Text className="text-xs text-gray-500 mt-1 ml-2">Searching...</Text>
-            )}
           </View>
 
-          {isError ? (
-            renderError()
-          ) : (
-            <FlatList
-              data={products}
-              numColumns={2}
-              showsVerticalScrollIndicator={false}
-              keyExtractor={item => item._id || Math.random().toString()}
-              renderItem={renderItem}
-              onEndReached={() => hasNextPage && fetchNextPage()}
-              onEndReachedThreshold={0.7}
-              contentContainerStyle={{ paddingBottom: 130, flexGrow: 1 }}
-              columnWrapperStyle={{ gap: SPACING / 2 }}
-              ListFooterComponent={() =>
-                isFetchingNextPage ? (
-                  <ActivityIndicator size="small" color="black" style={{ marginVertical: 16 }} />
-                ) : null
-              }
-              refreshing={isLoading && !isFetchingNextPage && searchQuery === ''}
-              onRefresh={refetch}
-              ListEmptyComponent={renderEmptyList}
-            />
-          )}
+          <FlatList
+            data={visibleProducts}
+            numColumns={2}
+            showsVerticalScrollIndicator={false}
+            keyExtractor={(item, index) => getProductId(item) || String(index)}
+            renderItem={renderItem}
+            contentContainerStyle={{ paddingBottom: 130, flexGrow: 1 }}
+            columnWrapperStyle={{ gap: SPACING / 2 }}
+            ListEmptyComponent={renderEmptyList}
+          />
         </View>
       </View>
     </Modal>

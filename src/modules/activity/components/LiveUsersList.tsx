@@ -11,7 +11,6 @@ interface ownProps {
 
 const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) => {
   const renderItem: React.FC<{ item: any }> = ({ item }) => {
-  
     return (
       <View style={{ paddingRight: 8 }}>
         <View
@@ -45,8 +44,9 @@ const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) =>
         </View>
 
         <Text
+          numberOfLines={1}
           className={text({ type: 'r10', class: 'pt-1 mr-1.5 ' })}
-          style={{ textAlign: 'center' }}>
+          style={{ textAlign: 'center', lineHeight: 14, paddingBottom: 2 }}>
           {item?.createdBy?.userName}
         </Text>
       </View>
@@ -77,9 +77,9 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 0,
     marginBottom: 0,
-    maxHeight: 90,
+    maxHeight: 100,
   },
   contentContainer: {
-    paddingBottom: 0,
+    paddingBottom: 4,
   },
 });

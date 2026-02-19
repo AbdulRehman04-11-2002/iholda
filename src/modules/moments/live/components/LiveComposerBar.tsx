@@ -103,14 +103,14 @@ export const LiveComposerBar = ({
                 <Text style={styles.smallLabel}>Inventory</Text>
               </TouchableOpacity>
             </View>
-          ) : (
+          ) : !isSell ? (
             <TouchableOpacity
               onPress={isViewer ? onOpenJoinLive : onOpenLiveRequest}
               style={styles.iconOnlyButton}
             >
               <Live />
             </TouchableOpacity>
-          )}
+          ) : null}
         </View>
 
         <View style={styles.actionsSpacer} />

@@ -17,6 +17,7 @@ import { LiveMode } from '../domain/types';
 type LiveComposerBarProps = {
   mode: LiveMode;
   isViewer: boolean;
+  canManageCohostRequests?: boolean;
   inputText: string;
   isMicEnabled: boolean;
   isCameraEnabled: boolean;
@@ -39,6 +40,7 @@ type LiveComposerBarProps = {
 export const LiveComposerBar = ({
   mode,
   isViewer,
+  canManageCohostRequests = false,
   inputText,
   isMicEnabled,
   isCameraEnabled,
@@ -58,7 +60,7 @@ export const LiveComposerBar = ({
   onOpenSales,
 }: LiveComposerBarProps) => {
   const isSell = mode === 'sell';
-  const hasPrimaryLeftAction = (isSell && !isViewer) || !isSell;
+  const hasPrimaryLeftAction = isSell ? !isViewer : isViewer || canManageCohostRequests;
 
   return (
     <View style={styles.container}>
@@ -106,7 +108,7 @@ export const LiveComposerBar = ({
                   <Text style={styles.smallLabel}>Inventory</Text>
                 </TouchableOpacity>
               </View>
-            ) : !isSell ? (
+            ) : !isSell && (isViewer || canManageCohostRequests) ? (
               <TouchableOpacity
                 onPress={isViewer ? onOpenJoinLive : onOpenLiveRequest}
                 style={styles.iconOnlyButton}

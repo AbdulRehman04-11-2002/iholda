@@ -5,6 +5,22 @@ import { liveSocketGateway } from '../transport/liveSocketGateway';
 import { useLiveSession } from '../state/LiveSessionContext';
 import { getLiveCapabilities } from '../domain/capabilities';
 
+const toIdString = (value: any): string => {
+  if (!value) return '';
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+
+  return String(
+    value?._id ??
+      value?.id ??
+      value?.userId ??
+      value?.coHostId ??
+      value?.cohostId ??
+      value?.user?._id ??
+      value?.userAccount ??
+      ''
+  );
+};
+
 type CohostCoreActions = {
   requestCohost?: () => void;
   acceptInvite?: () => void;
@@ -21,6 +37,11 @@ export const useCohostControls = (coreActions?: CohostCoreActions) => {
   const { state, dispatch } = useLiveSession();
   const { user }: any = useSelector(userSelector);
   const capabilities = getLiveCapabilities(state.mode);
+  const currentUserId = toIdString(user?._id);
+  const hostId = toIdString(
+    state.host?._id ?? state.host?.user?._id ?? state.host?.createdBy ?? state.host?.id ?? state.host
+  );
+  const isHostUser = Boolean(currentUserId && hostId && currentUserId === hostId);
 
   const requestCohost = () => {
     if (coreActions?.requestCohost) {
@@ -57,13 +78,13 @@ export const useCohostControls = (coreActions?: CohostCoreActions) => {
       coreActions.removeCohost(cohostId);
       return;
     }
-    if (!capabilities.cohost || !state.channelName || !cohostId) return;
+    if (!capabilities.cohost || !state.channelName || !cohostId || !isHostUser) return;
     liveSocketGateway.emitRemoveCohost(state.channelName, user?._id, cohostId);
     dispatch({ type: 'SET_MODAL', payload: { key: 'removeGuest', value: false } });
   };
 
   const fetchPendingRequests = () => {
-    if (!capabilities.cohost) return;
+    if (!capabilities.cohost || !isHostUser) return;
     if (coreActions?.fetchPendingRequests) {
       coreActions.fetchPendingRequests();
       return;
@@ -72,7 +93,7 @@ export const useCohostControls = (coreActions?: CohostCoreActions) => {
   };
 
   const acceptCohostRequest = (senderId: string) => {
-    if (!capabilities.cohost || !senderId) return;
+    if (!capabilities.cohost || !senderId || !isHostUser) return;
     if (coreActions?.acceptCohostRequest) {
       coreActions.acceptCohostRequest(senderId);
       return;
@@ -81,14 +102,14 @@ export const useCohostControls = (coreActions?: CohostCoreActions) => {
   };
 
   const rejectCohostRequest = async (senderId: string) => {
-    if (!capabilities.cohost || !senderId) return;
+    if (!capabilities.cohost || !senderId || !isHostUser) return;
     if (coreActions?.rejectCohostRequest) {
       await coreActions.rejectCohostRequest(senderId);
     }
   };
 
   const fetchStreamViewers = (search?: string) => {
-    if (!capabilities.cohost) return;
+    if (!capabilities.cohost || !isHostUser) return;
     if (coreActions?.fetchStreamViewers) {
       coreActions.fetchStreamViewers(search);
       return;
@@ -97,7 +118,7 @@ export const useCohostControls = (coreActions?: CohostCoreActions) => {
   };
 
   const inviteViewerAsCohost = (receiverId: string) => {
-    if (!capabilities.cohost || !receiverId) return;
+    if (!capabilities.cohost || !receiverId || !isHostUser) return;
     if (coreActions?.inviteViewerAsCohost) {
       coreActions.inviteViewerAsCohost(receiverId);
       return;

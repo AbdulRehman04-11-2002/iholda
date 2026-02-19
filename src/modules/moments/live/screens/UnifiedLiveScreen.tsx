@@ -21,6 +21,22 @@ import { CasualLiveModals } from '../components/modals/CasualLiveModals';
 import { SellLiveModals } from '../components/modals/SellLiveModals';
 import Screen from '../../../../components/Screen';
 
+const toIdString = (value: any): string => {
+  if (!value) return '';
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+
+  return String(
+    value?._id ??
+      value?.id ??
+      value?.userId ??
+      value?.coHostId ??
+      value?.cohostId ??
+      value?.user?._id ??
+      value?.userAccount ??
+      ''
+  );
+};
+
 const UnifiedLiveScreenContent = ({
   mode,
   navigation,
@@ -57,10 +73,13 @@ const UnifiedLiveScreenContent = ({
   const sellControls = useSellCatalogControls(actions);
   const { mutateAsync: toggleFollowAsync } = useToggleFollowUserMutation();
   const { user }: any = useSelector(userSelector);
+  const currentUserId = toIdString(user?._id);
   const fallbackViewerCount = (state.users?.length || 0) + (state.cohosts?.length || 0);
   const liveViewerCount = state.viewerCount ?? fallbackViewerCount;
-  const hostIdForCatalog =
-    state.host?._id ?? state.host?.user?._id ?? state.host?.id ?? state.host?.createdBy ?? null;
+  const hostIdForCatalog = toIdString(
+    state.host?._id ?? state.host?.user?._id ?? state.host?.id ?? state.host?.createdBy ?? null
+  );
+  const isCurrentUserHost = Boolean(hostIdForCatalog && currentUserId && hostIdForCatalog === currentUserId);
 
   const handleClose = () => {
     if (state.isViewer) {
@@ -156,6 +175,7 @@ const UnifiedLiveScreenContent = ({
           <LiveComposerBar
             mode={mode}
             isViewer={state.isViewer}
+            canManageCohostRequests={isCurrentUserHost}
             inputText={state.inputText}
             isMicEnabled={state.isMicEnabled}
             isCameraEnabled={state.isCameraEnabled}
@@ -169,7 +189,11 @@ const UnifiedLiveScreenContent = ({
             onToggleMic={actions.toggleMic}
             onToggleCamera={actions.toggleCamera}
             onOpenJoinLive={() => actions.setModal('joinLive', true)}
-            onOpenLiveRequest={() => actions.setModal('liveRequest', true)}
+            onOpenLiveRequest={() => {
+              if (isCurrentUserHost) {
+                actions.setModal('liveRequest', true);
+              }
+            }}
             onOpenBrowseItems={sellControls.openBrowseItems}
             onOpenSellBrowse={sellControls.openSellBrowse}
             onOpenSales={() => {
@@ -219,7 +243,7 @@ const UnifiedLiveScreenContent = ({
 
             {capabilities.cohost ? (
               <CasualLiveModals
-                liveRequestVisible={state.modals.liveRequest}
+                liveRequestVisible={isCurrentUserHost ? state.modals.liveRequest : false}
                 joinLiveVisible={state.modals.joinLive}
                 requestSentVisible={state.modals.requestSent}
                 inviteVisible={state.modals.inviteCohost}
@@ -231,8 +255,8 @@ const UnifiedLiveScreenContent = ({
                 onCloseLiveRequest={() => actions.setModal('liveRequest', false)}
                 onCloseJoinLive={() => actions.setModal('joinLive', false)}
                 onRequestCohost={cohostControls.requestCohost}
-                pendingRequests={cohostControls.pendingRequests}
-                streamViewers={cohostControls.streamViewers}
+                pendingRequests={isCurrentUserHost ? cohostControls.pendingRequests : []}
+                streamViewers={isCurrentUserHost ? cohostControls.streamViewers : []}
                 onRefreshPendingRequests={cohostControls.fetchPendingRequests}
                 onAcceptCohostRequest={cohostControls.acceptCohostRequest}
                 onRejectCohostRequest={cohostControls.rejectCohostRequest}

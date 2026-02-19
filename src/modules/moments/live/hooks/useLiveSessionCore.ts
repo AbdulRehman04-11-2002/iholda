@@ -42,6 +42,9 @@ const toIdString = (value: any): string => {
   );
 };
 
+const resolveHostId = (host: any): string =>
+  toIdString(host?._id ?? host?.user?._id ?? host?.createdBy ?? host?.id ?? host);
+
 const normalizeJoinPayload = (payload: any) => {
   const userMap: Record<string, any> = {};
   (payload?.activities || []).forEach((activity: any) => {
@@ -110,6 +113,14 @@ export const useLiveSessionCore = ({
 
   const channelName = state.channelName ?? storeChannelName;
   const streamToken = state.streamToken ?? storeStreamToken;
+  const isCurrentUserHost = useCallback(
+    (hostOverride?: any) => {
+      const currentUserId = toIdString(user?._id);
+      const hostId = resolveHostId(hostOverride ?? stateRef.current.host);
+      return Boolean(currentUserId && hostId && currentUserId === hostId);
+    },
+    [user?._id]
+  );
 
   const setModal = useCallback(
     (key: keyof typeof state.modals, value: boolean) => {
@@ -473,15 +484,22 @@ export const useLiveSessionCore = ({
       if (capabilities.catalog) {
         liveSocketGateway.emitDisplayMenu(channelName);
       }
+      if (capabilities.cohost && isCurrentUserHost(normalized.host)) {
+        liveSocketGateway.emitGetPendingRequests(channelName, user?._id);
+        liveSocketGateway.emitGetStreamViewers(channelName, user?._id);
+      }
 
       await ensureJoinedAgora();
     },
     [
       capabilities.catalog,
+      capabilities.cohost,
       channelName,
       dispatch,
       ensureJoinedAgora,
+      isCurrentUserHost,
       isPayloadForCurrentChannel,
+      user?._id,
     ]
   );
 
@@ -657,19 +675,19 @@ export const useLiveSessionCore = ({
 
   const handlePendingRequests = useCallback(
     (payload: any) => {
-      if (!capabilities.cohost) return;
+      if (!capabilities.cohost || !isCurrentUserHost()) return;
       const requests = payload?.pendingRequests ?? [];
       dispatch({ type: 'SET_PENDING_REQUESTS', payload: requests });
     },
-    [capabilities.cohost, dispatch]
+    [capabilities.cohost, dispatch, isCurrentUserHost]
   );
 
   const handleStreamViewers = useCallback(
     (payload: any) => {
-      if (!capabilities.cohost) return;
+      if (!capabilities.cohost || !isCurrentUserHost()) return;
       dispatch({ type: 'SET_STREAM_VIEWERS', payload: payload?.viewers ?? [] });
     },
-    [capabilities.cohost, dispatch]
+    [capabilities.cohost, dispatch, isCurrentUserHost]
   );
 
   const handleEmojiStream = useCallback(
@@ -731,11 +749,6 @@ export const useLiveSessionCore = ({
     liveSocketGateway.emitJoinStream(channelName, user?._id);
     liveSocketGateway.emitGetActivities(channelName);
     liveSocketGateway.emitGetViewersCount(channelName);
-
-    if (capabilities.cohost) {
-      liveSocketGateway.emitGetPendingRequests(channelName, user?._id);
-      liveSocketGateway.emitGetStreamViewers(channelName, user?._id);
-    }
 
     const listeners: Array<{ event: string; handler: (payload: any) => void }> = [
       { event: SOCKET_EVENTS.JOIN_STREAM, handler: (payload: any) => void handleJoinStream(payload) },
@@ -873,13 +886,13 @@ export const useLiveSessionCore = ({
   }, [capabilities.cohost, channelName, setModal, user?._id]);
 
   const fetchPendingRequests = useCallback(() => {
-    if (!capabilities.cohost || !channelName || !user?._id) return;
+    if (!capabilities.cohost || !channelName || !user?._id || !isCurrentUserHost()) return;
     liveSocketGateway.emitGetPendingRequests(channelName, user?._id);
-  }, [capabilities.cohost, channelName, user?._id]);
+  }, [capabilities.cohost, channelName, isCurrentUserHost, user?._id]);
 
   const acceptCohostRequest = useCallback(
     (senderId: string) => {
-      if (!capabilities.cohost || !channelName || !user?._id || !senderId) return;
+      if (!capabilities.cohost || !channelName || !user?._id || !senderId || !isCurrentUserHost()) return;
       liveSocketGateway.emitAcceptRequest(channelName, senderId, user?._id);
       dispatch({
         type: 'SET_PENDING_REQUESTS',
@@ -888,12 +901,12 @@ export const useLiveSessionCore = ({
         ),
       });
     },
-    [capabilities.cohost, channelName, dispatch, user?._id]
+    [capabilities.cohost, channelName, dispatch, isCurrentUserHost, user?._id]
   );
 
   const rejectCohostRequest = useCallback(
     async (senderId: string) => {
-      if (!capabilities.cohost || !channelName || !senderId) return;
+      if (!capabilities.cohost || !channelName || !senderId || !isCurrentUserHost()) return;
       try {
         await rejectLiveRequest({ channelName, sender: senderId });
       } catch (error) {
@@ -907,20 +920,28 @@ export const useLiveSessionCore = ({
         });
       }
     },
-    [capabilities.cohost, channelName, dispatch, rejectLiveRequest]
+    [capabilities.cohost, channelName, dispatch, isCurrentUserHost, rejectLiveRequest]
   );
 
   const fetchStreamViewers = useCallback(
     (search?: string) => {
-      if (!capabilities.cohost || !channelName || !user?._id) return;
+      if (!capabilities.cohost || !channelName || !user?._id || !isCurrentUserHost()) return;
       liveSocketGateway.emitGetStreamViewers(channelName, user?._id, search);
     },
-    [capabilities.cohost, channelName, user?._id]
+    [capabilities.cohost, channelName, isCurrentUserHost, user?._id]
   );
 
   const inviteViewerAsCohost = useCallback(
     (receiverId: string) => {
-      if (!capabilities.cohost || !channelName || !user?._id || !receiverId) return;
+      if (
+        !capabilities.cohost ||
+        !channelName ||
+        !user?._id ||
+        !receiverId ||
+        !isCurrentUserHost()
+      ) {
+        return;
+      }
       liveSocketGateway.emitInviteCohost(channelName, user?._id, receiverId);
       dispatch({
         type: 'SET_STREAM_VIEWERS',
@@ -932,7 +953,7 @@ export const useLiveSessionCore = ({
         }),
       });
     },
-    [capabilities.cohost, channelName, dispatch, user?._id]
+    [capabilities.cohost, channelName, dispatch, isCurrentUserHost, user?._id]
   );
 
   const acceptInvite = useCallback(() => {
@@ -947,11 +968,13 @@ export const useLiveSessionCore = ({
 
   const removeCohost = useCallback(
     (cohostId?: string | null) => {
-      if (!capabilities.cohost || !channelName || !user?._id || !cohostId) return;
+      if (!capabilities.cohost || !channelName || !user?._id || !cohostId || !isCurrentUserHost()) {
+        return;
+      }
       liveSocketGateway.emitRemoveCohost(channelName, user?._id, cohostId);
       setModal('removeGuest', false);
     },
-    [capabilities.cohost, channelName, setModal, user?._id]
+    [capabilities.cohost, channelName, isCurrentUserHost, setModal, user?._id]
   );
 
   const displayMenu = useCallback(() => {

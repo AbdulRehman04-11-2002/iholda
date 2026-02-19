@@ -26,11 +26,22 @@ const DEFAULT_IMAGE = 'https://picsum.photos/200';
 
 const getProductId = (item: any) => String(item?._id ?? item?.id ?? '');
 
-const getProductImage = (item: any) =>
-  item?.variants?.[0]?.image?.[0] ??
-  item?.image ??
-  (item?.photos?.[0]?.mediaId ? getImageLink(item.photos[0].mediaId) : undefined) ??
-  DEFAULT_IMAGE;
+const getFirstVariant = (item: any) => {
+  if (!Array.isArray(item?.variants) || !item.variants.length) return null;
+  const firstVariant = item.variants[0];
+  return Array.isArray(firstVariant) ? firstVariant[0] ?? null : firstVariant;
+};
+
+const getProductImage = (item: any) => {
+  const variant = getFirstVariant(item);
+  const variantImage = Array.isArray(variant?.image) ? variant.image[0] : variant?.image;
+  return (
+    variantImage ??
+    item?.image ??
+    (item?.photos?.[0]?.mediaId ? getImageLink(item.photos[0].mediaId) : undefined) ??
+    DEFAULT_IMAGE
+  );
+};
 
 export const BrowseItems = ({
   isVisible,
@@ -79,19 +90,21 @@ export const BrowseItems = ({
         return;
       }
 
-      const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
+      const variant = getFirstVariant(item);
       if (variant) {
         if (typeof variant.stock === 'number' && variant.stock <= 0) {
           toast.error('Out of stock', { description: 'This item is currently unavailable' });
           return;
         }
 
+        const productImage = getProductImage(item);
+
         dispatch(
           addToLiveCart({
             product: {
               _id: item._id,
               name: item.name || 'Product',
-              image: item.image || 'https://picsum.photos/200',
+              image: productImage,
               shopId: item.shop,
             },
             variant: {
@@ -100,6 +113,7 @@ export const BrowseItems = ({
               size: variant.size,
               color: variant.color,
               stock: variant.stock,
+              image: variant.image,
             },
             quantity: 1,
             channelName,
@@ -133,7 +147,7 @@ export const BrowseItems = ({
   // Render product item
   const renderItem = useCallback(
     ({ item }) => {
-      const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
+      const variant = getFirstVariant(item);
       const imageUri = getProductImage(item);
       const price = variant?.price ?? item?.price ?? '0';
 
@@ -167,7 +181,10 @@ export const BrowseItems = ({
                 <Text className="text-red-500 font-medium text-sm">
                   {typeof price === 'number' ? `${price} CFA` : price}
                 </Text>
-                <TouchableOpacity className="bg-green-800 rounded-full p-1" onPress={() => handleAddToCart(item)}>
+                <TouchableOpacity
+                  className="bg-green-800 rounded-full p-1"
+                  onPress={() => handleAddToCart(item)}
+                >
                   <Entypo name="plus" size={16} color="#FFD700" />
                 </TouchableOpacity>
               </View>
@@ -219,10 +236,9 @@ export const BrowseItems = ({
             </Text>
             <TouchableOpacity
               onPress={handleOpenCheckout}
-              style={{ width: 36, alignItems: 'flex-end' }}
-              activeOpacity={0.8}
+              className="justify-start items-center self-start bg-black/30 p-[2px] rounded-full"
             >
-              <CartBagIcon count={liveCartCount} textColor="green" size={34} textOffsetY={3} />
+              <CartBagIcon size={40} count={liveCartCount} />
             </TouchableOpacity>
           </View>
 

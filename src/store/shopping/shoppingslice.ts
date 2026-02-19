@@ -7,6 +7,7 @@ interface Variant {
   size: string;
   price: number;
   stock: number;
+  image?: string | string[];
 }
 
 // Define the type for a product in the cart
@@ -80,6 +81,11 @@ const applyCartItemAdd = (
 ) => {
   const { product, variant, quantity } = payload;
   const normalizedStock = normalizeStock(variant?.stock);
+  const variantWithImage = variant as Variant & { image?: string | string[] };
+  const resolvedImage =
+    (Array.isArray(variantWithImage?.image) ? variantWithImage.image?.[0] : variantWithImage?.image) ??
+    product?.image ??
+    'https://picsum.photos/200';
 
   const existingItemIndex = target.items.findIndex(
     item => item._id === product._id && item.variantId === variant._id
@@ -89,6 +95,7 @@ const applyCartItemAdd = (
     const existingItem = target.items[existingItemIndex];
     const requestedQuantity = existingItem.quantity + quantity;
     existingItem.stock = normalizedStock ?? existingItem.stock;
+    existingItem.image = typeof resolvedImage === 'string' ? resolvedImage : existingItem.image;
 
     if (normalizedStock !== undefined) {
       existingItem.inStock = normalizedStock > 0;
@@ -100,13 +107,6 @@ const applyCartItemAdd = (
       existingItem.quantity = requestedQuantity;
     }
   } else {
-    // Use variant image first (e.g. variant.image[0] or variant.image), then product.image, then fallback
-    const variantWithImage = variant as Variant & { image?: string | string[] };
-    const image =
-      (Array.isArray(variantWithImage?.image) ? variantWithImage.image?.[0] : variantWithImage?.image) ??
-      product?.image ??
-      'https://picsum.photos/200';
-
     const requestedQuantity = Math.max(1, quantity);
     const resolvedQuantity =
       normalizedStock !== undefined && normalizedStock > 0
@@ -116,7 +116,7 @@ const applyCartItemAdd = (
     target.items.push({
       _id: product._id,
       name: product.name,
-      image: typeof image === 'string' ? image : 'https://picsum.photos/200',
+      image: typeof resolvedImage === 'string' ? resolvedImage : 'https://picsum.photos/200',
       price: variant.price,
       stock: normalizedStock,
       quantity: resolvedQuantity,

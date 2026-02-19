@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 
@@ -51,6 +51,7 @@ const UnifiedLiveScreenContent = ({
     routeParams,
     onNavigateProductDetails: navigateToProductDetails,
   });
+  const [commentsVisible, setCommentsVisible] = useState(true);
 
   const cohostControls = useCohostControls(actions);
   const sellControls = useSellCatalogControls(actions);
@@ -136,18 +137,20 @@ const UnifiedLiveScreenContent = ({
           />
         }
         activity={
-          <LiveActivityPanel
-            mode={mode}
-            activities={state.activities}
-            isViewer={state.isViewer}
-            emojiEvents={state.emojiEvents}
-            onSendEmoji={actions.sendEmoji}
-            onConsumeEmoji={actions.shiftEmojiEvent}
-            onReplyComment={(reply: any) => {
-              actions.setCommentReply(reply);
-              actions.setInputFocused(true);
-            }}
-          />
+          commentsVisible ? (
+            <LiveActivityPanel
+              mode={mode}
+              activities={state.activities}
+              isViewer={state.isViewer}
+              emojiEvents={state.emojiEvents}
+              onSendEmoji={actions.sendEmoji}
+              onConsumeEmoji={actions.shiftEmojiEvent}
+              onReplyComment={(reply: any) => {
+                actions.setCommentReply(reply);
+                actions.setInputFocused(true);
+              }}
+            />
+          ) : null
         }
         composer={
           <LiveComposerBar
@@ -156,11 +159,12 @@ const UnifiedLiveScreenContent = ({
             inputText={state.inputText}
             isMicEnabled={state.isMicEnabled}
             isCameraEnabled={state.isCameraEnabled}
-            hasHighlightedItem={Boolean(state.highlightMenuId)}
+            commentsVisible={commentsVisible}
             onChangeText={actions.setInputText}
             onFocusInput={() => actions.setInputFocused(true)}
             onBlurInput={() => actions.setInputFocused(false)}
             onSendComment={actions.sendComment}
+            onToggleCommentsVisibility={() => setCommentsVisible(value => !value)}
             onOpenShare={() => actions.setModal('share', true)}
             onToggleMic={actions.toggleMic}
             onToggleCamera={actions.toggleCamera}

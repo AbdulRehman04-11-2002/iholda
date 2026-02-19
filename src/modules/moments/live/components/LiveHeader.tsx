@@ -92,21 +92,6 @@ export const LiveHeader = ({
                 {host?.userName || host?.name || (mode === 'sell' ? 'Sell Live' : 'Live')}
               </Text>
             </View>
-
-            {isViewer && !followed ? (
-              <TouchableOpacity
-                onPress={onFollow}
-                style={{
-                  backgroundColor: '#52C3FF',
-                  borderRadius: 24,
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                  marginLeft: 6,
-                }}
-              >
-                <Text style={{ color: '#FFFFFF', fontSize: 8, fontWeight: '500' }}>Follow</Text>
-              </TouchableOpacity>
-            ) : null}
           </View>
 
           {showSellLiveCart ? (

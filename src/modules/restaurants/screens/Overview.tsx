@@ -10,12 +10,16 @@ import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner-native';
 import BusinessCardModal from '../../settings/components/BusinessCardModal';
 import {
   useLinkBusinessMutation,
   useUnlinkBusinessMutation,
 } from '../../../services/business/business.mutation';
 import Screen from '../../../components/Screen';
+import { getApiErrorMessage } from '../../../services/client/error';
+import { restaurantsKeys } from '../../../services/restaurants/restaurants.keys';
 
 interface Props {
   data: Restaurant;
@@ -31,6 +35,7 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
 
   const { user } = useSelector(userSelector);
   const { navigate, goBack }: any = useNavigation();
+  const queryClient = useQueryClient();
   const linkBusinessMutation = useLinkBusinessMutation();
   const unlinkBusinessMutation = useUnlinkBusinessMutation();
   const showBusinessAction = businessLink || businessUnLink;
@@ -52,16 +57,18 @@ const Overview = ({ data, singleUser = false, businessLink, businessUnLink }: Pr
   const linkedTheBusiness = async () => {
     try {
       if (!data?._id) return;
-
       const response: any = await linkBusinessMutation.mutateAsync({ businessId: data._id });
-      if (response?.statusCode === 200) {
-        setIsLinked(false);
-        navigate('RequestBusinessSent', {
-          response,
-          item,
-        });
-      }
-    } catch (error) {}
+      queryClient.invalidateQueries({ queryKey: restaurantsKeys.detail(data._id) });
+      setIsLinked(false);
+      navigate('RequestBusinessSent', {
+        response,
+        item,
+      });
+    } catch (error) {
+      toast.error('Unable to send business link request', {
+        description: getApiErrorMessage(error, 'There was an error sending this request.'),
+      });
+    }
   };
 
   const unlinkedTheBusiness = async () => {

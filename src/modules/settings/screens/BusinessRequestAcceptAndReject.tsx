@@ -1,14 +1,12 @@
 import { View, Text, ScrollView, Image, TouchableOpacity } from 'react-native';
 import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
-import { height } from '../../../utils/helpers';
 import BusinessCardModal from '../components/BusinessCardModal';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { useDispatch } from 'react-redux';
 import Screen from '../../../components/Screen';
 
 const BusinessRequestAcceptAndReject = ({ navigation, route }: any) => {
-  const isSmallScreen = height < 700;
   const [businessCardModal, setBusinessCardModal] = React.useState(false);
   const { isRejected, item } = route?.params;
   const dispatch = useDispatch();

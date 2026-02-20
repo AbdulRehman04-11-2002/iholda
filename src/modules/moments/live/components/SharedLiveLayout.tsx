@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Keyboard, KeyboardEvent, Platform, View } from 'react-native';
+import { Keyboard, KeyboardEvent, Platform, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LiveMode } from '../domain/types';
@@ -24,6 +24,7 @@ export const SharedLiveLayout = ({
   modals,
 }: SharedLiveLayoutProps) => {
   const { top: safeTop, bottom: safeBottom } = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   useEffect(() => {
@@ -54,9 +55,12 @@ export const SharedLiveLayout = ({
 
   const composerBottom = useMemo(() => {
     const baseBottom = Math.max(20, safeBottom + 8);
-    const keyboardLift = keyboardHeight > 0 ? Math.max(0, keyboardHeight - safeBottom) : 0;
+    const rawLift = keyboardHeight > 0 ? Math.max(0, keyboardHeight - safeBottom) : 0;
+    const keyboardLift =
+      Platform.OS === 'android' ? Math.min(rawLift, windowHeight * 0.45) : rawLift;
+
     return baseBottom + keyboardLift;
-  }, [keyboardHeight, safeBottom]);
+  }, [keyboardHeight, safeBottom, windowHeight]);
 
   const activityBottom = composerBottom + (keyboardHeight > 0 ? 88 : 112);
   const activityTop = safeTop + 108;
@@ -83,12 +87,13 @@ export const SharedLiveLayout = ({
       >
         {activity}
       </View>
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: composerBottom }} pointerEvents="box-none">
+      <View
+        style={{ position: 'absolute', left: 12, right: 12, bottom: composerBottom }}
+        pointerEvents="box-none"
+      >
         {composer}
       </View>
-      <View pointerEvents="box-none">
-        {modals}
-      </View>
+      <View pointerEvents="box-none">{modals}</View>
     </View>
   );
 };

@@ -277,7 +277,10 @@ const Earning = ({ navigation }: any) => {
             elevation: 8,
           }}
         >
-          <TouchableOpacity className="bg-[#1b5a5f] py-[15px] px-[50px] rounded-[40px] justify-center items-center">
+          <TouchableOpacity
+            onPress={() => navigation.navigate('WisePayout')}
+            className="bg-[#1b5a5f] py-[15px] px-[50px] rounded-[40px] justify-center items-center"
+          >
             <Text className="font-medium text-[14px] text-white">Cash out</Text>
           </TouchableOpacity>
         </View>

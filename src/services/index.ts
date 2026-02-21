@@ -102,3 +102,7 @@ export * from './settings/settings.mutation';
 export * from './wallet/wallet.api';
 export * from './wallet/wallet.keys';
 export * from './wallet/wallet.query';
+export * from './wise/wise.api';
+export * from './wise/wise.keys';
+export * from './wise/wise.query';
+export * from './wise/wise.mutation';

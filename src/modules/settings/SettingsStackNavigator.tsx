@@ -32,6 +32,8 @@ import Balance from './screens/Balance';
 import GiftingBalance from './screens/GiftingBalance';
 import HistoryScreen from './screens/HistoryScreen';
 import BalanceCalculatorScreen from './screens/BalanceCalculatorScreen';
+import WisePayoutScreen from './screens/WisePayoutScreen';
+import WiseWithdrawScreen from './screens/WiseWithdrawScreen';
 
 type SettingsStackParamList = {
   SettingsOption: undefined;
@@ -64,6 +66,8 @@ type SettingsStackParamList = {
   GiftingBalance: undefined;
   HistoryScreen: undefined;
   BalanceCalculatorScreen: undefined;
+  WisePayout: undefined;
+  WiseWithdraw: undefined;
 };
 
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
@@ -185,6 +189,8 @@ export default function SettingsStackNavigator() {
         name="BalanceCalculatorScreen"
         component={BalanceCalculatorScreen}
       />
+      <SettingsStack.Screen options={commonOptions} name="WisePayout" component={WisePayoutScreen} />
+      <SettingsStack.Screen options={commonOptions} name="WiseWithdraw" component={WiseWithdrawScreen} />
     </SettingsStack.Navigator>
   );
 }

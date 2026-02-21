@@ -46,23 +46,19 @@ const WisePayoutScreen = ({ navigation }: any) => {
     try {
       const result = await createRecipientMutation.mutateAsync();
       toast.success(result.message);
-      await refetchStatus();
     } catch (error) {
       toast.error(getApiErrorMessage(error));
-      await refetchStatus();
     }
-  }, [createRecipientMutation, refetchStatus]);
+  }, [createRecipientMutation]);
 
   const handleResendSetup = useCallback(async () => {
     try {
       const result = await resendSetupMutation.mutateAsync();
       toast.success(result.message);
-      await refetchStatus();
     } catch (error) {
       toast.error(getApiErrorMessage(error));
-      await refetchStatus();
     }
-  }, [refetchStatus, resendSetupMutation]);
+  }, [resendSetupMutation]);
 
   const handleRefreshStatus = useCallback(async () => {
     await refetchStatus();

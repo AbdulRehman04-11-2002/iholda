@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { wiseApi } from './wise.api';
 import { wiseKeys } from './wise.keys';
+import { walletKeys } from '../wallet/wallet.keys';
 
 export const useCreateWiseRecipientMutation = () => {
   const queryClient = useQueryClient();
@@ -26,11 +27,11 @@ export const useResendWiseRecipientMutation = () => {
 
 export const useWiseWithdrawMutation = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: wiseApi.withdraw,
-    onSettled: () => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: wiseKeys.recipientStatus() });
+      queryClient.invalidateQueries({ queryKey: walletKeys.all() });
     },
   });
 };

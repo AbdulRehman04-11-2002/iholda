@@ -1,6 +1,7 @@
 import { api } from '../client/api';
 import type {
   CommissionHistoryEnvelope,
+  CommissionHistoryFilters,
   CommissionSummaryEnvelope,
   CommissionSummary,
 } from '../../types/WalletTypes';
@@ -29,14 +30,25 @@ export const walletApi = {
   getCommissionHistory: async ({
     page = 1,
     limit = 10,
+    startDate,
+    endDate,
     signal,
   }: {
     page?: number;
     limit?: number;
+    startDate?: string;
+    endDate?: string;
     signal?: AbortSignal;
   } = {}) => {
+    const params: { page: number; limit: number } & CommissionHistoryFilters = {
+      page,
+      limit,
+    };
+    if (startDate) params.startDate = startDate;
+    if (endDate) params.endDate = endDate;
+
     const response = await api.get<CommissionHistoryEnvelope>('/wallet/commission-history', {
-      params: { page, limit },
+      params,
       signal,
     });
     const payload = response.data;

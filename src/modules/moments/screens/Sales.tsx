@@ -9,13 +9,20 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import React from 'react';
+import dayjs from 'dayjs';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import Screen from '../../../components/Screen';
 import {
   useCommissionHistoryQuery,
   useCommissionSummaryQuery,
 } from '../../../services/wallet/wallet.query';
-import type { CommissionLedgerEntry, WalletTransaction } from '../../../types/WalletTypes';
+import type {
+  CommissionHistoryFilters,
+  CommissionLedgerEntry,
+  WalletCommissionOrder,
+  WalletTransaction,
+  WalletTransactionUser,
+} from '../../../types/WalletTypes';
 
 type TimePeriod = 'today' | 'this_week' | 'this_month' | 'all';
 
@@ -49,110 +56,108 @@ const getTransaction = (item: CommissionLedgerEntry): WalletTransaction | null =
   return null;
 };
 
+const getOrder = (
+  item: CommissionLedgerEntry,
+  transaction: WalletTransaction | null
+): WalletCommissionOrder | WalletTransaction | null => {
+  if (item?.order && typeof item.order === 'object') {
+    return item.order;
+  }
+  return transaction;
+};
+
+const getUserName = (value?: string | WalletTransactionUser | null) => {
+  if (value && typeof value === 'object') {
+    return value.userName ?? undefined;
+  }
+  return undefined;
+};
+
 const formatAmount = (value?: number) => {
   if (typeof value !== 'number' || Number.isNaN(value)) return '0';
   return value.toLocaleString();
 };
 
-const formatDate = (value?: string | null) => {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-
-  return date.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-};
-
 const maskUsername = (name?: string) => {
   if (!name) return '@****';
   if (name.length <= 3) return `@${name}***`;
-  return `@${name.slice(0, 2)}${'*'.repeat(4)}`;
+  return `@${name.slice(0, 3)}${'*'.repeat(4)}`;
 };
 
-const isWithinPeriod = (date: Date, period: TimePeriod) => {
-  if (period === 'all') return true;
+const getDateRangeForPeriod = (period: TimePeriod): CommissionHistoryFilters => {
+  if (period === 'all') {
+    return {};
+  }
 
-  const now = new Date();
+  const now = dayjs();
 
   if (period === 'today') {
-    return (
-      date.getDate() === now.getDate() &&
-      date.getMonth() === now.getMonth() &&
-      date.getFullYear() === now.getFullYear()
-    );
+    return {
+      startDate: now.startOf('day').toISOString(),
+      endDate: now.endOf('day').toISOString(),
+    };
   }
 
   if (period === 'this_week') {
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const day = today.getDay();
+    const today = now.startOf('day');
+    const day = today.day();
     const mondayOffset = day === 0 ? -6 : 1 - day;
-    const startOfWeek = new Date(today);
-    startOfWeek.setDate(today.getDate() + mondayOffset);
+    const weekStart = today.add(mondayOffset, 'day').startOf('day');
 
-    const endOfWeek = new Date(startOfWeek);
-    endOfWeek.setDate(startOfWeek.getDate() + 7);
-
-    return date >= startOfWeek && date < endOfWeek;
+    return {
+      startDate: weekStart.toISOString(),
+      endDate: weekStart.add(6, 'day').endOf('day').toISOString(),
+    };
   }
 
-  return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+  return {
+    startDate: now.startOf('month').toISOString(),
+    endDate: now.endOf('month').toISOString(),
+  };
 };
 
 const Sales = () => {
   const [selectedButtonId, setSelectedButtonId] = React.useState('1');
   const [selectedPeriod, setSelectedPeriod] = React.useState<TimePeriod>('today');
+  const commissionHistoryFilters = React.useMemo(
+    () => getDateRangeForPeriod(selectedPeriod),
+    [selectedPeriod]
+  );
 
   const {
     data: commissionHistory,
     isLoading: isHistoryLoading,
     isError: isHistoryError,
-  } = useCommissionHistoryQuery(1, 10);
+  } = useCommissionHistoryQuery(1, 10, commissionHistoryFilters);
   const {
     data: commissionSummary,
     isLoading: isSummaryLoading,
     isError: isSummaryError,
-  } = useCommissionSummaryQuery();
+  } = useCommissionSummaryQuery(selectedPeriod === 'all');
 
   const commissions = commissionHistory?.commissions ?? [];
   const currencyCode = commissions?.[0]?.currencyUnit ?? 'XOF';
 
-  const filteredCommissions = React.useMemo(() => {
-    return commissions.filter(item => {
-      if (selectedPeriod === 'all') return true;
-
-      const transaction = getTransaction(item);
-      const rawDate = item?.creditedAt ?? item?.createdAt ?? transaction?.createdAt;
-      if (!rawDate) return false;
-
-      const date = new Date(rawDate);
-      if (Number.isNaN(date.getTime())) return false;
-
-      return isWithinPeriod(date, selectedPeriod);
-    });
-  }, [commissions, selectedPeriod]);
-
   const filteredCommissionTotal = React.useMemo(
     () =>
-      filteredCommissions.reduce(
+      commissions.reduce(
         (total, item) =>
           total + (typeof item?.commissionAmount === 'number' ? item.commissionAmount : 0),
         0
       ),
-    [filteredCommissions]
+    [commissions]
   );
 
   const completedSalesCount =
     selectedPeriod === 'all' && !isSummaryError
-      ? commissionSummary?.transactionCount ?? filteredCommissions.length
-      : filteredCommissions.length;
+      ? commissionSummary?.transactionCount ?? commissions.length
+      : commissions.length;
 
   const completedNetCommission =
     selectedPeriod === 'all' && !isSummaryError
       ? commissionSummary?.netCommission ?? filteredCommissionTotal
       : filteredCommissionTotal;
+  const showSummaryLoading = selectedPeriod === 'all' && isSummaryLoading;
 
   return (
     <Screen statusBarStyle="dark-content">
@@ -174,7 +179,7 @@ const Sales = () => {
 
           <View className="px-[24px]">
             <View className="pt-[12px]">
-              {isSummaryLoading ? (
+              {showSummaryLoading ? (
                 <View
                   style={styles.statsCard}
                   className="rounded-[12px] border border-[#D4F4FF] p-[24px] flex-row justify-center items-center"
@@ -243,30 +248,24 @@ const Sales = () => {
           <View className="pt-[12px] flex-1">
             {/* Table Header */}
             <View className="bg-[#F6F6F6] py-[12px] px-[20px] flex-row items-center">
-              <Text
-                className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]"
-                style={{ width: '38%' }}
-              >
-                ORDER DETAILS
-              </Text>
-              <Text
-                className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]"
-                style={{ width: '24%' }}
-              >
-                BUYER NAME
-              </Text>
-              <Text
-                className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]"
-                style={{ width: '22%' }}
-              >
-                COMMISSION
-              </Text>
-              <Text
-                className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]"
-                style={{ width: '16%' }}
-              >
-                DATE
-              </Text>
+              <View style={[styles.column, styles.orderColumn]}>
+                <Text className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]">
+                  ORDER DETAILS
+                </Text>
+              </View>
+              <View style={[styles.column, styles.buyerColumn]}>
+                <Text className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]">
+                  BUYER NAME
+                </Text>
+              </View>
+              <View style={[styles.column, styles.commissionColumn]}>
+                <Text
+                  className="text-[#6B7280] font-medium text-[12.5px] tracking-[0.06px]"
+                  style={styles.commissionHeaderText}
+                >
+                  COMMISSION
+                </Text>
+              </View>
             </View>
 
             {/* Table Rows */}
@@ -278,71 +277,81 @@ const Sales = () => {
               <View className="flex-1 justify-center items-center py-[40px]">
                 <Text className="text-[#A8A8A8] text-[14px]">Unable to load commissions</Text>
               </View>
-            ) : filteredCommissions.length > 0 ? (
-              filteredCommissions.map((item, index: number) => {
+            ) : commissions.length > 0 ? (
+              commissions.map(item => {
                 const transaction = getTransaction(item);
-                const itemInfo = transaction?.items?.[0];
+                const order = getOrder(item, transaction);
+                const itemInfo = order?.items?.[0];
                 const orderLabel =
                   itemInfo?.name ??
                   item?.orderNumber ??
-                  (transaction?.orderNumber != null
-                    ? String(transaction.orderNumber)
-                    : transaction?._id
-                    ? `#${transaction._id.slice(-6)}`
+                  (order?.orderNumber != null
+                    ? String(order.orderNumber)
+                    : item?._id
+                    ? `#${item._id.slice(-6)}`
                     : 'Order');
+                const merchantName =
+                  item?.merchant && typeof item.merchant === 'object'
+                    ? item.merchant.userName ?? undefined
+                    : undefined;
                 const buyerName =
                   transaction?.buyerName ??
-                  transaction?.buyer?.userName ??
-                  transaction?.user?.userName;
+                  getUserName(transaction?.buyer) ??
+                  getUserName(transaction?.user) ??
+                  getUserName(order?.user) ??
+                  item?.liveSeller?.userName ??
+                  merchantName;
+                const imageUri = itemInfo?.photo ?? itemInfo?.image;
 
                 return (
                   <View
-                    key={index}
-                    className="px-[20px] py-[10px] flex-row items-center border-b border-[#F6F6F6]"
+                    key={item?._id ?? item?.id ?? orderLabel}
+                    style={styles.tableRow}
+                    className="px-[20px] border-b border-[#F6F6F6]"
                   >
                     {/* Order Details */}
-                    <View className="flex-row items-center" style={{ width: '38%' }}>
-                      <Image
-                        source={
-                          itemInfo?.image
-                            ? { uri: itemInfo.image }
-                            : require('../../../../assets/images/chines-food.png')
-                        }
-                        style={styles.foodImage}
-                      />
-                      <Text
-                        className="text-[#1F2937] text-[12.5px] font-Regular ml-[10px]"
-                        numberOfLines={1}
-                        style={{ flex: 1 }}
-                      >
-                        {orderLabel}
-                      </Text>
+                    <View style={[styles.column, styles.orderColumn]}>
+                      <View style={styles.orderDetailsContainer}>
+                        <Image
+                          source={
+                            imageUri
+                              ? { uri: imageUri }
+                              : require('../../../../assets/images/chines-food.png')
+                          }
+                          style={styles.foodImage}
+                          resizeMode="cover"
+                        />
+                        <Text
+                          className="text-[#1F2937] text-[12.5px] font-Regular"
+                          numberOfLines={1}
+                          style={styles.orderLabelText}
+                        >
+                          {orderLabel}
+                        </Text>
+                      </View>
                     </View>
 
                     {/* Buyer Name */}
-                    <Text
-                      className="text-[#1F2937] text-[14.5px] font-Regular"
-                      style={{ width: '24%' }}
-                    >
-                      {maskUsername(buyerName)}
-                    </Text>
+                    <View style={[styles.column, styles.buyerColumn]}>
+                      <Text
+                        className="text-[#1F2937] text-[14px] font-Regular"
+                        numberOfLines={1}
+                        style={styles.buyerNameText}
+                      >
+                        {maskUsername(buyerName)}
+                      </Text>
+                    </View>
 
                     {/* Commission */}
-                    <Text
-                      className="text-[#1F2937] text-[14.5px] font-Regular"
-                      style={{ width: '22%' }}
-                    >
-                      {formatAmount(item?.commissionAmount)} {item?.currencyUnit ?? currencyCode}
-                    </Text>
-
-                    {/* Date */}
-                    <Text
-                      className="text-[#1F2937] text-[14.5px] font-medium"
-                      style={{ width: '16%' }}
-                      numberOfLines={1}
-                    >
-                      {formatDate(item?.creditedAt ?? item?.createdAt ?? transaction?.createdAt)}
-                    </Text>
+                    <View style={[styles.column, styles.commissionColumn]}>
+                      <Text
+                        className="text-[#1F2937] text-[14px] font-Regular"
+                        numberOfLines={1}
+                        style={styles.commissionText}
+                      >
+                        {formatAmount(item?.commissionAmount)} {item?.currencyUnit ?? currencyCode}
+                      </Text>
+                    </View>
                   </View>
                 );
               })
@@ -383,9 +392,48 @@ const styles = StyleSheet.create({
     borderColor: '#F6F6F6',
   },
   foodImage: {
-    width: 30,
-    height: 30,
-    borderRadius: 6,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
     backgroundColor: '#EEE',
+  },
+  tableRow: {
+    minHeight: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  column: {
+    justifyContent: 'center',
+  },
+  orderColumn: {
+    flex: 1.7,
+    paddingRight: 12,
+  },
+  buyerColumn: {
+    flex: 1.05,
+    paddingRight: 8,
+  },
+  commissionColumn: {
+    flex: 1,
+    alignItems: 'flex-end',
+  },
+  orderDetailsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    gap: 10,
+  },
+  orderLabelText: {
+    flex: 1,
+  },
+  buyerNameText: {
+    width: '100%',
+  },
+  commissionHeaderText: {
+    textAlign: 'right',
+  },
+  commissionText: {
+    textAlign: 'right',
   },
 });

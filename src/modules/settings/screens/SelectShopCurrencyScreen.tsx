@@ -9,6 +9,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useUpdateShopSettingsMutation } from '../../../services/settings/settings.mutation';
 import { setUserInfo } from '../../../store/auth/userSlice';
+import { fetchUsdRate } from '../../../store/currency/currencySlice';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { setUser } from '../../../store/userDataSlice';
 import {
@@ -50,6 +51,12 @@ const SelectShopCurrencyScreen = ({ navigation }: any) => {
         dispatch(setUserInfo({ ...result.user }));
         dispatch(setUser({ ...result.user }));
       }
+      dispatch(
+        fetchUsdRate({
+          toCurrency: currencyCode,
+          force: true,
+        })
+      );
       toast.success(result.message);
       navigation.goBack();
     } catch (error) {

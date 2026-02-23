@@ -7,6 +7,7 @@ import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { useNavigation } from '@react-navigation/native';
 import Screen from '../../../components/Screen';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 interface OwnProps {
   item: any;
@@ -15,6 +16,7 @@ interface OwnProps {
 const MenuItem = ({ item, shopId }: OwnProps) => {
   const dispatch = useDispatch();
   const navigation = useNavigation<any>();
+  const { formatAmount } = useCurrencyDisplay();
 
   const addItem = (productItem: any) => {
     if (!productItem?._id) {
@@ -110,7 +112,7 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
         <View className="py-[6.7px] flex-row  justify-between items-center">
           <View className="gap-[6.48px]">
             <Text className="text-[12px] text-[#818181]">{stringTransform(item?.name)}</Text>
-            <Text className="text-[12px] font-bold text-[#222222]">{`${price}NGN`}</Text>
+            <Text className="text-[12px] font-bold text-[#222222]">{formatAmount(price, 'USD')}</Text>
           </View>
           <Pressable
             onPress={event => {

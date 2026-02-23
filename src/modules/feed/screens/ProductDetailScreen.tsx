@@ -53,6 +53,7 @@ import type { RootState } from '../../../store/store';
 import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import { profileKeys } from '../../../services/profile/profile.keys';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 interface Variant {
   _id: string;
@@ -84,6 +85,7 @@ const ProductDetailScreen = ({ route }: any) => {
   const isMounted = React.useRef(true);
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
+  const { formatAmount } = useCurrencyDisplay();
   const sellLiveCartCount = useSelector(
     (state: RootState) => state.shoppingSlice.live.totalQuantity
   );
@@ -873,7 +875,7 @@ const ProductDetailScreen = ({ route }: any) => {
                 {productData?.product?.name}
               </Text>
               <Text className="text-xl font-bold">
-                {selectedVariant ? `${selectedVariant.price}CFA` : ''}
+                {selectedVariant ? formatAmount(selectedVariant.price, 'USD') : ''}
               </Text>
             </View>
 

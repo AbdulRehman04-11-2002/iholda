@@ -11,6 +11,8 @@ interface StripePaymentModalProps {
   onSuccess: () => void;
   amount: number;
   currency: string;
+  fallbackAmount?: number;
+  fallbackCurrency?: string;
 }
 
 const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
@@ -19,34 +21,60 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
   onSuccess,
   amount,
   currency,
+  fallbackAmount,
+  fallbackCurrency = 'USD',
 }) => {
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const createPaymentIntentMutation = useCreatePaymentIntentMutation();
   const [loading, setLoading] = useState(false);
   const [initializing, setInitializing] = useState(false);
+  const [currentAmount, setCurrentAmount] = useState(amount);
+  const [currentCurrency, setCurrentCurrency] = useState(currency);
+
+  const isCurrencyUnsupportedError = (message?: string) => {
+    const normalized = String(message || '').toLowerCase();
+    return (
+      (normalized.includes('unsupported') && normalized.includes('currency')) ||
+      normalized.includes('invalid currency') ||
+      normalized.includes('currency is not supported')
+    );
+  };
 
   useEffect(() => {
     if (visible) {
-      initializePayment();
+      setCurrentAmount(amount);
+      setCurrentCurrency(currency);
+      initializePayment(amount, currency);
     }
-  }, [visible]);
+  }, [visible, amount, currency]);
 
-  const initializePayment = async () => {
+  const initializePayment = async (paymentAmount: number, paymentCurrency: string) => {
     try {
       setInitializing(true);
       setLoading(true);
 
-      console.log('Creating payment intent for amount:', amount, currency);
+      console.log('Creating payment intent for amount:', paymentAmount, paymentCurrency);
 
       // Create payment intent
       const response = await createPaymentIntentMutation.mutateAsync({
-        amount: Math.round(amount * 100), // Convert to cents
-        currency: currency.toLowerCase(),
+        amount: Math.round(paymentAmount * 100), // Convert to cents
+        currency: paymentCurrency.toLowerCase(),
       });
 
       console.log('Payment intent response:', response);
 
       if (!response.status || !response.data?.clientSecret) {
+        const message = response.msg?.toString();
+        if (
+          isCurrencyUnsupportedError(message) &&
+          fallbackAmount != null &&
+          paymentCurrency.toUpperCase() !== fallbackCurrency.toUpperCase()
+        ) {
+          toast.info(`Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`);
+          setCurrentAmount(fallbackAmount);
+          setCurrentCurrency(fallbackCurrency);
+          return initializePayment(fallbackAmount, fallbackCurrency);
+        }
         throw new Error(response.msg?.toString() || 'Failed to create payment intent');
       }
 
@@ -91,6 +119,16 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       await presentPayment();
     } catch (error: any) {
       console.error('Error initializing payment:', error);
+      if (
+        isCurrencyUnsupportedError(error?.message) &&
+        fallbackAmount != null &&
+        paymentCurrency.toUpperCase() !== fallbackCurrency.toUpperCase()
+      ) {
+        toast.info(`Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`);
+        setCurrentAmount(fallbackAmount);
+        setCurrentCurrency(fallbackCurrency);
+        return initializePayment(fallbackAmount, fallbackCurrency);
+      }
       toast.error(getApiErrorMessage(error));
       setInitializing(false);
       setLoading(false);
@@ -142,7 +180,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
 
           <View style={styles.content}>
             <Text style={styles.amountText}>
-              Amount: {amount.toLocaleString()} {currency.toUpperCase()}
+              Amount: {currentAmount.toLocaleString()} {currentCurrency.toUpperCase()}
             </Text>
 
             {(initializing || loading) && (

@@ -18,6 +18,7 @@ import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/boo
 import RNShare from 'react-native-share';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 const FALLBACK_IMAGE = 'https://picsum.photos/200';
 
@@ -26,6 +27,7 @@ const SavedScreen = () => {
   const { width: screenWidth } = useWindowDimensions();
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const removeBookmarkMutation = useRemoveBookmarkMutation();
+  const { formatAmount } = useCurrencyDisplay();
 
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useEntityBookmarksInfiniteQuery({ entityType: 'product' });
@@ -127,7 +129,8 @@ const SavedScreen = () => {
       const variant = getFirstVariant(product);
 
       const productName = product?.name || 'Product';
-      const priceText = typeof variant?.price === 'number' ? `Price: ${variant.price} CFA` : '';
+      const priceText =
+        typeof variant?.price === 'number' ? `Price: ${formatAmount(variant.price, 'USD')}` : '';
 
       await RNShare.share({
         message: `${productName}${priceText ? `\n${priceText}` : ''}`,
@@ -195,7 +198,9 @@ const SavedScreen = () => {
             {product?.name || 'Product'}
           </Text>
 
-          <Text className="text-gray-500">Price: {price ?? '1500'} CFA</Text>
+          <Text className="text-gray-500">
+            Price: {formatAmount(typeof price === 'number' ? price : 1500, 'USD')}
+          </Text>
           <Text className="text-gray-500">Size: {size || 'S'}</Text>
 
           <Text className="text-green-600 font-medium text-xs mt-1">

@@ -17,6 +17,7 @@ import type {
   WalletCommissionOrder,
   WalletTransaction,
 } from '../../../types/WalletTypes';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 // Locale configuration for the Calendar
 LocaleConfig.locales['en'] = {
@@ -52,11 +53,6 @@ LocaleConfig.locales['en'] = {
   dayNamesShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 };
 LocaleConfig.defaultLocale = 'en';
-
-const formatAmount = (value?: number) => {
-  if (typeof value !== 'number' || Number.isNaN(value)) return '0';
-  return value.toLocaleString();
-};
 
 const getTransaction = (item: CommissionLedgerEntry): WalletTransaction | null => {
   if (item?.transaction && typeof item.transaction === 'object') {
@@ -106,6 +102,7 @@ const formatTime = (value?: string | null) => {
 };
 
 const Earning = ({ navigation }: any) => {
+  const { formatAmount } = useCurrencyDisplay();
   const [selectedDate, setSelectedDate] = useState('');
   const [isDateModalVisible, setIsDateModalVisible] = useState(false);
   const commissionHistoryFilters = useMemo(
@@ -185,7 +182,7 @@ const Earning = ({ navigation }: any) => {
               <ActivityIndicator color="#30c04f" />
             ) : (
               <Text className="text-xl font-semibold text-[#30c04f]">
-                {formatAmount(totalEarnings)} {currencyCode}
+                {formatAmount(totalEarnings, currencyCode)}
               </Text>
             )}
           </View>
@@ -250,7 +247,7 @@ const Earning = ({ navigation }: any) => {
                     </View>
                     <View className="gap-3 items-end">
                       <Text className="text-xs font-semibold text-[#00A423]">
-                        {formatAmount(item?.commissionAmount)} {item?.currencyUnit ?? currencyCode}
+                        {formatAmount(item?.commissionAmount, item?.currencyUnit ?? currencyCode)}
                       </Text>
                       <Text className="text-xs font-semibold text-[#91919F]">{commissionTime}</Text>
                     </View>

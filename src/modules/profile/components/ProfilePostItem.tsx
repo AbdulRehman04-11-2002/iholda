@@ -7,6 +7,7 @@ import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { User } from '../../../types/AuthTypes';
 import Favourite from '../../../../assets/svg/Favourite';
 import { toast } from 'sonner-native';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 type Props = {
   index: number;
@@ -18,6 +19,7 @@ type Props = {
 
 const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
   const navigation = useNavigation(); // Use navigation hook
+  const { formatAmount } = useCurrencyDisplay();
   console.log('Rendering ProfilePostItem with item:', item, 'and activeIndex:', activeIndex);
   const firstImageValue = (imageField: any): string | undefined => {
     if (!imageField) return undefined;
@@ -62,7 +64,9 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
       firstImageValue(productVariant?.product?.image);
 
     const productName = productDetails?.name || productVariant?.product?.name || 'Wishlist Item';
-    const productPrice = productVariant?.price ?? item?.product?.price ?? 'N/A';
+    const rawProductPrice = productVariant?.price ?? item?.product?.price;
+    const productPrice =
+      typeof rawProductPrice === 'number' ? formatAmount(rawProductPrice, 'USD') : 'N/A';
 
     return (
       <View>
@@ -106,7 +110,7 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
                 {productName}
               </Text>
               <Text className={text({ type: 'b14', class: 'text-gray-600 mb-2' })}>
-                Price: {productPrice} CFA
+                Price: {productPrice}
               </Text>
               <View className="flex-1 mb-4">
                 <View className="flex-row justify-between items-center mt-auto">

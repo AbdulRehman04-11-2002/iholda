@@ -48,6 +48,7 @@ import AppModal from '../../../components/AppModal';
 import SuccessOrderModal from '../components/SuccessOrderModal';
 import { liveSocketGateway } from '../../moments/live/transport/liveSocketGateway';
 import Screen from '../../../components/Screen';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 const CheckoutScreen = ({ route }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -100,6 +101,7 @@ const CheckoutScreen = ({ route }) => {
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
   const [korapayPaymentModalVisible, setKorapayPaymentModalVisible] = useState(false);
+  const { convertAmount, formatAmount, getDisplayCurrency } = useCurrencyDisplay();
   const [pendingRemoval, setPendingRemoval] = useState<
     | null
     | { type: 'directPurchase'; index: number }
@@ -172,8 +174,10 @@ const CheckoutScreen = ({ route }) => {
     ? sellLiveTotalAmount
     : totalAmount;
 
-  // Calculate the final total
-  const finalTotal = subtotal + deliveryFee - discount;
+  // Calculate totals in USD(base) and converted display currency
+  const finalTotalUsd = subtotal + deliveryFee - discount;
+  const finalTotalConverted = convertAmount(finalTotalUsd, 'USD');
+  const primaryPaymentCurrency = getDisplayCurrency('USD');
   const paymentMethodLabels: Record<string, string> = {
     cod: 'Cash on Delivery',
     friend_pay: 'Friend Pay',
@@ -426,7 +430,7 @@ const CheckoutScreen = ({ route }) => {
         deliveredTo: selectedUserId,
         ...(paymentMethod === 'friend_pay' ? { friendId: friendId } : {}),
         ...(productsToShow[0]?.isWishlist ? { isWishlist: true } : {}),
-        totalAmount: finalTotal,
+        totalAmount: finalTotalConverted,
       };
 
       if (isSellLiveCheckout) {
@@ -449,7 +453,7 @@ const CheckoutScreen = ({ route }) => {
             paymentMethod,
             deliveryAddress: delivery.deliveryAddress,
             deliveredTo: selectedUserId,
-            totalAmount: Number(item.price) * Number(item.quantity),
+            totalAmount: convertAmount(Number(item.price) * Number(item.quantity), 'USD'),
           });
         });
 
@@ -679,9 +683,7 @@ const CheckoutScreen = ({ route }) => {
         <View className="flex-row justify-between items-start">
           <Text className="font-semibold">{item.name}</Text>
         </View>
-        <Text className="text-xs text-gray-500">
-          Price:{(item.price * item.quantity).toLocaleString()}CFA
-        </Text>
+        <Text className="text-xs text-gray-500">Price: {formatAmount(item.price * item.quantity, 'USD')}</Text>
         <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
         <Text
           className={`text-xs mt-4 ${isItemUnavailable(item) ? 'text-red-500' : 'text-green-400'}`}
@@ -787,15 +789,19 @@ const CheckoutScreen = ({ route }) => {
           visible={stripePaymentModalVisible}
           onClose={() => setStripePaymentModalVisible(false)}
           onSuccess={handlePlaceOrder}
-          amount={finalTotal}
-          currency="xof"
+          amount={finalTotalConverted}
+          currency={primaryPaymentCurrency}
+          fallbackAmount={finalTotalUsd}
+          fallbackCurrency="USD"
         />
         <PaystackPaymentModal
           visible={paystackPaymentModalVisible}
           onClose={() => setPaystackPaymentModalVisible(false)}
           onSuccess={handlePlaceOrder}
-          amount={finalTotal}
-          currency="ngn"
+          amount={finalTotalConverted}
+          currency={primaryPaymentCurrency}
+          fallbackAmount={finalTotalUsd}
+          fallbackCurrency="USD"
         />
         <KorapayPaymentModal
           visible={korapayPaymentModalVisible}
@@ -943,21 +949,21 @@ const CheckoutScreen = ({ route }) => {
                 <Text className="font-semibold mb-3">Order Summary:</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-gray-600">Subtotal</Text>
-                  <Text>{subtotal.toLocaleString()} CFA</Text>
+                  <Text>{formatAmount(subtotal, 'USD')}</Text>
                 </View>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-gray-600">Delivery fee</Text>
-                  <Text>{deliveryFee.toLocaleString()} CFA</Text>
+                  <Text>{formatAmount(deliveryFee, 'USD')}</Text>
                 </View>
                 {discount > 0 && (
                   <View className="flex-row justify-between mb-2">
                     <Text className="text-gray-600">Discount</Text>
-                    <Text className="text-green-600">-{discount.toLocaleString()} CFA</Text>
+                    <Text className="text-green-600">-{formatAmount(discount, 'USD')}</Text>
                   </View>
                 )}
                 <View className="flex-row justify-between mt-2 pt-2 border-t border-gray-200">
                   <Text className="font-bold">Total</Text>
-                  <Text className="font-bold text-lg">{finalTotal.toLocaleString()} CFA</Text>
+                  <Text className="font-bold text-lg">{formatAmount(finalTotalUsd, 'USD')}</Text>
                 </View>
               </View>
             </>

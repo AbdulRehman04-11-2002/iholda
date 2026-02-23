@@ -5,8 +5,10 @@ import { useNavigation } from '@react-navigation/native';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 const PastOrderItem = ({ item }) => {
+  const { formatAmount } = useCurrencyDisplay();
   // Format date from createdAt
   const formatDate = dateString => {
     const date = new Date(dateString);
@@ -38,7 +40,7 @@ const PastOrderItem = ({ item }) => {
       <View className="flex-1 px-3 py-3 justify-between">
         <Text className="text-black font-semibold">Order #{item.orderNumber}</Text>
         <Text className="text-gray-500 text-xs">
-          Amount: {item.amount} {item.currencyUnit}
+          Amount: {formatAmount(item.amount, item.currencyUnit || 'USD')}
         </Text>
         <Text className="text-gray-500 text-xs">Delivery Address: {item.deliveryAddress}</Text>
         <Text className="text-green-600 font-medium text-xs mt-1">{item.orderStatus}</Text>

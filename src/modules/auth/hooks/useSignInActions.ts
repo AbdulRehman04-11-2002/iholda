@@ -16,6 +16,8 @@ import { toast } from 'sonner-native';
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
+import { fetchUsdRate } from '../../../store/currency/currencySlice';
+import { normalizeCurrencyCode } from '../../../utils/currency';
 
 export const useSignInActions = () => {
   const dispatch = useAppDispatch();
@@ -95,6 +97,12 @@ export const useSignInActions = () => {
           dispatch(
             setUserInfo({
               ...result.data.user,
+            })
+          );
+          dispatch(
+            fetchUsdRate({
+              toCurrency: normalizeCurrencyCode(result?.data?.user?.shopSettings?.currency || 'USD'),
+              force: true,
             })
           );
           if (!result.data.isReferred) {

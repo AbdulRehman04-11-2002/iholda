@@ -23,6 +23,7 @@ import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
 import { useLeaveJoinToSaveMutation } from '../../../services/products/products.mutation';
 import Screen from '../../../components/Screen';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 // Define the response type interfaces
 interface UserDetail {
@@ -74,6 +75,7 @@ const CoBuyerScreen = () => {
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
   const queryClient = useQueryClient();
   const leaveJoinToSaveMutation = useLeaveJoinToSaveMutation();
+  const { formatAmount } = useCurrencyDisplay();
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({
     days: 0,
@@ -298,7 +300,7 @@ const CoBuyerScreen = () => {
                 <Text className="flex-1 font-medium">
                   {user._id === currentUserId ? 'You' : `@${user.userName}`}
                 </Text>
-                <Text className="font-bold">{join2SavePrice.toFixed(0)}CFA</Text>
+                <Text className="font-bold">{formatAmount(join2SavePrice, 'USD')}</Text>
               </View>
             ))}
 
@@ -335,7 +337,7 @@ const CoBuyerScreen = () => {
                 className="w-12 h-12 mr-3 rounded"
               />
               <Text className="flex-1">{productName || 'Product'}</Text>
-              <Text className="font-bold">{regularPrice.toFixed(0)}CFA</Text>
+              <Text className="font-bold">{formatAmount(regularPrice, 'USD')}</Text>
             </View>
           </View>
 
@@ -345,7 +347,7 @@ const CoBuyerScreen = () => {
           <View className="flex-row justify-between items-center px-6 my-1">
             <Text>Join2save price</Text>
             <View className="flex-row justify-center items-center">
-              <Text className="font-bold text-[#FF0000]">{join2SavePrice.toFixed(0)}CFA</Text>
+              <Text className="font-bold text-[#FF0000]">{formatAmount(join2SavePrice, 'USD')}</Text>
               <Image source={require('../../../../assets/images/lock.jpg')} />
             </View>
           </View>

@@ -13,11 +13,13 @@ import { useNavigation } from '@react-navigation/native';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 const BasketScreen = ({}) => {
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
   const addBookmarkMutation = useAddBookmarkMutation();
+  const { formatAmount } = useCurrencyDisplay();
   const { items, totalAmount, totalQuantity, totalSelectedItems } = useSelector(
     (state: RootState) => state.shoppingSlice
   );
@@ -113,7 +115,7 @@ const BasketScreen = ({}) => {
         {/* Product Info */}
         <View className="flex-1">
           <Text className="font-semibold ">{item.name}</Text>
-          <Text className="text-gray-500 text-xs">Price: {item.price} CFA</Text>
+          <Text className="text-gray-500 text-xs">Price: {formatAmount(item.price, 'USD')}</Text>
           <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
           <Text className="text-gray-500 text-xs mb-2">Color: {item.color}</Text>
 
@@ -191,7 +193,7 @@ const BasketScreen = ({}) => {
         <View className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3">
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-gray-600">Total selected ({totalSelectedItems} items)</Text>
-            <Text className="text-xl font-bold">{totalAmount.toLocaleString()}CFA</Text>
+            <Text className="text-xl font-bold">{formatAmount(totalAmount, 'USD')}</Text>
           </View>
           <TouchableOpacity onPress={handleCheckout} className="bg-red-500 p-4 rounded-full">
             <Text className="text-white text-center font-bold">Check out</Text>

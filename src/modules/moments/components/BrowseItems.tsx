@@ -13,6 +13,7 @@ import { toast } from 'sonner-native';
 import { sW } from '../../../utils/helpers';
 import { getImageLink } from '../helpers/imageHelpers';
 import type { RootState } from '../../../store/store';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 interface Props {
   isVisible: boolean;
@@ -55,6 +56,7 @@ export const BrowseItems = ({
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const dispatch = useDispatch();
+  const { formatAmount } = useCurrencyDisplay();
   const SPACING = 20;
   const ItemWidth = sW / 2 - SPACING * 1.5;
 
@@ -179,7 +181,7 @@ export const BrowseItems = ({
               </Text>
               <View className="flex-row justify-between items-center mt-1">
                 <Text className="text-red-500 font-medium text-sm">
-                  {typeof price === 'number' ? `${price} CFA` : price}
+                  {typeof price === 'number' ? formatAmount(price, 'USD') : price}
                 </Text>
                 <TouchableOpacity
                   className="bg-green-800 rounded-full p-1"

@@ -38,6 +38,7 @@ import { createRestaurantAppLink, createRestaurantShareMessage } from '../../../
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 import Screen from '../../../components/Screen';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 const RestaurentDetail = ({ route, navigation }: any) => {
   const { width: screenWidth } = useWindowDimensions();
@@ -77,6 +78,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
   const { mutate: getVisitStatus, isPending: getVisitStatusLoading } =
     useCheckRestaurantVisitStatusMutation();
   const { items: shoppingItems } = useSelector((state: RootState) => state.shoppingSlice);
+  const { formatAmount } = useCurrencyDisplay();
   const isCurrentUser = route.params?.isCurrentUser ?? true;
   console.log(route.params, 'jofjeofioh');
   const avatar =
@@ -409,7 +411,7 @@ const RestaurentDetail = ({ route, navigation }: any) => {
                     flexShrink: 1, // allow price to shrink/truncate before disappearing
                   }}
                 >
-                  {`${restaurantCartTotal} NGN`}
+                  {formatAmount(restaurantCartTotal, 'USD')}
                 </Text>
               </View>
               <TouchableOpacity

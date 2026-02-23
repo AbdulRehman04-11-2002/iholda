@@ -14,6 +14,8 @@ interface PaystackPaymentModalProps {
   onSuccess: () => void;
   amount: number;
   currency: string;
+  fallbackAmount?: number;
+  fallbackCurrency?: string;
 }
 
 const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
@@ -22,6 +24,8 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   onSuccess,
   amount,
   currency,
+  fallbackAmount,
+  fallbackCurrency = 'USD',
 }) => {
   const [loading, setLoading] = useState(false);
   const [initializing, setInitializing] = useState(false);
@@ -29,6 +33,8 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   const [paymentReference, setPaymentReference] = useState<string | null>(null);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [shouldHideWebView, setShouldHideWebView] = useState(false);
+  const [currentAmount, setCurrentAmount] = useState(amount);
+  const [currentCurrency, setCurrentCurrency] = useState(currency);
   const hasCheckedStatusRef = useRef(false);
   const retryCountRef = useRef(0);
   const maxRetries = 10; // Maximum number of retries (10 * 3 seconds = 30 seconds total)
@@ -37,12 +43,23 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   const initiatePaystackMutation = useInitiatePaystackPaymentMutation();
   const verifyPaystackMutation = useVerifyPaystackPaymentMutation();
 
+  const isCurrencyUnsupportedError = (message?: string) => {
+    const normalized = String(message || '').toLowerCase();
+    return (
+      (normalized.includes('unsupported') && normalized.includes('currency')) ||
+      normalized.includes('invalid currency') ||
+      normalized.includes('currency is not supported')
+    );
+  };
+
   useEffect(() => {
     if (visible) {
       hasCheckedStatusRef.current = false;
       setShouldHideWebView(false);
       retryCountRef.current = 0;
-      initializePayment();
+      setCurrentAmount(amount);
+      setCurrentCurrency(currency);
+      initializePayment(amount, currency);
     } else {
       // Cleanup when modal closes
       setAuthorizationUrl(null);
@@ -53,22 +70,34 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
     }
   }, [visible]);
 
-  const initializePayment = async () => {
+  const initializePayment = async (paymentAmount: number, paymentCurrency: string) => {
     try {
       setInitializing(true);
       setLoading(true);
 
-      console.log('Initiating Paystack payment for amount:', amount, currency);
+      console.log('Initiating Paystack payment for amount:', paymentAmount, paymentCurrency);
 
       // Initiate Paystack payment
       const response = await initiatePaystackMutation.mutateAsync({
-        amount: Math.round(amount * 100), // Convert to cents/kobo
-        currency: currency.toUpperCase(),
+        amount: Math.round(paymentAmount * 100), // Convert to cents/kobo
+        currency: paymentCurrency.toUpperCase(),
       });
 
       console.log('Paystack payment initiation response:', response);
 
       if (!response.statusCode || response.statusCode !== 200 || !response.data?.authorizationUrl) {
+        if (
+          isCurrencyUnsupportedError(response.message) &&
+          fallbackAmount != null &&
+          paymentCurrency.toUpperCase() !== fallbackCurrency.toUpperCase()
+        ) {
+          toast.info(
+            `Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`
+          );
+          setCurrentAmount(fallbackAmount);
+          setCurrentCurrency(fallbackCurrency);
+          return initializePayment(fallbackAmount, fallbackCurrency);
+        }
         throw new Error(response.message || 'Failed to initiate Paystack payment');
       }
 
@@ -78,6 +107,16 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       setLoading(false);
     } catch (error: any) {
       console.error('Error initializing Paystack payment:', error);
+      if (
+        isCurrencyUnsupportedError(error?.message) &&
+        fallbackAmount != null &&
+        paymentCurrency.toUpperCase() !== fallbackCurrency.toUpperCase()
+      ) {
+        toast.info(`Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`);
+        setCurrentAmount(fallbackAmount);
+        setCurrentCurrency(fallbackCurrency);
+        return initializePayment(fallbackAmount, fallbackCurrency);
+      }
       toast.error(getApiErrorMessage(error));
       setInitializing(false);
       setLoading(false);
@@ -249,7 +288,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
 
           <View style={styles.content}>
             <Text style={styles.amountText}>
-              Amount: {amount.toLocaleString()} {currency.toUpperCase()}
+              Amount: {currentAmount.toLocaleString()} {currentCurrency.toUpperCase()}
             </Text>
 
             {initializing ? (

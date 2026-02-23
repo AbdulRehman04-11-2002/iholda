@@ -14,6 +14,7 @@ import type { RootState } from '../../../store/store';
 import type { ReelChatUserSummary, ReelMessage } from '../../../types/ChatTypes';
 import VoiceNoteMessage from './VoiceNoteMessage';
 import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 type Props = {
   reelId?: string;
@@ -38,6 +39,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
   const loggedInUserData = useSelector(selectUser);
   const reversedMessages = useMemo(() => messages.data.slice().reverse(), [messages.data]);
   const [activeVoiceNoteId, setActiveVoiceNoteId] = useState<string | null>(null);
+  const { formatAmount } = useCurrencyDisplay();
   const chatProgress = useSelector((state: any) => state.chatProgress);
 
   const resolveImageValue = useCallback((imageField: any): string | undefined => {
@@ -181,7 +183,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
         const priceValue = v0?.price ?? product?.price;
         const priceLabel =
           typeof priceValue === 'number'
-            ? `${priceValue} CFA`
+            ? formatAmount(priceValue, 'USD')
             : priceValue
             ? String(priceValue)
             : 'Price unavailable';

@@ -14,6 +14,7 @@ import retaurantDatailSlice from './restaurant/retaurantDatailSlice';
 import goLiveSlice from './golive';
 import cartSlice, { createEmptyLiveCartState } from './shopping/shoppingslice';
 import checkoutSlice from './shopping/checkoutslice';
+import currencySlice from './currency/currencySlice';
 import type { CartItem } from './shopping/shoppingslice';
 import { storage } from '../storage/storage';
 
@@ -119,6 +120,7 @@ export const store = configureStore({
     goLive: goLiveSlice,
     shoppingSlice: cartSlice,
     checkout: checkoutSlice,
+    currency: currencySlice,
   },
   preloadedState: persistedCartState
     ? {

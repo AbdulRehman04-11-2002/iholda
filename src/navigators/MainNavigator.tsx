@@ -65,6 +65,7 @@ import CommunityVerification from '../modules/requestReference/screens/Community
 import UnifiedLiveScreen from '../modules/moments/live/screens/UnifiedLiveScreen';
 import { storage } from '../storage/storage';
 import { setOtherUserProfileId } from '../store/uiSlice';
+import { useCurrencyRateSync } from '../hooks/useCurrencyRateSync';
 
 const MainStack = createNativeStackNavigator();
 
@@ -92,6 +93,7 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
   );
 
   const timerRef = React.useRef(null);
+  useCurrencyRateSync();
 
   const { refetch: refetchInfluenceApi } = useMinsUsageIncrementInfluenceQuery({
     userId: userData?.user?._id,

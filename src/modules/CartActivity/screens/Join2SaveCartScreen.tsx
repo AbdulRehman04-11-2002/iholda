@@ -6,10 +6,12 @@ import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useJoinToSaveGroupMutation } from '../../../services/products/products.mutation';
 import Screen from '../../../components/Screen';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 const Join2SaveCartScreen = ({ route, navigation }: any) => {
   const { productData, selectedVariant, joinToSaveId } = route.params;
   const joinToSaveGroupMutation = useJoinToSaveGroupMutation();
+  const { formatAmount } = useCurrencyDisplay();
   const [quantity, setQuantity] = useState(1);
   const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
 
@@ -120,7 +122,9 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
                   </View>
                 </View>
                 <View className="flex-row justify-between">
-                  <Text className="text-base font-semibold">{selectedVariant?.price || 0} CFA</Text>
+                  <Text className="text-base font-semibold">
+                    {formatAmount(selectedVariant?.price || 0, 'USD')}
+                  </Text>
                   <View className="flex-row items-center">
                     <TouchableOpacity
                       onPress={() => handleQuantityChange(quantity - 1)}
@@ -196,15 +200,15 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
             <View className="p-4 space-y-2 bg-white">
               <View className="flex-row justify-between">
                 <Text className="text-gray-600">Original Price:</Text>
-                <Text>{originalPrice.toFixed(2)} CFA</Text>
+                <Text>{formatAmount(originalPrice, 'USD')}</Text>
               </View>
               <View className="flex-row justify-between">
                 <Text className="text-gray-600">Join2Save Discount ({discountPercentage}%):</Text>
-                <Text className="text-green-600">-{discountAmount.toFixed(2)} CFA</Text>
+                <Text className="text-green-600">-{formatAmount(discountAmount, 'USD')}</Text>
               </View>
               <View className="flex-row justify-between mt-2 mb-8">
                 <Text className="font-bold">Total:</Text>
-                <Text className="font-bold">{finalPrice.toFixed(2)} CFA</Text>
+                <Text className="font-bold">{formatAmount(finalPrice, 'USD')}</Text>
               </View>
 
               {/* Pay & Start Join2Save Button */}

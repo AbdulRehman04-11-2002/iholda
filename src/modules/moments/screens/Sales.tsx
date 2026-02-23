@@ -23,6 +23,7 @@ import type {
   WalletTransaction,
   WalletTransactionUser,
 } from '../../../types/WalletTypes';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 type TimePeriod = 'today' | 'this_week' | 'this_month' | 'all';
 
@@ -73,11 +74,6 @@ const getUserName = (value?: string | WalletTransactionUser | null) => {
   return undefined;
 };
 
-const formatAmount = (value?: number) => {
-  if (typeof value !== 'number' || Number.isNaN(value)) return '0';
-  return value.toLocaleString();
-};
-
 const maskUsername = (name?: string) => {
   if (!name) return '@****';
   if (name.length <= 3) return `@${name}***`;
@@ -117,6 +113,7 @@ const getDateRangeForPeriod = (period: TimePeriod): CommissionHistoryFilters => 
 };
 
 const Sales = () => {
+  const { formatAmount } = useCurrencyDisplay();
   const [selectedButtonId, setSelectedButtonId] = React.useState('1');
   const [selectedPeriod, setSelectedPeriod] = React.useState<TimePeriod>('today');
   const commissionHistoryFilters = React.useMemo(
@@ -200,7 +197,7 @@ const Sales = () => {
                   <View className="gap-[12px] items-end">
                     <Text className="text-black text-[12px] font-Regular">Net Commission</Text>
                     <Text className="text-black text-[24px] font-Regular">
-                      {formatAmount(completedNetCommission)} {currencyCode}
+                      {formatAmount(completedNetCommission, currencyCode)}
                     </Text>
                   </View>
                 </View>
@@ -349,7 +346,7 @@ const Sales = () => {
                         numberOfLines={1}
                         style={styles.commissionText}
                       >
-                        {formatAmount(item?.commissionAmount)} {item?.currencyUnit ?? currencyCode}
+                        {formatAmount(item?.commissionAmount, item?.currencyUnit ?? currencyCode)}
                       </Text>
                     </View>
                   </View>

@@ -23,6 +23,7 @@ import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { profileKeys } from '../../../services';
 import Screen from '../../../components/Screen';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
@@ -30,6 +31,7 @@ const WishlistScreen = () => {
   const { width: screenWidth } = useWindowDimensions();
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
+  const { formatAmount } = useCurrencyDisplay();
 
   const toStableId = (value: any): string | null => {
     if (typeof value === 'string') {
@@ -115,7 +117,7 @@ const WishlistScreen = () => {
     try {
       const product = item?.product;
       const title = product?.product?.name || product?.name || 'Product';
-      const price = product?.price ? `Price: ${product.price} CFA` : '';
+      const price = product?.price ? `Price: ${formatAmount(product.price, 'USD')}` : '';
       await RNShare.open({ message: `${title}${price ? `\n${price}` : ''}` });
     } catch (error) {
       toast.error('Failed to share');
@@ -227,7 +229,9 @@ const WishlistScreen = () => {
           <Text numberOfLines={2} className="text-black font-semibold">
             {product.product?.name || 'Product'}
           </Text>
-          <Text className="text-gray-500">Price: {product.price || '1500 CFA'} CFA</Text>
+          <Text className="text-gray-500">
+            Price: {formatAmount(typeof product.price === 'number' ? product.price : 1500, 'USD')}
+          </Text>
           <Text className="text-gray-500">Size: {product.size || 'S'}</Text>
           <Text className="text-green-600 font-medium text-xs mt-1">
             {product.stock > 0 ? 'Still in stock' : 'Out of stock'}

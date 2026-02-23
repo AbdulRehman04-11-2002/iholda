@@ -3,12 +3,14 @@ import { useAppDispatch } from './useAppDispatch';
 import { setUser } from '../store/userDataSlice';
 import { setTokensAndQueryId } from '../store/auth/userSlice';
 import { setUserInfo } from '../store/auth/userSlice';
+import { fetchUsdRate } from '../store/currency/currencySlice';
 import { storage } from '../storage/storage';
 import RNBootSplash from 'react-native-bootsplash';
 import { useSelector } from 'react-redux';
 import { tokensSelector } from '../store/auth/userSelectors';
 import { useCurrentUserProfileQuery } from '../services/auth/auth.query';
 import { authApi } from '../services/auth/auth.api';
+import { normalizeCurrencyCode } from '../utils/currency';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
@@ -78,8 +80,14 @@ export const userAppInit = () => {
     if (data) {
       dispatch(setUserInfo({ ...data.data.user }));
       dispatch(setUser({ ...data.data.user }));
+      dispatch(
+        fetchUsdRate({
+          toCurrency: normalizeCurrencyCode(data?.data?.user?.shopSettings?.currency || 'USD'),
+          force: true,
+        })
+      );
     }
-  }, [data]);
+  }, [data, dispatch]);
 
   useEffect(() => {
     if (

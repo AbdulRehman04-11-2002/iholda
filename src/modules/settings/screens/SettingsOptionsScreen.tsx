@@ -8,15 +8,37 @@ import BusinessCardModal from '../components/BusinessCardModal';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 import Screen from '../../../components/Screen';
+import Entypo from 'react-native-vector-icons/Entypo';
+import { useLoadCountries } from '../../../hooks/useLoadContries';
+import { DEFAULT_SHOP_SETTINGS } from '../constants/shopSettings';
 
 export const SettingsOptionScreen = ({ navigation }: any) => {
   const { logout, isLoading } = useUserProfileActions();
   const { user } = useSelector(userSelector);
+  const { countries } = useLoadCountries();
   const [businessCardModal, setBusinessCardModal] = React.useState(false);
   const onClickStrartTrial = () => {
     navigation.navigate('StartFreeTrial');
     setBusinessCardModal(false);
   };
+
+  const shopSettings = React.useMemo(
+    () => ({
+      deliveryLocation: user?.shopSettings?.deliveryLocation ?? DEFAULT_SHOP_SETTINGS.deliveryLocation,
+      currency: user?.shopSettings?.currency ?? DEFAULT_SHOP_SETTINGS.currency,
+    }),
+    [user?.shopSettings?.currency, user?.shopSettings?.deliveryLocation]
+  );
+
+  const selectedCountry = React.useMemo(
+    () =>
+      countries.find(
+        country =>
+          country.name.trim().toLowerCase() === shopSettings.deliveryLocation.trim().toLowerCase()
+      ),
+    [countries, shopSettings.deliveryLocation]
+  );
+
   return (
     <Screen statusBarStyle="dark-content" background="#389DD6">
       <ScrollView
@@ -36,6 +58,18 @@ export const SettingsOptionScreen = ({ navigation }: any) => {
           </View>
         </Pressable>
         <View className="px-8">
+          <Pressable
+            className="flex-row justify-between items-center py-4"
+            style={{ borderBottomWidth: 0.2, borderColor: 'gray' }}
+            onPress={() => navigation.navigate('ShopSetting')}
+          >
+            <Text className="text-black text-md font-semibold">Shopping settings</Text>
+            <View className="flex-row items-center">
+              <Text className="mr-1 text-[20px]">{selectedCountry?.emoji ?? '--'}</Text>
+              <Text className="text-[17px] text-[#111111]">{shopSettings.currency}</Text>
+              <Entypo name="chevron-small-right" size={25} color="gray" />
+            </View>
+          </Pressable>
           <CustomSettingOption
             option="Edit profile"
             onPress={() => navigation.navigate('EditProfile')}

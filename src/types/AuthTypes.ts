@@ -9,6 +9,7 @@ export type CountryCodeType = {
   name: string;
   phone: string;
   emoji: string;
+  countryCode?: string;
 };
 
 export enum VerifyOTPMessage {
@@ -66,6 +67,12 @@ export type UserSocialLink = {
   link: string | null;
 };
 
+export type UserShopSettings = {
+  deliveryLocation?: string;
+  currency?: string;
+  paymentRequest?: string;
+};
+
 export type User = {
   _id?: string;
   userName?: string;
@@ -92,6 +99,7 @@ export type User = {
   basicVerification?: BasicVerificationType;
   socialLinks?: UserSocialLink[];
   linkedPaymentAccounts?: LinkedPaymentAccount[];
+  shopSettings?: UserShopSettings;
   blockedUsers?: string[];
   bookmarks?: string[];
   bookmarkedCartpoShops?: string[];
@@ -115,7 +123,9 @@ export type User = {
   lastLogin?: string;
   lastLogout?: string | null;
   subscription?: string;
-  stripeCustomerId?: string;
+  stripeCustomerId?: string | null;
+  wiseRecipientId?: string | null;
+  wisePayoutsEnabled?: boolean;
   wallet?: string;
   isCommunityVerified?: boolean | null;
   isLocalCreator?: string | boolean | null;

@@ -34,6 +34,10 @@ import HistoryScreen from './screens/HistoryScreen';
 import BalanceCalculatorScreen from './screens/BalanceCalculatorScreen';
 import WisePayoutScreen from './screens/WisePayoutScreen';
 import WiseWithdrawScreen from './screens/WiseWithdrawScreen';
+import ShopSettingsScreen from './screens/ShopSettingsScreen';
+import SelectShopCountryScreen from './screens/SelectShopCountryScreen';
+import SelectShopCurrencyScreen from './screens/SelectShopCurrencyScreen';
+import ShopPaymentRequestScreen from './screens/ShopPaymentRequestScreen';
 
 type SettingsStackParamList = {
   SettingsOption: undefined;
@@ -68,6 +72,10 @@ type SettingsStackParamList = {
   BalanceCalculatorScreen: undefined;
   WisePayout: undefined;
   WiseWithdraw: undefined;
+  ShopSetting: undefined;
+  SelectShopCountry: undefined;
+  SelectShopCurrency: undefined;
+  ShopPaymentRequest: undefined;
 };
 
 const SettingsStack = createNativeStackNavigator<SettingsStackParamList>();
@@ -191,6 +199,22 @@ export default function SettingsStackNavigator() {
       />
       <SettingsStack.Screen options={commonOptions} name="WisePayout" component={WisePayoutScreen} />
       <SettingsStack.Screen options={commonOptions} name="WiseWithdraw" component={WiseWithdrawScreen} />
+      <SettingsStack.Screen options={commonOptions} name="ShopSetting" component={ShopSettingsScreen} />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="SelectShopCountry"
+        component={SelectShopCountryScreen}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="SelectShopCurrency"
+        component={SelectShopCurrencyScreen}
+      />
+      <SettingsStack.Screen
+        options={commonOptions}
+        name="ShopPaymentRequest"
+        component={ShopPaymentRequestScreen}
+      />
     </SettingsStack.Navigator>
   );
 }

@@ -1,6 +1,18 @@
 import { api } from '../client/api';
 import { getApiErrorMessage } from '../client/error';
 
+export type UpdateShopSettingsPayload = {
+  deliveryLocation: string;
+  currency: string;
+  paymentRequest: string;
+};
+
+export type UpdateShopSettingsResult = {
+  message: string;
+  user: any;
+  raw: any;
+};
+
 export const settingsApi = {
   changePassword: async ({
     oldPassword,
@@ -61,5 +73,25 @@ export const settingsApi = {
       ],
     });
     return response.data;
+  },
+
+  updateShopSettings: async (
+    payload: UpdateShopSettingsPayload
+  ): Promise<UpdateShopSettingsResult> => {
+    const response = await api.put('/user/shop-settings', payload);
+    const apiPayload = response.data as any;
+
+    return {
+      message:
+        apiPayload?.message ??
+        apiPayload?.data?.response?.msg ??
+        'Shop settings updated successfully',
+      user:
+        apiPayload?.data?.response?.data ??
+        apiPayload?.data?.data?.user ??
+        apiPayload?.data?.user ??
+        null,
+      raw: apiPayload,
+    };
   },
 };

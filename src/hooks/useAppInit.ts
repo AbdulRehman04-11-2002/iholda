@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAppDispatch } from './useAppDispatch';
 import { setUser } from '../store/userDataSlice';
 import { setTokensAndQueryId } from '../store/auth/userSlice';
@@ -8,12 +8,15 @@ import RNBootSplash from 'react-native-bootsplash';
 import { useSelector } from 'react-redux';
 import { tokensSelector } from '../store/auth/userSelectors';
 import { useCurrentUserProfileQuery } from '../services/auth/auth.query';
+import { authApi } from '../services/auth/auth.api';
 
 export const userAppInit = () => {
   const dispatch = useAppDispatch();
   const tokens = useSelector(tokensSelector);
   const [bootstrapped, setBootstrapped] = useState(false);
   const [status, setStatus] = useState<'IDLE' | 'LOADING' | 'FAILED' | 'SUCCESS'>('IDLE');
+  const hasTrackedSessionRef = useRef(false);
+  const [restoredFromStorage, setRestoredFromStorage] = useState(false);
 
   const { data, isSuccess, isError, isFetching } = useCurrentUserProfileQuery({
     enabled: bootstrapped && !!tokens.token,
@@ -40,6 +43,7 @@ export const userAppInit = () => {
     (async () => {
       setStatus('LOADING');
       const result = await getTokensAndQueryId('tokensAndQueryId');
+      setRestoredFromStorage(!!result?.accessToken);
       setBootstrapped(true);
       if (!result) {
         setStatus('FAILED');
@@ -76,6 +80,22 @@ export const userAppInit = () => {
       dispatch(setUser({ ...data.data.user }));
     }
   }, [data]);
+
+  useEffect(() => {
+    if (
+      !bootstrapped ||
+      !restoredFromStorage ||
+      !tokens.token ||
+      !isSuccess ||
+      hasTrackedSessionRef.current
+    ) {
+      return;
+    }
+    hasTrackedSessionRef.current = true;
+    void authApi.trackLogin().catch(trackError => {
+      console.log('trackLogin failed during app init', trackError);
+    });
+  }, [bootstrapped, restoredFromStorage, tokens.token, isSuccess]);
 
   return { data, status };
 };

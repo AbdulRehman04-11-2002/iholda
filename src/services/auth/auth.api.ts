@@ -58,6 +58,14 @@ export const authApi = {
     const response = await api.get<UserProfileResponseType>('/user');
     return response.data;
   },
+  trackLogin: async (accessToken?: string): Promise<any> => {
+    const response = await api.post(
+      '/cp/track-login',
+      {},
+      accessToken ? { headers: { accessToken } } : undefined
+    );
+    return response.data;
+  },
   getWaitingNumber: async (accessToken: string): Promise<any> => {
     const response = await api.get('/auth/waiting-number', { headers: { accessToken } });
     return response.data;

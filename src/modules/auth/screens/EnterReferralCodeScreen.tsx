@@ -17,6 +17,7 @@ import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice'
 import { clearStoredTokens, setStoredTokens } from '../../../services/client/authToken';
 import { API_BASE_URL } from '../../../services/client/baseUrl';
 import { useSetReferralCodeMutation } from '../../../services/auth/auth.mutation';
+import { authApi } from '../../../services/auth/auth.api';
 import Screen from '../../../components/Screen';
 
 const EnterReferralCodeScreen = ({ route }: any) => {
@@ -64,6 +65,9 @@ const EnterReferralCodeScreen = ({ route }: any) => {
                 refreshToken: route?.params?.refreshToken,
               })
             );
+            void authApi.trackLogin(route.params.token).catch(trackError => {
+              console.log('trackLogin failed after referral', trackError);
+            });
           }
           navigate('ReferralCodeSuccessful', { result });
         },

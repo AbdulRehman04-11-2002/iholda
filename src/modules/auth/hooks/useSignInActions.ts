@@ -119,6 +119,9 @@ export const useSignInActions = () => {
               refreshToken: result?.refreshToken,
             })
           );
+          void authApi.trackLogin(result.accessToken).catch(trackError => {
+            console.log('trackLogin failed after sign-in', trackError);
+          });
           reset({
             index: 0,
             routes: [{ name: 'BottomTabs' }],

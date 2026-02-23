@@ -15,3 +15,13 @@ export const useVerifyPaystackPaymentMutation = () =>
   useMutation({
     mutationFn: paymentsApi.verifyPaystackPayment,
   });
+
+export const useInitiateKorapayPaymentMutation = () =>
+  useMutation({
+    mutationFn: paymentsApi.initiateKorapayPayment,
+  });
+
+export const useVerifyKorapayPaymentMutation = () =>
+  useMutation({
+    mutationFn: paymentsApi.verifyKorapayPayment,
+  });

@@ -39,6 +39,7 @@ import { cartKeys } from '../../../services/cart/cart.keys';
 import MessageModal from '../components/MessageModal';
 import StripePaymentModal from '../components/StripePaymentModal';
 import PaystackPaymentModal from '../components/PaystackPaymentModal';
+import KorapayPaymentModal from '../components/KorapayPaymentModal';
 import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { toast } from 'sonner-native';
@@ -98,6 +99,7 @@ const CheckoutScreen = ({ route }) => {
   // Payment modal states
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
+  const [korapayPaymentModalVisible, setKorapayPaymentModalVisible] = useState(false);
   const [pendingRemoval, setPendingRemoval] = useState<
     | null
     | { type: 'directPurchase'; index: number }
@@ -176,6 +178,7 @@ const CheckoutScreen = ({ route }) => {
     cod: 'Cash on Delivery',
     friend_pay: 'Friend Pay',
     paystack: 'Paystack',
+    korapay: 'Korapay',
     stripe: 'Stripe',
   };
   const paymentMethodLabel = paymentMethod
@@ -649,6 +652,12 @@ const CheckoutScreen = ({ route }) => {
       return;
     }
 
+    // If Korapay is selected, show payment modal
+    if (paymentMethod === 'korapay') {
+      setKorapayPaymentModalVisible(true);
+      return;
+    }
+
     // For other payment methods, place order directly
     await handlePlaceOrder();
   };
@@ -784,6 +793,13 @@ const CheckoutScreen = ({ route }) => {
         <PaystackPaymentModal
           visible={paystackPaymentModalVisible}
           onClose={() => setPaystackPaymentModalVisible(false)}
+          onSuccess={handlePlaceOrder}
+          amount={finalTotal}
+          currency="ngn"
+        />
+        <KorapayPaymentModal
+          visible={korapayPaymentModalVisible}
+          onClose={() => setKorapayPaymentModalVisible(false)}
           onSuccess={handlePlaceOrder}
           amount={finalTotal}
           currency="ngn"

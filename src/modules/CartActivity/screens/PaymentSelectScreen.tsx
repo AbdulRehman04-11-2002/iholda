@@ -15,6 +15,7 @@ const PaymentMethodScreen = () => {
     { id: 'cod', label: 'Cash on Delivery' },
     { id: 'friend_pay', label: 'Friend Pay' },
     { id: 'paystack', label: 'Paystack' },
+    { id: 'korapay', label: 'Korapay' },
     { id: 'stripe', label: 'Stripe' },
   ];
 

@@ -107,6 +107,7 @@ const ProductDetailScreen = ({ route }: any) => {
   const [imageViewerIndex, setImageViewerIndex] = useState(0);
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [shareProductModalVisible, setShareProductModalVisible] = useState(false);
+  const [isSizeGuideModalVisible, setIsSizeGuideModalVisible] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<
     Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
   >([]);
@@ -536,6 +537,39 @@ const ProductDetailScreen = ({ route }: any) => {
     [selectedVariant?.color, variantsByColor]
   );
 
+  const isCupMeasurement = React.useMemo(() => {
+    const unit = productData?.product?.measurementTypeUnit?.toLowerCase() || '';
+    if (unit.includes('cup')) return true;
+    return productData?.variants?.some((v: Variant) => v.size?.toLowerCase().includes('cup')) ?? false;
+  }, [productData?.product?.measurementTypeUnit, productData?.variants]);
+
+  const getCupInfo = (size: string) => {
+    const s = size.toLowerCase();
+    if (s.includes('small')) {
+      return {
+        image: require('../../../../assets/smallcup.png'),
+        label: 'Small cup',
+        ref: 'Small tin tomato paste container',
+      };
+    }
+    if (s.includes('medium')) {
+      return {
+        image: require('../../../../assets/mediumcup.png'),
+        label: 'Medium cup',
+        ref: 'Medium tin tomato paste container',
+      };
+    }
+    if (s.includes('large')) {
+      const isXLarge = s.includes('xlarge') || s.includes('x large') || s.includes('extra large');
+      return {
+        image: require('../../../../assets/largecup.png'),
+        label: isXLarge ? 'XLarge cup' : 'Large cup',
+        ref: 'Large tin tomato paste container',
+      };
+    }
+    return null;
+  };
+
   const renderColorItem = ({ item }: { item: { name: string; code: string } }) => {
     const colorVariants = variantsByColor[item.name];
     const variantImage = colorVariants?.[0]?.image?.[0] || 'https://picsum.photos/203';
@@ -877,8 +911,19 @@ const ProductDetailScreen = ({ route }: any) => {
 
             {/* Size Measurement */}
             <View className="flex-row items-center mt-4">
-              <View className="bg-[#F6F6F6] p-2 rounded-full justify-center mr-3">
-                <Text className="text-black font-bold">Measurement</Text>
+              <View style={{ paddingTop: 8, paddingRight: 8, marginRight: 6 }}>
+                <View className="bg-[#F6F6F6] p-2 rounded-full justify-center">
+                  <Text className="text-black font-bold">Measurement</Text>
+                </View>
+                {isCupMeasurement && (
+                  <TouchableOpacity
+                    onPress={() => setIsSizeGuideModalVisible(true)}
+                    activeOpacity={0.7}
+                    style={{ position: 'absolute', top: 0, right: 0 }}
+                  >
+                    <AntIcon name="infocirlce" size={18} color="#3B82F6" />
+                  </TouchableOpacity>
+                )}
               </View>
               <FlatList
                 horizontal
@@ -1010,6 +1055,51 @@ const ProductDetailScreen = ({ route }: any) => {
 
           {/* Tabs and Products Section */}
           <TabsAndProductsSection />
+
+          {/* Cup Size Guide Modal */}
+          {isCupMeasurement && (
+            <Modal
+              isVisible={isSizeGuideModalVisible}
+              onBackdropPress={() => setIsSizeGuideModalVisible(false)}
+              onSwipeComplete={() => setIsSizeGuideModalVisible(false)}
+              swipeDirection={['down']}
+              style={{ margin: 0, justifyContent: 'flex-end' }}
+            >
+              <View className="bg-white rounded-t-3xl pt-4 pb-8 px-6">
+                <View className="flex-row items-center mb-6">
+                  <TouchableOpacity onPress={() => setIsSizeGuideModalVisible(false)}>
+                    <AntIcon name="close" size={24} color="#000" />
+                  </TouchableOpacity>
+                  <Text className="flex-1 text-center text-base font-semibold">
+                    {selectedVariant && getCupInfo(selectedVariant.size)
+                      ? `${getCupInfo(selectedVariant.size)!.label} Size guide`
+                      : 'Size guide'}
+                  </Text>
+                  <View style={{ width: 24 }} />
+                </View>
+                {selectedVariant && getCupInfo(selectedVariant.size) ? (
+                  <>
+                    <Image
+                      source={getCupInfo(selectedVariant.size)!.image}
+                      style={{ width: 180, height: 180, alignSelf: 'center' }}
+                      resizeMode="contain"
+                    />
+                    <View className="flex-row justify-center mt-6">
+                      <Text className="text-[#E05C2A] font-semibold text-base">Ref: </Text>
+                      <Text className="text-black text-base">
+                        {getCupInfo(selectedVariant.size)!.ref}
+                      </Text>
+                    </View>
+                  </>
+                ) : (
+                  <View className="items-center py-8">
+                    <Text className="text-gray-500">No size guide available</Text>
+                  </View>
+                )}
+              </View>
+            </Modal>
+          )}
+
           <Join2SaveModal
             productData={productData}
             selectedVariant={selectedVariant}

@@ -143,7 +143,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - NitroModules (0.33.9):
+  - NitroModules (0.33.7):
     - boost
     - DoubleConversion
     - fast_float
@@ -2115,7 +2115,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-blob-util (0.24.7):
+  - react-native-blob-util (0.24.6):
     - boost
     - DoubleConversion
     - fast_float
@@ -2576,7 +2576,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-worklets-core (1.6.3):
+  - react-native-worklets-core (1.6.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -3390,7 +3390,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - RNReanimated (4.2.2):
+  - RNReanimated (4.2.1):
     - boost
     - DoubleConversion
     - fast_float
@@ -3417,11 +3417,11 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNReanimated/reanimated (= 4.2.2)
+    - RNReanimated/reanimated (= 4.2.1)
     - RNWorklets
     - SocketRocket
     - Yoga
-  - RNReanimated/reanimated (4.2.2):
+  - RNReanimated/reanimated (4.2.1):
     - boost
     - DoubleConversion
     - fast_float
@@ -3448,11 +3448,11 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNReanimated/reanimated/apple (= 4.2.2)
+    - RNReanimated/reanimated/apple (= 4.2.1)
     - RNWorklets
     - SocketRocket
     - Yoga
-  - RNReanimated/reanimated/apple (4.2.2):
+  - RNReanimated/reanimated/apple (4.2.1):
     - boost
     - DoubleConversion
     - fast_float
@@ -3597,7 +3597,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - RNSVG (15.15.3):
+  - RNSVG (15.15.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -3623,10 +3623,10 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNSVG/common (= 15.15.3)
+    - RNSVG/common (= 15.15.2)
     - SocketRocket
     - Yoga
-  - RNSVG/common (15.15.3):
+  - RNSVG/common (15.15.2):
     - boost
     - DoubleConversion
     - fast_float
@@ -4268,11 +4268,11 @@ SPEC CHECKSUMS:
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
   GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
   GoogleUtilities: 00c88b9a86066ef77f0da2fab05f65d7768ed8e1
-  hermes-engine: 81996719cd66d46d742964780cbf61a7c9dff69f
+  hermes-engine: 5513dca57ea50e1011ad8bb14cbf9a6e115ff568
   MMKVCore: f2dd4c9befea04277a55e84e7812f930537993df
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   NitroMmkv: 4a2d747ce97a4ae740b3cb3a3853366813faf831
-  NitroModules: 18e41c298d86fc753fc754969fa9f84044e70711
+  NitroModules: 0177670ebe559c536f64eeab9b73cf4ca3977efc
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RCT-Folly: 846fda9475e61ec7bcbf8a3fe81edfcaeb090669
   RCTDeprecation: a41bbdd9af30bf2e5715796b313e44ec43eefff1
@@ -4312,7 +4312,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 1a7d806e2ec20df1c6d88b29e72787fb48aeab70
   react-native-agora: 43613687df80a4d975b0b55249515b17624faad2
   react-native-audio-waveform: fecd461b86d870c556fd8d890d972ae394d273d4
-  react-native-blob-util: 573f119564b0cf1d498e0c25ef94084292a52cd2
+  react-native-blob-util: 257729f1623417c5c65675af05f80541d0b4095c
   react-native-cameraroll: ae31ba7ee17d31c5ee05d7bb248742e3af482783
   react-native-compressor: 63c0f1c04098029486d8a4ac49a4d3d397864b7b
   react-native-create-thumbnail: c15cedc37f3822777d44e6035be041f7961341ea
@@ -4325,7 +4325,7 @@ SPEC CHECKSUMS:
   react-native-safe-area-context: 0a3b034bb63a5b684dd2f5fffd3c90ef6ed41ee8
   react-native-video: 15a8286469ec8098852debb32ce6a32906695e1d
   react-native-webview: cdce419e8022d0ef6f07db21890631258e7a9e6e
-  react-native-worklets-core: 835d47ccea7d1fb664d2f9bb433a7c4307e69234
+  react-native-worklets-core: 2b8f8cd5c1fe549ae658a757e3d7b84eab21a6fb
   React-NativeModulesApple: e554252d69442010807867cc7d70c0008048ad20
   React-networking: 669cb54cc7e5b65d7dafeeb36970a1421adc8bb3
   React-oscompat: 80166b66da22e7af7fad94474e9997bd52d4c8c6
@@ -4367,11 +4367,11 @@ SPEC CHECKSUMS:
   RNFBMessaging: 35af8b135337b2dae2e33b89319a6f22b9dc1f61
   RNGestureHandler: c6327cf6e2bd384dc90351ccfff0da8142d62f54
   RNPermissions: 162280def9d385b55980f01d85c4a818ed9ae789
-  RNReanimated: c7f41b239964ff97c0ac083b2f1801d3d754516e
+  RNReanimated: fbcb7fd8da5b0b088401542c58fb5d266388f1cf
   RNScreens: 199799bdab32fa1e17ebf938b06fec52033e81e5
   RNShare: 17f397427fa295859c607675c7178cfdf54a83fc
   RNSound: 80f864773ff8f670fc8f052a3e478cec201d9b43
-  RNSVG: 282c14a0d61ce7231e2f4aa213c618171f1dced5
+  RNSVG: 200cea7a7843cd86984094da627941923d8620d4
   RNWorklets: 01efdd402d236a13651ea5ea5437ca85a44e7afa
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Stripe: 4728e3e0dd8df134e4a420ab504e929a93a815f0

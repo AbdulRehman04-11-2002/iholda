@@ -165,6 +165,8 @@ export const BasicVerificationTwoScreen = () => {
                   maximumDate={new Date(2020, 11, 31)}
                   minimumDate={new Date(1970, 0, 1)}
                   display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                  textColor="black"
+                  themeVariant="light"
                   onChange={(event, selectedDate) => {
                     handleDateChange(event, selectedDate);
                     setFieldValue('dob', formatDate(selectedDate));

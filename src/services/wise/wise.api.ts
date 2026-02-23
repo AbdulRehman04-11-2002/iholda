@@ -9,7 +9,22 @@ import type {
   WiseWithdrawEnvelope,
   WiseWithdrawRequest,
   WiseWithdrawResult,
+  WiseWithdrawalsEnvelope,
+  WiseWithdrawalsPage,
 } from '../../types/WiseTypes';
+import type { ApiPagination } from '../../types/ApiTypes';
+
+const defaultPagination: ApiPagination = {
+  totalItems: 0,
+  perPage: 10,
+  totalPages: 1,
+  currentPage: 1,
+  pagingCounter: 1,
+  hasPrevPage: false,
+  hasNextPage: false,
+  prevPage: null,
+  nextPage: null,
+};
 
 export const wiseApi = {
   createRecipient: async ({ signal }: { signal?: AbortSignal } = {}): Promise<WiseCreateRecipientResult> => {
@@ -62,6 +77,27 @@ export const wiseApi = {
 
     return {
       message: payload?.msg ?? 'Withdrawal request submitted.',
+    };
+  },
+
+  getWithdrawals: async ({
+    page = 1,
+    limit = 10,
+    signal,
+  }: {
+    page?: number;
+    limit?: number;
+    signal?: AbortSignal;
+  } = {}): Promise<WiseWithdrawalsPage> => {
+    const response = await api.get<WiseWithdrawalsEnvelope>('/wise/withdrawals', {
+      params: { page, limit },
+      signal,
+    });
+    const payload = response.data;
+
+    return {
+      withdrawals: payload?.data ?? [],
+      pagination: payload?.total ?? { ...defaultPagination, currentPage: page, perPage: limit },
     };
   },
 };

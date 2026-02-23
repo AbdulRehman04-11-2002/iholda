@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
-  ScrollView,
+  FlatList,
+  RefreshControl,
   Text,
   TouchableOpacity,
   View,
@@ -16,12 +17,41 @@ import {
   useCreateWiseRecipientMutation,
   useResendWiseRecipientMutation,
 } from '../../../services/wise/wise.mutation';
-import { useWiseRecipientStatusQuery } from '../../../services/wise/wise.query';
+import {
+  useWiseRecipientStatusQuery,
+  useWiseWithdrawalsInfiniteQuery,
+} from '../../../services/wise/wise.query';
+import type { WiseWithdrawalHistoryItem } from '../../../types/WiseTypes';
 
 const CARD_BORDER = '#D8EEE8';
 const BRAND = '#1B5A5F';
+const HISTORY_PAGE_SIZE = 10;
 
 const isNotFoundStatus = (statusCode?: number) => statusCode === 404 || statusCode === 400;
+const formatAmount = (amount: number, currency: string) =>
+  `${currency} ${Number(amount).toLocaleString()}`;
+const formatDate = (value: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '--';
+  return date.toLocaleString(undefined, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+const getStatusBadgeStyles = (status: string) => {
+  const normalized = status.toLowerCase();
+
+  if (normalized === 'completed') {
+    return { backgroundColor: '#ECFDF3', textColor: '#027A48' };
+  }
+  if (normalized === 'failed') {
+    return { backgroundColor: '#FEF3F2', textColor: '#B42318' };
+  }
+  return { backgroundColor: '#FFFAEB', textColor: '#B54708' };
+};
 
 const WisePayoutScreen = ({ navigation }: any) => {
   const {
@@ -33,18 +63,36 @@ const WisePayoutScreen = ({ navigation }: any) => {
     refetch: refetchStatus,
   } = useWiseRecipientStatusQuery();
 
-  const createRecipientMutation = useCreateWiseRecipientMutation();
-  const resendSetupMutation = useResendWiseRecipientMutation();
-
   const statusCode = axios.isAxiosError(statusError) ? statusError.response?.status : undefined;
   const isRecipientMissing = !recipientStatus && (!hasStatusError || isNotFoundStatus(statusCode));
   const showFetchError = hasStatusError && !isNotFoundStatus(statusCode);
   const isWiseActive = recipientStatus?.active === true;
   const isSetupPending = Boolean(recipientStatus) && !recipientStatus?.active;
 
+  const createRecipientMutation = useCreateWiseRecipientMutation();
+  const resendSetupMutation = useResendWiseRecipientMutation();
+  const {
+    data: withdrawalsPages,
+    isLoading: isWithdrawalsLoading,
+    isError: hasWithdrawalsError,
+    error: withdrawalsError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isRefetching: isWithdrawalsRefetching,
+    refetch: refetchWithdrawals,
+  } = useWiseWithdrawalsInfiniteQuery({
+    enabled: isWiseActive,
+    limit: HISTORY_PAGE_SIZE,
+  });
+  const withdrawals = useMemo(
+    () => withdrawalsPages?.pages.flatMap(page => page.withdrawals) ?? [],
+    [withdrawalsPages]
+  );
+
   const handleCreateRecipient = useCallback(async () => {
     try {
-      const result = await createRecipientMutation.mutateAsync();
+      const result = await createRecipientMutation.mutateAsync(undefined);
       toast.success(result.message);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
@@ -53,7 +101,7 @@ const WisePayoutScreen = ({ navigation }: any) => {
 
   const handleResendSetup = useCallback(async () => {
     try {
-      const result = await resendSetupMutation.mutateAsync();
+      const result = await resendSetupMutation.mutateAsync(undefined);
       toast.success(result.message);
     } catch (error) {
       toast.error(getApiErrorMessage(error));
@@ -61,8 +109,16 @@ const WisePayoutScreen = ({ navigation }: any) => {
   }, [resendSetupMutation]);
 
   const handleRefreshStatus = useCallback(async () => {
-    await refetchStatus();
-  }, [refetchStatus]);
+    const result = await refetchStatus();
+    if (result.data?.active) {
+      await refetchWithdrawals();
+    }
+  }, [refetchStatus, refetchWithdrawals]);
+
+  const handleLoadMoreWithdrawals = useCallback(() => {
+    if (!isWiseActive || !hasNextPage || isFetchingNextPage || isWithdrawalsLoading) return;
+    fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isWiseActive, isWithdrawalsLoading]);
 
   const statusTitle = useMemo(() => {
     if (isStatusLoading) return 'Checking Wise status...';
@@ -83,7 +139,7 @@ const WisePayoutScreen = ({ navigation }: any) => {
       return 'Open the email from Wise and complete your bank details to activate cashout.';
     }
     return 'Create your Wise recipient once. We will email you to complete bank details.';
-  }, [isRecipientMissing, isSetupPending, isStatusLoading, isWiseActive, showFetchError, statusError]);
+  }, [isSetupPending, isStatusLoading, isWiseActive, showFetchError, statusError]);
 
   const primaryAction = useMemo(() => {
     if (showFetchError) {
@@ -132,6 +188,170 @@ const WisePayoutScreen = ({ navigation }: any) => {
     showFetchError,
   ]);
 
+  const renderWithdrawalItem = useCallback(({ item }: { item: WiseWithdrawalHistoryItem }) => {
+    const badge = getStatusBadgeStyles(item.status);
+
+    return (
+      <View
+        className="rounded-2xl px-4 py-4 mb-3 bg-white"
+        style={{ borderWidth: 1, borderColor: '#E7EAF0' }}
+      >
+        <View className="flex-row items-start justify-between">
+          <View className="flex-1 pr-3">
+            <Text className="text-[#111827] text-[14px] font-semibold">
+              {formatAmount(item.amount, item.currency)}
+            </Text>
+            <Text className="text-[#6B7280] text-[11px] mt-1">{formatDate(item.createdAt)}</Text>
+          </View>
+          <View
+            className="rounded-full px-3 py-1"
+            style={{ backgroundColor: badge.backgroundColor }}
+          >
+            <Text
+              className="text-[11px] font-semibold uppercase"
+              style={{ color: badge.textColor }}
+            >
+              {item.status}
+            </Text>
+          </View>
+        </View>
+
+        {item.failureReason ? (
+          <Text className="text-[#6B7280] text-[11px] mt-3 leading-[16px]">
+            {item.failureReason}
+          </Text>
+        ) : null}
+      </View>
+    );
+  }, []);
+
+  const listHeader = useMemo(
+    () => (
+      <View>
+        <View
+          className="rounded-2xl px-4 py-5"
+          style={{ backgroundColor: '#ECF7F4', borderWidth: 1, borderColor: CARD_BORDER }}
+        >
+          <View className="w-[44px] h-[44px] rounded-full bg-white items-center justify-center">
+            <MaterialIcons name="account-balance" size={22} color={BRAND} />
+          </View>
+          <Text className="text-[#0D0E0F] text-[18px] font-semibold mt-3">Wise Payout Setup</Text>
+          <Text className="text-[#6B7280] text-[12px] mt-2 leading-[18px]">
+            Set up Wise once and use it for future cashouts. We will guide you by email for bank
+            details verification.
+          </Text>
+        </View>
+
+        <View
+          className="rounded-2xl px-4 py-5 mt-4"
+          style={{ borderWidth: 1, borderColor: '#E7EAF0', backgroundColor: '#FFFFFF' }}
+        >
+          <Text className="text-[#0D0E0F] text-[14px] font-semibold">{statusTitle}</Text>
+          <Text className="text-[#6B7280] text-[12px] mt-1 leading-[18px]">
+            {statusDescription}
+          </Text>
+
+          {isStatusLoading && (
+            <View className="pt-4">
+              <ActivityIndicator color={BRAND} />
+            </View>
+          )}
+
+          {recipientStatus && (
+            <View className="mt-4 rounded-xl bg-[#F8FAFC] px-3 py-3">
+              <View className="flex-row justify-between items-center">
+                <Text className="text-[#6B7280] text-[11px]">Recipient ID</Text>
+                <Text className="text-[#111827] text-[12px] font-semibold">
+                  {recipientStatus.recipientId}
+                </Text>
+              </View>
+              <View className="flex-row justify-between items-center mt-2">
+                <Text className="text-[#6B7280] text-[11px]">Currency</Text>
+                <Text className="text-[#111827] text-[12px] font-semibold">
+                  {recipientStatus.currency || '--'}
+                </Text>
+              </View>
+              <View className="flex-row justify-between items-center mt-2">
+                <Text className="text-[#6B7280] text-[11px]">Status</Text>
+                <Text
+                  className={`text-[12px] font-semibold ${
+                    recipientStatus.active ? 'text-[#00A423]' : 'text-[#D97706]'
+                  }`}
+                >
+                  {recipientStatus.active ? 'Active' : 'Pending'}
+                </Text>
+              </View>
+            </View>
+          )}
+        </View>
+        {isWiseActive && (
+          <View className="mt-5 mb-3">
+            <Text className="text-[#0D0E0F] text-[14px] font-semibold">Withdrawal History</Text>
+            <Text className="text-[#6B7280] text-[12px] mt-1">
+              Recent Wise withdrawal attempts for your account.
+            </Text>
+          </View>
+        )}
+      </View>
+    ),
+    [isStatusLoading, isWiseActive, recipientStatus, statusDescription, statusTitle]
+  );
+
+  const listEmpty = useMemo(() => {
+    if (!isWiseActive) return null;
+
+    if (isWithdrawalsLoading) {
+      return (
+        <View className="py-8 items-center">
+          <ActivityIndicator color={BRAND} />
+        </View>
+      );
+    }
+
+    if (hasWithdrawalsError) {
+      return (
+        <View
+          className="rounded-2xl px-4 py-4 bg-white"
+          style={{ borderWidth: 1, borderColor: '#FECACA' }}
+        >
+          <Text className="text-[#B42318] text-[12px]">{getApiErrorMessage(withdrawalsError)}</Text>
+          <TouchableOpacity onPress={() => refetchWithdrawals()} className="pt-3">
+            <Text className="text-[12px] font-semibold text-[#1b5a5f]">Retry loading history</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+
+    return (
+      <View
+        className="rounded-2xl px-4 py-5 bg-white"
+        style={{ borderWidth: 1, borderColor: '#E7EAF0' }}
+      >
+        <Text className="text-[#6B7280] text-[12px]">No withdrawals yet.</Text>
+      </View>
+    );
+  }, [
+    hasWithdrawalsError,
+    isWiseActive,
+    isWithdrawalsLoading,
+    refetchWithdrawals,
+    withdrawalsError,
+  ]);
+
+  const listFooter = useMemo(
+    () =>
+      isFetchingNextPage ? (
+        <View className="py-3">
+          <ActivityIndicator color={BRAND} />
+        </View>
+      ) : (
+        <View className="h-4" />
+      ),
+    [isFetchingNextPage]
+  );
+
+  const isRefreshing = isStatusFetching || (isWiseActive && isWithdrawalsRefetching);
+
   return (
     <Screen statusBarStyle="dark-content">
       <View className="flex-1 bg-white">
@@ -147,84 +367,32 @@ const WisePayoutScreen = ({ navigation }: any) => {
               />
             }
             showBackIcon
-            centerComponent={<Text className="font-semibold text-base text-black">Wise Cashout</Text>}
+            centerComponent={
+              <Text className="font-semibold text-base text-black">Wise Cashout</Text>
+            }
           />
         </View>
 
-        <ScrollView
-          className="px-6"
+        <FlatList
+          data={isWiseActive ? withdrawals : []}
+          keyExtractor={item => item.id || item._id}
+          renderItem={renderWithdrawalItem}
+          onEndReached={handleLoadMoreWithdrawals}
+          onEndReachedThreshold={0.4}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 190 }}
-        >
-          <View
-            className="rounded-2xl px-4 py-5"
-            style={{ backgroundColor: '#ECF7F4', borderWidth: 1, borderColor: CARD_BORDER }}
-          >
-            <View className="w-[44px] h-[44px] rounded-full bg-white items-center justify-center">
-              <MaterialIcons name="account-balance" size={22} color={BRAND} />
-            </View>
-            <Text className="text-[#0D0E0F] text-[18px] font-semibold mt-3">Wise Payout Setup</Text>
-            <Text className="text-[#6B7280] text-[12px] mt-2 leading-[18px]">
-              Set up Wise once and use it for future cashouts. We will guide you by email for bank
-              details verification.
-            </Text>
-          </View>
-
-          <View
-            className="rounded-2xl px-4 py-5 mt-4"
-            style={{ borderWidth: 1, borderColor: '#E7EAF0', backgroundColor: '#FFFFFF' }}
-          >
-            <Text className="text-[#0D0E0F] text-[14px] font-semibold">{statusTitle}</Text>
-            <Text className="text-[#6B7280] text-[12px] mt-1 leading-[18px]">{statusDescription}</Text>
-
-            {isStatusLoading && (
-              <View className="pt-4">
-                <ActivityIndicator color={BRAND} />
-              </View>
-            )}
-
-            {recipientStatus && (
-              <View className="mt-4 rounded-xl bg-[#F8FAFC] px-3 py-3">
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-[#6B7280] text-[11px]">Recipient ID</Text>
-                  <Text className="text-[#111827] text-[12px] font-semibold">
-                    {recipientStatus.recipientId}
-                  </Text>
-                </View>
-                <View className="flex-row justify-between items-center mt-2">
-                  <Text className="text-[#6B7280] text-[11px]">Currency</Text>
-                  <Text className="text-[#111827] text-[12px] font-semibold">
-                    {recipientStatus.currency || '--'}
-                  </Text>
-                </View>
-                <View className="flex-row justify-between items-center mt-2">
-                  <Text className="text-[#6B7280] text-[11px]">Status</Text>
-                  <Text
-                    className={`text-[12px] font-semibold ${
-                      recipientStatus.active ? 'text-[#00A423]' : 'text-[#D97706]'
-                    }`}
-                  >
-                    {recipientStatus.active ? 'Active' : 'Pending'}
-                  </Text>
-                </View>
-              </View>
-            )}
-          </View>
-
-          <View
-            className="rounded-2xl px-4 py-5 mt-4"
-            style={{ borderWidth: 1, borderColor: '#E7EAF0', backgroundColor: '#FFFFFF' }}
-          >
-            <Text className="text-[#0D0E0F] text-[14px] font-semibold">How It Works</Text>
-            <Text className="text-[#6B7280] text-[12px] mt-2">1. Create your Wise recipient once.</Text>
-            <Text className="text-[#6B7280] text-[12px] mt-1">
-              2. Check your email and complete bank details.
-            </Text>
-            <Text className="text-[#6B7280] text-[12px] mt-1">
-              3. Return here and refresh status to confirm activation.
-            </Text>
-          </View>
-        </ScrollView>
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={listEmpty}
+          ListFooterComponent={listFooter}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handleRefreshStatus}
+              colors={[BRAND]}
+              tintColor={BRAND}
+            />
+          }
+          contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 190 }}
+        />
 
         <View
           className="absolute bottom-0 left-0 right-0 bg-white px-6 pt-4 pb-8"

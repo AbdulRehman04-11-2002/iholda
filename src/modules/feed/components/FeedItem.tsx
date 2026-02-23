@@ -1,8 +1,8 @@
-import { ActivityIndicator, FlatList, Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { units, wW } from '../../../utils/helpers';
+import { units } from '../../../utils/helpers';
 // @ts-ignore
 import BorderedText from '../components/BorderedText';
 import FeedItemIndex from '../components/FeedItemIndex';
@@ -638,6 +638,15 @@ const FeedItemView = ({
 }: FeedItemViewProps) => {
   const isCurrentInList = isFocused && currentIndex === index;
   const actionBarBottomOffset = canGoBack ? 34 : 24;
+  const { width: windowWidth } = useWindowDimensions();
+  const [mediaPageWidth, setMediaPageWidth] = useState(windowWidth);
+  const resolvedPageWidth = mediaPageWidth > 0 ? mediaPageWidth : Math.max(windowWidth, 1);
+
+  useEffect(() => {
+    if (windowWidth > 0) {
+      setMediaPageWidth(prev => (prev === windowWidth ? prev : windowWidth));
+    }
+  }, [windowWidth]);
 
   return (
     <>
@@ -713,15 +722,24 @@ const FeedItemView = ({
         ) : media.length === 0 ? (
           <Image resizeMode="cover" className="w-full h-full" source={{ uri: sampleImage }} />
         ) : (
-          <View className="h-full ">
+          <View
+            className="h-full "
+            onLayout={event => {
+              const nextWidth = Math.round(event.nativeEvent.layout.width);
+              if (nextWidth > 0) {
+                setMediaPageWidth(prev => (prev === nextWidth ? prev : nextWidth));
+              }
+            }}
+          >
             <FlatList
               data={media}
-              keyExtractor={(_, i) => i.toString()}
+              keyExtractor={(item, i) => `${item.mediaId}-${i}`}
               horizontal
               pagingEnabled
+              bounces={false}
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={ev => {
-                const pageWidth = canGoBack ? wW - 22 : wW;
+                const pageWidth = resolvedPageWidth;
                 onActiveIndexChange(Math.round(ev.nativeEvent.contentOffset.x / pageWidth));
               }}
               renderItem={({ item, index: mediaIndex }) => {
@@ -730,7 +748,7 @@ const FeedItemView = ({
                     style={{
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: canGoBack ? wW - 22 : wW,
+                      width: resolvedPageWidth,
                       height: '100%',
                     }}
                     onPress={() => onPressMedia(item.mediaType.includes('video'))}

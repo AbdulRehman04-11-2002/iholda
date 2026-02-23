@@ -1,13 +1,13 @@
-import { useCallback, useMemo, useEffect } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  LayoutChangeEvent,
   Platform,
   Pressable,
   RefreshControl,
   Text,
   View,
-  useWindowDimensions,
   StyleSheet,
 } from 'react-native';
 import colors from '../../../theme/colors';
@@ -65,13 +65,38 @@ const FeedScreenContent = () => {
     [openPostOptions, openShare]
   );
 
-  const { height: newHeight } = useWindowDimensions();
+  const ITEM_HEIGHT = Math.round(feedViewportHeight);
+  const hasMeasuredViewport = ITEM_HEIGHT > 0;
+  const currentIndexRef = useRef(currentIndex);
+  currentIndexRef.current = currentIndex;
 
-  const ITEM_HEIGHT = feedViewportHeight || newHeight;
+  const onFeedViewportLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const nextHeight = Math.round(event.nativeEvent.layout.height);
+      if (nextHeight > 0 && nextHeight !== feedViewportHeight) {
+        setFeedViewportHeight(nextHeight);
+      }
+    },
+    [feedViewportHeight, setFeedViewportHeight]
+  );
+
+  const updateCurrentIndexFromOffset = useCallback(
+    (offsetY: number) => {
+      if (!hasMeasuredViewport || listItems.length === 0) return;
+      const rawIndex = offsetY / ITEM_HEIGHT;
+      if (!Number.isFinite(rawIndex)) return;
+
+      const nextIndex = Math.max(0, Math.min(listItems.length - 1, Math.round(rawIndex)));
+      if (nextIndex !== currentIndexRef.current) {
+        setCurrentIndex(nextIndex);
+      }
+    },
+    [hasMeasuredViewport, ITEM_HEIGHT, listItems.length, setCurrentIndex]
+  );
+
   const renderItem = useCallback(
     ({ item, index }: { item: FeedItemVM; index: number }) => (
       <Pressable
-        key={item.postId}
         style={{
           width: '100%',
           height: Platform.select({
@@ -109,9 +134,11 @@ const FeedScreenContent = () => {
         <View style={{ flex: 1, backgroundColor: 'black' }}>
           <View
             style={{ flex: 1 }}
-            onLayout={e => setFeedViewportHeight(e.nativeEvent.layout.height)}
+            onLayout={onFeedViewportLayout}
           >
-            {!refreshing && !isLoading && !listItems.length ? (
+            {!hasMeasuredViewport ? (
+              <View style={{ flex: 1, backgroundColor: 'black' }} />
+            ) : !refreshing && !isLoading && !listItems.length ? (
               <View
                 style={{
                   flex: 1,
@@ -144,25 +171,31 @@ const FeedScreenContent = () => {
                 }
                 ref={flatListRef}
                 data={listItems}
+                keyExtractor={(item, index) => item.postId || `${index}`}
                 className="bg-black"
                 renderItem={renderItem}
+                showsVerticalScrollIndicator={false}
                 windowSize={Platform.select({ ios: 8, android: 2 })}
                 initialNumToRender={Platform.select({ ios: 4, android: 2 })}
                 maxToRenderPerBatch={Platform.select({ ios: 4, android: 2 })}
+                getItemLayout={(_, index) => ({
+                  length: ITEM_HEIGHT,
+                  offset: ITEM_HEIGHT * index,
+                  index,
+                })}
                 viewabilityConfig={{
                   minimumViewTime: 100,
                   waitForInteraction: true,
                   itemVisiblePercentThreshold: 50,
                 }}
                 onMomentumScrollEnd={({ nativeEvent }) => {
-                  const newIndex = nativeEvent.contentOffset.y / ITEM_HEIGHT;
-                  if (newIndex !== currentIndex && newIndex < listItems.length && newIndex >= 0) {
-                    setCurrentIndex(Math.round(newIndex));
-                  }
+                  updateCurrentIndexFromOffset(nativeEvent.contentOffset.y);
                 }}
                 pagingEnabled
                 decelerationRate="fast"
                 snapToAlignment="start"
+                snapToInterval={ITEM_HEIGHT}
+                disableIntervalMomentum
                 onEndReached={onEndReached}
                 onEndReachedThreshold={0.5}
               />

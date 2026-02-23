@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import Modal from 'react-native-modal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSelector } from 'react-redux';
@@ -7,7 +14,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner-native';
 
 import colors from '../../../theme/colors';
-import { width } from '../../../utils/helpers';
 import { text } from '../../../theme/text';
 import { userSelector } from '../../../store/auth/userSelectors';
 
@@ -41,6 +47,7 @@ const FeedDetailView = ({ route, navigation }: any) => {
   const queryClient = useQueryClient();
   const { user } = useSelector(userSelector);
   const { top } = useSafeAreaInsets();
+  const { width: viewportWidth } = useWindowDimensions();
 
   const postId: string | undefined = route?.params?.postId;
 
@@ -183,51 +190,56 @@ const FeedDetailView = ({ route, navigation }: any) => {
         }}
       >
         <>
-          <View
-            className="absolute top-0 left-0 w-full h-full bg-black"
-            style={{ paddingTop: top }}
+          <Screen
+            background="black"
+            topInset="none"
+            bottomInset="none"
+            statusBarStyle="light-content"
+            statusBarBackgroundColor="transparent"
           >
-            {loading || errorText ? (
-              <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
-                {loading ? (
-                  <ActivityIndicator color={colors.saffron} size={'large'} />
-                ) : (
-                  <Text className={text({ type: 'm14', class: 'text-white text-center' })}>
-                    {errorText}
-                  </Text>
-                )}
-              </View>
-            ) : null}
-
-            <TouchableOpacity
-              className="absolute top-8 left-3 z-[9999999]"
-              onPress={() => navigation.goBack()}
-              style={{ paddingTop: top }}
-            >
-              <Ionicons name="arrow-back" size={30} color="white" />
-            </TouchableOpacity>
-
-            <View className="flex-1 flex-row">
-              {vm ? (
-                <View
-                  style={{
-                    width,
-                    paddingHorizontal: 0,
-                  }}
-                >
-                  <View className="flex-1">
-                    <FeedItem
-                      vm={vm}
-                      currentIndex={0}
-                      index={0}
-                      showOnlyPost
-                      useTabHeight={false}
-                    />
-                  </View>
+            <View className="flex-1 bg-black">
+              {loading || errorText ? (
+                <View className="absolute self-center z-40 flex-1 justify-center items-center h-full bg-black-o-30 w-full">
+                  {loading ? (
+                    <ActivityIndicator color={colors.saffron} size={'large'} />
+                  ) : (
+                    <Text className={text({ type: 'm14', class: 'text-white text-center' })}>
+                      {errorText}
+                    </Text>
+                  )}
                 </View>
               ) : null}
+
+              <TouchableOpacity
+                className="absolute left-3 z-[9999999]"
+                onPress={() => navigation.goBack()}
+                style={{ top: top + 8 }}
+              >
+                <Ionicons name="arrow-back" size={30} color="white" />
+              </TouchableOpacity>
+
+              <View className="flex-1 flex-row">
+                {vm ? (
+                  <View
+                    style={{
+                      width: viewportWidth,
+                      paddingHorizontal: 0,
+                    }}
+                  >
+                    <View className="flex-1">
+                      <FeedItem
+                        vm={vm}
+                        currentIndex={0}
+                        index={0}
+                        showOnlyPost
+                        useTabHeight={false}
+                      />
+                    </View>
+                  </View>
+                ) : null}
+              </View>
             </View>
-          </View>
+          </Screen>
 
           <PostOptionsBottom
             showDelete={showDelete}

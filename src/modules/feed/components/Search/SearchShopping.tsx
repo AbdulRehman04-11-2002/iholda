@@ -7,6 +7,7 @@ import { addToCart } from '../../../../store/shopping/shoppingslice'; // Adjust 
 import { toast } from 'sonner-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImageViewing from 'react-native-image-viewing';
+import { useCurrencyDisplay } from '../../../../hooks/useCurrencyDisplay';
 interface Product {
   item: any;
   onPress: () => void;
@@ -14,6 +15,7 @@ interface Product {
 
 export const SearchShopping = ({ item, onPress }: Product) => {
   const dispatch = useDispatch();
+  const { formatAmount } = useCurrencyDisplay();
   const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
   const imageUri =
     item?.variants?.[0]?.image?.[0] ?? item?.image ?? 'https://picsum.photos/200';
@@ -90,7 +92,9 @@ export const SearchShopping = ({ item, onPress }: Product) => {
           {item.name}
         </Text>
         <View className="flex-row justify-between items-center">
-          <Text className="text-red-500 font-bold">{item?.variants[0]?.price}cfa</Text>
+          <Text className="text-red-500 font-bold">
+            {formatAmount(item?.variants?.[0]?.price ?? 0, 'USD')}
+          </Text>
           <TouchableOpacity
             className="bg-[#035244] rounded-full p-[1.5px] items-center justify-center"
             onPress={handleAddToCart}

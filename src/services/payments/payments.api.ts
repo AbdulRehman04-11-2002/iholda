@@ -85,15 +85,10 @@ export const paymentsApi = {
     amount,
     currency,
     type,
-    metadata,
   }: {
     amount: number;
     currency: string;
     type: string;
-    metadata: {
-      orderId: string;
-      description: string;
-    };
   }): Promise<{
     statusCode: number;
     message: string;
@@ -112,7 +107,6 @@ export const paymentsApi = {
         amount,
         currency: currency.toUpperCase(),
         type,
-        metadata,
       });
       return response.data;
     } catch (error) {

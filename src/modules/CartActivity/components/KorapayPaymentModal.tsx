@@ -18,8 +18,6 @@ interface KorapayPaymentModalProps {
   onSuccess: () => void;
   amount: number;
   currency: string;
-  orderId?: string;
-  description?: string;
 }
 
 const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
@@ -28,8 +26,6 @@ const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
   onSuccess,
   amount,
   currency,
-  orderId = '',
-  description = 'Order Payment',
 }) => {
   const [initializing, setInitializing] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
@@ -62,7 +58,6 @@ const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
         amount,
         currency: currency.toUpperCase(),
         type: 'Order Payment',
-        metadata: { orderId, description },
       });
 
       if (response.statusCode !== 200) {
@@ -88,7 +83,7 @@ const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
     } finally {
       setInitializing(false);
     }
-  }, [amount, currency, orderId, description, initiateMutation]);
+  }, [amount, currency, initiateMutation]);
 
   useEffect(() => {
     if (visible) {

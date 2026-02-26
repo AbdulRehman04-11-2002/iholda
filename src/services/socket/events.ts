@@ -13,7 +13,6 @@ export const SOCKET_EVENTS = {
   DISPLAY_MENU: 'display-menu',
   REMOVE_MENU: 'remove-menu',
   ADD_MENU: 'add-menu',
-  HIGHLIGHT_MENU: 'highlight-menu',
   UPDATE_ORDER_STATUS: 'update-order-status',
   CANCEL_ORDER: 'cancel-order',
   COWRIES_STREAM: 'cowries-stream',
@@ -54,8 +53,6 @@ export const socketEvent = {
     withDashSuffix(SOCKET_EVENTS.REMOVE_MENU, channelName),
   addMenuForChannel: (channelName?: string | null) =>
     withDashSuffix(SOCKET_EVENTS.ADD_MENU, channelName),
-  highlightMenuForChannel: (channelName?: string | null) =>
-    withDashSuffix(SOCKET_EVENTS.HIGHLIGHT_MENU, channelName),
   updateOrderStatusForUser: (userId?: string | null) =>
     withDashSuffix(SOCKET_EVENTS.UPDATE_ORDER_STATUS, userId),
   cancelOrderForUser: (userId?: string | null) =>

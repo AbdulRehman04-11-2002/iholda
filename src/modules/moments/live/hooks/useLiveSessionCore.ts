@@ -23,7 +23,6 @@ type UseLiveSessionCoreOptions = {
   enabled?: boolean;
   navigation: any;
   routeParams: UnifiedLiveParams;
-  onNavigateProductDetails?: (productId: string, hostId: string) => void;
 };
 
 const toIdString = (value: any): string => {
@@ -86,7 +85,6 @@ export const useLiveSessionCore = ({
   enabled = true,
   navigation,
   routeParams,
-  onNavigateProductDetails,
 }: UseLiveSessionCoreOptions) => {
   const { state, dispatch } = useLiveSession();
   const reduxDispatch = useDispatch();
@@ -649,17 +647,6 @@ export const useLiveSessionCore = ({
     [capabilities.catalog, dispatch, isPayloadForCurrentChannel]
   );
 
-  const handleHighlightMenu = useCallback(
-    (payload: any) => {
-      if (!capabilities.catalog) return;
-      if (!isPayloadForCurrentChannel(payload)) return;
-      const highlighted =
-        payload?.menu?._id ?? payload?.menu ?? payload?.menuId ?? payload?.highlightMenuId ?? null;
-      dispatch({ type: 'SET_HIGHLIGHT_MENU', payload: highlighted });
-    },
-    [capabilities.catalog, dispatch, isPayloadForCurrentChannel]
-  );
-
   const handlePendingRequests = useCallback(
     (payload: any) => {
       if (!capabilities.cohost || !isCurrentUserHost()) return;
@@ -764,10 +751,8 @@ export const useLiveSessionCore = ({
       listeners.push({ event: SOCKET_EVENTS.DISPLAY_MENU, handler: handleDisplayMenu });
       listeners.push({ event: SOCKET_EVENTS.REMOVE_MENU, handler: handleMenuUpdate });
       listeners.push({ event: SOCKET_EVENTS.ADD_MENU, handler: handleMenuUpdate });
-      listeners.push({ event: SOCKET_EVENTS.HIGHLIGHT_MENU, handler: handleHighlightMenu });
       listeners.push({ event: socketEvent.removeMenuForChannel(channelName), handler: handleMenuUpdate });
       listeners.push({ event: socketEvent.addMenuForChannel(channelName), handler: handleMenuUpdate });
-      listeners.push({ event: socketEvent.highlightMenuForChannel(channelName), handler: handleHighlightMenu });
       listeners.push({ event: socketEvent.updateOrderStatusForUser(user?._id), handler: handleOrderStatusUpdate });
       listeners.push({ event: socketEvent.cancelOrderForUser(user?._id), handler: handleOrderCancelled });
       listeners.push({ event: socketEvent.placeOrderForChannel(channelName), handler: handleOrderPlaced });
@@ -793,7 +778,6 @@ export const useLiveSessionCore = ({
     handleCohostRequestFeedback,
     handleDisplayMenu,
     handleEmojiStream,
-    handleHighlightMenu,
     handleOrderCancelled,
     handleOrderPlaced,
     handleOrderStatusUpdate,
@@ -806,16 +790,6 @@ export const useLiveSessionCore = ({
     handleStreamViewers,
     user?._id,
   ]);
-
-  useEffect(() => {
-    if (!state.highlightMenuId || !Array.isArray(state.menus)) {
-      dispatch({ type: 'PATCH', payload: { highlightedItem: null } });
-      return;
-    }
-
-    const highlightedItem = state.menus.find(item => item?._id === state.highlightMenuId) ?? null;
-    dispatch({ type: 'PATCH', payload: { highlightedItem } });
-  }, [dispatch, state.highlightMenuId, state.menus]);
 
   const sendComment = useCallback(() => {
     const text = state.inputText?.trim?.() || '';
@@ -968,24 +942,12 @@ export const useLiveSessionCore = ({
     liveSocketGateway.emitDisplayMenu(channelName);
   }, [capabilities.catalog, channelName]);
 
-  const highlightMenu = useCallback(
-    (menuId?: string | null) => {
-      if (!capabilities.catalog || !channelName || !menuId) return;
-      dispatch({ type: 'SET_HIGHLIGHT_MENU', payload: menuId });
-      liveSocketGateway.emitHighlightMenu(channelName, menuId);
-    },
-    [capabilities.catalog, channelName, dispatch]
-  );
-
   const removeMenu = useCallback(
     (menuId?: string | null) => {
       if (!capabilities.catalog || !channelName || !menuId) return;
-      if (stateRef.current.highlightMenuId === menuId) {
-        dispatch({ type: 'SET_HIGHLIGHT_MENU', payload: null });
-      }
       liveSocketGateway.emitRemoveMenu(channelName, menuId);
     },
-    [capabilities.catalog, channelName, dispatch]
+    [capabilities.catalog, channelName]
   );
 
   const placeOrder = useCallback(
@@ -995,13 +957,6 @@ export const useLiveSessionCore = ({
     },
     [capabilities.catalog]
   );
-
-  const openHighlightedProduct = useCallback(() => {
-    if (!onNavigateProductDetails || !state.highlightMenuId) return;
-    const hostId = toIdString(state.host?._id ?? state.host?.user?._id ?? state.host?.id ?? state.host?.createdBy);
-    if (!hostId) return;
-    onNavigateProductDetails(state.highlightMenuId, hostId);
-  }, [onNavigateProductDetails, state.highlightMenuId, state.host]);
 
   const shiftEmojiEvent = useCallback(() => {
     dispatch({ type: 'SHIFT_EMOJI_EVENT' });
@@ -1029,10 +984,8 @@ export const useLiveSessionCore = ({
       declineInvite,
       removeCohost,
       displayMenu,
-      highlightMenu,
       removeMenu,
       placeOrder,
-      openHighlightedProduct,
       shiftEmojiEvent,
       setInputText: (value: string) => dispatch({ type: 'PATCH', payload: { inputText: value } }),
       setInputFocused: (value: boolean) => dispatch({ type: 'PATCH', payload: { inputFocused: value } }),

@@ -10,7 +10,6 @@ type Props = {
   setIsVisible: (v: boolean) => void;
   foodData: any[];
   removeMenu: (id: string) => void;
-  highlightMenu: (id: string) => void;
 };
 
 const FoodProductModal = ({
@@ -18,7 +17,6 @@ const FoodProductModal = ({
   setIsVisible,
   foodData = [],
   removeMenu,
-  highlightMenu,
 }: Props) => {
   const insets = useSafeAreaInsets();
   const screenWidth = Dimensions.get('window').width;
@@ -116,7 +114,7 @@ const FoodProductModal = ({
                 </View>
 
                 {/* Buttons */}
-                <View className="flex-row justify-center items-center pt-5 gap-3">
+                <View className="flex-row justify-center items-center pt-5">
                   <TouchableOpacity
                     onPress={() => {
                       removeMenu(item?._id);
@@ -126,17 +124,6 @@ const FoodProductModal = ({
                     activeOpacity={0.85}
                   >
                     <Text className="text-[13px] font-medium text-white">Remove item</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => {
-                      highlightMenu(item?._id);
-                      setIsVisible(false);
-                    }}
-                    className="px-6 py-2.5 justify-center items-center rounded-full bg-[#30C04F]"
-                    activeOpacity={0.85}
-                  >
-                    <Text className="text-[13px] font-medium text-white">Display</Text>
                   </TouchableOpacity>
                 </View>
               </View>

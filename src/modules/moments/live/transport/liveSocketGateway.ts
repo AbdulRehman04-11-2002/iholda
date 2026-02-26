@@ -119,13 +119,6 @@ export const liveSocketGateway = {
     );
   },
 
-  emitHighlightMenu(channelName?: string | null, menuId?: string | null) {
-    socketService.emit(SOCKET_EVENTS.HIGHLIGHT_MENU, {
-      channel: channelName,
-      menuId,
-    });
-  },
-
   emitRemoveMenu(channelName?: string | null, menuId?: string | null) {
     socketService.emit(SOCKET_EVENTS.REMOVE_MENU, {
       channel: channelName,

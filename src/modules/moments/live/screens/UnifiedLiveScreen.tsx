@@ -65,7 +65,6 @@ const UnifiedLiveScreenContent = ({
     enabled: true,
     navigation,
     routeParams,
-    onNavigateProductDetails: navigateToProductDetails,
   });
   const [commentsVisible, setCommentsVisible] = useState(true);
 
@@ -207,7 +206,6 @@ const UnifiedLiveScreenContent = ({
           mode === 'sell' && (
             <SellLiveShell
               menus={state.menus}
-              highlightedItem={state.highlightedItem}
               isViewer={state.isViewer}
               inputFocused={state.inputFocused}
               onOpenFoodProduct={sellControls.openFoodProduct}
@@ -284,7 +282,6 @@ const UnifiedLiveScreenContent = ({
                 onCloseSellBrowse={() => actions.setModal('sellBrowse', false)}
                 onAddMenu={sellControls.addMenu}
                 onRemoveMenu={sellControls.removeMenu}
-                onHighlightMenu={sellControls.highlightMenu}
               />
             ) : null}
           </>

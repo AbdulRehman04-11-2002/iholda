@@ -17,6 +17,9 @@ const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
         ? getImageLink(photoFirst.mediaId)
         : defaultImage;
 
+  const price = Number(item?.price);
+  const safePrice = Number.isFinite(price) ? price : 0;
+
   // Don't use local state for tracking selection - use the clickNumber prop instead
   return (
     <View className="mb-[23.33px] w-[113.29px] bg-gray-50 rounded-[11.33px] p-[2.83px]">
@@ -28,7 +31,7 @@ const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
         <View className="gap-[3.78px]">
           <Text className="font-Regular text-[9.44px] text-[#A3A3A3]">{item?.name}</Text>
           <Text className="font-medium text-[15.1px] text-[#000]">
-            {formatAmount(item?.price ?? 0, 'USD')}
+            {formatAmount(safePrice, 'USD')}
           </Text>
         </View>
         <TouchableOpacity

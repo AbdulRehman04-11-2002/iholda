@@ -50,14 +50,28 @@ const SelectItems = ({ navigation, route }: any) => {
     return map;
   }, [selectedIds]);
 
+  const normalizePrice = useCallback((item: any) => {
+    const variantPrice = Number(item?.variants?.[0]?.price);
+    if (Number.isFinite(variantPrice)) {
+      return variantPrice;
+    }
+
+    const basePrice = Number(item?.price);
+    if (Number.isFinite(basePrice)) {
+      return basePrice;
+    }
+
+    return 0;
+  }, []);
+
   const prepareItem = useCallback((item: any) => {
     return {
       ...item,
       id: item._id,
-      price: item?.variants?.[0]?.price != null ? `${item.variants[0].price}` : item?.price,
+      price: normalizePrice(item),
       photos: item?.variants?.[0]?.image ?? item?.photos ?? [],
     };
-  }, []);
+  }, [normalizePrice]);
 
   const toggleSelect = useCallback(
     (item: any) => {

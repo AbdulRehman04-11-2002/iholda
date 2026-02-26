@@ -807,7 +807,7 @@ const CheckoutScreen = ({ route }) => {
           visible={korapayPaymentModalVisible}
           onClose={() => setKorapayPaymentModalVisible(false)}
           onSuccess={handlePlaceOrder}
-          amount={finalTotal}
+          amount={finalTotalConverted}
           currency="ngn"
         />
         {/* Header */}

@@ -17,6 +17,7 @@ type SellLiveModalsProps = {
   onCloseSellBrowse: () => void;
   onAddMenu: (ids: string[]) => void;
   onRemoveMenu: (id?: string | null) => void;
+  onHighlightMenu: (id?: string | null) => void;
 };
 
 export const SellLiveModals = ({
@@ -32,6 +33,7 @@ export const SellLiveModals = ({
   onCloseSellBrowse,
   onAddMenu,
   onRemoveMenu,
+  onHighlightMenu,
 }: SellLiveModalsProps) => {
   return (
     <>
@@ -42,6 +44,7 @@ export const SellLiveModals = ({
           if (!value) onCloseFoodProduct();
         }}
         removeMenu={onRemoveMenu}
+        highlightMenu={onHighlightMenu}
       />
 
       <BrowseItems

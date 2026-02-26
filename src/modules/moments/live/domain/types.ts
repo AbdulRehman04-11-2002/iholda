@@ -89,6 +89,8 @@ export type LiveSessionRuntimeState = {
   orderEvent: LiveOrderEvent | null;
 
   menus: any[];
+  highlightMenuId: string | null;
+  highlightedItem: any | null;
 
   modals: LiveModalState;
   errorMessage: string | null;

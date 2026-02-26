@@ -7,6 +7,7 @@ import { getImageLink } from '../../../helpers/imageHelpers';
 
 type SellLiveShellProps = {
   menus: any[];
+  highlightedItem: any;
   isViewer: boolean;
   inputFocused: boolean;
   onOpenFoodProduct: () => void;
@@ -24,6 +25,7 @@ const getItemImage = (item: any) =>
 
 export const SellLiveShell = ({
   menus,
+  highlightedItem,
   isViewer,
   inputFocused,
   onOpenFoodProduct,
@@ -57,7 +59,15 @@ export const SellLiveShell = ({
   );
 
   const renderCard = useCallback(
-    ({ item, index }: { item: any; index: number }) => (
+    ({
+      item,
+      index,
+      displaying = false,
+    }: {
+      item: any;
+      index: number;
+      displaying?: boolean;
+    }) => (
       <TouchableOpacity
         key={`${item?._id ?? index}`}
         onPress={() => handlePressItem(item)}
@@ -65,9 +75,9 @@ export const SellLiveShell = ({
           width: 96,
           height: 150,
           borderRadius: 8,
-          borderWidth: 1,
-          borderColor: '#ffffff',
-          marginBottom: 18,
+          borderWidth: displaying ? 4 : 1,
+          borderColor: displaying ? '#00A423' : '#ffffff',
+          marginBottom: displaying ? 6 : 18,
           overflow: 'hidden',
           backgroundColor: '#000',
         }}
@@ -95,7 +105,7 @@ export const SellLiveShell = ({
     [renderCard]
   );
 
-  if (!items.length) {
+  if (!items.length && !highlightedItem) {
     return (
       <TouchableOpacity
         onPress={() => {
@@ -154,6 +164,37 @@ export const SellLiveShell = ({
           contentContainerStyle={{ alignItems: 'center' }}
           showsVerticalScrollIndicator={false}
         />
+      ) : null}
+
+      {highlightedItem ? (
+        <View
+          style={{
+            width: SHELL_WIDTH,
+            alignItems: 'center',
+            borderTopWidth: 1,
+            borderBottomWidth: 1,
+            borderTopColor: '#fff',
+            borderBottomColor: '#fff',
+            marginBottom: 8,
+            paddingTop: 8,
+          }}
+        >
+          <Text
+            style={{
+              color: '#fff',
+              fontSize: 10,
+              fontStyle: 'italic',
+              backgroundColor: '#000',
+              borderRadius: 999,
+              paddingHorizontal: 12,
+              paddingVertical: 3,
+              marginBottom: 8,
+            }}
+          >
+            Displaying
+          </Text>
+          {renderCard({ item: highlightedItem, index: 0, displaying: true })}
+        </View>
       ) : null}
     </View>
   );

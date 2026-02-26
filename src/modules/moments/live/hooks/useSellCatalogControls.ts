@@ -4,6 +4,7 @@ import { useLiveSession } from '../state/LiveSessionContext';
 
 type SellCatalogCoreActions = {
   displayMenu?: () => void;
+  highlightMenu?: (menuId?: string | null) => void;
   removeMenu?: (menuId?: string | null) => void;
   placeOrder?: (payload: Record<string, any>) => void;
 };
@@ -19,6 +20,15 @@ export const useSellCatalogControls = (coreActions?: SellCatalogCoreActions) => 
     }
     if (!capabilities.catalog || !state.channelName) return;
     liveSocketGateway.emitDisplayMenu(state.channelName);
+  };
+
+  const highlightMenu = (menuId?: string | null) => {
+    if (coreActions?.highlightMenu) {
+      coreActions.highlightMenu(menuId);
+      return;
+    }
+    if (!capabilities.catalog || !state.channelName || !menuId) return;
+    liveSocketGateway.emitHighlightMenu(state.channelName, menuId);
   };
 
   const removeMenu = (menuId?: string | null) => {
@@ -68,6 +78,7 @@ export const useSellCatalogControls = (coreActions?: SellCatalogCoreActions) => 
     orderEvent: state.orderEvent,
     displayMenu,
     addMenu,
+    highlightMenu,
     removeMenu,
     placeOrder,
     openBrowseItems,

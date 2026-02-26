@@ -11,6 +11,7 @@ export type LiveSessionAction =
   | { type: 'SET_REMOTE_AUDIO_MUTED'; payload: { uid: number; muted: boolean } }
   | { type: 'SET_PARTICIPANTS'; payload: { host: any | null; cohosts: any[]; users: any[] } }
   | { type: 'SET_MENUS'; payload: any[] }
+  | { type: 'SET_HIGHLIGHT_MENU'; payload: string | null }
   | { type: 'SET_PENDING_REQUESTS'; payload: any[] }
   | { type: 'SET_STREAM_VIEWERS'; payload: any[] }
   | { type: 'PUSH_EMOJI_EVENT'; payload: { emoji: string; userId?: string; at: number } }
@@ -77,6 +78,8 @@ export const createLiveSessionInitialState = (
   orderEvent: null,
 
   menus: [],
+  highlightMenuId: null,
+  highlightedItem: null,
 
   modals: initialModalState,
   errorMessage: null,
@@ -168,6 +171,19 @@ export const liveSessionReducer = (
       return {
         ...state,
         menus: action.payload,
+        highlightedItem:
+          state.highlightMenuId && Array.isArray(action.payload)
+            ? action.payload.find(item => item?._id === state.highlightMenuId) ?? null
+            : state.highlightedItem,
+      };
+
+    case 'SET_HIGHLIGHT_MENU':
+      return {
+        ...state,
+        highlightMenuId: action.payload,
+        highlightedItem: action.payload
+          ? state.menus.find(item => item?._id === action.payload) ?? null
+          : null,
       };
 
     case 'SET_PENDING_REQUESTS':

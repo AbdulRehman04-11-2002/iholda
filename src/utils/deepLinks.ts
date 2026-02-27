@@ -1,43 +1,212 @@
-const DEFAULT_DEEP_LINK_BASE_URL = 'https://iholdapp-2811f.web.app';
+import { BASE_URL, DEEP_LINK_BASE_URL, DEEP_LINK_SCHEME } from '@env';
+
+const DEFAULT_DEEP_LINK_BASE_URL = 'https://iholda-staging.scalethemod.online';
 const DEFAULT_SCHEME = 'iholda';
 const DEFAULT_SCHEME_ROUTE = 'open';
 
-export const deepLinkConfig = {
-  baseUrl: DEFAULT_DEEP_LINK_BASE_URL,
-  scheme: DEFAULT_SCHEME,
+type LinkParams = Record<string, string | null | undefined>;
+
+const trimTrailingSlash = (value: string) => value.replace(/\/+$/, '');
+
+const normalizeBaseUrl = (value: string) => {
+  const trimmed = value.trim();
+
+  try {
+    const parsed = new URL(trimmed);
+    const path = parsed.pathname.replace(/\/+$/, '');
+    const cleanedPath = path.toLowerCase().endsWith('/api') ? path.slice(0, -4) : path;
+    parsed.pathname = cleanedPath || '/';
+    parsed.search = '';
+    parsed.hash = '';
+    return trimTrailingSlash(parsed.toString());
+  } catch {
+    return trimTrailingSlash(trimmed.replace(/\/api\/?$/i, ''));
+  }
 };
 
+const normalizeScheme = (value: string) => value.trim().replace(/:\/\//g, '').replace(/:$/g, '');
+
+const pickConfiguredValue = (value: unknown) => {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+};
+
+const resolvedBaseUrl = normalizeBaseUrl(
+  pickConfiguredValue(DEEP_LINK_BASE_URL) ||
+    pickConfiguredValue(BASE_URL) ||
+    DEFAULT_DEEP_LINK_BASE_URL
+);
+
+const resolvedScheme = normalizeScheme(pickConfiguredValue(DEEP_LINK_SCHEME) || DEFAULT_SCHEME);
+
+const normalizeParamValue = (value: string) => value.trim().replace(/^['"]+|['"]+$/g, '');
+
+const toQueryString = (params: LinkParams) => {
+  const query = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (typeof value === 'string') {
+      const normalized = normalizeParamValue(value);
+      if (normalized.length > 0) {
+        query.set(key, normalized);
+      }
+    }
+  });
+
+  const value = query.toString();
+  return value ? `?${value}` : '';
+};
+
+const createUniversalLink = (params: LinkParams, baseUrl: string = resolvedBaseUrl) =>
+  `${normalizeBaseUrl(baseUrl)}/${toQueryString(params)}`;
+
+const createSchemeLink = (params: LinkParams, scheme: string = resolvedScheme) =>
+  `${normalizeScheme(scheme)}://${DEFAULT_SCHEME_ROUTE}${toQueryString(params)}`;
+
+const decodeSegment = (value: string) => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
+const parseFromPathSegments = (segments: string[]) => {
+  const params: Record<string, string> = {};
+  if (!segments.length) return params;
+
+  const normalized = segments
+    .filter(Boolean)
+    .map(item => item.trim())
+    .filter(Boolean);
+
+  if (!normalized.length) return params;
+
+  const startIndex = normalized[0]?.toLowerCase() === DEFAULT_SCHEME_ROUTE ? 1 : 0;
+  const type = normalized[startIndex]?.toLowerCase();
+  const id = normalized[startIndex + 1];
+  const extra = normalized[startIndex + 2];
+
+  const normalizedId = normalizeParamValue(id);
+  const normalizedExtra = extra ? normalizeParamValue(extra) : '';
+
+  if (!type || !normalizedId) return params;
+
+  if (type === 'post' || type === 'moment') params.postId = normalizedId;
+  if (type === 'user' || type === 'profile') params.userId = normalizedId;
+  if (type === 'restaurant' || type === 'shop' || type === 'business') params.shopId = normalizedId;
+  if (type === 'live' || type === 'stream') {
+    params.channelName = normalizedId;
+    if (normalizedExtra && !params.streamType) params.streamType = normalizedExtra;
+  }
+
+  return params;
+};
+
+const parseFallbackQuery = (url: string): Record<string, string> => {
+  const queryString = String(url).split('?')[1];
+  if (!queryString) return {};
+
+  const stripped = queryString.split('#')[0];
+  if (!stripped) return {};
+
+  return stripped.split('&').reduce<Record<string, string>>((acc, entry) => {
+    const [rawKey, rawValue] = String(entry).split('=');
+    if (!rawKey) return acc;
+    const decodedKey = decodeSegment(rawKey);
+    const decodedValue = normalizeParamValue(decodeSegment(rawValue ?? ''));
+    if (!decodedValue) return acc;
+    acc[decodedKey] = decodedValue;
+    return acc;
+  }, {});
+};
+
+export const deepLinkConfig = {
+  baseUrl: resolvedBaseUrl,
+  scheme: resolvedScheme,
+  route: DEFAULT_SCHEME_ROUTE,
+};
+
+export function parseDeepLinkParams(url: string): Record<string, string> {
+  if (!url) return {};
+
+  try {
+    const parsed = new URL(url);
+    const params: Record<string, string> = {};
+
+    const pathSegments = parsed.pathname
+      .split('/')
+      .filter(Boolean)
+      .map(segment => decodeSegment(segment));
+
+    const protocol = parsed.protocol.replace(':', '').toLowerCase();
+    const isCustomScheme = protocol !== 'http' && protocol !== 'https';
+    const hostSegment = decodeSegment(parsed.host);
+    const segments = isCustomScheme
+      ? [hostSegment, ...pathSegments].filter(Boolean)
+      : pathSegments;
+
+    Object.assign(params, parseFromPathSegments(segments));
+
+    parsed.searchParams.forEach((value, key) => {
+      const normalizedValue = normalizeParamValue(value);
+      if (normalizedValue) params[key] = normalizedValue;
+    });
+
+    return params;
+  } catch {
+    return parseFallbackQuery(url);
+  }
+}
+
 export function createPostAppLink(postId: string, baseUrl: string = deepLinkConfig.baseUrl) {
-  return `${baseUrl}/?postId=${encodeURIComponent(postId)}`;
+  return createUniversalLink({ postId }, baseUrl);
 }
 
 export function createPostSchemeLink(postId: string, scheme: string = deepLinkConfig.scheme) {
-  return `${scheme}://${DEFAULT_SCHEME_ROUTE}?postId=${encodeURIComponent(postId)}`;
+  return createSchemeLink({ postId }, scheme);
 }
 
 export function createUserProfileAppLink(userId: string, baseUrl: string = deepLinkConfig.baseUrl) {
-  return `${baseUrl}/?userId=${encodeURIComponent(userId)}`;
+  return createUniversalLink({ userId }, baseUrl);
 }
 
 export function createUserProfileSchemeLink(
   userId: string,
   scheme: string = deepLinkConfig.scheme
 ) {
-  return `${scheme}://${DEFAULT_SCHEME_ROUTE}?userId=${encodeURIComponent(userId)}`;
+  return createSchemeLink({ userId }, scheme);
 }
 
 export function createRestaurantAppLink(
   shopId: string,
   baseUrl: string = deepLinkConfig.baseUrl
 ) {
-  return `${baseUrl}/?shopId=${encodeURIComponent(shopId)}`;
+  return createUniversalLink({ shopId }, baseUrl);
 }
 
 export function createRestaurantSchemeLink(
   shopId: string,
   scheme: string = deepLinkConfig.scheme
 ) {
-  return `${scheme}://${DEFAULT_SCHEME_ROUTE}?shopId=${encodeURIComponent(shopId)}`;
+  return createSchemeLink({ shopId }, scheme);
+}
+
+export function createLiveAppLink(
+  channelName: string,
+  streamType: 'sell' | 'casual' = 'casual',
+  baseUrl: string = deepLinkConfig.baseUrl
+) {
+  return createUniversalLink({ channelName, streamType }, baseUrl);
+}
+
+export function createLiveSchemeLink(
+  channelName: string,
+  streamType: 'sell' | 'casual' = 'casual',
+  scheme: string = deepLinkConfig.scheme
+) {
+  return createSchemeLink({ channelName, streamType }, scheme);
 }
 
 export function createPostShareMessage({
@@ -89,4 +258,21 @@ export function createUserProfileShareMessage({
   const display = username ? `@${username}` : 'this user';
 
   return `Check out ${display} on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
+}
+
+export function createLiveShareMessage({
+  channelName,
+  streamType = 'casual',
+  baseUrl = deepLinkConfig.baseUrl,
+  scheme = deepLinkConfig.scheme,
+}: {
+  channelName: string;
+  streamType?: 'sell' | 'casual';
+  baseUrl?: string;
+  scheme?: string;
+}) {
+  const appLink = createLiveAppLink(channelName, streamType, baseUrl);
+  const schemeLink = createLiveSchemeLink(channelName, streamType, scheme);
+
+  return `Join this live on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
 }

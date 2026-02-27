@@ -6,7 +6,8 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:iholdapp-2811f.web.app</string>
+		<string>applinks:iholda-staging.scalethemod.online</string>
+		<string>applinks:ihold.yameenyousuf.com</string>
 	</array>
 </dict>
 </plist>

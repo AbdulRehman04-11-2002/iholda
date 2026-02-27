@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Text, TouchableOpacity, View, Image, FlatList, Share } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
@@ -13,6 +13,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
 import { useShareLiveMutation } from '../../../services/golive/golive.mutation';
+import { createLiveShareMessage } from '../../../utils/deepLinks';
 
 interface Props {
   isVisible: boolean;
@@ -23,7 +24,7 @@ interface Props {
 export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
   const { user } = useSelector(userSelector);
   const [searchText, setSearchText] = useState('');
-  const { channelName } = useSelector((state: any) => state.goLive);
+  const { streamType } = useSelector((state: any) => state.goLive);
 
   const followersQuery = useUserFollowersQuery(user?._id, isVisible);
   const userList = followersQuery.data?.data?.users ?? [];
@@ -33,16 +34,18 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
 
   const renderItem = useCallback(({ item: e }: any) => <ShareBtn e={e} />, []);
 
-  function generateDeepLink(channelName: any) {
-    const baseUrl = 'https://iholdapp-2811f.web.app';
-    return `${baseUrl}/?channelName=${channelName}`;
-  }
-
   const shareLink = async () => {
-    const url = generateDeepLink(channelName);
+    const normalizedChannelName = String(channelName ?? '').trim();
+    if (!normalizedChannelName) return;
+
+    const normalizedStreamType = streamType === 'sell' ? 'sell' : 'casual';
+
     try {
       const result = await Share.share({
-        message: `Check this out: ${url}`,
+        message: createLiveShareMessage({
+          channelName: normalizedChannelName,
+          streamType: normalizedStreamType,
+        }),
       });
       
       // Handle the result properly

@@ -49,11 +49,19 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="iholdapp-2811f.web.app"
+                    android:host="iholda-staging.scalethemod.online"
                     android:pathPrefix="/" />
                 <data
                     android:scheme="http"
-                    android:host="iholdapp-2811f.web.app"
+                    android:host="iholda-staging.scalethemod.online"
+                    android:pathPrefix="/" />
+                <data
+                    android:scheme="https"
+                    android:host="ihold.yameenyousuf.com"
+                    android:pathPrefix="/" />
+                <data
+                    android:scheme="http"
+                    android:host="ihold.yameenyousuf.com"
                     android:pathPrefix="/" />
             </intent-filter>
 

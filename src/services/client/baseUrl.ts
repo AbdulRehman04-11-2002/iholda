@@ -4,6 +4,7 @@ import { BASE_URL } from '@env';
 const DEFAULT_BASE = 'https://iholda-staging.scalethemod.online'; //staging
 
 const ensureTrailingSlash = (value: string) => (value.endsWith('/') ? value : `${value}/`);
+const stripApiSuffix = (value: string) => value.replace(/\/api\/?$/i, '');
 
 const ensureApiPath = (value: string) => {
   const normalized = ensureTrailingSlash(value);
@@ -11,4 +12,5 @@ const ensureApiPath = (value: string) => {
   return ensureTrailingSlash(normalized.replace(/\/$/, '')) + 'api/';
 };
 
-export const API_BASE_URL = ensureApiPath(BASE_URL || DEFAULT_BASE);
+export const APP_BASE_URL = stripApiSuffix(BASE_URL || DEFAULT_BASE);
+export const API_BASE_URL = ensureApiPath(APP_BASE_URL);

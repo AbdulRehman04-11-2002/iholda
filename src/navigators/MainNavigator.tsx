@@ -66,6 +66,7 @@ import UnifiedLiveScreen from '../modules/moments/live/screens/UnifiedLiveScreen
 import { storage } from '../storage/storage';
 import { setOtherUserProfileId } from '../store/uiSlice';
 import { useCurrencyRateSync } from '../hooks/useCurrencyRateSync';
+import { parseDeepLinkParams } from '../utils/deepLinks';
 
 const MainStack = createNativeStackNavigator();
 
@@ -172,17 +173,19 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
   }, [tryConsumePendingDeepLinks]);
 
   const handleDeepLink = (url: string) => {
-    const params = getParamsFromUrl(url);
+    const params = parseDeepLinkParams(url);
 
-    const extractedChannelName = params['channelName'];
+    const extractedChannelName = params['channelName'] || params['channel'] || params['channel_name'];
     if (extractedChannelName) {
       dispatch(setChannelName(extractedChannelName));
       dispatch(setIsDeepLink(true));
     }
 
-    const extractedStreamType = params['streamType'];
-    if (extractedStreamType === 'sell' || extractedStreamType === 'casual') {
-      dispatch(setStreamType(extractedStreamType));
+    const extractedStreamType = String(
+      params['streamType'] ?? params['stream_type'] ?? params['type'] ?? ''
+    ).toLowerCase();
+    if (extractedChannelName) {
+      dispatch(setStreamType(extractedStreamType === 'sell' ? 'sell' : 'casual'));
     }
 
     const otherUserProfileId = params['userId'] || params['profileId'];
@@ -201,29 +204,6 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
     if (shopId) {
       pendingRestaurantIdRef.current = shopId;
       tryConsumePendingDeepLinks();
-    }
-  };
-
-  const getParamsFromUrl = (url: any) => {
-    try {
-      const queryString = String(url).split('?')[1];
-      if (!queryString) return {};
-      const stripped = queryString.split('#')[0];
-      if (!stripped) return {};
-
-      const params = stripped.split('&');
-      const paramsObj: Record<string, string> = {};
-
-      params.forEach((param: any) => {
-        const [rawKey, rawValue] = String(param).split('=');
-        if (!rawKey) return;
-        paramsObj[decodeURIComponent(rawKey)] = decodeURIComponent(rawValue ?? '');
-      });
-
-      return paramsObj;
-    } catch (error) {
-      console.error('Error parsing URL:', error);
-      return {}; // Return empty object if there's an error
     }
   };
   React.useEffect(() => {

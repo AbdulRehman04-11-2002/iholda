@@ -1,6 +1,6 @@
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
-import { LogBox, View } from 'react-native';
+import { Button, LogBox, TouchableOpacity, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import MainNavigator from './src/navigators/MainNavigator';
@@ -13,20 +13,27 @@ import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
 import { notificationPermission } from './src/utils/permissions';
-// import * as Sentry from '@sentry/react-native';
 import { queryClient } from './src/query/queryClient';
 import { initializeStorage } from './src/storage/storage';
+import * as Sentry from '@sentry/react-native';
+
+Sentry.init({
+  dsn: 'https://7bc920876dda70e558e47c8b4ff758e6@o4510455042801664.ingest.de.sentry.io/4510965695316048',
+
+  // Adds more context data to events (IP address, cookies, user, etc.)
+  // For more information, visit: https://docs.sentry.io/platforms/react-native/data-management/data-collected/
+  sendDefaultPii: true,
+
+  // Enable Logs
+  enableLogs: true,
+
+  // uncomment the line below to enable Spotlight (https://spotlightjs.com)
+  // spotlight: __DEV__,
+});
 
 export { storage } from './src/storage/storage';
 
 LogBox.ignoreAllLogs();
-
-// if (!__DEV__) {
-//   Sentry.init({
-//     dsn: 'https://9e53b213f02a9527b4a2e703b2ba9839@o4507367261143040.ingest.us.sentry.io/4507369993011200',
-//     tracesSampleRate: 1.0,
-//   });
-// }
 
 const App = () => {
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
@@ -85,4 +92,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default Sentry.wrap(App);

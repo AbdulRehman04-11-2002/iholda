@@ -83,7 +83,9 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
   const navigationRef = useNavigationContainerRef();
   const pendingOtherUserProfileIdRef = React.useRef<string | null>(null);
   const pendingPostIdRef = React.useRef<string | null>(null);
+  const pendingProductIdRef = React.useRef<string | null>(null);
   const pendingRestaurantIdRef = React.useRef<string | null>(null);
+  const pendingOrderIdRef = React.useRef<string | null>(null);
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
@@ -160,6 +162,23 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
       return;
     }
 
+    const productId = pendingProductIdRef.current;
+    if (productId) {
+      pendingProductIdRef.current = null;
+      (navigationRef as any).navigate('ProductDetailScreen', { itemId: productId });
+      return;
+    }
+
+    const orderId = pendingOrderIdRef.current;
+    if (orderId) {
+      pendingOrderIdRef.current = null;
+      (navigationRef as any).navigate('MomentsStackNav', {
+        screen: 'OrderDetails',
+        params: { orderId },
+      });
+      return;
+    }
+
     const otherUserProfileId = pendingOtherUserProfileIdRef.current;
     if (otherUserProfileId) {
       pendingOtherUserProfileIdRef.current = null;
@@ -200,9 +219,21 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
       tryConsumePendingDeepLinks();
     }
 
+    const productId = params['productId'] || params['itemId'];
+    if (productId) {
+      pendingProductIdRef.current = productId;
+      tryConsumePendingDeepLinks();
+    }
+
     const shopId = params['shopId'] || params['restaurantId'] || params['businessId'];
     if (shopId) {
       pendingRestaurantIdRef.current = shopId;
+      tryConsumePendingDeepLinks();
+    }
+
+    const orderId = params['orderId'];
+    if (orderId) {
+      pendingOrderIdRef.current = orderId;
       tryConsumePendingDeepLinks();
     }
   };

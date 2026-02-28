@@ -19,6 +19,7 @@ import RNShare from 'react-native-share';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import { createProductAppLink, createProductShareMessage } from '../../../utils/deepLinks';
 
 const FALLBACK_IMAGE = 'https://picsum.photos/200';
 
@@ -126,19 +127,28 @@ const SavedScreen = () => {
   const handleShare = async (item: any) => {
     try {
       const product = item?.entityDetails;
-      const variant = getFirstVariant(product);
-
       const productName = product?.name || 'Product';
-      const priceText =
-        typeof variant?.price === 'number' ? `Price: ${formatAmount(variant.price, 'USD')}` : '';
+      const productId = product?._id;
 
-      await RNShare.share({
-        message: `${productName}${priceText ? `\n${priceText}` : ''}`,
+      if (!productId) {
+        toast.error('Unable to share this item right now');
+        return;
+      }
+
+      const appLink = createProductAppLink(productId);
+
+      await RNShare.open({
+        message: createProductShareMessage({
+          productId,
+          productName,
+        }),
+        title: productName ? `Check out ${productName}` : 'Check out this product',
+        url: appLink,
       });
     } catch (error: any) {
       // react-native-share throws error on cancel, so check if it's an actual error
       if (error?.message && !error.message.includes('User did not share')) {
-        console.error('Share error:', error);
+        console.error('Saved item share error:', error);
         toast.error('Failed to share');
       }
     }

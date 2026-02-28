@@ -95,6 +95,8 @@ const parseFromPathSegments = (segments: string[]) => {
 
   if (type === 'post' || type === 'moment') params.postId = normalizedId;
   if (type === 'user' || type === 'profile') params.userId = normalizedId;
+  if (type === 'product' || type === 'item') params.productId = normalizedId;
+  if (type === 'order' || type === 'purchase') params.orderId = normalizedId;
   if (type === 'restaurant' || type === 'shop' || type === 'business') params.shopId = normalizedId;
   if (type === 'live' || type === 'stream') {
     params.channelName = normalizedId;
@@ -179,6 +181,31 @@ export function createUserProfileSchemeLink(
   return createSchemeLink({ userId }, scheme);
 }
 
+export function createProductAppLink(
+  productId: string,
+  baseUrl: string = deepLinkConfig.baseUrl
+) {
+  return createUniversalLink({ productId }, baseUrl);
+}
+
+export function createProductSchemeLink(
+  productId: string,
+  scheme: string = deepLinkConfig.scheme
+) {
+  return createSchemeLink({ productId }, scheme);
+}
+
+export function createOrderAppLink(orderId: string, baseUrl: string = deepLinkConfig.baseUrl) {
+  return createUniversalLink({ orderId }, baseUrl);
+}
+
+export function createOrderSchemeLink(
+  orderId: string,
+  scheme: string = deepLinkConfig.scheme
+) {
+  return createSchemeLink({ orderId }, scheme);
+}
+
 export function createRestaurantAppLink(
   shopId: string,
   baseUrl: string = deepLinkConfig.baseUrl
@@ -258,6 +285,42 @@ export function createUserProfileShareMessage({
   const display = username ? `@${username}` : 'this user';
 
   return `Check out ${display} on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
+}
+
+export function createProductShareMessage({
+  productId,
+  productName,
+  baseUrl = deepLinkConfig.baseUrl,
+  scheme = deepLinkConfig.scheme,
+}: {
+  productId: string;
+  productName?: string;
+  baseUrl?: string;
+  scheme?: string;
+}) {
+  const appLink = createProductAppLink(productId, baseUrl);
+  const schemeLink = createProductSchemeLink(productId, scheme);
+  const display = productName ? productName : 'this product';
+
+  return `Check out ${display} on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
+}
+
+export function createOrderShareMessage({
+  orderId,
+  orderNumber,
+  baseUrl = deepLinkConfig.baseUrl,
+  scheme = deepLinkConfig.scheme,
+}: {
+  orderId: string;
+  orderNumber?: string | number;
+  baseUrl?: string;
+  scheme?: string;
+}) {
+  const appLink = createOrderAppLink(orderId, baseUrl);
+  const schemeLink = createOrderSchemeLink(orderId, scheme);
+  const display = orderNumber != null ? `order #${orderNumber}` : 'this order';
+
+  return `View ${display} on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
 }
 
 export function createLiveShareMessage({

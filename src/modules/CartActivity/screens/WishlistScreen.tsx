@@ -24,6 +24,7 @@ import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { profileKeys } from '../../../services';
 import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import { createProductAppLink, createProductShareMessage } from '../../../utils/deepLinks';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
@@ -116,11 +117,27 @@ const WishlistScreen = () => {
   const handleShare = async (item: WishlistEntry) => {
     try {
       const product = item?.product;
+      const productId = getProductId(item);
       const title = product?.product?.name || product?.name || 'Product';
-      const price = product?.price ? `Price: ${formatAmount(product.price, 'USD')}` : '';
-      await RNShare.open({ message: `${title}${price ? `\n${price}` : ''}` });
-    } catch (error) {
-      toast.error('Failed to share');
+      if (!productId) {
+        toast.error('Unable to share this item right now');
+        return;
+      }
+
+      const appLink = createProductAppLink(productId);
+      await RNShare.open({
+        message: createProductShareMessage({
+          productId,
+          productName: title,
+        }),
+        title: title ? `Check out ${title}` : 'Check out this product',
+        url: appLink,
+      });
+    } catch (error: any) {
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('Wishlist share error:', error);
+        toast.error('Failed to share');
+      }
     }
   };
 

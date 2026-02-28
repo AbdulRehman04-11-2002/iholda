@@ -1,11 +1,14 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, FlatList, useWindowDimensions } from 'react-native';
-import Share from '../../../../assets/svg/shareArrow.svg';
+import ShareIcon from '../../../../assets/svg/shareArrow.svg';
 import { useNavigation } from '@react-navigation/native';
+import RNShare from 'react-native-share';
+import { toast } from 'sonner-native';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import { createOrderAppLink, createOrderShareMessage } from '../../../utils/deepLinks';
 
 const PastOrderItem = ({ item }) => {
   const { formatAmount } = useCurrencyDisplay();
@@ -27,6 +30,33 @@ const PastOrderItem = ({ item }) => {
     navigation.navigate('AddReview', {
       productId: productId,
     });
+  };
+
+  const handleSharePress = async () => {
+    if (!item?._id) {
+      toast.error('Unable to share this order right now');
+      return;
+    }
+
+    try {
+      const appLink = createOrderAppLink(item._id);
+      await RNShare.open({
+        message: createOrderShareMessage({
+          orderId: item._id,
+          orderNumber: item?.orderNumber,
+        }),
+        title:
+          item?.orderNumber != null
+            ? `View order #${item.orderNumber}`
+            : 'View this order on iHolda',
+        url: appLink,
+      });
+    } catch (error: any) {
+      if (error?.message && !error.message.includes('User did not share')) {
+        console.error('Past order share error:', error);
+        toast.error('Failed to share');
+      }
+    }
   };
   const imageUri = item?.items?.[0]?.photo || 'https://picsum.photos/200';
 
@@ -56,8 +86,8 @@ const PastOrderItem = ({ item }) => {
             >
               <Text className="text-white text-[10px]">Review Order</Text>
             </TouchableOpacity>
-            <TouchableOpacity>
-              <Share />
+            <TouchableOpacity onPress={handleSharePress}>
+              <ShareIcon />
             </TouchableOpacity>
           </View>
         </View>

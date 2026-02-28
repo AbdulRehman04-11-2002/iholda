@@ -1,4 +1,12 @@
-import { ActivityIndicator, FlatList, Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
@@ -650,11 +658,6 @@ const FeedItemView = ({
 
   return (
     <>
-      {isProductPost && !isLiveStreamPost && (
-        <View className="absolute bottom-16 left-4 z-10 bg-green-600 rounded-lg px-2 py-1">
-          <Text className="text-white font-bold">Join2save 50% with me</Text>
-        </View>
-      )}
       <View style={{ width: '100%', height: '100%' }}>
         {canGoBack && username !== undefined && (
           <MomentCameraHeader

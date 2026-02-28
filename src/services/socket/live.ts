@@ -1,13 +1,3 @@
-export const LIVE_SOCKET_ACTIONS = {
-  CREATE: 'create',
-  JOIN: 'join',
-  LEAVE: 'leave',
-  END: 'end',
-  LIKE: 'like',
-  COMMENT: 'comment',
-  GIFT: 'gift',
-} as const;
-
 export type LiveStreamType = 'casual' | 'sell';
 
 export interface BuildCreateStreamPayloadParams {

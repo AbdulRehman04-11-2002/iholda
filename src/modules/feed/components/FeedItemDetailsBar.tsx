@@ -193,7 +193,7 @@ const FeedItemDetailsBar = ({
               </TouchableOpacity>
             ) : null}
             <View>
-              {rating && (
+              {rating && product && (
                 <View className="mx-3">
                   <StarRating rating={rating} />
                   <TouchableOpacity
@@ -208,21 +208,22 @@ const FeedItemDetailsBar = ({
                   </TouchableOpacity>
                 </View>
               )}
-
-              <Text
-                onPress={() => {
-                  if (!dispatch || !restaurantData) return;
-                  dispatch(setSelectedRestaurant(restaurantData));
-                  navigate('RestaurentDetail', { item: restaurantData });
-                }}
-                style={{ fontWeight: '700' }}
-                className={text({
-                  type: 'r20',
-                  class: 'text-white text-[16px] underline ml-2',
-                })}
-              >
-                {restaurantData?.name}
-              </Text>
+              {rating && restaurantData && (
+                <Text
+                  onPress={() => {
+                    if (!dispatch || !restaurantData) return;
+                    dispatch(setSelectedRestaurant(restaurantData));
+                    navigate('RestaurentDetail', { item: restaurantData });
+                  }}
+                  style={{ fontWeight: '700' }}
+                  className={text({
+                    type: 'r20',
+                    class: 'text-white text-[16px] underline ml-2',
+                  })}
+                >
+                  Click to view this restaurant:{restaurantData?.name}
+                </Text>
+              )}
             </View>
           </View>
           <View className="flex-row">

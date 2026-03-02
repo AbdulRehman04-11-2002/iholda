@@ -17,10 +17,31 @@ import useDebouncedValue from '../../../hooks/useDebounce';
 import { SearchShopping } from '../components/Search/SearchShopping';
 import ProductCategories from '../components/ProductCategories';
 import { useMetSearchAllInfiniteQuery } from '../../../services/met/met.query';
+import { useJoinToSaveProductsInfiniteQuery } from '../../../services/products/products.query';
 import colors from '../../../theme/colors';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 import Screen from '../../../components/Screen';
+
+const JOIN2SAVE_CATEGORY_ID = 'join-to-save';
+
+type ShoppingSearchItem = {
+  _id: string;
+  name: string;
+  shop?: string;
+  image?: string;
+  averageRating?: number | null;
+  variants?: Array<{
+    _id: string;
+    image?: string[];
+    price?: number;
+    size?: string | number | null;
+    color?: string | null;
+    stock?: number;
+  }>;
+};
+
+type ShoppingRow = [ShoppingSearchItem, ShoppingSearchItem?];
 
 const ShoppingSearchScreen = () => {
   const navigation = useNavigation<any>();
@@ -34,37 +55,69 @@ const ShoppingSearchScreen = () => {
   const [isTabLoading, setIsTabLoading] = useState(false);
 
   const debouncedSearchTerm = useDebouncedValue(searchTxt, 200);
+  const isJoinToSaveSelected = selectedCategoryId === JOIN2SAVE_CATEGORY_ID;
+  const productCategory =
+    selectedCategoryId && !isJoinToSaveSelected ? selectedCategoryId : undefined;
 
-  const { data, fetchNextPage, hasNextPage, refetch, isLoading, isFetchingNextPage } =
-    useMetSearchAllInfiniteQuery({
-      type: 'shopping',
-      search: debouncedSearchTerm ?? '',
-      limit: 10,
-      productCategory: selectedCategoryId || undefined,
-    });
+  const {
+    data: metData,
+    fetchNextPage: fetchNextMetPage,
+    hasNextPage: hasNextMetPage,
+    refetch: refetchMetSearch,
+    isLoading: isMetLoading,
+    isFetchingNextPage: isFetchingNextMetPage,
+  } = useMetSearchAllInfiniteQuery({
+    type: 'shopping',
+    search: debouncedSearchTerm ?? '',
+    limit: 10,
+    productCategory,
+    enabled: !isJoinToSaveSelected,
+  });
+
+  const {
+    data: joinToSaveData,
+    fetchNextPage: fetchNextJoinToSavePage,
+    hasNextPage: hasNextJoinToSavePage,
+    refetch: refetchJoinToSave,
+    isLoading: isJoinToSaveLoading,
+    isFetchingNextPage: isFetchingNextJoinToSavePage,
+  } = useJoinToSaveProductsInfiniteQuery({
+    search: debouncedSearchTerm ?? '',
+    limit: 20,
+    enabled: isJoinToSaveSelected,
+  });
+
+  const activeData = isJoinToSaveSelected ? joinToSaveData : metData;
+  const activeRefetch = isJoinToSaveSelected ? refetchJoinToSave : refetchMetSearch;
+  const activeIsLoading = isJoinToSaveSelected ? isJoinToSaveLoading : isMetLoading;
+  const activeIsFetchingNextPage = isJoinToSaveSelected
+    ? isFetchingNextJoinToSavePage
+    : isFetchingNextMetPage;
+  const activeHasNextPage = isJoinToSaveSelected ? hasNextJoinToSavePage : hasNextMetPage;
+  const activeFetchNextPage = isJoinToSaveSelected ? fetchNextJoinToSavePage : fetchNextMetPage;
 
   useEffect(() => {
-    if (debouncedSearchTerm !== undefined || selectedCategoryId !== undefined) {
-      refetch().finally(() => setIsTabLoading(false));
+    if (isFocused && !activeIsLoading && !activeIsFetchingNextPage && !activeData) {
+      activeRefetch();
     }
-  }, [debouncedSearchTerm, selectedCategoryId, refetch]);
+  }, [activeData, activeIsFetchingNextPage, activeIsLoading, activeRefetch, isFocused]);
 
   useEffect(() => {
-    if (isFocused && !isLoading && !isFetchingNextPage && !data) {
-      refetch();
+    if (isTabLoading && !activeIsLoading) {
+      setIsTabLoading(false);
     }
-  }, [isFocused, isLoading, isFetchingNextPage, data, refetch]);
+  }, [activeIsLoading, isTabLoading]);
 
   useEffect(() => {
-    if (data) {
+    if (activeData) {
       setInitialLoading(false);
     }
-  }, [data]);
+  }, [activeData]);
 
-  const makePairs = (arr: any[]) => {
+  const makePairs = <T,>(arr: T[]): Array<[T, T?]> => {
     if (!arr || !Array.isArray(arr)) return [];
 
-    const pairs = [];
+    const pairs: Array<[T, T?]> = [];
     for (let i = 0; i < arr.length; i += 2) {
       if (i + 1 < arr.length) {
         pairs.push([arr[i], arr[i + 1]]);
@@ -75,21 +128,26 @@ const ShoppingSearchScreen = () => {
     return pairs;
   };
 
-  const normalizeData = (items: any[]) => {
+  const normalizeData = <T,>(items: Array<T | null | undefined>) => {
     if (!items || !Array.isArray(items)) return [];
-    return items.filter(Boolean);
+    return items.filter(Boolean) as T[];
   };
 
-  const shoppingData = makePairs(
-    normalizeData(data?.pages?.flatMap(page => page?.data?.shopping || []) || [])
-  );
+  const shoppingItems: ShoppingSearchItem[] = isJoinToSaveSelected
+    ? normalizeData<ShoppingSearchItem>(joinToSaveData?.pages?.flatMap(page => page?.data || []) || [])
+    : normalizeData<ShoppingSearchItem>(metData?.pages?.flatMap(page => page?.data?.shopping || []) || []);
+  const shoppingData = makePairs(shoppingItems);
 
   const handleCategorySelect = (categoryId: string | null) => {
+    if (selectedCategoryId === categoryId) {
+      return;
+    }
+
     setSelectedCategoryId(categoryId);
     setIsTabLoading(true);
   };
 
-  const renderShoppingItem = (item: any) => {
+  const renderShoppingItem = (item: ShoppingSearchItem | undefined) => {
     if (!item) return null;
 
     return (
@@ -116,7 +174,7 @@ const ShoppingSearchScreen = () => {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await refetch();
+      await activeRefetch();
     } catch (error) {
       console.error('Error refreshing shopping search:', error);
     } finally {
@@ -125,12 +183,12 @@ const ShoppingSearchScreen = () => {
   };
 
   const onEndReached = () => {
-    if (hasNextPage) {
-      fetchNextPage();
+    if (activeHasNextPage && !activeIsFetchingNextPage) {
+      activeFetchNextPage();
     }
   };
 
-  const shouldShowLoader = initialLoading || isTabLoading || isLoading;
+  const shouldShowLoader = initialLoading || isTabLoading || activeIsLoading;
   const showInitialLoader = shouldShowLoader && shoppingData.length === 0;
 
   return (
@@ -183,6 +241,7 @@ const ShoppingSearchScreen = () => {
             variant="header"
             onSelectCategory={handleCategorySelect}
             selectedCategoryId={selectedCategoryId}
+            staticCategories={[{ _id: JOIN2SAVE_CATEGORY_ID, name: 'Join2Save' }]}
           />
         </View>
 
@@ -194,33 +253,27 @@ const ShoppingSearchScreen = () => {
               <SearchingSvg width={emptyStateWidth} label="Searching products..." />
             </View>
           ) : (
-            <FlatList
+            <FlatList<ShoppingRow>
               contentContainerStyle={{
                 paddingBottom: 120,
                 paddingHorizontal: 10,
                 flexGrow: shoppingData.length === 0 ? 1 : 0,
               }}
               data={shoppingData}
-              keyExtractor={(item, i) =>
-                (Array.isArray(item) ? item.map(x => x?._id).join('-') : item?._id) || i.toString()
-              }
+              keyExtractor={(item, i) => item.map(product => product?._id).join('-') || i.toString()}
               renderItem={({ item }) => (
                 <View className="flex-row w-full justify-between">
-                  {Array.isArray(item) ? (
-                    <>
-                      {renderShoppingItem(item[0])}
-                      {item[1] ? renderShoppingItem(item[1]) : <View className="w-[49%]" />}
-                    </>
-                  ) : (
-                    renderShoppingItem(item)
-                  )}
+                  <>
+                    {renderShoppingItem(item[0])}
+                    {item[1] ? renderShoppingItem(item[1]) : <View className="w-[49%]" />}
+                  </>
                 </View>
               )}
               ListEmptyComponent={!showInitialLoader ? renderEmptyComponent() : null}
               onEndReached={onEndReached}
               onEndReachedThreshold={0.3}
               ListFooterComponent={
-                isFetchingNextPage ? (
+                activeIsFetchingNextPage ? (
                   <View className="py-4">
                     <ActivityIndicator size={28} color={colors.saffron} />
                   </View>

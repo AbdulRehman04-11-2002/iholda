@@ -1,21 +1,13 @@
-import React, { useState } from 'react';
-import { Modal, View, Text, TextInput, TouchableOpacity, Button } from 'react-native';
+import React from 'react';
+import { Modal, View, Text, TextInput, TouchableOpacity } from 'react-native';
 
-export default function MessageModal ({ visible, onClose, setMessageModalNo })  {
-  const [message, setMessage] = useState('');
-
+export default function MessageModal({ visible, onClose, setMessageModalNo, message, setMessage }) {
   return (
-    <Modal
-      transparent
-      animationType="fade"
-      visible={visible}
-      onRequestClose={onClose}
-    >
+    <Modal transparent animationType="fade" visible={visible} onRequestClose={onClose}>
       <View className="flex-1 bg-black/40 justify-center items-center">
         <View className="bg-white w-11/12 max-w-md rounded-2xl p-5">
           <Text className="text-xl font-semibold text-center">Add message</Text>
           <Text className="text-sm text-red-500 italic text-center mb-4">(optional)</Text>
-
           <TextInput
             placeholder="Write a message"
             value={message}
@@ -27,16 +19,14 @@ export default function MessageModal ({ visible, onClose, setMessageModalNo })  
           <TouchableOpacity
             className="bg-black py-3 rounded-full"
             onPress={() => {
-            setMessageModalNo(2)
+              setMessageModalNo(2);
               onClose();
             }}
           >
-            <Text className="text-white text-center font-medium">
-              Confirm friend pay
-            </Text>
+            <Text className="text-white text-center font-medium">Confirm friend pay</Text>
           </TouchableOpacity>
         </View>
       </View>
     </Modal>
   );
-};
+}

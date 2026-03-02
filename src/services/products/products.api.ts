@@ -176,6 +176,28 @@ export const productsApi = {
     };
   },
 
+  getJoinToSaveProducts: async ({
+    page = 1,
+    limit = 20,
+    search,
+    signal,
+  }: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    signal?: AbortSignal;
+  }): Promise<JoinToSaveProductsResponse> => {
+    const response = await api.get<JoinToSaveProductsResponse>('/join-to-save/products', {
+      params: {
+        page,
+        limit,
+        ...(search ? { search } : undefined),
+      },
+      signal,
+    });
+    return response.data;
+  },
+
   shareProduct: async ({ productId, receiver }: { productId: string; receiver: string }) => {
     const response = await api.post('/products/share-product', { productId, receiver });
     return response.data;
@@ -247,7 +269,7 @@ export const productsApi = {
   },
 };
 import type {
-  SellerProductsResponse,
+  JoinToSaveProductsResponse,
   WishlistResponse,
   WishCreateResponse,
 } from '../../types/ProductTypes';

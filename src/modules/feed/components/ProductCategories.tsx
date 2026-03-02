@@ -1,20 +1,27 @@
 // Create a new component for product categories
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { FlatList, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import colors from '../../../theme/colors';
 import { useCategoriesQuery } from '../../../services/categories/categories.query';
 import type { Category } from '../../../types/CategoryTypes';
 
+type CategoryOption = {
+  _id: string | null;
+  name: string;
+};
+
 type ProductCategoriesProps = {
   onSelectCategory: (categoryId: string | null) => void;
   selectedCategoryId: string | null;
   variant?: 'default' | 'header';
+  staticCategories?: CategoryOption[];
 };
 
 const ProductCategories = ({
   onSelectCategory,
   selectedCategoryId,
   variant = 'default',
+  staticCategories = [],
 }: ProductCategoriesProps) => {
   const { data: categoriesResponse, isLoading } = useCategoriesQuery({
     page: 1,
@@ -24,9 +31,11 @@ const ProductCategories = ({
 
   // Add "All" category at the beginning
   const categories = categoriesResponse?.data?.categories as Category[] | undefined;
-  const allCategories = categories ? [{ _id: null, name: 'For you' }, ...categories] : [];
+  const allCategories: CategoryOption[] =
+    categories || staticCategories.length > 0 ? [{ _id: null, name: 'For you' }, ...staticCategories] : [];
+  const categoryOptions = categories ? [...allCategories, ...categories] : allCategories;
 
-  if (isLoading) {
+  if (isLoading && categoryOptions.length === 0) {
     return (
       <View className={`py-2 items-center ${variant === 'header' ? 'bg-[#055345]' : ''}`}>
         <ActivityIndicator size="small" color={variant === 'header' ? '#FFE600' : colors.saffron} />
@@ -37,7 +46,7 @@ const ProductCategories = ({
   return (
     <View className={`${variant === 'header' ? 'pb-3 pt-1 bg-[#055345]' : 'my-2'}`}>
       <FlatList
-        data={allCategories}
+        data={categoryOptions}
         horizontal
         showsHorizontalScrollIndicator={false}
         keyExtractor={item => item._id || 'all'}
@@ -91,6 +100,16 @@ const ProductCategories = ({
           paddingHorizontal: variant === 'header' ? 16 : 16,
           alignItems: 'center',
         }}
+        ListFooterComponent={
+          isLoading ? (
+            <View className="px-3">
+              <ActivityIndicator
+                size="small"
+                color={variant === 'header' ? '#FFE600' : colors.saffron}
+              />
+            </View>
+          ) : null
+        }
       />
     </View>
   );

@@ -42,7 +42,7 @@ export const cartApi = {
           };
         };
       };
-    }>('/user/get-Friend-orders');
+    }>('/user/get-friend-orders');
     return response.data;
   },
 

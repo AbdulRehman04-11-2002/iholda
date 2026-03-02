@@ -165,12 +165,27 @@ const BuyRequestScreen = () => {
 
   // Component to render a single buy request item
   const BuyRequestItem = ({ item }) => {
+    const [isNoteExpanded, setIsNoteExpanded] = React.useState(false);
     const product = item.variants.product;
     const imageUri =
       item.variants?.image?.[0] || product?.image?.[0] || 'https://picsum.photos/200';
+    const senderUserName =
+      typeof item?.sender?.userName === 'string'
+        ? item.sender.userName
+        : typeof item?.sender?.username === 'string'
+        ? item.sender.username
+        : 'username';
+    const normalizedSenderUserName = senderUserName.replace(/^@/, '').trim();
+    const noteText = typeof item?.note === 'string' ? item.note.trim() : '';
+    const notePreviewLength = 90;
+    const hasLongNote = noteText.length > notePreviewLength;
+    const displayedNote =
+      hasLongNote && !isNoteExpanded
+        ? `${noteText.slice(0, notePreviewLength).trim()}....`
+        : noteText;
 
     return (
-      <View className="flex-1 bg-white rounded-xl shadow-sm shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start pt-2">
+      <View className="flex-1 bg-white rounded-xl shadow-sm shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-start">
         <View className="flex-row">
           <Image
             resizeMode="cover"
@@ -210,13 +225,27 @@ const BuyRequestScreen = () => {
           </View>
         </View>
 
-        <View className="flex-row items-center mt-3 mx-3">
+        <View className="flex-row items-center my-2 mx-3 mr-4">
           <Image
-            source={{ uri: item.sender.photo || 'https://picsum.photos/200' }}
+            source={{ uri: item?.sender?.photo || 'https://picsum.photos/200' }}
             className="w-10 h-10 rounded-full"
           />
-          <Text className="ml-2 font-medium">@{item.sender.userName}</Text>
+          <Text className="flex-1 ml-2 font-medium" numberOfLines={1} ellipsizeMode="tail">
+            @{normalizedSenderUserName || 'username'}
+          </Text>
         </View>
+        {noteText ? (
+          <View className="mx-3 mb-3">
+            <Text className="text-[12px] leading-6 text-black">
+              {displayedNote}
+              {hasLongNote && !isNoteExpanded ? (
+                <Text className="font-semibold text-black" onPress={() => setIsNoteExpanded(true)}>
+                  view all
+                </Text>
+              ) : null}
+            </Text>
+          </View>
+        ) : null}
       </View>
     );
   };

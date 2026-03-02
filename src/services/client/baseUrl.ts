@@ -11,5 +11,5 @@ const ensureApiPath = (value: string) => {
   return ensureTrailingSlash(normalized.replace(/\/$/, '')) + 'api/';
 };
 
-export const APP_BASE_URL = stripApiSuffix(BASE_URL || DEFAULT_BASE);
+export const APP_BASE_URL = stripApiSuffix(DEFAULT_BASE);
 export const API_BASE_URL = ensureApiPath(APP_BASE_URL);

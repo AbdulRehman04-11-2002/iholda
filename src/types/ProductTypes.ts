@@ -68,6 +68,13 @@ export type SellerProductsData = {
 
 export type SellerProductsResponse = ApiEnvelope<SellerProductsData>;
 
+export type JoinToSaveProductsData = {
+  products: Product[];
+  pagination: ApiPagination;
+};
+
+export type JoinToSaveProductsResponse = ApiEnvelope<JoinToSaveProductsData>;
+
 export type WishlistEntry = {
   _id: string;
   user: string;

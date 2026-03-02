@@ -236,7 +236,7 @@ const WishlistScreen = () => {
   const renderWishlistItem = ({ item }: { item: WishlistEntry }) => {
     const product = item.product;
     return (
-      <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
+      <View className="flex-row bg-white rounded-xl shadow-sm shadow-gray-300 border-[1px] border-gray-300 my-2 mx-3 items-center">
         <Image
           resizeMode="cover"
           source={getImageSource(product.image)}

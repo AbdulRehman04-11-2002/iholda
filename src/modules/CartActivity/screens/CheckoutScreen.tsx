@@ -88,6 +88,7 @@ const CheckoutScreen = ({ route }) => {
   });
   const [messageModal, showMessageModal] = useState(false);
   const [messageModalNo, setMessageModalNo] = useState(1);
+  const [orderNote, setOrderNote] = useState('');
   // State for submitting order
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [discountCodeInput, setDiscountCodeInput] = useState(discountCode);
@@ -111,6 +112,7 @@ const CheckoutScreen = ({ route }) => {
   const isSellLiveCheckout = checkoutSource === 'sellLive';
   const resolvedLiveChannelName = liveCheckoutMeta.channelName ?? sellLiveContext.channelName;
   const resolvedLiveSellerId = liveCheckoutMeta.liveSellerId ?? sellLiveContext.liveSellerId;
+  const trimmedOrderNote = orderNote.trim();
 
   useEffect(() => {
     if (route.params?.checkoutSource === 'sellLive' || route.params?.checkoutSource === 'default') {
@@ -428,6 +430,7 @@ const CheckoutScreen = ({ route }) => {
         paymentMethod: paymentMethod,
         deliveryAddress: delivery.deliveryAddress,
         deliveredTo: selectedUserId,
+        ...(trimmedOrderNote ? { note: trimmedOrderNote } : {}),
         ...(paymentMethod === 'friend_pay' ? { friendId: friendId } : {}),
         ...(productsToShow[0]?.isWishlist ? { isWishlist: true } : {}),
         totalAmount: finalTotalConverted,
@@ -453,6 +456,7 @@ const CheckoutScreen = ({ route }) => {
             paymentMethod,
             deliveryAddress: delivery.deliveryAddress,
             deliveredTo: selectedUserId,
+            ...(trimmedOrderNote ? { note: trimmedOrderNote } : {}),
             totalAmount: convertAmount(Number(item.price) * Number(item.quantity), 'USD'),
           });
         });
@@ -747,6 +751,8 @@ const CheckoutScreen = ({ route }) => {
           visible={messageModal}
           onClose={messageModalClose}
           setMessageModalNo={setMessageModalNo}
+          message={orderNote}
+          setMessage={setOrderNote}
         />
         <AppModal
           visible={pendingRemoval !== null}

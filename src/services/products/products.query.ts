@@ -29,6 +29,37 @@ export const useProductsInfiniteQuery = ({
     enabled,
   });
 
+export const useJoinToSaveProductsInfiniteQuery = ({
+  search = '',
+  limit = 20,
+  enabled = true,
+}: {
+  search?: string;
+  limit?: number;
+  enabled?: boolean;
+}) =>
+  useInfiniteQuery({
+    queryKey: productsKeys.joinToSaveProducts(search),
+    queryFn: async ({ pageParam = 1, signal }) => {
+      const pageNumber = Number(pageParam) || 1;
+      const response = await productsApi.getJoinToSaveProducts({
+        page: pageNumber,
+        limit,
+        search: search ? search.toLowerCase() : undefined,
+        signal,
+      });
+
+      return {
+        data: response.data?.products || [],
+        pagination: response.data?.pagination,
+        nextPage: response.data?.pagination?.hasNextPage ? pageNumber + 1 : undefined,
+      };
+    },
+    initialPageParam: 1,
+    getNextPageParam: lastPage => lastPage.nextPage,
+    enabled,
+  });
+
 export const useProductsWishlistInfiniteQuery = ({ enabled = true }: { enabled?: boolean } = {}) =>
   useInfiniteQuery<{
     data: WishlistResponse['data']['wishlists'];

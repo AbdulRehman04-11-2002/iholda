@@ -7,10 +7,10 @@ import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMutation } from '@tanstack/react-query';
 import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { parseApiError } from '../../../utils/helpers';
-import messaging from '@react-native-firebase/messaging';
 import { authApi } from '../../../services/auth/auth.api';
 import { clearStoredTokens, setStoredTokens } from '../../../services/client/authToken';
 import { getApiErrorMessage } from '../../../services/client/error';
+import { resolveFcmTokenForApi } from '../../../services/client/fcmToken';
 import { toast } from 'sonner-native';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
@@ -74,13 +74,7 @@ export const useSignInActions = () => {
 
   const onSignIn = async () => {
     console.log(userInfo, 'userInfo');
-    let fcmToken;
-    try {
-      fcmToken = await messaging().getToken();
-    } catch (err) {
-      console.log(err, 'onSignIn error');
-      fcmToken = '1234567';
-    }
+    const fcmToken = await resolveFcmTokenForApi();
     console.log('🚀 ~ onSignIn ~ fcmToken:', fcmToken);
 
     mutate(
@@ -88,7 +82,7 @@ export const useSignInActions = () => {
         password,
         email: userInfo.email,
         countryCode: '+91',
-        fcmToken: fcmToken,
+        fcmToken,
       },
       {
         onSuccess: result => {

@@ -59,8 +59,8 @@ export const DeactivateAccountScreen = ({ navigation }: any) => {
           dispatch(removeAllFromCart());
           dispatch(removeAllFromLiveCart());
           try {
-            (storage as any).delete?.('tokensAndQueryId');
-            (storage as any).delete?.(CART_STORAGE_KEY);
+            storage.remove('tokensAndQueryId');
+            storage.remove(CART_STORAGE_KEY);
           } catch {
             storage.set('tokensAndQueryId', '');
             storage.set(CART_STORAGE_KEY, '');

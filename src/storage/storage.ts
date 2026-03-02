@@ -18,10 +18,15 @@ export const storage = new Proxy({} as MMKV, {
   get: (_target, prop) => {
     const instance = getStorageInstance();
     if (prop === 'delete') {
-      return (key: string) => (instance as any).delete(key);
+      return (key: string) => {
+        const removeFn = (instance as any).remove ?? (instance as any).delete;
+        if (typeof removeFn !== 'function') {
+          throw new TypeError('MMKV remove/delete method is unavailable');
+        }
+        return removeFn.call(instance, key);
+      };
     }
     const value = instance[prop as keyof MMKV];
     return typeof value === 'function' ? value.bind(instance) : value;
   },
 }) as MMKV;
-

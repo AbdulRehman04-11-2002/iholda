@@ -97,13 +97,11 @@ export const authApi = {
     username,
     email,
     password,
-    fcmToken,
     photo,
   }: {
     username: string;
     email: string;
     password: string;
-    fcmToken: string;
     photo?: any;
   }): Promise<any> => {
     const response = await api.post('/auth/register', {
@@ -111,7 +109,6 @@ export const authApi = {
       role: 'user',
       email,
       password,
-      fcmToken,
       photo,
     });
     return response.data;

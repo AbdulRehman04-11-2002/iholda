@@ -32,7 +32,6 @@ import DiscountQrScreen from '../modules/restaurants/screens/DiscountQrScreen';
 import ReportPost from '../modules/feed/screens/ReportPost';
 import DeletePostModal from '../modules/feed/components/DeletePostModal';
 import LeaderBoardStackNavigator from '../modules/leaderBoard/LeaderBoardStackNavigator';
-import { setFcmToken } from '../store/auth/userSlice';
 import MomentsQRCodeScreen from '../modules/moments/screens/MomentQRCodeScreen';
 import BorrowSeed from '../modules/profile/screens/BorrowSeed';
 import FreindTree from '../modules/profile/screens/FreindTree';
@@ -67,18 +66,13 @@ import { storage } from '../storage/storage';
 import { setOtherUserProfileId } from '../store/uiSlice';
 import { useCurrencyRateSync } from '../hooks/useCurrencyRateSync';
 import { parseDeepLinkParams } from '../utils/deepLinks';
-
 const MainStack = createNativeStackNavigator();
 
 const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
-type MainNavigatorProps = {
-  fcmToken?: string;
-};
-
-export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
+export default function MainNavigator() {
   const [forceRender, setForceRender] = React.useState(0);
   const navigationRef = useNavigationContainerRef();
   const pendingOtherUserProfileIdRef = React.useRef<string | null>(null);
@@ -237,12 +231,6 @@ export default function MainNavigator({ fcmToken }: MainNavigatorProps) {
       tryConsumePendingDeepLinks();
     }
   };
-  React.useEffect(() => {
-    if (fcmToken !== '') {
-      dispatch(setFcmToken(fcmToken));
-    }
-  }, [fcmToken]);
-
   React.useEffect(() => {
     if (userData?.user?._id) {
       timerRef.current = setInterval(() => {

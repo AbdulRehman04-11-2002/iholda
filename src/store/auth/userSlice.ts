@@ -9,17 +9,16 @@ type UserState = {
   accessToken: string;
   refreshToken: string;
   fcmToken: string;
-  email: string
+  email: string;
 };
 
 const initialState: UserState = {
- 
   accessToken: '',
   refreshToken: '',
   userImage: '',
   username: '',
   fcmToken: '',
-  email: ''
+  email: '',
 };
 
 const userSlice = createSlice({
@@ -50,9 +49,9 @@ const userSlice = createSlice({
     setEmailData: (state, action: PayloadAction<string>) => {
       state = {
         ...state,
-        email: action.payload
-      }
-      return state
+        email: action.payload,
+      };
+      return state;
     },
 
 
@@ -71,7 +70,7 @@ const userSlice = createSlice({
 
       return state;
     },
-    setFcmToken: (state, action) => {
+    setFcmToken: (state, action: PayloadAction<string>) => {
       console.log(action.payload, 'fcmToken redux');
       state.fcmToken = action.payload;
     },

@@ -112,9 +112,7 @@ export const useUserProfileActions = () => {
     const { accessToken } = JSON.parse(result ? result : JSON.stringify({ accessToken: '' }));
 
     setLoading(true);
-    const requestBody = {
-      fcmToken: userInfo.fcmToken,
-    };
+    const requestBody = {};
 
     try {
       const response = await logoutMutation.mutateAsync({ requestBody, accessToken });
@@ -128,8 +126,8 @@ export const useUserProfileActions = () => {
 
       // Delete tokens from storage
       try {
-        (storage as any).delete('tokensAndQueryId');
-        (storage as any).delete(CART_STORAGE_KEY);
+        storage.remove('tokensAndQueryId');
+        storage.remove(CART_STORAGE_KEY);
       } catch (storageError) {
         console.error('Error deleting storage:', storageError);
         // Try alternative method if delete fails
@@ -167,8 +165,8 @@ export const useUserProfileActions = () => {
 
       // Delete tokens from storage
       try {
-        (storage as any).delete('tokensAndQueryId');
-        (storage as any).delete(CART_STORAGE_KEY);
+        storage.remove('tokensAndQueryId');
+        storage.remove(CART_STORAGE_KEY);
       } catch (storageError) {
         console.error('Error deleting storage:', storageError);
         try {

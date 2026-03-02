@@ -108,6 +108,20 @@ const requestNotificationPermission = async (): Promise<boolean> => {
   return false;
 };
 
+export const hasNotificationPermission = async (): Promise<boolean> => {
+  try {
+    if (Platform.OS === 'android' && getAndroidSdkVersion() < 33) {
+      return true;
+    }
+
+    const { status } = await Permissions.checkNotifications();
+    return isGrantedStatus(status as RNPermissionStatus);
+  } catch (error) {
+    console.error('Failed to check notification permission', error);
+    return false;
+  }
+};
+
 export const requestAppPermission = async (permission: AppPermission): Promise<boolean> => {
   try {
     switch (permission) {

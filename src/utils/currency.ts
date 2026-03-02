@@ -1,6 +1,22 @@
 const CFA_ALIAS = 'CFA';
 const CFA_ISO = 'XOF';
 
+const isCfaCurrency = (code?: string | null): boolean => {
+  const normalized = String(code || '').trim().toUpperCase();
+  return normalized === CFA_ALIAS || normalized === CFA_ISO;
+};
+
+const formatPlainAmount = (amount: number): string => {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return amount.toFixed(2);
+  }
+};
+
 export const normalizeCurrencyCode = (code?: string | null): string => {
   const normalized = String(code || 'USD').trim().toUpperCase();
   if (!normalized) return 'USD';
@@ -22,6 +38,12 @@ export const convertUsdAmount = (amountUsd: number, rate?: number | null): numbe
 
 export const formatCurrencyAmount = (amount: number, currency: string): string => {
   const safeAmount = typeof amount === 'number' && Number.isFinite(amount) ? amount : 0;
+  const rawCode = String(currency || 'USD').trim().toUpperCase();
+
+  if (isCfaCurrency(rawCode)) {
+    return `${formatPlainAmount(safeAmount)} ${CFA_ALIAS}`;
+  }
+
   const code = normalizeCurrencyCode(currency);
 
   try {

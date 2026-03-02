@@ -25,12 +25,18 @@ const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
     <View className="mb-[23.33px] w-[113.29px] bg-gray-50 rounded-[11.33px] p-[2.83px]">
       <Image
         source={{ uri: imageUri }}
-        className="rounded-tl-[8px] rounded-tr-[8px] h-[78.45px] items-center"
+        className="w-full rounded-tl-[8px] rounded-tr-[8px] h-[78.45px] items-center"
       />
-      <View className="pt-[7.55px] flex-row items-center justify-between">
-        <View className="gap-[3.78px]">
-          <Text className="font-Regular text-[9.44px] text-[#A3A3A3]">{item?.name}</Text>
-          <Text className="font-medium text-[15.1px] text-[#000]">
+      <View className="pt-[7.55px] flex-row items-center">
+        <View className="flex-1 pr-[5px] gap-[3.78px]">
+          <Text numberOfLines={1} className="font-Regular text-[9.44px] text-[#A3A3A3]">
+            {item?.name}
+          </Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+            className="font-medium text-[15.1px] text-[#000]">
             {formatAmount(safePrice, 'USD')}
           </Text>
         </View>

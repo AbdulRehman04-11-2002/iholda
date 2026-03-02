@@ -221,7 +221,7 @@ const FeedItemDetailsBar = ({
                     class: 'text-white text-[16px] underline ml-2',
                   })}
                 >
-                  Click to view this restaurant:{restaurantData?.name}
+                  Click to view this restaurant
                 </Text>
               )}
             </View>

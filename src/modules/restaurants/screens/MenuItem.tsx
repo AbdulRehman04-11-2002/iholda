@@ -6,7 +6,6 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { useNavigation } from '@react-navigation/native';
-import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 
 interface OwnProps {
@@ -87,9 +86,7 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content"><TouchableOpacity
-      activeOpacity={0.9}
-      onPress={() => openProductDetails(item)}
+    <View
       style={{
         shadowColor: '#000',
         shadowOffset: {
@@ -100,31 +97,42 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
         shadowRadius: 1.41,
         marginBottom: 20,
         elevation: 2,
+        width: '48%',
       }}
-      className="rounded-[11px] bg-white p-[3.55px]"
     >
-      <Image
-        style={{ height: 158, width: 177, borderTopRightRadius: 11, borderTopLeftRadius: 11 }}
-        resizeMode="cover"
-        source={{ uri: imageUri }}
-      />
-      <View className="pt-[11.18px] px-[9.3px] pb-[18.41px]">
-        <View className="py-[6.7px] flex-row  justify-between items-center">
-          <View className="gap-[6.48px]">
-            <Text className="text-[12px] text-[#818181]">{stringTransform(item?.name)}</Text>
-            <Text className="text-[12px] font-bold text-[#222222]">{formatAmount(price, 'USD')}</Text>
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onPress={() => openProductDetails(item)}
+        style={{ width: '100%' }}
+        className="overflow-hidden rounded-[11px] bg-white p-[3.55px]"
+      >
+        <Image
+          style={{ height: 158, width: '100%', borderTopRightRadius: 11, borderTopLeftRadius: 11 }}
+          resizeMode="cover"
+          source={{ uri: imageUri }}
+        />
+        <View className="pt-[11.18px] px-[9.3px] pb-[18.41px]">
+          <View className="py-[6.7px] flex-row justify-between items-center">
+            <View className="gap-[6.48px] flex-1 pr-2">
+              <Text numberOfLines={1} className="text-[12px] text-[#818181]">
+                {stringTransform(item?.name)}
+              </Text>
+              <Text numberOfLines={1} className="text-[12px] font-bold text-[#222222]">
+                {formatAmount(price, 'USD')}
+              </Text>
+            </View>
+            <Pressable
+              onPress={event => {
+                event.stopPropagation();
+                addItem(item);
+              }}
+            >
+              <Antdesign name="pluscircle" color={'#222222'} size={33} />
+            </Pressable>
           </View>
-          <Pressable
-            onPress={event => {
-              event.stopPropagation();
-              addItem(item);
-            }}
-          >
-            <Antdesign name="pluscircle" color={'#222222'} size={33} />
-          </Pressable>
         </View>
-      </View>
-    </TouchableOpacity></Screen>
+      </TouchableOpacity>
+    </View>
   );
 };
 

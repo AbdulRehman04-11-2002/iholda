@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import EntypoIcon from 'react-native-vector-icons/Entypo';
 import { useDispatch } from 'react-redux';
-import { addToCart } from '../../../../store/shopping/shoppingslice'; // Adjust path if needed
+import { addToCart } from '../../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImageViewing from 'react-native-image-viewing';
@@ -17,15 +17,46 @@ export const SearchShopping = ({ item, onPress }: Product) => {
   const dispatch = useDispatch();
   const { formatAmount } = useCurrencyDisplay();
   const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
-  const imageUri =
-    item?.variants?.[0]?.image?.[0] ?? item?.image ?? 'https://picsum.photos/200';
+  const variant = item?.variants?.[0] ?? null;
+  const imageUri = variant?.image?.[0] ?? item?.image ?? 'https://picsum.photos/200';
   const viewerImages = useMemo(() => [{ uri: imageUri }], [imageUri]);
+  const {
+    isJoinToSaveDiscount,
+    isProductDiscount,
+    discountPercent,
+    rating,
+    formattedBasePrice,
+    formattedDiscountedPrice,
+  } = useMemo(() => {
+    const discount = variant?.discount;
+    const discountType = String(discount?.discountType ?? '').toLowerCase();
+    const rawDiscountPercent = Number(discount?.discount ?? 0);
+    const normalizedDiscountPercent = Math.min(100, Math.max(0, rawDiscountPercent));
+    const normalizedPrice = Math.max(0, Number(variant?.price ?? 0));
+    const hasValidDiscount = normalizedPrice > 0 && normalizedDiscountPercent > 0;
+    const hasJoinToSave =
+      hasValidDiscount && (discountType === 'join-2-save' || discountType === 'join2save');
+    const hasProductDiscount = hasValidDiscount && discountType === 'product-discount';
+    const nextDiscountedPrice = Math.max(
+      0,
+      normalizedPrice - (normalizedPrice * normalizedDiscountPercent) / 100
+    );
+    const normalizedRating = Number(variant?.averageRating ?? item?.averageRating ?? 0);
+
+    return {
+      isJoinToSaveDiscount: hasJoinToSave,
+      isProductDiscount: hasProductDiscount,
+      discountPercent: normalizedDiscountPercent,
+      rating: Number.isFinite(normalizedRating) ? normalizedRating : 0,
+      basePrice: normalizedPrice,
+      discountedPrice: nextDiscountedPrice,
+      formattedBasePrice: formatAmount(normalizedPrice, 'USD'),
+      formattedDiscountedPrice: formatAmount(nextDiscountedPrice, 'USD'),
+    };
+  }, [variant, item?.averageRating, formatAmount]);
 
   // Handle adding to cart
-  const handleAddToCart = () => {
-    // Get the first variant or use a default if none exists
-    const variant = item.variants && item.variants.length > 0 ? item.variants[0] : null;
-    console.log(variant?.image?.[0], 'variant');
+  const handleAddToCart = useCallback(() => {
     if (variant) {
       if (typeof variant.stock === 'number' && variant.stock <= 0) {
         toast.error('Out of stock', { description: 'This item is currently unavailable' });
@@ -37,7 +68,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
           product: {
             _id: item._id,
             name: item.name || 'Product',
-            image: variant.image[0],
+            image: imageUri,
             shopId: item.shop,
           },
           variant: {
@@ -55,7 +86,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
     } else {
       toast.error('Cannot add to cart', { description: 'Product variant not available' });
     }
-  };
+  }, [dispatch, imageUri, item?._id, item?.name, item?.shop, variant]);
 
   return (
     <TouchableOpacity
@@ -71,12 +102,12 @@ export const SearchShopping = ({ item, onPress }: Product) => {
         />
         {/* Rating Badge */}
         <View className="absolute top-2 right-2 bg-white/80 px-2 py-1 rounded-full flex-row items-center">
-          <Text className="text-xs mr-1">4.0</Text>
+          <Text className="text-xs mr-1">{rating.toFixed(1)}</Text>
           <AntDesign name="star" size={10} color="#FFD700" />
         </View>
         {/* Search Icon */}
         <TouchableOpacity
-          className="absolute bottom-2 right-2 p-2 rounded-full"
+          className="absolute bottom-2 right-2 p-2 rounded-full z-30"
           onPress={event => {
             event.stopPropagation?.();
             setIsImageViewerVisible(true);
@@ -84,6 +115,14 @@ export const SearchShopping = ({ item, onPress }: Product) => {
         >
           <Icon name="search-plus" size={25} color={'#000'} />
         </TouchableOpacity>
+
+        {isJoinToSaveDiscount && (
+          <View className="absolute bottom-0 left-0 right-0 bg-red-600 py-1 z-10">
+            <Text className="text-white text-center text-xs font-semibold">
+              Join2save {discountPercent}%
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Product Details */}
@@ -91,12 +130,25 @@ export const SearchShopping = ({ item, onPress }: Product) => {
         <Text className="text-sm font-medium text-gray-800" numberOfLines={2}>
           {item.name}
         </Text>
-        <View className="flex-row justify-between items-center">
-          <Text className="text-red-500 font-bold">
-            {formatAmount(item?.variants?.[0]?.price ?? 0, 'USD')}
-          </Text>
+        <View className="flex-row items-center mt-1">
+          <View className="flex-1 min-w-0 flex-row items-center pr-2">
+            {isProductDiscount ? (
+              <>
+                <Text className="text-black/60 text-sm line-through" numberOfLines={1}>
+                  {formattedBasePrice}
+                </Text>
+                <Text className="text-red-500 font-bold ml-1 flex-shrink" numberOfLines={1}>
+                  {formattedDiscountedPrice}
+                </Text>
+              </>
+            ) : (
+              <Text className="text-red-500 font-bold flex-shrink" numberOfLines={1}>
+                {formattedBasePrice}
+              </Text>
+            )}
+          </View>
           <TouchableOpacity
-            className="bg-[#035244] rounded-full p-[1.5px] items-center justify-center"
+            className="bg-[#035244] rounded-full p-[1.5px] items-center justify-center ml-1 shrink-0"
             onPress={handleAddToCart}
           >
             <EntypoIcon name="plus" size={20} color="#FFD000" />

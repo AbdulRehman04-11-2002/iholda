@@ -62,6 +62,10 @@ interface Variant {
   price: number;
   stock: number;
   image?: string[];
+  discount?: {
+    discount?: number;
+    discountType?: string;
+  };
 }
 
 interface ProductDetail {
@@ -161,6 +165,26 @@ const ProductDetailScreen = ({ route }: any) => {
     }
   }, [productData, initialVariant]);
 
+  const variantPricing = useMemo(() => {
+    const basePrice = Math.max(0, Number(selectedVariant?.price ?? 0));
+    const discountType = String(selectedVariant?.discount?.discountType ?? '').toLowerCase();
+    const discountPercent = Math.min(
+      100,
+      Math.max(0, Number(selectedVariant?.discount?.discount ?? 0))
+    );
+    const isProductDiscount = discountType === 'product-discount' && basePrice > 0 && discountPercent > 0;
+    const effectivePrice = isProductDiscount
+      ? Math.max(0, basePrice - (basePrice * discountPercent) / 100)
+      : basePrice;
+
+    return {
+      isProductDiscount,
+      effectivePrice,
+      formattedBasePrice: formatAmount(basePrice, 'USD'),
+      formattedEffectivePrice: formatAmount(effectivePrice, 'USD'),
+    };
+  }, [formatAmount, selectedVariant?.discount?.discount, selectedVariant?.discount?.discountType, selectedVariant?.price]);
+
   const handleOrderNow = () => {
     if (!selectedVariant) {
       toast.error('Please select a variant', {
@@ -192,7 +216,7 @@ const ProductDetailScreen = ({ route }: any) => {
         selectedVariant?.image?.[0] ||
         productData?.variants?.[0]?.image?.[0] ||
         'https://picsum.photos/200',
-      price: selectedVariant.price,
+      price: variantPricing.effectivePrice,
       quantity: quantity,
       size: selectedVariant.size,
       color: selectedVariant.color,
@@ -331,11 +355,13 @@ const ProductDetailScreen = ({ route }: any) => {
       return;
     }
 
+    const variantForCheckout = { ...selectedVariant, price: variantPricing.effectivePrice };
+
     if (isSellLive) {
       dispatch(
         addToLiveCart({
           product: productData?.product,
-          variant: selectedVariant,
+          variant: variantForCheckout,
           quantity: quantity,
           channelName: liveChannelName ?? null,
           liveSellerId: liveSellerId ?? null,
@@ -345,7 +371,7 @@ const ProductDetailScreen = ({ route }: any) => {
       dispatch(
         addToCart({
           product: productData?.product,
-          variant: selectedVariant,
+          variant: variantForCheckout,
           quantity: quantity,
         })
       );
@@ -870,13 +896,26 @@ const ProductDetailScreen = ({ route }: any) => {
 
           {/* Product Details */}
           <View className="w-full px-4 mt-2">
-            <View className="flex-row justify-between">
+            <View className="flex-row justify-between items-start">
               <Text className="text-xl font-semibold flex-shrink pr-4">
                 {productData?.product?.name}
               </Text>
-              <Text className="text-xl font-bold">
-                {selectedVariant ? formatAmount(selectedVariant.price, 'USD') : ''}
-              </Text>
+              <View className="items-end max-w-[45%]">
+                {selectedVariant && variantPricing.isProductDiscount ? (
+                  <>
+                    <Text className="text-sm text-gray-500 line-through" numberOfLines={1}>
+                      {variantPricing.formattedBasePrice}
+                    </Text>
+                    <Text className="text-xl font-bold text-red-500" numberOfLines={1}>
+                      {variantPricing.formattedEffectivePrice}
+                    </Text>
+                  </>
+                ) : (
+                  <Text className="text-xl font-bold" numberOfLines={1}>
+                    {selectedVariant ? variantPricing.formattedEffectivePrice : ''}
+                  </Text>
+                )}
+              </View>
             </View>
 
             {/* Description */}

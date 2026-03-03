@@ -42,7 +42,7 @@ const FeedItemActionBar = ({
       bottom: bottomOffset,
     }}
   >
-    <TouchableOpacity className="mb-7 items-center" onPress={onPressLike} hitSlop={getHitSlop({})}>
+    <TouchableOpacity className="mb-3 items-center" onPress={onPressLike} hitSlop={getHitSlop({})}>
       <View className="w-9 h-9 items-center justify-center">
         {liked ? (
           <Feather name="heart" color={'red'} size={30} />
@@ -55,7 +55,7 @@ const FeedItemActionBar = ({
       </Text>
     </TouchableOpacity>
     <TouchableOpacity
-      className="mb-7 items-center"
+      className="mb-3 items-center"
       onPress={onPressComment}
       hitSlop={getHitSlop({})}
     >
@@ -66,7 +66,7 @@ const FeedItemActionBar = ({
         {comments}
       </Text>
     </TouchableOpacity>
-    <TouchableOpacity className="mb-7 items-center" onPress={onPressShare} hitSlop={getHitSlop({})}>
+    <TouchableOpacity className="mb-3 items-center" onPress={onPressShare} hitSlop={getHitSlop({})}>
       <View className="w-9 h-9 items-center justify-center">
         <Icons.ShareIcon />
       </View>
@@ -75,7 +75,7 @@ const FeedItemActionBar = ({
       </Text>
     </TouchableOpacity>
     <TouchableOpacity
-      className="mb-7 items-center"
+      className="mb-3 items-center"
       onPress={onPressBookmark}
       hitSlop={getHitSlop({})}
     >
@@ -87,7 +87,7 @@ const FeedItemActionBar = ({
       </Text>
     </TouchableOpacity>
     <TouchableOpacity
-      className="mb-7 items-center"
+      className="mb-3 items-center"
       onPress={onPressPostOpts}
       hitSlop={getHitSlop({})}
     >

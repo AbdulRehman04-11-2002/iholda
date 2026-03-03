@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  SlideInLeft,
+  SlideInRight,
+  SlideOutLeft,
+  SlideOutRight,
+  runOnJS,
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -26,6 +35,10 @@ import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import Screen from '../../../components/Screen';
 
+const SWIPE_TAB_THRESHOLD = 48;
+const SWIPE_ENABLED_TABS = [0, 2];
+const TAB_TRANSITION_DURATION = 220;
+
 const OtherUserProfileScreen = () => {
   const navigation = useNavigation();
   const { width: screenWidth } = useWindowDimensions();
@@ -36,6 +49,8 @@ const OtherUserProfileScreen = () => {
   const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
+  const [tabTransitionDirection, setTabTransitionDirection] = useState<1 | -1>(1);
+  const [hasAnimatedTabTransition, setHasAnimatedTabTransition] = useState(false);
   const [isInlineVoiceRecorderVisible, setIsInlineVoiceRecorderVisible] = useState(false);
   const flatListRef = useRef(null);
   const dispatch = useDispatch();
@@ -89,11 +104,48 @@ const OtherUserProfileScreen = () => {
     dispatch(fetchMessages(payload));
   }, [dispatch, isRecordButtonVisible, otherUserProfileId]);
 
+  const setActiveTab = (nextIndex: number) => {
+    if (data?.data?.user?.deactivated || nextIndex === index) {
+      return;
+    }
+
+    setTabTransitionDirection(nextIndex > index ? 1 : -1);
+    setHasAnimatedTabTransition(true);
+    setIndex(nextIndex);
+  };
+
   const onPressTabItem = (value: number) => () => {
-    if (!data?.data?.user?.deactivated) {
-      setIndex(value);
+    setActiveTab(value);
+  };
+
+  const handleHorizontalSwipe = (translationX: number) => {
+    if (Math.abs(translationX) < SWIPE_TAB_THRESHOLD) {
+      return;
+    }
+
+    const currentTabPosition = SWIPE_ENABLED_TABS.indexOf(index);
+    if (currentTabPosition === -1) {
+      return;
+    }
+
+    const nextTab = SWIPE_ENABLED_TABS[currentTabPosition + 1];
+    if (translationX < 0 && nextTab !== undefined) {
+      setActiveTab(nextTab);
+      return;
+    }
+
+    const previousTab = SWIPE_ENABLED_TABS[currentTabPosition - 1];
+    if (translationX > 0 && previousTab !== undefined) {
+      setActiveTab(previousTab);
     }
   };
+
+  const tabSwipeGesture = Gesture.Pan()
+    .activeOffsetX([-24, 24])
+    .failOffsetY([-16, 16])
+    .onEnd(event => {
+      runOnJS(handleHorizontalSwipe)(event.translationX);
+    });
 
   const scrollHandler = useAnimatedScrollHandler(event => {
     activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
@@ -142,6 +194,17 @@ const OtherUserProfileScreen = () => {
         <Slide key={2} otherProfile={true} username={username} />,
       ]?.[index] || null;
 
+  const contentEntering = !hasAnimatedTabTransition
+    ? undefined
+    : tabTransitionDirection > 0
+    ? SlideInRight.duration(TAB_TRANSITION_DURATION)
+    : SlideInLeft.duration(TAB_TRANSITION_DURATION);
+  const contentExiting = !hasAnimatedTabTransition
+    ? undefined
+    : tabTransitionDirection > 0
+    ? SlideOutLeft.duration(TAB_TRANSITION_DURATION)
+    : SlideOutRight.duration(TAB_TRANSITION_DURATION);
+
   return (
     <Screen
       background="white"
@@ -160,38 +223,50 @@ const OtherUserProfileScreen = () => {
           </View>
         </View>
       ) : data ? (
-        <Animated.FlatList
-          ref={flatListRef}
-          numColumns={3}
-          data={[RenderedComponent]}
-          onScroll={scrollHandler}
-          stickyHeaderIndices={[0]}
-          ListFooterComponent={<View className="h-10" />}
-          nestedScrollEnabled={false}
-          className={'flex-1'}
-          renderItem={({ item }) => item}
-          ListHeaderComponent={
-            <ProfileHeader
-              flatListRef={flatListRef}
-              navigation={navigation}
-              navigate={navigation.push}
-              user={data?.data?.user}
-              top={top}
-              avatar={avatar ?? ''}
-              activeY={activeY}
-              username={username ?? ''}
-              activeIndex={index}
-              key={'profileHeader'}
-              invitedBy={invitedBy}
-              isCurrentUser={false}
-              hederThumbnail={avatar ?? ''}
-              monthAndYear={joinedMonthAndYear}
-              onPressTabItem={onPressTabItem}
-              otherUserProfile={true}
-              isFollowed={data?.data?.isFollowing}
-            />
-          }
-        />
+        <GestureDetector gesture={tabSwipeGesture}>
+          <Animated.FlatList
+            ref={flatListRef}
+            numColumns={3}
+            data={[RenderedComponent]}
+            extraData={index}
+            onScroll={scrollHandler}
+            stickyHeaderIndices={[0]}
+            ListFooterComponent={<View className="h-10" />}
+            nestedScrollEnabled={false}
+            className={'flex-1'}
+            renderItem={() => (
+              <Animated.View
+                key={`other-user-profile-tab-${index}`}
+                className="flex-1"
+                entering={contentEntering}
+                exiting={contentExiting}
+              >
+                {RenderedComponent}
+              </Animated.View>
+            )}
+            ListHeaderComponent={
+              <ProfileHeader
+                flatListRef={flatListRef}
+                navigation={navigation}
+                navigate={navigation.push}
+                user={data?.data?.user}
+                top={top}
+                avatar={avatar ?? ''}
+                activeY={activeY}
+                username={username ?? ''}
+                activeIndex={index}
+                key={'profileHeader'}
+                invitedBy={invitedBy}
+                isCurrentUser={false}
+                hederThumbnail={avatar ?? ''}
+                monthAndYear={joinedMonthAndYear}
+                onPressTabItem={onPressTabItem}
+                otherUserProfile={true}
+                isFollowed={data?.data?.isFollowing}
+              />
+            }
+          />
+        </GestureDetector>
       ) : (
         <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
           {userQuery.isError ? (
@@ -209,36 +284,33 @@ const OtherUserProfileScreen = () => {
           )}
         </View>
       )}
-
-      {isRecordButtonVisible && (
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 0.8,
-            borderColor: '#DDDDDD',
-          }}
-        >
-          {isInlineVoiceRecorderVisible ? (
-            <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
-          ) : (
-            <View className="flex-row items-center">
-              <TouchableOpacity
-                className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
-                onPress={() => navigation.navigate('SlideRecord')}
-              >
-                <View className="w-9 h-9 bg-red-500 rounded-full" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="w-[75px] h-[75px] bg-transparent border-2 border-black rounded-full flex items-center justify-center ml-4"
-                onPress={() => setIsInlineVoiceRecorderVisible(true)}
-              >
-                <Icons.CircleMicrophoneIcon color="#000" />
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-      )}
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 0.8,
+          borderColor: '#DDDDDD',
+        }}
+      >
+        {isInlineVoiceRecorderVisible ? (
+          <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
+        ) : (
+          <View className="flex-row items-center">
+            <TouchableOpacity
+              className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
+              onPress={() => navigation.navigate('SlideRecord')}
+            >
+              <View className="w-9 h-9 bg-red-500 rounded-full" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="w-[75px] h-[75px] bg-transparent border-2 border-black rounded-full flex items-center justify-center ml-4"
+              onPress={() => setIsInlineVoiceRecorderVisible(true)}
+            >
+              <Icons.CircleMicrophoneIcon color="#000" />
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
     </Screen>
   );
 };

@@ -69,91 +69,85 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
       typeof rawProductPrice === 'number' ? formatAmount(rawProductPrice, 'USD') : 'N/A';
 
     return (
-      <View>
+      <View
+        className="shadow-sm"
+        style={[
+          {
+            height: width / 2,
+            width: width,
+            paddingHorizontal: 4,
+            marginBottom: 10,
+          },
+        ]}
+      >
         <View
-          style={[
-            {
-              height: width / 2,
-              width: width,
-              paddingHorizontal: 4,
-              marginBottom: 10,
-            },
-          ]}
+          className="flex-row  bg-white rounded-lg shadow-sm"
+          style={{
+            height: '100%',
+            padding: 10,
+          }}
         >
           <View
-            className="flex-row  bg-white rounded-lg shadow-sm"
+            className="mr-4"
             style={{
+              width: width / 2.5,
               height: '100%',
-              padding: 10,
             }}
           >
-            <View
-              className="mr-4"
-              style={{
-                width: width / 2.5,
-                height: '100%',
+            <Image
+              className="h-full w-full rounded-lg"
+              source={{
+                uri: resolveImageUri(imageCandidate),
               }}
-            >
-              <Image
-                className="h-full w-full rounded-lg"
-                source={{
-                  uri: resolveImageUri(imageCandidate),
-                }}
-                resizeMode="cover"
-              />
-            </View>
-            <View className="flex-1 mt-[7%]">
-              <Text
-                numberOfLines={2}
-                className={text({ type: 'b16', class: 'font-semibold mb-2' })}
-              >
-                {productName}
-              </Text>
-              <Text className={text({ type: 'b14', class: 'text-gray-600 mb-2' })}>
-                Price: {productPrice}
-              </Text>
-              <View className="flex-1 mb-4">
-                <View className="flex-row justify-between items-center mt-auto">
-                  <View className="px-2 bg-[#FF04F2] rounded-full py-1.5">
-                    <Favourite height={18} width={18} />
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => {
-                      console.log('Wishlist Item Pressed:', item);
-
-                      const productVariant = item?.product;
-                      const productDetails = productVariant?.product;
-
-                      console.log('Product Variant:', productVariant);
-                      console.log('Product Details:', productDetails);
-
-                      if (!productDetails || !productVariant) {
-                        toast.error('Unable to load product details');
-                        return;
-                      }
-
-                      handleProductDetailNavigation({
-                        _id: productDetails?._id,
-                        name: productDetails?.name,
-                        description: productDetails?.description,
-                        shop: productDetails?.shop,
-                        variant: {
-                          _id: productVariant?._id,
-                          color: productVariant?.color,
-                          size: productVariant?.size,
-                          price: productVariant?.price,
-                          stock: productVariant?.stock,
-                        },
-                        Wishlist: userName ? true : false,
-                      });
-                    }}
-                    className="px-4 "
-                  >
-                    <Text className={text({ type: 'b12', class: 'text-black font-bold' })}>
-                      View
-                    </Text>
-                  </TouchableOpacity>
+              resizeMode="cover"
+            />
+          </View>
+          <View className="flex-1 mt-[7%]">
+            <Text numberOfLines={2} className={text({ type: 'b16', class: 'font-semibold mb-2' })}>
+              {productName}
+            </Text>
+            <Text className={text({ type: 'b14', class: 'text-gray-600 mb-2' })}>
+              Price: {productPrice}
+            </Text>
+            <View className="flex-1 mb-4">
+              <View className="flex-row justify-between items-center mt-auto">
+                <View className="px-2 bg-[#FF04F2] rounded-full py-1.5">
+                  <Favourite height={18} width={18} />
                 </View>
+                <TouchableOpacity
+                  onPress={() => {
+                    console.log('Wishlist Item Pressed:', item);
+
+                    const productVariant = item?.product;
+                    const productDetails = productVariant?.product;
+
+                    console.log('Product Variant:', productVariant);
+                    console.log('Product Details:', productDetails);
+
+                    if (!productDetails || !productVariant) {
+                      toast.error('Unable to load product details');
+                      return;
+                    }
+
+                    handleProductDetailNavigation({
+                      _id: productDetails?._id,
+                      name: productDetails?.name,
+                      description: productDetails?.description,
+                      shop: productDetails?.shop,
+                      variant: {
+                        _id: productVariant?._id,
+                        color: productVariant?.color,
+                        size: productVariant?.size,
+                        price: productVariant?.price,
+                        stock: productVariant?.stock,
+                      },
+                      Wishlist: userName ? true : false,
+                    });
+                  }}
+                  className="px-4 "
+                >
+                  <Text className={text({ type: 'b12', class: 'text-black font-bold' })}>View</Text>
+                </TouchableOpacity>
               </View>
             </View>
           </View>

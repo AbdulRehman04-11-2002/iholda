@@ -111,10 +111,7 @@ const BottomNavigation = ({
     };
   }, [user?._id]);
 
-  if (
-    activeTabRouteName === 'FeedMomentsSearch' ||
-    (activeTabRouteName === 'ProfileStack' && isRecordButtonVisible)
-  ) {
+  if (activeTabRouteName === 'ProfileStack' && isRecordButtonVisible) {
     return null;
   }
 

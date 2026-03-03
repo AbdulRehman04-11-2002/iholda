@@ -150,7 +150,10 @@ const LocalCreatorScreen = ({ navigation }: any) => {
         onClose={() => setLocalBusiness(false)}
         onpress2={() => {
           setLocalBusiness(false);
-          navigation.navigate('UnifiedSearch', { initialTab: 'restaurant' });
+          navigation.navigate('BottomTabs', {
+            screen: 'FeedMomentsSearch',
+            params: { initialTab: 'restaurant' },
+          });
         }}
         title="Notice!"
         desc="You need to have a local business reviews of five to get this requirement checked"

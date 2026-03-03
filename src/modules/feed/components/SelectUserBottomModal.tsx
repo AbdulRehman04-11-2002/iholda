@@ -47,8 +47,8 @@ export const SelectUserBottomModal = ({
     useSearchUsersInfiniteQuery({ searchText: debouncedSearchText, enabled: isVisible });
   const userData: Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>> =
     debouncedSearchText === ''
-      ? (followingData?.data?.users ?? [])
-      : (data?.pages.flatMap(page => page.data) ?? []);
+      ? followingData?.data?.users ?? []
+      : data?.pages.flatMap(page => page.data) ?? [];
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchText(searchText);
@@ -95,7 +95,7 @@ export const SelectUserBottomModal = ({
     ({ item: e }: { item: Pick<SocialUserSummary, '_id' | 'userName' | 'photo'> }) => (
       <TouchableOpacity
         onPress={() => onPressItem(e)}
-        className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-4 items-center justify-between pr-4"
+        className="bg-[#F9F9F9] flex-row py-5 rounded-lg px-4 mt-1 items-center justify-between"
       >
         <View className="flex-row items-center">
           <View
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    height: '90%',
+    height: '60%',
   },
   header: {
     flexDirection: 'row',

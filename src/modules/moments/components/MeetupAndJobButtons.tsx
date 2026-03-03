@@ -19,8 +19,9 @@ const MeetupAndJobButtons = ({ flow, isAbsolute = true }: Props) => {
       style={{
         bottom: units.vh * 3,
         right: units.vw * 3 * (isAbsolute ? 1 : 0),
-      }}>
-      <View className="flex-row bg-gray-300 shadow-md mx-2 self-end mt-10 py-4 px-10 rounded-full items-between">
+      }}
+    >
+      <View className="flex-row bg-gray-300 shadow-sm mx-2 self-end mt-10 py-4 px-10 rounded-full items-between">
         <Pressable
           hitSlop={getHitSlop({ value: 20, right: 10, left: 40 })}
           onPress={() => {
@@ -33,24 +34,28 @@ const MeetupAndJobButtons = ({ flow, isAbsolute = true }: Props) => {
             if (flow === 'post') {
               goBack();
             }
-          }}>
+          }}
+        >
           <Text
             className={text({
               type: 'r15',
               class: flow === 'meetup' ? 'mr-8' : 'text-black-o-40 mr-8',
-            })}>
+            })}
+          >
             Meetup
           </Text>
         </Pressable>
         <Pressable
           hitSlop={getHitSlop({ value: 20, left: 10, right: 40 })}
-          onPress={() => navigate('PostCamera')}>
+          onPress={() => navigate('PostCamera')}
+        >
           <Text
             className={text({
               type: 'r15',
               // class: flow === 'post' ? 'text-black mr-8' : 'text-black-o-40 mr-8',
               class: flow === 'post' ? 'text-black' : 'text-black-o-40',
-            })}>
+            })}
+          >
             Post
           </Text>
         </Pressable>
@@ -62,13 +67,15 @@ const MeetupAndJobButtons = ({ flow, isAbsolute = true }: Props) => {
               sellLive: false,
             })
           }
-          className=" ml-8 flex-row items-center">
+          className=" ml-8 flex-row items-center"
+        >
           <View className="w-[12px] h-[12px] bg-[#FF0000] rounded-full mr-[4px]" />
           <Text
             className={text({
               type: 'r15',
               class: flow === 'goLive' ? 'text-black' : 'text-black-o-40',
-            })}>
+            })}
+          >
             Go Live
           </Text>
         </Pressable>

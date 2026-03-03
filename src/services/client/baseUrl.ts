@@ -4,7 +4,6 @@ const DEFAULT_BASE = 'https://ihold.yameenyousuf.com'; //dev
 
 const ensureTrailingSlash = (value: string) => (value.endsWith('/') ? value : `${value}/`);
 const stripApiSuffix = (value: string) => value.replace(/\/api\/?$/i, '');
-
 const ensureApiPath = (value: string) => {
   const normalized = ensureTrailingSlash(value);
   if (normalized.includes('/api/')) return normalized;

@@ -81,7 +81,7 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
           ]}
         >
           <View
-            className="flex-row  bg-white rounded-lg shadow-md"
+            className="flex-row  bg-white rounded-lg shadow-sm"
             style={{
               height: '100%',
               padding: 10,

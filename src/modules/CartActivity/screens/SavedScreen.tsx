@@ -200,7 +200,7 @@ const SavedScreen = () => {
     const stock = typeof variant?.stock === 'number' ? variant.stock : 0;
 
     return (
-      <View className="flex-row bg-white rounded-xl shadow-md shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
+      <View className="flex-row bg-white rounded-xl shadow-sm shadow-gray-500 border-[1px] border-gray-300 my-2 mx-3 items-center">
         <Image resizeMode="cover" source={{ uri: imgUri }} className="w-36 h-36 rounded-lg" />
 
         <View className="flex-1 px-3 py-3">

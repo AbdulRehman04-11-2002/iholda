@@ -91,7 +91,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
   return (
     <TouchableOpacity
       onPress={onPress}
-      className="w-[49%] bg-white rounded-lg mb-4 overflow-hidden"
+      className="w-[49%] bg-white rounded-lg mb-4 overflow-hidden border-[0.5px] border-[#D9D9D9]"
     >
       <View className="relative">
         <Image

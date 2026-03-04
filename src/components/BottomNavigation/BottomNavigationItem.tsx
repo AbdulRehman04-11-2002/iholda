@@ -3,6 +3,8 @@ import { text } from '../../theme/text';
 import { getHitSlop, width } from '../../utils/helpers';
 import Icons from '../Icons';
 
+const ICON_FRAME_SIZE = 32;
+
 const BottomNavigationItem = ({
   icon,
   onPress,
@@ -20,15 +22,18 @@ const BottomNavigationItem = ({
     className="justify-center items-center"
     hitSlop={getHitSlop({ value: 15, left: 20, right: 20 })}
   >
-    <View className="h-6 w-6">
+    <View
+      className="relative items-center justify-center"
+      style={{ height: ICON_FRAME_SIZE, width: ICON_FRAME_SIZE }}
+    >
       {icon && icon}
       {messageIcon ? (
-        <View className="-top-1 -right-3 absolute">
+        <View className="absolute -right-1 top-0">
           <Icons.ProfileMessageIcon />
         </View>
       ) : null}
       {notifCount ? (
-        <View className="h-4 w-4 bg-[#FF0200] rounded-full absolute right-[-10] top-[-4] justify-center items-center">
+        <View className="absolute -right-1 -top-1 h-4 w-4 items-center justify-center rounded-full bg-[#FF0200]">
           <Text
             className={text({
               type: 'l13',

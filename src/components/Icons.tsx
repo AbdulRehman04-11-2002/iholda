@@ -174,14 +174,7 @@ const ApprovedCircleIcon = (props: SvgProps) => (
 );
 
 const MomentsIcon = (props: SvgProps) => (
-  <Svg
-    width={32}
-    height={32}
-    fill="none"
-    viewBox="0 0 32 32"
-    {...props}
-    className="self-center -mt-0.5 items-center justify-center"
-  >
+  <Svg width={32} height={32} fill="none" viewBox="0 0 32 32" {...props}>
     <Path
       stroke={props.color || '#000'}
       strokeLinecap="round"
@@ -424,14 +417,7 @@ const PaymentReceivedIcon = (props: SvgProps) => (
 );
 
 const ActivityStackIcon = (props: SvgProps) => (
-  <Svg
-    width={27}
-    height={32}
-    viewBox="0 0 27 32"
-    fill="none"
-    {...props}
-    className="items-start mt-0.5"
-  >
+  <Svg width={27} height={32} viewBox="0 0 27 32" fill="none" {...props} style={{ marginTop: 6 }}>
     <G clipPath="url(#a)">
       <Path
         stroke={props.color || '#000'}

@@ -12,7 +12,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { tokensSelector, userSelector } from '../store/auth/userSelectors';
 import socketService from '../services/client/Socket';
 import colors from '../theme/colors';
-import { useMinsUsageIncrementInfluenceQuery } from '../services/usage/usage.query';
 
 import BottomTabsNavigator from './BottomTabsNavigator';
 import RequestReferenceStackNavigator from '../modules/requestReference/RequestReferenceNavigator';
@@ -84,18 +83,7 @@ export default function MainNavigator() {
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
   const { status } = userAppInit();
-  const [activeTime, setActiveTime] = React.useState(storage.getNumber('activeTime') || 0);
-  const [lastActiveDate, setLastActiveDate] = React.useState(
-    storage.getString('lastActiveDate') || new Date().toISOString().split('T')[0]
-  );
-
-  const timerRef = React.useRef(null);
   useCurrencyRateSync();
-
-  const { refetch: refetchInfluenceApi } = useMinsUsageIncrementInfluenceQuery({
-    userId: userData?.user?._id,
-    enabled: false,
-  });
 
   useEffect(() => {
     const tokenString = storage.getString('tokensAndQueryId');
@@ -231,38 +219,6 @@ export default function MainNavigator() {
       tryConsumePendingDeepLinks();
     }
   };
-  React.useEffect(() => {
-    if (userData?.user?._id) {
-      timerRef.current = setInterval(() => {
-        const currentDate = new Date().toISOString().split('T')[0];
-        if (currentDate !== lastActiveDate) {
-          setActiveTime(0);
-          setLastActiveDate(currentDate);
-          storage.set('activeTime', 0);
-          storage.set('lastActiveDate', currentDate);
-        } else {
-          setActiveTime(prevTime => {
-            const newTime = prevTime + 1;
-            storage.set('activeTime', newTime);
-            if (newTime === 1800) {
-              void refetchInfluenceApi()
-                .then(result => {
-                  console.log('Influence API hit successfully', result.data);
-                })
-                .catch(error => {
-                  console.error('Failed to hit influence API:', error);
-                });
-            }
-            return newTime;
-          });
-        }
-      }, 1000);
-    }
-
-    return () => {
-      clearInterval(timerRef.current);
-    };
-  }, [userData, lastActiveDate, refetchInfluenceApi]);
 
   if (status === 'IDLE' || status === 'LOADING') {
     return (

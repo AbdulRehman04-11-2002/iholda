@@ -10,7 +10,6 @@ export * from './feed/feed.query';
 
 export * from './usage/usage.api';
 export * from './usage/usage.keys';
-export * from './usage/usage.query';
 
 export { api } from './client/api';
 export { API_BASE_URL } from './client/baseUrl';

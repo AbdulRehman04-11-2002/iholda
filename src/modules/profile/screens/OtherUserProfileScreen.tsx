@@ -34,6 +34,7 @@ import ProfileHeader from '../components/ProfileHeader';
 import Profile from '../containers/Profile';
 import { Slide } from '../containers/Slide';
 import { useCollapsibleProfileLayout } from '../hooks/useCollapsibleProfileLayout';
+import { scheduleOnRN } from 'react-native-worklets';
 
 const SWIPE_TAB_THRESHOLD = 48;
 const SWIPE_ENABLED_TABS = [0, 2];
@@ -48,7 +49,11 @@ type OtherUserProfileRouteParams = {
   chatThreadId?: string;
 };
 
-const OtherUserProfileScreen = ({ route }: { route?: { params?: OtherUserProfileRouteParams } }) => {
+const OtherUserProfileScreen = ({
+  route,
+}: {
+  route?: { params?: OtherUserProfileRouteParams };
+}) => {
   const navigation: any = useNavigation();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const { isRecordButtonVisible, otherUserProfileId } = useSelector((state: RootState) => ({
@@ -77,7 +82,7 @@ const OtherUserProfileScreen = ({ route }: { route?: { params?: OtherUserProfile
   const userNotFound = (userQuery.error as any)?.response?.status === 404;
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const shouldShowRecorderControls = Boolean(
-    data && !userNotFound && !data?.data?.user?.deactivated && index === 2
+    data && !userNotFound && !data?.data?.user?.deactivated
   );
   const tabContentMinHeight = Math.max(
     screenHeight -
@@ -211,51 +216,49 @@ const OtherUserProfileScreen = ({ route }: { route?: { params?: OtherUserProfile
     .activeOffsetX([-24, 24])
     .failOffsetY([-16, 16])
     .onEnd(event => {
-      runOnJS(handleHorizontalSwipe)(event.translationX);
+      scheduleOnRN(handleHorizontalSwipe, event.translationX);
     });
   const combinedContentGesture = Gesture.Simultaneous(tabSwipeGesture, contentGesture);
 
-  const renderedComponent = data?.data?.user?.deactivated
-    ? (
-        <View key="deactivated" className="flex-1 items-center justify-center px-6">
-          <Icon name="account-cancel" size={55} color="gray" />
-          <Text className="mt-2 w-full text-center text-base font-Regular">
-            This user has deactivated their account.
-          </Text>
-        </View>
-      )
-    : index === 2 ? (
-        <Slide
-          key={2}
-          variant="thread"
-          username={username}
-          reelId={activeChatThreadId}
-          contentMinHeight={tabContentMinHeight}
-          scrollEnabled={innerScrollEnabled}
-          onInnerScrollStateChange={setInnerAtTopState}
-          onRequestExpandHeader={requestHeaderExpand}
-        />
-      ) : (
-        <Profile
-          otherUser={data?.data?.user}
-          userName={username}
-          description={data?.data?.user?.bio ?? ''}
-          followers={
-            data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
-          }
-          cp={String(data?.data?.user?.cp ?? '0')}
-          metPeople={
-            data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
-          }
-          key={0}
-          metsUserId={resolvedProfileUserId}
-          lastcp={String(data?.data?.user?.lastCp ?? '0')}
-          contentMinHeight={tabContentMinHeight}
-          scrollEnabled={innerScrollEnabled}
-          onInnerScrollStateChange={setInnerAtTopState}
-          onRequestExpandHeader={requestHeaderExpand}
-        />
-      );
+  const renderedComponent = data?.data?.user?.deactivated ? (
+    <View key="deactivated" className="flex-1 items-center justify-center px-6">
+      <Icon name="account-cancel" size={55} color="gray" />
+      <Text className="mt-2 w-full text-center text-base font-Regular">
+        This user has deactivated their account.
+      </Text>
+    </View>
+  ) : index === 2 ? (
+    <Slide
+      key={2}
+      variant="thread"
+      username={username}
+      reelId={activeChatThreadId}
+      contentMinHeight={tabContentMinHeight}
+      scrollEnabled={innerScrollEnabled}
+      onInnerScrollStateChange={setInnerAtTopState}
+      onRequestExpandHeader={requestHeaderExpand}
+    />
+  ) : (
+    <Profile
+      otherUser={data?.data?.user}
+      userName={username}
+      description={data?.data?.user?.bio ?? ''}
+      followers={
+        data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
+      }
+      cp={String(data?.data?.user?.cp ?? '0')}
+      metPeople={
+        data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
+      }
+      key={0}
+      metsUserId={resolvedProfileUserId}
+      lastcp={String(data?.data?.user?.lastCp ?? '0')}
+      contentMinHeight={tabContentMinHeight}
+      scrollEnabled={innerScrollEnabled}
+      onInnerScrollStateChange={setInnerAtTopState}
+      onRequestExpandHeader={requestHeaderExpand}
+    />
+  );
 
   const contentEntering = !hasAnimatedTabTransition
     ? undefined
@@ -279,7 +282,10 @@ const OtherUserProfileScreen = ({ route }: { route?: { params?: OtherUserProfile
         <View className="mx-6 my-3 flex-1">
           <CustomHeader showBackIcon useSafeTopInset />
           <View className="mx-5 flex-1 items-center justify-center">
-            <NoItemsFoundSvg width={stateIllustrationWidth} label="User not found or deleted profile" />
+            <NoItemsFoundSvg
+              width={stateIllustrationWidth}
+              label="User not found or deleted profile"
+            />
           </View>
         </View>
       ) : data ? (
@@ -330,36 +336,35 @@ const OtherUserProfileScreen = ({ route }: { route?: { params?: OtherUserProfile
           )}
         </View>
       )}
-      {shouldShowRecorderControls && (
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderTopWidth: 0.8,
-            borderColor: '#DDDDDD',
-            minHeight: RECORDER_CONTROLS_HEIGHT,
-          }}
-        >
-          {isInlineVoiceRecorderVisible ? (
-            <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
-          ) : (
-            <View className="flex-row items-center py-3">
-              <TouchableOpacity
-                className="h-[75px] w-[75px] items-center justify-center rounded-full border-4 border-black bg-transparent"
-                onPress={() => navigation.navigate('SlideRecord')}
-              >
-                <View className="h-9 w-9 rounded-full bg-red-500" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="ml-4 h-[75px] w-[75px] items-center justify-center rounded-full border-2 border-black bg-transparent"
-                onPress={() => setIsInlineVoiceRecorderVisible(true)}
-              >
-                <Icons.CircleMicrophoneIcon color="#000" />
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-      )}
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderTopWidth: 0.8,
+          backgroundColor: 'white',
+          borderColor: '#DDDDDD',
+          minHeight: RECORDER_CONTROLS_HEIGHT,
+        }}
+      >
+        {isInlineVoiceRecorderVisible ? (
+          <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
+        ) : (
+          <View className="flex-row items-center py-3">
+            <TouchableOpacity
+              className="h-[75px] w-[75px] items-center justify-center rounded-full border-4 border-black bg-transparent"
+              onPress={() => navigation.navigate('SlideRecord')}
+            >
+              <View className="h-9 w-9 rounded-full bg-red-500" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="ml-4 h-[75px] w-[75px] items-center justify-center rounded-full border-2 border-black bg-transparent"
+              onPress={() => setIsInlineVoiceRecorderVisible(true)}
+            >
+              <Icons.CircleMicrophoneIcon color="#000" />
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
     </Screen>
   );
 };

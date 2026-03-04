@@ -12,7 +12,6 @@ import Sales from '../../../../../assets/svg/Sales.svg';
 import SendIcon from '../../../../../assets/svg/sendIcon.svg';
 import Share from '../../../../../assets/svg/Share.svg';
 
-import { KeyboardStickyFooter } from '../../../../components/keyboard';
 import { LiveMode } from '../domain/types';
 
 type LiveComposerBarProps = {
@@ -64,120 +63,118 @@ export const LiveComposerBar = ({
   const hasPrimaryLeftAction = isSell ? !isViewer : isViewer || canManageCohostRequests;
 
   return (
-    <KeyboardStickyFooter>
-      <View style={styles.container}>
-        <View style={styles.commentRow}>
-          <View style={styles.inputWrapper}>
-            <TextInput
-              value={inputText}
-              onChangeText={onChangeText}
-              onFocus={onFocusInput}
-              onBlur={onBlurInput}
-              onSubmitEditing={() => {
-                onSendComment();
-                Keyboard.dismiss();
-              }}
-              returnKeyType="done"
-              placeholder="Write comment"
-              placeholderTextColor="gray"
-              style={styles.input}
-            />
-            <TouchableOpacity
-              onPress={onSendComment}
-              style={styles.sendButton}
-              disabled={!inputText.trim()}
-              activeOpacity={0.7}
-            >
-              <SendIcon />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <View style={styles.row}>
-          <View style={styles.leftActions}>
-            <View style={styles.leftActionGroup}>
-              {isSell && !isViewer ? (
-                <View style={styles.sellHostActions}>
-                  <TouchableOpacity onPress={onOpenSales} style={styles.verticalIconButton}>
-                    <Sales />
-                    <Text style={styles.smallLabel}>Sales</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={onOpenSellBrowse}
-                    style={[styles.verticalIconButton, styles.sellHostInventory]}
-                  >
-                    <Inventory />
-                    <Text style={styles.smallLabel}>Inventory</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : !isSell && (isViewer || canManageCohostRequests) ? (
-                <TouchableOpacity
-                  onPress={isViewer ? onOpenJoinLive : onOpenLiveRequest}
-                  style={styles.iconOnlyButton}
-                >
-                  <Live />
-                </TouchableOpacity>
-              ) : null}
-
-              <TouchableOpacity
-                onPress={onToggleCommentsVisibility}
-                style={[
-                  styles.verticalIconButton,
-                  hasPrimaryLeftAction ? styles.leftCommentsSpacing : undefined,
-                ]}
-              >
-                <View style={{ opacity: commentsVisible ? 1 : 0.45 }}>
-                  <Ionicons name="chatbubble-ellipses-outline" size={30} color="#FFFFFF" />
-                </View>
-                <Text style={styles.smallLabel}>Comments</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <View style={styles.actionsSpacer} />
-
-          <View style={styles.rightActions}>
-            {isSell && isViewer ? (
-              <TouchableOpacity onPress={onOpenBrowseItems} style={styles.iconOnlyButton}>
-                <ShopIcon width={30} height={30} />
-              </TouchableOpacity>
-            ) : null}
-
-            {!isViewer ? (
-              <>
-                <TouchableOpacity
-                  onPress={() => onToggleCamera(!isCameraEnabled)}
-                  style={[styles.iconOnlyButton, styles.spacedRightIcon]}
-                >
-                  {isCameraEnabled ? (
-                    <FontAwesome name="video-camera" color="#FFFFFF" size={32} />
-                  ) : (
-                    <VideoOff />
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => onToggleMic(!isMicEnabled)}
-                  style={[styles.iconOnlyButton, styles.spacedRightIcon]}
-                >
-                  {isMicEnabled ? (
-                    <Ionicons name="mic-circle-outline" color="#FFFFFF" size={35} />
-                  ) : (
-                    <MicOff />
-                  )}
-                </TouchableOpacity>
-              </>
-            ) : null}
-
-            <TouchableOpacity
-              onPress={onOpenShare}
-              style={[styles.iconOnlyButton, styles.spacedRightIcon]}
-            >
-              <Share />
-            </TouchableOpacity>
-          </View>
+    <View style={styles.container}>
+      <View style={styles.commentRow}>
+        <View style={styles.inputWrapper}>
+          <TextInput
+            value={inputText}
+            onChangeText={onChangeText}
+            onFocus={onFocusInput}
+            onBlur={onBlurInput}
+            onSubmitEditing={() => {
+              onSendComment();
+              Keyboard.dismiss();
+            }}
+            returnKeyType="done"
+            placeholder="Write comment"
+            placeholderTextColor="gray"
+            style={styles.input}
+          />
+          <TouchableOpacity
+            onPress={onSendComment}
+            style={styles.sendButton}
+            disabled={!inputText.trim()}
+            activeOpacity={0.7}
+          >
+            <SendIcon />
+          </TouchableOpacity>
         </View>
       </View>
-    </KeyboardStickyFooter>
+
+      <View style={styles.row}>
+        <View style={styles.leftActions}>
+          <View style={styles.leftActionGroup}>
+            {isSell && !isViewer ? (
+              <View style={styles.sellHostActions}>
+                <TouchableOpacity onPress={onOpenSales} style={styles.verticalIconButton}>
+                  <Sales />
+                  <Text style={styles.smallLabel}>Sales</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={onOpenSellBrowse}
+                  style={[styles.verticalIconButton, styles.sellHostInventory]}
+                >
+                  <Inventory />
+                  <Text style={styles.smallLabel}>Inventory</Text>
+                </TouchableOpacity>
+              </View>
+            ) : !isSell && (isViewer || canManageCohostRequests) ? (
+              <TouchableOpacity
+                onPress={isViewer ? onOpenJoinLive : onOpenLiveRequest}
+                style={styles.iconOnlyButton}
+              >
+                <Live />
+              </TouchableOpacity>
+            ) : null}
+
+            <TouchableOpacity
+              onPress={onToggleCommentsVisibility}
+              style={[
+                styles.verticalIconButton,
+                hasPrimaryLeftAction ? styles.leftCommentsSpacing : undefined,
+              ]}
+            >
+              <View style={{ opacity: commentsVisible ? 1 : 0.45 }}>
+                <Ionicons name="chatbubble-ellipses-outline" size={30} color="#FFFFFF" />
+              </View>
+              <Text style={styles.smallLabel}>Comments</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.actionsSpacer} />
+
+        <View style={styles.rightActions}>
+          {isSell && isViewer ? (
+            <TouchableOpacity onPress={onOpenBrowseItems} style={styles.iconOnlyButton}>
+              <ShopIcon width={30} height={30} />
+            </TouchableOpacity>
+          ) : null}
+
+          {!isViewer ? (
+            <>
+              <TouchableOpacity
+                onPress={() => onToggleCamera(!isCameraEnabled)}
+                style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+              >
+                {isCameraEnabled ? (
+                  <FontAwesome name="video-camera" color="#FFFFFF" size={32} />
+                ) : (
+                  <VideoOff />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => onToggleMic(!isMicEnabled)}
+                style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+              >
+                {isMicEnabled ? (
+                  <Ionicons name="mic-circle-outline" color="#FFFFFF" size={35} />
+                ) : (
+                  <MicOff />
+                )}
+              </TouchableOpacity>
+            </>
+          ) : null}
+
+          <TouchableOpacity
+            onPress={onOpenShare}
+            style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+          >
+            <Share />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
   );
 };
 

@@ -77,4 +77,6 @@ export const socketEvent = {
     withDashSuffix(SOCKET_EVENTS.EMOJI_STREAM, channelName),
   streamTokenForUser: (userId?: string | null) =>
     withDashSuffix(SOCKET_EVENTS.GENERATE_STREAM_TOKEN, userId),
+  cowriesStreamForChannel: (channelName?: string | null) =>
+    withDashSuffix(SOCKET_EVENTS.COWRIES_STREAM, channelName),
 };

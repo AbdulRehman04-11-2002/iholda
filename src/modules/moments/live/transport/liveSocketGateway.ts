@@ -164,12 +164,20 @@ export const liveSocketGateway = {
     });
   },
 
+  emitCowriesStream(channelName: string, hostId: string, gift: string) {
+    socketService.emit(SOCKET_EVENTS.COWRIES_STREAM, { channel: channelName, hostId, gift });
+  },
+
   emitPlaceOrder(payload: Record<string, any>) {
     socketService.emit(SOCKET_EVENTS.PLACE_ORDER, payload);
   },
 
   onEmojiStreamForChannel(channelName: string | null | undefined, handler: EventHandler) {
     return socketService.on(socketEvent.emojiStreamForChannel(channelName), handler);
+  },
+
+  onCowriesStreamForChannel(channelName: string | null | undefined, handler: EventHandler) {
+    return socketService.on(socketEvent.cowriesStreamForChannel(channelName), handler);
   },
 
   onPlaceOrderForChannel(channelName: string | null | undefined, handler: EventHandler) {

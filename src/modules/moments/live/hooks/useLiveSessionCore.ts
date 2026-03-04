@@ -748,6 +748,20 @@ export const useLiveSessionCore = ({
       { event: SOCKET_EVENTS.GET_VIEWERS_COUNT, handler: applyViewerCountPayload },
       { event: SOCKET_EVENTS.EMOJI_STREAM, handler: handleEmojiStream },
       { event: socketEvent.emojiStreamForChannel(channelName), handler: handleEmojiStream },
+      {
+        event: socketEvent.cowriesStreamForChannel(channelName),
+        handler: (payload: any) => {
+          if (!payload?.gift || !payload?.sender) return;
+          dispatch({
+            type: 'SET_GIFT_EVENT',
+            payload: {
+              gift: payload.gift,
+              sender: { name: payload.sender.name, photo: payload.sender.photo },
+              cowriesGifted: payload.cowriesGifted ?? 0,
+            },
+          });
+        },
+      },
     ];
 
     if (capabilities.cohost) {
@@ -846,6 +860,18 @@ export const useLiveSessionCore = ({
       });
     },
     [channelName, dispatch, user?._id]
+  );
+
+  const sendGift = useCallback(
+    (gift: string) => {
+      if (!gift || !channelName) return;
+      const hostId = toIdString(
+        state.host?._id ?? state.host?.user?._id ?? state.host?.id ?? state.host?.createdBy
+      );
+      if (!hostId) return;
+      liveSocketGateway.emitCowriesStream(channelName, hostId, gift);
+    },
+    [channelName, state.host]
   );
 
   const toggleMic = useCallback(
@@ -1017,6 +1043,8 @@ export const useLiveSessionCore = ({
       sendComment,
       sendLike,
       sendEmoji,
+      sendGift,
+      clearGiftEvent: () => dispatch({ type: 'SET_GIFT_EVENT', payload: null }),
       toggleMic,
       toggleCamera,
       requestCohost,

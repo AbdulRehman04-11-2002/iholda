@@ -18,7 +18,6 @@ import { getAudioLink } from '../../modules/moments/helpers/imageHelpers';
 import type { RootState } from '../../store/store';
 import type { ReelChatThread } from '../../types/ChatTypes';
 import { useAppDispatch } from '../../hooks/useAppDispatch';
-import { useKeyboardVisible } from '../../hooks/useKeyboardVisible';
 import { SOCKET_EVENTS, socketEvent } from '../../services/socket/events';
 
 Sound.setCategory('Playback');
@@ -28,7 +27,6 @@ interface ExtendedBottomTabBarProps extends BottomTabBarProps {
 }
 
 const BottomNavigation = ({ navigation: { navigate }, state, user }: ExtendedBottomTabBarProps) => {
-  const isKeyboardVisible = useKeyboardVisible();
   const [notifCount, setNotifCount] = useState(0);
   const queryClient = useQueryClient();
   const onPressNavigate = (screen: string) => () => navigate(screen);
@@ -105,10 +103,6 @@ const BottomNavigation = ({ navigation: { navigate }, state, user }: ExtendedBot
       );
     };
   }, [user?._id]);
-
-  if (isKeyboardVisible) {
-    return null;
-  }
 
   return (
     <View className="border-t-b1 border-t-gray-200 bg-white" style={{ height: units.vh * 8 }}>

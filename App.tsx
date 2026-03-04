@@ -3,7 +3,6 @@ import React, { useEffect } from 'react';
 import { Button, LogBox, TouchableOpacity, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
 import MainNavigator from './src/navigators/MainNavigator';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
@@ -17,6 +16,7 @@ import { notificationPermission } from './src/utils/permissions';
 import { queryClient } from './src/query/queryClient';
 import { initializeStorage } from './src/storage/storage';
 import * as Sentry from '@sentry/react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 Sentry.init({
   dsn: 'https://7bc920876dda70e558e47c8b4ff758e6@o4510455042801664.ingest.de.sentry.io/4510965695316048',

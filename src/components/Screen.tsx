@@ -1,6 +1,6 @@
-import { Platform, StatusBar, View, type ViewStyle, type StyleProp } from 'react-native';
 import React from 'react';
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { Platform, StatusBar, View, type ViewStyle, type StyleProp } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type InsetMode = 'safe' | 'none';
 
@@ -21,28 +21,35 @@ export default function Screen({
   statusBarStyle?: 'dark-content' | 'light-content';
   statusBarBackgroundColor?: string;
 }) {
-  const edges: Edge[] = ['left', 'right'];
+  const insets = useSafeAreaInsets();
 
-  if (topInset === 'safe') {
-    edges.unshift('top');
-  }
-  if (bottomInset === 'safe') {
-    edges.push('bottom');
-  }
+  const paddingTop = topInset === 'safe' ? insets.top : 0;
+  const paddingBottom = bottomInset === 'safe' ? insets.bottom : 0;
 
   const resolvedStatusBarBackgroundColor =
     statusBarBackgroundColor ?? (topInset === 'none' ? 'transparent' : background);
 
   return (
-    <View style={{ flex: 1, backgroundColor: background }}>
+    <View
+      style={[
+        {
+          flex: 1,
+          backgroundColor: background,
+          paddingTop,
+          paddingBottom,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+        style,
+      ]}
+    >
       <StatusBar
         barStyle={statusBarStyle}
+        translucent
+        animated
         backgroundColor={resolvedStatusBarBackgroundColor}
-        translucent={Platform.OS === 'android' ? topInset === 'none' : undefined}
       />
-      <SafeAreaView style={[{ flex: 1, backgroundColor: background }, style]} edges={edges}>
-        {children}
-      </SafeAreaView>
+      {children}
     </View>
   );
 }

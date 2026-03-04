@@ -1,5 +1,14 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, Text, useWindowDimensions, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Image, Text, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import type { SvgProps } from 'react-native-svg';
 
 import AppleSvg from '../../../../../assets/svg/Apple.svg';
@@ -17,9 +26,11 @@ const GIFT_SVG_MAP: Record<string, GiftSvgComponent> = {
   strawberry: StrawberrySvg,
 };
 
-const ENTER_MS = 500;
-const HOLD_MS = 2200;
+const ENTER_MS = 600;
+const HOLD_MS = 2000;
 const EXIT_MS = 350;
+
+const ease = Easing.out(Easing.cubic);
 
 type Props = {
   event: LiveGiftEvent;
@@ -29,69 +40,71 @@ type Props = {
 export const GiftAnimation = ({ event, onDismiss }: Props) => {
   const { height: screenHeight } = useWindowDimensions();
 
-  const translateY = useRef(new Animated.Value(screenHeight * 0.35)).current;
-  const scale = useRef(new Animated.Value(0.25)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
-  const bannerX = useRef(new Animated.Value(-280)).current;
-  const bannerOpacity = useRef(new Animated.Value(0)).current;
+  // Gift SVG
+  const translateY = useSharedValue(screenHeight * 0.4);
+  const scale = useSharedValue(0.15);
+  const opacity = useSharedValue(0);
+
+  // Sender banner
+  const bannerX = useSharedValue(-300);
+  const bannerOpacity = useSharedValue(0);
 
   useEffect(() => {
-    translateY.setValue(screenHeight * 0.35);
-    scale.setValue(0.25);
-    opacity.setValue(0);
-    bannerX.setValue(-280);
-    bannerOpacity.setValue(0);
+    // Reset
+    translateY.value = screenHeight * 0.4;
+    scale.value = 0.15;
+    opacity.value = 0;
+    bannerX.value = -300;
+    bannerOpacity.value = 0;
 
-    const timing = (
-      value: Animated.Value,
-      toValue: number,
-      duration: number,
-      easing?: (t: number) => number
-    ) =>
-      Animated.timing(value, {
-        toValue,
-        duration,
-        easing: easing ?? Easing.linear,
-        useNativeDriver: true,
-      });
+    // Enter: rise upward + grow
+    translateY.value = withTiming(0, { duration: ENTER_MS, easing: ease });
+    scale.value = withTiming(1.35, { duration: ENTER_MS, easing: Easing.out(Easing.back(1.3)) });
+    opacity.value = withTiming(1, { duration: ENTER_MS * 0.5 });
+    bannerX.value = withTiming(0, { duration: ENTER_MS, easing: ease });
+    bannerOpacity.value = withTiming(1, { duration: ENTER_MS * 0.5 });
 
-    Animated.sequence([
-      Animated.parallel([
-        timing(translateY, 0, ENTER_MS, Easing.out(Easing.cubic)),
-        timing(scale, 1, ENTER_MS, Easing.out(Easing.back(1.2))),
-        timing(opacity, 1, ENTER_MS * 0.6),
-        timing(bannerX, 0, ENTER_MS, Easing.out(Easing.cubic)),
-        timing(bannerOpacity, 1, ENTER_MS * 0.6),
-      ]),
-      Animated.delay(HOLD_MS),
-      Animated.parallel([
-        timing(opacity, 0, EXIT_MS),
-        timing(bannerOpacity, 0, EXIT_MS),
-        timing(scale, 1.15, EXIT_MS),
-      ]),
-    ]).start(({ finished }) => {
-      if (finished) onDismiss();
-    });
+    // Hold then exit
+    opacity.value = withSequence(
+      withTiming(1, { duration: ENTER_MS * 0.5 }),
+      withDelay(HOLD_MS, withTiming(0, { duration: EXIT_MS }, finished => {
+        if (finished) runOnJS(onDismiss)();
+      }))
+    );
+    bannerOpacity.value = withSequence(
+      withTiming(1, { duration: ENTER_MS * 0.5 }),
+      withDelay(HOLD_MS, withTiming(0, { duration: EXIT_MS }))
+    );
+    scale.value = withSequence(
+      withTiming(1.35, { duration: ENTER_MS, easing: Easing.out(Easing.back(1.3)) }),
+      withDelay(HOLD_MS, withTiming(1.5, { duration: EXIT_MS }))
+    );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event]);
+
+  const giftStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }, { scale: scale.value }],
+    opacity: opacity.value,
+  }));
+
+  const bannerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: bannerX.value }],
+    opacity: bannerOpacity.value,
+  }));
 
   const GiftIcon: GiftSvgComponent = GIFT_SVG_MAP[event.gift] ?? AppleSvg;
 
   return (
     <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-      {/* Gift SVG – rises from bottom and grows */}
-      <Animated.View style={{ transform: [{ translateY }, { scale }], opacity }}>
-        <GiftIcon width={120} height={120} />
+      {/* Gift SVG – rises from bottom growing in size */}
+      <Animated.View style={giftStyle}>
+        <GiftIcon width={130} height={130} />
       </Animated.View>
 
-      {/* Sender banner – slides in from left */}
+      {/* Sender banner – slides in from the left */}
       <Animated.View
         className="absolute bottom-[140px] left-3 flex-row items-center rounded-[46px] py-1.5 px-2.5 gap-2"
-        style={{
-          transform: [{ translateX: bannerX }],
-          opacity: bannerOpacity,
-          backgroundColor: '#272727CC',
-        }}
+        style={[bannerStyle, { backgroundColor: '#272727CC' }]}
       >
         {event.sender.photo ? (
           <Image source={{ uri: event.sender.photo }} className="w-8 h-8 rounded-full" />

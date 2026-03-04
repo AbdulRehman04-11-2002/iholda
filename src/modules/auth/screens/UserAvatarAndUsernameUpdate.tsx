@@ -2,10 +2,7 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   Text,
   View,
 } from 'react-native';
@@ -27,7 +24,9 @@ import { useUploadImageMutation } from '../../../services/media/media.mutation';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
+import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import Header from '../../../components/Header/Header';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const UserAvatarAndUsernameUpdate = () => {
@@ -140,12 +139,9 @@ const UserAvatarAndUsernameUpdate = () => {
   const isLoading = uploadImage.isPending || usernameUpdate.isPending;
 
   return (
-    <Screen statusBarStyle="dark-content"><KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ flex: 1 }}
-    >
+    <Screen statusBarStyle="dark-content"><AppKeyboardAvoidView>
       <View style={{ flex: 1, backgroundColor: colors.blue, paddingHorizontal: 28 }}>
-        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+        <KeyboardAwareScrollView showsVerticalScrollIndicator={false}>
           <View style={{ marginBottom: 40 }}>
             <Header showBackIcon backIconColor="white" />
           </View>
@@ -247,11 +243,11 @@ const UserAvatarAndUsernameUpdate = () => {
 
           <View style={{ marginBottom: 40 }} />
           <Spacing />
-        </ScrollView>
+        </KeyboardAwareScrollView>
 
         <ErrorModal errorText={errorMessage ? confirmMutationErrorMessage : undefined} />
       </View>
-    </KeyboardAvoidingView></Screen>
+    </AppKeyboardAvoidView></Screen>
   );
 };
 

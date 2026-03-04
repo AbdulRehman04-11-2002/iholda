@@ -3,6 +3,7 @@ import React, { useEffect } from 'react';
 import { Button, LogBox, TouchableOpacity, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import MainNavigator from './src/navigators/MainNavigator';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
@@ -78,15 +79,17 @@ const App = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StripeProvider
-          publishableKey={
-            'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'
-          }
-          merchantIdentifier="merchant.com.ihold.user"
-          urlScheme="iholda"
-        >
-          {content}
-        </StripeProvider>
+        <KeyboardProvider>
+          <StripeProvider
+            publishableKey={
+              'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'
+            }
+            merchantIdentifier="merchant.com.ihold.user"
+            urlScheme="iholda"
+          >
+            {content}
+          </StripeProvider>
+        </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
@@ -20,6 +20,7 @@ import { toast } from 'sonner-native';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Input from '../../../components/Input';
 import { useVerifyEmailBeforeRegisterMutation } from '../../../services/auth/auth.mutation';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const SignUpScreen = ({ route }: any) => {
@@ -84,7 +85,7 @@ const SignUpScreen = ({ route }: any) => {
 
   return (
     <Screen statusBarStyle="dark-content"><View className="pt-10 bg-blue flex-1 px-7 justify-center">
-      <ScrollView
+      <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           marginTop: isSmallScreen ? verticalScale(80) : verticalScale(120),
@@ -176,7 +177,7 @@ const SignUpScreen = ({ route }: any) => {
             </View>
           </View>
         ) : null}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View></Screen>
   );
 };

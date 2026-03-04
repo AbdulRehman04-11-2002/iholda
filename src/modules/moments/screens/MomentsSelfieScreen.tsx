@@ -1,7 +1,6 @@
 import {
   ActivityIndicator,
   Image,
-  KeyboardAvoidingView,
   Platform,
   StyleSheet,
   Text,
@@ -52,19 +51,13 @@ import RNFetchBlob from 'react-native-blob-util';
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import { useCreateMetMutation } from '../../../services/moments/moments.mutation';
 import { getApiErrorMessage } from '../../../services/client/error';
+import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 type LocationAddress = {
   country: any;
   city: any;
 };
 
-const KeyboardAvoid = ({ children }: any) =>
-  Platform.OS === 'ios' ? (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      {children}
-    </KeyboardAvoidingView>
-  ) : (
-    <View className="flex-1">{children}</View>
-  );
+const KeyboardAvoid = ({ children }: any) => <AppKeyboardAvoidView>{children}</AppKeyboardAvoidView>;
 
 const MomentsSelfieScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const isFocused = useIsFocused();

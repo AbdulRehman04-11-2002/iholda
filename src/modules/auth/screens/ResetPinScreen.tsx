@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import {
   NavigationProp,
   RouteProp,
@@ -15,6 +15,7 @@ import { parseApiError } from '../../../utils/helpers';
 import { useResetPinCodeFromCodeMutation } from '../../../services/auth/auth.mutation';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const ResetPinScreen = () => {
@@ -42,9 +43,8 @@ const ResetPinScreen = () => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><KeyboardAwareScrollView>
       <View className="flex-1 bg-blue justify-center px-7">
-        {/* <KeyboardAvoidingView behavior="position"> */}
         <View style={{ gap: 50 }}>
           <View className="">
             <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>
@@ -72,10 +72,9 @@ const ResetPinScreen = () => {
           />
         </View>
 
-        {/* </KeyboardAvoidingView> */}
         <ErrorModal errorText={parseApiError(error)} />
       </View>
-    </ScrollView></Screen>
+    </KeyboardAwareScrollView></Screen>
   );
 };
 

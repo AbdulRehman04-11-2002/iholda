@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, ScrollView, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, Image, TextInput } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import Icon from 'react-native-vector-icons/Feather';
 import AntIcon from 'react-native-vector-icons/AntDesign';
@@ -49,7 +49,9 @@ import SuccessOrderModal from '../components/SuccessOrderModal';
 import { liveSocketGateway } from '../../moments/live/transport/liveSocketGateway';
 import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
-const CheckoutScreen = ({ route }) => {
+import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
+
+const CheckoutScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   // Get state from Redux
@@ -835,7 +837,7 @@ const CheckoutScreen = ({ route }) => {
           <View style={{ width: 60 }}></View>
         </View>
 
-        <ScrollView className="flex-1">
+        <KeyboardAwareScrollView className="flex-1">
           {/* Products */}
           <View className="p-4">
             {productsToShow.length > 0 ? (
@@ -974,22 +976,24 @@ const CheckoutScreen = ({ route }) => {
               </View>
             </>
           )}
-        </ScrollView>
+        </KeyboardAwareScrollView>
 
         {/* Order Button */}
         {productsToShow.length > 0 && (
-          <View className="p-4 border-t border-gray-200">
-            <TouchableOpacity
-              onPress={handleOrderNow}
-              className="bg-red-500 p-4 rounded-full"
-              disabled={isSubmitting || unavailableItems.length > 0}
-              style={{ opacity: isSubmitting || unavailableItems.length > 0 ? 0.7 : 1 }}
-            >
-              <Text className="text-white text-center font-bold">
-                {isSubmitting ? 'Processing...' : 'Order now'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <KeyboardStickyFooter>
+            <View className="p-4 border-t border-gray-200 bg-white">
+              <TouchableOpacity
+                onPress={handleOrderNow}
+                className="bg-red-500 p-4 rounded-full"
+                disabled={isSubmitting || unavailableItems.length > 0}
+                style={{ opacity: isSubmitting || unavailableItems.length > 0 ? 0.7 : 1 }}
+              >
+                <Text className="text-white text-center font-bold">
+                  {isSubmitting ? 'Processing...' : 'Order now'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </KeyboardStickyFooter>
         )}
       </View>
     </Screen>
@@ -997,7 +1001,7 @@ const CheckoutScreen = ({ route }) => {
 };
 
 // Simple RadioButton component
-const RadioButton = ({ selected, onSelect }) => (
+const RadioButton = ({ selected, onSelect }: { selected: boolean; onSelect: () => void }) => (
   <TouchableOpacity onPress={onSelect}>
     <View className={`w-5 h-5 rounded-full border-2 border-gray-400 justify-center items-center`}>
       {selected && <View className="w-3 h-3 rounded-full bg-black" />}

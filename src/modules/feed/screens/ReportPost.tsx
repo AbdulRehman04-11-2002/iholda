@@ -2,13 +2,14 @@ import React from 'react';
 import Header from '../../../components/Header/Header';
 import { CustomReferenceButton } from '../../../modules/requestReference/components/CustomReferenceButton';
 import { useMemo, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { RadioButton } from 'react-native-radio-buttons-group';
 import { height } from '../../../utils/helpers';
 import Icons from '../../../components/Icons';
 import Button from '../../../components/Button';
 import { toast } from 'sonner-native';
 import { useReportPostMutation } from '../../../services/feed/feed.mutation';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 export default function ReportPost({ navigation, route }: any) {
@@ -81,7 +82,7 @@ export default function ReportPost({ navigation, route }: any) {
   };
 
   return (
-    <Screen statusBarStyle="dark-content"><ScrollView
+    <Screen statusBarStyle="dark-content"><KeyboardAwareScrollView
       contentContainerStyle={{ flexGrow: 1, backgroundColor: 'white' }}
       showsVerticalScrollIndicator={false}
     >
@@ -145,6 +146,6 @@ export default function ReportPost({ navigation, route }: any) {
           </View>
         </View>
       </View>
-    </ScrollView></Screen>
+    </KeyboardAwareScrollView></Screen>
   );
 }

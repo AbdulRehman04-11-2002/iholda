@@ -1,25 +1,18 @@
 import React, { useState } from 'react';
-import {
-  View,
-  TextInput,
-  TouchableOpacity,
-  Image,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Video, { ResizeMode } from 'react-native-video'; // Assuming you use react-native-video for video handling
 import Input from '../../../components/Input';
 import { getVideoLink, getImageLink } from '../../moments/helpers/imageHelpers';
 import Icons from '../../../components/Icons';
+import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
 import { CustomReferenceButton } from '../../requestReference/components/CustomReferenceButton';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useEditPostCaptionMutation } from '../../../services/feed/feed.mutation';
 import Screen from '../../../components/Screen';
 
-const EditPostCaptionScreen = ({ route }) => {
+const EditPostCaptionScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const editPostCaptionMutation = useEditPostCaptionMutation();
   const { postData } = route.params;
@@ -45,7 +38,7 @@ const EditPostCaptionScreen = ({ route }) => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content"><ScrollView className="flex-1 bg-black" contentContainerStyle={{ flexGrow: 1 }}>
+    <Screen statusBarStyle="dark-content"><KeyboardAwareScrollView className="flex-1 bg-black">
       <TouchableOpacity className="absolute top-4 left-4 z-50" onPress={() => navigation.goBack()}>
         <Icons.ArrowLeftIcon color={'white'} />
       </TouchableOpacity>
@@ -65,20 +58,24 @@ const EditPostCaptionScreen = ({ route }) => {
             resizeMode="cover"
           />
         )}
-        <Input
-          value={caption}
-          onChangeText={setCaption}
-          placeholder="Write your post caption here"
-          placeholderTextColor={'white'}
-          customInputClass="absolute bottom-0 left-0 right-0 m-3 bg-black rounded-[15px] py-4 px-5"
-        />
+        <KeyboardStickyFooter style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+          <View className="m-3">
+            <Input
+              value={caption}
+              onChangeText={setCaption}
+              placeholder="Write your post caption here"
+              placeholderTextColor={'white'}
+              customInputClass="bg-black rounded-[15px] py-4 px-5"
+            />
+          </View>
+        </KeyboardStickyFooter>
       </View>
       <CustomReferenceButton
         customContainerClass="my-5 bg-white border-0 w-52 self-center"
         title="Save"
         onPress={handleSavePress}
       />
-    </ScrollView></Screen>
+    </KeyboardAwareScrollView></Screen>
   );
 };
 

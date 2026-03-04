@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { NavigationProp, useNavigation, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { text } from '../../../theme/text';
 import { getHitSlop, verticalScale } from '../../../utils/helpers';
@@ -62,15 +63,15 @@ const ConfirmOtpScreen = ({ route }: any) => {
   const confirmMutationErrorMessage =
     errorMessage === 'OTP not found' ? 'Invalid OTP' : errorMessage;
 
-  const formatTime = time => {
+  const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60000);
-    const seconds = ((time % 60000) / 1000).toFixed(0);
+    const seconds = Math.floor((time % 60000) / 1000);
     return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
   };
 
   return (
     <Screen statusBarStyle="dark-content"><View className="flex-1 bg-blue justify-center" style={{ paddingHorizontal: 10 }}>
-      <ScrollView
+      <KeyboardAwareScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ marginTop: verticalScale(120) }}
@@ -126,7 +127,7 @@ const ConfirmOtpScreen = ({ route }: any) => {
           disabled={isLoading || otp.length !== 6}
           customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
         />
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <ErrorModal errorText={confirmMutationErrorMessage} />
     </View></Screen>
   );

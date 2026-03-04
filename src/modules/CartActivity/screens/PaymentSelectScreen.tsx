@@ -49,11 +49,10 @@ const PaymentMethodScreen = () => {
                 onPress={() => {
                   setSelectedMethod(method.id);
                   dispatch(setPaymentMethod(method.id));
-                  // Only navigate if it's "friend_pay" or other screens that need navigation
                   if (method.id === 'friend_pay') {
                     navigation.navigate('friend_pay');
                   } else {
-                    // For other methods, just update the state without navigating away
+                    navigation.goBack();
                   }
                 }}
               >

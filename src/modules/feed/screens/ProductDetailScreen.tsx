@@ -27,7 +27,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { addToCart, addToLiveCart } from '../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
-import CartBagIcon from '../../../components/CartBagIcon';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 import Screen from '../../../components/Screen';
@@ -54,6 +53,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import { profileKeys } from '../../../services/profile/profile.keys';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import CartBagIcon from '../../../components/CartBagIcon';
 
 interface Variant {
   _id: string;
@@ -172,7 +172,8 @@ const ProductDetailScreen = ({ route }: any) => {
       100,
       Math.max(0, Number(selectedVariant?.discount?.discount ?? 0))
     );
-    const isProductDiscount = discountType === 'product-discount' && basePrice > 0 && discountPercent > 0;
+    const isProductDiscount =
+      discountType === 'product-discount' && basePrice > 0 && discountPercent > 0;
     const effectivePrice = isProductDiscount
       ? Math.max(0, basePrice - (basePrice * discountPercent) / 100)
       : basePrice;
@@ -183,7 +184,12 @@ const ProductDetailScreen = ({ route }: any) => {
       formattedBasePrice: formatAmount(basePrice, 'USD'),
       formattedEffectivePrice: formatAmount(effectivePrice, 'USD'),
     };
-  }, [formatAmount, selectedVariant?.discount?.discount, selectedVariant?.discount?.discountType, selectedVariant?.price]);
+  }, [
+    formatAmount,
+    selectedVariant?.discount?.discount,
+    selectedVariant?.discount?.discountType,
+    selectedVariant?.price,
+  ]);
 
   const handleOrderNow = () => {
     if (!selectedVariant) {
@@ -568,7 +574,9 @@ const ProductDetailScreen = ({ route }: any) => {
   const isCupMeasurement = React.useMemo(() => {
     const unit = productData?.product?.measurementTypeUnit?.toLowerCase() || '';
     if (unit.includes('cup')) return true;
-    return productData?.variants?.some((v: Variant) => v.size?.toLowerCase().includes('cup')) ?? false;
+    return (
+      productData?.variants?.some((v: Variant) => v.size?.toLowerCase().includes('cup')) ?? false
+    );
   }, [productData?.product?.measurementTypeUnit, productData?.variants]);
 
   const getCupInfo = (size: string) => {
@@ -816,16 +824,14 @@ const ProductDetailScreen = ({ route }: any) => {
                 resizeMode="cover"
               />
             </TouchableOpacity>
-            <View
-              className="absolute flex-row space-x-2 z-10"
-              style={{ top: top + 8, left: 0, right: 0 }}
-            >
-              <View className="flex-row justify-between w-full px-4">
+            <View style={[styles.imageHeader, { top: top + 8 }]}>
+              <View style={styles.imageHeaderRow}>
                 <TouchableOpacity
                   onPress={handleBackPress}
-                  className="rounded-full p-1 bg-gray-500 opacity-80"
+                  activeOpacity={0.85}
+                  style={styles.headerCloseButton}
                 >
-                  <AntIcon name="close" size={35} color={'white'} />
+                  <AntIcon name="close" size={28} color="#ffffff" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
@@ -840,28 +846,29 @@ const ProductDetailScreen = ({ route }: any) => {
 
                     navigation.navigate('ShopActivity');
                   }}
-                  className="rounded-full"
+                  activeOpacity={0.85}
+                  style={styles.headerCartButton}
                 >
                   <CartBagIcon count={isSellLive ? sellLiveCartCount : undefined} />
                 </TouchableOpacity>
               </View>
             </View>
-            <View className="absolute right-4 bottom-4 items-center gap-3 z-10">
-              <View className="items-center">
+            <View style={styles.floatingActionColumn}>
+              <View style={styles.floatingActionItem}>
                 <TouchableOpacity
                   onPress={openShareUsersModal}
-                  className="rounded-full p-3 bg-black/50"
                   activeOpacity={0.8}
+                  style={styles.floatingActionButton}
                 >
                   <AntIcon name="sharealt" size={20} color="#ffffff" />
                 </TouchableOpacity>
-                <Text className="text-white text-xs mt-1">{shareCount}</Text>
+                <Text style={styles.floatingActionCount}>{shareCount}</Text>
               </View>
-              <View className="items-center">
+              <View style={styles.floatingActionItemSpaced}>
                 <TouchableOpacity
                   onPress={handleHeaderBookmark}
-                  className="rounded-full p-3 bg-black/50"
                   activeOpacity={0.8}
+                  style={styles.floatingActionButton}
                 >
                   <FontAwesome
                     name={isProductBookmarked ? 'bookmark' : 'bookmark-o'}
@@ -869,7 +876,7 @@ const ProductDetailScreen = ({ route }: any) => {
                     color={'#ffffff'}
                   />
                 </TouchableOpacity>
-                <Text className="text-white text-xs mt-1">{bookmarkCount}</Text>
+                <Text style={styles.floatingActionCount}>{bookmarkCount}</Text>
               </View>
             </View>
           </View>
@@ -1227,6 +1234,91 @@ const ProductDetailScreen = ({ route }: any) => {
 export default ProductDetailScreen;
 
 const styles = StyleSheet.create({
+  imageHeader: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    zIndex: 10,
+  },
+  imageHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 19,
+  },
+  headerCloseButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  headerCartButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  headerCartIconWrapper: {
+    width: 20,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCartCount: {
+    position: 'absolute',
+    top: 8,
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 14,
+    letterSpacing: 1,
+  },
+  floatingActionColumn: {
+    position: 'absolute',
+    right: 18,
+    bottom: 34,
+    zIndex: 10,
+    alignItems: 'center',
+  },
+  floatingActionItem: {
+    alignItems: 'center',
+  },
+  floatingActionItemSpaced: {
+    alignItems: 'center',
+    marginTop: 14,
+  },
+  floatingActionButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.47)',
+    shadowColor: '#000000',
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    elevation: 2,
+  },
+  floatingActionCount: {
+    marginTop: 4,
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: '700',
+    textShadowColor: 'rgba(0, 0, 0, 0.46)',
+    textShadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    textShadowRadius: 4.5,
+  },
   shareModal: {
     justifyContent: 'flex-end',
     margin: 0,

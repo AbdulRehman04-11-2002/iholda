@@ -14,7 +14,14 @@ import Community from './containers/Community';
 
 type ProfileStackParamList = {
   Profile: undefined;
-  OtherUserProfile: undefined;
+  OtherUserProfile:
+    | {
+        profileUserId?: string;
+        initialTab?: 'profile' | 'chat';
+        chatThreadId?: string;
+      }
+    | undefined;
+  SlideRecord: undefined;
   Followers: undefined;
   Meetups: undefined;
   Verification: undefined;

@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import React, { useState, useEffect, useRef } from 'react';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
@@ -25,6 +24,10 @@ interface Props {
   description: string;
   otherUser?: any;
   lastcp?: string;
+  contentMinHeight?: number;
+  scrollEnabled?: boolean;
+  onInnerScrollStateChange?: (atTop: boolean) => void;
+  onRequestExpandHeader?: () => void;
 }
 
 const Profile = ({
@@ -36,10 +39,18 @@ const Profile = ({
   description,
   otherUser,
   lastcp,
+  contentMinHeight,
+  scrollEnabled = true,
+  onInnerScrollStateChange,
+  onRequestExpandHeader,
 }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const { user } = useSelector(userSelector);
   const isFocused = useIsFocused();
+  const dragStartOffsetRef = useRef(0);
+
+  const TOP_THRESHOLD = 2;
+  const PULL_THRESHOLD = -8;
 
   const postsQuery = useUserPostsInfiniteQuery(metsUserId, activeIndex === 0);
   const momentsQuery = useUserMomentsGroupedInfiniteQuery(metsUserId, activeIndex === 1);
@@ -140,14 +151,35 @@ const Profile = ({
     }
   };
 
+  const handleInnerScrollBeginDrag = (event: any) => {
+    dragStartOffsetRef.current = event.nativeEvent.contentOffset.y;
+  };
+
+  const handleInnerScroll = (event: any) => {
+    const offsetY = event.nativeEvent.contentOffset.y;
+    onInnerScrollStateChange?.(offsetY <= TOP_THRESHOLD);
+
+    if (scrollEnabled && dragStartOffsetRef.current <= TOP_THRESHOLD && offsetY < PULL_THRESHOLD) {
+      onRequestExpandHeader?.();
+    }
+  };
+
   return (
-    <Animated.FlatList
+    <FlatList
       key={activeIndex === 2 ? 'single-column' : 'three-columns'}
       numColumns={activeIndex === 2 ? 1 : 3}
       windowSize={3}
       initialNumToRender={5}
       maxToRenderPerBatch={5}
       className={'flex-1 z-40 bg-white'}
+      contentContainerStyle={{
+        flexGrow: 1,
+        minHeight: contentMinHeight,
+      }}
+      scrollEnabled={scrollEnabled}
+      onScroll={handleInnerScroll}
+      onScrollBeginDrag={handleInnerScrollBeginDrag}
+      scrollEventThrottle={16}
       data={displayData}
       onEndReached={handleLoadMore}
       onEndReachedThreshold={0.5}
@@ -179,7 +211,7 @@ const Profile = ({
       renderItem={({ item, index }) => (
         <ProfilePostItem
           activeIndex={activeIndex}
-          user={!otherUser ? user : { _id: metsUserId }}
+          user={!otherUser ? user ?? null : { _id: metsUserId }}
           item={item}
           index={index}
           userName={activeIndex === 2 ? userName : undefined}

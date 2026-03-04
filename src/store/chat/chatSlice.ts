@@ -115,17 +115,25 @@ const chatSlice = createSlice({
       })
       .addCase(fetchChats.fulfilled, (state, action) => {
         state.isLoading = false;
-        const sortedChats = action.payload.data.slice().sort((a, b) => {
+        const mergedChats =
+          action.meta.arg > 1
+            ? [...state.chats.data, ...action.payload.data].filter(
+                (chat, index, array) => array.findIndex(item => item._id === chat._id) === index
+              )
+            : action.payload.data.slice();
+        const sortedChats = mergedChats.slice().sort((a, b) => {
           const bTime = b.chat.updatedAt ?? b.chat.createdAt ?? '';
           const aTime = a.chat.updatedAt ?? a.chat.createdAt ?? '';
           return new Date(bTime).valueOf() - new Date(aTime).valueOf();
         });
-        state.chats.data = [...sortedChats];
+        state.chats.data = sortedChats;
+        state.chats.currentPage = action.meta.arg;
         state.chats.totalPages = action.payload.pagination.totalPages;
       })
       .addCase(fetchMessages.fulfilled, (state, action) => {
         state.isLoading = false;
         state.messages.data = [...state.messages.data, ...action.payload.data];
+        state.messages.currentPage = action.meta.arg.page;
         state.messages.totalPages = action.payload.pagination.totalPages;
       })
       .addCase(fetchChats.rejected, (state, action) => {

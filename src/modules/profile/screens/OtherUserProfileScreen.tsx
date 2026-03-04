@@ -1,83 +1,148 @@
-import { useEffect, useRef, useState } from 'react';
-import { Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Animated, {
   SlideInLeft,
   SlideInRight,
   SlideOutLeft,
   SlideOutRight,
   runOnJS,
-  useAnimatedScrollHandler,
-  useSharedValue,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useDispatch, useSelector } from 'react-redux';
-import { userSelector } from '../../../store/auth/userSelectors';
-
-import ProfileHeader from '../components/ProfileHeader';
-import Community from '../containers/Community';
-import Profile from '../containers/Profile';
-import Shared from '../containers/Shared';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
-import { Slide } from '../containers/Slide';
+import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
+import CustomHeader from '../../../components/Header/CustomHeader';
 import Icons from '../../../components/Icons';
+import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
+import { SearchingSvg } from '../../../components/Loader';
+import Screen from '../../../components/Screen';
+import { useAppDispatch } from '../../../hooks/useAppDispatch';
+import { useUserProfileQuery } from '../../../services/profile/profile.query';
+import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
+import type { RootState } from '../../../store/store';
 import {
+  setOtherUserProfileId,
   setRecordButtonFalse,
   setRecordButtonVisible,
   setReelSelectedUserId,
 } from '../../../store/uiSlice';
-import { fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
-import CustomHeader from '../../../components/Header/CustomHeader';
-import { useUserProfileQuery } from '../../../services/profile/profile.query';
+import { units } from '../../../utils/helpers';
 import InlineVoiceRecorder from '../components/InlineVoiceRecorder';
-import { SearchingSvg } from '../../../components/Loader';
-import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
-import Screen from '../../../components/Screen';
+import ProfileHeader from '../components/ProfileHeader';
+import Profile from '../containers/Profile';
+import { Slide } from '../containers/Slide';
+import { useCollapsibleProfileLayout } from '../hooks/useCollapsibleProfileLayout';
 
 const SWIPE_TAB_THRESHOLD = 48;
 const SWIPE_ENABLED_TABS = [0, 2];
 const TAB_TRANSITION_DURATION = 220;
+const COLLAPSED_HEADER_HEIGHT = units.vh * 16 + 16;
+const RECORDER_CONTROLS_HEIGHT = 120;
+const HEADER_COLLAPSE_DISTANCE = units.vh * 40;
 
-const OtherUserProfileScreen = () => {
-  const navigation = useNavigation();
-  const { width: screenWidth } = useWindowDimensions();
-  const { isRecordButtonVisible, otherUserProfileId } = useSelector(state => ({
+type OtherUserProfileRouteParams = {
+  profileUserId?: string;
+  initialTab?: 'profile' | 'chat';
+  chatThreadId?: string;
+};
+
+const OtherUserProfileScreen = ({ route }: { route?: { params?: OtherUserProfileRouteParams } }) => {
+  const navigation: any = useNavigation();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { isRecordButtonVisible, otherUserProfileId } = useSelector((state: RootState) => ({
     isRecordButtonVisible: state.ui.isRecordButtonVisible,
     otherUserProfileId: state.ui.otherUserProfileId,
   }));
-  const activeY = useSharedValue(0);
   const { top } = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [tabTransitionDirection, setTabTransitionDirection] = useState<1 | -1>(1);
   const [hasAnimatedTabTransition, setHasAnimatedTabTransition] = useState(false);
   const [isInlineVoiceRecorderVisible, setIsInlineVoiceRecorderVisible] = useState(false);
-  const flatListRef = useRef(null);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
-  console.log(otherUserProfileId, 'otherUserProfileId');
-  const userQuery = useUserProfileQuery(otherUserProfileId);
+  const routeProfileUserId = route?.params?.profileUserId;
+  const routeInitialTab = route?.params?.initialTab;
+  const chatThreadId = route?.params?.chatThreadId;
+  const resolvedProfileUserId = routeProfileUserId ?? otherUserProfileId ?? undefined;
+  const requestedInitialTab = routeProfileUserId ? routeInitialTab : undefined;
+  const activeChatThreadId = routeProfileUserId ? chatThreadId : undefined;
+  const userQuery = useUserProfileQuery(resolvedProfileUserId);
   const data = userQuery.data;
+  const avatarUri =
+    typeof data?.data?.user?.photo === 'string'
+      ? data?.data?.user?.photo
+      : data?.data?.user?.photo?.mediaId ?? '';
   const userNotFound = (userQuery.error as any)?.response?.status === 404;
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
+  const shouldShowRecorderControls = Boolean(
+    data && !userNotFound && !data?.data?.user?.deactivated && index === 2
+  );
+  const tabContentMinHeight = Math.max(
+    screenHeight -
+      COLLAPSED_HEADER_HEIGHT -
+      (shouldShowRecorderControls ? RECORDER_CONTROLS_HEIGHT : 0),
+    units.vh * 24
+  );
+  const {
+    activeY,
+    contentGesture,
+    isHeaderCollapsed,
+    requestHeaderExpand,
+    resetLayout,
+    setInnerAtTopState,
+  } = useCollapsibleProfileLayout({
+    collapseDistance: HEADER_COLLAPSE_DISTANCE,
+    transitionDuration: TAB_TRANSITION_DURATION,
+  });
+  const innerScrollEnabled = isHeaderCollapsed;
 
   useEffect(() => {
-    if (isFocused) userQuery.refetch();
-  }, [isFocused]);
+    if (routeProfileUserId) {
+      dispatch(setOtherUserProfileId(routeProfileUserId));
+    }
+  }, [dispatch, routeProfileUserId]);
 
   useEffect(() => {
-    if (data?.data?.user) dispatch(setReelSelectedUserId(data.data.user));
-  }, [data?.data?.user?._id]);
+    setHasAnimatedTabTransition(false);
+    setTabTransitionDirection(1);
+    setIndex(requestedInitialTab === 'chat' ? 2 : 0);
+    setIsInlineVoiceRecorderVisible(false);
+    resetLayout();
+  }, [requestedInitialTab, resetLayout, resolvedProfileUserId]);
 
   useEffect(() => {
+    if (isFocused && resolvedProfileUserId) {
+      userQuery.refetch();
+    }
+  }, [isFocused, resolvedProfileUserId, userQuery.refetch]);
+
+  useEffect(() => {
+    if (data?.data?.user?._id && data?.data?.user?.userName) {
+      dispatch(
+        setReelSelectedUserId({
+          _id: data.data.user._id,
+          userName: data.data.user.userName,
+          photo: avatarUri || undefined,
+        })
+      );
+    }
+  }, [avatarUri, data?.data?.user?._id, data?.data?.user?.userName, dispatch]);
+
+  useEffect(() => {
+    setInnerAtTopState(true);
     if (index === 2) {
       dispatch(resetPagination('messages'));
       dispatch(setRecordButtonVisible(true));
+      if (resolvedProfileUserId) {
+        dispatch(fetchMessages({ userId: resolvedProfileUserId, page: 1 }));
+      }
     } else {
       dispatch(setRecordButtonFalse());
       setIsInlineVoiceRecorderVisible(false);
     }
-  }, [index]);
+  }, [dispatch, index, resolvedProfileUserId, setInnerAtTopState]);
 
   useEffect(() => {
     if (!isRecordButtonVisible) {
@@ -85,27 +150,29 @@ const OtherUserProfileScreen = () => {
     }
   }, [isRecordButtonVisible]);
 
-  const { user } = useSelector(userSelector);
+  useEffect(() => {
+    return () => {
+      dispatch(setRecordButtonFalse());
+    };
+  }, [dispatch]);
 
-  const { navigate }: any = useNavigation();
   const invitedBy = data?.data?.user?.invitedBy;
   const username = data?.data?.user?.userName;
-  const avatar = data?.data?.user?.photo;
-  const dateString: any = data?.data?.user?.dateJoined;
-  const date = new Date(dateString);
-  const formattedDate = date.toLocaleString('default', {
-    month: 'long',
-    year: 'numeric',
-  });
-  const joinedMonthAndYear = formattedDate;
-
-  useEffect(() => {
-    const payload = { userId: otherUserProfileId, page: 1 };
-    dispatch(fetchMessages(payload));
-  }, [dispatch, isRecordButtonVisible, otherUserProfileId]);
+  const dateString = data?.data?.user?.dateJoined;
+  const joinedMonthAndYear =
+    dateString && !Number.isNaN(new Date(dateString).valueOf())
+      ? new Date(dateString).toLocaleString('default', {
+          month: 'long',
+          year: 'numeric',
+        })
+      : '';
 
   const setActiveTab = (nextIndex: number) => {
-    if (data?.data?.user?.deactivated || nextIndex === index) {
+    if (nextIndex === index) {
+      return;
+    }
+
+    if (data?.data?.user?.deactivated && nextIndex !== 0) {
       return;
     }
 
@@ -146,23 +213,29 @@ const OtherUserProfileScreen = () => {
     .onEnd(event => {
       runOnJS(handleHorizontalSwipe)(event.translationX);
     });
+  const combinedContentGesture = Gesture.Simultaneous(tabSwipeGesture, contentGesture);
 
-  const scrollHandler = useAnimatedScrollHandler(event => {
-    activeY.value = event.contentOffset.y <= 0 ? 0 : event.contentOffset.y;
-  });
-
-  console.log(data?.data, 'data?.data');
-
-  const RenderedComponent = data?.data?.user?.deactivated
-    ? [
-        <View key="deactivated" className="flex-1 items-center justify-center mt-28">
+  const renderedComponent = data?.data?.user?.deactivated
+    ? (
+        <View key="deactivated" className="flex-1 items-center justify-center px-6">
           <Icon name="account-cancel" size={55} color="gray" />
-          <Text className="text-base text-center w-full mt-2 font-Regular">
+          <Text className="mt-2 w-full text-center text-base font-Regular">
             This user has deactivated their account.
           </Text>
-        </View>,
-      ]
-    : [
+        </View>
+      )
+    : index === 2 ? (
+        <Slide
+          key={2}
+          variant="thread"
+          username={username}
+          reelId={activeChatThreadId}
+          contentMinHeight={tabContentMinHeight}
+          scrollEnabled={innerScrollEnabled}
+          onInnerScrollStateChange={setInnerAtTopState}
+          onRequestExpandHeader={requestHeaderExpand}
+        />
+      ) : (
         <Profile
           otherUser={data?.data?.user}
           userName={username}
@@ -170,29 +243,19 @@ const OtherUserProfileScreen = () => {
           followers={
             data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
           }
-          cp={data?.data?.user?.cp ? data?.data?.user?.cp : '0'}
+          cp={String(data?.data?.user?.cp ?? '0')}
           metPeople={
             data?.data?.user?.metPeopleCount ? data?.data?.user?.metPeopleCount?.toString() : '0'
           }
           key={0}
-          metsUserId={otherUserProfileId}
-          lastcp={data?.data?.user?.lastCp ? data?.data?.user?.lastCp : '0'}
-        />,
-        <Community
-          otherUser={data?.data?.user}
-          cp={data?.data?.user?.cp}
-          lastcp={data?.data?.user?.lastCp}
-          key={1}
-        />,
-        // <Shared
-        //   userId={data?.data?.user?._id ?? ''}
-        //   userName={data?.data?.user?.userName ?? ''}
-        //   otherUserAvatar={data?.data?.user?.photo?.mediaId}
-        //   loginUserId={user?._id ?? ''}
-        //   key={2}
-        // />,
-        <Slide key={2} otherProfile={true} username={username} />,
-      ]?.[index] || null;
+          metsUserId={resolvedProfileUserId}
+          lastcp={String(data?.data?.user?.lastCp ?? '0')}
+          contentMinHeight={tabContentMinHeight}
+          scrollEnabled={innerScrollEnabled}
+          onInnerScrollStateChange={setInnerAtTopState}
+          onRequestExpandHeader={requestHeaderExpand}
+        />
+      );
 
   const contentEntering = !hasAnimatedTabTransition
     ? undefined
@@ -213,67 +276,50 @@ const OtherUserProfileScreen = () => {
       statusBarBackgroundColor="transparent"
     >
       {userNotFound ? (
-        <View className="flex-1 mx-6 my-3">
+        <View className="mx-6 my-3 flex-1">
           <CustomHeader showBackIcon useSafeTopInset />
-          <View className="flex-1 items-center justify-center mx-5">
-            <NoItemsFoundSvg
-              width={stateIllustrationWidth}
-              label="User not found or deleted profile"
-            />
+          <View className="mx-5 flex-1 items-center justify-center">
+            <NoItemsFoundSvg width={stateIllustrationWidth} label="User not found or deleted profile" />
           </View>
         </View>
       ) : data ? (
-        <GestureDetector gesture={tabSwipeGesture}>
-          <Animated.FlatList
-            ref={flatListRef}
-            numColumns={3}
-            data={[RenderedComponent]}
-            extraData={index}
-            onScroll={scrollHandler}
-            stickyHeaderIndices={[0]}
-            ListFooterComponent={<View className="h-10" />}
-            nestedScrollEnabled={false}
-            className={'flex-1'}
-            renderItem={() => (
-              <Animated.View
-                key={`other-user-profile-tab-${index}`}
-                className="flex-1"
-                entering={contentEntering}
-                exiting={contentExiting}
-              >
-                {RenderedComponent}
-              </Animated.View>
-            )}
-            ListHeaderComponent={
-              <ProfileHeader
-                flatListRef={flatListRef}
-                navigation={navigation}
-                navigate={navigation.push}
-                user={data?.data?.user}
-                top={top}
-                avatar={avatar ?? ''}
-                activeY={activeY}
-                username={username ?? ''}
-                activeIndex={index}
-                key={'profileHeader'}
-                invitedBy={invitedBy}
-                isCurrentUser={false}
-                hederThumbnail={avatar ?? ''}
-                monthAndYear={joinedMonthAndYear}
-                onPressTabItem={onPressTabItem}
-                otherUserProfile={true}
-                isFollowed={data?.data?.isFollowing}
-              />
-            }
+        <View className="flex-1 bg-white">
+          <ProfileHeader
+            onRevealHeader={requestHeaderExpand}
+            navigation={navigation}
+            navigate={navigation.push}
+            user={data?.data?.user}
+            top={top}
+            avatar={avatarUri}
+            activeY={activeY}
+            username={username ?? ''}
+            activeIndex={index}
+            invitedBy={invitedBy}
+            isCurrentUser={false}
+            hederThumbnail={avatarUri}
+            monthAndYear={joinedMonthAndYear}
+            onPressTabItem={onPressTabItem}
+            otherUserProfile={true}
+            isFollowed={Boolean(data?.data?.isFollowing)}
           />
-        </GestureDetector>
+          <GestureDetector gesture={combinedContentGesture}>
+            <Animated.View
+              key={`other-user-profile-tab-${index}`}
+              style={{ flex: 1, minHeight: tabContentMinHeight }}
+              entering={contentEntering}
+              exiting={contentExiting}
+            >
+              {renderedComponent}
+            </Animated.View>
+          </GestureDetector>
+        </View>
       ) : (
         <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
           {userQuery.isError ? (
             <View className="items-center px-5">
               <NoItemsFoundSvg width={stateIllustrationWidth} label="Unable to load profile" />
               <TouchableOpacity
-                className="mt-5 px-4 py-2 bg-gray-200 rounded-full"
+                className="mt-5 rounded-full bg-gray-200 px-4 py-2"
                 onPress={() => userQuery.refetch()}
               >
                 <Text>Retry</Text>
@@ -284,33 +330,36 @@ const OtherUserProfileScreen = () => {
           )}
         </View>
       )}
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderWidth: 0.8,
-          borderColor: '#DDDDDD',
-        }}
-      >
-        {isInlineVoiceRecorderVisible ? (
-          <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
-        ) : (
-          <View className="flex-row items-center">
-            <TouchableOpacity
-              className="w-[75px] h-[75px] bg-transparent border-4 border-black rounded-full flex items-center justify-center"
-              onPress={() => navigation.navigate('SlideRecord')}
-            >
-              <View className="w-9 h-9 bg-red-500 rounded-full" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              className="w-[75px] h-[75px] bg-transparent border-2 border-black rounded-full flex items-center justify-center ml-4"
-              onPress={() => setIsInlineVoiceRecorderVisible(true)}
-            >
-              <Icons.CircleMicrophoneIcon color="#000" />
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+      {shouldShowRecorderControls && (
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderTopWidth: 0.8,
+            borderColor: '#DDDDDD',
+            minHeight: RECORDER_CONTROLS_HEIGHT,
+          }}
+        >
+          {isInlineVoiceRecorderVisible ? (
+            <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
+          ) : (
+            <View className="flex-row items-center py-3">
+              <TouchableOpacity
+                className="h-[75px] w-[75px] items-center justify-center rounded-full border-4 border-black bg-transparent"
+                onPress={() => navigation.navigate('SlideRecord')}
+              >
+                <View className="h-9 w-9 rounded-full bg-red-500" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="ml-4 h-[75px] w-[75px] items-center justify-center rounded-full border-2 border-black bg-transparent"
+                onPress={() => setIsInlineVoiceRecorderVisible(true)}
+              >
+                <Icons.CircleMicrophoneIcon color="#000" />
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      )}
     </Screen>
   );
 };

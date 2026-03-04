@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
-import { units, width } from '../../../utils/helpers';
+import { units } from '../../../utils/helpers';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../../store/store';
 
@@ -35,7 +35,7 @@ const ProfileTabItem = ({ title, isActive, onPressTabItem, unreadCount }: Profil
       })}>
       {title}
     </Text>
-    {unreadCount > 0 && (
+    {typeof unreadCount === 'number' && unreadCount > 0 && (
       <View className="absolute w-4 h-4 bg-[#fe0001] justify-center items-center rounded-full right-5 top-4">
         <Text className="text-white text-[8px]">{unreadCount > 9 ? '9+' : unreadCount}</Text>
       </View>
@@ -68,7 +68,7 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
       />
     )} */}
       <ProfileTabItem
-        title={isCurrentUser ? 'Messages' : 'Chat'}
+        title={isCurrentUser ? 'Chats' : 'Chat'}
         isActive={activeIndex === 2}
         onPressTabItem={onPressTabItem(2)}
         unreadCount={isCurrentUser ? totalUnread : undefined}

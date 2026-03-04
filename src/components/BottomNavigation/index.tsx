@@ -24,18 +24,11 @@ Sound.setCategory('Playback');
 
 interface ExtendedBottomTabBarProps extends BottomTabBarProps {
   user?: User;
-  isRecordButtonVisible: boolean;
 }
 
-const BottomNavigation = ({
-  navigation: { navigate },
-  state,
-  user,
-  isRecordButtonVisible,
-}: ExtendedBottomTabBarProps) => {
+const BottomNavigation = ({ navigation: { navigate }, state, user }: ExtendedBottomTabBarProps) => {
   const [notifCount, setNotifCount] = useState(0);
   const queryClient = useQueryClient();
-  const activeTabRouteName = state?.routes?.[state.index]?.name;
   const onPressNavigate = (screen: string) => () => navigate(screen);
   const dispatch = useAppDispatch();
   const { bottom } = useSafeAreaInsets();
@@ -110,10 +103,6 @@ const BottomNavigation = ({
       );
     };
   }, [user?._id]);
-
-  if (activeTabRouteName === 'ProfileStack' && isRecordButtonVisible) {
-    return null;
-  }
 
   return (
     <View className="border-t-b1 border-t-gray-200 bg-white" style={{ height: units.vh * 8 }}>

@@ -33,7 +33,7 @@ type Props = {
   isAgent?: boolean;
   navigate: any;
   navigation: any;
-  flatListRef: any;
+  onRevealHeader: () => void;
   otherUserProfile?: any;
   isFollowed: boolean;
   top?: number;
@@ -52,7 +52,7 @@ const ProfileHeader = ({
   user,
   isAgent = false,
   navigation,
-  flatListRef,
+  onRevealHeader,
   otherUserProfile,
   isFollowed,
   top,
@@ -87,7 +87,7 @@ const ProfileHeader = ({
   }));
 
   const renderReferenceUsers = () => {
-    return user?.basicVerification?.referenceUsers.map((referenceUser: any, index: number) => (
+    return (user?.basicVerification?.referenceUsers ?? []).map((referenceUser: any, index: number) => (
       <TouchableOpacity
         key={index}
         className={'rounded-full border-[3px] border-white bg-gray-400 justify-center'}
@@ -102,7 +102,7 @@ const ProfileHeader = ({
       </TouchableOpacity>
     ));
   };
-  console.log(avatar, 'hederThumbnail');
+
   return (
     <>
       <Animated.View
@@ -160,7 +160,7 @@ const ProfileHeader = ({
               onPress={() => {
                 const isCurrentUser = isMe(invitedByUser?._id ?? '');
                 if (!isCurrentUser) {
-                  dispatch(setOtherUserProfileId(invitedByUser?._id));
+                  dispatch(setOtherUserProfileId(invitedByUser?._id ?? null));
                 }
                 navigation?.navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
               }}
@@ -185,9 +185,7 @@ const ProfileHeader = ({
         <ScrolledHeader
           avatar={avatar}
           activeY={activeY}
-          scrollToTop={() => {
-            flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-          }}
+          scrollToTop={onRevealHeader}
           username={username}
           otherUser={user}
           isCurrentUser={isCurrentUser}

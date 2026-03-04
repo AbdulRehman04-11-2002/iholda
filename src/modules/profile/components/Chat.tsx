@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, ActivityIndicator, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, Image, ActivityIndicator, StyleSheet, FlatList } from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,6 +8,7 @@ import socketService from '../../../services/client/Socket';
 import { addMessage, resetUnreadMessages } from '../../../store/chat/chatSlice';
 import dayjs from 'dayjs';
 import { progressState } from '../../../store/chat/chatProgressSlice';
+import { addToCart } from '../../../store/shopping/shoppingslice';
 import CircularProgress from 'react-native-circular-progress-indicator';
 import { toast } from 'sonner-native';
 import type { RootState } from '../../../store/store';
@@ -19,6 +20,10 @@ import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 type Props = {
   reelId?: string;
   userName?: string;
+  contentMinHeight?: number;
+  scrollEnabled?: boolean;
+  onInnerScrollStateChange?: (atTop: boolean) => void;
+  onRequestExpandHeader?: () => void;
 };
 
 const formatMessageTime = (message: ReelMessage) => {
@@ -29,7 +34,18 @@ const formatMessageTime = (message: ReelMessage) => {
   return '00:00';
 };
 
-const Chat = React.memo(({ reelId, userName }: Props) => {
+const TOP_THRESHOLD = 2;
+const PULL_THRESHOLD = -8;
+
+const Chat = React.memo(
+  ({
+    reelId,
+    userName,
+    contentMinHeight,
+    scrollEnabled = true,
+    onInnerScrollStateChange,
+    onRequestExpandHeader,
+  }: Props) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const { messages, isLoading } = useSelector((state: RootState) => state.chat);
@@ -41,6 +57,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
   const [activeVoiceNoteId, setActiveVoiceNoteId] = useState<string | null>(null);
   const { formatAmount } = useCurrencyDisplay();
   const chatProgress = useSelector((state: any) => state.chatProgress);
+  const dragStartOffsetRef = useRef(0);
 
   const resolveImageValue = useCallback((imageField: any): string | undefined => {
     if (!imageField) return undefined;
@@ -210,7 +227,7 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  onPress={() => handleAddToCartProduct(product, v0)} // pass v0 if you want exact variant
+                  onPress={() => handleAddToCartProduct(product)}
                   className="mt-2 bg-[#ECE9F9] py-1.5 rounded-md"
                 >
                   <Text className="text-[11px] text-center text-black">Add to cart</Text>
@@ -306,32 +323,69 @@ const Chat = React.memo(({ reelId, userName }: Props) => {
     ]
   );
 
+  const handleMessageListScrollBeginDrag = useCallback((event: any) => {
+    dragStartOffsetRef.current = event.nativeEvent.contentOffset.y;
+  }, []);
+
+  const handleMessageListScroll = useCallback(
+    (event: any) => {
+      const offsetY = event.nativeEvent.contentOffset.y;
+      onInnerScrollStateChange?.(offsetY <= TOP_THRESHOLD);
+
+      if (scrollEnabled && dragStartOffsetRef.current <= TOP_THRESHOLD && offsetY < PULL_THRESHOLD) {
+        onRequestExpandHeader?.();
+      }
+    },
+    [onInnerScrollStateChange, onRequestExpandHeader, scrollEnabled]
+  );
+
+  const renderFlatListItem = useCallback(
+    ({ item, index }: { item: ReelMessage; index: number }) => (
+      <View
+        className={
+          item?.messageType === 'voice_note'
+            ? 'w-full my-3'
+            : item?.messageType === 'product'
+            ? 'w-full h-[280px] my-4'
+            : 'w-full h-48 my-8'
+        }
+        key={item?._id ?? index}
+      >
+        {renderMessageItem({ item })}
+      </View>
+    ),
+    [renderMessageItem]
+  );
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, contentMinHeight ? { minHeight: contentMinHeight } : null]}>
       <View style={styles.messagesContainer}>
         {isLoading ? (
-          <ActivityIndicator size="large" color="black" style={{ marginTop: '30%' }} />
-        ) : reversedMessages.length > 0 ? (
-          reversedMessages.map((el: ReelMessage, i: number) => (
-            <View
-              className={
-                el?.messageType === 'voice_note'
-                  ? 'w-full my-3'
-                  : el?.messageType === 'product'
-                  ? 'w-full h-[280px] my-4'
-                  : 'w-full h-48 my-8'
-              }
-              key={el?._id ?? i}
-            >
-              {renderMessageItem({ item: el })}
-            </View>
-          ))
-        ) : (
           <View className="flex-1 items-center justify-center">
-            <Text className="mt-[40%] text-xs text-[#656464]">
-              You and {userName ? userName : 'User2'} haven't shared anything yet.
-            </Text>
+            <ActivityIndicator size="large" color="black" />
           </View>
+        ) : (
+          <FlatList
+            style={styles.messagesContainer}
+            contentContainerStyle={{
+              flexGrow: 1,
+              minHeight: contentMinHeight,
+            }}
+            data={reversedMessages}
+            keyExtractor={(item, index) => item?._id ?? String(index)}
+            renderItem={renderFlatListItem}
+            ListEmptyComponent={
+              <View className="flex-1 items-center justify-center">
+                <Text className="text-xs text-[#656464]">
+                  You and {userName ? userName : 'User2'} haven't shared anything yet.
+                </Text>
+              </View>
+            }
+            scrollEnabled={scrollEnabled}
+            onScroll={handleMessageListScroll}
+            onScrollBeginDrag={handleMessageListScrollBeginDrag}
+            scrollEventThrottle={16}
+          />
         )}
       </View>
 

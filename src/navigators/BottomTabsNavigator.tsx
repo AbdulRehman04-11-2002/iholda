@@ -26,7 +26,6 @@ const commonOptions: BottomTabNavigationOptions = {
 
 function BottomTabsNavigator() {
   const { user } = useSelector(userSelector);
-  const isRecordButtonVisible = useSelector(state => state.ui.isRecordButtonVisible);
   const { channelName, isDeepLink, streamType } = useSelector((state: any) => state.goLive);
   const dispatch = useDispatch();
   let navigation: any = useNavigation();
@@ -73,9 +72,7 @@ function BottomTabsNavigator() {
     <>
       <Tab.Navigator
         screenOptions={commonOptions}
-        tabBar={props => (
-          <BottomNavigation user={user} isRecordButtonVisible={isRecordButtonVisible} {...props} />
-        )}
+        tabBar={props => <BottomNavigation user={user} {...props} />}
       >
         <Tab.Screen name="FeedStack" component={FeedStackNavigator} />
         <Tab.Screen name="FeedMomentsSearch" component={FeedMomentsSearchScreen} />

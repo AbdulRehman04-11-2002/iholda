@@ -26,6 +26,10 @@ const GIFT_SVG_MAP: Record<string, GiftSvgComponent> = {
   strawberry: StrawberrySvg,
 };
 
+const GIFT_ICON_OFFSETS: Record<string, { x: number; y: number }> = {
+  apple: { x: 9, y: -6 },
+};
+
 const ENTER_MS = 600;
 const HOLD_MS = 2000;
 const EXIT_MS = 350;
@@ -67,9 +71,12 @@ export const GiftAnimation = ({ event, onDismiss }: Props) => {
     // Hold then exit
     opacity.value = withSequence(
       withTiming(1, { duration: ENTER_MS * 0.5 }),
-      withDelay(HOLD_MS, withTiming(0, { duration: EXIT_MS }, finished => {
-        if (finished) runOnJS(onDismiss)();
-      }))
+      withDelay(
+        HOLD_MS,
+        withTiming(0, { duration: EXIT_MS }, finished => {
+          if (finished) runOnJS(onDismiss)();
+        })
+      )
     );
     bannerOpacity.value = withSequence(
       withTiming(1, { duration: ENTER_MS * 0.5 }),
@@ -79,7 +86,7 @@ export const GiftAnimation = ({ event, onDismiss }: Props) => {
       withTiming(1.35, { duration: ENTER_MS, easing: Easing.out(Easing.back(1.3)) }),
       withDelay(HOLD_MS, withTiming(1.5, { duration: EXIT_MS }))
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event]);
 
   const giftStyle = useAnimatedStyle(() => ({
@@ -93,12 +100,19 @@ export const GiftAnimation = ({ event, onDismiss }: Props) => {
   }));
 
   const GiftIcon: GiftSvgComponent = GIFT_SVG_MAP[event.gift] ?? AppleSvg;
+  const iconOffset = GIFT_ICON_OFFSETS[event.gift] ?? { x: 0, y: 0 };
 
   return (
     <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
       {/* Gift SVG – rises from bottom growing in size */}
       <Animated.View style={giftStyle}>
-        <GiftIcon width={130} height={130} />
+        <View style={{ width: 130, height: 130, alignItems: 'center', justifyContent: 'center' }}>
+          <GiftIcon
+            width={130}
+            height={130}
+            style={{ transform: [{ translateX: iconOffset.x }, { translateY: iconOffset.y }] }}
+          />
+        </View>
       </Animated.View>
 
       {/* Sender banner – slides in from the left */}

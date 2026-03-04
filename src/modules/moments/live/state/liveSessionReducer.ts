@@ -1,4 +1,4 @@
-import { LiveMode, LiveSessionRuntimeState } from '../domain/types';
+import { LiveGiftEvent, LiveMode, LiveSessionRuntimeState } from '../domain/types';
 
 export type LiveSessionAction =
   | { type: 'PATCH'; payload: Partial<LiveSessionRuntimeState> }
@@ -19,7 +19,8 @@ export type LiveSessionAction =
   | {
       type: 'SET_ORDER_EVENT';
       payload: { type: 'placed' | 'updated' | 'cancelled'; payload: any } | null;
-    };
+    }
+  | { type: 'SET_GIFT_EVENT'; payload: LiveGiftEvent | null };
 
 const initialModalState: LiveSessionRuntimeState['modals'] = {
   liveRequest: false,
@@ -33,6 +34,7 @@ const initialModalState: LiveSessionRuntimeState['modals'] = {
   sellBrowse: false,
   foodProduct: false,
   removeGuest: false,
+  gift: false,
 };
 
 export const createLiveSessionInitialState = (
@@ -76,6 +78,7 @@ export const createLiveSessionInitialState = (
   streamViewers: [],
   emojiEvents: [],
   orderEvent: null,
+  giftEvent: null,
 
   menus: [],
   highlightMenuId: null,
@@ -214,6 +217,12 @@ export const liveSessionReducer = (
       return {
         ...state,
         orderEvent: action.payload,
+      };
+
+    case 'SET_GIFT_EVENT':
+      return {
+        ...state,
+        giftEvent: action.payload,
       };
 
     default:

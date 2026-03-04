@@ -37,6 +37,12 @@ export type LiveOrderEvent = {
   payload: any;
 };
 
+export type LiveGiftEvent = {
+  gift: string;
+  sender: { name: string; photo: string };
+  cowriesGifted: number;
+};
+
 export type LiveModalState = {
   liveRequest: boolean;
   share: boolean;
@@ -49,6 +55,7 @@ export type LiveModalState = {
   sellBrowse: boolean;
   foodProduct: boolean;
   removeGuest: boolean;
+  gift: boolean;
 };
 
 export type LiveSessionRuntimeState = {
@@ -87,6 +94,7 @@ export type LiveSessionRuntimeState = {
   streamViewers: any[];
   emojiEvents: LiveEmojiEvent[];
   orderEvent: LiveOrderEvent | null;
+  giftEvent: LiveGiftEvent | null;
 
   menus: any[];
   highlightMenuId: string | null;

@@ -19,6 +19,7 @@ import { SellLiveShell } from '../components/mode/SellLiveShell';
 import { SharedLiveModals } from '../components/modals/SharedLiveModals';
 import { CasualLiveModals } from '../components/modals/CasualLiveModals';
 import { SellLiveModals } from '../components/modals/SellLiveModals';
+import { GiftAnimation } from '../components/GiftAnimation';
 import Screen from '../../../../components/Screen';
 
 const toIdString = (value: any): string => {
@@ -186,6 +187,7 @@ const UnifiedLiveScreenContent = ({
             onSendComment={actions.sendComment}
             onToggleCommentsVisibility={() => setCommentsVisible(value => !value)}
             onOpenShare={() => actions.setModal('share', true)}
+            onOpenGift={mode === 'casual' ? () => actions.setModal('gift', true) : undefined}
             onToggleMic={actions.toggleMic}
             onToggleCamera={actions.toggleCamera}
             onOpenJoinLive={() => actions.setModal('joinLive', true)}
@@ -267,6 +269,10 @@ const UnifiedLiveScreenContent = ({
                 onDeclineInvite={cohostControls.declineInvite}
                 onCloseRemoveGuest={() => actions.setModal('removeGuest', false)}
                 onConfirmRemoveGuest={() => cohostControls.removeCohost(removeGuestId)}
+                giftVisible={state.modals.gift}
+                onCloseGift={() => actions.setModal('gift', false)}
+                cowrieBalance={user?.cowries ?? 0}
+                onSendGift={actions.sendGift}
               />
             ) : null}
 
@@ -290,6 +296,10 @@ const UnifiedLiveScreenContent = ({
           </>
         }
       />
+
+      {!state.isViewer && state.giftEvent ? (
+        <GiftAnimation event={state.giftEvent} onDismiss={actions.clearGiftEvent} />
+      ) : null}
     </Screen>
   );
 };

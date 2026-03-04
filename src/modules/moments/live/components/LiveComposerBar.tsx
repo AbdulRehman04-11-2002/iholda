@@ -11,6 +11,7 @@ import MicOff from '../../../../../assets/svg/Mic.svg';
 import Sales from '../../../../../assets/svg/Sales.svg';
 import SendIcon from '../../../../../assets/svg/sendIcon.svg';
 import Share from '../../../../../assets/svg/Share.svg';
+import Gift from '../../../../../assets/svg/Gift.svg';
 
 import { LiveMode } from '../domain/types';
 
@@ -35,6 +36,7 @@ type LiveComposerBarProps = {
   onOpenBrowseItems: () => void;
   onOpenSellBrowse: () => void;
   onOpenSales: () => void;
+  onOpenGift?: () => void;
 };
 
 export const LiveComposerBar = ({
@@ -58,6 +60,7 @@ export const LiveComposerBar = ({
   onOpenBrowseItems,
   onOpenSellBrowse,
   onOpenSales,
+  onOpenGift,
 }: LiveComposerBarProps) => {
   const isSell = mode === 'sell';
   const hasPrimaryLeftAction = isSell ? !isViewer : isViewer || canManageCohostRequests;
@@ -164,6 +167,15 @@ export const LiveComposerBar = ({
                 )}
               </TouchableOpacity>
             </>
+          ) : null}
+
+          {!isSell && isViewer && onOpenGift ? (
+            <TouchableOpacity
+              onPress={onOpenGift}
+              style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+            >
+              <Gift width={30} height={30} />
+            </TouchableOpacity>
           ) : null}
 
           <TouchableOpacity

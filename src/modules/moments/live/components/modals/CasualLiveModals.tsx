@@ -5,6 +5,7 @@ import HostModal from '../../../components/HostModal';
 import GoliveModal from '../../../components/GoliveModal';
 import RequestSentModal from '../../../components/RequestSentModal';
 import InviteCohostModal from '../../../components/InviteCohostModal';
+import { GiftModal } from './GiftModal';
 
 type CasualLiveModalsProps = {
   liveRequestVisible: boolean;
@@ -31,6 +32,11 @@ type CasualLiveModalsProps = {
   onDeclineInvite: () => void;
   onCloseRemoveGuest: () => void;
   onConfirmRemoveGuest: () => void;
+  giftVisible: boolean;
+  onCloseGift: () => void;
+  cowrieBalance?: number;
+  onSendGift?: (gift: string) => void;
+  onRecharge?: () => void;
 };
 
 export const CasualLiveModals = ({
@@ -58,6 +64,11 @@ export const CasualLiveModals = ({
   onDeclineInvite,
   onCloseRemoveGuest,
   onConfirmRemoveGuest,
+  giftVisible,
+  onCloseGift,
+  cowrieBalance = 0,
+  onSendGift,
+  onRecharge,
 }: CasualLiveModalsProps) => {
   return (
     <>
@@ -113,6 +124,14 @@ export const CasualLiveModals = ({
         buttonText1="Remove"
         onPressButton={onCloseRemoveGuest}
         onPressButton1={onConfirmRemoveGuest}
+      />
+
+      <GiftModal
+        visible={giftVisible}
+        onClose={onCloseGift}
+        balance={cowrieBalance}
+        onSend={gift => onSendGift?.(gift.id)}
+        onRecharge={onRecharge}
       />
     </>
   );

@@ -309,37 +309,80 @@ const CheckoutScreen = ({ route }: any) => {
     }
   };
 
-  const handleBookmark = async (productId: any) => {
+  const isExistingBookmarkMessage = (message?: unknown) =>
+    typeof message === 'string' && message.toLowerCase().includes('bookmark already exist');
+
+  const removeItemAfterSavingForLater = (item: any, index: number) => {
+    if (useDirectPurchaseMode) {
+      dispatch(removeDirectPurchaseItem(index));
+      if (directPurchaseItems.length <= 1) {
+        navigation.goBack();
+      }
+      return;
+    }
+
+    dispatch(
+      isSellLiveCheckout
+        ? removeFromLiveCart({
+            productId: item._id,
+            variantId: item.variantId,
+          })
+        : removeFromCart({
+            productId: item._id,
+            variantId: item.variantId,
+          })
+    );
+
+    if (selectedCartItems.length <= 1) {
+      navigation.goBack();
+    }
+  };
+
+  const handleBookmark = async (item: any, index: number) => {
+    if (!item?._id || !item?.variantId) {
+      toast.error('Unable to save this item for later');
+      return;
+    }
+
     try {
       const response: any = await addBookmarkMutation.mutateAsync({
-        entity: productId,
+        entity: item.variantId,
         entityType: 'product',
       });
 
       const ok =
         response?.status === true || response?.success === true || response?.statusCode === 200;
+      const responseMessage =
+        typeof response?.message === 'string'
+          ? response.message
+          : typeof response?.msg === 'string'
+          ? response.msg
+          : '';
+      const isExistingBookmark = isExistingBookmarkMessage(responseMessage);
 
-      if (ok) {
-        // Bookmark was created successfully
+      if (ok || isExistingBookmark) {
+        removeItemAfterSavingForLater(item, index);
         toast.success('Item saved for later');
       } else {
-        // Handle existing bookmark or other error
-        // If it's just an existing bookmark, we can show a milder message
-        if (response.message === 'Bookmark Already Exist') {
-          toast.info('This item is already saved');
-        } else {
-          toast.error(
-            typeof response?.message === 'string' && response.message.trim().length
-              ? response.message
-              : typeof response?.msg === 'string' && response.msg.trim().length
-              ? response.msg
-              : 'Failed to save item for later'
-          );
-        }
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : typeof response?.msg === 'string' && response.msg.trim().length
+            ? response.msg
+            : 'Failed to save item for later'
+        );
       }
     } catch (error) {
+      const errorMessage = getApiErrorMessage(error);
+
+      if (isExistingBookmarkMessage(errorMessage)) {
+        removeItemAfterSavingForLater(item, index);
+        toast.success('Item saved for later');
+        return;
+      }
+
       console.error('Error saving bookmark:', error);
-      toast.error(getApiErrorMessage(error));
+      toast.error(errorMessage);
     }
   };
 
@@ -699,7 +742,7 @@ const CheckoutScreen = ({ route }: any) => {
         {/* Quantity controls */}
         <View className="flex-row justify-between items-center mt-1">
           <TouchableOpacity
-            onPress={() => handleBookmark(item?.variantId)}
+            onPress={() => handleBookmark(item, index)}
             className="p-1 px-2 rounded-full border-[1px] border-black self-start bg-white"
           >
             <View>

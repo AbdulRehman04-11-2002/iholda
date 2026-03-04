@@ -336,35 +336,37 @@ const OtherUserProfileScreen = ({
           )}
         </View>
       )}
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderTopWidth: 0.8,
-          backgroundColor: 'white',
-          borderColor: '#DDDDDD',
-          minHeight: RECORDER_CONTROLS_HEIGHT,
-        }}
-      >
-        {isInlineVoiceRecorderVisible ? (
-          <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
-        ) : (
-          <View className="flex-row items-center py-3">
-            <TouchableOpacity
-              className="h-[75px] w-[75px] items-center justify-center rounded-full border-4 border-black bg-transparent"
-              onPress={() => navigation.navigate('SlideRecord')}
-            >
-              <View className="h-9 w-9 rounded-full bg-red-500" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              className="ml-4 h-[75px] w-[75px] items-center justify-center rounded-full border-2 border-black bg-transparent"
-              onPress={() => setIsInlineVoiceRecorderVisible(true)}
-            >
-              <Icons.CircleMicrophoneIcon color="#000" />
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+      {shouldShowRecorderControls && (
+        <View
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderTopWidth: 0.8,
+            backgroundColor: 'white',
+            borderColor: '#DDDDDD',
+            minHeight: RECORDER_CONTROLS_HEIGHT,
+          }}
+        >
+          {isInlineVoiceRecorderVisible ? (
+            <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
+          ) : (
+            <View className="flex-row items-center py-3">
+              <TouchableOpacity
+                className="h-[75px] w-[75px] items-center justify-center rounded-full border-4 border-black bg-transparent"
+                onPress={() => navigation.navigate('SlideRecord')}
+              >
+                <View className="h-9 w-9 rounded-full bg-red-500" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="ml-4 h-[75px] w-[75px] items-center justify-center rounded-full border-2 border-black bg-transparent"
+                onPress={() => setIsInlineVoiceRecorderVisible(true)}
+              >
+                <Icons.CircleMicrophoneIcon color="#000" />
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      )}
     </Screen>
   );
 };

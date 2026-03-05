@@ -176,7 +176,9 @@ const ProductDetailScreen = ({ route }: any) => {
       Math.max(0, Number(selectedVariant?.discount?.discount ?? 0))
     );
     const isProductDiscount =
-      discountType === 'product-discount' && basePrice > 0 && discountPercent > 0;
+      (discountType === 'product-discount' || discountType === 'livestream-discount') &&
+      basePrice > 0 &&
+      discountPercent > 0;
     const effectivePrice = isProductDiscount
       ? Math.max(0, basePrice - (basePrice * discountPercent) / 100)
       : basePrice;

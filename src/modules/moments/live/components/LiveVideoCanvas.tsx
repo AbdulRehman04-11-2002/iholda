@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { RtcSurfaceView } from 'react-native-agora';
 
 import { LiveRemoteUser } from '../domain/types';
@@ -18,6 +19,7 @@ type LiveVideoCanvasProps = {
   cohosts: any[];
   userId?: string;
   onDoubleTap?: () => void;
+  onFlipCamera?: () => void;
   onSelectRemoteUser: (remote: LiveRemoteUser | null) => void;
   onPromptRemoveGuest: (guest: any) => void;
 };
@@ -51,6 +53,7 @@ export const LiveVideoCanvas = ({
   cohosts,
   userId,
   onDoubleTap,
+  onFlipCamera,
   onSelectRemoteUser,
   onPromptRemoveGuest,
 }: LiveVideoCanvasProps) => {
@@ -314,6 +317,26 @@ export const LiveVideoCanvas = ({
             }}
           />
         </View>
+      ) : null}
+
+      {!isViewer && isCameraEnabled && onFlipCamera ? (
+        <TouchableOpacity
+          onPress={onFlipCamera}
+          activeOpacity={0.75}
+          style={{
+            position: 'absolute',
+            bottom: 160,
+            right: 14,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            backgroundColor: 'rgba(0,0,0,0.45)',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <MaterialIcons name="flip-camera-ios" color="#fff" size={26} />
+        </TouchableOpacity>
       ) : null}
     </View>
   );

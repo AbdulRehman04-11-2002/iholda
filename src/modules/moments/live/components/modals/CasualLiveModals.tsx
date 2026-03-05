@@ -36,7 +36,7 @@ type CasualLiveModalsProps = {
   onCloseGift: () => void;
   cowrieBalance?: number;
   onSendGift?: (gift: string) => void;
-  onRecharge?: () => void;
+  onRecharge?: (pkg: { cowries: number; price: string }) => void;
 };
 
 export const CasualLiveModals = ({

@@ -9,6 +9,7 @@ import KiwiSvg from '../../../../../../assets/svg/Kiwi.svg';
 import StrawberrySvg from '../../../../../../assets/svg/Strawberry.svg';
 import CowriesSvg from '../../../../../../assets/svg/Cowries.svg';
 import type { SvgProps } from 'react-native-svg';
+import { RechargeModal } from './RechargeModal';
 
 type GiftSvgComponent = React.FC<SvgProps>;
 
@@ -40,8 +41,8 @@ type GiftModalProps = {
   balance?: number;
   /** Triggered on successful send */
   onSend?: (gift: GiftItem) => void;
-  /** Triggered when viewer taps Recharge */
-  onRecharge?: () => void;
+  /** Triggered when viewer confirms a recharge package */
+  onRecharge?: (pkg: { cowries: number; price: string }) => void;
 };
 
 // ---------------------------------------------------------------------------
@@ -95,6 +96,9 @@ export const GiftModal = ({
 }: GiftModalProps) => {
   const { width: screenWidth } = useWindowDimensions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [rechargeVisible, setRechargeVisible] = useState(false);
+  // Flag so onModalHide knows to open recharge instead of just cleaning up
+  const [pendingRecharge, setPendingRecharge] = useState(false);
 
   const selectedGift = useMemo(
     () => GIFT_ITEMS.find(g => g.id === selectedId) ?? null,
@@ -121,6 +125,18 @@ export const GiftModal = ({
     onClose();
   }, [onClose]);
 
+  const handleOpenRecharge = useCallback(() => {
+    setPendingRecharge(true);
+    onClose(); // hide gift modal first; recharge opens in onModalHide
+  }, [onClose]);
+
+  const handleGiftModalHide = useCallback(() => {
+    if (pendingRecharge) {
+      setPendingRecharge(false);
+      setRechargeVisible(true);
+    }
+  }, [pendingRecharge]);
+
   const renderItem = useCallback(
     ({ item }: { item: GiftItem }) => (
       <GiftCard
@@ -134,12 +150,14 @@ export const GiftModal = ({
   );
 
   return (
+    <>
     <Modal
       isVisible={visible}
       onBackdropPress={handleClose}
       onBackButtonPress={handleClose}
       swipeDirection="down"
       onSwipeComplete={handleClose}
+      onModalHide={handleGiftModalHide}
       style={{ justifyContent: 'flex-end', margin: 0 }}
       backdropOpacity={0.6}
       propagateSwipe
@@ -179,7 +197,7 @@ export const GiftModal = ({
             <Text className="text-[#FFA500] text-[13px] font-semibold">Balance: </Text>
             <Text className="text-white text-[13px] flex-1">{balance} Cowries</Text>
             <TouchableOpacity
-              onPress={onRecharge}
+              onPress={handleOpenRecharge}
               activeOpacity={0.8}
               className="flex-row items-center bg-[#2A2A2A] rounded-lg px-2.5 py-1.5 gap-1"
             >
@@ -202,5 +220,13 @@ export const GiftModal = ({
 
       </View>
     </Modal>
+
+    <RechargeModal
+      visible={rechargeVisible}
+      balance={balance}
+      onClose={() => setRechargeVisible(false)}
+      onRecharge={onRecharge}
+    />
+    </>
   );
 };

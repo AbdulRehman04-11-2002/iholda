@@ -8,6 +8,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import { store } from './src/store/store';
 import { StripeProvider } from '@stripe/stripe-react-native';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
@@ -62,15 +63,17 @@ const App = () => {
   const content = (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <View style={{ flex: 1 }}>
-          <CustomErrorModal
-            errorText="Please check your internet connection and try again."
-            visible={networkErrorVisible}
-            onClose={checkNetworkStatus}
-            buttonTitle="Try Again"
-          />
-          <MainNavigator />
-        </View>
+        <BottomSheetModalProvider>
+          <View style={{ flex: 1 }}>
+            <CustomErrorModal
+              errorText="Please check your internet connection and try again."
+              visible={networkErrorVisible}
+              onClose={checkNetworkStatus}
+              buttonTitle="Try Again"
+            />
+            <MainNavigator />
+          </View>
+        </BottomSheetModalProvider>
       </QueryClientProvider>
       <Toaster richColors />
     </Provider>

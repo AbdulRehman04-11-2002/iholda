@@ -101,3 +101,9 @@ local.properties
 # =========================
 *.tsbuildinfo
 .eslintcache
+
+# =========================
+# Local Agent Workspace
+# =========================
+.agents/
+skills-lock.json

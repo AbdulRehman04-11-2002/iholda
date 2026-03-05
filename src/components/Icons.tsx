@@ -1046,7 +1046,7 @@ export const BottomNavigationIcons: {
   FeedMomentsSearch: () => <SearchIcon color={colors.smokeGray} />,
   ActivityStack: () => <ActivityStackIcon color={colors.smokeGray} />,
   ProfileStack: props => (
-    <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-saffron">
+    <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-smokeGray">
       <ProfileAvatar user={props?.user} />
     </View>
   ),

@@ -70,6 +70,12 @@ const userSlice = createSlice({
 
       return state;
     },
+    patchUser: (state, action: PayloadAction<Partial<User>>) => {
+      if (state.user) {
+        state.user = { ...state.user, ...action.payload };
+      }
+    },
+
     setFcmToken: (state, action: PayloadAction<string>) => {
       console.log(action.payload, 'fcmToken redux');
       state.fcmToken = action.payload;
@@ -92,6 +98,7 @@ export const {
   setUserImageAndUsername,
   setTokensAndQueryId,
   setEmailData,
+  patchUser,
   setFcmToken,
   resetToken,
 } = userSlice.actions;

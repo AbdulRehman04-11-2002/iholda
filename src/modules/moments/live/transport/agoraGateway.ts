@@ -30,6 +30,7 @@ export type AgoraGateway = {
   setBroadcasterRole: () => void;
   setMicEnabled: (enabled: boolean) => void;
   setCameraEnabled: (enabled: boolean) => void;
+  flipCamera: () => void;
   destroy: () => void;
 };
 
@@ -160,6 +161,11 @@ export const createAgoraGateway = (): AgoraGateway => {
       try {
         engine?.enableLocalVideo(enabled);
         engine?.muteLocalVideoStream(!enabled);
+      } catch {}
+    },
+    flipCamera: () => {
+      try {
+        engine?.switchCamera();
       } catch {}
     },
     destroy,

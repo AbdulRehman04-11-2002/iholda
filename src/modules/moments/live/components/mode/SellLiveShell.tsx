@@ -67,36 +67,61 @@ export const SellLiveShell = ({
       item: any;
       index: number;
       displaying?: boolean;
-    }) => (
-      <TouchableOpacity
-        key={`${item?._id ?? index}`}
-        onPress={() => handlePressItem(item)}
-        style={{
-          width: 96,
-          height: 150,
-          borderRadius: 8,
-          borderWidth: displaying ? 4 : 1,
-          borderColor: displaying ? '#00A423' : '#ffffff',
-          marginBottom: displaying ? 6 : 18,
-          overflow: 'hidden',
-          backgroundColor: '#000',
-        }}
-      >
-        <Image source={{ uri: getItemImage(item) }} style={{ width: '100%', height: '100%' }} />
-        <Text
+    }) => {
+      const discount = item?.variants?.[0]?.discount;
+      const isLiveDiscount = discount?.discountType === 'livestream-discount';
+      const discountPercent = isLiveDiscount ? Number(discount?.discount ?? 0) : 0;
+
+      return (
+        <TouchableOpacity
+          key={`${item?._id ?? index}`}
+          onPress={() => handlePressItem(item)}
           style={{
-            position: 'absolute',
-            top: '50%',
-            alignSelf: 'center',
-            color: '#fff',
-            fontSize: 14,
-            fontWeight: '700',
+            width: 96,
+            height: 150,
+            borderRadius: 8,
+            borderWidth: displaying ? 4 : 1,
+            borderColor: displaying ? '#00A423' : '#ffffff',
+            marginBottom: displaying ? 6 : 18,
+            overflow: 'hidden',
+            backgroundColor: '#000',
           }}
         >
-          {`00${index + 1}`}
-        </Text>
-      </TouchableOpacity>
-    ),
+          <Image source={{ uri: getItemImage(item) }} style={{ width: '100%', height: '100%' }} />
+          <Text
+            style={{
+              position: 'absolute',
+              top: '50%',
+              alignSelf: 'center',
+              color: '#fff',
+              fontSize: 14,
+              fontWeight: '700',
+            }}
+          >
+            {`00${index + 1}`}
+          </Text>
+
+          {isLiveDiscount && discountPercent > 0 ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: 6,
+                left: 0,
+                backgroundColor: '#E53935',
+                paddingHorizontal: 5,
+                paddingVertical: 2,
+                borderTopRightRadius: 4,
+                borderBottomRightRadius: 4,
+              }}
+            >
+              <Text style={{ color: '#fff', fontSize: 9, fontWeight: '700' }}>
+                {discountPercent}% OFF
+              </Text>
+            </View>
+          ) : null}
+        </TouchableOpacity>
+      );
+    },
     [handlePressItem]
   );
 

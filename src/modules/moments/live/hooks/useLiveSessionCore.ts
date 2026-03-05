@@ -9,6 +9,7 @@ import {
 } from '../../../../services/golive/golive.mutation';
 import { socketEvent, SOCKET_EVENTS } from '../../../../services/socket/events';
 import { userSelector } from '../../../../store/auth/userSelectors';
+import { patchUser } from '../../../../store/auth/userSlice';
 import { setClearSendRequestList, setStreamToken } from '../../../../store/golive';
 import { RootState } from '../../../../store/store';
 import { createAgoraGateway } from '../transport/agoraGateway';
@@ -760,6 +761,9 @@ export const useLiveSessionCore = ({
               cowriesGifted: payload.cowriesGifted ?? 0,
             },
           });
+          if (typeof payload.sender.newCowriesBalance === 'number') {
+            reduxDispatch(patchUser({ cowries: payload.sender.newCowriesBalance }));
+          }
         },
       },
     ];
@@ -889,6 +893,10 @@ export const useLiveSessionCore = ({
     },
     [dispatch]
   );
+
+  const flipCamera = useCallback(() => {
+    agoraGatewayRef.current.flipCamera();
+  }, []);
 
   const requestCohost = useCallback(() => {
     if (!capabilities.cohost || !channelName || !user?._id) return;
@@ -1044,6 +1052,7 @@ export const useLiveSessionCore = ({
       sendLike,
       sendEmoji,
       sendGift,
+      flipCamera,
       clearGiftEvent: () => dispatch({ type: 'SET_GIFT_EVENT', payload: null }),
       toggleMic,
       toggleCamera,

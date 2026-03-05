@@ -149,6 +149,7 @@ const UnifiedLiveScreenContent = ({
             cohosts={state.cohosts}
             userId={user?._id}
             onDoubleTap={state.isViewer && state.isJoined ? actions.sendLike : undefined}
+            onFlipCamera={!state.isViewer ? actions.flipCamera : undefined}
             onSelectRemoteUser={actions.setSelectedRemoteUser}
             onPromptRemoveGuest={(guest: any) => {
               actions.setRemoveGuestId(guest);

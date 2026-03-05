@@ -13,11 +13,11 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
-import { notificationPermission } from './src/utils/permissions';
 import { queryClient } from './src/query/queryClient';
 import { initializeStorage } from './src/storage/storage';
 import * as Sentry from '@sentry/react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { useFcmTokenManager } from './src/hooks/useFcmTokenManager';
 
 Sentry.init({
   dsn: 'https://7bc920876dda70e558e47c8b4ff758e6@o4510455042801664.ingest.de.sentry.io/4510965695316048',
@@ -37,6 +37,11 @@ export { storage } from './src/storage/storage';
 
 LogBox.ignoreAllLogs();
 
+const AppBootstrap = () => {
+  useFcmTokenManager();
+  return null;
+};
+
 const App = () => {
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
 
@@ -51,8 +56,6 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    notificationPermission();
-
     const unsubscribe = NetInfo.addEventListener(state => {
       setNetworkErrorVisible(!state.isConnected);
     });
@@ -64,6 +67,7 @@ const App = () => {
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <BottomSheetModalProvider>
+          <AppBootstrap />
           <View style={{ flex: 1 }}>
             <CustomErrorModal
               errorText="Please check your internet connection and try again."

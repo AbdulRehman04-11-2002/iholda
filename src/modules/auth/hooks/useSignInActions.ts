@@ -75,7 +75,6 @@ export const useSignInActions = () => {
   const onSignIn = async () => {
     console.log(userInfo, 'userInfo');
     const fcmToken = await resolveFcmTokenForApi();
-    console.log('🚀 ~ onSignIn ~ fcmToken:', fcmToken);
 
     mutate(
       {

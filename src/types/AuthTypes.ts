@@ -2,7 +2,7 @@ export type LoginParameters = {
   password: string;
   email: string;
   countryCode: string;
-  fcmToken: string;
+  fcmToken?: string;
 };
 
 export type CountryCodeType = {

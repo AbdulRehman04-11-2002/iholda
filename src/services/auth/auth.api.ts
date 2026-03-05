@@ -12,7 +12,7 @@ export const authApi = {
     const response = await api.post<SignInResponseType>('/auth/login', {
       email: payload.email,
       password: payload.password,
-      fcmToken: payload.fcmToken,
+      ...(payload.fcmToken ? { fcmToken: payload.fcmToken } : {}),
       role: 'user',
     });
     return response.data;

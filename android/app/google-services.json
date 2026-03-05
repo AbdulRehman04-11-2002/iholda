@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "620986393747",
-    "project_id": "iholda-24a4f",
-    "storage_bucket": "iholda-24a4f.appspot.com"
+    "project_number": "858980241467",
+    "project_id": "iholda-user",
+    "storage_bucket": "iholda-user.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:620986393747:android:c54c1de873f6e9ddc1d966",
+        "mobilesdk_app_id": "1:858980241467:android:7bfc62c669fc800ee84c1e",
         "android_client_info": {
           "package_name": "com.mod.iholda"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCub0JYA7yURQu2VBiLWOELMSDMCKXP1-g"
+          "current_key": "AIzaSyC53WAJLS7GajZsyIH0AOQVFhs7_TxTNAI"
         }
       ],
       "services": {

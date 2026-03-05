@@ -49,6 +49,7 @@ import {
   setStreamType,
 } from '../../../store/golive';
 import { toast } from 'sonner-native';
+import PauseVideoIcon from '../../../../assets/svg/PauseVideoIcon.svg';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -751,6 +752,7 @@ const FeedItemView = ({
                     style={{
                       alignItems: 'center',
                       justifyContent: 'center',
+                      position: 'relative',
                       width: resolvedPageWidth,
                       height: '100%',
                     }}
@@ -777,6 +779,17 @@ const FeedItemView = ({
                         }}
                       />
                     )}
+                    {item?.mediaType?.includes('video') &&
+                      isCurrentInList &&
+                      activeIndex0 === mediaIndex &&
+                      videoPaused && (
+                        <View
+                          className="absolute inset-0 items-center justify-center"
+                          pointerEvents="none"
+                        >
+                          <PauseVideoIcon width={90} height={95} />
+                        </View>
+                      )}
                   </Pressable>
                 );
               }}

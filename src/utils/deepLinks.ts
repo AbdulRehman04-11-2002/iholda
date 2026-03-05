@@ -88,7 +88,7 @@ const parseFromPathSegments = (segments: string[]) => {
   const id = normalized[startIndex + 1];
   const extra = normalized[startIndex + 2];
 
-  const normalizedId = normalizeParamValue(id);
+  const normalizedId = normalizeParamValue(id || '');
   const normalizedExtra = extra ? normalizeParamValue(extra) : '';
 
   if (!type || !normalizedId) return params;
@@ -98,6 +98,14 @@ const parseFromPathSegments = (segments: string[]) => {
   if (type === 'product' || type === 'item') params.productId = normalizedId;
   if (type === 'order' || type === 'purchase') params.orderId = normalizedId;
   if (type === 'restaurant' || type === 'shop' || type === 'business') params.shopId = normalizedId;
+  if (
+    type === 'join2save' ||
+    type === 'join-to-save' ||
+    type === 'group' ||
+    type === 'cobuyers'
+  ) {
+    params.groupId = normalizedId;
+  }
   if (type === 'live' || type === 'stream') {
     params.channelName = normalizedId;
     if (normalizedExtra && !params.streamType) params.streamType = normalizedExtra;
@@ -236,6 +244,20 @@ export function createLiveSchemeLink(
   return createSchemeLink({ channelName, streamType }, scheme);
 }
 
+export function createJoin2SaveAppLink(
+  groupId: string,
+  baseUrl: string = deepLinkConfig.baseUrl
+) {
+  return createUniversalLink({ groupId }, baseUrl);
+}
+
+export function createJoin2SaveSchemeLink(
+  groupId: string,
+  scheme: string = deepLinkConfig.scheme
+) {
+  return createSchemeLink({ groupId }, scheme);
+}
+
 export function createPostShareMessage({
   postId,
   baseUrl = deepLinkConfig.baseUrl,
@@ -338,4 +360,22 @@ export function createLiveShareMessage({
   const schemeLink = createLiveSchemeLink(channelName, streamType, scheme);
 
   return `Join this live on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
+}
+
+export function createJoin2SaveShareMessage({
+  groupId,
+  productName,
+  baseUrl = deepLinkConfig.baseUrl,
+  scheme = deepLinkConfig.scheme,
+}: {
+  groupId: string;
+  productName?: string;
+  baseUrl?: string;
+  scheme?: string;
+}) {
+  const appLink = createJoin2SaveAppLink(groupId, baseUrl);
+  const schemeLink = createJoin2SaveSchemeLink(groupId, scheme);
+  const display = productName ? productName : 'this product';
+
+  return `Join my Join2Save group for ${display} on iHolda:\n${appLink}\n\nIf the link doesn’t open the app, try:\n${schemeLink}`;
 }

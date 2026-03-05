@@ -24,6 +24,7 @@ import AppModal from '../../../components/AppModal';
 import { useLeaveJoinToSaveMutation } from '../../../services/products/products.mutation';
 import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import { createJoin2SaveShareMessage } from '../../../utils/deepLinks';
 
 // Define the response type interfaces
 interface UserDetail {
@@ -117,6 +118,12 @@ const CoBuyerScreen = () => {
     return productDetailsData;
   }, [groupData, productDetailsData]);
 
+  const product =
+    productData?.product ||
+    groupData?.productDetails ||
+    (typeof groupData?.product === 'object' ? groupData.product : null);
+  const productName = product?.name || 'Product';
+
   useEffect(() => {
     if (groupError) {
       toast.error(getApiErrorMessage(groupError));
@@ -173,9 +180,17 @@ const CoBuyerScreen = () => {
   };
 
   const handleShareGroup = async () => {
+    if (!groupId) {
+      toast.error('Join2Save group ID is missing');
+      return;
+    }
+
     try {
       await RNShare.share({
-        message: 'Join our shopping group to save! Use this link to join our Join2Save group.',
+        message: createJoin2SaveShareMessage({
+          groupId,
+          productName,
+        }),
       });
     } catch (error: any) {
       // react-native-share throws error on cancel, so check if it's an actual error
@@ -246,13 +261,6 @@ const CoBuyerScreen = () => {
   const currentUsers = groupData?.userDetails || [];
   const remainingSlots = Math.max(0, totalSlots - currentUsers.length);
   const placeholderCount = remainingSlots;
-
-  // Get product information from productData or groupData
-  const product =
-    productData?.product ||
-    groupData?.productDetails ||
-    (typeof groupData?.product === 'object' ? groupData.product : null);
-  const productName = product?.name || 'Product';
 
   // Get price from variant if available, otherwise from product
   const selectedVariant = productData?.variants?.[0];

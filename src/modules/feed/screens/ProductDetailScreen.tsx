@@ -73,6 +73,7 @@ interface ProductDetail {
 }
 
 const ProductDetailScreen = ({ route }: any) => {
+  const DESCRIPTION_PREVIEW_LINES = 3;
   const { top, bottom: safeBottom } = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const {
@@ -114,6 +115,8 @@ const ProductDetailScreen = ({ route }: any) => {
   const [isShareUserListVisible, setIsShareUserListVisible] = useState(false);
   const [shareProductModalVisible, setShareProductModalVisible] = useState(false);
   const [isSizeGuideModalVisible, setIsSizeGuideModalVisible] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [isDescriptionOverflowing, setIsDescriptionOverflowing] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<
     Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
   >([]);
@@ -256,6 +259,11 @@ const ProductDetailScreen = ({ route }: any) => {
       }
     }
   }, [productData?.variants, initialVariant]);
+
+  useEffect(() => {
+    setIsDescriptionExpanded(false);
+    setIsDescriptionOverflowing(false);
+  }, [productData?.product?._id, productData?.product?.description]);
 
   const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
 
@@ -954,7 +962,30 @@ const ProductDetailScreen = ({ route }: any) => {
                   )}
                 </View>
               </View>
-              <Text className="text-gray-600 mt-4">{productData?.product?.description}</Text>
+              <Text
+                className="text-gray-600 mt-4"
+                numberOfLines={isDescriptionExpanded ? undefined : DESCRIPTION_PREVIEW_LINES}
+                onTextLayout={({ nativeEvent }) => {
+                  if (isDescriptionExpanded) return;
+
+                  const hasOverflow = nativeEvent.lines.length > DESCRIPTION_PREVIEW_LINES;
+                  if (hasOverflow !== isDescriptionOverflowing) {
+                    setIsDescriptionOverflowing(hasOverflow);
+                  }
+                }}
+              >
+                {productData?.product?.description}
+              </Text>
+              {isDescriptionOverflowing && (
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setIsDescriptionExpanded(prev => !prev)}
+                >
+                  <Text className="mt-2 font-bold text-black">
+                    {isDescriptionExpanded ? 'View Less' : '...View More'}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             {/* Size Measurement */}

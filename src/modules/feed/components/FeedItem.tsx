@@ -129,21 +129,7 @@ type FeedItemViewProps = {
   isJoiningLive: boolean;
 };
 
-let timer: any = null;
-const TIMEOUT = 500;
-const debounce = (onSingle: any, onDouble: any) => {
-  if (timer) {
-    clearTimeout(timer);
-    timer = null;
-    onDouble();
-  } else {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      timer = null;
-      onSingle();
-    }, TIMEOUT);
-  }
-};
+const TIMEOUT = 250;
 
 Sound.setCategory('Playback');
 
@@ -237,10 +223,7 @@ const FeedItem = ({
   const [videoPaused, setVideoPaused] = useState(false);
   const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
   const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
-  const [AppleCount, setAppleCount] = useState(0);
-  const videoPausedRef = useRef(videoPaused);
-  videoPausedRef.current = videoPaused;
-  const videoTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mediaTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bookmarkMutation = useFeedBookmarkMutation();
   const unbookmarkMutation = useFeedUnbookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
@@ -338,51 +321,63 @@ const FeedItem = ({
   const onSingleTap = () =>
     !gotoDetailOnPress ? null : navigate(isMet ? 'MomentDetailView' : 'FeedDetailView', { postId });
 
-  const onDoubleTap = () =>
+  const toggleLikeState = React.useCallback(() => {
+    setLiked(prevLiked => {
+      const nextLiked = !prevLiked;
+      setLikesCount(prevCount => Math.max(0, prevCount + (nextLiked ? 1 : -1)));
+      return nextLiked;
+    });
+  }, []);
+
+  const sendLikeToggle = React.useCallback(() => {
+    toggleLikeState();
     likePost(
       { entity: id, entityType: 'post' },
       {
-        onSuccess() {
-          setLikesCount(prev => (liked ? prev - 1 : prev + 1));
-
-          setLiked(prev => !prev);
+        onError() {
+          toggleLikeState();
         },
       }
     );
+  }, [id, likePost, toggleLikeState]);
+
+  const onDoubleTap = () => sendLikeToggle();
 
   const onVideoSingleTap = () => {
-    setVideoPaused(prev => !prev);
-    if (videoPausedRef.current) pauseAudio();
-    else resumeAudio();
+    setVideoPaused(prevPaused => {
+      const nextPaused = !prevPaused;
+      if (nextPaused) {
+        pauseAudio();
+      } else {
+        resumeAudio();
+      }
+      return nextPaused;
+    });
   };
 
-  const onVideoTap = () => {
-    if (videoTapTimeoutRef.current) {
-      clearTimeout(videoTapTimeoutRef.current);
-      videoTapTimeoutRef.current = null;
+  const onPress = (video: boolean) => {
+    if (mediaTapTimeoutRef.current) {
+      clearTimeout(mediaTapTimeoutRef.current);
+      mediaTapTimeoutRef.current = null;
       onDoubleTap();
       return;
     }
 
-    onVideoSingleTap();
-    videoTapTimeoutRef.current = setTimeout(() => {
-      videoTapTimeoutRef.current = null;
+    mediaTapTimeoutRef.current = setTimeout(() => {
+      mediaTapTimeoutRef.current = null;
+      if (video) {
+        onVideoSingleTap();
+        return;
+      }
+      onSingleTap();
     }, TIMEOUT);
-  };
-
-  const onPress = (video: boolean) => {
-    if (video) {
-      onVideoTap();
-      return;
-    }
-    debounce(onSingleTap, onDoubleTap);
   };
 
   useEffect(() => {
     return () => {
-      if (videoTapTimeoutRef.current) {
-        clearTimeout(videoTapTimeoutRef.current);
-        videoTapTimeoutRef.current = null;
+      if (mediaTapTimeoutRef.current) {
+        clearTimeout(mediaTapTimeoutRef.current);
+        mediaTapTimeoutRef.current = null;
       }
     };
   }, []);
@@ -407,9 +402,7 @@ const FeedItem = ({
   };
 
   const onPressLike = () => {
-    setLikesCount(prev => (liked ? prev - 1 : prev + 1));
-    setLiked(prev => !prev);
-    likePost({ entity: id, entityType: 'post' });
+    sendLikeToggle();
   };
 
   const onPressShare = () => openShare(id);

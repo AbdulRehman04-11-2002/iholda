@@ -1,10 +1,9 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import React from 'react';
 import { getImageLink } from '../helpers/imageHelpers';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
-  const { formatAmount } = useCurrencyDisplay();
   // Default image for cases where photos are missing or invalid
   const defaultImage = 'https://picsum.photos/200';
 
@@ -32,13 +31,13 @@ const SelectItemList = ({ item, handlePress, clickNumber }: any) => {
           <Text numberOfLines={1} className="font-Regular text-[9.44px] text-[#A3A3A3]">
             {item?.name}
           </Text>
-          <Text
+          <MoneyText
+            amount={safePrice}
+            sourceCurrency="USD"
             numberOfLines={1}
-            adjustsFontSizeToFit
             minimumFontScale={0.75}
-            className="font-medium text-[15.1px] text-[#000]">
-            {formatAmount(safePrice, 'USD')}
-          </Text>
+            className="font-medium text-[15.1px] text-[#000]"
+          />
         </View>
         <TouchableOpacity
           onPress={() => handlePress(item._id, item)}

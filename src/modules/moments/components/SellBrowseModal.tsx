@@ -11,6 +11,7 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { SelectItemModal } from './SelectItemModal';
 import Modal from 'react-native-modal';
+import MoneyText from '../../../components/price/MoneyText';
 
 interface Props {
   isVisible: boolean;
@@ -121,7 +122,11 @@ export const SellBrowseModal = ({
               </Text>
               <Text className="text-black text-[11.5px]">
                 Price:{' '}
-                <Text className="font-bold">{variant?.price ?? 0}</Text>
+                <MoneyText
+                  amount={Number(variant?.price ?? 0)}
+                  sourceCurrency="USD"
+                  className="font-bold text-[11.5px] text-black"
+                />
               </Text>
               <Text className="text-black text-[11.5px]">
                 Total sold:{' '}

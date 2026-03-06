@@ -18,7 +18,7 @@ import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/boo
 import RNShare from 'react-native-share';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 import { createProductAppLink, createProductShareMessage } from '../../../utils/deepLinks';
 
 const FALLBACK_IMAGE = 'https://picsum.photos/200';
@@ -28,7 +28,6 @@ const SavedScreen = () => {
   const { width: screenWidth } = useWindowDimensions();
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const removeBookmarkMutation = useRemoveBookmarkMutation();
-  const { formatAmount } = useCurrencyDisplay();
 
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useEntityBookmarksInfiniteQuery({ entityType: 'product' });
@@ -209,7 +208,12 @@ const SavedScreen = () => {
           </Text>
 
           <Text className="text-gray-500">
-            Price: {formatAmount(typeof price === 'number' ? price : 1500, 'USD')}
+            Price:{' '}
+            <MoneyText
+              amount={typeof price === 'number' ? price : 1500}
+              sourceCurrency="USD"
+              className="text-gray-500"
+            />
           </Text>
           <Text className="text-gray-500">Size: {size || 'S'}</Text>
 

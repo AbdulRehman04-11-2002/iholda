@@ -17,7 +17,7 @@ import type {
   WalletCommissionOrder,
   WalletTransaction,
 } from '../../../types/WalletTypes';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 // Locale configuration for the Calendar
 LocaleConfig.locales['en'] = {
@@ -102,7 +102,6 @@ const formatTime = (value?: string | null) => {
 };
 
 const Earning = ({ navigation }: any) => {
-  const { formatAmount } = useCurrencyDisplay();
   const [selectedDate, setSelectedDate] = useState('');
   const [isDateModalVisible, setIsDateModalVisible] = useState(false);
   const commissionHistoryFilters = useMemo(
@@ -181,9 +180,11 @@ const Earning = ({ navigation }: any) => {
             {isSummaryLoading ? (
               <ActivityIndicator color="#30c04f" />
             ) : (
-              <Text className="text-xl font-semibold text-[#30c04f]">
-                {formatAmount(totalEarnings, currencyCode)}
-              </Text>
+              <MoneyText
+                amount={totalEarnings}
+                sourceCurrency={currencyCode}
+                className="text-xl font-semibold text-[#30c04f]"
+              />
             )}
           </View>
         </View>
@@ -246,9 +247,11 @@ const Earning = ({ navigation }: any) => {
                       </View>
                     </View>
                     <View className="gap-3 items-end">
-                      <Text className="text-xs font-semibold text-[#00A423]">
-                        {formatAmount(item?.commissionAmount, item?.currencyUnit ?? currencyCode)}
-                      </Text>
+                      <MoneyText
+                        amount={item?.commissionAmount}
+                        sourceCurrency={item?.currencyUnit ?? currencyCode}
+                        className="text-xs font-semibold text-[#00A423]"
+                      />
                       <Text className="text-xs font-semibold text-[#91919F]">{commissionTime}</Text>
                     </View>
                   </View>

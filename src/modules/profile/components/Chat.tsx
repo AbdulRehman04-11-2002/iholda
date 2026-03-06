@@ -15,7 +15,7 @@ import type { RootState } from '../../../store/store';
 import type { ReelChatUserSummary, ReelMessage } from '../../../types/ChatTypes';
 import VoiceNoteMessage from './VoiceNoteMessage';
 import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 type Props = {
   reelId?: string;
@@ -55,7 +55,6 @@ const Chat = React.memo(
   const loggedInUserData = useSelector(selectUser);
   const reversedMessages = useMemo(() => messages.data.slice().reverse(), [messages.data]);
   const [activeVoiceNoteId, setActiveVoiceNoteId] = useState<string | null>(null);
-  const { formatAmount } = useCurrencyDisplay();
   const chatProgress = useSelector((state: any) => state.chatProgress);
   const dragStartOffsetRef = useRef(0);
 
@@ -198,13 +197,6 @@ const Chat = React.memo(
 
         // ✅ price: prefer message variant price -> fallback to product.price -> fallback
         const priceValue = v0?.price ?? product?.price;
-        const priceLabel =
-          typeof priceValue === 'number'
-            ? formatAmount(priceValue, 'USD')
-            : priceValue
-            ? String(priceValue)
-            : 'Price unavailable';
-
         return (
           <View className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
             <View className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -217,7 +209,17 @@ const Chat = React.memo(
                 <Text numberOfLines={1} className="text-[12px] text-black font-semibold">
                   {productName}
                 </Text>
-                <Text className="text-[10px] text-gray-500 mt-1">{priceLabel}</Text>
+                {typeof priceValue === 'number' ? (
+                  <MoneyText
+                    amount={priceValue}
+                    sourceCurrency="USD"
+                    className="text-[10px] text-gray-500 mt-1"
+                  />
+                ) : (
+                  <Text className="text-[10px] text-gray-500 mt-1">
+                    {priceValue ? String(priceValue) : 'Price unavailable'}
+                  </Text>
+                )}
 
                 <TouchableOpacity
                   onPress={() => handleViewProduct(product)}

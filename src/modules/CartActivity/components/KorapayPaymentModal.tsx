@@ -7,6 +7,7 @@ import {
   useInitiateKorapayPaymentMutation,
   useVerifyKorapayPaymentMutation,
 } from '../../../services/payments/payments.mutation';
+import MoneyText from '../../../components/price/MoneyText';
 
 const MAX_RETRIES = 10;
 const RETRY_DELAY_MS = 3000;
@@ -218,7 +219,12 @@ const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
 
           <View className="flex-1 py-2">
             <Text className="text-lg font-semibold text-black text-center mb-5">
-              Amount: {amount.toLocaleString()} {currency.toUpperCase()}
+              Amount:{' '}
+              <MoneyText
+                amount={amount}
+                currency={currency}
+                className="text-lg font-semibold text-black text-center"
+              />
             </Text>
 
             {initializing ? (

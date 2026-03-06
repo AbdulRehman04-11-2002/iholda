@@ -12,13 +12,12 @@ import Modal from 'react-native-modal';
 import Icons from '../../../components/Icons';
 import { useNavigation } from '@react-navigation/native';
 import { useUserOrdersByRestaurantQuery } from '../../../services/cart/cart.query';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 const DEFAULT_IMAGE = 'https://i.ibb.co/TRtHRG3/Untitled.png';
 
 const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
   const navigation: any = useNavigation();
-  const { formatAmount } = useCurrencyDisplay();
   const restaurantId = restaurantData?._id;
   const { data: orders = [], isLoading } = useUserOrdersByRestaurantQuery(
     restaurantId,
@@ -59,7 +58,11 @@ const PastOrder = ({ isPastOrder, setIsPastOrder, restaurantData }: any) => {
               </Text>
               <Text className="text-[#727272] text-[11px] mt-0.5">
                 #{item?.orderNumber} ·{' '}
-                {formatAmount(item?.amountAfterDiscount ?? item?.amount, item?.currencyUnit ?? 'USD')}
+                <MoneyText
+                  amount={item?.amountAfterDiscount ?? item?.amount}
+                  sourceCurrency={item?.currencyUnit ?? 'USD'}
+                  className="text-[#727272] text-[11px] mt-0.5"
+                />
               </Text>
               {item?.orderStatus ? (
                 <Text className="text-[#0A0A0A] text-[10px] mt-0.5">{item.orderStatus}</Text>

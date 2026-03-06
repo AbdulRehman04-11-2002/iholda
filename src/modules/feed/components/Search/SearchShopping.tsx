@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import EntypoIcon from 'react-native-vector-icons/Entypo';
 import { useDispatch } from 'react-redux';
@@ -8,6 +8,7 @@ import { toast } from 'sonner-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import ImageViewing from 'react-native-image-viewing';
 import { useCurrencyDisplay } from '../../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../../components/price/MoneyText';
 interface Product {
   item: any;
   onPress: () => void;
@@ -16,6 +17,7 @@ interface Product {
 export const SearchShopping = ({ item, onPress }: Product) => {
   const dispatch = useDispatch();
   const { formatAmount } = useCurrencyDisplay();
+  const { width: screenWidth } = useWindowDimensions();
   const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
   const variant = item?.variants?.[0] ?? null;
   const imageUri = variant?.image?.[0] ?? item?.image ?? 'https://picsum.photos/200';
@@ -54,6 +56,15 @@ export const SearchShopping = ({ item, onPress }: Product) => {
       formattedDiscountedPrice: formatAmount(nextDiscountedPrice, 'USD'),
     };
   }, [variant, item?.averageRating, formatAmount]);
+
+  const longestPriceLength = Math.max(
+    formattedBasePrice.length,
+    formattedDiscountedPrice.length
+  );
+  const isCompactDevice = screenWidth < 380;
+  const shouldStackDiscountPrices = isProductDiscount && (isCompactDevice || longestPriceLength >= 12);
+  const currentPriceFontSize = longestPriceLength >= 14 ? 12 : isCompactDevice ? 13 : 15;
+  const previousPriceFontSize = longestPriceLength >= 14 ? 11 : isCompactDevice ? 12 : 13;
 
   // Handle adding to cart
   const handleAddToCart = useCallback(() => {
@@ -130,21 +141,44 @@ export const SearchShopping = ({ item, onPress }: Product) => {
         <Text className="text-sm font-medium text-gray-800" numberOfLines={2}>
           {item.name}
         </Text>
-        <View className="flex-row items-center mt-1">
-          <View className="flex-1 min-w-0 flex-row items-center pr-2">
+        <View className="flex-row items-start mt-1">
+          <View className="flex-1 min-w-0 pr-2">
             {isProductDiscount ? (
-              <>
-                <Text className="text-black/60 text-sm line-through" numberOfLines={1}>
-                  {formattedBasePrice}
-                </Text>
-                <Text className="text-red-500 font-bold ml-1 flex-shrink" numberOfLines={1}>
-                  {formattedDiscountedPrice}
-                </Text>
-              </>
+              <View className={shouldStackDiscountPrices ? '' : 'flex-row items-center'}>
+                <MoneyText
+                  className="text-black/60 line-through"
+                  numberOfLines={1}
+                  formattedValue={formattedBasePrice}
+                  minimumFontScale={0.8}
+                  style={{
+                    fontSize: previousPriceFontSize,
+                    lineHeight: previousPriceFontSize + 2,
+                  }}
+                />
+                <MoneyText
+                  className="text-red-500 font-bold flex-shrink"
+                  numberOfLines={1}
+                  formattedValue={formattedDiscountedPrice}
+                  minimumFontScale={0.72}
+                  style={{
+                    fontSize: currentPriceFontSize,
+                    lineHeight: currentPriceFontSize + 2,
+                    marginLeft: shouldStackDiscountPrices ? 0 : 4,
+                    marginTop: shouldStackDiscountPrices ? 2 : 0,
+                  }}
+                />
+              </View>
             ) : (
-              <Text className="text-red-500 font-bold flex-shrink" numberOfLines={1}>
-                {formattedBasePrice}
-              </Text>
+              <MoneyText
+                className="text-red-500 font-bold flex-shrink"
+                numberOfLines={1}
+                formattedValue={formattedBasePrice}
+                minimumFontScale={0.72}
+                style={{
+                  fontSize: currentPriceFontSize,
+                  lineHeight: currentPriceFontSize + 2,
+                }}
+              />
             )}
           </View>
           <TouchableOpacity

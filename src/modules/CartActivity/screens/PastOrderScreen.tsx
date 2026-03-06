@@ -7,11 +7,10 @@ import { toast } from 'sonner-native';
 import { useUserOrdersQuery } from '../../../services/cart/cart.query';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 import { createOrderAppLink, createOrderShareMessage } from '../../../utils/deepLinks';
 
 const PastOrderItem = ({ item }) => {
-  const { formatAmount } = useCurrencyDisplay();
   // Format date from createdAt
   const formatDate = dateString => {
     const date = new Date(dateString);
@@ -70,7 +69,12 @@ const PastOrderItem = ({ item }) => {
       <View className="flex-1 px-3 py-3 justify-between">
         <Text className="text-black font-semibold">Order #{item.orderNumber}</Text>
         <Text className="text-gray-500 text-xs">
-          Amount: {formatAmount(item.amount, item.currencyUnit || 'USD')}
+          Amount:{' '}
+          <MoneyText
+            amount={item.amount}
+            sourceCurrency={item.currencyUnit || 'USD'}
+            className="text-gray-500 text-xs"
+          />
         </Text>
         <Text className="text-gray-500 text-xs">Delivery Address: {item.deliveryAddress}</Text>
         <Text className="text-green-600 font-medium text-xs mt-1">{item.orderStatus}</Text>

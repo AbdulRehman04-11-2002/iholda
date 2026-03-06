@@ -23,7 +23,7 @@ import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
 import { useLeaveJoinToSaveMutation } from '../../../services/products/products.mutation';
 import Screen from '../../../components/Screen';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 import { createJoin2SaveShareMessage } from '../../../utils/deepLinks';
 
 // Define the response type interfaces
@@ -76,7 +76,6 @@ const CoBuyerScreen = () => {
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
   const queryClient = useQueryClient();
   const leaveJoinToSaveMutation = useLeaveJoinToSaveMutation();
-  const { formatAmount } = useCurrencyDisplay();
 
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({
     days: 0,
@@ -308,7 +307,7 @@ const CoBuyerScreen = () => {
                 <Text className="flex-1 font-medium">
                   {user._id === currentUserId ? 'You' : `@${user.userName}`}
                 </Text>
-                <Text className="font-bold">{formatAmount(join2SavePrice, 'USD')}</Text>
+                <MoneyText amount={join2SavePrice} sourceCurrency="USD" className="font-bold" />
               </View>
             ))}
 
@@ -345,7 +344,7 @@ const CoBuyerScreen = () => {
                 className="w-12 h-12 mr-3 rounded"
               />
               <Text className="flex-1">{productName || 'Product'}</Text>
-              <Text className="font-bold">{formatAmount(regularPrice, 'USD')}</Text>
+              <MoneyText amount={regularPrice} sourceCurrency="USD" className="font-bold" />
             </View>
           </View>
 
@@ -355,7 +354,11 @@ const CoBuyerScreen = () => {
           <View className="flex-row justify-between items-center px-6 my-1">
             <Text>Join2save price</Text>
             <View className="flex-row justify-center items-center">
-              <Text className="font-bold text-[#FF0000]">{formatAmount(join2SavePrice, 'USD')}</Text>
+              <MoneyText
+                amount={join2SavePrice}
+                sourceCurrency="USD"
+                className="font-bold text-[#FF0000]"
+              />
               <Image source={require('../../../../assets/images/lock.jpg')} />
             </View>
           </View>

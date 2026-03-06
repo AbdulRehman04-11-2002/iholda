@@ -23,7 +23,7 @@ import type {
   WalletTransaction,
   WalletTransactionUser,
 } from '../../../types/WalletTypes';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 type TimePeriod = 'today' | 'this_week' | 'this_month' | 'all';
 
@@ -113,7 +113,6 @@ const getDateRangeForPeriod = (period: TimePeriod): CommissionHistoryFilters => 
 };
 
 const Sales = () => {
-  const { formatAmount } = useCurrencyDisplay();
   const [selectedButtonId, setSelectedButtonId] = React.useState('1');
   const [selectedPeriod, setSelectedPeriod] = React.useState<TimePeriod>('today');
   const commissionHistoryFilters = React.useMemo(
@@ -196,9 +195,11 @@ const Sales = () => {
                   </View>
                   <View className="gap-[12px] items-end">
                     <Text className="text-black text-[12px] font-Regular">Net Commission</Text>
-                    <Text className="text-black text-[24px] font-Regular">
-                      {formatAmount(completedNetCommission, currencyCode)}
-                    </Text>
+                    <MoneyText
+                      amount={completedNetCommission}
+                      sourceCurrency={currencyCode}
+                      className="text-black text-[24px] font-Regular"
+                    />
                   </View>
                 </View>
               )}
@@ -341,13 +342,13 @@ const Sales = () => {
 
                     {/* Commission */}
                     <View style={[styles.column, styles.commissionColumn]}>
-                      <Text
-                        className="text-[#1F2937] text-[14px] font-Regular"
+                      <MoneyText
+                        amount={item?.commissionAmount}
+                        sourceCurrency={item?.currencyUnit ?? currencyCode}
                         numberOfLines={1}
+                        className="text-[#1F2937] text-[14px] font-Regular"
                         style={styles.commissionText}
-                      >
-                        {formatAmount(item?.commissionAmount, item?.currencyUnit ?? currencyCode)}
-                      </Text>
+                      />
                     </View>
                   </View>
                 );

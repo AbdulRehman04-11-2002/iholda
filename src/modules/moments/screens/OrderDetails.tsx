@@ -4,11 +4,10 @@ import CustomHeader from '../../../components/Header/CustomHeader';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useOrderDetailsQuery } from '../../../services/orders/orders.query';
 import Screen from '../../../components/Screen';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 const OrderDetails = ({ navigation, route }: any) => {
   const { orderId } = route.params;
-  const { formatAmount } = useCurrencyDisplay();
   const { data: orderData, isLoading, error } = useOrderDetailsQuery(orderId, !!orderId);
 
   // Format date for display
@@ -81,9 +80,11 @@ const OrderDetails = ({ navigation, route }: any) => {
         <View className="flex-row items-center content-center justify-start mt-3">
           <Text className="text-[#6B6E82] text-16">{orderData?.items?.length || 0} Items</Text>
           <View className="border-l h-[100%] border-[#CACCDA] mx-3" />
-          <Text className="text-black font-bold">
-            {formatAmount(orderData?.amount, orderData?.currencyUnit || 'USD')}
-          </Text>
+          <MoneyText
+            amount={orderData?.amount}
+            sourceCurrency={orderData?.currencyUnit || 'USD'}
+            className="text-black font-bold"
+          />
         </View>
 
         {orderData?.items?.map((item, idx) => (

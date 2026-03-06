@@ -22,14 +22,13 @@ import {
   useWiseWithdrawalsInfiniteQuery,
 } from '../../../services/wise/wise.query';
 import type { WiseWithdrawalHistoryItem } from '../../../types/WiseTypes';
+import MoneyText from '../../../components/price/MoneyText';
 
 const CARD_BORDER = '#D8EEE8';
 const BRAND = '#1B5A5F';
 const HISTORY_PAGE_SIZE = 10;
 
 const isNotFoundStatus = (statusCode?: number) => statusCode === 404 || statusCode === 400;
-const formatAmount = (amount: number, currency: string) =>
-  `${currency} ${Number(amount).toLocaleString()}`;
 const formatDate = (value: string) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '--';
@@ -198,9 +197,11 @@ const WisePayoutScreen = ({ navigation }: any) => {
       >
         <View className="flex-row items-start justify-between">
           <View className="flex-1 pr-3">
-            <Text className="text-[#111827] text-[14px] font-semibold">
-              {formatAmount(item.amount, item.currency)}
-            </Text>
+            <MoneyText
+              amount={item.amount}
+              sourceCurrency={item.currency}
+              className="text-[#111827] text-[14px] font-semibold"
+            />
             <Text className="text-[#6B7280] text-[11px] mt-1">{formatDate(item.createdAt)}</Text>
           </View>
           <View

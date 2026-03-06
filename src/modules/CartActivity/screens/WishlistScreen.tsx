@@ -23,7 +23,7 @@ import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { profileKeys } from '../../../services';
 import Screen from '../../../components/Screen';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 import { createProductAppLink, createProductShareMessage } from '../../../utils/deepLinks';
 
 const WishlistScreen = () => {
@@ -32,7 +32,6 @@ const WishlistScreen = () => {
   const { width: screenWidth } = useWindowDimensions();
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const removeFromWishlistMutation = useRemoveFromWishListMutation();
-  const { formatAmount } = useCurrencyDisplay();
 
   const toStableId = (value: any): string | null => {
     if (typeof value === 'string') {
@@ -247,7 +246,12 @@ const WishlistScreen = () => {
             {product.product?.name || 'Product'}
           </Text>
           <Text className="text-gray-500">
-            Price: {formatAmount(typeof product.price === 'number' ? product.price : 1500, 'USD')}
+            Price:{' '}
+            <MoneyText
+              amount={typeof product.price === 'number' ? product.price : 1500}
+              sourceCurrency="USD"
+              className="text-gray-500"
+            />
           </Text>
           <Text className="text-gray-500">Size: {product.size || 'S'}</Text>
           <Text className="text-green-600 font-medium text-xs mt-1">

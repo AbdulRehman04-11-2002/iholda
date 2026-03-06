@@ -4,6 +4,7 @@ import { useStripe } from '@stripe/stripe-react-native';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useCreatePaymentIntentMutation } from '../../../services/payments/payments.mutation';
+import MoneyText from '../../../components/price/MoneyText';
 
 interface StripePaymentModalProps {
   visible: boolean;
@@ -180,7 +181,8 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
 
           <View style={styles.content}>
             <Text style={styles.amountText}>
-              Amount: {currentAmount.toLocaleString()} {currentCurrency.toUpperCase()}
+              Amount:{' '}
+              <MoneyText amount={currentAmount} currency={currentCurrency} style={styles.amountText} />
             </Text>
 
             {(initializing || loading) && (

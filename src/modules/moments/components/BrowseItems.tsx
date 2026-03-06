@@ -13,7 +13,7 @@ import { toast } from 'sonner-native';
 import { sW } from '../../../utils/helpers';
 import { getImageLink } from '../helpers/imageHelpers';
 import type { RootState } from '../../../store/store';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 interface Props {
   isVisible: boolean;
@@ -56,7 +56,6 @@ export const BrowseItems = ({
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const dispatch = useDispatch();
-  const { formatAmount } = useCurrencyDisplay();
   const SPACING = 20;
   const ItemWidth = sW / 2 - SPACING * 1.5;
 
@@ -180,11 +179,26 @@ export const BrowseItems = ({
                 {item.name}
               </Text>
               <View className="flex-row justify-between items-center mt-1">
-                <Text className="text-red-500 font-medium text-sm">
-                  {typeof price === 'number' ? formatAmount(price, 'USD') : price}
-                </Text>
+                <View className="flex-1 min-w-0 pr-2">
+                  {typeof price === 'number' ? (
+                    <MoneyText
+                      amount={price}
+                      sourceCurrency="USD"
+                      numberOfLines={1}
+                      minimumFontScale={0.72}
+                      className="text-red-500 font-medium text-sm"
+                    />
+                  ) : (
+                    <MoneyText
+                      formattedValue={String(price)}
+                      numberOfLines={1}
+                      minimumFontScale={0.72}
+                      className="text-red-500 font-medium text-sm"
+                    />
+                  )}
+                </View>
                 <TouchableOpacity
-                  className="bg-green-800 rounded-full p-1"
+                  className="bg-green-800 rounded-full p-1 shrink-0"
                   onPress={() => handleAddToCart(item)}
                 >
                   <Entypo name="plus" size={16} color="#FFD700" />

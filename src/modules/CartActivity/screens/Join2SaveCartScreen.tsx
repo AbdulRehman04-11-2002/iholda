@@ -6,12 +6,11 @@ import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useJoinToSaveGroupMutation } from '../../../services/products/products.mutation';
 import Screen from '../../../components/Screen';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 const Join2SaveCartScreen = ({ route, navigation }: any) => {
   const { productData, selectedVariant, joinToSaveId } = route.params;
   const joinToSaveGroupMutation = useJoinToSaveGroupMutation();
-  const { formatAmount } = useCurrencyDisplay();
   const [quantity, setQuantity] = useState(1);
   const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
 
@@ -122,9 +121,11 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
                   </View>
                 </View>
                 <View className="flex-row justify-between">
-                  <Text className="text-base font-semibold">
-                    {formatAmount(selectedVariant?.price || 0, 'USD')}
-                  </Text>
+                  <MoneyText
+                    amount={selectedVariant?.price || 0}
+                    sourceCurrency="USD"
+                    className="text-base font-semibold"
+                  />
                   <View className="flex-row items-center">
                     <TouchableOpacity
                       onPress={() => handleQuantityChange(quantity - 1)}
@@ -200,15 +201,19 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
             <View className="p-4 space-y-2 bg-white">
               <View className="flex-row justify-between">
                 <Text className="text-gray-600">Original Price:</Text>
-                <Text>{formatAmount(originalPrice, 'USD')}</Text>
+                <MoneyText amount={originalPrice} sourceCurrency="USD" />
               </View>
               <View className="flex-row justify-between">
                 <Text className="text-gray-600">Join2Save Discount ({discountPercentage}%):</Text>
-                <Text className="text-green-600">-{formatAmount(discountAmount, 'USD')}</Text>
+                <MoneyText
+                  amount={-discountAmount}
+                  sourceCurrency="USD"
+                  className="text-green-600"
+                />
               </View>
               <View className="flex-row justify-between mt-2 mb-8">
                 <Text className="font-bold">Total:</Text>
-                <Text className="font-bold">{formatAmount(finalPrice, 'USD')}</Text>
+                <MoneyText amount={finalPrice} sourceCurrency="USD" className="font-bold" />
               </View>
 
               {/* Pay & Start Join2Save Button */}

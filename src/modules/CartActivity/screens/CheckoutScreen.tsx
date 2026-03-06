@@ -50,6 +50,7 @@ import { liveSocketGateway } from '../../moments/live/transport/liveSocketGatewa
 import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
+import MoneyText from '../../../components/price/MoneyText';
 
 const CheckoutScreen = ({ route }: any) => {
   const navigation = useNavigation();
@@ -732,7 +733,14 @@ const CheckoutScreen = ({ route }: any) => {
         <View className="flex-row justify-between items-start">
           <Text className="font-semibold">{item.name}</Text>
         </View>
-        <Text className="text-xs text-gray-500">Price: {formatAmount(item.price * item.quantity, 'USD')}</Text>
+        <Text className="text-xs text-gray-500">
+          Price:{' '}
+          <MoneyText
+            amount={item.price * item.quantity}
+            sourceCurrency="USD"
+            className="text-xs text-gray-500"
+          />
+        </Text>
         <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
         <Text
           className={`text-xs mt-4 ${isItemUnavailable(item) ? 'text-red-500' : 'text-green-400'}`}
@@ -1000,21 +1008,25 @@ const CheckoutScreen = ({ route }: any) => {
                 <Text className="font-semibold mb-3">Order Summary:</Text>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-gray-600">Subtotal</Text>
-                  <Text>{formatAmount(subtotal, 'USD')}</Text>
+                  <MoneyText amount={subtotal} sourceCurrency="USD" />
                 </View>
                 <View className="flex-row justify-between mb-2">
                   <Text className="text-gray-600">Delivery fee</Text>
-                  <Text>{formatAmount(deliveryFee, 'USD')}</Text>
+                  <MoneyText amount={deliveryFee} sourceCurrency="USD" />
                 </View>
                 {discount > 0 && (
                   <View className="flex-row justify-between mb-2">
                     <Text className="text-gray-600">Discount</Text>
-                    <Text className="text-green-600">-{formatAmount(discount, 'USD')}</Text>
+                    <MoneyText amount={-discount} sourceCurrency="USD" className="text-green-600" />
                   </View>
                 )}
                 <View className="flex-row justify-between mt-2 pt-2 border-t border-gray-200">
                   <Text className="font-bold">Total</Text>
-                  <Text className="font-bold text-lg">{formatAmount(finalTotalUsd, 'USD')}</Text>
+                  <MoneyText
+                    amount={finalTotalUsd}
+                    sourceCurrency="USD"
+                    className="font-bold text-lg"
+                  />
                 </View>
               </View>
             </>

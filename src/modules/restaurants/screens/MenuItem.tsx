@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { useNavigation } from '@react-navigation/native';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 interface OwnProps {
   item: any;
@@ -15,7 +15,6 @@ interface OwnProps {
 const MenuItem = ({ item, shopId }: OwnProps) => {
   const dispatch = useDispatch();
   const navigation = useNavigation<any>();
-  const { formatAmount } = useCurrencyDisplay();
 
   const addItem = (productItem: any) => {
     if (!productItem?._id) {
@@ -113,15 +112,20 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
         />
         <View className="pt-[11.18px] px-[9.3px] pb-[18.41px]">
           <View className="py-[6.7px] flex-row justify-between items-center">
-            <View className="gap-[6.48px] flex-1 pr-2">
+            <View className="gap-[6.48px] flex-1 min-w-0 pr-2">
               <Text numberOfLines={1} className="text-[12px] text-[#818181]">
                 {stringTransform(item?.name)}
               </Text>
-              <Text numberOfLines={1} className="text-[12px] font-bold text-[#222222]">
-                {formatAmount(price, 'USD')}
-              </Text>
+              <MoneyText
+                amount={Number(price)}
+                sourceCurrency="USD"
+                numberOfLines={1}
+                minimumFontScale={0.72}
+                className="text-[12px] font-bold text-[#222222]"
+              />
             </View>
             <Pressable
+              className="shrink-0"
               onPress={event => {
                 event.stopPropagation();
                 addItem(item);

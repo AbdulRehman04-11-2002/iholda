@@ -14,7 +14,7 @@ import {
 import type { CartItem } from '../../../store/shopping/shoppingslice';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import MoneyText from '../../../components/price/MoneyText';
 
 const BuyRequestScreen = () => {
   const navigation: any = useNavigation();
@@ -22,7 +22,6 @@ const BuyRequestScreen = () => {
   const { width: screenWidth } = useWindowDimensions();
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const toggleFriendOrderStatusMutation = useToggleFriendOrderStatusMutation();
-  const { formatAmount } = useCurrencyDisplay();
 
   // Fetch friend order requests data
   const { data, isLoading, isError, refetch } = useFriendOrdersQuery();
@@ -198,10 +197,13 @@ const BuyRequestScreen = () => {
             </Text>
             <Text className="text-gray-500 text-xs">
               Price:{' '}
-              {formatAmount(
-                Number.isFinite(Number(item?.variants?.price)) ? Number(item.variants.price) : 1500,
-                'USD'
-              )}
+              <MoneyText
+                amount={
+                  Number.isFinite(Number(item?.variants?.price)) ? Number(item.variants.price) : 1500
+                }
+                sourceCurrency="USD"
+                className="text-gray-500 text-xs"
+              />
             </Text>
             <Text className="text-gray-500 text-xs">Size: {item.variants.size || 'M'}</Text>
             <Text className="text-green-600 font-medium text-xs mt-3">

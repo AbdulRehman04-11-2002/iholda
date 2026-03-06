@@ -7,6 +7,7 @@ import {
   useInitiatePaystackPaymentMutation,
   useVerifyPaystackPaymentMutation,
 } from '../../../services/payments/payments.mutation';
+import MoneyText from '../../../components/price/MoneyText';
 
 interface PaystackPaymentModalProps {
   visible: boolean;
@@ -288,7 +289,8 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
 
           <View style={styles.content}>
             <Text style={styles.amountText}>
-              Amount: {currentAmount.toLocaleString()} {currentCurrency.toUpperCase()}
+              Amount:{' '}
+              <MoneyText amount={currentAmount} currency={currentCurrency} style={styles.amountText} />
             </Text>
 
             {initializing ? (

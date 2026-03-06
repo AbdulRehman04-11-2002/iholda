@@ -30,6 +30,7 @@ import { toast } from 'sonner-native';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 import Screen from '../../../components/Screen';
+import MoneyText from '../../../components/price/MoneyText';
 import {
   useProductDetailQuery,
   useProductReviewsInfiniteQuery,
@@ -52,7 +53,6 @@ import type { RootState } from '../../../store/store';
 import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import { profileKeys } from '../../../services/profile/profile.keys';
-import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 import CartBagIcon from '../../../components/CartBagIcon';
 
 interface Variant {
@@ -90,7 +90,6 @@ const ProductDetailScreen = ({ route }: any) => {
   const isMounted = React.useRef(true);
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
-  const { formatAmount } = useCurrencyDisplay();
   const sellLiveCartCount = useSelector(
     (state: RootState) => state.shoppingSlice.live.totalQuantity
   );
@@ -186,11 +185,8 @@ const ProductDetailScreen = ({ route }: any) => {
     return {
       isProductDiscount,
       effectivePrice,
-      formattedBasePrice: formatAmount(basePrice, 'USD'),
-      formattedEffectivePrice: formatAmount(effectivePrice, 'USD'),
     };
   }, [
-    formatAmount,
     selectedVariant?.discount?.discount,
     selectedVariant?.discount?.discountType,
     selectedVariant?.price,
@@ -920,17 +916,26 @@ const ProductDetailScreen = ({ route }: any) => {
               <View className="items-end max-w-[45%]">
                 {selectedVariant && variantPricing.isProductDiscount ? (
                   <>
-                    <Text className="text-sm text-gray-500 line-through" numberOfLines={1}>
-                      {variantPricing.formattedBasePrice}
-                    </Text>
-                    <Text className="text-xl font-bold text-red-500" numberOfLines={1}>
-                      {variantPricing.formattedEffectivePrice}
-                    </Text>
+                    <MoneyText
+                      amount={selectedVariant?.price ?? 0}
+                      sourceCurrency="USD"
+                      className="text-sm text-gray-500 line-through"
+                      numberOfLines={1}
+                    />
+                    <MoneyText
+                      amount={variantPricing.effectivePrice}
+                      sourceCurrency="USD"
+                      className="text-xl font-bold text-red-500"
+                      numberOfLines={1}
+                    />
                   </>
                 ) : (
-                  <Text className="text-xl font-bold" numberOfLines={1}>
-                    {selectedVariant ? variantPricing.formattedEffectivePrice : ''}
-                  </Text>
+                  <MoneyText
+                    amount={selectedVariant ? variantPricing.effectivePrice : 0}
+                    sourceCurrency="USD"
+                    className="text-xl font-bold"
+                    numberOfLines={1}
+                  />
                 )}
               </View>
             </View>

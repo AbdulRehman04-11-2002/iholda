@@ -1,21 +1,32 @@
-import React, { useCallback, useState } from 'react';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
+import {
+  endConnection,
+  ErrorCode,
+  finishTransaction,
+  initConnection,
+  purchaseErrorListener,
+  purchaseUpdatedListener,
+  requestPurchase,
+  type Purchase,
+  type PurchaseError,
+} from 'react-native-iap';
 
 import CowriesSvg from '../../../../../../assets/svg/Cowries.svg';
 
-type Package = { id: number; cowries: number; price: string };
+type Package = { sku: string; cowries: number; price: string };
 
 const PACKAGES: Package[] = [
-  { id: 1,  cowries: 20,  price: 'NGN 600'    },
-  { id: 2,  cowries: 70,  price: 'NGN 2,100'  },
-  { id: 3,  cowries: 120, price: 'NGN 3,600'  },
-  { id: 4,  cowries: 180, price: 'NGN 5,400'  },
-  { id: 5,  cowries: 250, price: 'NGN 7,500'  },
-  { id: 6,  cowries: 380, price: 'NGN 11,400' },
-  { id: 7,  cowries: 420, price: 'NGN 12,600' },
-  { id: 8,  cowries: 500, price: 'NGN 15,000' },
-  { id: 9,  cowries: 650, price: 'NGN 19,500' },
+  { sku: 'com.iholda.cowries.20',  cowries: 20,  price: 'NGN 600'    },
+  { sku: 'com.iholda.cowries.70',  cowries: 70,  price: 'NGN 2,100'  },
+  { sku: 'com.iholda.cowries.120', cowries: 120, price: 'NGN 3,600'  },
+  { sku: 'com.iholda.cowries.180', cowries: 180, price: 'NGN 5,400'  },
+  { sku: 'com.iholda.cowries.250', cowries: 250, price: 'NGN 7,500'  },
+  { sku: 'com.iholda.cowries.380', cowries: 380, price: 'NGN 11,400' },
+  { sku: 'com.iholda.cowries.420', cowries: 420, price: 'NGN 12,600' },
+  { sku: 'com.iholda.cowries.500', cowries: 500, price: 'NGN 15,000' },
+  { sku: 'com.iholda.cowries.650', cowries: 650, price: 'NGN 19,500' },
 ];
 
 const NUM_COLS = 3;
@@ -23,17 +34,15 @@ const NUM_COLS = 3;
 type PackageCardProps = {
   item: Package;
   isSelected: boolean;
-  onPress: (id: number) => void;
+  onPress: (sku: string) => void;
 };
 
-const PackageCard = ({ item, isSelected, onPress }: PackageCardProps) => (
+const PackageCard = memo(({ item, isSelected, onPress }: PackageCardProps) => (
   <TouchableOpacity
-    onPress={() => onPress(item.id)}
+    onPress={() => onPress(item.sku)}
     activeOpacity={0.75}
     className={`flex-1 items-center justify-center py-3 rounded-[6px] border mx-1 my-[6px] ${
-      isSelected
-        ? 'bg-[#262626] border-white'
-        : 'bg-[#0D0D0D] border-[#303030]'
+      isSelected ? 'bg-[#262626] border-white' : 'bg-[#0D0D0D] border-[#303030]'
     }`}
   >
     <View className="flex-row items-center gap-[2px] mb-1">
@@ -42,79 +51,160 @@ const PackageCard = ({ item, isSelected, onPress }: PackageCardProps) => (
     </View>
     <Text className="text-white text-[11px] font-bold text-center">{item.price}</Text>
   </TouchableOpacity>
-);
+));
+
+export type RechargePayload = { cowries: number; price: string };
 
 type Props = {
   visible: boolean;
   balance?: number;
   onClose: () => void;
-  onRecharge?: (pkg: Package) => void;
+  onRecharge?: (payload: RechargePayload) => void;
 };
 
 export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Props) => {
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedSku, setSelectedSku] = useState<string | null>(null);
+  const [purchasing, setPurchasing] = useState(false);
 
-  const selected = PACKAGES.find(p => p.id === selectedId) ?? null;
+  const onRechargeRef = useRef(onRecharge);
+  onRechargeRef.current = onRecharge;
 
-  const handleRecharge = useCallback(() => {
-    if (!selected) return;
-    onRecharge?.(selected);
-  }, [selected, onRecharge]);
+  const pendingPkgRef = useRef<Package | null>(null);
+
+  const selected = PACKAGES.find(p => p.sku === selectedSku) ?? null;
+
+  useEffect(() => {
+    if (!visible) return;
+
+    let connected = false;
+
+    const setup = async () => {
+      try {
+        await initConnection();
+        connected = true;
+
+        const purchaseSub = purchaseUpdatedListener(async (purchase: Purchase) => {
+          if (!purchase.purchaseToken) return;
+          try {
+            await finishTransaction({ purchase, isConsumable: true });
+            const pkg = pendingPkgRef.current;
+            if (pkg) {
+              onRechargeRef.current?.({ cowries: pkg.cowries, price: pkg.price });
+              pendingPkgRef.current = null;
+            }
+          } catch (err) {
+            console.warn('[IAP] finishTransaction error:', err);
+          } finally {
+            setPurchasing(false);
+          }
+        });
+
+        const errorSub = purchaseErrorListener((error: PurchaseError) => {
+          setPurchasing(false);
+          pendingPkgRef.current = null;
+          if (error.code !== ErrorCode.UserCancelled) {
+            Alert.alert('Purchase Failed', error.message ?? 'Something went wrong. Please try again.');
+          }
+        });
+
+        return () => {
+          purchaseSub.remove();
+          errorSub.remove();
+        };
+      } catch (err) {
+        console.warn('[IAP] initConnection error:', err);
+        return undefined;
+      }
+    };
+
+    let cleanup: (() => void) | undefined;
+    setup().then(fn => { cleanup = fn; });
+
+    return () => {
+      cleanup?.();
+      if (connected) endConnection();
+    };
+  }, [visible]);
+
+  const handleRecharge = useCallback(async () => {
+    if (!selected || purchasing) return;
+
+    setPurchasing(true);
+    pendingPkgRef.current = selected;
+
+    try {
+      await requestPurchase({
+        type: 'in-app',
+        request: {
+          apple: { sku: selected.sku },
+          google: { skus: [selected.sku] },
+        },
+      });
+    } catch (err: any) {
+      setPurchasing(false);
+      pendingPkgRef.current = null;
+      if (err?.code !== ErrorCode.UserCancelled) {
+        Alert.alert('Purchase Failed', err?.message ?? 'Something went wrong. Please try again.');
+      }
+    }
+  }, [selected, purchasing]);
 
   const handleClose = useCallback(() => {
-    setSelectedId(null);
+    if (purchasing) return;
+    setSelectedSku(null);
     onClose();
-  }, [onClose]);
+  }, [purchasing, onClose]);
 
   const renderItem = useCallback(
     ({ item }: { item: Package }) => (
-      <PackageCard item={item} isSelected={item.id === selectedId} onPress={setSelectedId} />
+      <PackageCard item={item} isSelected={item.sku === selectedSku} onPress={setSelectedSku} />
     ),
-    [selectedId]
+    [selectedSku],
   );
+
+  const isDisabled = !selected || purchasing;
 
   return (
     <Modal
       isVisible={visible}
       onBackdropPress={handleClose}
       onBackButtonPress={handleClose}
-      swipeDirection="down"
+      swipeDirection={purchasing ? undefined : 'down'}
       onSwipeComplete={handleClose}
       style={{ justifyContent: 'flex-end', margin: 0 }}
       backdropOpacity={0.6}
       propagateSwipe
     >
       <View className="bg-black rounded-t-[10px] pb-8 px-6">
-        {/* Drag handle */}
         <View className="w-9 h-1 bg-[#444444] rounded-full self-center mt-2.5 mb-4" />
 
-        {/* Title */}
         <Text className="text-[#D9D9D9] text-[15px] font-medium text-center mb-6">Recharge</Text>
 
-        {/* Package grid */}
         <FlatList
           data={PACKAGES}
-          keyExtractor={item => String(item.id)}
+          keyExtractor={item => item.sku}
           renderItem={renderItem}
           numColumns={NUM_COLS}
           scrollEnabled={false}
           style={{ marginHorizontal: -4 }}
         />
 
-        {/* Balance */}
         <View className="flex-row gap-1 mt-4 mb-3">
           <Text className="text-[#FFAB5E] text-[14px]">Balance:</Text>
           <Text className="text-white text-[14px]">{balance} Cowries</Text>
         </View>
 
-        {/* Recharge button */}
         <TouchableOpacity
           onPress={handleRecharge}
           activeOpacity={0.85}
-          disabled={!selected}
-          className={`bg-[#006E04] rounded-[41px] items-center justify-center py-[13px] ${!selected ? 'opacity-50' : ''}`}
+          disabled={isDisabled}
+          className={`bg-[#006E04] rounded-[41px] items-center justify-center py-[13px] ${isDisabled ? 'opacity-50' : ''}`}
         >
-          <Text className="text-white text-[16px] font-bold capitalize">Recharge</Text>
+          {purchasing ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white text-[16px] font-bold capitalize">Recharge</Text>
+          )}
         </TouchableOpacity>
       </View>
     </Modal>

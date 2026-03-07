@@ -35,12 +35,13 @@ import Profile from '../containers/Profile';
 import { Slide } from '../containers/Slide';
 import { useCollapsibleProfileLayout } from '../hooks/useCollapsibleProfileLayout';
 import { scheduleOnRN } from 'react-native-worklets';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
 const SWIPE_TAB_THRESHOLD = 48;
 const SWIPE_ENABLED_TABS = [0, 2];
 const TAB_TRANSITION_DURATION = 220;
 const COLLAPSED_HEADER_HEIGHT = units.vh * 16 + 16;
-const RECORDER_CONTROLS_HEIGHT = 120;
+const RECORDER_CONTROLS_HEIGHT = 100;
 const HEADER_COLLAPSE_DISTANCE = units.vh * 40;
 
 type OtherUserProfileRouteParams = {
@@ -338,30 +339,31 @@ const OtherUserProfileScreen = ({
       )}
       {shouldShowRecorderControls && (
         <View
+          className="items-center justify-center border-t border-[#DDDDDD] bg-white"
           style={{
-            alignItems: 'center',
-            justifyContent: 'center',
             borderTopWidth: 0.8,
-            backgroundColor: 'white',
-            borderColor: '#DDDDDD',
             minHeight: RECORDER_CONTROLS_HEIGHT,
           }}
         >
           {isInlineVoiceRecorderVisible ? (
             <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
           ) : (
-            <View className="flex-row items-center py-3">
+            <View className="flex-row items-center justify-center py-4">
+              {/* Record Button */}
               <TouchableOpacity
-                className="h-[75px] w-[75px] items-center justify-center rounded-full border-4 border-black bg-transparent"
+                activeOpacity={0.9}
                 onPress={() => navigation.navigate('SlideRecord')}
+                className="items-center justify-center rounded-full border-[4px] border-black h-[64px] w-[64px]"
               >
-                <View className="h-9 w-9 rounded-full bg-red-500" />
+                <View className="h-[50px] w-[50px] rounded-full bg-black" />
               </TouchableOpacity>
+              <View className="w-[70px]" />
               <TouchableOpacity
-                className="ml-4 h-[75px] w-[75px] items-center justify-center rounded-full border-2 border-black bg-transparent"
+                activeOpacity={0.9}
                 onPress={() => setIsInlineVoiceRecorderVisible(true)}
+                className="items-center justify-center rounded-full bg-black h-[64px] w-[64px]"
               >
-                <Icons.CircleMicrophoneIcon color="#000" />
+                <Ionicons name="mic-outline" color="#FFFFFF" size={24} />
               </TouchableOpacity>
             </View>
           )}

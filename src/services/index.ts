@@ -38,6 +38,8 @@ export * from './business/business.mutation';
 
 export * from './golive/golive.api';
 export * from './golive/golive.mutation';
+export * from './golive/golive.keys';
+export * from './golive/golive.query';
 
 export * from './profile/profile.api';
 export * from './profile/profile.keys';

@@ -1,5 +1,49 @@
 import { api } from '../client/api';
 
+type RewardLogSender = {
+  _id: string;
+  userName: string;
+  photo: string | null;
+};
+
+type RewardLogStream = {
+  text: string | null;
+  subText: string | null;
+};
+
+export type RewardLog = {
+  channelName: string;
+  _id: string;
+  streamId: string;
+  gift?: string;
+  cowries?: number;
+  timestamp: string;
+  sender: RewardLogSender;
+  stream: RewardLogStream;
+};
+
+export type RewardLogsPagination = {
+  totalItems: number;
+  perPage: number;
+  currentPage: number;
+  totalPages: number;
+  pagingCounter: number;
+  hasPrevPage: boolean;
+  hasNextPage: boolean;
+  prevPage: number | null;
+  nextPage: number | null;
+};
+
+export type RewardLogsResponse = {
+  code: number;
+  status: boolean;
+  msg: string;
+  data: {
+    logs: RewardLog[];
+    pagination: RewardLogsPagination;
+  };
+};
+
 export const goLiveApi = {
   createGoLive: async (payload: {
     text?: string;
@@ -54,6 +98,12 @@ export const goLiveApi = {
   },
   rejectRequest: async ({ channelName, sender }: { channelName: string; sender: string }) => {
     const response = await api.post('/goLive/reject-request', { channelName, sender });
+    return response.data;
+  },
+  getRewardLogs: async ({ page = 1, limit = 10 }: { page?: number; limit?: number } = {}) => {
+    const response = await api.get<RewardLogsResponse>('/golive/reward-logs', {
+      params: { page, limit },
+    });
     return response.data;
   },
 };

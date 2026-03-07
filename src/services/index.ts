@@ -89,6 +89,7 @@ export * from './chat/chat.mutation';
 export * from './leaderboard/leaderboard.api';
 export * from './notifications/notifications.api';
 export * from './notifications/notifications.keys';
+export * from './notifications/notifications.mutation';
 export * from './notifications/notifications.query';
 export * from './payments/payments.api';
 export * from './payments/payments.mutation';

@@ -13,6 +13,7 @@ type Props = {
   };
   time?: string;
   onPress?: () => void;
+  containerClassName?: string;
 };
 
 const SharedMomentActivity = ({
@@ -24,8 +25,12 @@ const SharedMomentActivity = ({
   onPressAvatar1,
   onPressAvatar2,
   onPress,
+  containerClassName = '',
 }: Props) => (
-  <TouchableOpacity className="flex-row items-center mb-7" onPress={onPress}>
+  <TouchableOpacity
+    className={`flex-row items-center mb-3 ${containerClassName}`}
+    onPress={onPress}
+  >
     <View className="flex-row">
       <TouchableOpacity
         onPress={onPressAvatar1}

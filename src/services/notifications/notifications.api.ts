@@ -16,4 +16,8 @@ export const notificationsApi = {
       hasNextPage: pagination?.hasNextPage ?? null,
     };
   },
+  markNotificationAsRead: async (notificationId: string) => {
+    const response = await api.put(`/notification/${notificationId}`);
+    return response.data;
+  },
 };

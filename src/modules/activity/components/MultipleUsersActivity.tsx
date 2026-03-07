@@ -18,6 +18,7 @@ type Props = {
   tree?: any;
   onPressAvatar1?: () => void;
   onPressAvatar2?: () => void;
+  containerClassName?: string;
 };
 
 const MultipleUsersActivity = ({
@@ -32,19 +33,25 @@ const MultipleUsersActivity = ({
   onPress,
   user2Photo,
   tree,
+  containerClassName = '',
 }: Props) => {
   const userData: any = useSelector(userSelector)?.user;
   return (
-    <TouchableOpacity className="flex-row items-center mb-7" onPress={onPress}>
+    <TouchableOpacity
+      className={`flex-row items-center mb-3 ${containerClassName}`}
+      onPress={onPress}
+    >
       <View className="flex-row">
         <TouchableOpacity
           onPress={onPressAvatar1}
-          className="rounded-full border-[3px] border-white bg-gray-400 justify-center items-center">
+          className="rounded-full border-[3px] border-white bg-gray-400 justify-center items-center"
+        >
           <CustomProfileAvatar userName={lastUserUsername} photo={user1Photo} size={30} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onPressAvatar2}
-          className="rounded-full  right-7 border-[3px] border-white bg-gray-400 top-2.5 ">
+          className="rounded-full  right-7 border-[3px] border-white bg-gray-400 top-2.5 "
+        >
           <CustomProfileAvatar userName={userData.userName} photo={user2Photo} size={30} />
         </TouchableOpacity>
       </View>

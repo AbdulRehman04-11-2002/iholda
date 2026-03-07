@@ -77,7 +77,6 @@ const userSlice = createSlice({
     },
 
     setFcmToken: (state, action: PayloadAction<string>) => {
-      console.log(action.payload, 'fcmToken redux');
       state.fcmToken = action.payload;
     },
 

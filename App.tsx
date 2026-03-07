@@ -8,14 +8,16 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import { store } from './src/store/store';
 import { StripeProvider } from '@stripe/stripe-react-native';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
 import NetInfo from '@react-native-community/netinfo';
-import { notificationPermission } from './src/utils/permissions';
 import { queryClient } from './src/query/queryClient';
 import { initializeStorage } from './src/storage/storage';
 import * as Sentry from '@sentry/react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { useFcmTokenManager } from './src/hooks/useFcmTokenManager';
 
 Sentry.init({
   dsn: 'https://7bc920876dda70e558e47c8b4ff758e6@o4510455042801664.ingest.de.sentry.io/4510965695316048',
@@ -35,6 +37,11 @@ export { storage } from './src/storage/storage';
 
 LogBox.ignoreAllLogs();
 
+const AppBootstrap = () => {
+  useFcmTokenManager();
+  return null;
+};
+
 const App = () => {
   const [networkErrorVisible, setNetworkErrorVisible] = React.useState(false);
 
@@ -49,8 +56,6 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    notificationPermission();
-
     const unsubscribe = NetInfo.addEventListener(state => {
       setNetworkErrorVisible(!state.isConnected);
     });
@@ -61,15 +66,18 @@ const App = () => {
   const content = (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
-        <View style={{ flex: 1 }}>
-          <CustomErrorModal
-            errorText="Please check your internet connection and try again."
-            visible={networkErrorVisible}
-            onClose={checkNetworkStatus}
-            buttonTitle="Try Again"
-          />
-          <MainNavigator />
-        </View>
+        <BottomSheetModalProvider>
+          <AppBootstrap />
+          <View style={{ flex: 1 }}>
+            <CustomErrorModal
+              errorText="Please check your internet connection and try again."
+              visible={networkErrorVisible}
+              onClose={checkNetworkStatus}
+              buttonTitle="Try Again"
+            />
+            <MainNavigator />
+          </View>
+        </BottomSheetModalProvider>
       </QueryClientProvider>
       <Toaster richColors />
     </Provider>
@@ -78,15 +86,17 @@ const App = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StripeProvider
-          publishableKey={
-            'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'
-          }
-          merchantIdentifier="merchant.com.ihold.user"
-          urlScheme="iholda"
-        >
-          {content}
-        </StripeProvider>
+        <KeyboardProvider>
+          <StripeProvider
+            publishableKey={
+              'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'
+            }
+            merchantIdentifier="merchant.com.ihold.user"
+            urlScheme="iholda"
+          >
+            {content}
+          </StripeProvider>
+        </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

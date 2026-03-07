@@ -24,8 +24,8 @@ android {
         applicationId "com.mod.iholda"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0.1"
+        versionCode 4
+        versionName "1.0.5"
     }
 
     signingConfigs {
@@ -59,6 +59,7 @@ android {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:34.9.0"))
     implementation("com.facebook.react:react-android")
 
     if (hermesEnabled.toBoolean()) {

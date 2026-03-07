@@ -5,6 +5,7 @@ import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {
   updateQuantity,
+  removeFromCart,
   toggleSelectItem,
   toggleSelectAll,
 } from '../../../store/shopping/shoppingslice';
@@ -28,37 +29,53 @@ const BasketScreen = ({}) => {
   const handleToggleSelectAll = () => {
     dispatch(toggleSelectAll(!selectAll));
   };
-  const handleBookmark = async (productId: any) => {
+  const isExistingBookmarkMessage = (message?: unknown) =>
+    typeof message === 'string' && message.toLowerCase().includes('bookmark already exist');
+
+  const handleBookmark = async (productId: any, variantId: any) => {
+    if (!productId || !variantId) {
+      toast.error('Unable to save this item for later');
+      return;
+    }
+
     try {
       const response: any = await addBookmarkMutation.mutateAsync({
-        entity: productId,
+        entity: variantId,
         entityType: 'product',
       });
 
       const ok =
         response?.status === true || response?.success === true || response?.statusCode === 200;
+      const responseMessage =
+        typeof response?.message === 'string'
+          ? response.message
+          : typeof response?.msg === 'string'
+          ? response.msg
+          : '';
+      const isExistingBookmark = isExistingBookmarkMessage(responseMessage);
 
-      if (ok) {
-        // Bookmark was created successfully
+      if (ok || isExistingBookmark) {
+        dispatch(removeFromCart({ productId, variantId }));
         toast.success('Item saved for later');
       } else {
-        // Handle existing bookmark or other error
-        // If it's just an existing bookmark, we can show a milder message
-        if (response.message === 'Bookmark Already Exist') {
-          toast.info('This item is already saved');
-        } else {
-          toast.error(
-            typeof response?.message === 'string' && response.message.trim().length
-              ? response.message
-              : typeof response?.msg === 'string' && response.msg.trim().length
-              ? response.msg
-              : 'Failed to save item for later'
-          );
-        }
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : typeof response?.msg === 'string' && response.msg.trim().length
+            ? response.msg
+            : 'Failed to save item for later'
+        );
       }
     } catch (error) {
+      const errorMessage = getApiErrorMessage(error);
+      if (isExistingBookmarkMessage(errorMessage)) {
+        dispatch(removeFromCart({ productId, variantId }));
+        toast.success('Item saved for later');
+        return;
+      }
+
       console.error('Error saving bookmark:', error);
-      toast.error(getApiErrorMessage(error));
+      toast.error(errorMessage);
     }
   };
 
@@ -125,7 +142,7 @@ const BasketScreen = ({}) => {
                 {item.inStock ? 'Still in stock' : 'Out of stock'}
               </Text>
               <View className="p-1 px-2 rounded-full border-[1px] border-black self-start bg-white">
-                <TouchableOpacity onPress={() => handleBookmark(item.variantId)}>
+                <TouchableOpacity onPress={() => handleBookmark(item._id, item.variantId)}>
                   <Text className="text-[black] text-xs">Save for later</Text>
                 </TouchableOpacity>
               </View>

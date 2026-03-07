@@ -21,7 +21,6 @@ export default function SearchLivestream({ item, onPress }: Props) {
   const streamType = String(item?.streamType || 'casual').toLowerCase();
   const streamTypeLabel = streamType === 'sell' ? 'Sell Live' : 'Casual Live';
   const likeCount = Number(item?.likeCount ?? 0);
-  const cowriesCount = Number(item?.cowriesCount ?? 0);
 
   return (
     <TouchableOpacity

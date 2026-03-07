@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
@@ -46,7 +46,7 @@ const SignInScreen = () => {
           </Animated.Text>
         </View>
         <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
-        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={40}>
+        <View>
           <Input
             value={password}
             returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
@@ -63,7 +63,7 @@ const SignInScreen = () => {
             isLoading={isLoading}
             disabled={isLoading }
           />
-        </KeyboardAvoidingView>
+        </View>
         <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
         <Button
           type="ghost"

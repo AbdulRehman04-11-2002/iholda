@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Image, LayoutAnimation, Platform, ScrollView, Text, View } from 'react-native';
+import { Image, LayoutAnimation, Platform, Text, View } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Input from '../../../components/Input';
@@ -18,6 +18,7 @@ import { clearStoredTokens, setStoredTokens } from '../../../services/client/aut
 import { API_BASE_URL } from '../../../services/client/baseUrl';
 import { useSetReferralCodeMutation } from '../../../services/auth/auth.mutation';
 import { authApi } from '../../../services/auth/auth.api';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const EnterReferralCodeScreen = ({ route }: any) => {
@@ -149,7 +150,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
   const imageUri = userImage.userImage || getImageLink(userInfo.user?.photo?.mediaId);
 
   return (
-    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><KeyboardAwareScrollView showsVerticalScrollIndicator={false}>
       <View className="flex-1 bg-blue px-7 justify-evenly pt-14">
         <Text className={text({ type: 'm18', class: 'text-white text-center mb-8' })}>
           Referral code
@@ -204,7 +205,7 @@ const EnterReferralCodeScreen = ({ route }: any) => {
           buttonTitle="CLOSE"
         />
       </View>
-    </ScrollView></Screen>
+    </KeyboardAwareScrollView></Screen>
   );
 };
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, ScrollView, TextInput } from 'react-native';
+import { View, Text, TouchableOpacity, Image, TextInput } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import Icon from 'react-native-vector-icons/Feather';
 import AntIcon from 'react-native-vector-icons/AntDesign';
@@ -49,7 +49,9 @@ import SuccessOrderModal from '../components/SuccessOrderModal';
 import { liveSocketGateway } from '../../moments/live/transport/liveSocketGateway';
 import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
-const CheckoutScreen = ({ route }) => {
+import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
+
+const CheckoutScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   // Get state from Redux
@@ -307,37 +309,80 @@ const CheckoutScreen = ({ route }) => {
     }
   };
 
-  const handleBookmark = async (productId: any) => {
+  const isExistingBookmarkMessage = (message?: unknown) =>
+    typeof message === 'string' && message.toLowerCase().includes('bookmark already exist');
+
+  const removeItemAfterSavingForLater = (item: any, index: number) => {
+    if (useDirectPurchaseMode) {
+      dispatch(removeDirectPurchaseItem(index));
+      if (directPurchaseItems.length <= 1) {
+        navigation.goBack();
+      }
+      return;
+    }
+
+    dispatch(
+      isSellLiveCheckout
+        ? removeFromLiveCart({
+            productId: item._id,
+            variantId: item.variantId,
+          })
+        : removeFromCart({
+            productId: item._id,
+            variantId: item.variantId,
+          })
+    );
+
+    if (selectedCartItems.length <= 1) {
+      navigation.goBack();
+    }
+  };
+
+  const handleBookmark = async (item: any, index: number) => {
+    if (!item?._id || !item?.variantId) {
+      toast.error('Unable to save this item for later');
+      return;
+    }
+
     try {
       const response: any = await addBookmarkMutation.mutateAsync({
-        entity: productId,
+        entity: item.variantId,
         entityType: 'product',
       });
 
       const ok =
         response?.status === true || response?.success === true || response?.statusCode === 200;
+      const responseMessage =
+        typeof response?.message === 'string'
+          ? response.message
+          : typeof response?.msg === 'string'
+          ? response.msg
+          : '';
+      const isExistingBookmark = isExistingBookmarkMessage(responseMessage);
 
-      if (ok) {
-        // Bookmark was created successfully
+      if (ok || isExistingBookmark) {
+        removeItemAfterSavingForLater(item, index);
         toast.success('Item saved for later');
       } else {
-        // Handle existing bookmark or other error
-        // If it's just an existing bookmark, we can show a milder message
-        if (response.message === 'Bookmark Already Exist') {
-          toast.info('This item is already saved');
-        } else {
-          toast.error(
-            typeof response?.message === 'string' && response.message.trim().length
-              ? response.message
-              : typeof response?.msg === 'string' && response.msg.trim().length
-              ? response.msg
-              : 'Failed to save item for later'
-          );
-        }
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : typeof response?.msg === 'string' && response.msg.trim().length
+            ? response.msg
+            : 'Failed to save item for later'
+        );
       }
     } catch (error) {
+      const errorMessage = getApiErrorMessage(error);
+
+      if (isExistingBookmarkMessage(errorMessage)) {
+        removeItemAfterSavingForLater(item, index);
+        toast.success('Item saved for later');
+        return;
+      }
+
       console.error('Error saving bookmark:', error);
-      toast.error(getApiErrorMessage(error));
+      toast.error(errorMessage);
     }
   };
 
@@ -697,7 +742,7 @@ const CheckoutScreen = ({ route }) => {
         {/* Quantity controls */}
         <View className="flex-row justify-between items-center mt-1">
           <TouchableOpacity
-            onPress={() => handleBookmark(item?.variantId)}
+            onPress={() => handleBookmark(item, index)}
             className="p-1 px-2 rounded-full border-[1px] border-black self-start bg-white"
           >
             <View>
@@ -835,7 +880,7 @@ const CheckoutScreen = ({ route }) => {
           <View style={{ width: 60 }}></View>
         </View>
 
-        <ScrollView className="flex-1">
+        <KeyboardAwareScrollView className="flex-1">
           {/* Products */}
           <View className="p-4">
             {productsToShow.length > 0 ? (
@@ -974,22 +1019,24 @@ const CheckoutScreen = ({ route }) => {
               </View>
             </>
           )}
-        </ScrollView>
+        </KeyboardAwareScrollView>
 
         {/* Order Button */}
         {productsToShow.length > 0 && (
-          <View className="p-4 border-t border-gray-200">
-            <TouchableOpacity
-              onPress={handleOrderNow}
-              className="bg-red-500 p-4 rounded-full"
-              disabled={isSubmitting || unavailableItems.length > 0}
-              style={{ opacity: isSubmitting || unavailableItems.length > 0 ? 0.7 : 1 }}
-            >
-              <Text className="text-white text-center font-bold">
-                {isSubmitting ? 'Processing...' : 'Order now'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <KeyboardStickyFooter>
+            <View className="p-4 border-t border-gray-200 bg-white">
+              <TouchableOpacity
+                onPress={handleOrderNow}
+                className="bg-red-500 p-4 rounded-full"
+                disabled={isSubmitting || unavailableItems.length > 0}
+                style={{ opacity: isSubmitting || unavailableItems.length > 0 ? 0.7 : 1 }}
+              >
+                <Text className="text-white text-center font-bold">
+                  {isSubmitting ? 'Processing...' : 'Order now'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </KeyboardStickyFooter>
         )}
       </View>
     </Screen>
@@ -997,7 +1044,7 @@ const CheckoutScreen = ({ route }) => {
 };
 
 // Simple RadioButton component
-const RadioButton = ({ selected, onSelect }) => (
+const RadioButton = ({ selected, onSelect }: { selected: boolean; onSelect: () => void }) => (
   <TouchableOpacity onPress={onSelect}>
     <View className={`w-5 h-5 rounded-full border-2 border-gray-400 justify-center items-center`}>
       {selected && <View className="w-3 h-3 rounded-full bg-black" />}

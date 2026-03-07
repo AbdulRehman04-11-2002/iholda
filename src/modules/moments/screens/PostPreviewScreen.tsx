@@ -6,7 +6,6 @@ import {
   Text,
   ActivityIndicator,
   Keyboard,
-  KeyboardAvoidingView,
   Platform,
   TextInput,
   TouchableWithoutFeedback,
@@ -62,15 +61,9 @@ import {
   useGetHashtagsMutation,
 } from '../../../services/hashtag/hashtag.mutation';
 import Screen from '../../../components/Screen';
+import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 
-const KeyboardAvoid = ({ children }: any) =>
-  Platform.OS === 'ios' ? (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      {children}
-    </KeyboardAvoidingView>
-  ) : (
-    <View className="flex-1">{children}</View>
-  );
+const KeyboardAvoid = ({ children }: any) => <AppKeyboardAvoidView>{children}</AppKeyboardAvoidView>;
 
 const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) => {
   const [caption, setCaption] = useState('');
@@ -665,10 +658,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                           customInputClass="flex-1 bg-black rounded-[15px] py-4"
                         />
                       </View> */}
-                      <KeyboardAvoidingView
-                        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                        style={{ flex: 1 }}
-                      >
+                      <AppKeyboardAvoidView>
                         <View
                           className="w-full px-[13px] absolute bottom-0"
                           style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
@@ -802,7 +792,7 @@ const PostPreviewScreen = ({ route }: { route?: { params: PostScreenParams } }) 
                             </View>
                           </View>
                         </View>
-                      </KeyboardAvoidingView>
+                      </AppKeyboardAvoidView>
                     </View>
                   </View>
                 ) : null}

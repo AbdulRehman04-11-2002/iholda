@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TextInput, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Platform } from 'react-native';
 import { Formik } from 'formik';
 import Header from '../../../components/Header/Header';
 import { CustomReferenceInput } from '../components/CustomReferenceInput';
@@ -8,6 +8,7 @@ import * as Yup from 'yup';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { CustomReferenceButton } from '../components/CustomReferenceButton';
 import { useRequestReferenceAction } from '../hooks/useRequestReferenceActions';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const verificationSchema = Yup.object().shape({
@@ -108,7 +109,7 @@ export const BasicVerificationTwoScreen = () => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content"><ScrollView contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+    <Screen statusBarStyle="dark-content"><KeyboardAwareScrollView showsVerticalScrollIndicator={false}>
       <View className="px-6 flex-1">
         <Header
           showBackIcon
@@ -216,6 +217,6 @@ export const BasicVerificationTwoScreen = () => {
           )}
         </Formik>
       </View>
-    </ScrollView></Screen>
+    </KeyboardAwareScrollView></Screen>
   );
 };

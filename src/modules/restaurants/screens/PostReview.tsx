@@ -28,6 +28,7 @@ import { resetState } from '../../../store/moments/momentsSlice';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
 import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
+import { KeyboardStickyFooter } from '../../../components/keyboard';
 import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile } from '../../../services/client/Upload';
 import { tokensSelector } from '../../../store/auth/userSelectors';
@@ -636,120 +637,124 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
                 <View className="px-6">
                   <Header showBackIcon backIconColor="white" />
                 </View>
-                <View
-                  className={`bottom-${
-                    isKeyboardVisible ? 0 : 2
-                  } absolute w-full justify-center items-center px-${isKeyboardVisible ? 0 : 5}`}
+                <KeyboardStickyFooter
+                  style={{ position: 'absolute', left: 0, right: 0, bottom: isKeyboardVisible ? 0 : 8 }}
                 >
-                  <View className="flex-row justify-center gap-2 bottom-4">
-                    {[1, 2, 3, 4, 5].map(e => (
-                      <TouchableOpacity onPress={() => setSelectedRating(e)}>
-                        {selectedRating >= e ? (
-                          <Antdesign key={e} name="star" color={'#ffc859'} size={30} />
-                        ) : (
-                          <Antdesign key={e} name="staro" color={'#FFF'} size={30} />
-                        )}
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <View
+                    className={`w-full justify-center items-center px-${isKeyboardVisible ? 0 : 5}`}
+                  >
+                    <View className="flex-row justify-center gap-2 bottom-4">
+                      {[1, 2, 3, 4, 5].map(e => (
+                        <TouchableOpacity onPress={() => setSelectedRating(e)}>
+                          {selectedRating >= e ? (
+                            <Antdesign key={e} name="star" color={'#ffc859'} size={30} />
+                          ) : (
+                            <Antdesign key={e} name="staro" color={'#FFF'} size={30} />
+                          )}
+                        </TouchableOpacity>
+                      ))}
+                    </View>
 
-                  {isKeyboardVisible ? (
-                    <View className={'w-full bg-white rounded-t-2xl px-2 pb-10'}>
-                      <TouchableOpacity
-                        // onPress={Keyboard.dismiss}
-                        onPress={() => setIsKeyboardVisible(false)}
-                      >
-                        <Icons.CrossIcon className="ml-1 mt-2 mb-3" />
-                      </TouchableOpacity>
-                      <View className={'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'}>
-                        <Input
-                          autoFocus
-                          value={caption}
-                          onChangeText={setCaption}
-                          placeholder={'Add your experience and review here. (Optional)'}
-                          customInputClass={!isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'}
-                          style={{ color: isKeyboardVisible ? 'black' : 'white' }}
-                          placeholderTextColor={isKeyboardVisible ? '#000' : '#fff'}
-                        />
+                    {isKeyboardVisible ? (
+                      <View className={'w-full bg-white rounded-t-2xl px-2 pb-10'}>
+                        <TouchableOpacity
+                          // onPress={Keyboard.dismiss}
+                          onPress={() => setIsKeyboardVisible(false)}
+                        >
+                          <Icons.CrossIcon className="ml-1 mt-2 mb-3" />
+                        </TouchableOpacity>
+                        <View className={'border border-[#d9d7d7] rounded-2xl pt-5 px-4 pb-2'}>
+                          <Input
+                            autoFocus
+                            value={caption}
+                            onChangeText={setCaption}
+                            placeholder={'Add your experience and review here. (Optional)'}
+                            customInputClass={!isKeyboardVisible ? 'w-full' : 'w-full px-0 py-0'}
+                            style={{ color: isKeyboardVisible ? 'black' : 'white' }}
+                            placeholderTextColor={isKeyboardVisible ? '#000' : '#fff'}
+                          />
 
-                        <View className="flex-row gap-2 mt-24">
-                          {['service', 'food', 'hygiene'].map(c => (
-                            <TouchableOpacity
-                              onPress={() => setSelectedCategory(c)}
-                              className="bg-[#740ef5] py-2 px-3 rounded-md items-center justify-center flex-row flex-1"
-                            >
-                              <Text
-                                className={themeText({
-                                  type: 'm16',
-                                  class: `text-white capitalize`,
-                                })}
+                          <View className="flex-row gap-2 mt-24">
+                            {['service', 'food', 'hygiene'].map(c => (
+                              <TouchableOpacity
+                                onPress={() => setSelectedCategory(c)}
+                                className="bg-[#740ef5] py-2 px-3 rounded-md items-center justify-center flex-row flex-1"
                               >
-                                {c}
-                              </Text>
-                              <View className="border border-white items-center justify-center rounded-full h-[14] w-[14] overflow-hidden ml-2">
-                                <View
-                                  className={`bg-${
-                                    selectedCategory === c ? 'white' : '#740ef5'
-                                  } w-[7] h-[7] rounded-full`}
-                                />
-                              </View>
-                            </TouchableOpacity>
-                          ))}
+                                <Text
+                                  className={themeText({
+                                    type: 'm16',
+                                    class: `text-white capitalize`,
+                                  })}
+                                >
+                                  {c}
+                                </Text>
+                                <View className="border border-white items-center justify-center rounded-full h-[14] w-[14] overflow-hidden ml-2">
+                                  <View
+                                    className={`bg-${
+                                      selectedCategory === c ? 'white' : '#740ef5'
+                                    } w-[7] h-[7] rounded-full`}
+                                  />
+                                </View>
+                              </TouchableOpacity>
+                            ))}
+                          </View>
                         </View>
                       </View>
-                    </View>
-                  ) : (
-                    <View className={`w-full `}>
-                      <View className={'w-full'}>
-                        <TouchableWithoutFeedback
-                          onPress={() => {
-                            setIsKeyboardVisible(true);
-                            //  setTimeout(() => {
-                            //    ref_input?.current?.focus();
-                            //  }, 100);
-                          }}
-                        >
-                          <View
-                            style={{
-                              borderWidth: 1,
-                              borderColor: 'white',
-                              paddingHorizontal: 20,
-                              paddingVertical: 15,
-                              borderRadius: 50,
+                    ) : (
+                      <View className={`w-full `}>
+                        <View className={'w-full'}>
+                          <TouchableWithoutFeedback
+                            onPress={() => {
+                              setIsKeyboardVisible(true);
+                              //  setTimeout(() => {
+                              //    ref_input?.current?.focus();
+                              //  }, 100);
                             }}
                           >
-                            <Text className="w-full px-0 py-0 text-white">
-                              {caption.trim() ? caption : 'Write review here'}
-                            </Text>
-                          </View>
-                        </TouchableWithoutFeedback>
+                            <View
+                              style={{
+                                borderWidth: 1,
+                                borderColor: 'white',
+                                paddingHorizontal: 20,
+                                paddingVertical: 15,
+                                borderRadius: 50,
+                              }}
+                            >
+                              <Text className="w-full px-0 py-0 text-white">
+                                {caption.trim() ? caption : 'Write review here'}
+                              </Text>
+                            </View>
+                          </TouchableWithoutFeedback>
+                        </View>
                       </View>
-                    </View>
-                  )}
-                </View>
+                    )}
+                  </View>
+                </KeyboardStickyFooter>
               </View>
             </View>
           ) : null}
         </View>
         {!isKeyboardVisible && (
-          <View
-            className="flex-row w-full px-6 bg-black justify-center"
-            style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
-          >
-            <Pressable
-              onPress={handleSubmitReview}
-              className="bg-white rounded-full px-8 h-12 items-center justify-center"
+          <KeyboardStickyFooter>
+            <View
+              className="flex-row w-full px-6 bg-black justify-center"
+              style={{ paddingBottom: bottom || 16, paddingTop: bottom || 16 }}
             >
-              <Text
-                className={themeText({
-                  type: 'm16',
-                  class: `text-center text-black`,
-                })}
+              <Pressable
+                onPress={handleSubmitReview}
+                className="bg-white rounded-full px-8 h-12 items-center justify-center"
               >
-                {productId ? 'Post Product Review' : 'Post Review'}
-              </Text>
-            </Pressable>
-          </View>
+                <Text
+                  className={themeText({
+                    type: 'm16',
+                    class: `text-center text-black`,
+                  })}
+                >
+                  {productId ? 'Post Product Review' : 'Post Review'}
+                </Text>
+              </Pressable>
+            </View>
+          </KeyboardStickyFooter>
         )}
       </View>
     </AppKeyboardAvoidView></Screen>

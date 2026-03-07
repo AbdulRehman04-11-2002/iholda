@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { NavigationProp, useIsFocused } from '@react-navigation/native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { runOnJS } from 'react-native-reanimated';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { units } from '../../../utils/helpers';
 // @ts-ignore
@@ -48,7 +50,9 @@ import {
   setStreamToken,
   setStreamType,
 } from '../../../store/golive';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { toast } from 'sonner-native';
+import PauseVideoIcon from '../../../../assets/svg/PauseVideoIcon.svg';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -126,22 +130,19 @@ type FeedItemViewProps = {
   liveStreamAvatar?: string | null;
   onPressLiveStream: () => void;
   isJoiningLive: boolean;
+  onSwipeToCreatorProfile: () => void;
 };
 
-let timer: any = null;
-const TIMEOUT = 500;
-const debounce = (onSingle: any, onDouble: any) => {
-  if (timer) {
-    clearTimeout(timer);
-    timer = null;
-    onDouble();
-  } else {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      timer = null;
-      onSingle();
-    }, TIMEOUT);
+const TIMEOUT = 250;
+const SWIPE_TO_PROFILE_THRESHOLD = 28;
+
+const resolveUserId = (value: unknown): string => {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object' && '_id' in (value as any)) {
+    const id = (value as any)._id;
+    return typeof id === 'string' ? id : '';
   }
+  return '';
 };
 
 Sound.setCategory('Playback');
@@ -186,6 +187,14 @@ const FeedItem = ({
   const username2 = users?.[1]?.user?.userName ? '@' + users?.[1]?.user?.userName : '';
   const userpic1 = users?.[0]?.user?.photo || null;
   const userpic2 = users?.[1]?.user?.photo || null;
+  const creatorUserId = resolveUserId(
+    dataAny?.met?.createdBy ??
+      dataAny?.createdBy ??
+      dataAny?.post?.createdBy ??
+      dataAny?.user?._id ??
+      dataAny?.post?.user?._id ??
+      userId1
+  );
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const sound = useRef(isAudioPlaying);
   sound.current = isAudioPlaying;
@@ -236,10 +245,7 @@ const FeedItem = ({
   const [videoPaused, setVideoPaused] = useState(false);
   const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
   const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
-  const [AppleCount, setAppleCount] = useState(0);
-  const videoPausedRef = useRef(videoPaused);
-  videoPausedRef.current = videoPaused;
-  const videoTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mediaTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bookmarkMutation = useFeedBookmarkMutation();
   const unbookmarkMutation = useFeedUnbookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
@@ -337,51 +343,63 @@ const FeedItem = ({
   const onSingleTap = () =>
     !gotoDetailOnPress ? null : navigate(isMet ? 'MomentDetailView' : 'FeedDetailView', { postId });
 
-  const onDoubleTap = () =>
+  const toggleLikeState = React.useCallback(() => {
+    setLiked(prevLiked => {
+      const nextLiked = !prevLiked;
+      setLikesCount(prevCount => Math.max(0, prevCount + (nextLiked ? 1 : -1)));
+      return nextLiked;
+    });
+  }, []);
+
+  const sendLikeToggle = React.useCallback(() => {
+    toggleLikeState();
     likePost(
       { entity: id, entityType: 'post' },
       {
-        onSuccess() {
-          setLikesCount(prev => (liked ? prev - 1 : prev + 1));
-
-          setLiked(prev => !prev);
+        onError() {
+          toggleLikeState();
         },
       }
     );
+  }, [id, likePost, toggleLikeState]);
+
+  const onDoubleTap = () => sendLikeToggle();
 
   const onVideoSingleTap = () => {
-    setVideoPaused(prev => !prev);
-    if (videoPausedRef.current) pauseAudio();
-    else resumeAudio();
+    setVideoPaused(prevPaused => {
+      const nextPaused = !prevPaused;
+      if (nextPaused) {
+        pauseAudio();
+      } else {
+        resumeAudio();
+      }
+      return nextPaused;
+    });
   };
 
-  const onVideoTap = () => {
-    if (videoTapTimeoutRef.current) {
-      clearTimeout(videoTapTimeoutRef.current);
-      videoTapTimeoutRef.current = null;
+  const onPress = (video: boolean) => {
+    if (mediaTapTimeoutRef.current) {
+      clearTimeout(mediaTapTimeoutRef.current);
+      mediaTapTimeoutRef.current = null;
       onDoubleTap();
       return;
     }
 
-    onVideoSingleTap();
-    videoTapTimeoutRef.current = setTimeout(() => {
-      videoTapTimeoutRef.current = null;
+    mediaTapTimeoutRef.current = setTimeout(() => {
+      mediaTapTimeoutRef.current = null;
+      if (video) {
+        onVideoSingleTap();
+        return;
+      }
+      onSingleTap();
     }, TIMEOUT);
-  };
-
-  const onPress = (video: boolean) => {
-    if (video) {
-      onVideoTap();
-      return;
-    }
-    debounce(onSingleTap, onDoubleTap);
   };
 
   useEffect(() => {
     return () => {
-      if (videoTapTimeoutRef.current) {
-        clearTimeout(videoTapTimeoutRef.current);
-        videoTapTimeoutRef.current = null;
+      if (mediaTapTimeoutRef.current) {
+        clearTimeout(mediaTapTimeoutRef.current);
+        mediaTapTimeoutRef.current = null;
       }
     };
   }, []);
@@ -406,12 +424,20 @@ const FeedItem = ({
   };
 
   const onPressLike = () => {
-    setLikesCount(prev => (liked ? prev - 1 : prev + 1));
-    setLiked(prev => !prev);
-    likePost({ entity: id, entityType: 'post' });
+    sendLikeToggle();
   };
 
   const onPressShare = () => openShare(id);
+
+  const onSwipeToCreatorProfile = React.useCallback(() => {
+    if (!creatorUserId) return;
+
+    const isCurrentUser = creatorUserId === user?._id;
+    if (!isCurrentUser) {
+      dispatch(setOtherUserProfileId(creatorUserId));
+    }
+    navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+  }, [creatorUserId, dispatch, navigate, user?._id]);
 
   const onPressBookmark = () => {
     if (!bookmarked) {
@@ -578,6 +604,7 @@ const FeedItem = ({
       liveStreamAvatar={liveStreamAvatar}
       onPressLiveStream={onPressLiveStream}
       isJoiningLive={isJoiningLive}
+      onSwipeToCreatorProfile={onSwipeToCreatorProfile}
     />
   );
 };
@@ -643,6 +670,7 @@ const FeedItemView = ({
   liveStreamAvatar,
   onPressLiveStream,
   isJoiningLive,
+  onSwipeToCreatorProfile,
 }: FeedItemViewProps) => {
   const isCurrentInList = isFocused && currentIndex === index;
   const actionBarBottomOffset = canGoBack ? 34 : 24;
@@ -656,183 +684,214 @@ const FeedItemView = ({
     }
   }, [windowWidth]);
 
+  const swipeToCreatorGesture = Gesture.Pan()
+    .enabled(media.length <= 1)
+    .activeOffsetX([-10, 10])
+    .failOffsetY([-16, 16])
+    .onEnd(event => {
+      if (Math.abs(event.translationY) > 48) return;
+      if (event.translationX < -SWIPE_TO_PROFILE_THRESHOLD) {
+        runOnJS(onSwipeToCreatorProfile)();
+      }
+    });
+
   return (
     <>
-      <View style={{ width: '100%', height: '100%' }}>
-        {canGoBack && username !== undefined && (
-          <MomentCameraHeader
-            showCrossIcon={showCrossIcon}
-            goBack={goBack}
-            matchedUserUsername={isMet ? username : undefined}
-          />
-        )}
-        {!isLiveStreamPost && (
-          <View className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]">
-            <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
-          </View>
-        )}
-        {!isLiveStreamPost && metCount ? (
-          <View
-            className="absolute z-20 flex-row self-center items-center right-8"
-            style={{ top: units.vh * 20 }}
-          >
-            <BorderedText size={50}>{metCount}</BorderedText>
-          </View>
-        ) : null}
-
-        {isLiveStreamPost ? (
-          <Pressable className="w-full h-full" onPress={onPressLiveStream}>
-            <Image resizeMode="cover" className="w-full h-full" source={{ uri: liveStreamCover }} />
+      <GestureDetector gesture={swipeToCreatorGesture}>
+        <View style={{ width: '100%', height: '100%' }}>
+          {canGoBack && username !== undefined && (
+            <MomentCameraHeader
+              showCrossIcon={showCrossIcon}
+              goBack={goBack}
+              matchedUserUsername={isMet ? username : undefined}
+            />
+          )}
+          {!isLiveStreamPost && (
+            <View className="flex-row space-x-2 self-center items-center absolute top-4 z-[99999999]">
+              <FeedItemIndex indexCount={media.length} activeIndex={activeIndex0} />
+            </View>
+          )}
+          {!isLiveStreamPost && metCount ? (
             <View
-              className="absolute inset-0"
-              style={{ backgroundColor: 'rgba(0, 0, 0, 0.2)' }}
-              pointerEvents="none"
-            />
-            <View className="absolute self-center bottom-36">
-              <Text
-                className="text-white text-[20px]"
-                style={{ textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 8 }}
-              >
-                Tap to enter live stream
-              </Text>
+              className="absolute z-20 flex-row self-center items-center right-8"
+              style={{ top: units.vh * 20 }}
+            >
+              <BorderedText size={50}>{metCount}</BorderedText>
             </View>
-            <View className="absolute left-4 bottom-4 items-start">
-              <View className="h-[52px] w-[52px] rounded-full border-2 border-white overflow-hidden bg-[#222]">
-                {liveStreamAvatar ? (
-                  <Image source={{ uri: liveStreamAvatar }} className="h-full w-full" />
-                ) : (
-                  <View className="h-full w-full items-center justify-center">
-                    <Text className="text-white text-base font-semibold">
-                      {liveStreamUsername?.charAt(0)?.toUpperCase() || 'U'}
-                    </Text>
-                  </View>
-                )}
-              </View>
-              <Text className="text-white text-[16px] mt-2" numberOfLines={1}>
-                {liveStreamUsername}
-              </Text>
-            </View>
-            <View className="absolute self-center bottom-12 bg-white rounded-full px-6 flex-row items-center">
-              <Text className="text-[#E10914] text-[20px] font-semibold leading-[38px]">Live</Text>
-              <View className="h-[10px] w-[10px] rounded-full bg-[#E10914] ml-2 mt-1" />
-            </View>
-            {isJoiningLive && (
-              <View className="absolute inset-0 items-center justify-center">
-                <ActivityIndicator size="large" color="#ffffff" />
-              </View>
-            )}
-          </Pressable>
-        ) : media.length === 0 ? (
-          <Image resizeMode="cover" className="w-full h-full" source={{ uri: sampleImage }} />
-        ) : (
-          <View
-            className="h-full "
-            onLayout={event => {
-              const nextWidth = Math.round(event.nativeEvent.layout.width);
-              if (nextWidth > 0) {
-                setMediaPageWidth(prev => (prev === nextWidth ? prev : nextWidth));
-              }
-            }}
-          >
-            <FlatList
-              data={media}
-              keyExtractor={(item, i) => `${item.mediaId}-${i}`}
-              horizontal
-              pagingEnabled
-              bounces={false}
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={ev => {
-                const pageWidth = resolvedPageWidth;
-                onActiveIndexChange(Math.round(ev.nativeEvent.contentOffset.x / pageWidth));
-              }}
-              renderItem={({ item, index: mediaIndex }) => {
-                return (
-                  <Pressable
-                    style={{
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: resolvedPageWidth,
-                      height: '100%',
-                    }}
-                    onPress={() => onPressMedia(item.mediaType.includes('video'))}
-                  >
-                    {item?.mediaType?.includes('video') ? (
-                      <VideoWithLoader
-                        isLoaded={isVideoLoaded}
-                        setIsLoaded={setIsVideoLoaded}
-                        mediaId={item.mediaId}
-                        muted={Boolean(audio)}
-                        paused={!isCurrentInList || activeIndex0 !== mediaIndex || videoPaused}
-                      />
-                    ) : (
-                      <ImageWithLoader
-                        onImageLoaded={() => {}}
-                        resizeMode="cover"
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                        }}
-                        source={{
-                          uri: item.mediaId,
-                        }}
-                      />
-                    )}
-                  </Pressable>
-                );
-              }}
-            />
-          </View>
-        )}
+          ) : null}
 
-        {!isLiveStreamPost && (
-          <>
-            <Commentsui
-              postId={postId}
-              likes={likesCount}
-              useTabHeight={useTabHeight}
-              visible={commentModal}
-              setVisible={toggleCommentModal}
-              comments={comments}
-              commentsCount={totalCommentsCount}
-              data={commentData}
-              setData={setCommentData}
-            />
-            <FeedItemDetailsBar
-              loggedInUser={user}
-              users={users}
-              dispatch={dispatch}
-              userId1={userId1}
-              userId2={userId2}
-              navigate={navigate}
-              product={product}
-              rating={ratingData?.star ? ratingData?.star : rating}
-              restaurantData={restaurantData}
-              paddingBottom={canGoBack ? 30 : 12}
-              userFirst={userFirst}
-              userSecond={userSecond}
-              subText={subText}
-              caption={caption}
-            />
-            <FeedItemActionBar
-              liked={liked}
-              bookmarked={bookmarked}
-              bookmarks={bookmarkCount}
-              shares={shares}
-              likes={likesCount}
-              rating={ratingData?.star ? ratingData?.star : rating}
-              isVisibleCardSheet={isVisibleCardSheet}
-              setIsVisibleCardSheet={setIsVisibleCardSheet}
-              comments={totalCommentsCount}
-              onPressPostOpts={onPressPostOpts}
-              onPressLike={onPressLike}
-              onPressShare={onPressShare}
-              onPressComment={toggleCommentModal}
-              onPressBookmark={onPressBookmark}
-              bottomOffset={actionBarBottomOffset}
-            />
-          </>
-        )}
-      </View>
+          {isLiveStreamPost ? (
+            <Pressable className="w-full h-full" onPress={onPressLiveStream}>
+              <Image
+                resizeMode="cover"
+                className="w-full h-full"
+                source={{ uri: liveStreamCover }}
+              />
+              <View
+                className="absolute inset-0"
+                style={{ backgroundColor: 'rgba(0, 0, 0, 0.2)' }}
+                pointerEvents="none"
+              />
+              <View className="absolute self-center bottom-36">
+                <Text
+                  className="text-white text-[20px]"
+                  style={{ textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 8 }}
+                >
+                  Tap to enter live stream
+                </Text>
+              </View>
+              <View className="absolute left-4 bottom-4 items-start">
+                <View className="h-[52px] w-[52px] rounded-full border-2 border-white overflow-hidden bg-[#222]">
+                  {liveStreamAvatar ? (
+                    <Image source={{ uri: liveStreamAvatar }} className="h-full w-full" />
+                  ) : (
+                    <View className="h-full w-full items-center justify-center">
+                      <Text className="text-white text-base font-semibold">
+                        {liveStreamUsername?.charAt(0)?.toUpperCase() || 'U'}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+                <Text className="text-white text-[16px] mt-2" numberOfLines={1}>
+                  {liveStreamUsername}
+                </Text>
+              </View>
+              <View className="absolute self-center bottom-12 bg-white rounded-full px-6 flex-row items-center">
+                <Text className="text-[#E10914] text-[20px] font-semibold leading-[38px]">
+                  Live
+                </Text>
+                <View className="h-[10px] w-[10px] rounded-full bg-[#E10914] ml-2 mt-1" />
+              </View>
+              {isJoiningLive && (
+                <View className="absolute inset-0 items-center justify-center">
+                  <ActivityIndicator size="large" color="#ffffff" />
+                </View>
+              )}
+            </Pressable>
+          ) : media.length === 0 ? (
+            <Image resizeMode="cover" className="w-full h-full" source={{ uri: sampleImage }} />
+          ) : (
+            <View
+              className="h-full "
+              onLayout={event => {
+                const nextWidth = Math.round(event.nativeEvent.layout.width);
+                if (nextWidth > 0) {
+                  setMediaPageWidth(prev => (prev === nextWidth ? prev : nextWidth));
+                }
+              }}
+            >
+              <FlatList
+                data={media}
+                keyExtractor={(item, i) => `${item.mediaId}-${i}`}
+                horizontal
+                pagingEnabled
+                bounces={false}
+                showsHorizontalScrollIndicator={false}
+                onMomentumScrollEnd={ev => {
+                  const pageWidth = resolvedPageWidth;
+                  onActiveIndexChange(Math.round(ev.nativeEvent.contentOffset.x / pageWidth));
+                }}
+                renderItem={({ item, index: mediaIndex }) => {
+                  return (
+                    <Pressable
+                      style={{
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        position: 'relative',
+                        width: resolvedPageWidth,
+                        height: '100%',
+                      }}
+                      onPress={() => onPressMedia(item.mediaType.includes('video'))}
+                    >
+                      {item?.mediaType?.includes('video') ? (
+                        <VideoWithLoader
+                          isLoaded={isVideoLoaded}
+                          setIsLoaded={setIsVideoLoaded}
+                          mediaId={item.mediaId}
+                          muted={Boolean(audio)}
+                          paused={!isCurrentInList || activeIndex0 !== mediaIndex || videoPaused}
+                        />
+                      ) : (
+                        <ImageWithLoader
+                          onImageLoaded={() => {}}
+                          resizeMode="cover"
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                          }}
+                          source={{
+                            uri: item.mediaId,
+                          }}
+                        />
+                      )}
+                      {item?.mediaType?.includes('video') &&
+                        isCurrentInList &&
+                        activeIndex0 === mediaIndex &&
+                        videoPaused && (
+                          <View
+                            className="absolute inset-0 items-center justify-center"
+                            pointerEvents="none"
+                          >
+                            <PauseVideoIcon width={90} height={95} />
+                          </View>
+                        )}
+                    </Pressable>
+                  );
+                }}
+              />
+            </View>
+          )}
+
+          {!isLiveStreamPost && (
+            <>
+              <Commentsui
+                postId={postId}
+                likes={likesCount}
+                useTabHeight={useTabHeight}
+                visible={commentModal}
+                setVisible={toggleCommentModal}
+                comments={comments}
+                commentsCount={totalCommentsCount}
+                data={commentData}
+                setData={setCommentData}
+              />
+              <FeedItemDetailsBar
+                loggedInUser={user}
+                users={users}
+                dispatch={dispatch}
+                userId1={userId1}
+                userId2={userId2}
+                navigate={navigate}
+                product={product}
+                rating={ratingData?.star ? ratingData?.star : rating}
+                restaurantData={restaurantData}
+                paddingBottom={canGoBack ? 30 : 12}
+                userFirst={userFirst}
+                userSecond={userSecond}
+                subText={subText}
+                caption={caption}
+              />
+              <FeedItemActionBar
+                liked={liked}
+                bookmarked={bookmarked}
+                bookmarks={bookmarkCount}
+                shares={shares}
+                likes={likesCount}
+                rating={ratingData?.star ? ratingData?.star : rating}
+                isVisibleCardSheet={isVisibleCardSheet}
+                setIsVisibleCardSheet={setIsVisibleCardSheet}
+                comments={totalCommentsCount}
+                onPressPostOpts={onPressPostOpts}
+                onPressLike={onPressLike}
+                onPressShare={onPressShare}
+                onPressComment={toggleCommentModal}
+                onPressBookmark={onPressBookmark}
+                bottomOffset={actionBarBottomOffset}
+              />
+            </>
+          )}
+        </View>
+      </GestureDetector>
       {isVisibleCardSheet && (
         <CardSheet
           isVisibleCardSheet={isVisibleCardSheet}

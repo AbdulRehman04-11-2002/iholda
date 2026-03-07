@@ -1,7 +1,6 @@
 import { useRef, useState, version } from 'react';
 import {
   Keyboard,
-  KeyboardAvoidingView,
   LayoutAnimation,
   Platform,
   Text,
@@ -31,6 +30,7 @@ import { setTokensAndQueryId } from '../../../store/auth/userSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Screen from '../../../components/Screen';
+import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 
 const privacyPolicyInfo = [
   {
@@ -109,11 +109,7 @@ const privacyPolicyInfo = [
 ];
 
 const KeyboardAvoid = ({ children }: any) =>
-  Platform.OS === 'ios' ? (
-    <KeyboardAvoidingView behavior="position">{children}</KeyboardAvoidingView>
-  ) : (
-    <>{children}</>
-  );
+  Platform.OS === 'ios' ? <AppKeyboardAvoidView behavior="position">{children}</AppKeyboardAvoidView> : <>{children}</>;
 
 const EULA = () => (
   <>

@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Icons from '../../../components/Icons';
 import Input from '../../../components/Input';
 import { text } from '../../../theme/text';

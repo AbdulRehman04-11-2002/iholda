@@ -1,22 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Keyboard } from 'react-native';
+import { useKeyboardState } from 'react-native-keyboard-controller';
 
 export const useKeyboardVisible = () => {
-  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
-
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
-      setTimeout(() => setKeyboardVisible(true), 0);
-    });
-    const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
-      setTimeout(() => setKeyboardVisible(false), 0);
-    });
-
-    return () => {
-      keyboardDidHideListener.remove();
-      keyboardDidShowListener.remove();
-    };
-  }, []);
-
-  return isKeyboardVisible;
+  return useKeyboardState(state => state.isVisible);
 };

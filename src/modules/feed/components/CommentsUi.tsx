@@ -11,18 +11,18 @@ import {
   StyleProp,
   TouchableWithoutFeedback,
   TouchableOpacity,
-  Platform,
   ActivityIndicator,
 } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { text as themeText } from '../../../theme/text';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { KeyboardStickyFooter } from '../../../components/keyboard';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
-import { useKeyboard } from '../../../hooks/useKeyboard';
+import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import {
   useAddCommentMutation,
   useFetchPostCommentsMutation,
@@ -163,7 +163,7 @@ const Commentsui = ({
   const user = useSelector(userSelector);
   const inpRef = useRef<TextInput>(null);
   const scrollViewRef = useRef<ScrollView>(null);
-  const keyboard = useKeyboard();
+  const isKeyboardVisible = useKeyboardVisible();
 
   // Add comment mutation
   const { mutate: addComment } = useAddCommentMutation();
@@ -439,114 +439,108 @@ const Commentsui = ({
         className="flex-1"
         style={{
           marginBottom:
-            Platform.OS === 'android'
-              ? !useTabHeight
-                ? 0
-                : tabBarHeight - 16
-              : keyboard.isKeyboardVisible
-              ? keyboard.keyboardHeight
-              : !useTabHeight
-              ? 0
-              : tabBarHeight - 16,
+            !useTabHeight || isKeyboardVisible ? 0 : tabBarHeight - 16,
         }}
       >
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={{ flex: 1 }} />
         </TouchableWithoutFeedback>
 
-        <Animated.View className="p-4 bg-white mb-2 w-full rounded" entering={SlideInDown}>
-          <View
-            className="flex-row justify-between w-full mb-6"
-            style={{
-              borderBottomWidth: 2,
-              borderColor: '#f9f9f9',
-              paddingBottom: 10,
-              paddingHorizontal: 5,
-            }}
-          >
-            <View className="flex-row gap-1">
-              <Image
-                source={{
-                  uri: 'https://wordynerdbird.files.wordpress.com/2019/06/facebook-circle-heart-love-png-4.png',
-                }}
-                resizeMode="contain"
-                style={{ width: 20, height: 20 }}
-              />
-              <Text className="text-black">{likes}</Text>
-            </View>
-            <View className="flex-row gap-1">
-              <Text className="text-black">
-                {commentsCount} {commentsCount === 1 ? 'comment' : 'comments'}
-              </Text>
-            </View>
-          </View>
-          <ScrollView
-            ref={scrollViewRef}
-            onContentSizeChange={(_, contentHeight) => set_scrollToBottomY(contentHeight)}
-            keyboardShouldPersistTaps={'always'}
-            style={{ maxHeight: 350 }}
-          >
-            {data.map(item => renderComment(item))}
-          </ScrollView>
-          <View className="mt-5">
-            {selectedComment ? (
-              <View className="bg-[#efefef] flex-row w-full py-2 px-3 items-center mb-2 rounded">
+        <KeyboardStickyFooter>
+          <Animated.View className="p-4 bg-white mb-2 w-full rounded" entering={SlideInDown}>
+            <View
+              className="flex-row justify-between w-full mb-6"
+              style={{
+                borderBottomWidth: 2,
+                borderColor: '#f9f9f9',
+                paddingBottom: 10,
+                paddingHorizontal: 5,
+              }}
+            >
+              <View className="flex-row gap-1">
                 <Image
                   source={{
-                    uri: getImageLink(selectedComment?.user?.photo?.mediaId ?? ''),
+                    uri: 'https://wordynerdbird.files.wordpress.com/2019/06/facebook-circle-heart-love-png-4.png',
+                  }}
+                  resizeMode="contain"
+                  style={{ width: 20, height: 20 }}
+                />
+                <Text className="text-black">{likes}</Text>
+              </View>
+              <View className="flex-row gap-1">
+                <Text className="text-black">
+                  {commentsCount} {commentsCount === 1 ? 'comment' : 'comments'}
+                </Text>
+              </View>
+            </View>
+            <ScrollView
+              ref={scrollViewRef}
+              onContentSizeChange={(_, contentHeight) => set_scrollToBottomY(contentHeight)}
+              keyboardShouldPersistTaps={'always'}
+              style={{ maxHeight: 350 }}
+            >
+              {data.map(item => renderComment(item))}
+            </ScrollView>
+            <View className="mt-5">
+              {selectedComment ? (
+                <View className="bg-[#efefef] flex-row w-full py-2 px-3 items-center mb-2 rounded">
+                  <Image
+                    source={{
+                      uri: getImageLink(selectedComment?.user?.photo?.mediaId ?? ''),
+                    }}
+                    resizeMode="cover"
+                    style={{
+                      width: 25,
+                      height: 25,
+                      borderRadius: 50,
+                      marginRight: 10,
+                    }}
+                  />
+
+                  <Text className="text-[lightgrey] flex-1">
+                    Replying to {selectedComment.user.userName}
+                  </Text>
+
+                  <TouchableOpacity onPress={() => setSelectedComment(null)}>
+                    <Ionicons name="close" size={17} color="black" />
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+              <View className="flex-row items-center">
+                <Image
+                  source={{
+                    uri:
+                      typeof user?.user?.photo === 'string'
+                        ? user.user.photo
+                        : getImageLink((user?.user?.photo as any)?.mediaId),
                   }}
                   resizeMode="cover"
                   style={{
-                    width: 25,
-                    height: 25,
+                    width: 34,
+                    height: 34,
                     borderRadius: 50,
                     marginRight: 10,
                   }}
                 />
-
-                <Text className="text-[lightgrey] flex-1">
-                  Replying to {selectedComment.user.userName}
-                </Text>
-
-                <TouchableOpacity onPress={() => setSelectedComment(null)}>
-                  <Ionicons name="close" size={17} color="black" />
-                </TouchableOpacity>
-              </View>
-            ) : null}
-            <View className="flex-row items-center">
-              <Image
-                source={{
-                  uri:
-                    typeof user?.user?.photo === 'string'
-                      ? user.user.photo
-                      : getImageLink((user?.user?.photo as any)?.mediaId),
-                }}
-                resizeMode="cover"
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 50,
-                  marginRight: 10,
-                }}
-              />
-              <View className="bg-[#f8f8f8] py-1 px-3 rounded-md flex-1 border-[#f0f0f0] border flex-row items-center justify-between">
-                <TextInput
-                  value={inp}
-                  onChangeText={setInp}
-                  placeholderTextColor={'black'}
-                  ref={inpRef}
-                  placeholder="Write a comment"
-                  className="flex-1 text-black"
-                />
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="black" />
-                ) : (
-                  <Ionicons onPress={handleAddComment} name="send" color={'#1236f3'} size={19} />
-                )}
+                <View className="bg-[#f8f8f8] py-1 px-3 rounded-md flex-1 border-[#f0f0f0] border flex-row items-center justify-between">
+                  <TextInput
+                    value={inp}
+                    onChangeText={setInp}
+                    placeholderTextColor={'black'}
+                    ref={inpRef}
+                    placeholder="Write a comment"
+                    className="flex-1 text-black"
+                  />
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="black" />
+                  ) : (
+                    <Ionicons onPress={handleAddComment} name="send" color={'#1236f3'} size={19} />
+                  )}
+                </View>
               </View>
             </View>
-          </View>
-        </Animated.View>
+          </Animated.View>
+        </KeyboardStickyFooter>
       </View>
     </Modal>
   );

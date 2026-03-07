@@ -79,6 +79,7 @@ export default function MainNavigator() {
   const pendingProductIdRef = React.useRef<string | null>(null);
   const pendingRestaurantIdRef = React.useRef<string | null>(null);
   const pendingOrderIdRef = React.useRef<string | null>(null);
+  const pendingJoin2SaveGroupIdRef = React.useRef<string | null>(null);
   const tokens = useSelector(tokensSelector);
   const userData = useSelector(userSelector);
   const dispatch = useDispatch();
@@ -161,6 +162,13 @@ export default function MainNavigator() {
       return;
     }
 
+    const join2SaveGroupId = pendingJoin2SaveGroupIdRef.current;
+    if (join2SaveGroupId) {
+      pendingJoin2SaveGroupIdRef.current = null;
+      (navigationRef as any).navigate('CoBuyersScreen', { groupId: join2SaveGroupId });
+      return;
+    }
+
     const otherUserProfileId = pendingOtherUserProfileIdRef.current;
     if (otherUserProfileId) {
       pendingOtherUserProfileIdRef.current = null;
@@ -216,6 +224,13 @@ export default function MainNavigator() {
     const orderId = params['orderId'];
     if (orderId) {
       pendingOrderIdRef.current = orderId;
+      tryConsumePendingDeepLinks();
+    }
+
+    const join2SaveGroupId =
+      params['groupId'] || params['joinToSaveId'] || params['join2SaveId'];
+    if (join2SaveGroupId) {
+      pendingJoin2SaveGroupIdRef.current = join2SaveGroupId;
       tryConsumePendingDeepLinks();
     }
   };

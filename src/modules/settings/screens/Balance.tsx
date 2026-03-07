@@ -1,13 +1,27 @@
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Exclamation from '../../../../assets/svg/Exclamation.svg';
 import Cowries from '../../../../assets/svg/Cowries.svg';
-import Money from '../../../../assets/svg/Money-Icon.svg';
 import Screen from '../../../components/Screen';
+import { useCommissionHistoryQuery, useCommissionSummaryQuery } from '../../../services/wallet/wallet.query';
+import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
+import { useSelector } from 'react-redux';
+import { userSelector } from '../../../store/auth/userSelectors';
 
 const Balance = ({ navigation }: any) => {
+  const { user } = useSelector(userSelector);
+  const { formatAmount } = useCurrencyDisplay();
+  const { data: commissionHistory } = useCommissionHistoryQuery(1, 1);
+  const { data: commissionSummary, isError: isSummaryError } = useCommissionSummaryQuery();
+  const commissions = commissionHistory?.commissions ?? [];
+  const currencyCode = commissions?.[0]?.currencyUnit ?? 'XOF';
+  const cowriesBalance = typeof user?.cowries === 'number' ? user.cowries : 0;
+  const totalEarnings = !isSummaryError ? commissionSummary?.netCommission : undefined;
+  const totalEarningsText =
+    typeof totalEarnings === 'number' ? formatAmount(totalEarnings, currencyCode) : '--';
+
   return (
     <Screen statusBarStyle="dark-content"><View className="flex-1 bg-white">
       <View className="px-[15px]">
@@ -31,37 +45,7 @@ const Balance = ({ navigation }: any) => {
       </View>
       <View className="w-full border-b border-[#D9D9D9]" />
       <View className="flex-1 px-[17.36px] pt-[41px]">
-        {/* Cowries balance section */}
-        <View className="pb-[37px] relative">
-          <View className="flex-row items-center justify-between mb-[15px]">
-            <View className="flex-row items-center">
-              <Text className="font-semibold text-[16px] leading-[22px] text-black">
-                Cowries balance
-              </Text>
-              <View className="ml-[4px]">
-                <Exclamation />
-              </View>
-            </View>
-            <TouchableOpacity 
-              className="bg-[#1b5a5f] justify-center items-center flex-row rounded-[4.97px]"
-              style={{ paddingHorizontal: 9.94, paddingVertical: 9.94, minHeight: 27.56 }}
-            >
-              <Money />
-              <Text className="font-medium text-[9.94px] leading-[11.64px] text-white" style={{ paddingHorizontal: 9.94 }}>
-                Recharge
-              </Text>
-              <MaterialIcons name="keyboard-arrow-right" color="#fff" size={10} />
-            </TouchableOpacity>
-          </View>
-          <View className="flex-row items-center border-b border-[#D9D9D9] pb-[14.64px] px-[19.51px]">
-            <Cowries />
-            <Text className="font-normal text-[20.5px] leading-[24.2px] text-black ml-[8px]">
-              450
-            </Text>
-          </View>
-        </View>
-
-        {/* Gifting Balance section */}
+        {/* Cowries balance section (using gifting balance data/card) */}
         <TouchableOpacity 
           className="pb-[37px]"
           onPress={() => navigation.navigate('GiftingBalance')}
@@ -70,7 +54,7 @@ const Balance = ({ navigation }: any) => {
           <View className="flex-row items-center justify-between mb-[15px]">
             <View className="flex-row items-center">
               <Text className="font-semibold text-[16px] leading-[22px] text-black">
-                Gifting Balance
+                Cowries Balance
               </Text>
               <View className="ml-[4px]">
                 <Exclamation />
@@ -79,12 +63,9 @@ const Balance = ({ navigation }: any) => {
             <MaterialIcons name="arrow-forward-ios" color="#000" size={12} />
           </View>
           <View className="flex-row items-center border-b border-[#D9D9D9] pb-[14.64px] px-[19.51px]">
-            <Image
-              source={require('../../../../assets/images/Seed.png')}
-              className="w-[23.6px] h-[21.67px]"
-            />
+            <Cowries />
             <Text className="font-normal text-[19.44px] leading-[24.2px] text-black ml-[8px]">
-              70
+              {cowriesBalance}
             </Text>
           </View>
         </TouchableOpacity>
@@ -92,6 +73,7 @@ const Balance = ({ navigation }: any) => {
         {/* Earning Balance section */}
         <TouchableOpacity 
           className="pb-[37px]"
+          onPress={() => navigation.navigate('Earning')}
           activeOpacity={0.7}
         >
           <View className="flex-row items-center justify-between mb-[15px]">
@@ -107,7 +89,7 @@ const Balance = ({ navigation }: any) => {
           </View>
           <View className="flex-row items-center border-b border-[#D9D9D9] pb-[14.64px] px-[19.51px]">
             <Text className="font-normal text-[15.31px] leading-[17.94px] opacity-40 text-black">
-              $300
+              {totalEarningsText}
             </Text>
           </View>
         </TouchableOpacity>

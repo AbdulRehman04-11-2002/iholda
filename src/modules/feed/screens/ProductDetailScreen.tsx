@@ -54,11 +54,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import { profileKeys } from '../../../services/profile/profile.keys';
 import CartBagIcon from '../../../components/CartBagIcon';
+import Entypo from 'react-native-vector-icons/Entypo';
 
 interface Variant {
   _id: string;
   color: string;
-  size: string;
+  size?: string | number | null;
   price: number;
   stock: number;
   image?: string[];
@@ -75,6 +76,11 @@ interface ProductDetail {
 const clampQuantity = (quantity: number, maxQuantity: number) => {
   if (maxQuantity <= 0) return 0;
   return Math.min(Math.max(quantity, 1), maxQuantity);
+};
+
+const getMeasurementLabel = (size?: string | number | null) => {
+  const normalizedSize = String(size ?? '').trim();
+  return normalizedSize.length > 0 ? normalizedSize : 'N/L';
 };
 
 type ProductQuantityControlProps = {
@@ -133,7 +139,9 @@ const ProductQuantityControl = React.memo(
         >
           <Icon name="plus-circle" size={25} />
         </TouchableOpacity>
-        {isOutOfStock && <Text className="ml-2 text-sm text-red-500 font-medium">Out of stock</Text>}
+        {isOutOfStock && (
+          <Text className="ml-2 text-sm text-red-500 font-medium">Out of stock</Text>
+        )}
       </View>
     );
   }
@@ -626,7 +634,7 @@ const ProductDetailScreen = ({ route }: any) => {
   // Handle size selection
   const handleSizeSelect = (size: string) => {
     const variants = variantsByColor[selectedVariant?.color || ''];
-    const newVariant = variants?.find(v => v.size === size);
+    const newVariant = variants?.find(v => getMeasurementLabel(v.size) === size);
     if (newVariant) {
       setSelectedVariant(newVariant);
     }
@@ -634,7 +642,14 @@ const ProductDetailScreen = ({ route }: any) => {
 
   // Get available sizes for selected color
   const availableSizes = React.useMemo(
-    () => variantsByColor[selectedVariant?.color || '']?.map(v => v.size) || [],
+    () =>
+      Array.from(
+        new Set(
+          (variantsByColor[selectedVariant?.color || ''] || []).map(v =>
+            getMeasurementLabel(v.size)
+          )
+        )
+      ),
     [selectedVariant?.color, variantsByColor]
   );
 
@@ -642,12 +657,16 @@ const ProductDetailScreen = ({ route }: any) => {
     const unit = productData?.product?.measurementTypeUnit?.toLowerCase() || '';
     if (unit.includes('cup')) return true;
     return (
-      productData?.variants?.some((v: Variant) => v.size?.toLowerCase().includes('cup')) ?? false
+      productData?.variants?.some((v: Variant) =>
+        String(v.size ?? '')
+          .toLowerCase()
+          .includes('cup')
+      ) ?? false
     );
   }, [productData?.product?.measurementTypeUnit, productData?.variants]);
 
-  const getCupInfo = (size: string) => {
-    const s = size.toLowerCase();
+  const getCupInfo = (size?: string | number | null) => {
+    const s = String(size ?? '').toLowerCase();
     if (s.includes('small')) {
       return {
         image: require('../../../../assets/smallcup.png'),
@@ -694,10 +713,14 @@ const ProductDetailScreen = ({ route }: any) => {
     <TouchableOpacity
       onPress={() => handleSizeSelect(item)}
       className={`mx-1 px-4 py-2 rounded-lg justify-center ${
-        selectedVariant?.size === item ? 'bg-[#156319]' : 'bg-gray-200'
+        getMeasurementLabel(selectedVariant?.size) === item ? 'bg-[#156319]' : 'bg-gray-200'
       }`}
     >
-      <Text className={`${selectedVariant?.size === item ? 'text-white' : 'text-black'}`}>
+      <Text
+        className={`${
+          getMeasurementLabel(selectedVariant?.size) === item ? 'text-white' : 'text-black'
+        }`}
+      >
         {item}
       </Text>
     </TouchableOpacity>
@@ -1095,8 +1118,14 @@ const ProductDetailScreen = ({ route }: any) => {
                   </View>
                 </View>
               </View>
-              <TouchableOpacity onPress={handleViewSeller}>
+              <TouchableOpacity onPress={handleViewSeller} className="flex-row items-center">
                 <Text className="text-blue-500">View more</Text>
+                <Entypo
+                  name="chevron-thin-right"
+                  size={18}
+                  color="#6e6e6e"
+                  style={{ marginLeft: 4 }}
+                />
               </TouchableOpacity>
             </View>
           </View>

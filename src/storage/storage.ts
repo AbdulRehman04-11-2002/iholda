@@ -1,10 +1,10 @@
-import { createMMKV, MMKV } from 'react-native-mmkv';
+import { MMKV } from 'react-native-mmkv';
 
 let storageInstance: MMKV | null = null;
 
 const getStorageInstance = (): MMKV => {
   if (!storageInstance) {
-    storageInstance = createMMKV();
+    storageInstance = new MMKV();
   }
   return storageInstance;
 };

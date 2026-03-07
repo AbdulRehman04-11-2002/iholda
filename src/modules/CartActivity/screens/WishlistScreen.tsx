@@ -80,18 +80,16 @@ const WishlistScreen = () => {
 
     try {
       await removeFromWishlistMutation.mutateAsync(wishlistRecordId);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() }),
-        queryClient.invalidateQueries({ queryKey: profileKeys.all() }),
-        productId
-          ? queryClient.invalidateQueries({ queryKey: productsKeys.detail(productId) })
-          : queryClient.invalidateQueries({
-              predicate: query =>
-                Array.isArray(query.queryKey) &&
-                query.queryKey[0] === productsKeys.all()[0] &&
-                query.queryKey[1] === 'detail',
-            }),
-      ]);
+      queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
+      queryClient.invalidateQueries({ queryKey: profileKeys.all() });
+      productId
+        ? queryClient.invalidateQueries({ queryKey: productsKeys.detail(productId) })
+        : queryClient.invalidateQueries({
+            predicate: query =>
+              Array.isArray(query.queryKey) &&
+              query.queryKey[0] === productsKeys.all()[0] &&
+              query.queryKey[1] === 'detail',
+          });
     } catch (error) {
       console.error('Error removing from wishlist:', error);
       toast.error('Failed to remove from wishlist');

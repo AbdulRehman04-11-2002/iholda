@@ -112,7 +112,6 @@ const BasketScreen = ({}) => {
   };
 
   const renderItem = ({ item }) => {
-    console.log(item, 'itemCheck');
     return (
       <View className="flex-row items-center rounded-2xl py-2 px-4 border-b border-gray-200 bg-[#F4F4F4] mb-3">
         {/* Selection Radio Button */}

@@ -57,12 +57,10 @@ export const SearchShopping = ({ item, onPress }: Product) => {
     };
   }, [variant, item?.averageRating, formatAmount]);
 
-  const longestPriceLength = Math.max(
-    formattedBasePrice.length,
-    formattedDiscountedPrice.length
-  );
+  const longestPriceLength = Math.max(formattedBasePrice.length, formattedDiscountedPrice.length);
   const isCompactDevice = screenWidth < 380;
-  const shouldStackDiscountPrices = isProductDiscount && (isCompactDevice || longestPriceLength >= 12);
+  const shouldStackDiscountPrices =
+    isProductDiscount && (isCompactDevice || longestPriceLength >= 12);
   const currentPriceFontSize = longestPriceLength >= 14 ? 12 : isCompactDevice ? 13 : 15;
   const previousPriceFontSize = longestPriceLength >= 14 ? 11 : isCompactDevice ? 12 : 13;
 

@@ -171,7 +171,6 @@ const CheckoutScreen = ({ route }: any) => {
   };
 
   const unavailableItems = productsToShow.filter(isItemUnavailable);
-  console.log(productsToShow, 'productsToShow');
   // Calculate subtotal
   const subtotal = useDirectPurchaseMode
     ? directPurchaseItems.reduce((total, item) => total + item.price * item.quantity, 0)
@@ -553,9 +552,6 @@ const CheckoutScreen = ({ route }: any) => {
         dispatch(removeAllFromCart());
         dispatch(resetCheckoutState());
         setSuccessModalVisible(true);
-      } else {
-        console.log(response, 'responseData');
-        // API returned failure status
       }
     } catch (error: any) {
       console.error('Order error:', error);

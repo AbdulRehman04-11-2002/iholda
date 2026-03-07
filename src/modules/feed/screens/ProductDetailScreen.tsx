@@ -72,6 +72,73 @@ interface ProductDetail {
   _id: string;
 }
 
+const clampQuantity = (quantity: number, maxQuantity: number) => {
+  if (maxQuantity <= 0) return 0;
+  return Math.min(Math.max(quantity, 1), maxQuantity);
+};
+
+type ProductQuantityControlProps = {
+  initialQuantity: number;
+  maxQuantity: number;
+  onQuantityChange: (quantity: number) => void;
+};
+
+const ProductQuantityControl = React.memo(
+  ({ initialQuantity, maxQuantity, onQuantityChange }: ProductQuantityControlProps) => {
+    const [localQuantity, setLocalQuantity] = useState(() =>
+      clampQuantity(initialQuantity, maxQuantity)
+    );
+    const isOutOfStock = maxQuantity <= 0;
+
+    useEffect(() => {
+      const nextQuantity = clampQuantity(initialQuantity, maxQuantity);
+      setLocalQuantity(currentQuantity =>
+        currentQuantity === nextQuantity ? currentQuantity : nextQuantity
+      );
+      onQuantityChange(nextQuantity);
+    }, [initialQuantity, maxQuantity, onQuantityChange]);
+
+    const handleDecrease = React.useCallback(() => {
+      setLocalQuantity(currentQuantity => {
+        if (currentQuantity <= 1) return currentQuantity;
+        const nextQuantity = currentQuantity - 1;
+        onQuantityChange(nextQuantity);
+        return nextQuantity;
+      });
+    }, [onQuantityChange]);
+
+    const handleIncrease = React.useCallback(() => {
+      setLocalQuantity(currentQuantity => {
+        if (currentQuantity >= maxQuantity) return currentQuantity;
+        const nextQuantity = currentQuantity + 1;
+        onQuantityChange(nextQuantity);
+        return nextQuantity;
+      });
+    }, [maxQuantity, onQuantityChange]);
+
+    return (
+      <View className="flex-row items-center">
+        <TouchableOpacity
+          onPress={handleDecrease}
+          disabled={isOutOfStock}
+          className={isOutOfStock ? 'opacity-50' : ''}
+        >
+          <Icon name="minus-circle" size={25} />
+        </TouchableOpacity>
+        <Text className="mx-3 text-lg">{localQuantity}</Text>
+        <TouchableOpacity
+          onPress={handleIncrease}
+          disabled={isOutOfStock}
+          className={isOutOfStock ? 'opacity-50' : ''}
+        >
+          <Icon name="plus-circle" size={25} />
+        </TouchableOpacity>
+        {isOutOfStock && <Text className="ml-2 text-sm text-red-500 font-medium">Out of stock</Text>}
+      </View>
+    );
+  }
+);
+
 const ProductDetailScreen = ({ route }: any) => {
   const DESCRIPTION_PREVIEW_LINES = 3;
   const { top, bottom: safeBottom } = useSafeAreaInsets();
@@ -103,7 +170,6 @@ const ProductDetailScreen = ({ route }: any) => {
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
   const [isProductBookmarked, setIsProductBookmarked] = useState(false);
-  const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('recommended');
   const [isJoin2SaveModalVisible, setIsJoin2SaveModalVisible] = useState(false);
   const [joinToSaveId, setJoinToSaveId] = useState<string | null>(null);
@@ -119,6 +185,7 @@ const ProductDetailScreen = ({ route }: any) => {
   const [selectedUsers, setSelectedUsers] = useState<
     Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
   >([]);
+  const quantityRef = React.useRef(1);
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   // Query for product details
   const {
@@ -153,7 +220,6 @@ const ProductDetailScreen = ({ route }: any) => {
   useEffect(() => {
     if (productData && isMounted.current) {
       // If coming from wishlist, select the specific variant
-      console.log(productData, 'productData');
       if (initialVariant) {
         const matchingVariant = productData.variants.find(
           (variant: Variant) =>
@@ -209,6 +275,7 @@ const ProductDetailScreen = ({ route }: any) => {
       toast.error('Live order session is unavailable. Please reopen this product from the stream.');
       return;
     }
+    const selectedQuantity = quantityRef.current;
     // Extract shop ID - handle both string and Shop object
     const shopId =
       typeof productData?.product?.shop === 'string'
@@ -224,7 +291,7 @@ const ProductDetailScreen = ({ route }: any) => {
         productData?.variants?.[0]?.image?.[0] ||
         'https://picsum.photos/200',
       price: variantPricing.effectivePrice,
-      quantity: quantity,
+      quantity: selectedQuantity,
       size: selectedVariant.size,
       color: selectedVariant.color,
       variantId: selectedVariant._id,
@@ -264,17 +331,12 @@ const ProductDetailScreen = ({ route }: any) => {
   }, [productData?.product?._id, productData?.product?.description]);
 
   const isOutOfStock = selectedVariant ? (selectedVariant.stock ?? 0) === 0 : false;
-
-  // Sync quantity when selected variant or stock changes
-  useEffect(() => {
-    if (!selectedVariant) return;
-    const stock = selectedVariant.stock ?? 0;
-    if (stock === 0) {
-      setQuantity(0);
-    } else {
-      setQuantity(prev => (prev > stock ? stock : prev === 0 ? 1 : prev));
-    }
-  }, [selectedVariant?._id, selectedVariant?.stock]);
+  const quantityControlInitialValue = selectedVariant
+    ? clampQuantity(quantityRef.current, selectedVariant.stock ?? 0)
+    : 0;
+  const handleQuantityChange = React.useCallback((nextQuantity: number) => {
+    quantityRef.current = nextQuantity;
+  }, []);
 
   useEffect(() => {
     if (productData?.wishlist && selectedVariant) {
@@ -366,6 +428,7 @@ const ProductDetailScreen = ({ route }: any) => {
       toast.error('Live order session is unavailable. Please reopen this product from the stream.');
       return;
     }
+    const selectedQuantity = quantityRef.current;
 
     const variantForCheckout = { ...selectedVariant, price: variantPricing.effectivePrice };
 
@@ -374,7 +437,7 @@ const ProductDetailScreen = ({ route }: any) => {
         addToLiveCart({
           product: productData?.product,
           variant: variantForCheckout,
-          quantity: quantity,
+          quantity: selectedQuantity,
           channelName: liveChannelName ?? null,
           liveSellerId: liveSellerId ?? null,
         })
@@ -384,7 +447,7 @@ const ProductDetailScreen = ({ route }: any) => {
         addToCart({
           product: productData?.product,
           variant: variantForCheckout,
-          quantity: quantity,
+          quantity: selectedQuantity,
         })
       );
     }
@@ -469,7 +532,6 @@ const ProductDetailScreen = ({ route }: any) => {
 
   const handleJoin2Save = async (productData: any, selectedVariant: any) => {
     try {
-      console.log(productData, 'productId');
       // Call the Join 2 Save API
       const response = await getJoinToSaveForVariantMutation.mutateAsync(selectedVariant?._id);
 
@@ -482,7 +544,6 @@ const ProductDetailScreen = ({ route }: any) => {
         );
         return;
       }
-      console.log(response.data, 'responseData');
       // Check if there are any existing Join 2 Save groups
       const joinToSaveGroups = response.data.joinToSave;
 
@@ -944,30 +1005,12 @@ const ProductDetailScreen = ({ route }: any) => {
             <View className="mt-4">
               <View className="flex-row justify-between items-center">
                 <Text className="text-lg">Description</Text>
-                <View className="flex-row items-center">
-                  <TouchableOpacity
-                    onPress={() => !isOutOfStock && quantity > 1 && setQuantity(quantity - 1)}
-                    disabled={isOutOfStock}
-                    className={isOutOfStock ? 'opacity-50' : ''}
-                  >
-                    <Icon name="minus-circle" size={25} />
-                  </TouchableOpacity>
-                  <Text className="mx-3 text-lg">{quantity}</Text>
-                  <TouchableOpacity
-                    onPress={() => {
-                      if (isOutOfStock) return;
-                      const maxQty = selectedVariant?.stock ?? 0;
-                      if (quantity < maxQty) setQuantity(quantity + 1);
-                    }}
-                    disabled={isOutOfStock}
-                    className={isOutOfStock ? 'opacity-50' : ''}
-                  >
-                    <Icon name="plus-circle" size={25} />
-                  </TouchableOpacity>
-                  {isOutOfStock && (
-                    <Text className="ml-2 text-sm text-red-500 font-medium">Out of stock</Text>
-                  )}
-                </View>
+                <ProductQuantityControl
+                  key={selectedVariant?._id ?? 'no-variant'}
+                  initialQuantity={quantityControlInitialValue}
+                  maxQuantity={selectedVariant?.stock ?? 0}
+                  onQuantityChange={handleQuantityChange}
+                />
               </View>
               <Text
                 className="text-gray-600 mt-4"

@@ -9,7 +9,7 @@ export const categoriesApi = {
     page?: number;
     limit?: number;
   } = {}): Promise<CategoryListResponse> => {
-    const response = await api.get<CategoryListResponse>('/category/', { params: { page, limit } });
+    const response = await api.get<CategoryListResponse>('/category', { params: { page, limit } });
     return response.data;
   },
 };

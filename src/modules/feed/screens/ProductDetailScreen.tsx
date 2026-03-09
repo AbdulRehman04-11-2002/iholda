@@ -1040,7 +1040,6 @@ const ProductDetailScreen = ({ route }: any) => {
                 numberOfLines={isDescriptionExpanded ? undefined : DESCRIPTION_PREVIEW_LINES}
                 onTextLayout={({ nativeEvent }) => {
                   if (isDescriptionExpanded) return;
-
                   const hasOverflow = nativeEvent.lines.length > DESCRIPTION_PREVIEW_LINES;
                   if (hasOverflow !== isDescriptionOverflowing) {
                     setIsDescriptionOverflowing(hasOverflow);
@@ -1093,7 +1092,10 @@ const ProductDetailScreen = ({ route }: any) => {
             <View className="bg-[#F6F6F6] p-2 px-3 rounded-full self-start">
               <Text className="text-black font-bold text-xs">About the seller</Text>
             </View>
-            <View className="flex-row items-center justify-between mt-2">
+            <TouchableOpacity
+              className="flex-row items-center justify-between mt-2"
+              onPress={handleViewSeller}
+            >
               <View className="flex-row items-center">
                 <Image
                   source={{
@@ -1127,7 +1129,7 @@ const ProductDetailScreen = ({ route }: any) => {
                   style={{ marginLeft: 4 }}
                 />
               </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           </View>
 
           {/* Security and Privacy */}

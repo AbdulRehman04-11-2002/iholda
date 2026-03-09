@@ -209,20 +209,23 @@ const FeedItemDetailsBar = ({
                 </View>
               )}
               {rating && restaurantData && (
-                <Text
-                  onPress={() => {
-                    if (!dispatch || !restaurantData) return;
-                    dispatch(setSelectedRestaurant(restaurantData));
-                    navigate('RestaurentDetail', { item: restaurantData });
-                  }}
-                  style={{ fontWeight: '700' }}
-                  className={text({
-                    type: 'r20',
-                    class: 'text-white text-[16px] underline ml-2',
-                  })}
-                >
-                  Click to view this restaurant
-                </Text>
+                <View className="mx-3">
+                  <StarRating rating={rating} />
+                  <Text
+                    onPress={() => {
+                      if (!dispatch || !restaurantData) return;
+                      dispatch(setSelectedRestaurant(restaurantData));
+                      navigate('RestaurentDetail', { item: restaurantData });
+                    }}
+                    style={{ fontWeight: '700' }}
+                    className={text({
+                      type: 'r20',
+                      class: 'text-white text-[16px] underline ml-2',
+                    })}
+                  >
+                    Click to view this restaurant
+                  </Text>
+                </View>
               )}
             </View>
           </View>

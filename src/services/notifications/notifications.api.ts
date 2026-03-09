@@ -17,7 +17,7 @@ export const notificationsApi = {
     };
   },
   markNotificationAsRead: async (notificationId: string) => {
-    const response = await api.put(`/notification/${notificationId}`);
+    const response = await api.put(`/notification/read/${notificationId}`);
     return response.data;
   },
 };

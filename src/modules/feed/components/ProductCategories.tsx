@@ -10,6 +10,46 @@ type CategoryOption = {
   name: string;
 };
 
+const PRIORITY_CATEGORY_PATTERNS = [
+  /\bfood\b|\bbeverage\b/,
+  /\bjoin2save\b|\bjoin 2 save\b|\bjoin to save\b/,
+  /\bwomen\b|\bwomens\b/,
+  /\bmens\b|\bmen\b/,
+  /\baccessor(?:y|ies)\b/,
+  /\belectronic(?:s)?\b|\bgadget(?:s)?\b/,
+];
+
+const normalizeCategoryName = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+const getCategoryPriority = (name: string) => {
+  const normalizedName = normalizeCategoryName(name);
+  const priorityIndex = PRIORITY_CATEGORY_PATTERNS.findIndex(pattern =>
+    pattern.test(normalizedName)
+  );
+
+  return priorityIndex === -1 ? Number.MAX_SAFE_INTEGER : priorityIndex;
+};
+
+const sortCategoryOptions = <T extends CategoryOption>(items: T[]) =>
+  items
+    .map((item, index) => ({
+      item,
+      index,
+      priority: getCategoryPriority(item.name),
+    }))
+    .sort((left, right) => {
+      if (left.priority !== right.priority) {
+        return left.priority - right.priority;
+      }
+
+      return left.index - right.index;
+    })
+    .map(({ item }) => item);
+
 type ProductCategoriesProps = {
   onSelectCategory: (categoryId: string | null) => void;
   selectedCategoryId: string | null;
@@ -29,11 +69,12 @@ const ProductCategories = ({
     staleTime: 300000, // 5 minutes
   });
 
-  // Add "All" category at the beginning
   const categories = categoriesResponse?.data?.categories as Category[] | undefined;
-  const allCategories: CategoryOption[] =
-    categories || staticCategories.length > 0 ? [{ _id: null, name: 'For you' }, ...staticCategories] : [];
-  const categoryOptions = categories ? [...allCategories, ...categories] : allCategories;
+  const sortedCategories = sortCategoryOptions([...(categories ?? []), ...staticCategories]);
+  const categoryOptions: CategoryOption[] =
+    categories || staticCategories.length > 0
+      ? [{ _id: null, name: 'For you' }, ...sortedCategories]
+      : [];
 
   if (isLoading && categoryOptions.length === 0) {
     return (

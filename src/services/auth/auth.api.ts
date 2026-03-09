@@ -109,6 +109,7 @@ export const authApi = {
       role: 'user',
       email,
       password,
+      fcmToken: 'abc',
       photo,
     });
     return response.data;

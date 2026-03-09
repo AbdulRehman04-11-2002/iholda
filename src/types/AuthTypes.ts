@@ -124,6 +124,7 @@ export type User = {
   lastLogout?: string | null;
   subscription?: string;
   stripeCustomerId?: string | null;
+  iapToken?: string | null;
   wiseRecipientId?: string | null;
   wisePayoutsEnabled?: boolean;
   wallet?: string;

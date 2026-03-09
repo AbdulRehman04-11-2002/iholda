@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   endConnection,
   ErrorCode,
@@ -14,6 +15,9 @@ import {
 } from 'react-native-iap';
 
 import CowriesSvg from '../../../../../../assets/svg/Cowries.svg';
+import { userSelector } from '../../../../../store/auth/userSelectors';
+import { profileApi } from '../../../../../services/profile/profile.api';
+import { setUserInfo } from '../../../../../store/auth/userSlice';
 
 type Package = { sku: string; cowries: number; price: string };
 
@@ -65,6 +69,9 @@ type Props = {
 export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Props) => {
   const [selectedSku, setSelectedSku] = useState<string | null>(null);
   const [purchasing, setPurchasing] = useState(false);
+  const dispatch = useDispatch();
+  const { user } = useSelector(userSelector);
+  const userIapToken = (user as any)?.iapToken as string | undefined;
 
   const onRechargeRef = useRef(onRecharge);
   onRechargeRef.current = onRecharge;
@@ -91,6 +98,14 @@ export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Pro
             if (pkg) {
               onRechargeRef.current?.({ cowries: pkg.cowries, price: pkg.price });
               pendingPkgRef.current = null;
+            }
+            try {
+              const latestProfile = await profileApi.getUserProfile();
+              if (latestProfile?.data?.user) {
+                dispatch(setUserInfo(latestProfile.data.user));
+              }
+            } catch (profileErr) {
+              console.warn('[IAP] failed to refresh profile after purchase:', profileErr);
             }
           } catch (err) {
             console.warn('[IAP] finishTransaction error:', err);
@@ -133,13 +148,28 @@ export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Pro
     pendingPkgRef.current = selected;
 
     try {
-      await requestPurchase({
+      const purchasePayload: Parameters<typeof requestPurchase>[0] = {
         type: 'in-app',
         request: {
-          apple: { sku: selected.sku },
-          google: { skus: [selected.sku] },
+          apple: {
+            sku: selected.sku,
+            ...(userIapToken ? { appAccountToken: userIapToken } : {}),
+          },
+          google: {
+            skus: [selected.sku],
+            ...(userIapToken
+              ? {
+                  obfuscatedAccountId: userIapToken,
+                  obfuscatedProfileId: userIapToken,
+                }
+              : {}),
+          },
         },
-      });
+      };
+
+      console.log('[IAP] requestPurchase payload:', purchasePayload);
+
+      await requestPurchase(purchasePayload);
     } catch (err: any) {
       setPurchasing(false);
       pendingPkgRef.current = null;

@@ -1,5 +1,10 @@
 import { api } from '../client/api';
-import type { FeedPage, FeedPostByIdResponse, FeedResponse } from '../../types/FeedTypes';
+import type {
+  FeedPage,
+  FeedPostByIdResponse,
+  FeedResponse,
+  FeedReviewType,
+} from '../../types/FeedTypes';
 import type { CommentsResponse } from '../../types/CommentTypes';
 import type {
   LikeUnlikePostResponse,
@@ -31,6 +36,35 @@ export const feedApi = {
   getPostById: async (postId: string): Promise<FeedPostByIdResponse> => {
     const response = await api.get<FeedPostByIdResponse>(`/post/${postId}`);
     return response.data;
+  },
+  getReviewPosts: async ({
+    type,
+    entityId,
+    postId,
+    pageParam = 1,
+    limit = 10,
+    signal,
+  }: {
+    type: FeedReviewType;
+    entityId: string;
+    postId: string;
+    pageParam?: number;
+    limit?: number;
+    signal?: AbortSignal;
+  }): Promise<FeedPage> => {
+    const response = await api.get<FeedResponse>(`/post/reviews/${type}/${entityId}`, {
+      params: { postId, page: pageParam, limit },
+      signal,
+    });
+
+    const pagination = response.data.data.pagination;
+
+    return {
+      posts: response.data.data.posts,
+      nextPage: pagination.nextPage,
+      hasNextPage: pagination.hasNextPage,
+      pagination,
+    };
   },
   sharePost: async (reqBody: { postId: string; receiver: string }) => {
     const response = await api.post(`/post/share/${reqBody.postId}/${reqBody.receiver}`, reqBody);

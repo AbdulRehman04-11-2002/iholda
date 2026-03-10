@@ -33,8 +33,12 @@ export type FeedLikeDetails = {
 export type FeedRating = {
   rating?: number;
   totalLikes?: number;
+  star?: number;
+  to?: unknown;
   [key: string]: unknown;
 };
+
+export type FeedReviewType = 'product' | 'restaurant';
 
 export type FeedBookmarkDetails = {
   isBookmarked?: boolean;

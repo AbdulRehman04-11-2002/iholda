@@ -15,6 +15,7 @@ import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 import MoneyText from '../../../components/price/MoneyText';
+import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 const BasketScreen = ({}) => {
   const dispatch = useDispatch();
@@ -133,7 +134,9 @@ const BasketScreen = ({}) => {
           <Text className="text-gray-500 text-xs">
             Price: <MoneyText amount={item.price} sourceCurrency="USD" className="text-gray-500 text-xs" />
           </Text>
-          <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
+          <Text className="text-gray-500 text-xs">
+            Size: {formatMeasurementLabel(item.size)}
+          </Text>
           <Text className="text-gray-500 text-xs mb-2">Color: {item.color}</Text>
 
           <View className="flex-row justify-between">

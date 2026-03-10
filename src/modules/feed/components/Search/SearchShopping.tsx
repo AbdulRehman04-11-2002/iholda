@@ -22,6 +22,7 @@ import { useCurrencyDisplay } from '../../../../hooks/useCurrencyDisplay';
 import MoneyText from '../../../../components/price/MoneyText';
 import CartBagIcon from '../../../../components/CartBagIcon';
 import Favourite from '../../../../../assets/svg/Favourite';
+import { formatMeasurementLabel } from '../../../../utils/productMeasurement';
 
 type ProductVariant = {
   _id: string;
@@ -41,11 +42,6 @@ interface Product {
   item: any;
   onPress: () => void;
 }
-
-const getMeasurementLabel = (size?: string | number | null) => {
-  const normalizedSize = String(size ?? '').trim();
-  return normalizedSize.length > 0 ? normalizedSize : 'N/L';
-};
 
 const clampQuantity = (quantity: number, maxQuantity?: number) => {
   if (typeof maxQuantity === 'number' && maxQuantity <= 0) return 0;
@@ -67,6 +63,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
     () => (Array.isArray(item?.variants) ? item.variants.filter(Boolean) : []),
     [item?.variants]
   );
+  const measurementTypeUnit = item?.measurementTypeUnit;
   const variant = variants[0] ?? null;
   const fallbackImageUri = item?.image ?? 'https://picsum.photos/200';
   const imageUri = getVariantImage(variant, fallbackImageUri);
@@ -159,16 +156,20 @@ export const SearchShopping = ({ item, onPress }: Product) => {
   }, [variants]);
 
   const availableColors = useMemo(() => Object.keys(variantsByColor), [variantsByColor]);
-  const selectedSizeLabel = getMeasurementLabel(selectedVariant?.size);
+  const selectedSizeLabel = formatMeasurementLabel(selectedVariant?.size, measurementTypeUnit);
   const availableSizes = useMemo(() => {
     const scopedVariants = selectedVariant?.color
       ? variantsByColor[String(selectedVariant.color)] ?? []
       : variants;
 
     return Array.from(
-      new Set(scopedVariants.map(currentVariant => getMeasurementLabel(currentVariant.size)))
+      new Set(
+        scopedVariants.map(currentVariant =>
+          formatMeasurementLabel(currentVariant.size, measurementTypeUnit)
+        )
+      )
     );
-  }, [selectedVariant?.color, variants, variantsByColor]);
+  }, [measurementTypeUnit, selectedVariant?.color, variants, variantsByColor]);
 
   const quickViewImages = useMemo(() => {
     const selectedImages =
@@ -218,7 +219,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
           variant: {
             _id: variant._id,
             price: variant.price,
-            size: variant.size,
+            size: formatMeasurementLabel(variant.size, measurementTypeUnit),
             color: variant.color,
             stock: variant.stock,
           },
@@ -260,18 +261,20 @@ export const SearchShopping = ({ item, onPress }: Product) => {
       const matchingVariants = variantsByColor[colorName] ?? [];
       const matchingSizeVariant =
         matchingVariants.find(
-          currentVariant => getMeasurementLabel(currentVariant.size) === selectedSizeLabel
+          currentVariant =>
+            formatMeasurementLabel(currentVariant.size, measurementTypeUnit) === selectedSizeLabel
         ) ?? matchingVariants[0];
 
       selectVariant(matchingSizeVariant);
     },
-    [selectVariant, selectedSizeLabel, variantsByColor]
+    [measurementTypeUnit, selectVariant, selectedSizeLabel, variantsByColor]
   );
 
   const handleSizeSelect = useCallback(
     (sizeLabel: string) => {
       const matchingVariant = variants.find(currentVariant => {
-        const sizeMatches = getMeasurementLabel(currentVariant.size) === sizeLabel;
+        const sizeMatches =
+          formatMeasurementLabel(currentVariant.size, measurementTypeUnit) === sizeLabel;
         const colorMatches = selectedVariant?.color
           ? currentVariant.color === selectedVariant.color
           : true;
@@ -280,10 +283,13 @@ export const SearchShopping = ({ item, onPress }: Product) => {
 
       selectVariant(
         matchingVariant ??
-          variants.find(currentVariant => getMeasurementLabel(currentVariant.size) === sizeLabel)
+          variants.find(
+            currentVariant =>
+              formatMeasurementLabel(currentVariant.size, measurementTypeUnit) === sizeLabel
+          )
       );
     },
-    [selectVariant, selectedVariant?.color, variants]
+    [measurementTypeUnit, selectVariant, selectedVariant?.color, variants]
   );
 
   const handleDecreaseQuantity = useCallback(() => {
@@ -328,7 +334,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
         variant: {
           _id: selectedVariant._id,
           price: selectedVariantPricing.effectiveAmount,
-          size: getMeasurementLabel(selectedVariant.size),
+          size: formatMeasurementLabel(selectedVariant.size, measurementTypeUnit),
           color: selectedVariant.color ?? '',
           stock: selectedVariant.stock ?? 0,
           image: selectedVariant.image,
@@ -372,7 +378,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
         quantity: Math.max(1, selectedQuantity),
         selected: true,
         shopId: item.shop,
-        size: getMeasurementLabel(selectedVariant.size),
+        size: formatMeasurementLabel(selectedVariant.size, measurementTypeUnit),
         color: selectedVariant.color ?? '',
         variantId: selectedVariant._id,
         inStock: true,

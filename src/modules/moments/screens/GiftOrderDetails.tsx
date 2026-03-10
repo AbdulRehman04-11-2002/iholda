@@ -11,7 +11,7 @@ import { cartKeys } from '../../../services/cart/cart.keys';
 import { useOrderDetailsQuery } from '../../../services/orders/orders.query';
 import { ordersKeys } from '../../../services/orders/orders.keys';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { isGiftOrder } from '../../../utils/order';
+import { formatOrderValueLabel, isGiftOrder } from '../../../utils/order';
 
 const GIFT_BACKGROUND = '#EFE7C5';
 const GIFT_BORDER = '#8D8A7A';
@@ -76,12 +76,6 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
   const routeSelectedDelivery = route.params?.selectedDelivery as 'home' | 'pickup' | undefined;
   const routeDeliveryAddress = route.params?.deliveryAddress as string | undefined;
 
-  React.useEffect(() => {
-    if (orderData && !isGiftOrder(orderData)) {
-      navigation.replace('OrderDetails', { orderId });
-    }
-  }, [navigation, orderData, orderId]);
-
   if (isLoading) {
     return (
       <Screen background={GIFT_BACKGROUND} statusBarStyle="dark-content">
@@ -112,16 +106,20 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
     );
   }
 
-  if (!orderData || !isGiftOrder(orderData)) {
+  if (!orderData) {
     return null;
   }
 
+  const isPendingGiftOrder = isGiftOrder(orderData);
   const senderLabel = getMerchantLabel(orderData.merchant);
   const selectedDelivery =
     routeSelectedDelivery ?? getInitialDeliverySelection(orderData.deliveryAddress);
   const selectedAddress = routeDeliveryAddress ?? orderData.deliveryAddress ?? '';
   const isAcceptDisabled =
-    respondToGiftOrderMutation.isPending || !selectedDelivery || !selectedAddress.trim();
+    !isPendingGiftOrder ||
+    respondToGiftOrderMutation.isPending ||
+    !selectedDelivery ||
+    !selectedAddress.trim();
 
   const handleOpenHomeDelivery = () => {
     navigation.navigate('GiftOrderDeliveryAddress', {
@@ -138,14 +136,16 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
   };
 
   const handleAcceptOrder = async () => {
+    if (!isPendingGiftOrder) {
+      return;
+    }
+
     if (!selectedAddress.trim()) {
       toast.error('Choose a delivery option first');
       return;
     }
 
     try {
-      console.log('Accepting gift order with address:', selectedAddress);
-      console.log('orderId:', orderId);
       await respondToGiftOrderMutation.mutateAsync({
         orderId,
         status: 'accept',
@@ -247,7 +247,11 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
             className={`rounded-full px-4 py-4 ${isAcceptDisabled ? 'bg-[#7E7E7E]' : 'bg-black'}`}
           >
             <Text className="text-center text-[15px] font-semibold text-white">
-              {respondToGiftOrderMutation.isPending ? 'Accepting...' : 'Accept order'}
+              {!isPendingGiftOrder
+                ? `Order ${formatOrderValueLabel(orderData.orderStatus || 'accepted')}`
+                : respondToGiftOrderMutation.isPending
+                ? 'Accepting...'
+                : 'Accept order'}
             </Text>
           </TouchableOpacity>
         </View>

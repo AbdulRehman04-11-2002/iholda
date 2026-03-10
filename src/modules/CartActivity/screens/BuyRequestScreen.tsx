@@ -15,6 +15,7 @@ import type { CartItem } from '../../../store/shopping/shoppingslice';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import MoneyText from '../../../components/price/MoneyText';
+import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 const BuyRequestScreen = () => {
   const navigation: any = useNavigation();
@@ -78,7 +79,7 @@ const BuyRequestScreen = () => {
       quantity: Number.isFinite(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1,
       selected: true,
       shopId,
-      size: variant?.size || '',
+      size: formatMeasurementLabel(variant?.size, product?.measurementTypeUnit),
       color: variant?.color || '',
       variantId: variant._id,
       stock: Number.isFinite(parsedStock) ? parsedStock : undefined,
@@ -205,7 +206,9 @@ const BuyRequestScreen = () => {
                 className="text-gray-500 text-xs"
               />
             </Text>
-            <Text className="text-gray-500 text-xs">Size: {item.variants.size || 'M'}</Text>
+            <Text className="text-gray-500 text-xs">
+              Size: {formatMeasurementLabel(item?.variants?.size, item?.variants?.product?.measurementTypeUnit)}
+            </Text>
             <Text className="text-green-600 font-medium text-xs mt-3">
               {item.variants.stock > 0 ? 'Still in stock' : 'Out of stock'}
             </Text>

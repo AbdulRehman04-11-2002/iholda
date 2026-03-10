@@ -20,6 +20,7 @@ import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import MoneyText from '../../../components/price/MoneyText';
 import { createProductAppLink, createProductShareMessage } from '../../../utils/deepLinks';
+import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 const FALLBACK_IMAGE = 'https://picsum.photos/200';
 
@@ -123,7 +124,7 @@ const SavedScreen = () => {
         variant: {
           _id: variant?._id, // variant id
           price: variant?.price,
-          size: variant?.size,
+          size: formatMeasurementLabel(variant?.size, product?.measurementTypeUnit),
           color: variant?.color,
           stock: variant?.stock,
         },
@@ -227,7 +228,9 @@ const SavedScreen = () => {
               className="text-gray-500"
             />
           </Text>
-          <Text className="text-gray-500">Size: {size || 'S'}</Text>
+          <Text className="text-gray-500">
+            Size: {formatMeasurementLabel(size, product?.measurementTypeUnit)}
+          </Text>
 
           <Text className="text-green-600 font-medium text-xs mt-1">
             {stock > 0 ? 'Still in stock' : 'Out of stock'}

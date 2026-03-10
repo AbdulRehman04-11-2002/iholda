@@ -25,6 +25,7 @@ import { profileKeys } from '../../../services';
 import Screen from '../../../components/Screen';
 import MoneyText from '../../../components/price/MoneyText';
 import { createProductAppLink, createProductShareMessage } from '../../../utils/deepLinks';
+import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 const WishlistScreen = () => {
   const dispatch = useDispatch();
@@ -251,7 +252,7 @@ const WishlistScreen = () => {
               className="text-gray-500"
             />
           </Text>
-          <Text className="text-gray-500">Size: {product.size || 'S'}</Text>
+          <Text className="text-gray-500">Size: {formatMeasurementLabel(product.size)}</Text>
           <Text className="text-green-600 font-medium text-xs mt-1">
             {product.stock > 0 ? 'Still in stock' : 'Out of stock'}
           </Text>

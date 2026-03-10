@@ -5,7 +5,7 @@ import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useMutation } from '@tanstack/react-query';
-import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
+import { setEmailData, setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import { parseApiError } from '../../../utils/helpers';
 import { authApi } from '../../../services/auth/auth.api';
 import { clearStoredTokens, setStoredTokens } from '../../../services/client/authToken';
@@ -34,12 +34,20 @@ export const useSignInActions = () => {
     >
   >();
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
+  const signInEmail = (params?.email || userInfo.email || '').trim();
   const { mutate, isPending: isLoading, error } = useMutation({ mutationFn: authApi.signIn });
   const sendCodeMutation = useMutation({ mutationFn: authApi.sendCodeForForgotPin });
   const sharedValue = useSharedValue(44);
   const sharedPadding = useSharedValue(40);
   const sharedSpaceHeightValue = useSharedValue(80);
   const isVisible = useKeyboardVisible();
+
+  useEffect(() => {
+    const routeEmail = params?.email?.trim();
+    if (routeEmail && routeEmail !== userInfo.email) {
+      dispatch(setEmailData(routeEmail));
+    }
+  }, [dispatch, params?.email, userInfo.email]);
 
   useEffect(() => {
     if (isVisible) {
@@ -74,12 +82,18 @@ export const useSignInActions = () => {
 
   const onSignIn = async () => {
     console.log(userInfo, 'userInfo');
+    if (!signInEmail) {
+      setErrorText('Missing email. Please go back and enter your email again.');
+      setModalVisible(true);
+      return;
+    }
+
     const fcmToken = await resolveFcmTokenForApi();
 
     mutate(
       {
         password,
-        email: userInfo.email,
+        email: signInEmail,
         countryCode: '+91',
         fcmToken,
       },
@@ -157,7 +171,7 @@ export const useSignInActions = () => {
             );
             dispatch(
               setUserInfo({
-                email: userInfo.email,
+                email: signInEmail,
                 photo: userInfo.user?.photo,
                 query_id: userData.user.query_id,
                 username: userData.user.username,
@@ -195,13 +209,19 @@ export const useSignInActions = () => {
 
   const onPressConfirmOtpConfirmationModal = (param: any) => {
     if (!param) param = {};
+    if (!signInEmail) {
+      setShowConfirmationModal(false);
+      setErrorText('Missing email. Please go back and enter your email again.');
+      setModalVisible(true);
+      return;
+    }
     sendCodeMutation.mutate(
-      { email: params.email },
+      { email: signInEmail },
       {
         onSuccess: result => {
           setShowConfirmationModal(false);
           navigate('EnterOtp', {
-            email: params.email,
+            email: signInEmail,
             otp: result.data.otp,
             ...param,
           });

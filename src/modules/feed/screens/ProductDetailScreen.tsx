@@ -55,7 +55,6 @@ import { productsKeys } from '../../../services/products/products.keys';
 import { profileKeys } from '../../../services/profile/profile.keys';
 import CartBagIcon from '../../../components/CartBagIcon';
 import Entypo from 'react-native-vector-icons/Entypo';
-import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 interface Variant {
   _id: string;
@@ -77,6 +76,11 @@ interface ProductDetail {
 const clampQuantity = (quantity: number, maxQuantity: number) => {
   if (maxQuantity <= 0) return 0;
   return Math.min(Math.max(quantity, 1), maxQuantity);
+};
+
+const getMeasurementLabel = (size?: string | number | null) => {
+  const normalizedSize = String(size ?? '').trim();
+  return normalizedSize.length > 0 ? normalizedSize : 'N/L';
 };
 
 type ProductQuantityControlProps = {
@@ -200,7 +204,6 @@ const ProductDetailScreen = ({ route }: any) => {
     productId,
     gcTime: 0,
   });
-  const measurementTypeUnit = productData?.product?.measurementTypeUnit;
 
   const bookmarkCount = productData?.product?.bookmarkedBy?.length ?? 0;
   const shareCount = productData?.product?.sharedBy?.length ?? 0;
@@ -297,7 +300,7 @@ const ProductDetailScreen = ({ route }: any) => {
         'https://picsum.photos/200',
       price: variantPricing.effectivePrice,
       quantity: selectedQuantity,
-      size: formatMeasurementLabel(selectedVariant.size, measurementTypeUnit),
+      size: selectedVariant.size,
       color: selectedVariant.color,
       variantId: selectedVariant._id,
       stock: selectedVariant.stock,
@@ -435,11 +438,7 @@ const ProductDetailScreen = ({ route }: any) => {
     }
     const selectedQuantity = quantityRef.current;
 
-    const variantForCheckout = {
-      ...selectedVariant,
-      price: variantPricing.effectivePrice,
-      size: formatMeasurementLabel(selectedVariant.size, measurementTypeUnit),
-    };
+    const variantForCheckout = { ...selectedVariant, price: variantPricing.effectivePrice };
 
     if (isSellLive) {
       dispatch(
@@ -635,9 +634,7 @@ const ProductDetailScreen = ({ route }: any) => {
   // Handle size selection
   const handleSizeSelect = (size: string) => {
     const variants = variantsByColor[selectedVariant?.color || ''];
-    const newVariant = variants?.find(
-      v => formatMeasurementLabel(v.size, measurementTypeUnit) === size
-    );
+    const newVariant = variants?.find(v => getMeasurementLabel(v.size) === size);
     if (newVariant) {
       setSelectedVariant(newVariant);
     }
@@ -649,11 +646,11 @@ const ProductDetailScreen = ({ route }: any) => {
       Array.from(
         new Set(
           (variantsByColor[selectedVariant?.color || ''] || []).map(v =>
-            formatMeasurementLabel(v.size, measurementTypeUnit)
+            getMeasurementLabel(v.size)
           )
         )
       ),
-    [measurementTypeUnit, selectedVariant?.color, variantsByColor]
+    [selectedVariant?.color, variantsByColor]
   );
 
   const isCupMeasurement = React.useMemo(() => {
@@ -716,16 +713,12 @@ const ProductDetailScreen = ({ route }: any) => {
     <TouchableOpacity
       onPress={() => handleSizeSelect(item)}
       className={`mx-1 px-4 py-2 rounded-lg justify-center ${
-        formatMeasurementLabel(selectedVariant?.size, measurementTypeUnit) === item
-          ? 'bg-[#156319]'
-          : 'bg-gray-200'
+        getMeasurementLabel(selectedVariant?.size) === item ? 'bg-[#156319]' : 'bg-gray-200'
       }`}
     >
       <Text
         className={`${
-          formatMeasurementLabel(selectedVariant?.size, measurementTypeUnit) === item
-            ? 'text-white'
-            : 'text-black'
+          getMeasurementLabel(selectedVariant?.size) === item ? 'text-white' : 'text-black'
         }`}
       >
         {item}

@@ -7,7 +7,6 @@ import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
 import { useNavigation } from '@react-navigation/native';
 import MoneyText from '../../../components/price/MoneyText';
-import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 interface OwnProps {
   item: any;
@@ -50,7 +49,7 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
         variant: {
           _id: primaryVariant?._id ?? `${productItem._id}-default`,
           price,
-          size: formatMeasurementLabel(primaryVariant?.size, productItem?.measurementTypeUnit),
+          size: primaryVariant?.size ?? '',
           color: primaryVariant?.color ?? '',
           stock,
           image: primaryVariant?.image,

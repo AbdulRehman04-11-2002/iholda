@@ -14,7 +14,6 @@ import { sW } from '../../../utils/helpers';
 import { getImageLink } from '../helpers/imageHelpers';
 import type { RootState } from '../../../store/store';
 import MoneyText from '../../../components/price/MoneyText';
-import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 interface Props {
   isVisible: boolean;
@@ -112,7 +111,7 @@ export const BrowseItems = ({
             variant: {
               _id: variant._id,
               price: variant.price,
-              size: formatMeasurementLabel(variant.size, item?.measurementTypeUnit),
+              size: variant.size,
               color: variant.color,
               stock: variant.stock,
               image: variant.image,

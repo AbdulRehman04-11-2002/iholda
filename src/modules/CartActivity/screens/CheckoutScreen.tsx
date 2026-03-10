@@ -52,7 +52,6 @@ import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
 import MoneyText from '../../../components/price/MoneyText';
-import { formatMeasurementLabel } from '../../../utils/productMeasurement';
 
 const CheckoutScreen = ({ route }: any) => {
   const navigation = useNavigation();
@@ -747,9 +746,7 @@ const CheckoutScreen = ({ route }: any) => {
             className="text-xs text-gray-500"
           />
         </Text>
-        <Text className="text-gray-500 text-xs">
-          Size: {formatMeasurementLabel(item.size)}
-        </Text>
+        <Text className="text-gray-500 text-xs">Size: {item.size}</Text>
         <Text
           className={`text-xs mt-4 ${isItemUnavailable(item) ? 'text-red-500' : 'text-green-400'}`}
         >

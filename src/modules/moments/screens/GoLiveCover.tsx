@@ -247,7 +247,12 @@ const GoLiveCover = ({ route, navigation }: any) => {
           />
           <View className="mb-12">
             <View className="flex-row justify-between items-center mt-9">
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setIsActive(false);
+                  navigation.goBack();
+                }}
+              >
                 <Text className={text({ type: 'm15', class: 'text-white mt-1.5' })}>Cancel</Text>
               </TouchableOpacity>
 

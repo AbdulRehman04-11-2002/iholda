@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationProp, useIsFocused, useNavigation } from '@react-navigation/native';
@@ -27,7 +28,6 @@ import Video, { ResizeMode } from 'react-native-video';
 import { resetState } from '../../../store/moments/momentsSlice';
 import { TEXT_POST_COLOR } from '../../moments/constants';
 import { text as themeText } from '../../../theme/text';
-import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import { KeyboardStickyFooter } from '../../../components/keyboard';
 import RNFetchBlob from 'react-native-blob-util';
 import { uploadFile } from '../../../services/client/Upload';
@@ -44,6 +44,32 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   const [caption, setCaption] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [postProgress, setPostProgress] = useState(0);
+  // Never let progress go backwards — blocks late RNFetchBlob progress events
+  const maxProgressRef = useRef(0);
+  const normalizeProgress = (value: number) => {
+    if (!Number.isFinite(value)) return 0;
+    const absolute = Math.abs(value);
+    const percent = absolute <= 1 ? absolute * 100 : absolute;
+    return Math.min(100, Math.max(0, percent));
+  };
+  const setProgressForward = (value: number) => {
+    const next = Math.min(100, Math.max(0, Math.round(value)));
+    if (next > maxProgressRef.current) {
+      maxProgressRef.current = next;
+      setPostProgress(next);
+    }
+  };
+  const resetProgress = () => {
+    maxProgressRef.current = 0;
+    setPostProgress(0);
+  };
+  const completeWithNavigation = (onComplete: () => void) => {
+    setProgressForward(100);
+    setTimeout(() => {
+      setIsLoading(false);
+      onComplete();
+    }, 180);
+  };
   const { token } = useSelector(tokensSelector);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [selectedRating, setSelectedRating] = useState(4);
@@ -66,11 +92,10 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   const handlePostRestaurantReview = async () => {
     if (isLoading) return;
+    resetProgress();
     setIsLoading(true);
     console.log('🚀 ~ handlePostRestaurantReview ~ moments:', moments);
-    // let formdata = new FormData();
     const mediaUri = moments[0]?.localUri;
-    // const mediaType = moments[0]?.type;
 
     let imageObject, videoObject;
     let thumbnailResult: { path?: string } | null = null;
@@ -83,9 +108,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           mediaUri.replace('file://', ''),
           { compressionMethod: 'auto' },
           cProgress => {
-            const progress = (cProgress * 100).toString();
-            let progressPercentage = parseInt(progress);
-            setPostProgress(progressPercentage - progressPercentage / 2);
+            // Compression occupies 0-50%
+            setProgressForward(normalizeProgress(cProgress) / 2);
           }
         );
 
@@ -272,36 +296,38 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         console.log('🚀 ~ handlePostRestaurantReview ~ reqData:', reqData);
         if (caption.trim().length) reqData.post['text'] = caption;
 
-        setPostProgress(100);
+        // Upload complete — jump to 100 before API call
+        setProgressForward(100);
 
         createRating(reqData)
           .then(data => {
             console.log('🚀 ~ postData70 ~ data:', data?.data?.post);
-            setIsLoading(false);
-
-            reset({
-              index: 1,
-              routes: [
-                { name: 'BottomTabs' },
-                { name: 'ReviewSuccess', params: { type: 'accept' } },
-              ],
-            });
-            return;
+            completeWithNavigation(() =>
+              reset({
+                index: 1,
+                routes: [
+                  { name: 'BottomTabs' },
+                  { name: 'ReviewSuccess', params: { type: 'accept' } },
+                ],
+              })
+            );
           })
           .catch((err: any) => {
             setIsLoading(false);
-            setPostProgress(0);
+            resetProgress();
             toast.error(getReviewErrorMessage(err));
           });
       },
       id,
-      (postId, progress) => {
-        // dispatch(updateProgress({ id: postId, progress }));
+      (_postId, progress) => {
+        const normalizedProgress = normalizeProgress(progress);
         if (isVideo) {
-          // const videoProgress = progress <= 50 ? 50:
-          setPostProgress(progress <= 50 ? 50 : progress);
-        } else setPostProgress(progress);
-        // if (progress >= 50) setPostProgress(parseInt((progress - 50).toString()));
+          // Upload occupies 50-100% (compression already used 0-50%)
+          setProgressForward(50 + normalizedProgress / 2);
+        } else {
+          // Image: full 0-100%
+          setProgressForward(normalizedProgress);
+        }
       },
       token
     );
@@ -315,10 +341,10 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
       toast.error('Product ID is required for product review');
       return;
     }
-    
+    resetProgress();
     setIsLoading(true);
     console.log('🚀 ~ handleProductReview ~ moments:', moments);
-    
+
     const mediaUri = moments[0]?.localUri;
     let imageObject, videoObject;
     let thumbnailResult: { path?: string } | null = null;
@@ -331,9 +357,8 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           mediaUri.replace('file://', ''),
           { compressionMethod: 'auto' },
           cProgress => {
-            const progress = (cProgress * 100).toString();
-            let progressPercentage = parseInt(progress);
-            setPostProgress(progressPercentage - progressPercentage / 2);
+            // Compression occupies 0-50%
+            setProgressForward(normalizeProgress(cProgress) / 2);
           }
         );
 
@@ -515,35 +540,38 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
         }
 
         console.log('🚀 ~ handleProductReview ~ reqData:', reqData);
-        setPostProgress(100);
+        // Upload complete — jump to 100 before API call
+        setProgressForward(100);
 
         createProductReview(reqData)
           .then(data => {
             console.log('🚀 ~ Product review created:', data);
-            setIsLoading(false);
-
-            reset({
-              index: 1,
-              routes: [
-                { name: 'BottomTabs' },
-                { name: 'ReviewSuccess', params: { type: 'accept', isProduct: true } },
-              ],
-            });
-            return;
+            completeWithNavigation(() =>
+              reset({
+                index: 1,
+                routes: [
+                  { name: 'BottomTabs' },
+                  { name: 'ReviewSuccess', params: { type: 'accept', isProduct: true } },
+                ],
+              })
+            );
           })
           .catch((err: any) => {
             setIsLoading(false);
-            setPostProgress(0);
+            resetProgress();
             console.error('Product review error:', err);
             toast.error(getReviewErrorMessage(err));
           });
       },
       id,
-      (postId, progress) => {
+      (_postId, progress) => {
+        const normalizedProgress = normalizeProgress(progress);
         if (isVideo) {
-          setPostProgress(progress <= 50 ? 50 : progress);
+          // Upload occupies 50-100% (compression already used 0-50%)
+          setProgressForward(50 + normalizedProgress / 2);
         } else {
-          setPostProgress(progress);
+          // Image: full 0-100%
+          setProgressForward(normalizedProgress);
         }
       },
       token
@@ -562,12 +590,14 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
   }, []);
 
   return (
-    <Screen statusBarStyle="dark-content"><AppKeyboardAvoidView>
+    <Screen statusBarStyle="dark-content">
       <View className="flex-1 justify-center ">
         {isLoading && (
-          <View className="absolute w-full h-full z-[999999999] justify-center items-center">
+          <View style={styles.loadingOverlay}>
             <CircularProgress
               value={postProgress}
+              maxValue={100}
+              duration={220}
               inActiveStrokeColor={'#ffff'}
               inActiveStrokeOpacity={1}
               progressValueColor={'#fff'}
@@ -577,9 +607,6 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
               radius={60}
               progressValueFontSize={18}
               valueSuffixStyle={{ fontSize: 18 }}
-              onAnimationComplete={() => {
-                // alert('callback');
-              }}
             />
           </View>
         )}
@@ -757,8 +784,20 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
           </KeyboardStickyFooter>
         )}
       </View>
-    </AppKeyboardAvoidView></Screen>
+    </Screen>
   );
 };
 
 export default PostReview;
+
+const styles = StyleSheet.create({
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 999999999,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    paddingHorizontal: 20,
+    paddingVertical: 20,
+  },
+});

@@ -417,7 +417,21 @@ const CoBuyerScreen = () => {
                     queryKey: productsKeys.joinToSaveDetails(groupId),
                   });
                   toast.success('Join2Save cancelled successfully');
-                  navigation.goBack();
+                  navigation.reset({
+                    index: 0,
+                    routes: [
+                      {
+                        name: 'BottomTabs',
+                        params: {
+                          screen: 'FeedMomentsSearch',
+                          params: {
+                            type: 'shopping',
+                            initialTab: 'shopping',
+                          },
+                        },
+                      },
+                    ],
+                  });
                   return;
                 }
 

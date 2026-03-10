@@ -28,6 +28,17 @@ const Join2SaveCartScreen = ({ route, navigation }: any) => {
   const handleQuantityChange = (newQuantity: number) => {
     if (newQuantity < 1) {
       handleRemoveProduct();
+      return;
+    }
+
+    if (newQuantity > 1) {
+      toast.error('Only one product can be processed through Join2Save.');
+      setQuantity(1);
+      return;
+    }
+
+    if (newQuantity === 1) {
+      setQuantity(1);
     } else {
       setQuantity(newQuantity);
     }

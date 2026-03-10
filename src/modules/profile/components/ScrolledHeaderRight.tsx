@@ -231,9 +231,11 @@ const ScrolledHeaderRight = ({
             {socialProfiles.map((item, index) => (
               <View key={item.key} style={{ marginTop: index === 0 ? 0 : units.vh * 2 }}>
                 <TouchableOpacity
+                  className="h-[30px] w-[30px] items-center justify-center"
                   onPress={() => isValidURL(item.link) && Linking.openURL(item.link as string)}
+                  activeOpacity={0.8}
                 >
-                  {item.icon}
+                  <View className="h-[24px] w-[24px] items-center justify-center">{item.icon}</View>
                 </TouchableOpacity>
               </View>
             ))}

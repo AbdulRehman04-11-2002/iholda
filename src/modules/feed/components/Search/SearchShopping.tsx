@@ -15,6 +15,7 @@ import Modal from 'react-native-modal';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
+import { useQueryClient } from '@tanstack/react-query';
 import { addToCart } from '../../../../store/shopping/shoppingslice';
 import { setDirectPurchase } from '../../../../store/shopping/checkoutslice';
 import { toast } from 'sonner-native';
@@ -22,6 +23,14 @@ import { useCurrencyDisplay } from '../../../../hooks/useCurrencyDisplay';
 import MoneyText from '../../../../components/price/MoneyText';
 import CartBagIcon from '../../../../components/CartBagIcon';
 import Favourite from '../../../../../assets/svg/Favourite';
+import { useProductDetailQuery } from '../../../../services/products/products.query';
+import {
+  useAddToWishListMutation,
+  useRemoveFromWishListMutation,
+} from '../../../../services/products/products.mutation';
+import { productsKeys } from '../../../../services/products/products.keys';
+import { profileKeys } from '../../../../services/profile/profile.keys';
+import { getApiErrorMessage } from '../../../../services/client/error';
 
 type ProductVariant = {
   _id: string;
@@ -60,6 +69,7 @@ const getVariantImage = (variant: ProductVariant | null | undefined, fallbackIma
 export const SearchShopping = ({ item, onPress }: Product) => {
   const dispatch = useDispatch();
   const navigation = useNavigation<any>();
+  const queryClient = useQueryClient();
   const { top, bottom } = useSafeAreaInsets();
   const { formatAmount } = useCurrencyDisplay();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -71,8 +81,16 @@ export const SearchShopping = ({ item, onPress }: Product) => {
   const fallbackImageUri = item?.image ?? 'https://picsum.photos/200';
   const imageUri = getVariantImage(variant, fallbackImageUri);
   const [isQuickViewVisible, setIsQuickViewVisible] = useState(false);
+  const [isWishlist, setIsWishlist] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(variant?._id ?? null);
   const [selectedQuantity, setSelectedQuantity] = useState(() => clampQuantity(1, variant?.stock));
+  const addToWishlistMutation = useAddToWishListMutation();
+  const removeFromWishlistMutation = useRemoveFromWishListMutation();
+  const { data: productDetailData, refetch: refetchProductDetail } = useProductDetailQuery({
+    productId: item?._id,
+    enabled: isQuickViewVisible && !!item?._id,
+    gcTime: 0,
+  });
   const {
     isJoinToSaveDiscount,
     isProductDiscount,
@@ -112,6 +130,11 @@ export const SearchShopping = ({ item, onPress }: Product) => {
     () => variants.find(currentVariant => currentVariant._id === selectedVariantId) ?? variant,
     [selectedVariantId, variant, variants]
   );
+  const selectedVariantWishlistItem = useMemo(() => {
+    return productDetailData?.wishlist?.find(
+      (wishlistItem: any) => wishlistItem?.product === selectedVariant?._id
+    );
+  }, [productDetailData?.wishlist, selectedVariant?._id]);
 
   const selectedVariantImageUri = getVariantImage(selectedVariant, imageUri);
   const selectedVariantPricing = useMemo(() => {
@@ -193,11 +216,31 @@ export const SearchShopping = ({ item, onPress }: Product) => {
   const isSelectedVariantOutOfStock =
     typeof selectedVariant?.stock === 'number' ? selectedVariant.stock <= 0 : false;
 
+  const invalidateWishlistRelatedQueries = useCallback(async () => {
+    const currentProductId = productDetailData?.product?._id ?? item?._id;
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() }),
+      queryClient.invalidateQueries({ queryKey: profileKeys.all() }),
+      currentProductId
+        ? queryClient.invalidateQueries({ queryKey: productsKeys.detail(currentProductId) })
+        : queryClient.invalidateQueries({
+            predicate: query =>
+              Array.isArray(query.queryKey) &&
+              query.queryKey[0] === productsKeys.all()[0] &&
+              query.queryKey[1] === 'detail',
+          }),
+    ]);
+  }, [item?._id, productDetailData?.product?._id, queryClient]);
+
   useEffect(() => {
     setSelectedVariantId(variant?._id ?? null);
     setSelectedQuantity(clampQuantity(1, variant?.stock));
     setIsQuickViewVisible(false);
   }, [item?._id, variant?._id, variant?.stock]);
+
+  useEffect(() => {
+    setIsWishlist(Boolean(selectedVariantWishlistItem));
+  }, [selectedVariantWishlistItem]);
 
   // Handle adding to cart
   const handleAddToCart = useCallback(() => {
@@ -217,10 +260,10 @@ export const SearchShopping = ({ item, onPress }: Product) => {
           },
           variant: {
             _id: variant._id,
-            price: variant.price,
-            size: variant.size,
-            color: variant.color,
-            stock: variant.stock,
+            price: variant.price ?? 0,
+            size: getMeasurementLabel(variant.size),
+            color: variant.color ?? '',
+            stock: variant.stock ?? 0,
           },
           quantity: 1,
         })
@@ -238,8 +281,11 @@ export const SearchShopping = ({ item, onPress }: Product) => {
       setSelectedVariantId(variant?._id ?? null);
       setSelectedQuantity(clampQuantity(1, variant?.stock));
       setIsQuickViewVisible(true);
+      if (item?._id) {
+        void refetchProductDetail();
+      }
     },
-    [variant?._id, variant?.stock]
+    [item?._id, refetchProductDetail, variant?._id, variant?.stock]
   );
 
   const closeQuickView = useCallback(() => {
@@ -403,6 +449,60 @@ export const SearchShopping = ({ item, onPress }: Product) => {
     closeQuickView();
     onPress();
   }, [closeQuickView, onPress]);
+
+  const handleWishlist = useCallback(async () => {
+    if (!selectedVariant?._id) {
+      toast.error('Please select a variant', {
+        description: 'You need to select color and size before adding to wishlist',
+      });
+      return;
+    }
+    if (addToWishlistMutation.isPending || removeFromWishlistMutation.isPending) {
+      return;
+    }
+
+    try {
+      if (selectedVariantWishlistItem?._id) {
+        const response = await removeFromWishlistMutation.mutateAsync(selectedVariantWishlistItem._id);
+        if (response?.status) {
+          setIsWishlist(false);
+          await invalidateWishlistRelatedQueries();
+          await refetchProductDetail();
+          toast.success('Product removed from wishlist');
+          return;
+        }
+        toast.error(
+          typeof response?.msg === 'string' && response.msg.trim().length
+            ? response.msg
+            : 'Failed to remove from wishlist'
+        );
+        return;
+      }
+
+      const response = await addToWishlistMutation.mutateAsync(selectedVariant._id);
+      if (response?.status) {
+        setIsWishlist(true);
+        await invalidateWishlistRelatedQueries();
+        await refetchProductDetail();
+        toast.success('Product added to wishlist');
+        return;
+      }
+      toast.error(
+        typeof response?.msg === 'string' && response.msg.trim().length
+          ? response.msg
+          : 'Failed to add to wishlist'
+      );
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
+  }, [
+    addToWishlistMutation,
+    invalidateWishlistRelatedQueries,
+    refetchProductDetail,
+    removeFromWishlistMutation,
+    selectedVariant?._id,
+    selectedVariantWishlistItem?._id,
+  ]);
 
   const renderQuickViewImage = useCallback(
     ({ item: imageItem }: { item: { uri: string } }) => (
@@ -682,8 +782,10 @@ export const SearchShopping = ({ item, onPress }: Product) => {
             style={{ bottom: bottom + 12, elevation: 6 }}
           >
             <TouchableOpacity
-              onPress={handleOpenProduct}
-              className="mr-2 items-center rounded-full border border-[#FF04F2] bg-white px-4 py-3"
+              onPress={handleWishlist}
+              className={`mr-2 items-center rounded-full border border-[#FF04F2] px-4 py-3 ${
+                isWishlist ? 'bg-[#FF04F2]' : 'bg-white'
+              }`}
             >
               <Favourite height={20} width={20} />
             </TouchableOpacity>

@@ -1,10 +1,18 @@
 import React, { useCallback, useState } from 'react';
-import { Text, TouchableOpacity, View, Image, FlatList, Share } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  Image,
+  FlatList,
+  Linking,
+  Platform,
+  Share,
+} from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import Input from '../../../components/Input';
 import colors from '../../../theme/colors';
 import Modal from 'react-native-modal';
-import { getImageLink } from '../../moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
@@ -13,7 +21,8 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import SimpleLineIcons from 'react-native-vector-icons/SimpleLineIcons';
 import { useUserFollowersQuery } from '../../../services/profile/profile.query';
 import { useShareLiveMutation } from '../../../services/golive/golive.mutation';
-import { createLiveShareMessage } from '../../../utils/deepLinks';
+import RNShare from 'react-native-share';
+import { createLiveAppLink, createLiveShareMessage } from '../../../utils/deepLinks';
 
 interface Props {
   isVisible: boolean;
@@ -21,7 +30,37 @@ interface Props {
   channelName: string;
 }
 
-export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
+type SocialTarget = 'facebook' | 'twitter' | 'whatsapp' | 'instagram' | 'snapchat' | 'tiktok';
+
+type SocialTargetConfig = {
+  shareSocial?: (typeof RNShare.Social)[keyof typeof RNShare.Social];
+  appUrls: string[];
+  storeUrls: string[];
+};
+
+const isShareDismissed = (error: unknown) => {
+  const message = String((error as any)?.message ?? '');
+  return (
+    message.includes('User did not share') ||
+    message.includes('CANCELLED') ||
+    message.includes('cancelled')
+  );
+};
+
+const tryOpenUrls = async (urls: string[]) => {
+  for (const url of urls) {
+    try {
+      await Linking.openURL(url);
+      return true;
+    } catch {
+      continue;
+    }
+  }
+
+  return false;
+};
+
+export const ShareLive = ({ isVisible, setIsVisible, channelName }: Props) => {
   const { user } = useSelector(userSelector);
   const [searchText, setSearchText] = useState('');
   const { streamType } = useSelector((state: any) => state.goLive);
@@ -32,33 +71,149 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
     u.userName.toLowerCase().includes(searchText.toLowerCase())
   );
 
-  const renderItem = useCallback(({ item: e }: any) => <ShareBtn e={e} />, []);
+  const renderItem = useCallback(
+    ({ item: e }: any) => <ShareBtn e={e} channelName={channelName} />,
+    [channelName]
+  );
 
-  const shareLink = async () => {
+  const shareLink = async (target?: SocialTarget) => {
     const normalizedChannelName = String(channelName ?? '').trim();
     if (!normalizedChannelName) return;
 
     const normalizedStreamType = streamType === 'sell' ? 'sell' : 'casual';
+    const shareUrl = createLiveAppLink(normalizedChannelName, normalizedStreamType);
+    const shareMessage = createLiveShareMessage({
+      channelName: normalizedChannelName,
+      streamType: normalizedStreamType,
+    });
+    const encodedMessage = encodeURIComponent(shareMessage);
+
+    const socialTargets: Record<SocialTarget, SocialTargetConfig> = {
+      facebook: {
+        shareSocial: RNShare.Social.FACEBOOK,
+        appUrls: Platform.select({
+          ios: ['fb://'],
+          android: ['fb://'],
+          default: ['fb://'],
+        }) as string[],
+        storeUrls: Platform.select({
+          ios: ['https://apps.apple.com/app/facebook/id284882215'],
+          android: [
+            'market://details?id=com.facebook.katana',
+            'https://play.google.com/store/apps/details?id=com.facebook.katana',
+          ],
+          default: [],
+        }) as string[],
+      },
+      twitter: {
+        shareSocial: RNShare.Social.TWITTER,
+        appUrls: Platform.select({
+          ios: ['twitter://'],
+          android: ['twitter://'],
+          default: ['twitter://'],
+        }) as string[],
+        storeUrls: Platform.select({
+          ios: ['https://apps.apple.com/app/x/id333903271'],
+          android: [
+            'market://details?id=com.twitter.android',
+            'https://play.google.com/store/apps/details?id=com.twitter.android',
+          ],
+          default: [],
+        }) as string[],
+      },
+      whatsapp: {
+        shareSocial: RNShare.Social.WHATSAPP,
+        appUrls: [`whatsapp://send?text=${encodedMessage}`],
+        storeUrls: Platform.select({
+          ios: ['https://apps.apple.com/app/whatsapp-messenger/id310633997'],
+          android: [
+            'market://details?id=com.whatsapp',
+            'https://play.google.com/store/apps/details?id=com.whatsapp',
+          ],
+          default: [],
+        }) as string[],
+      },
+      instagram: {
+        shareSocial: RNShare.Social.INSTAGRAM,
+        appUrls: ['instagram://app'],
+        storeUrls: Platform.select({
+          ios: ['https://apps.apple.com/app/instagram/id389801252'],
+          android: [
+            'market://details?id=com.instagram.android',
+            'https://play.google.com/store/apps/details?id=com.instagram.android',
+          ],
+          default: [],
+        }) as string[],
+      },
+      snapchat: {
+        shareSocial: RNShare.Social.SNAPCHAT,
+        appUrls: ['snapchat://'],
+        storeUrls: Platform.select({
+          ios: ['https://apps.apple.com/app/snapchat/id447188370'],
+          android: [
+            'market://details?id=com.snapchat.android',
+            'https://play.google.com/store/apps/details?id=com.snapchat.android',
+          ],
+          default: [],
+        }) as string[],
+      },
+      tiktok: {
+        appUrls: Platform.select({
+          ios: ['snssdk1233://feed', 'snssdk1233://', 'tiktok://'],
+          android: ['snssdk1233://feed', 'snssdk1233://', 'tiktok://'],
+          default: ['snssdk1233://feed', 'snssdk1233://', 'tiktok://'],
+        }) as string[],
+        storeUrls: Platform.select({
+          ios: ['https://apps.apple.com/app/tiktok/id835599320'],
+          android: [
+            'market://details?id=com.zhiliaoapp.musically',
+            'https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically',
+          ],
+          default: [],
+        }) as string[],
+      },
+    };
 
     try {
-      const result = await Share.share({
-        message: createLiveShareMessage({
-          channelName: normalizedChannelName,
-          streamType: normalizedStreamType,
-        }),
-      });
-      
-      // Handle the result properly
-      if (result.action === Share.sharedAction) {
-        // Successfully shared
-      } else if (result.action === Share.dismissedAction) {
-        // Share was dismissed
+      if (target) {
+        const config = socialTargets[target];
+
+        if (config.shareSocial) {
+          try {
+            await RNShare.shareSingle({
+              social: config.shareSocial,
+              title: 'Share Live',
+              subject: 'Share Live',
+              message: shareMessage,
+              url: shareUrl,
+            });
+            return;
+          } catch (error) {
+            if (isShareDismissed(error)) return;
+          }
+        }
+
+        if (await tryOpenUrls(config.appUrls)) {
+          return;
+        }
+
+        if (await tryOpenUrls(config.storeUrls)) {
+          return;
+        }
+      } else {
+        await Share.share({ message: shareMessage });
+        return;
       }
     } catch (error: any) {
-      if (error?.message && !error.message.includes('User did not share')) {
-        console.error('Share error:', error);
-      }
+      if (isShareDismissed(error)) return;
     }
+
+    if (!target) {
+      console.error('Share error: generic share failed.');
+      return;
+    }
+
+    console.error(`Unable to open ${target} share target for live stream.`);
   };
 
   return (
@@ -116,22 +271,22 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
             <TouchableOpacity onPress={() => shareLink()}>
               <SimpleLineIcons name="share" size={25} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink()}>
+            <TouchableOpacity onPress={() => shareLink('whatsapp')}>
               <FontAwesome name="whatsapp" size={30} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink()}>
+            <TouchableOpacity onPress={() => shareLink('tiktok')}>
               <Ionicons name="logo-tiktok" size={30} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink()}>
+            <TouchableOpacity onPress={() => shareLink('instagram')}>
               <AntDesign name="instagram" size={30} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink()}>
+            <TouchableOpacity onPress={() => shareLink('snapchat')}>
               <MaterialCommunityIcons name="snapchat" size={30} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink()}>
+            <TouchableOpacity onPress={() => shareLink('facebook')}>
               <MaterialCommunityIcons name="facebook" size={30} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink()}>
+            <TouchableOpacity onPress={() => shareLink('twitter')}>
               <AntDesign name="twitter" size={30} />
             </TouchableOpacity>
           </View>
@@ -141,13 +296,19 @@ export const ShareLive = ({ isVisible, setIsVisible }: Props) => {
   );
 };
 
-const ShareBtn = ({ e }: any) => {
-  const { channelName } = useSelector((state: any) => state.goLive);
+const ShareBtn = ({ e, channelName }: { e: any; channelName?: string }) => {
+  const { channelName: activeChannelName } = useSelector((state: any) => state.goLive);
   const [shared, setShared] = useState(false);
   const shareLiveMutation = useShareLiveMutation();
   const shareUserLive = async (id: string) => {
+    const resolvedChannelName = String(channelName ?? activeChannelName ?? '').trim();
+    if (!resolvedChannelName || !id) return;
+
     try {
-      const response: any = await shareLiveMutation.mutateAsync({ channelName, receiver: id });
+      const response: any = await shareLiveMutation.mutateAsync({
+        channelName: resolvedChannelName,
+        receiver: id,
+      });
       setShared(true);
       console.log('Live shared successfully:', response);
     } catch (error) {

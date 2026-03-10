@@ -34,6 +34,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
   const [paymentReference, setPaymentReference] = useState<string | null>(null);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [shouldHideWebView, setShouldHideWebView] = useState(false);
+  const [initializationError, setInitializationError] = useState<string | null>(null);
   const [currentAmount, setCurrentAmount] = useState(amount);
   const [currentCurrency, setCurrentCurrency] = useState(currency);
   const hasCheckedStatusRef = useRef(false);
@@ -53,10 +54,32 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
     );
   };
 
+  const resolveInitializationErrorMessage = (response: any) => {
+    const nestedDataMessage =
+      typeof response?.data?.data === 'string' && response.data.data.trim().length
+        ? response.data.data
+        : undefined;
+
+    const nestedMessage =
+      typeof response?.data?.message === 'string' && response.data.message.trim().length
+        ? response.data.message
+        : typeof response?.data?.msg === 'string' && response.data.msg.trim().length
+        ? response.data.msg
+        : undefined;
+
+    const topLevelMessage =
+      typeof response?.message === 'string' && response.message.trim().length
+        ? response.message
+        : undefined;
+
+    return nestedDataMessage ?? nestedMessage ?? topLevelMessage ?? 'Failed to initiate Paystack payment';
+  };
+
   useEffect(() => {
     if (visible) {
       hasCheckedStatusRef.current = false;
       setShouldHideWebView(false);
+      setInitializationError(null);
       retryCountRef.current = 0;
       setCurrentAmount(amount);
       setCurrentCurrency(currency);
@@ -67,6 +90,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       setPaymentReference(null);
       hasCheckedStatusRef.current = false;
       setShouldHideWebView(false);
+      setInitializationError(null);
       retryCountRef.current = 0;
     }
   }, [visible]);
@@ -75,6 +99,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
     try {
       setInitializing(true);
       setLoading(true);
+      setInitializationError(null);
 
       console.log('Initiating Paystack payment for amount:', paymentAmount, paymentCurrency);
 
@@ -83,12 +108,21 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         amount: Math.round(paymentAmount * 100), // Convert to cents/kobo
         currency: paymentCurrency.toUpperCase(),
       });
+      const responseAny = response as any;
 
       console.log('Paystack payment initiation response:', response);
 
-      if (!response.statusCode || response.statusCode !== 200 || !response.data?.authorizationUrl) {
+      const nestedStatus =
+        typeof responseAny?.data?.status === 'boolean' ? responseAny.data.status : undefined;
+      const hasAuthorizationUrl = typeof responseAny?.data?.authorizationUrl === 'string';
+      const isInitSuccess =
+        responseAny?.statusCode === 200 &&
+        (nestedStatus === undefined ? hasAuthorizationUrl : nestedStatus);
+
+      if (!isInitSuccess || !hasAuthorizationUrl) {
+        const initErrorMessage = resolveInitializationErrorMessage(responseAny);
         if (
-          isCurrencyUnsupportedError(response.message) &&
+          isCurrencyUnsupportedError(initErrorMessage) &&
           fallbackAmount != null &&
           paymentCurrency.toUpperCase() !== fallbackCurrency.toUpperCase()
         ) {
@@ -99,11 +133,12 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
           setCurrentCurrency(fallbackCurrency);
           return initializePayment(fallbackAmount, fallbackCurrency);
         }
-        throw new Error(response.message || 'Failed to initiate Paystack payment');
+        setInitializationError(initErrorMessage);
+        throw new Error(initErrorMessage);
       }
 
-      setPaymentReference(response.data.reference);
-      setAuthorizationUrl(response.data.authorizationUrl);
+      setPaymentReference(responseAny.data.reference);
+      setAuthorizationUrl(responseAny.data.authorizationUrl);
       setInitializing(false);
       setLoading(false);
     } catch (error: any) {
@@ -118,7 +153,9 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         setCurrentCurrency(fallbackCurrency);
         return initializePayment(fallbackAmount, fallbackCurrency);
       }
-      toast.error(getApiErrorMessage(error));
+      const resolvedErrorMessage = getApiErrorMessage(error);
+      setInitializationError(resolvedErrorMessage);
+      toast.error(resolvedErrorMessage);
       setInitializing(false);
       setLoading(false);
     }
@@ -319,10 +356,22 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
                   )}
                 />
               </View>
+            ) : initializationError ? (
+              <View style={styles.loadingContainer}>
+                <Text style={styles.errorText}>{initializationError}</Text>
+                <TouchableOpacity
+                  style={styles.retryButton}
+                  onPress={() => initializePayment(currentAmount, currentCurrency)}
+                >
+                  <Text style={styles.retryButtonText}>Try Again</Text>
+                </TouchableOpacity>
+              </View>
             ) : (
               <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color="#007AFF" />
-                <Text style={styles.loadingText}>Preparing payment...</Text>
+                {loading ? <ActivityIndicator size="large" color="#007AFF" /> : null}
+                <Text style={styles.loadingText}>
+                  {loading ? 'Preparing payment...' : 'Unable to prepare payment.'}
+                </Text>
               </View>
             )}
           </View>
@@ -412,6 +461,26 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 14,
     color: '#666',
+  },
+  errorText: {
+    fontSize: 14,
+    color: '#D92D20',
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 14,
+    paddingHorizontal: 16,
+  },
+  retryButton: {
+    borderWidth: 1,
+    borderColor: '#D0D5DD',
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  retryButtonText: {
+    color: '#344054',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });
 

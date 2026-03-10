@@ -259,6 +259,16 @@ const checkoutSlice = createSlice({
       // Reset the discount code and amount
     },
 
+    resetCheckoutEntryFields: state => {
+      state.selectedUserId = null;
+      state.selectedUser = null;
+      state.delivery = {
+        type: 'address',
+        deliveryAddress: '',
+      };
+      state.paymentMethod = '';
+    },
+
     resetCheckoutState: state => {
       state.friendId = null;
       state.friendOrderRequestId = null;
@@ -295,6 +305,7 @@ export const {
   setDeliveryFee,
   applyDiscount,
   removeDiscount,
+  resetCheckoutEntryFields,
   setSelectedUser,
   setFriendId,
   setFriendOrderRequestId,

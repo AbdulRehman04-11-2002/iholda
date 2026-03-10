@@ -91,7 +91,7 @@ const BasketScreen = ({}) => {
           return;
         }
         if (item.quantity >= item.stock) {
-          toast.error(`Only ${item.stock} item(s) left in stock`);
+          toast.error(`Only ${item.stock} item left in stock`);
           return;
         }
       }

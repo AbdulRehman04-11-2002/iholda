@@ -47,6 +47,9 @@ const DeliveryAddressScreen = () => {
     delivery.type === 'address' ? 'address' : 
     delivery.type === 'pickup' ? `pickup-${delivery.selectedPickupId}` : null
   );
+  const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(
+    delivery.type === 'pickup' ? delivery.pickupDetails ?? null : null
+  );
 
   // User location for nearby restaurants
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
@@ -155,34 +158,35 @@ const DeliveryAddressScreen = () => {
   };
 
   const handleConfirm = () => {
-    if (selectedOption) {
-      if (selectedOption === 'address') {
-        // If manual address is selected
-        if (validateForm()) {
-          const newAddress = saveNewAddress({
-            addressLine1,
-            addressLine2,
-            city,
-            postalCode,
-            phoneNumber,
-            isDefault,
-            label: 'Home' // Default label
-          });
-          if (newAddress) {
-            navigation.goBack();
-          }
-        }
-      } else if (selectedOption.startsWith('pickup-')) {
-        // If pickup location is selected
-        const locationId = parseInt(selectedOption.split('-')[1]);
-        const location = pickupLocations.find(loc => loc.id === locationId);
-        
-        if (location) {
-          selectPickupLocation(location);
-        }
+    if (selectedOption?.startsWith('pickup-')) {
+      // If pickup location is selected
+      const locationId = parseInt(selectedOption.split('-')[1]);
+      const location =
+        selectedPickupLocation?.id === locationId
+          ? selectedPickupLocation
+          : pickupLocations.find(loc => loc.id === locationId);
+
+      if (location) {
+        selectPickupLocation(location);
+      } else {
+        toast.error('Selected pickup location is no longer available');
       }
     } else {
-      toast.error('Please select a delivery method');
+      // No pickup selected -> use manual address form.
+      if (validateForm()) {
+        const newAddress = saveNewAddress({
+          addressLine1,
+          addressLine2,
+          city,
+          postalCode,
+          phoneNumber,
+          isDefault,
+          label: 'Home', // Default label
+        });
+        if (newAddress) {
+          navigation.goBack();
+        }
+      }
     }
   };
 
@@ -229,14 +233,6 @@ const DeliveryAddressScreen = () => {
         </View>
 
         <KeyboardAwareScrollView className="flex-1">
-          {/* Saved Addresses Section */}
-          {savedAddresses.length > 0 && (
-            <View className="p-4">
-              <Text className="text-sm text-gray-500 mb-2">Saved Addresses</Text>
-              {savedAddresses.map(renderSavedAddress)}
-            </View>
-          )}
-
           {/* New Address Section */}
           <View className="p-4">
             <Text className="text-sm text-gray-500 mb-2">1) Input address</Text>
@@ -355,7 +351,17 @@ const DeliveryAddressScreen = () => {
                     key={location.id}
                     className="w-[180px] mr-3 border border-gray-200 rounded-lg overflow-hidden bg-white"
                     activeOpacity={0.8}
-                    onPress={() => setSelectedOption(`pickup-${location.id}`)}
+                    onPress={() => {
+                      const optionId = `pickup-${location.id}`;
+                      setSelectedOption(prev => {
+                        if (prev === optionId) {
+                          setSelectedPickupLocation(null);
+                          return null;
+                        }
+                        setSelectedPickupLocation(location);
+                        return optionId;
+                      });
+                    }}
                   >
                     <View className="relative w-[180px] h-32">
                       <Image

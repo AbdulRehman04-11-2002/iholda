@@ -35,10 +35,20 @@ const SavedScreen = () => {
   // -------------------------
   // Safe normalizers
   // -------------------------
-  const getFirstVariant = (entityDetails: any) => {
+  const getVariant = (entityDetails: any) => {
     const variants = entityDetails?.variants;
     if (Array.isArray(variants) && variants.length > 0) return variants[0];
+    // New API shape already returns the variant as entityDetails.
+    if (entityDetails && typeof entityDetails === 'object') return entityDetails;
     return null;
+  };
+
+  const getProductDetails = (entityDetails: any) => {
+    if (!entityDetails || typeof entityDetails !== 'object') return null;
+    // New API shape: entityDetails.productDetails
+    if (entityDetails?.productDetails) return entityDetails.productDetails;
+    // Old shape: entityDetails is product
+    return entityDetails;
   };
 
   const getImageUri = (variant: any) => {
@@ -87,8 +97,9 @@ const SavedScreen = () => {
   };
 
   const handleAddToCart = (item: any) => {
-    const product = item?.entityDetails; // actual product doc
-    const variant = getFirstVariant(product);
+    const entityDetails = item?.entityDetails;
+    const product = getProductDetails(entityDetails);
+    const variant = getVariant(entityDetails);
 
     if (!product || !variant) {
       toast.error('Unable to add to cart', { description: 'Missing product/variant data' });
@@ -104,13 +115,13 @@ const SavedScreen = () => {
     dispatch(
       addToCart({
         product: {
-          _id: product?._id, // ✅ product id
+          _id: product?._id, // product id
           name: product?.name || 'Product',
           image: getImageUri(variant),
-          shopId: product?.shop?._id ?? product?.shop, // ✅ shop id (supports populated or string)
+          shopId: entityDetails?.shop?._id ?? entityDetails?.shop ?? product?.shop?._id ?? product?.shop,
         },
         variant: {
-          _id: variant?._id, // ✅ variant id
+          _id: variant?._id, // variant id
           price: variant?.price,
           size: variant?.size,
           color: variant?.color,
@@ -125,7 +136,7 @@ const SavedScreen = () => {
 
   const handleShare = async (item: any) => {
     try {
-      const product = item?.entityDetails;
+      const product = getProductDetails(item?.entityDetails);
       const productName = product?.name || 'Product';
       const productId = product?._id;
 
@@ -190,8 +201,9 @@ const SavedScreen = () => {
   }
 
   const renderBookmarkItem = ({ item }: { item: any }) => {
-    const product = item?.entityDetails;
-    const variant = getFirstVariant(product);
+    const entityDetails = item?.entityDetails;
+    const product = getProductDetails(entityDetails);
+    const variant = getVariant(entityDetails);
 
     const imgUri = getImageUri(variant);
     const price = typeof variant?.price === 'number' ? variant.price : undefined;

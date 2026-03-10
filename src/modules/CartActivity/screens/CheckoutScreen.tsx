@@ -25,6 +25,7 @@ import {
   removeDiscount,
   setFriendId,
   setFriendOrderRequestId,
+  resetCheckoutEntryFields,
   resetCheckoutState,
 } from '../../../store/shopping/checkoutslice';
 import type { RootState } from '../../../store/store';
@@ -116,6 +117,14 @@ const CheckoutScreen = ({ route }: any) => {
   const resolvedLiveChannelName = liveCheckoutMeta.channelName ?? sellLiveContext.channelName;
   const resolvedLiveSellerId = liveCheckoutMeta.liveSellerId ?? sellLiveContext.liveSellerId;
   const trimmedOrderNote = orderNote.trim();
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', () => {
+      dispatch(resetCheckoutEntryFields());
+    });
+
+    return unsubscribe;
+  }, [dispatch, navigation]);
 
   useEffect(() => {
     if (route.params?.checkoutSource === 'sellLive' || route.params?.checkoutSource === 'default') {
@@ -293,7 +302,7 @@ const CheckoutScreen = ({ route }: any) => {
           return;
         }
         if (currentQuantity >= currentStock) {
-          toast.error(`Only ${currentStock} item(s) left in stock`);
+          toast.error(`Only ${currentStock} item left in stock`);
           return;
         }
       }
@@ -410,7 +419,7 @@ const CheckoutScreen = ({ route }: any) => {
             toast.error('This item is out of stock');
             return;
           }
-          toast.error(`Only ${item.stock} item(s) left in stock`);
+          toast.error(`Only ${item.stock} item left in stock`);
           return;
         }
         const newQuantity =

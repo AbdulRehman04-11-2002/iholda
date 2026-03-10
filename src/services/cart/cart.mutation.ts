@@ -10,3 +10,8 @@ export const useToggleFriendOrderStatusMutation = () =>
   useMutation({
     mutationFn: cartApi.toggleFriendOrderStatus,
   });
+
+export const useRespondToGiftOrderMutation = () =>
+  useMutation({
+    mutationFn: cartApi.respondToGiftOrder,
+  });

@@ -2,21 +2,31 @@ import type { ApiEnvelope } from './ApiTypes';
 
 export type OrderItem = {
   itemId: string;
-  name: string;
+  name?: string;
   quantity: number;
+  price?: number;
   photo?: string;
   shopId?: string;
   _id: string;
 };
 
+export type OrderMerchant =
+  | string
+  | {
+      _id?: string;
+      userName?: string;
+      businessName?: string;
+      name?: string;
+    };
+
 export type Order = {
   _id: string;
-  merchant: string;
+  merchant: OrderMerchant;
   user: string;
   orderType: string;
   paymentMethod: string;
   deliveredTo: string;
-  deliveryAddress: string;
+  deliveryAddress: string | null;
   commission: number;
   type: string;
   amount: number;
@@ -25,11 +35,13 @@ export type Order = {
   currencyUnit: string;
   orderStatus: string;
   items: OrderItem[];
-  orderNumber: number;
+  orderNumber: string | number;
   totalOrderCount: number;
   trackingNumber: string | null;
   createdAt: string;
   updatedAt: string;
+  liveSeller?: string | null;
+  cartpoShop?: string;
   __v?: number;
 };
 

@@ -56,4 +56,21 @@ export const cartApi = {
     const response = await api.put('/user/toggle-friend-order', { orderId, status });
     return response.data;
   },
+
+  respondToGiftOrder: async ({
+    orderId,
+    status,
+    deliveryAddress,
+  }: {
+    orderId: string;
+    status: 'accept' | 'reject';
+    deliveryAddress: string;
+  }) => {
+    const response = await api.post('/user/gift-order/respond', {
+      orderId,
+      status,
+      deliveryAddress,
+    });
+    return response.data;
+  },
 };

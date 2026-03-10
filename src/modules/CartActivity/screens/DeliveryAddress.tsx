@@ -24,8 +24,6 @@ const DeliveryAddressScreen = () => {
   const navigation = useNavigation();
   const { 
     delivery, 
-    savedAddresses, 
-    recentAddresses,
     selectAddress,
     selectPickupLocation,
     saveNewAddress

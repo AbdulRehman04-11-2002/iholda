@@ -21,6 +21,9 @@ import SelectItems from './screens/SelectItems';
 import GoLiveCountDown from './screens/GoLiveCountDown';
 import Sales from './screens/Sales';
 import OrderDetails from './screens/OrderDetails';
+import GiftOrderDetails from './screens/GiftOrderDetails';
+import GiftOrderDeliveryAddress from './screens/GiftOrderDeliveryAddress';
+import GiftOrderPickupLocation from './screens/GiftOrderPickupLocation';
 import UnifiedLiveScreen from './live/screens/UnifiedLiveScreen';
 import { UnifiedLiveParams } from './live/domain/types';
 
@@ -42,6 +45,9 @@ export type MomentsStackParamList = {
   GoLiveCountDown: any;
   Sales: any;
   OrderDetails: any;
+  GiftOrderDetails: any;
+  GiftOrderDeliveryAddress: any;
+  GiftOrderPickupLocation: any;
 };
 
 const MomentsStack = createNativeStackNavigator<MomentsStackParamList>();
@@ -111,6 +117,21 @@ export default function MomentsStackNavigator() {
       />
       <MomentsStack.Screen name="Sales" options={commonOptions} component={Sales} />
       <MomentsStack.Screen name="OrderDetails" options={commonOptions} component={OrderDetails} />
+      <MomentsStack.Screen
+        name="GiftOrderDetails"
+        options={commonOptions}
+        component={GiftOrderDetails}
+      />
+      <MomentsStack.Screen
+        name="GiftOrderDeliveryAddress"
+        options={commonOptions}
+        component={GiftOrderDeliveryAddress}
+      />
+      <MomentsStack.Screen
+        name="GiftOrderPickupLocation"
+        options={commonOptions}
+        component={GiftOrderPickupLocation}
+      />
     </MomentsStack.Navigator>
   );
 }

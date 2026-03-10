@@ -9,6 +9,7 @@ import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import MoneyText from '../../../components/price/MoneyText';
 import { createOrderAppLink, createOrderShareMessage } from '../../../utils/deepLinks';
+import { formatOrderValueLabel, getOrderDetailsRouteName, isGiftOrder } from '../../../utils/order';
 
 const PastOrderItem = ({ item }) => {
   // Format date from createdAt
@@ -23,6 +24,14 @@ const PastOrderItem = ({ item }) => {
 
   const navigation = useNavigation();
   const handleViewPress = item => {
+    if (isGiftOrder(item)) {
+      navigation.navigate('MomentsStackNav', {
+        screen: getOrderDetailsRouteName(item),
+        params: { orderId: item?._id },
+      });
+      return;
+    }
+
     // Get the productId (itemId) from the first item in the order
     const productId = item?.items?.[0]?.itemId;
     console.log(productId, 'productId for review');
@@ -76,8 +85,12 @@ const PastOrderItem = ({ item }) => {
             className="text-gray-500 text-xs"
           />
         </Text>
-        <Text className="text-gray-500 text-xs">Delivery Address: {item.deliveryAddress}</Text>
-        <Text className="text-green-600 font-medium text-xs mt-1">{item.orderStatus}</Text>
+        <Text className="text-gray-500 text-xs">
+          Delivery Address: {item.deliveryAddress || 'Delivery details pending'}
+        </Text>
+        <Text className="text-green-600 font-medium text-xs mt-1">
+          {formatOrderValueLabel(item.orderStatus)}
+        </Text>
 
         <View className="flex-row items-center justify-between mt-1">
           <Text className="text-[10px] text-[#000000] mr-1">
@@ -88,7 +101,9 @@ const PastOrderItem = ({ item }) => {
               onPress={() => handleViewPress(item)}
               className="py-2 px-3 bg-[#000000] rounded-full"
             >
-              <Text className="text-white text-[10px]">Review Order</Text>
+              <Text className="text-white text-[10px]">
+                {isGiftOrder(item) ? 'View Gift' : 'Review Order'}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleSharePress}>
               <ShareIcon />

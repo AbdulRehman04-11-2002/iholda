@@ -1,14 +1,53 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import React, { useCallback, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner-native';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useOrderDetailsQuery } from '../../../services/orders/orders.query';
+import { useCancelOrderMutation } from '../../../services/orders/orders.mutation';
+import { ordersKeys } from '../../../services/orders/orders.keys';
+import { cartKeys } from '../../../services/cart/cart.keys';
 import Screen from '../../../components/Screen';
 import MoneyText from '../../../components/price/MoneyText';
+import { isGiftOrder } from '../../../utils/order';
 
 const OrderDetails = ({ navigation, route }: any) => {
   const { orderId } = route.params;
   const { data: orderData, isLoading, error } = useOrderDetailsQuery(orderId, !!orderId);
+  const cancelOrderMutation = useCancelOrderMutation();
+  const queryClient = useQueryClient();
+
+  React.useEffect(() => {
+    if (orderData && isGiftOrder(orderData)) {
+      navigation.replace('GiftOrderDetails', { orderId });
+    }
+  }, [navigation, orderData, orderId]);
+
+  const isCancelable = orderData?.orderStatus === 'New Order';
+
+  const handleCancelOrder = async () => {
+    if (!orderId || !isCancelable || cancelOrderMutation.isPending) {
+      return;
+    }
+
+    try {
+      const response = await cancelOrderMutation.mutateAsync(orderId);
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ordersKeys.detail(orderId) }),
+        queryClient.invalidateQueries({ queryKey: cartKeys.userOrders() }),
+      ]);
+
+      toast.success(response.message || 'Order cancelled successfully');
+    } catch (cancelError: any) {
+      const errorMessage =
+        cancelError?.response?.data?.message ||
+        cancelError?.message ||
+        'Failed to cancel order';
+      toast.error(errorMessage);
+    }
+  };
 
   // Format date for display
   const formatDate = dateString => {
@@ -41,6 +80,10 @@ const OrderDetails = ({ navigation, route }: any) => {
         <Text style={{ color: 'red' }}>{errorMessage}</Text>
       </View></Screen>
     );
+  }
+
+  if (orderData && isGiftOrder(orderData)) {
+    return null;
   }
 
   return (
@@ -95,9 +138,18 @@ const OrderDetails = ({ navigation, route }: any) => {
         <Stepper orderStatus={orderData?.orderStatus} />
       </View>
 
-      <View className="border border-black-o-40 self-center rounded-3xl absolute bottom-8">
-        <Text className="text-black font-bold py-2 px-10">Cancel</Text>
-      </View>
+      {isCancelable ? (
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={handleCancelOrder}
+          disabled={cancelOrderMutation.isPending}
+          className="self-center absolute bottom-8 rounded-3xl border border-black px-10 py-2"
+        >
+          <Text className="text-black font-bold">
+            {cancelOrderMutation.isPending ? 'Cancelling...' : 'Cancel'}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View></Screen>
   );
 };

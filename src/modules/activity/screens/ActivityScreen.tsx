@@ -39,6 +39,8 @@ import { useNotificationsInfiniteQuery } from '../../../services/notifications/n
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
 import { SOCKET_EVENTS } from '../../../services/socket/events';
 import Screen from '../../../components/Screen';
+import { getOrderDetailsRouteName, isGiftOrder } from '../../../utils/order';
+import { ReferralGiftIcon } from '../../../../assets/referralGift';
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
@@ -718,11 +720,14 @@ const Orders = () => {
     setCalendarVisible(false);
   };
 
-  const handleViewPress = orderId => {
-    console.log(orderId, 'orderId');
+  const handleViewPress = order => {
+    if (!order?._id) {
+      return;
+    }
+
     navigation.navigate('MomentsStackNav', {
-      screen: 'OrderDetails',
-      params: { orderId },
+      screen: getOrderDetailsRouteName(order),
+      params: { orderId: order._id },
     });
   };
 
@@ -731,7 +736,7 @@ const Orders = () => {
       case 'Gift Order':
         return (
           <View className="bg-[#333333] rounded-full w-10 h-10 justify-center items-center content-center">
-            <Icons.GiftIcon color="#FFFFFF" size={20} />
+            <ReferralGiftIcon widthAndHeight={20} />
           </View>
         );
       case 'Wish Granted':
@@ -756,9 +761,7 @@ const Orders = () => {
   };
 
   const getOrderTypeFromStatus = order => {
-    // Determine order type based on the data
-    // This is an example - modify according to your actual data structure
-    if (order.items && order.items.some(item => item.isGift)) {
+    if (isGiftOrder(order)) {
       return 'Gift Order';
     } else if (order.orderStatus === 'Wish Granted') {
       return 'Wish Granted';
@@ -775,7 +778,7 @@ const Orders = () => {
 
     return (
       <TouchableOpacity
-        onPress={() => handleViewPress(item._id)}
+        onPress={() => handleViewPress(item)}
         className="flex-row items-center py-2 my-3"
       >
         {/* LEFT: allow shrinking + truncate */}
@@ -812,7 +815,7 @@ const Orders = () => {
         </View>
         <View className="ml-3 shrink-0">
           <TouchableOpacity
-            onPress={() => handleViewPress(item._id)}
+            onPress={() => handleViewPress(item)}
             className="bg-[#30C04F] px-6 py-2 rounded"
           >
             <Text className="text-white">View</Text>

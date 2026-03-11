@@ -1,6 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ActivityIndicator, FlatList, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { FlatList, Text, View } from 'react-native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
+
 import ProfileDescriptionAndStats from '../components/ProfileDescriptionAndStats';
+import ProfileEmptyState from '../components/ProfileEmptyState';
 import ProfilePostItem from '../components/ProfilePostItem';
 import ProfilePostTabs from '../components/ProfilePostTabs';
 import {
@@ -9,11 +13,10 @@ import {
   useUserPostsInfiniteQuery,
   useWishlistInfiniteQuery,
 } from '../../../services/profile/profile.query';
-import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { useIsFocused } from '@react-navigation/native';
 import { text } from '../../../theme/text';
-import type { WishlistResponse, WishlistEntry } from '../../../types/ProductTypes';
+import type { WishlistEntry, WishlistResponse } from '../../../types/ProductTypes';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
 
 interface Props {
   followers: string;
@@ -29,6 +32,9 @@ interface Props {
   onInnerScrollStateChange?: (atTop: boolean) => void;
   onRequestExpandHeader?: () => void;
 }
+
+const TOP_THRESHOLD = 2;
+const PULL_THRESHOLD = -8;
 
 const Profile = ({
   followers = '100k',
@@ -47,10 +53,8 @@ const Profile = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const { user } = useSelector(userSelector);
   const isFocused = useIsFocused();
+  const navigation = useNavigation<any>();
   const dragStartOffsetRef = useRef(0);
-
-  const TOP_THRESHOLD = 2;
-  const PULL_THRESHOLD = -8;
 
   const postsQuery = useUserPostsInfiniteQuery(metsUserId, activeIndex === 0);
   const momentsQuery = useUserMomentsGroupedInfiniteQuery(metsUserId, activeIndex === 1);
@@ -62,60 +66,13 @@ const Profile = ({
   );
 
   useEffect(() => {
-    if (isFocused) {
-      if (activeIndex === 0) postsQuery.refetch();
-      if (activeIndex === 1) momentsQuery.refetch();
-      if (activeIndex === 2) wishlistQuery.refetch();
-      if (activeIndex === 3) bookmarksQuery.refetch();
-    }
-  }, [isFocused]);
+    if (!isFocused) return;
 
-  const renderEmptyComponent = () => {
-    let message = '';
-    switch (activeIndex) {
-      case 0:
-        message = 'This user has not created any posts.';
-        break;
-      case 1:
-        message = 'This user has not shared any moments.';
-        break;
-      case 2:
-        message = 'This user has no wishlist.';
-        break;
-      case 3:
-        message = 'This user has no bookmarks.';
-        break;
-      default:
-        message = 'No content available.';
-        break;
-    }
-
-    if (
-      postsQuery.isLoading ||
-      momentsQuery.isLoading ||
-      wishlistQuery.isLoading ||
-      bookmarksQuery.isLoading
-    ) {
-      return (
-        <View
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 20 }}
-        >
-          <ActivityIndicator size="large" color="black" />
-        </View>
-      );
-    }
-    return (
-      <View
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}
-      >
-        <Text>{message}</Text>
-      </View>
-    );
-  };
-
-  const handlePressTabItem = (index: number) => {
-    setActiveIndex(index);
-  };
+    if (activeIndex === 0) postsQuery.refetch();
+    if (activeIndex === 1) momentsQuery.refetch();
+    if (activeIndex === 2) wishlistQuery.refetch();
+    if (activeIndex === 3) bookmarksQuery.refetch();
+  }, [activeIndex, bookmarksQuery, isFocused, momentsQuery, postsQuery, wishlistQuery]);
 
   const posts = (postsQuery.data?.pages ?? [])
     .flatMap((page: any) => page?.data?.posts ?? [])
@@ -133,22 +90,16 @@ const Profile = ({
     activeIndex === 0
       ? posts
       : activeIndex === 1
-      ? moments
-      : activeIndex === 2
-      ? wishlists
-      : bookmarks;
+        ? moments
+        : activeIndex === 2
+          ? wishlists
+          : bookmarks;
 
-  // Determine which fetch next page function to use based on active tab
   const handleLoadMore = () => {
-    if (activeIndex === 0 && postsQuery.hasNextPage) {
-      postsQuery.fetchNextPage();
-    } else if (activeIndex === 1 && momentsQuery.hasNextPage) {
-      momentsQuery.fetchNextPage();
-    } else if (activeIndex === 2 && wishlistQuery.hasNextPage) {
-      wishlistQuery.fetchNextPage();
-    } else if (activeIndex === 3 && bookmarksQuery.hasNextPage) {
-      bookmarksQuery.fetchNextPage();
-    }
+    if (activeIndex === 0 && postsQuery.hasNextPage) postsQuery.fetchNextPage();
+    if (activeIndex === 1 && momentsQuery.hasNextPage) momentsQuery.fetchNextPage();
+    if (activeIndex === 2 && wishlistQuery.hasNextPage) wishlistQuery.fetchNextPage();
+    if (activeIndex === 3 && bookmarksQuery.hasNextPage) bookmarksQuery.fetchNextPage();
   };
 
   const handleInnerScrollBeginDrag = (event: any) => {
@@ -164,6 +115,13 @@ const Profile = ({
     }
   };
 
+  const profilePhotoUri =
+    typeof user?.photo === 'string'
+      ? /^https?:\/\//i.test(user.photo)
+        ? user.photo
+        : getImageLink(user.photo)
+      : undefined;
+
   return (
     <FlatList
       key={activeIndex === 2 ? 'single-column' : 'three-columns'}
@@ -171,7 +129,7 @@ const Profile = ({
       windowSize={3}
       initialNumToRender={5}
       maxToRenderPerBatch={5}
-      className={'flex-1 z-40 bg-white'}
+      className="flex-1 z-40"
       contentContainerStyle={{
         flexGrow: 1,
         minHeight: contentMinHeight,
@@ -197,7 +155,7 @@ const Profile = ({
             lastcp={lastcp}
           />
           <View className="border-[0.5px] border-black-o-10" />
-          <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={handlePressTabItem} />
+          <ProfilePostTabs activeIndex={activeIndex} onPressTabItem={setActiveIndex} />
           {activeIndex === 2 ? (
             <Text
               className={text({ type: 'b16', class: 'px-4 pt-3 pb-2 font-semibold text-gray-500' })}
@@ -207,7 +165,23 @@ const Profile = ({
           ) : null}
         </>
       }
-      ListEmptyComponent={renderEmptyComponent}
+      ListEmptyComponent={
+        <ProfileEmptyState
+          activeIndex={activeIndex}
+          isLoading={
+            postsQuery.isLoading ||
+            momentsQuery.isLoading ||
+            wishlistQuery.isLoading ||
+            bookmarksQuery.isLoading
+          }
+          isOtherUserProfile={Boolean(otherUser)}
+          userName={userName}
+          profilePhotoUri={profilePhotoUri}
+          onCreatePost={() => navigation.navigate('MomentsStackNav', { screen: 'PostCamera' })}
+          onScanMoment={() => navigation.navigate('MomentsStackNav', { screen: 'MomentsQrScan' })}
+          onBrowseProducts={() => navigation.navigate('ShoppingSearch')}
+        />
+      }
       renderItem={({ item, index }) => (
         <ProfilePostItem
           activeIndex={activeIndex}

@@ -105,7 +105,13 @@ const FeedScreenContent = () => {
           }),
         }}
       >
-        <FeedItem vm={item} index={index} currentIndex={currentIndex} showOnlyPost />
+        <FeedItem
+          vm={item}
+          index={index}
+          currentIndex={currentIndex}
+          showOnlyPost
+          openMomentDetailOnVideoTap
+        />
       </Pressable>
     ),
     [ITEM_HEIGHT, currentIndex]

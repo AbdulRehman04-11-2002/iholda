@@ -64,6 +64,7 @@ type FeedItemProps = {
   showOnlyPost?: boolean;
   useTabHeight?: boolean;
   username?: string;
+  openMomentDetailOnVideoTap?: boolean;
 };
 
 type FeedItemViewProps = {
@@ -154,6 +155,7 @@ const FeedItem = ({
   showOnlyPost,
   useTabHeight = true,
   username,
+  openMomentDetailOnVideoTap = false,
 }: FeedItemProps) => {
   const { user } = useSelector(userSelector);
   const dispatch = useDispatch();
@@ -343,6 +345,8 @@ const FeedItem = ({
   const onSingleTap = () =>
     !gotoDetailOnPress ? null : navigate(isMet ? 'MomentDetailView' : 'FeedDetailView', { postId });
 
+  const shouldOpenDetailOnVideoTap = isMet && gotoDetailOnPress && openMomentDetailOnVideoTap;
+
   const toggleLikeState = React.useCallback(() => {
     setLiked(prevLiked => {
       const nextLiked = !prevLiked;
@@ -387,7 +391,7 @@ const FeedItem = ({
 
     mediaTapTimeoutRef.current = setTimeout(() => {
       mediaTapTimeoutRef.current = null;
-      if (video) {
+      if (video && !shouldOpenDetailOnVideoTap) {
         onVideoSingleTap();
         return;
       }
@@ -402,7 +406,7 @@ const FeedItem = ({
         mediaTapTimeoutRef.current = null;
       }
     };
-  }, []);
+  }, [shouldOpenDetailOnVideoTap]);
 
   const onClose = () => {
     setIsVisibleCardSheet(false);

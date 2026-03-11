@@ -13,13 +13,13 @@ import type { RootState } from '../../../store/store';
 import { useNavigation } from '@react-navigation/native';
 import { toast } from 'sonner-native';
 import { getApiErrorMessage } from '../../../services/client/error';
-import { useAddBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
+import { useToggleBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 import MoneyText from '../../../components/price/MoneyText';
 
 const BasketScreen = ({}) => {
   const dispatch = useDispatch();
   const navigation: any = useNavigation();
-  const addBookmarkMutation = useAddBookmarkMutation();
+  const toggleBookmarkMutation = useToggleBookmarkMutation();
   const { items, totalAmount, totalQuantity, totalSelectedItems } = useSelector(
     (state: RootState) => state.shoppingSlice
   );
@@ -28,8 +28,21 @@ const BasketScreen = ({}) => {
   const handleToggleSelectAll = () => {
     dispatch(toggleSelectAll(!selectAll));
   };
-  const isExistingBookmarkMessage = (message?: unknown) =>
-    typeof message === 'string' && message.toLowerCase().includes('bookmark already exist');
+
+  const didSaveForLaterSucceed = (response: any) => {
+    if (!(response?.status === true || response?.success === true || response?.statusCode === 200)) {
+      return false;
+    }
+
+    const message =
+      typeof response?.message === 'string'
+        ? response.message
+        : typeof response?.msg === 'string'
+        ? response.msg
+        : '';
+
+    return !/(remove|removed|unbookmark|unsave)/i.test(message);
+  };
 
   const handleBookmark = async (productId: any, variantId: any) => {
     if (!productId || !variantId) {
@@ -38,24 +51,20 @@ const BasketScreen = ({}) => {
     }
 
     try {
-      const response: any = await addBookmarkMutation.mutateAsync({
+      const response: any = await toggleBookmarkMutation.mutateAsync({
         entity: variantId,
         entityType: 'product',
       });
 
-      const ok =
-        response?.status === true || response?.success === true || response?.statusCode === 200;
-      const responseMessage =
-        typeof response?.message === 'string'
-          ? response.message
-          : typeof response?.msg === 'string'
-          ? response.msg
-          : '';
-      const isExistingBookmark = isExistingBookmarkMessage(responseMessage);
-
-      if (ok || isExistingBookmark) {
+      if (didSaveForLaterSucceed(response)) {
         dispatch(removeFromCart({ productId, variantId }));
         toast.success('Item saved for later');
+      } else if (
+        response?.status === true ||
+        response?.success === true ||
+        response?.statusCode === 200
+      ) {
+        toast.error('This item was already saved for later. Tap again to re-save it.');
       } else {
         toast.error(
           typeof response?.message === 'string' && response.message.trim().length
@@ -66,15 +75,8 @@ const BasketScreen = ({}) => {
         );
       }
     } catch (error) {
-      const errorMessage = getApiErrorMessage(error);
-      if (isExistingBookmarkMessage(errorMessage)) {
-        dispatch(removeFromCart({ productId, variantId }));
-        toast.success('Item saved for later');
-        return;
-      }
-
       console.error('Error saving bookmark:', error);
-      toast.error(errorMessage);
+      toast.error(getApiErrorMessage(error));
     }
   };
 

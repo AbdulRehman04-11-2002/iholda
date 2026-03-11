@@ -1,14 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { productsApi, CreateProductReviewPayload } from './products.api';
 
-export const useAddToWishListMutation = () =>
+export const useToggleWishlistMutation = () =>
   useMutation({
-    mutationFn: productsApi.addToWishList,
-  });
-
-export const useRemoveFromWishListMutation = () =>
-  useMutation({
-    mutationFn: productsApi.removeFromWishList,
+    mutationFn: productsApi.toggleWishlist,
   });
 
 export const useGetJoinToSaveForVariantMutation = () =>

@@ -203,13 +203,8 @@ export const productsApi = {
     return response.data;
   },
 
-  addToWishList: async (productId: string): Promise<WishCreateResponse> => {
+  toggleWishlist: async (productId: string): Promise<WishCreateResponse> => {
     const response = await api.post<WishCreateResponse>('/wishlist', { product: productId });
-    return response.data;
-  },
-
-  removeFromWishList: async (wishlistItemId: string): Promise<WishCreateResponse> => {
-    const response = await api.put<WishCreateResponse>(`/wishlist/remove-wish/${wishlistItemId}`);
     return response.data;
   },
 
@@ -245,7 +240,9 @@ export const productsApi = {
   },
 
   // Product Review
-  createProductReview: async (payload: CreateProductReviewPayload): Promise<ProductReviewResponse> => {
+  createProductReview: async (
+    payload: CreateProductReviewPayload
+  ): Promise<ProductReviewResponse> => {
     const response = await api.post<ProductReviewResponse>('/product-review', payload);
     return response.data;
   },

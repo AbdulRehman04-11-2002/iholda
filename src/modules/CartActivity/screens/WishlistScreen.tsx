@@ -18,7 +18,7 @@ import RNShare from 'react-native-share';
 import { useQueryClient } from '@tanstack/react-query';
 import { productsKeys } from '../../../services/products/products.keys';
 import type { WishlistEntry } from '../../../types/ProductTypes';
-import { useRemoveFromWishListMutation } from '../../../services/products/products.mutation';
+import { useToggleWishlistMutation } from '../../../services/products/products.mutation';
 import { SearchingSvg } from '../../../components/Loader';
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { profileKeys } from '../../../services';
@@ -31,7 +31,7 @@ const WishlistScreen = () => {
   const queryClient = useQueryClient();
   const { width: screenWidth } = useWindowDimensions();
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
-  const removeFromWishlistMutation = useRemoveFromWishListMutation();
+  const toggleWishlistMutation = useToggleWishlistMutation();
 
   const toStableId = (value: any): string | null => {
     if (typeof value === 'string') {
@@ -70,16 +70,16 @@ const WishlistScreen = () => {
     useProductsWishlistInfiniteQuery();
 
   const removeFromWishlist = async (item: any) => {
-    const wishlistRecordId = getWishlistRecordId(item);
+    const variantId = getVariantId(item);
     const productId = getProductId(item);
 
-    if (!wishlistRecordId) {
+    if (!variantId) {
       toast.error('Unable to remove this item right now');
       return;
     }
 
     try {
-      await removeFromWishlistMutation.mutateAsync(wishlistRecordId);
+      await toggleWishlistMutation.mutateAsync(variantId);
       queryClient.invalidateQueries({ queryKey: productsKeys.wishlist() });
       queryClient.invalidateQueries({ queryKey: profileKeys.all() });
       productId

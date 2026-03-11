@@ -32,8 +32,7 @@ import VideoWithLoader from '../../../components/VideoWithLoader';
 import CardSheet from '../../moments/components/CardSheet';
 import ReachargeSheet from '../../moments/components/RechargeSheet';
 import {
-  useFeedBookmarkMutation,
-  useFeedUnbookmarkMutation,
+  useFeedToggleBookmarkMutation,
   useLikeUnlikePostMutation,
   useSendGiftMutation,
 } from '../../../services/feed/feed.mutation';
@@ -248,8 +247,7 @@ const FeedItem = ({
   const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
   const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
   const mediaTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const bookmarkMutation = useFeedBookmarkMutation();
-  const unbookmarkMutation = useFeedUnbookmarkMutation();
+  const toggleBookmarkMutation = useFeedToggleBookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
   const agoraTokenMutation = useAgoraTokenMutation();
   const [isJoiningLive, setIsJoiningLive] = useState(false);
@@ -448,7 +446,7 @@ const FeedItem = ({
       // Optimistically update global state
       setBookmarkState(true, bookmarkCount + 1);
 
-      bookmarkMutation.mutate(id, {
+      toggleBookmarkMutation.mutate(id, {
         onSuccess: () => {
           // State already updated optimistically
         },
@@ -464,7 +462,7 @@ const FeedItem = ({
     // Optimistically update global state
     setBookmarkState(false, Math.max(0, bookmarkCount - 1));
 
-    unbookmarkMutation.mutate(id, {
+    toggleBookmarkMutation.mutate(id, {
       onSuccess: () => {
         // State already updated optimistically
       },

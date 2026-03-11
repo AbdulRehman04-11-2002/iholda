@@ -13,7 +13,7 @@ import ShareIcon from '../../../../assets/svg/shareArrow.svg';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '../../../store/shopping/shoppingslice';
 import { toast } from 'sonner-native';
-import { useRemoveBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
+import { useToggleBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 import { useEntityBookmarksInfiniteQuery } from '../../../services/bookmarks/bookmarks.query';
 import RNShare from 'react-native-share';
 import { SearchingSvg } from '../../../components/Loader';
@@ -27,7 +27,7 @@ const SavedScreen = () => {
   const dispatch = useDispatch();
   const { width: screenWidth } = useWindowDimensions();
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
-  const removeBookmarkMutation = useRemoveBookmarkMutation();
+  const toggleBookmarkMutation = useToggleBookmarkMutation();
 
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useEntityBookmarksInfiniteQuery({ entityType: 'product' });
@@ -79,8 +79,8 @@ const SavedScreen = () => {
 
   const removeTheBookmark = async (entityId: string) => {
     try {
-      const result: any = await removeBookmarkMutation.mutateAsync({
-        entity: entityId, // your API expects entity/product id here
+      const result: any = await toggleBookmarkMutation.mutateAsync({
+        entity: entityId,
         entityType: 'product',
       });
 

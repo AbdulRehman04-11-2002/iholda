@@ -29,9 +29,8 @@ import { createFeedItemVM } from '../adapters/feedItemAdapter';
 
 import { usePostDetailQuery } from '../../../services/feed/feed.query';
 import {
-  useFeedBookmarkMutation,
   useFeedShareMutation,
-  useFeedUnbookmarkMutation,
+  useFeedToggleBookmarkMutation,
 } from '../../../services/feed/feed.mutation';
 import { feedKeys } from '../../../services/feed/feed.keys';
 import { useMetsForUsersQuery } from '../../../services/profile/profile.query';
@@ -110,8 +109,7 @@ const MomentDetailView = ({ route, navigation }: any) => {
     if (idx >= 0) setActiveIndex(idx);
   }, [showCarousel, postId, metItems]);
 
-  const bookmarkMutation = useFeedBookmarkMutation();
-  const unbookmarkMutation = useFeedUnbookmarkMutation();
+  const toggleBookmarkMutation = useFeedToggleBookmarkMutation();
   const shareMutation = useFeedShareMutation();
 
   const openShare = (id: string) => {
@@ -173,10 +171,10 @@ const MomentDetailView = ({ route, navigation }: any) => {
   };
 
   const bookmarkPost = (targetPostId: string, isBookmarked: boolean) => {
-    if (bookmarkMutation.isLoading || unbookmarkMutation.isLoading) return;
+    if (toggleBookmarkMutation.isLoading) return;
 
     if (isBookmarked) {
-      unbookmarkMutation.mutate(targetPostId, {
+      toggleBookmarkMutation.mutate(targetPostId, {
         onSuccess() {
           toast.success('Bookmark removed');
           updatePostCaches(targetPostId, (p: ShareBookmarkPatch) => {
@@ -195,7 +193,7 @@ const MomentDetailView = ({ route, navigation }: any) => {
         },
       });
     } else {
-      bookmarkMutation.mutate(targetPostId, {
+      toggleBookmarkMutation.mutate(targetPostId, {
         onSuccess() {
           toast.success('Post bookmarked');
           updatePostCaches(targetPostId, (p: ShareBookmarkPatch) => {

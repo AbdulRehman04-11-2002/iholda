@@ -1,12 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { bookmarksApi } from './bookmarks.api';
 
-export const useAddBookmarkMutation = () =>
+export const useToggleBookmarkMutation = () =>
   useMutation({
-    mutationFn: bookmarksApi.addBookmark,
-  });
-
-export const useRemoveBookmarkMutation = () =>
-  useMutation({
-    mutationFn: bookmarksApi.removeBookmark,
+    mutationFn: bookmarksApi.toggleBookmark,
   });

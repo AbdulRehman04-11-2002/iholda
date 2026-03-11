@@ -8,9 +8,8 @@ import { useSelector } from 'react-redux';
 import { feedKeys } from '../../../services/feed/feed.keys';
 import { useFeedInfiniteQuery } from '../../../services/feed/feed.query';
 import {
-  useFeedBookmarkMutation,
-  useFeedUnbookmarkMutation,
   useFeedShareMutation,
+  useFeedToggleBookmarkMutation,
 } from '../../../services/feed/feed.mutation';
 import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSlice';
 import { userSelector } from '../../../store/auth/userSelectors';
@@ -203,19 +202,18 @@ export const useFeedScreenController = () => {
     }
   }, [feedRawItems, postId, isPostOptionsVisible]);
 
-  const bookmarkPostMutation = useFeedBookmarkMutation();
-  const unbookmarkPostMutation = useFeedUnbookmarkMutation();
+  const toggleBookmarkPostMutation = useFeedToggleBookmarkMutation();
   
   const handleBookmarkPost = useCallback(
     (id: string, isBookmarked: boolean) => {
-      if (bookmarkPostMutation.isLoading || unbookmarkPostMutation.isLoading) return;
+      if (toggleBookmarkPostMutation.isLoading) return;
       
       if (isBookmarked) {
         // Optimistically update global state
         bookmarkContext.updateBookmark(id, false);
         
         // If already bookmarked, remove bookmark
-        unbookmarkPostMutation.mutate(id, {
+        toggleBookmarkPostMutation.mutate(id, {
           onSuccess: () => {
             toast.success('Bookmark removed');
             // Global state already updated optimistically
@@ -233,7 +231,7 @@ export const useFeedScreenController = () => {
         bookmarkContext.updateBookmark(id, true);
         
         // If not bookmarked, add bookmark
-        bookmarkPostMutation.mutate(id, {
+        toggleBookmarkPostMutation.mutate(id, {
           onSuccess: () => {
             toast.success('Post bookmarked');
             // Global state already updated optimistically
@@ -248,7 +246,7 @@ export const useFeedScreenController = () => {
         });
       }
     },
-    [bookmarkPostMutation, unbookmarkPostMutation, bookmarkContext]
+    [bookmarkContext, toggleBookmarkPostMutation]
   );
 
   return {

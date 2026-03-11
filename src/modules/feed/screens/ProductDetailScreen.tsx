@@ -39,15 +39,11 @@ import { useRecommendedShoppingQuery } from '../../../services/met/met.query';
 import { useRestaurantMenuQuery } from '../../../services/restaurants/restaurants.query';
 import { getApiErrorMessage } from '../../../services/client/error';
 import {
-  useAddToWishListMutation,
   useGetJoinToSaveForVariantMutation,
-  useRemoveFromWishListMutation,
   useShareProductMutation,
+  useToggleWishlistMutation,
 } from '../../../services/products/products.mutation';
-import {
-  useAddBookmarkMutation,
-  useRemoveBookmarkMutation,
-} from '../../../services/bookmarks/bookmarks.mutation';
+import { useToggleBookmarkMutation } from '../../../services/bookmarks/bookmarks.mutation';
 import type { SocialUserSummary } from '../../../types/SocialTypes';
 import type { RootState } from '../../../store/store';
 import { useQueryClient } from '@tanstack/react-query';
@@ -168,12 +164,10 @@ const ProductDetailScreen = ({ route }: any) => {
   const sellLiveCartCount = useSelector(
     (state: RootState) => state.shoppingSlice.live.totalQuantity
   );
-  const addToWishlistMutation = useAddToWishListMutation();
-  const removeFromWishlistMutation = useRemoveFromWishListMutation();
+  const toggleWishlistMutation = useToggleWishlistMutation();
   const getJoinToSaveForVariantMutation = useGetJoinToSaveForVariantMutation();
   const shareProductMutation = useShareProductMutation();
-  const addBookmarkMutation = useAddBookmarkMutation();
-  const removeBookmarkMutation = useRemoveBookmarkMutation();
+  const toggleBookmarkMutation = useToggleBookmarkMutation();
   // Consolidated state
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(null);
   const [isWishlist, setIsWishlist] = useState(false);
@@ -366,25 +360,15 @@ const ProductDetailScreen = ({ route }: any) => {
   const handleHeaderBookmark = async () => {
     const currentProductId = productData?.product?._id ?? productId;
     if (!currentProductId) return;
-    if (addBookmarkMutation.isPending || removeBookmarkMutation.isPending) return;
+    if (toggleBookmarkMutation.isPending) return;
 
     try {
-      if (isProductBookmarked) {
-        await removeBookmarkMutation.mutateAsync({
-          entity: currentProductId,
-          entityType: 'product',
-        });
-        setIsProductBookmarked(false);
-        toast.success('Removed from bookmarks');
-        return;
-      }
-
-      await addBookmarkMutation.mutateAsync({
+      await toggleBookmarkMutation.mutateAsync({
         entity: currentProductId,
         entityType: 'product',
       });
-      setIsProductBookmarked(true);
-      toast.success('Bookmarked');
+      setIsProductBookmarked(current => !current);
+      toast.success(isProductBookmarked ? 'Removed from bookmarks' : 'Bookmarked');
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
@@ -464,9 +448,9 @@ const ProductDetailScreen = ({ route }: any) => {
     // If user is viewing this product from their wishlist, remove it from wishlist after adding to cart.
     if (Wishlist && productData?.wishlist && selectedVariant) {
       const wishlistItem = productData.wishlist.find(item => item.product === selectedVariant._id);
-      if (wishlistItem?._id) {
+      if (wishlistItem) {
         try {
-          const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
+          const response = await toggleWishlistMutation.mutateAsync(selectedVariant._id);
           if (response.status) {
             setIsWishlist(false);
             await invalidateWishlistRelatedQueries();
@@ -735,56 +719,25 @@ const ProductDetailScreen = ({ route }: any) => {
     }
 
     try {
-      // Check if current variant is in wishlist array
-      const wishlistItem = productData?.wishlist?.find(
-        item => item.product === selectedVariant._id
+      const isInWishlist = Boolean(
+        productData?.wishlist?.find(item => item.product === selectedVariant._id)
       );
+      const response = await toggleWishlistMutation.mutateAsync(selectedVariant._id);
 
-      const isInWishlist = !!wishlistItem;
-
-      if (isInWishlist && wishlistItem) {
-        // If in wishlist, remove it using the wishlist item's _id
-        const response = await removeFromWishlistMutation.mutateAsync(wishlistItem._id);
-        if (response.status) {
-          // Update local state
-          setIsWishlist(false);
-          await invalidateWishlistRelatedQueries();
-
-          toast.success('Product removed from wishlist');
-        } else {
-          toast.error(
-            typeof response?.message === 'string' && response.message.trim().length
-              ? response.message
-              : 'Failed to remove from wishlist'
-          );
-        }
+      if (response.status) {
+        setIsWishlist(!isInWishlist);
+        await invalidateWishlistRelatedQueries();
+        toast.success(isInWishlist ? 'Product removed from wishlist' : 'Product added to wishlist');
       } else {
-        // If not in wishlist, add it
-        const response = await addToWishlistMutation.mutateAsync(selectedVariant._id);
-        if (response.status) {
-          setIsWishlist(true);
-          // If you have the returned wishlist item, you could add it to the local data
-          if (response.wishlistItem && productData) {
-            const updatedWishlist = [...(productData.wishlist || []), response.wishlistItem];
-            // Create a new productData object with updated wishlist
-            const updatedProductData = {
-              ...productData,
-              wishlist: updatedWishlist,
-            };
-            // Update the cached data if you have a way to do so
-          }
-          toast.success('Product added to wishlist');
-        } else {
-          toast.error(
-            typeof response?.message === 'string' && response.message.trim().length
-              ? response.message
-              : 'Failed to add to wishlist'
-          );
-        }
+        toast.error(
+          typeof response?.message === 'string' && response.message.trim().length
+            ? response.message
+            : isInWishlist
+            ? 'Failed to remove from wishlist'
+            : 'Failed to add to wishlist'
+        );
       }
       refetch();
-      // Without queryClient, you might need to manually refetch
-      // or use a different approach to update your UI
     } catch (error) {
       console.error('Wishlist operation failed:', error);
       toast.error(getApiErrorMessage(error));

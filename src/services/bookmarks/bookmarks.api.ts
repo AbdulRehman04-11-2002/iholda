@@ -14,14 +14,8 @@ export const bookmarksApi = {
     return response.data;
   },
 
-  addBookmark: async ({ entity, entityType }: { entity: string; entityType: string }) => {
+  toggleBookmark: async ({ entity, entityType }: { entity: string; entityType: string }) => {
     const response = await api.post('/bookmark', { entity, entityType });
     return response.data;
   },
-
-  removeBookmark: async ({ entity, entityType }: { entity: string; entityType: string }) => {
-    const response = await api.delete('/bookmark', { data: { entity, entityType } });
-    return response.data;
-  },
 };
-

@@ -24,10 +24,7 @@ import MoneyText from '../../../../components/price/MoneyText';
 import CartBagIcon from '../../../../components/CartBagIcon';
 import Favourite from '../../../../../assets/svg/Favourite';
 import { useProductDetailQuery } from '../../../../services/products/products.query';
-import {
-  useAddToWishListMutation,
-  useRemoveFromWishListMutation,
-} from '../../../../services/products/products.mutation';
+import { useToggleWishlistMutation } from '../../../../services/products/products.mutation';
 import { productsKeys } from '../../../../services/products/products.keys';
 import { profileKeys } from '../../../../services/profile/profile.keys';
 import { getApiErrorMessage } from '../../../../services/client/error';
@@ -84,8 +81,7 @@ export const SearchShopping = ({ item, onPress }: Product) => {
   const [isWishlist, setIsWishlist] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(variant?._id ?? null);
   const [selectedQuantity, setSelectedQuantity] = useState(() => clampQuantity(1, variant?.stock));
-  const addToWishlistMutation = useAddToWishListMutation();
-  const removeFromWishlistMutation = useRemoveFromWishListMutation();
+  const toggleWishlistMutation = useToggleWishlistMutation();
   const { data: productDetailData, refetch: refetchProductDetail } = useProductDetailQuery({
     productId: item?._id,
     enabled: isQuickViewVisible && !!item?._id,
@@ -457,51 +453,36 @@ export const SearchShopping = ({ item, onPress }: Product) => {
       });
       return;
     }
-    if (addToWishlistMutation.isPending || removeFromWishlistMutation.isPending) {
+    if (toggleWishlistMutation.isPending) {
       return;
     }
 
     try {
-      if (selectedVariantWishlistItem?._id) {
-        const response = await removeFromWishlistMutation.mutateAsync(selectedVariantWishlistItem._id);
-        if (response?.status) {
-          setIsWishlist(false);
-          await invalidateWishlistRelatedQueries();
-          await refetchProductDetail();
-          toast.success('Product removed from wishlist');
-          return;
-        }
-        toast.error(
-          typeof response?.msg === 'string' && response.msg.trim().length
-            ? response.msg
-            : 'Failed to remove from wishlist'
-        );
-        return;
-      }
-
-      const response = await addToWishlistMutation.mutateAsync(selectedVariant._id);
+      const isInWishlist = Boolean(selectedVariantWishlistItem?._id);
+      const response = await toggleWishlistMutation.mutateAsync(selectedVariant._id);
       if (response?.status) {
-        setIsWishlist(true);
+        setIsWishlist(!isInWishlist);
         await invalidateWishlistRelatedQueries();
         await refetchProductDetail();
-        toast.success('Product added to wishlist');
+        toast.success(isInWishlist ? 'Product removed from wishlist' : 'Product added to wishlist');
         return;
       }
       toast.error(
         typeof response?.msg === 'string' && response.msg.trim().length
           ? response.msg
+          : isInWishlist
+          ? 'Failed to remove from wishlist'
           : 'Failed to add to wishlist'
       );
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
   }, [
-    addToWishlistMutation,
     invalidateWishlistRelatedQueries,
     refetchProductDetail,
-    removeFromWishlistMutation,
     selectedVariant?._id,
     selectedVariantWishlistItem?._id,
+    toggleWishlistMutation,
   ]);
 
   const renderQuickViewImage = useCallback(

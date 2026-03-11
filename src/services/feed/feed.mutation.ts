@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { feedApi } from './feed.api';
-import { feedKeys } from './feed.keys';
 import type {
   AddCommentResponse,
   BookmarkResponse,
@@ -60,46 +59,12 @@ const updatePostInInfiniteFeed = (
   return changed ? { ...oldData, pages } : oldData;
 };
 
-export const useFeedBookmarkMutation = () => {
+export const useFeedToggleBookmarkMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (postId: string): Promise<BookmarkResponse> =>
-      feedApi.bookmark({ entity: postId, entityType: 'post' }),
-    onMutate: async postId => {
-      await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
-      const previous = queryClient.getQueriesData({
-        predicate: q => isFeedListQueryKey(q.queryKey),
-      });
-
-      queryClient.setQueriesData(
-        { predicate: q => isFeedListQueryKey(q.queryKey) },
-        (old: unknown) =>
-          updatePostInInfiniteFeed(old, postId, post => {
-            const current = post?.isBookmarked ?? false;
-            const currentCount = post?.bookmarkCount ?? 0;
-            post.isBookmarked = !current;
-            post.bookmarkCount = current ? Math.max(0, currentCount - 1) : currentCount + 1;
-          })
-      );
-
-      return { previous };
-    },
-    onError: (_err, _postId, context) => {
-      if (!context?.previous) return;
-      for (const [key, data] of context.previous) {
-        queryClient.setQueryData(key, data);
-      }
-    },
-  });
-};
-
-export const useFeedUnbookmarkMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (postId: string): Promise<BookmarkResponse> =>
-      feedApi.unBookmark({ entity: postId, entityType: 'post' }),
+      feedApi.toggleBookmark({ entity: postId, entityType: 'post' }),
     onMutate: async postId => {
       await queryClient.cancelQueries({ predicate: q => isFeedListQueryKey(q.queryKey) });
       const previous = queryClient.getQueriesData({

@@ -86,15 +86,10 @@ export const feedApi = {
     const response = await api.post('/report', reqBody);
     return response.data;
   },
-  bookmark: async (reqBody: { entity: string; entityType: string }): Promise<BookmarkResponse> => {
+  toggleBookmark: async (
+    reqBody: { entity: string; entityType: string }
+  ): Promise<BookmarkResponse> => {
     const response = await api.post<BookmarkResponse>('/bookmark/', reqBody);
-    return response.data;
-  },
-  unBookmark: async (reqBody: {
-    entity: string;
-    entityType: string;
-  }): Promise<BookmarkResponse> => {
-    const response = await api.delete<BookmarkResponse>('/bookmark', { data: reqBody });
     return response.data;
   },
   getPostComments: async ({

@@ -29,6 +29,7 @@ import MoneyText from '../../../components/price/MoneyText';
 type Props = {
   reelId?: string;
   userName?: string;
+  isActive?: boolean;
   contentMinHeight?: number;
   scrollEnabled?: boolean;
   onInnerScrollStateChange?: (atTop: boolean) => void;
@@ -50,6 +51,7 @@ const Chat = React.memo(
   ({
     reelId,
     userName,
+    isActive = true,
     contentMinHeight,
     scrollEnabled = true,
     onInnerScrollStateChange,
@@ -160,6 +162,10 @@ const Chat = React.memo(
     );
 
     useEffect(() => {
+      if (!isActive) {
+        return;
+      }
+
       if (reelId) {
         dispatch(resetUnreadMessages(reelId));
       }
@@ -171,11 +177,15 @@ const Chat = React.memo(
       return () => {
         socketService.removeListener(socketEvent.newReelForThread(reelId), handleNewMessage);
       };
-    }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id, handleNewMessage]);
+    }, [dispatch, handleNewMessage, isActive, loggedInUserData?._id, reelId, selectedUserData?._id]);
 
     useEffect(() => {
+      if (!isActive) {
+        return;
+      }
+
       emitMessageStatusUpdate();
-    }, []);
+    }, [emitMessageStatusUpdate, isActive]);
 
     const emitMessageStatusUpdate = useCallback(() => {
       socketService.emit(SOCKET_EVENTS.NEW_REEL, {

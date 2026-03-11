@@ -13,6 +13,7 @@ type SlideProps = {
   variant: 'list' | 'thread';
   username?: string;
   reelId?: string;
+  isActive?: boolean;
   contentMinHeight?: number;
   scrollEnabled?: boolean;
   onSelectChat?: (threadId: string, user: ReelChatUserSummary) => void;
@@ -28,6 +29,7 @@ export const Slide = ({
   variant,
   username,
   reelId,
+  isActive = true,
   contentMinHeight,
   scrollEnabled = true,
   onSelectChat,
@@ -68,6 +70,7 @@ export const Slide = ({
       <Chat
         reelId={reelId}
         userName={username}
+        isActive={isActive}
         contentMinHeight={contentMinHeight}
         scrollEnabled={scrollEnabled}
         onInnerScrollStateChange={onInnerScrollStateChange}

@@ -1,12 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Animated, {
-  SlideInLeft,
-  SlideInRight,
-  SlideOutLeft,
-  SlideOutRight,
+  Extrapolation,
+  interpolate,
   runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +41,8 @@ const TAB_TRANSITION_DURATION = 220;
 const COLLAPSED_HEADER_HEIGHT = units.vh * 16 + 16;
 const BOTTOM_TAB_HEIGHT = units.vh * 8;
 const HEADER_COLLAPSE_DISTANCE = units.vh * 40;
+const SWIPE_TAB_PREVIEW_THRESHOLD = 0.22;
+const TAB_PREVIEW_OFFSET = 160;
 
 const selectChatPagination = (state: RootState) => ({
   currentPage: state.chat.chats.currentPage,
@@ -51,8 +54,7 @@ const ProfileScreen = ({ route }: any) => {
   const { top } = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [index, setIndex] = useState(0);
-  const [tabTransitionDirection, setTabTransitionDirection] = useState<1 | -1>(1);
-  const [hasAnimatedTabTransition, setHasAnimatedTabTransition] = useState(false);
+  const [visualIndex, setVisualIndex] = useState(0);
   const { user } = useSelector(userSelector);
   const { username, avatar, joinedMonthAndYear } = useSelector(userCommonInformationSelector);
   const chatPagination = useSelector(selectChatPagination);
@@ -61,6 +63,9 @@ const ProfileScreen = ({ route }: any) => {
   const dispatch = useAppDispatch();
   const isFocused = useIsFocused();
   const activeTabRef = useRef(index);
+  const activeTabIndex = useSharedValue(index);
+  const tabProgress = useSharedValue(0);
+  const visualTabIndex = useSharedValue(index);
   const data = currentUserQuery.data;
   const refetch = currentUserQuery.refetch;
   const avatarUri = typeof avatar === 'string' ? avatar : avatar?.mediaId ?? '';
@@ -90,6 +95,9 @@ const ProfileScreen = ({ route }: any) => {
 
   useEffect(() => {
     activeTabRef.current = index;
+    activeTabIndex.value = index;
+    visualTabIndex.value = index;
+    setVisualIndex(index);
   }, [index]);
 
   useEffect(() => {
@@ -132,90 +140,126 @@ const ProfileScreen = ({ route }: any) => {
     });
   };
 
+  const animateToTab = (nextIndex: number) => {
+    tabProgress.value = withTiming(nextIndex === 2 ? 1 : 0, {
+      duration: TAB_TRANSITION_DURATION,
+    });
+  };
+
+  const updateVisualTab = useCallback((nextIndex: number) => {
+    setVisualIndex(currentIndex => (currentIndex === nextIndex ? currentIndex : nextIndex));
+  }, []);
+
   const setActiveTab = (nextIndex: number) => {
     if (nextIndex === index) {
+      visualTabIndex.value = nextIndex;
+      updateVisualTab(nextIndex);
+      animateToTab(nextIndex);
       return;
     }
 
-    setTabTransitionDirection(nextIndex > index ? 1 : -1);
-    setHasAnimatedTabTransition(true);
+    activeTabIndex.value = nextIndex;
+    visualTabIndex.value = nextIndex;
+    updateVisualTab(nextIndex);
     setIndex(nextIndex);
+    animateToTab(nextIndex);
   };
 
   const onPressTabItem = (value: number) => () => {
     setActiveTab(value);
   };
 
-  const handleHorizontalSwipe = (translationX: number) => {
-    if (Math.abs(translationX) < SWIPE_TAB_THRESHOLD) {
-      return;
-    }
-
-    const currentTabPosition = SWIPE_ENABLED_TABS.indexOf(index);
-    if (currentTabPosition === -1) {
-      return;
-    }
-
-    const nextTab = SWIPE_ENABLED_TABS[currentTabPosition + 1];
-    if (translationX < 0 && nextTab !== undefined) {
-      setActiveTab(nextTab);
-      return;
-    }
-
-    const previousTab = SWIPE_ENABLED_TABS[currentTabPosition - 1];
-    if (translationX > 0 && previousTab !== undefined) {
-      setActiveTab(previousTab);
-    }
-  };
-
   const tabSwipeGesture = Gesture.Pan()
     .activeOffsetX([-24, 24])
     .failOffsetY([-16, 16])
-    .onEnd(event => {
-      runOnJS(handleHorizontalSwipe)(event.translationX);
+    .onUpdate(event => {
+      const normalizedDistance = Math.min(Math.abs(event.translationX) / screenWidth, 1);
+      let nextVisualIndex = activeTabIndex.value;
+
+      if (activeTabIndex.value === 0) {
+        tabProgress.value = event.translationX < 0 ? normalizedDistance : 0;
+        nextVisualIndex =
+          event.translationX < 0 && normalizedDistance >= SWIPE_TAB_PREVIEW_THRESHOLD ? 2 : 0;
+      }
+
+      if (activeTabIndex.value === 2) {
+        tabProgress.value = event.translationX > 0 ? 1 - normalizedDistance : 1;
+        nextVisualIndex =
+          event.translationX > 0 && normalizedDistance >= SWIPE_TAB_PREVIEW_THRESHOLD ? 0 : 2;
+      }
+
+      if (visualTabIndex.value !== nextVisualIndex) {
+        visualTabIndex.value = nextVisualIndex;
+        runOnJS(updateVisualTab)(nextVisualIndex);
+      }
+    })
+    .onFinalize(event => {
+      const currentTabPosition = SWIPE_ENABLED_TABS.indexOf(activeTabIndex.value);
+      if (currentTabPosition === -1) {
+        visualTabIndex.value = activeTabIndex.value;
+        runOnJS(updateVisualTab)(activeTabIndex.value);
+        tabProgress.value = withTiming(activeTabIndex.value === 2 ? 1 : 0, {
+          duration: TAB_TRANSITION_DURATION,
+        });
+        return;
+      }
+
+      if (Math.abs(event.translationX) < SWIPE_TAB_THRESHOLD) {
+        visualTabIndex.value = activeTabIndex.value;
+        runOnJS(updateVisualTab)(activeTabIndex.value);
+        tabProgress.value = withTiming(activeTabIndex.value === 2 ? 1 : 0, {
+          duration: TAB_TRANSITION_DURATION,
+        });
+        return;
+      }
+
+      const nextTab = SWIPE_ENABLED_TABS[currentTabPosition + 1];
+      if (event.translationX < 0 && nextTab !== undefined) {
+        runOnJS(setActiveTab)(nextTab);
+        return;
+      }
+
+      const previousTab = SWIPE_ENABLED_TABS[currentTabPosition - 1];
+      if (event.translationX > 0 && previousTab !== undefined) {
+        runOnJS(setActiveTab)(previousTab);
+        return;
+      }
+
+      tabProgress.value = withTiming(activeTabIndex.value === 2 ? 1 : 0, {
+        duration: TAB_TRANSITION_DURATION,
+      });
+      visualTabIndex.value = activeTabIndex.value;
+      runOnJS(updateVisualTab)(activeTabIndex.value);
     });
   const combinedContentGesture = Gesture.Simultaneous(tabSwipeGesture, contentGesture);
 
-  const renderedComponent =
-    index === 2 ? (
-      <Slide
-        key={2}
-        variant="list"
-        contentMinHeight={tabContentMinHeight}
-        scrollEnabled={innerScrollEnabled}
-        onSelectChat={handleSelectChat}
-        onInnerScrollStateChange={setInnerAtTopState}
-        onRequestExpandHeader={requestHeaderExpand}
-        onEndReached={handleEndReached}
-      />
-    ) : (
-      <Profile
-        description={data?.data?.user?.bio ?? ''}
-        followers={
-          data?.data?.user?.followersCount ? data?.data?.user?.followersCount?.toString() : '0'
-        }
-        cp={String(data?.data?.user?.cp ?? '0')}
-        metPeople={user?.metPeopleCount ? user.metPeopleCount.toString() : '0'}
-        lastcp={String(data?.data?.user?.lastCp ?? '0')}
-        metsUserId={data?.data?.user?._id}
-        contentMinHeight={tabContentMinHeight}
-        scrollEnabled={innerScrollEnabled}
-        onInnerScrollStateChange={setInnerAtTopState}
-        onRequestExpandHeader={requestHeaderExpand}
-        key={0}
-      />
-    );
+  const profileAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(tabProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateX: interpolate(
+          tabProgress.value,
+          [0, 1],
+          [0, -TAB_PREVIEW_OFFSET],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
+  }));
 
-  const contentEntering = !hasAnimatedTabTransition
-    ? undefined
-    : tabTransitionDirection > 0
-    ? SlideInRight.duration(TAB_TRANSITION_DURATION)
-    : SlideInLeft.duration(TAB_TRANSITION_DURATION);
-  const contentExiting = !hasAnimatedTabTransition
-    ? undefined
-    : tabTransitionDirection > 0
-    ? SlideOutLeft.duration(TAB_TRANSITION_DURATION)
-    : SlideOutRight.duration(TAB_TRANSITION_DURATION);
+  const chatAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(tabProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateX: interpolate(
+          tabProgress.value,
+          [0, 1],
+          [TAB_PREVIEW_OFFSET, 0],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
+  }));
 
   if (currentUserQuery.isLoading && !data?.data?.user) {
     return (
@@ -273,7 +317,7 @@ const ProfileScreen = ({ route }: any) => {
           avatar={avatarUri}
           activeY={activeY}
           username={username}
-          activeIndex={index}
+          activeIndex={visualIndex}
           invitedBy={user?.invitedBy}
           hederThumbnail={avatarUri}
           monthAndYear={joinedMonthAndYear}
@@ -282,14 +326,64 @@ const ProfileScreen = ({ route }: any) => {
           top={top}
         />
         <GestureDetector gesture={combinedContentGesture}>
-          <Animated.View
-            key={`profile-tab-${index}`}
-            style={{ flex: 1, minHeight: tabContentMinHeight }}
-            entering={contentEntering}
-            exiting={contentExiting}
-          >
-            {renderedComponent}
-          </Animated.View>
+          <View style={{ flex: 1, minHeight: tabContentMinHeight, overflow: 'hidden' }}>
+            <Animated.View
+              pointerEvents={index === 0 ? 'auto' : 'none'}
+              style={[
+                {
+                  position: 'absolute',
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  left: 0,
+                  minHeight: tabContentMinHeight,
+                },
+                profileAnimatedStyle,
+              ]}
+            >
+              <Profile
+                description={data?.data?.user?.bio ?? ''}
+                followers={
+                  data?.data?.user?.followersCount
+                    ? data?.data?.user?.followersCount?.toString()
+                    : '0'
+                }
+                cp={String(data?.data?.user?.cp ?? '0')}
+                metPeople={user?.metPeopleCount ? user.metPeopleCount.toString() : '0'}
+                lastcp={String(data?.data?.user?.lastCp ?? '0')}
+                metsUserId={data?.data?.user?._id}
+                contentMinHeight={tabContentMinHeight}
+                scrollEnabled={innerScrollEnabled && index === 0}
+                onInnerScrollStateChange={setInnerAtTopState}
+                onRequestExpandHeader={requestHeaderExpand}
+              />
+            </Animated.View>
+            <Animated.View
+              pointerEvents={index === 2 ? 'auto' : 'none'}
+              style={[
+                {
+                  position: 'absolute',
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  left: 0,
+                  minHeight: tabContentMinHeight,
+                },
+                chatAnimatedStyle,
+              ]}
+            >
+              <Slide
+                variant="list"
+                isActive={index === 2}
+                contentMinHeight={tabContentMinHeight}
+                scrollEnabled={innerScrollEnabled && index === 2}
+                onSelectChat={handleSelectChat}
+                onInnerScrollStateChange={setInnerAtTopState}
+                onRequestExpandHeader={requestHeaderExpand}
+                onEndReached={handleEndReached}
+              />
+            </Animated.View>
+          </View>
         </GestureDetector>
       </View>
     </Screen>

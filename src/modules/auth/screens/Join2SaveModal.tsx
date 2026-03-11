@@ -14,10 +14,23 @@ const Join2SaveModal = ({
 }: any) => {
   const navigation = useNavigation();
   console.log(selectedVariant, 'join2save');
+  console.log(join2SaveGroupData, 'join2save group data');
+  // Extract discount and condition from available API shapes
+  const normalizedJoin2SaveGroup =
+    Array.isArray(join2SaveGroupData) && join2SaveGroupData.length > 0
+      ? join2SaveGroupData[0]
+      : Array.isArray(join2SaveGroupData?.joinToSave) && join2SaveGroupData.joinToSave.length > 0
+      ? join2SaveGroupData.joinToSave[0]
+      : join2SaveGroupData;
 
-  // Extract discount and condition from API data
-  const discount = join2SaveGroupData?.product?.discount?.discount || 0;
-  const condition = join2SaveGroupData?.product?.discount?.condition || '2p';
+  const discountSource =
+    normalizedJoin2SaveGroup?.product?.discount ||
+    normalizedJoin2SaveGroup?.discount ||
+    productData?.join2save ||
+    {};
+
+  const discount = Number(discountSource?.discount ?? 0);
+  const condition = String(discountSource?.condition ?? '2p');
 
   // Parse condition (e.g., "2p" means 2 people)
   const parsePeopleCount = (conditionStr: string): number => {

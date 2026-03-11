@@ -63,10 +63,14 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
     maxProgressRef.current = 0;
     setPostProgress(0);
   };
+  const stopLoading = () => {
+    setIsLoading(false);
+    resetProgress();
+  };
   const completeWithNavigation = (onComplete: () => void) => {
     setProgressForward(100);
     setTimeout(() => {
-      setIsLoading(false);
+      stopLoading();
       onComplete();
     }, 180);
   };
@@ -92,26 +96,27 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
 
   const handlePostRestaurantReview = async () => {
     if (isLoading) return;
-    resetProgress();
-    setIsLoading(true);
-    console.log('🚀 ~ handlePostRestaurantReview ~ moments:', moments);
-    const mediaUri = moments[0]?.localUri;
+    try {
+      resetProgress();
+      setIsLoading(true);
+      console.log('🚀 ~ handlePostRestaurantReview ~ moments:', moments);
+      const mediaUri = moments[0]?.localUri;
 
-    let imageObject, videoObject;
-    let thumbnailResult: { path?: string } | null = null;
+      let imageObject, videoObject;
+      let thumbnailResult: { path?: string } | null = null;
 
-    const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
+      const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
 
-    if (mediaUri) {
-      if (isVideo) {
-        const result = await VideCompressor.compress(
-          mediaUri.replace('file://', ''),
-          { compressionMethod: 'auto' },
-          cProgress => {
-            // Compression occupies 0-50%
-            setProgressForward(normalizeProgress(cProgress) / 2);
-          }
-        );
+      if (mediaUri) {
+        if (isVideo) {
+          const result = await VideCompressor.compress(
+            mediaUri.replace('file://', ''),
+            { compressionMethod: 'auto' },
+            cProgress => {
+              // Compression occupies 0-50%
+              setProgressForward(normalizeProgress(cProgress) / 2);
+            }
+          );
 
         // Create thumbnail for video (same as PostPreviewScreen / SlideRecordScreen)
         thumbnailResult = await createThumbnail({
@@ -144,105 +149,106 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             uri: localPath,
           };
         }
-      } else {
-        if (Platform.OS === 'android') {
-          const imageUri = 'file://' + mediaUri;
-
-          imageObject = {
-            name: mediaUri.split('/').pop(),
-            type: mime.getType(imageUri),
-            uri: imageUri,
-          };
         } else {
-          let localPath = mediaUri;
-          if (!localPath.includes('private')) {
-            localPath = localPath.replace('/var', '/private/var');
-          }
+          if (Platform.OS === 'android') {
+            const imageUri = 'file://' + mediaUri;
 
-          imageObject = {
-            name: mediaUri.split('/').pop(),
-            type: mime.getType(mediaUri),
-            uri: localPath.replace('file://', ''),
-          };
+            imageObject = {
+              name: mediaUri.split('/').pop(),
+              type: mime.getType(imageUri),
+              uri: imageUri,
+            };
+          } else {
+            let localPath = mediaUri;
+            if (!localPath.includes('private')) {
+              localPath = localPath.replace('/var', '/private/var');
+            }
+
+            imageObject = {
+              name: mediaUri.split('/').pop(),
+              type: mime.getType(mediaUri),
+              uri: localPath.replace('file://', ''),
+            };
+          }
         }
       }
-    }
 
-    const media: any = imageObject?.uri ? imageObject : videoObject;
+      const media: any = imageObject?.uri ? imageObject : videoObject;
 
-    // if (media) formdata.append('media', media);
+      // if (media) formdata.append('media', media);
 
-    const id = generateUniqueId();
+      const id = generateUniqueId();
 
-    // Validate and process media path
-    let processedMediaPath = media?.uri;
-    if (!processedMediaPath || processedMediaPath.trim() === '') {
-      setIsLoading(false);
-      toast.error('Invalid media path');
-      return;
-    }
-
-    // Verify file exists for iOS
-    if (Platform.OS === 'ios') {
-      try {
-        const exists = await RNFS.exists(processedMediaPath);
-        if (!exists) {
-          // Try alternative path
-          const altPath = processedMediaPath.replace('/private/var/', '/var/');
-          const altExists = await RNFS.exists(altPath);
-          if (altExists) {
-            processedMediaPath = altPath;
-          } else {
-            throw new Error('Review media file not found');
-          }
-        }
-      } catch (error) {
-        console.error('Review media file check error:', error);
-        setIsLoading(false);
-        toast.error('Media file not found');
+      // Validate and process media path
+      let processedMediaPath = media?.uri;
+      if (!processedMediaPath || processedMediaPath.trim() === '') {
+        stopLoading();
+        toast.error('Invalid media path');
         return;
       }
-    }
 
-    const uploadData = [
-      {
-        name: isVideo ? 'media' : 'photo', // Use 'media' for videos, 'photo' for images
-        filename: media?.name,
-        type: media?.type,
-        data: RNFetchBlob.wrap(processedMediaPath),
-      },
-    ];
-    if (isVideo && thumbnailResult?.path) {
-      const thumbnailPath = thumbnailResult.path;
-      
-      // Validate thumbnail path
-      if (!thumbnailPath || thumbnailPath.trim() === '') {
-        console.warn('Invalid thumbnail path, skipping thumbnail upload');
-      } else {
-        uploadData.push({
-          name: 'thumbnail',
-          filename: thumbnailPath.split('/').pop(),
-          type: mime.getType(thumbnailPath) || 'image/jpeg',
-          data: RNFetchBlob.wrap(thumbnailPath),
-        });
+      // Verify file exists for iOS
+      if (Platform.OS === 'ios') {
+        try {
+          const exists = await RNFS.exists(processedMediaPath);
+          if (!exists) {
+            // Try alternative path
+            const altPath = processedMediaPath.replace('/private/var/', '/var/');
+            const altExists = await RNFS.exists(altPath);
+            if (altExists) {
+              processedMediaPath = altPath;
+            } else {
+              throw new Error('Review media file not found');
+            }
+          }
+        } catch (error) {
+          console.error('Review media file check error:', error);
+          stopLoading();
+          toast.error('Media file not found');
+          return;
+        }
       }
-    }
-    uploadFile(
-      uploadData,
-      (d, rId) => {
-        console.log('🚀 ~ makePost ~ d:', d);
-        if (d?.statusCode === 400) {
-          setIsLoading(false);
-          toast.error('Unable to upload', {
-            description: 'Your post contains inappropriate content.',
+
+      const uploadData = [
+        {
+          name: isVideo ? 'media' : 'photo', // Use 'media' for videos, 'photo' for images
+          filename: media?.name,
+          type: media?.type,
+          data: RNFetchBlob.wrap(processedMediaPath),
+        },
+      ];
+      if (isVideo && thumbnailResult?.path) {
+        const thumbnailPath = thumbnailResult.path;
+
+        // Validate thumbnail path
+        if (!thumbnailPath || thumbnailPath.trim() === '') {
+          console.warn('Invalid thumbnail path, skipping thumbnail upload');
+        } else {
+          uploadData.push({
+            name: 'thumbnail',
+            filename: thumbnailPath.split('/').pop(),
+            type: mime.getType(thumbnailPath) || 'image/jpeg',
+            data: RNFetchBlob.wrap(thumbnailPath),
           });
-          return;
         }
-        if (d?.statusCode !== 200) {
-          setIsLoading(false);
-          toast.error('Something went wrong.');
-          return;
-        }
+      }
+      uploadFile(
+        uploadData,
+        (d, rId) => {
+          try {
+          console.log('🚀 ~ makePost ~ d:', d);
+          if (d?.statusCode === 400) {
+            stopLoading();
+            toast.error('Unable to upload', {
+              description: 'Your post contains inappropriate content.',
+            });
+            return;
+          }
+          if (d?.statusCode !== 200) {
+            stopLoading();
+            toast.error('Something went wrong.');
+            return;
+          }
 
         const responseData = d?.data?.data;
         console.log('🚀 ~ handlemedia ~ responseData:', responseData);
@@ -313,26 +319,36 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             );
           })
           .catch((err: any) => {
-            setIsLoading(false);
-            resetProgress();
+            stopLoading();
             toast.error(getReviewErrorMessage(err));
           });
-      },
-      id,
-      (_postId, progress) => {
-        const normalizedProgress = normalizeProgress(progress);
-        if (isVideo) {
-          // Upload occupies 50-100% (compression already used 0-50%)
-          setProgressForward(50 + normalizedProgress / 2);
-        } else {
-          // Image: full 0-100%
-          setProgressForward(normalizedProgress);
-        }
-      },
-      token
-    );
+          } catch (error) {
+            console.error('Restaurant review upload callback error:', error);
+            stopLoading();
+            toast.error('Unable to post review');
+          }
+        },
+        id,
+        (_postId, progress) => {
+          const normalizedProgress = normalizeProgress(progress);
+          if (isVideo) {
+            // Upload occupies 50-100% (compression already used 0-50%)
+            setProgressForward(50 + normalizedProgress / 2);
+          } else {
+            // Image: full 0-100%
+            setProgressForward(normalizedProgress);
+          }
+        },
+        token
+      );
 
-    return;
+      return;
+    } catch (error) {
+      console.error('Restaurant review submit error:', error);
+      stopLoading();
+      toast.error('Unable to post review');
+      return;
+    }
   };
 
   const handleProductReview = async () => {
@@ -341,26 +357,27 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
       toast.error('Product ID is required for product review');
       return;
     }
-    resetProgress();
-    setIsLoading(true);
-    console.log('🚀 ~ handleProductReview ~ moments:', moments);
+    try {
+      resetProgress();
+      setIsLoading(true);
+      console.log('🚀 ~ handleProductReview ~ moments:', moments);
 
-    const mediaUri = moments[0]?.localUri;
-    let imageObject, videoObject;
-    let thumbnailResult: { path?: string } | null = null;
+      const mediaUri = moments[0]?.localUri;
+      let imageObject, videoObject;
+      let thumbnailResult: { path?: string } | null = null;
 
-    const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
+      const isVideo = mime.getType(mediaUri)?.toLowerCase()?.includes('video');
 
-    if (mediaUri) {
-      if (isVideo) {
-        const result = await VideCompressor.compress(
-          mediaUri.replace('file://', ''),
-          { compressionMethod: 'auto' },
-          cProgress => {
-            // Compression occupies 0-50%
-            setProgressForward(normalizeProgress(cProgress) / 2);
-          }
-        );
+      if (mediaUri) {
+        if (isVideo) {
+          const result = await VideCompressor.compress(
+            mediaUri.replace('file://', ''),
+            { compressionMethod: 'auto' },
+            cProgress => {
+              // Compression occupies 0-50%
+              setProgressForward(normalizeProgress(cProgress) / 2);
+            }
+          );
 
         thumbnailResult = await createThumbnail({
           url: result,
@@ -388,104 +405,105 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             uri: localPath,
           };
         }
-      } else {
-        if (Platform.OS === 'android') {
-          const imageUri = 'file://' + mediaUri;
-
-          imageObject = {
-            name: mediaUri.split('/').pop(),
-            type: mime.getType(imageUri),
-            uri: imageUri,
-          };
         } else {
-          let localPath = mediaUri;
-          if (!localPath.includes('private')) {
-            localPath = localPath.replace('/var', '/private/var');
-          }
+          if (Platform.OS === 'android') {
+            const imageUri = 'file://' + mediaUri;
 
-          imageObject = {
-            name: mediaUri.split('/').pop(),
-            type: mime.getType(mediaUri),
-            uri: localPath.replace('file://', ''),
-          };
+            imageObject = {
+              name: mediaUri.split('/').pop(),
+              type: mime.getType(imageUri),
+              uri: imageUri,
+            };
+          } else {
+            let localPath = mediaUri;
+            if (!localPath.includes('private')) {
+              localPath = localPath.replace('/var', '/private/var');
+            }
+
+            imageObject = {
+              name: mediaUri.split('/').pop(),
+              type: mime.getType(mediaUri),
+              uri: localPath.replace('file://', ''),
+            };
+          }
         }
       }
-    }
 
-    const media: any = imageObject?.uri ? imageObject : videoObject;
-    const id = generateUniqueId();
+      const media: any = imageObject?.uri ? imageObject : videoObject;
+      const id = generateUniqueId();
 
-    // Validate and process media path
-    let processedMediaPath = media?.uri;
-    if (!processedMediaPath || processedMediaPath.trim() === '') {
-      setIsLoading(false);
-      toast.error('Invalid media path');
-      return;
-    }
-
-    // Verify file exists for iOS
-    if (Platform.OS === 'ios') {
-      try {
-        const exists = await RNFS.exists(processedMediaPath);
-        if (!exists) {
-          // Try alternative path
-          const altPath = processedMediaPath.replace('/private/var/', '/var/');
-          const altExists = await RNFS.exists(altPath);
-          if (altExists) {
-            processedMediaPath = altPath;
-          } else {
-            throw new Error('Product review media file not found');
-          }
-        }
-      } catch (error) {
-        console.error('Product review media file check error:', error);
-        setIsLoading(false);
-        toast.error('Media file not found');
+      // Validate and process media path
+      let processedMediaPath = media?.uri;
+      if (!processedMediaPath || processedMediaPath.trim() === '') {
+        stopLoading();
+        toast.error('Invalid media path');
         return;
       }
-    }
 
-    const uploadData = [
-      {
-        name: isVideo ? 'media' : 'photo',
-        filename: media?.name,
-        type: media?.type,
-        data: RNFetchBlob.wrap(processedMediaPath),
-      },
-    ];
-    
-    if (isVideo && thumbnailResult?.path) {
-      const thumbnailPath = thumbnailResult.path;
-      
-      // Validate thumbnail path
-      if (!thumbnailPath || thumbnailPath.trim() === '') {
-        console.warn('Invalid thumbnail path, skipping thumbnail upload');
-      } else {
-        uploadData.push({
-          name: 'thumbnail',
-          filename: thumbnailPath.split('/').pop(),
-          type: mime.getType(thumbnailPath) || 'image/jpeg',
-          data: RNFetchBlob.wrap(thumbnailPath),
-        });
+      // Verify file exists for iOS
+      if (Platform.OS === 'ios') {
+        try {
+          const exists = await RNFS.exists(processedMediaPath);
+          if (!exists) {
+            // Try alternative path
+            const altPath = processedMediaPath.replace('/private/var/', '/var/');
+            const altExists = await RNFS.exists(altPath);
+            if (altExists) {
+              processedMediaPath = altPath;
+            } else {
+              throw new Error('Product review media file not found');
+            }
+          }
+        } catch (error) {
+          console.error('Product review media file check error:', error);
+          stopLoading();
+          toast.error('Media file not found');
+          return;
+        }
       }
-    }
 
-    uploadFile(
-      uploadData,
-      (d, rId) => {
-        console.log('🚀 ~ handleProductReview upload response:', d);
-        if (d?.statusCode === 400) {
-          setIsLoading(false);
-          toast.error('Unable to upload', {
-            description: 'Your post contains inappropriate content.',
+      const uploadData = [
+        {
+          name: isVideo ? 'media' : 'photo',
+          filename: media?.name,
+          type: media?.type,
+          data: RNFetchBlob.wrap(processedMediaPath),
+        },
+      ];
+
+      if (isVideo && thumbnailResult?.path) {
+        const thumbnailPath = thumbnailResult.path;
+
+        // Validate thumbnail path
+        if (!thumbnailPath || thumbnailPath.trim() === '') {
+          console.warn('Invalid thumbnail path, skipping thumbnail upload');
+        } else {
+          uploadData.push({
+            name: 'thumbnail',
+            filename: thumbnailPath.split('/').pop(),
+            type: mime.getType(thumbnailPath) || 'image/jpeg',
+            data: RNFetchBlob.wrap(thumbnailPath),
           });
-          return;
         }
-        if (d?.statusCode !== 200) {
-          setIsLoading(false);
-          toast.error('Something went wrong.');
-          return;
-        }
+      }
+
+      uploadFile(
+        uploadData,
+        (d, rId) => {
+          try {
+          console.log('🚀 ~ handleProductReview upload response:', d);
+          if (d?.statusCode === 400) {
+            stopLoading();
+            toast.error('Unable to upload', {
+              description: 'Your post contains inappropriate content.',
+            });
+            return;
+          }
+          if (d?.statusCode !== 200) {
+            stopLoading();
+            toast.error('Something went wrong.');
+            return;
+          }
 
         const responseData = d?.data?.data;
         console.log('🚀 ~ handleProductReview ~ responseData:', responseData);
@@ -557,27 +575,37 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             );
           })
           .catch((err: any) => {
-            setIsLoading(false);
-            resetProgress();
+            stopLoading();
             console.error('Product review error:', err);
             toast.error(getReviewErrorMessage(err));
           });
-      },
-      id,
-      (_postId, progress) => {
-        const normalizedProgress = normalizeProgress(progress);
-        if (isVideo) {
-          // Upload occupies 50-100% (compression already used 0-50%)
-          setProgressForward(50 + normalizedProgress / 2);
-        } else {
-          // Image: full 0-100%
-          setProgressForward(normalizedProgress);
-        }
-      },
-      token
-    );
+          } catch (error) {
+            console.error('Product review upload callback error:', error);
+            stopLoading();
+            toast.error('Unable to post review');
+          }
+        },
+        id,
+        (_postId, progress) => {
+          const normalizedProgress = normalizeProgress(progress);
+          if (isVideo) {
+            // Upload occupies 50-100% (compression already used 0-50%)
+            setProgressForward(50 + normalizedProgress / 2);
+          } else {
+            // Image: full 0-100%
+            setProgressForward(normalizedProgress);
+          }
+        },
+        token
+      );
 
-    return;
+      return;
+    } catch (error) {
+      console.error('Product review submit error:', error);
+      stopLoading();
+      toast.error('Unable to post review');
+      return;
+    }
   };
 
   // Determine which handler to use based on productId
@@ -594,20 +622,20 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
       <View className="flex-1 justify-center ">
         {isLoading && (
           <View style={styles.loadingOverlay}>
-            <CircularProgress
-              value={postProgress}
-              maxValue={100}
-              duration={220}
-              inActiveStrokeColor={'#ffff'}
-              inActiveStrokeOpacity={1}
-              progressValueColor={'#fff'}
-              valueSuffix={'%'}
-              activeStrokeWidth={8}
-              inActiveStrokeWidth={8}
-              radius={60}
-              progressValueFontSize={18}
-              valueSuffixStyle={{ fontSize: 18 }}
-            />
+            <View style={styles.progressWrap}>
+              <CircularProgress
+                value={postProgress}
+                maxValue={100}
+                duration={220}
+                inActiveStrokeColor={'#ffff'}
+                inActiveStrokeOpacity={1}
+                showProgressValue={false}
+                activeStrokeWidth={8}
+                inActiveStrokeWidth={8}
+                radius={60}
+              />
+              <Text style={styles.progressLabel}>{`${postProgress}%`}</Text>
+            </View>
           </View>
         )}
         <View style={{ flex: 1, width: '100%', zIndex: 9999 }}>
@@ -769,15 +797,22 @@ const PostReview = ({ route }: { route?: { params: any } }) => {
             >
               <Pressable
                 onPress={handleSubmitReview}
-                className="bg-white rounded-full px-8 h-12 items-center justify-center"
+                disabled={isLoading}
+                className={`rounded-full px-8 h-12 items-center justify-center ${
+                  isLoading ? 'bg-[#d9d9d9]' : 'bg-white'
+                }`}
               >
                 <Text
                   className={themeText({
                     type: 'm16',
-                    class: `text-center text-black`,
+                    class: `text-center ${isLoading ? 'text-[#6b6b6b]' : 'text-black'}`,
                   })}
                 >
-                  {productId ? 'Post Product Review' : 'Post Review'}
+                  {isLoading
+                    ? 'Posting...'
+                    : productId
+                    ? 'Post Product Review'
+                    : 'Post Review'}
                 </Text>
               </Pressable>
             </View>
@@ -799,5 +834,20 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.45)',
     paddingHorizontal: 20,
     paddingVertical: 20,
+  },
+  progressWrap: {
+    width: 150,
+    height: 150,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progressLabel: {
+    position: 'absolute',
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: '700',
+    minWidth: 92,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
 });

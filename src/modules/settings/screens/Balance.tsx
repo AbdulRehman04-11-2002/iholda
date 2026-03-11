@@ -1,9 +1,8 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Image } from 'react-native';
 import React from 'react';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Exclamation from '../../../../assets/svg/Exclamation.svg';
-import Cowries from '../../../../assets/svg/Cowries.svg';
 import Screen from '../../../components/Screen';
 import { useCommissionHistoryQuery, useCommissionSummaryQuery } from '../../../services/wallet/wallet.query';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
@@ -63,7 +62,13 @@ const Balance = ({ navigation }: any) => {
             <MaterialIcons name="arrow-forward-ios" color="#000" size={12} />
           </View>
           <View className="flex-row items-center border-b border-[#D9D9D9] pb-[14.64px] px-[19.51px]">
-            <Cowries />
+            <View style={{ width: 44, height: 50, overflow: 'visible', justifyContent: 'center' }}>
+              <Image
+                source={require('../../../../assets/cowries.png')}
+                style={{ width: 34, height: 42 }}
+                resizeMode="contain"
+              />
+            </View>
             <Text className="font-normal text-[19.44px] leading-[24.2px] text-black ml-[8px]">
               {cowriesBalance}
             </Text>

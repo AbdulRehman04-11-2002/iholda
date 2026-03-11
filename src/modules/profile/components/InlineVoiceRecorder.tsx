@@ -72,10 +72,13 @@ const normalizeAllowedContentType = (format?: string, fallbackType?: string) => 
 };
 
 export default function InlineVoiceRecorder({ onClose }: Props) {
+  const IOS_MIN_RECORDING_MS = 700;
   const dispatch = useAppDispatch();
   const waveformRef = useRef<IWaveformRef>(null);
   const recorderStateRef = useRef<RecorderState>(RecorderState.stopped);
   const hasStartedRef = useRef(false);
+  const recordingStartedAtRef = useRef<number | null>(null);
+  const stopInFlightRef = useRef<Promise<string | null> | null>(null);
   const { checkHasAudioRecorderPermission, getAudioRecorderPermission } = useAudioPermission();
   const selectedUserId = useSelector((state: RootState) => state.ui.selectedUserData)?._id;
   const loggedInUserData = useSelector(selectUser);
@@ -94,6 +97,8 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
   const isRecording = recorderState === RecorderState.recording;
 
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
   const stopAndReleasePreview = () => {
     setIsPreviewPlaying(false);
     if (!previewSoundRef.current) return;
@@ -105,6 +110,10 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
   useEffect(() => {
     recorderStateRef.current = recorderState;
   }, [recorderState]);
+
+  useEffect(() => {
+    recordingStartedAtRef.current = recordingStartedAt;
+  }, [recordingStartedAt]);
 
   useEffect(() => {
     return () => {
@@ -138,7 +147,9 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
       setRecordedFilePath(null);
       setRecordingElapsedSeconds(0);
-      setRecordingStartedAt(Date.now());
+      const now = Date.now();
+      setRecordingStartedAt(now);
+      recordingStartedAtRef.current = now;
       stopAndReleasePreview();
 
       await waveformRef.current?.startRecord({
@@ -159,15 +170,63 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
     return () => {
       if (recorderStateRef.current !== RecorderState.stopped) {
-        waveformRef.current?.stopRecord().catch(() => undefined);
+        stopInFlightRef.current = stopInFlightRef.current ?? waveformRef.current?.stopRecord() ?? null;
       }
     };
   }, []);
 
+  const stopRecordingSafely = async () => {
+    if (recorderStateRef.current === RecorderState.stopped) return null;
+
+    if (stopInFlightRef.current) {
+      return stopInFlightRef.current;
+    }
+
+    const stopPromise = (async () => {
+      // iOS can throw "failed to stop recording 3" if stopped too quickly.
+      if (Platform.OS === 'ios') {
+        const startedAt = recordingStartedAtRef.current;
+        if (startedAt) {
+          const elapsed = Date.now() - startedAt;
+          if (elapsed < IOS_MIN_RECORDING_MS) {
+            await sleep(IOS_MIN_RECORDING_MS - elapsed);
+          }
+        }
+      }
+
+      try {
+        return (await waveformRef.current?.stopRecord()) ?? null;
+      } catch (error) {
+        const errorMessage = getApiErrorMessage(error).toLowerCase();
+        const shouldRetryOnIos =
+          Platform.OS === 'ios' &&
+          (errorMessage.includes('failed to stop recording 3') ||
+            errorMessage.includes('failed to stop recording') ||
+            errorMessage.includes('no valid audio data'));
+
+        if (shouldRetryOnIos) {
+          await sleep(250);
+          return (await waveformRef.current?.stopRecord()) ?? null;
+        }
+
+        throw error;
+      }
+    })();
+
+    stopInFlightRef.current = stopPromise;
+
+    try {
+      return await stopPromise;
+    } finally {
+      stopInFlightRef.current = null;
+    }
+  };
+
   const handleStopRecording = async () => {
     try {
-      const path = await waveformRef.current?.stopRecord();
+      const path = await stopRecordingSafely();
       setRecordingStartedAt(null);
+      recordingStartedAtRef.current = null;
       if (path) {
         setRecordedFilePath(path);
       }
@@ -178,8 +237,10 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
   const handleClose = async () => {
     if (recorderStateRef.current !== RecorderState.stopped) {
-      await waveformRef.current?.stopRecord().catch(() => undefined);
+      await stopRecordingSafely().catch(() => undefined);
     }
+    setRecordingStartedAt(null);
+    recordingStartedAtRef.current = null;
     onClose();
   };
 
@@ -237,7 +298,19 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
     [recordingElapsedSeconds]
   );
 
-  const handlePreviewPress = () => {
+  const loadSoundFromPath = (path: string) =>
+    new Promise<Sound>((resolve, reject) => {
+      const sound = new Sound(path, '', error => {
+        if (error) {
+          sound.release();
+          reject(error);
+          return;
+        }
+        resolve(sound);
+      });
+    });
+
+  const handlePreviewPress = async () => {
     if (!recordedFilePath || isRecording) return;
 
     if (isPreviewPlaying) {
@@ -247,22 +320,38 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
     stopAndReleasePreview();
 
+    Sound.setCategory('Playback');
+
+    const normalizedPath = normalizeAudioUri(recordedFilePath);
     const localPath = recordedFilePath.replace('file://', '');
-    const sound = new Sound(localPath, '', error => {
-      if (error) {
-        toast.error('Unable to play this recording.');
-        stopAndReleasePreview();
-        return;
+    const playbackCandidates =
+      Platform.OS === 'ios' ? [normalizedPath, localPath] : [localPath, normalizedPath];
+
+    let loadedSound: Sound | null = null;
+    for (const candidatePath of playbackCandidates) {
+      try {
+        // Some iOS builds expect file:// URIs while others expect raw local paths.
+        loadedSound = await loadSoundFromPath(candidatePath);
+        break;
+      } catch {
+        // Try the next candidate path.
       }
-      previewSoundRef.current = sound;
-      setIsPreviewPlaying(true);
-      sound.setVolume(1);
-      sound.play(success => {
-        if (!success) {
-          toast.error('Playback failed.');
-        }
-        stopAndReleasePreview();
-      });
+    }
+
+    if (!loadedSound) {
+      toast.error('Unable to play this recording.');
+      stopAndReleasePreview();
+      return;
+    }
+
+    previewSoundRef.current = loadedSound;
+    setIsPreviewPlaying(true);
+    loadedSound.setVolume(1);
+    loadedSound.play(success => {
+      if (!success) {
+        toast.error('Playback failed.');
+      }
+      stopAndReleasePreview();
     });
   };
 

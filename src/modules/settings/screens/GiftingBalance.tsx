@@ -4,7 +4,6 @@ import dayjs from 'dayjs';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useSelector } from 'react-redux';
 import Timer from '../../../../assets/svg/timer.svg';
-import CowriesSvg from '../../../../assets/svg/Cowries.svg';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import Screen from '../../../components/Screen';
 import { useRewardLogsInfiniteQuery } from '../../../services/golive/golive.query';
@@ -98,7 +97,11 @@ const GiftingBalance = ({ navigation }: any) => {
         <ScrollView className="px-5" contentContainerStyle={{ paddingBottom: 28 }} showsVerticalScrollIndicator={false}>
           <View className="bg-[#F5F7F8] rounded-2xl py-6 px-5 mt-5 items-center">
             <View className="flex-row items-center">
-              <CowriesSvg width={21} height={32} />
+              <Image
+                source={require('../../../../assets/cowries.png')}
+                style={{ width: 21, height: 32 }}
+                resizeMode="contain"
+              />
               <Text className="ml-2 text-[31px] font-bold text-black">{formattedCowries}</Text>
             </View>
             <Text className="mt-1 text-[12px] text-[#707070]">Available cowries</Text>
@@ -184,7 +187,11 @@ const GiftingBalance = ({ navigation }: any) => {
 
                           <View className="items-end">
                             <View className="flex-row items-center">
-                              <CowriesSvg width={8} height={11} />
+                              <Image
+                                source={require('../../../../assets/cowries.png')}
+                                style={{ width: 8, height: 11 }}
+                                resizeMode="contain"
+                              />
                               <Text className="ml-1 text-[11px] font-semibold text-[#00A423]">+{amount.toLocaleString()}</Text>
                             </View>
                             <Text className="text-[10px] text-[#A5A7AC] mt-1">{formatTime(log?.timestamp)}</Text>

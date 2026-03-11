@@ -79,6 +79,11 @@ const getMeasurementLabel = (size?: string | number | null) => {
   return normalizedSize.length > 0 ? normalizedSize : 'N/L';
 };
 
+const getColorLabel = (color?: string | null) => {
+  const normalizedColor = String(color ?? '').trim();
+  return normalizedColor.length > 0 ? normalizedColor : 'N/L';
+};
+
 type ProductQuantityControlProps = {
   initialQuantity: number;
   maxQuantity: number;
@@ -144,7 +149,7 @@ const ProductQuantityControl = React.memo(
 );
 
 const ProductDetailScreen = ({ route }: any) => {
-  const DESCRIPTION_PREVIEW_LINES = 3;
+  const DESCRIPTION_PREVIEW_LINES = 2;
   const { top, bottom: safeBottom } = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
   const {
@@ -225,7 +230,8 @@ const ProductDetailScreen = ({ route }: any) => {
       if (initialVariant) {
         const matchingVariant = productData.variants.find(
           (variant: Variant) =>
-            variant.color === initialVariant.color && variant.size === initialVariant.size
+            getColorLabel(variant.color) === getColorLabel(initialVariant.color) &&
+            variant.size === initialVariant.size
         );
         setSelectedVariant(matchingVariant || productData.variants[0]);
       } else {
@@ -589,10 +595,11 @@ const ProductDetailScreen = ({ route }: any) => {
   const variantsByColor = React.useMemo(() => {
     if (!productData?.variants) return {};
     return productData.variants.reduce((acc: { [key: string]: Variant[] }, variant: Variant) => {
-      if (!acc[variant.color]) {
-        acc[variant.color] = [];
+      const colorKey = getColorLabel(variant.color);
+      if (!acc[colorKey]) {
+        acc[colorKey] = [];
       }
-      acc[variant.color].push(variant);
+      acc[colorKey].push(variant);
       return acc;
     }, {});
   }, [productData?.variants]);
@@ -606,6 +613,12 @@ const ProductDetailScreen = ({ route }: any) => {
       })),
     [variantsByColor]
   );
+  const colorOptions = React.useMemo(
+    () => colors.filter(color => color.name !== 'N/L'),
+    [colors]
+  );
+  const hasMeaningfulColorOptions = colorOptions.length > 0;
+  const showNoColorLabel = getColorLabel(selectedVariant?.color) === 'N/L';
 
   // Handle color selection
   const handleColorSelect = (colorName: string) => {
@@ -617,19 +630,19 @@ const ProductDetailScreen = ({ route }: any) => {
 
   // Handle size selection
   const handleSizeSelect = (size: string) => {
-    const variants = variantsByColor[selectedVariant?.color || ''];
-    const newVariant = variants?.find(v => getMeasurementLabel(v.size) === size);
+    const variants = variantsByColor[getColorLabel(selectedVariant?.color)];
+    const newVariant = variants?.find((v: Variant) => getMeasurementLabel(v.size) === size);
     if (newVariant) {
       setSelectedVariant(newVariant);
     }
   };
 
   // Get available sizes for selected color
-  const availableSizes = React.useMemo(
+  const availableSizes = React.useMemo<string[]>(
     () =>
       Array.from(
         new Set(
-          (variantsByColor[selectedVariant?.color || ''] || []).map(v =>
+          (variantsByColor[getColorLabel(selectedVariant?.color)] || []).map((v: Variant) =>
             getMeasurementLabel(v.size)
           )
         )
@@ -684,7 +697,7 @@ const ProductDetailScreen = ({ route }: any) => {
       <TouchableOpacity
         onPress={() => handleColorSelect(item.name)}
         className={`mr-2 border-2 ${
-          selectedVariant?.color === item.name ? 'border-blue-500' : 'border-gray-300'
+          getColorLabel(selectedVariant?.color) === item.name ? 'border-blue-500' : 'border-gray-300'
         }`}
       >
         <Image source={{ uri: variantImage }} className="w-12 h-16" resizeMode="cover" />
@@ -935,14 +948,16 @@ const ProductDetailScreen = ({ route }: any) => {
             </TouchableOpacity>
           )}
           {/* Color Options */}
-          <FlatList
-            horizontal
-            data={colors}
-            renderItem={renderColorItem}
-            keyExtractor={item => item.name}
-            showsHorizontalScrollIndicator={false}
-            className="px-2 py-2 h-20"
-          />
+          {hasMeaningfulColorOptions && (
+            <FlatList
+              horizontal
+              data={colorOptions}
+              renderItem={renderColorItem}
+              keyExtractor={item => item.name}
+              showsHorizontalScrollIndicator={false}
+              className="px-2 py-2 h-20"
+            />
+          )}
 
           {/* Product Details */}
           <View className="w-full px-4 mt-2">
@@ -989,15 +1004,19 @@ const ProductDetailScreen = ({ route }: any) => {
                 />
               </View>
               <Text
-                className="text-gray-600 mt-4"
-                numberOfLines={isDescriptionExpanded ? undefined : DESCRIPTION_PREVIEW_LINES}
+                style={{ position: 'absolute', left: 0, right: 0, opacity: 0 }}
                 onTextLayout={({ nativeEvent }) => {
-                  if (isDescriptionExpanded) return;
                   const hasOverflow = nativeEvent.lines.length > DESCRIPTION_PREVIEW_LINES;
                   if (hasOverflow !== isDescriptionOverflowing) {
                     setIsDescriptionOverflowing(hasOverflow);
                   }
                 }}
+              >
+                {productData?.product?.description}
+              </Text>
+              <Text
+                className="text-gray-600 mt-4"
+                numberOfLines={isDescriptionExpanded ? undefined : DESCRIPTION_PREVIEW_LINES}
               >
                 {productData?.product?.description}
               </Text>
@@ -1038,6 +1057,16 @@ const ProductDetailScreen = ({ route }: any) => {
                 className="py-3"
               />
             </View>
+            {showNoColorLabel && (
+              <View className="flex-row items-center mt-4">
+                <View className="bg-[#F6F6F6] p-2 rounded-full justify-center">
+                  <Text className="text-black font-bold">Colours</Text>
+                </View>
+                <View className="ml-4 bg-[#7A7A7A] px-5 py-1 items-center justify-center">
+                  <Text className="text-white text-base font-bold">N/L</Text>
+                </View>
+              </View>
+            )}
 
             {/* Rest of your UI components... */}
           </View>

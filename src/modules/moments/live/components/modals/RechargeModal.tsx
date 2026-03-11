@@ -159,8 +159,10 @@ export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Pro
             skus: [selected.sku],
             ...(userIapToken
               ? {
-                  obfuscatedAccountId: userIapToken,
-                  obfuscatedProfileId: userIapToken,
+                obfuscatedAccountId: userIapToken,
+                obfuscatedProfileId: userIapToken,
+                obfuscatedAccountIdAndroid: userIapToken,
+                obfuscatedExternalAccountId: userIapToken,
                 }
               : {}),
           },

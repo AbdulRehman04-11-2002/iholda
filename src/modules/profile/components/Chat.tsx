@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, ActivityIndicator, StyleSheet, FlatList } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  ActivityIndicator,
+  StyleSheet,
+  FlatList,
+} from 'react-native';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -13,6 +21,7 @@ import CircularProgress from 'react-native-circular-progress-indicator';
 import { toast } from 'sonner-native';
 import type { RootState } from '../../../store/store';
 import type { ReelChatUserSummary, ReelMessage } from '../../../types/ChatTypes';
+import ChatEmptyState from './ChatEmptyState';
 import VoiceNoteMessage from './VoiceNoteMessage';
 import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 import MoneyText from '../../../components/price/MoneyText';
@@ -46,383 +55,405 @@ const Chat = React.memo(
     onInnerScrollStateChange,
     onRequestExpandHeader,
   }: Props) => {
-  const navigation = useNavigation();
-  const dispatch = useDispatch();
-  const { messages, isLoading } = useSelector((state: RootState) => state.chat);
-  const selectedUserData = useSelector(
-    (state: RootState) => state.ui.selectedUserData as ReelChatUserSummary | null
-  );
-  const loggedInUserData = useSelector(selectUser);
-  const reversedMessages = useMemo(() => messages.data.slice().reverse(), [messages.data]);
-  const [activeVoiceNoteId, setActiveVoiceNoteId] = useState<string | null>(null);
-  const chatProgress = useSelector((state: any) => state.chatProgress);
-  const dragStartOffsetRef = useRef(0);
+    const navigation = useNavigation();
+    const dispatch = useDispatch();
+    const { messages, isLoading } = useSelector((state: RootState) => state.chat);
+    const selectedUserData = useSelector(
+      (state: RootState) => state.ui.selectedUserData as ReelChatUserSummary | null
+    );
+    const loggedInUserData = useSelector(selectUser);
+    const reversedMessages = useMemo(() => messages.data.slice().reverse(), [messages.data]);
+    const [activeVoiceNoteId, setActiveVoiceNoteId] = useState<string | null>(null);
+    const chatProgress = useSelector((state: any) => state.chatProgress);
+    const dragStartOffsetRef = useRef(0);
 
-  const resolveImageValue = useCallback((imageField: any): string | undefined => {
-    if (!imageField) return undefined;
-    if (typeof imageField === 'string') return imageField;
-    if (Array.isArray(imageField) && imageField.length > 0) {
-      const first = imageField[0];
-      if (typeof first === 'string') return first;
-      if (first && typeof first === 'object' && typeof first.mediaId === 'string')
-        return first.mediaId;
-    }
-    if (typeof imageField === 'object' && typeof imageField.mediaId === 'string')
-      return imageField.mediaId;
-    return undefined;
-  }, []);
-
-  const resolveProductImage = useCallback(
-    (product: any) => {
-      const imageCandidate =
-        resolveImageValue(product?.image) ??
-        resolveImageValue(product?.images) ??
-        resolveImageValue(product?.variants?.[0]?.image) ??
-        resolveImageValue(product?.media);
-
-      if (!imageCandidate) return 'https://picsum.photos/200';
-      return imageCandidate;
-    },
-    [resolveImageValue]
-  );
-
-  const handleViewProduct = useCallback(
-    (product: any) => {
-      const productId = product?._id;
-      if (!productId) {
-        toast.error('Unable to open this product');
-        return;
+    const resolveImageValue = useCallback((imageField: any): string | undefined => {
+      if (!imageField) return undefined;
+      if (typeof imageField === 'string') return imageField;
+      if (Array.isArray(imageField) && imageField.length > 0) {
+        const first = imageField[0];
+        if (typeof first === 'string') return first;
+        if (first && typeof first === 'object' && typeof first.mediaId === 'string')
+          return first.mediaId;
       }
-      navigation.navigate('ProductDetailScreen', { item: product, itemId: productId });
-    },
-    [navigation]
-  );
+      if (typeof imageField === 'object' && typeof imageField.mediaId === 'string')
+        return imageField.mediaId;
+      return undefined;
+    }, []);
 
-  const handleAddToCartProduct = useCallback(
-    (product: any) => {
-      const productId = product?._id;
-      const variant = product?.variants?.[0];
-      if (!variant) {
-        if (productId) {
-          navigation.navigate('ProductDetailScreen', { item: product, itemId: productId });
+    const resolveProductImage = useCallback(
+      (product: any) => {
+        const imageCandidate =
+          resolveImageValue(product?.image) ??
+          resolveImageValue(product?.images) ??
+          resolveImageValue(product?.variants?.[0]?.image) ??
+          resolveImageValue(product?.media);
+
+        if (!imageCandidate) return 'https://picsum.photos/200';
+        return imageCandidate;
+      },
+      [resolveImageValue]
+    );
+
+    const handleViewProduct = useCallback(
+      (product: any) => {
+        const productId = product?._id;
+        if (!productId) {
+          toast.error('Unable to open this product');
           return;
         }
-        toast.error('Unable to add this product to cart');
-        return;
+        navigation.navigate('ProductDetailScreen', { item: product, itemId: productId });
+      },
+      [navigation]
+    );
+
+    const handleAddToCartProduct = useCallback(
+      (product: any) => {
+        const productId = product?._id;
+        const variant = product?.variants?.[0];
+        if (!variant) {
+          if (productId) {
+            navigation.navigate('ProductDetailScreen', { item: product, itemId: productId });
+            return;
+          }
+          toast.error('Unable to add this product to cart');
+          return;
+        }
+
+        dispatch(
+          addToCart({
+            product,
+            variant,
+            quantity: 1,
+          })
+        );
+        toast.success('Item added to cart');
+      },
+      [dispatch, navigation]
+    );
+
+    // Use useMemo to prevent unnecessary recalculations
+    const isUploading = useMemo(
+      () =>
+        chatProgress.some(
+          (progress: progressState) =>
+            !progress.isCompleted && progress.userId === selectedUserData?._id
+        ),
+      [chatProgress, selectedUserData?._id]
+    );
+
+    // Use useMemo for filtered progress items
+    const activeProgress = useMemo(
+      () =>
+        chatProgress.filter(
+          (p: progressState) => !p.isCompleted && p.userId === selectedUserData?._id
+        ),
+      [chatProgress, selectedUserData?._id]
+    );
+
+    const handleNewMessage = useCallback(
+      (newMessage: ReelMessage) => {
+        dispatch(addMessage(newMessage));
+        if (reelId) dispatch(resetUnreadMessages(reelId));
+      },
+      [dispatch, reelId]
+    );
+
+    useEffect(() => {
+      if (reelId) {
+        dispatch(resetUnreadMessages(reelId));
       }
+      socketService.emit(SOCKET_EVENTS.NEW_REEL, {
+        loggedInUserId: loggedInUserData?._id,
+        userId: selectedUserData?._id,
+      });
+      socketService.on(socketEvent.newReelForThread(reelId), handleNewMessage);
+      return () => {
+        socketService.removeListener(socketEvent.newReelForThread(reelId), handleNewMessage);
+      };
+    }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id, handleNewMessage]);
 
-      dispatch(
-        addToCart({
-          product,
-          variant,
-          quantity: 1,
-        })
-      );
-      toast.success('Item added to cart');
-    },
-    [dispatch, navigation]
-  );
+    useEffect(() => {
+      emitMessageStatusUpdate();
+    }, []);
 
-  // Use useMemo to prevent unnecessary recalculations
-  const isUploading = useMemo(
-    () =>
-      chatProgress.some(
-        (progress: progressState) =>
-          !progress.isCompleted && progress.userId === selectedUserData?._id
-      ),
-    [chatProgress, selectedUserData?._id]
-  );
+    const emitMessageStatusUpdate = useCallback(() => {
+      socketService.emit(SOCKET_EVENTS.NEW_REEL, {
+        loggedInUserId: loggedInUserData?._id,
+        userId: selectedUserData?._id,
+      });
+    }, [loggedInUserData?._id, selectedUserData?._id]);
 
-  // Use useMemo for filtered progress items
-  const activeProgress = useMemo(
-    () =>
-      chatProgress.filter(
-        (p: progressState) => !p.isCompleted && p.userId === selectedUserData?._id
-      ),
-    [chatProgress, selectedUserData?._id]
-  );
+    const renderMessageItem = useCallback(
+      ({ item }: { item: ReelMessage }) => {
+        const isReceiver = item?.sender?._id === selectedUserData?._id;
+        const isVoiceNote =
+          item?.messageType === 'voice_note' && Boolean(item?.voiceNote?.audioUrl);
+        const firstMediaType = item?.post?.media?.[0]?.mediaType;
+        const isVideo = Boolean(firstMediaType && firstMediaType.startsWith('video'));
+        const formattedDate = formatMessageTime(item);
+        const media0 = item?.post?.media?.[0];
+        const isProductMessage = item?.messageType === 'product' && item?.product;
 
-  const handleNewMessage = useCallback(
-    (newMessage: ReelMessage) => {
-      dispatch(addMessage(newMessage));
-      if (reelId) dispatch(resetUnreadMessages(reelId));
-    },
-    [dispatch, reelId]
-  );
+        if (isProductMessage) {
+          const product = typeof item.product === 'object' ? (item.product as any) : null;
+          const v0 = Array.isArray((item as any)?.variants) ? (item as any).variants[0] : null;
+          const productName = product?.name || 'Product';
 
-  useEffect(() => {
-    if (reelId) {
-      dispatch(resetUnreadMessages(reelId));
-    }
-    socketService.emit(SOCKET_EVENTS.NEW_REEL, {
-      loggedInUserId: loggedInUserData?._id,
-      userId: selectedUserData?._id,
-    });
-    socketService.on(socketEvent.newReelForThread(reelId), handleNewMessage);
-    return () => {
-      socketService.removeListener(socketEvent.newReelForThread(reelId), handleNewMessage);
-    };
-  }, [reelId, dispatch, loggedInUserData?._id, selectedUserData?._id, handleNewMessage]);
+          const productImage =
+            (Array.isArray(v0?.image) && typeof v0.image[0] === 'string' && v0.image[0]) ||
+            resolveProductImage(product) ||
+            'https://picsum.photos/400';
 
-  useEffect(() => {
-    emitMessageStatusUpdate();
-  }, []);
-
-  const emitMessageStatusUpdate = useCallback(() => {
-    socketService.emit(SOCKET_EVENTS.NEW_REEL, {
-      loggedInUserId: loggedInUserData?._id,
-      userId: selectedUserData?._id,
-    });
-  }, [loggedInUserData?._id, selectedUserData?._id]);
-
-  const renderMessageItem = useCallback(
-    ({ item }: { item: ReelMessage }) => {
-      const isReceiver = item?.sender?._id === selectedUserData?._id;
-      const isVoiceNote = item?.messageType === 'voice_note' && Boolean(item?.voiceNote?.audioUrl);
-      const firstMediaType = item?.post?.media?.[0]?.mediaType;
-      const isVideo = Boolean(firstMediaType && firstMediaType.startsWith('video'));
-      const formattedDate = formatMessageTime(item);
-      const media0 = item?.post?.media?.[0];
-      const isProductMessage = item?.messageType === 'product' && item?.product;
-
-      if (isProductMessage) {
-        const product = typeof item.product === 'object' ? (item.product as any) : null;
-        const v0 = Array.isArray((item as any)?.variants) ? (item as any).variants[0] : null;
-        const productName = product?.name || 'Product';
-
-        const productImage =
-          (Array.isArray(v0?.image) && typeof v0.image[0] === 'string' && v0.image[0]) ||
-          resolveProductImage(product) ||
-          'https://picsum.photos/400';
-
-        // ✅ price: prefer message variant price -> fallback to product.price -> fallback
-        const priceValue = v0?.price ?? product?.price;
-        return (
-          <View className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
-            <View className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <Image
-                source={{ uri: productImage }}
-                className="w-full h-28 bg-gray-200"
-                resizeMode="cover"
-              />
-              <View className="p-2">
-                <Text numberOfLines={1} className="text-[12px] text-black font-semibold">
-                  {productName}
-                </Text>
-                {typeof priceValue === 'number' ? (
-                  <MoneyText
-                    amount={priceValue}
-                    sourceCurrency="USD"
-                    className="text-[10px] text-gray-500 mt-1"
-                  />
-                ) : (
-                  <Text className="text-[10px] text-gray-500 mt-1">
-                    {priceValue ? String(priceValue) : 'Price unavailable'}
+          // ✅ price: prefer message variant price -> fallback to product.price -> fallback
+          const priceValue = v0?.price ?? product?.price;
+          return (
+            <View className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+              <View className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <Image
+                  source={{ uri: productImage }}
+                  className="w-full h-28 bg-gray-200"
+                  resizeMode="cover"
+                />
+                <View className="p-2">
+                  <Text numberOfLines={1} className="text-[12px] text-black font-semibold">
+                    {productName}
                   </Text>
-                )}
+                  {typeof priceValue === 'number' ? (
+                    <MoneyText
+                      amount={priceValue}
+                      sourceCurrency="USD"
+                      className="text-[10px] text-gray-500 mt-1"
+                    />
+                  ) : (
+                    <Text className="text-[10px] text-gray-500 mt-1">
+                      {priceValue ? String(priceValue) : 'Price unavailable'}
+                    </Text>
+                  )}
 
-                <TouchableOpacity
-                  onPress={() => handleViewProduct(product)}
-                  className="mt-2 bg-[#ECE9F9] py-1.5 rounded-md"
-                >
-                  <Text className="text-[11px] text-center text-black">View item</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleViewProduct(product)}
+                    className="mt-2 bg-[#ECE9F9] py-1.5 rounded-md"
+                  >
+                    <Text className="text-[11px] text-center text-black">View item</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  onPress={() => handleAddToCartProduct(product)}
-                  className="mt-2 bg-[#ECE9F9] py-1.5 rounded-md"
-                >
-                  <Text className="text-[11px] text-center text-black">Add to cart</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleAddToCartProduct(product)}
+                    className="mt-2 bg-[#ECE9F9] py-1.5 rounded-md"
+                  >
+                    <Text className="text-[11px] text-center text-black">Add to cart</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
 
+              <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+                {formattedDate}
+              </Text>
+            </View>
+          );
+        }
+
+        if (isVoiceNote) {
+          return (
+            <VoiceNoteMessage
+              id={item._id}
+              audioUrl={String(item?.voiceNote?.audioUrl)}
+              durationSeconds={Number(item?.voiceNote?.duration) || 0}
+              avatarUrl={
+                typeof item?.sender?.photo === 'string'
+                  ? item.sender.photo
+                  : isReceiver
+                  ? selectedUserData?.photo
+                  : loggedInUserData?.photo
+              }
+              avatarName={
+                typeof item?.sender?.userName === 'string'
+                  ? item.sender.userName
+                  : isReceiver
+                  ? selectedUserData?.userName
+                  : loggedInUserData?.userName
+              }
+              isReceiver={isReceiver}
+              formattedDate={formattedDate}
+              isActive={activeVoiceNoteId === item._id}
+              onRequestPlay={setActiveVoiceNoteId}
+              onPlaybackStopped={id => {
+                setActiveVoiceNoteId(prev => (prev === id ? null : prev));
+              }}
+            />
+          );
+        }
+
+        return (
+          <TouchableOpacity
+            onPress={() => {
+              const postId = item?.post?._id;
+              if (postId) {
+                navigation.navigate('FeedDetailView', { postId });
+                return;
+              }
+              toast.error('Unable to open this message');
+            }}
+            className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}
+          >
+            <View className="h-full w-full">
+              {!media0 ? (
+                <View className="h-full w-full bg-black rounded-t-md" />
+              ) : isVideo ? (
+                <View className="h-full w-full">
+                  <Image
+                    source={{
+                      uri: item?.post?.thumbnail?.mediaId,
+                    }}
+                    className="w-full rounded-t-md h-full bg-black"
+                  />
+                  <AntDesign
+                    name="play"
+                    size={24}
+                    color="#FFF"
+                    style={{
+                      position: 'absolute',
+                      left: '50%',
+                      top: '50%',
+                      marginLeft: -12,
+                      marginTop: -12,
+                    }}
+                  />
+                </View>
+              ) : (
+                <Image
+                  source={{ uri: media0.mediaId }}
+                  className="w-full rounded-t-md h-full bg-black"
+                />
+              )}
+            </View>
+            {item?.post?.subText && (
+              <View className="bg-[#e2e3e2] rounded-b-md">
+                <Text className="text-black p-2">{item?.post?.subText}</Text>
+              </View>
+            )}
             <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
               {formattedDate}
             </Text>
-          </View>
+          </TouchableOpacity>
         );
-      }
+      },
+      [
+        activeVoiceNoteId,
+        handleAddToCartProduct,
+        handleViewProduct,
+        loggedInUserData?.photo,
+        loggedInUserData?.userName,
+        navigation,
+        resolveProductImage,
+        selectedUserData?._id,
+        selectedUserData?.photo,
+        selectedUserData?.userName,
+      ]
+    );
 
-      if (isVoiceNote) {
-        return (
-          <VoiceNoteMessage
-            id={item._id}
-            audioUrl={String(item?.voiceNote?.audioUrl)}
-            durationSeconds={Number(item?.voiceNote?.duration) || 0}
-            isReceiver={isReceiver}
-            formattedDate={formattedDate}
-            isActive={activeVoiceNoteId === item._id}
-            onRequestPlay={setActiveVoiceNoteId}
-            onPlaybackStopped={id => {
-              setActiveVoiceNoteId(prev => (prev === id ? null : prev));
-            }}
-          />
-        );
-      }
+    const handleMessageListScrollBeginDrag = useCallback((event: any) => {
+      dragStartOffsetRef.current = event.nativeEvent.contentOffset.y;
+    }, []);
 
-      return (
-        <TouchableOpacity
-          onPress={() => {
-            const postId = item?.post?._id;
-            if (postId) {
-              navigation.navigate('FeedDetailView', { postId });
-              return;
-            }
-            toast.error('Unable to open this message');
-          }}
-          className={`p-2 h-full w-[49%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}
-        >
-          <View className="h-full w-full">
-            {!media0 ? (
-              <View className="h-full w-full bg-black rounded-t-md" />
-            ) : isVideo ? (
-              <View className="h-full w-full">
-                <Image
-                  source={{
-                    uri: item?.post?.thumbnail?.mediaId,
-                  }}
-                  className="w-full rounded-t-md h-full bg-black"
-                />
-                <AntDesign
-                  name="play"
-                  size={24}
-                  color="#FFF"
-                  style={{
-                    position: 'absolute',
-                    left: '50%',
-                    top: '50%',
-                    marginLeft: -12,
-                    marginTop: -12,
-                  }}
-                />
-              </View>
-            ) : (
-              <Image
-                source={{ uri: media0.mediaId }}
-                className="w-full rounded-t-md h-full bg-black"
-              />
-            )}
-          </View>
-          {item?.post?.subText && (
-            <View className="bg-[#e2e3e2] rounded-b-md">
-              <Text className="text-black p-2">{item?.post?.subText}</Text>
-            </View>
-          )}
-          <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
-            {formattedDate}
-          </Text>
-        </TouchableOpacity>
-      );
-    },
-    [
-      activeVoiceNoteId,
-      handleAddToCartProduct,
-      handleViewProduct,
-      navigation,
-      resolveProductImage,
-      selectedUserData?._id,
-    ]
-  );
+    const handleMessageListScroll = useCallback(
+      (event: any) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        onInnerScrollStateChange?.(offsetY <= TOP_THRESHOLD);
 
-  const handleMessageListScrollBeginDrag = useCallback((event: any) => {
-    dragStartOffsetRef.current = event.nativeEvent.contentOffset.y;
-  }, []);
-
-  const handleMessageListScroll = useCallback(
-    (event: any) => {
-      const offsetY = event.nativeEvent.contentOffset.y;
-      onInnerScrollStateChange?.(offsetY <= TOP_THRESHOLD);
-
-      if (scrollEnabled && dragStartOffsetRef.current <= TOP_THRESHOLD && offsetY < PULL_THRESHOLD) {
-        onRequestExpandHeader?.();
-      }
-    },
-    [onInnerScrollStateChange, onRequestExpandHeader, scrollEnabled]
-  );
-
-  const renderFlatListItem = useCallback(
-    ({ item, index }: { item: ReelMessage; index: number }) => (
-      <View
-        className={
-          item?.messageType === 'voice_note'
-            ? 'w-full my-3'
-            : item?.messageType === 'product'
-            ? 'w-full h-[280px] my-4'
-            : 'w-full h-48 my-8'
+        if (
+          scrollEnabled &&
+          dragStartOffsetRef.current <= TOP_THRESHOLD &&
+          offsetY < PULL_THRESHOLD
+        ) {
+          onRequestExpandHeader?.();
         }
-        key={item?._id ?? index}
-      >
-        {renderMessageItem({ item })}
-      </View>
-    ),
-    [renderMessageItem]
-  );
+      },
+      [onInnerScrollStateChange, onRequestExpandHeader, scrollEnabled]
+    );
 
-  return (
-    <View style={[styles.container, contentMinHeight ? { minHeight: contentMinHeight } : null]}>
-      <View style={styles.messagesContainer}>
-        {isLoading ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color="black" />
-          </View>
-        ) : (
-          <FlatList
-            style={styles.messagesContainer}
-            contentContainerStyle={{
-              flexGrow: 1,
-              minHeight: contentMinHeight,
-            }}
-            data={reversedMessages}
-            keyExtractor={(item, index) => item?._id ?? String(index)}
-            renderItem={renderFlatListItem}
-            ListEmptyComponent={
-              <View className="flex-1 items-center justify-center">
-                <Text className="text-xs text-[#656464]">
-                  You and {userName ? userName : 'User2'} haven't shared anything yet.
-                </Text>
+    const renderFlatListItem = useCallback(
+      ({ item, index }: { item: ReelMessage; index: number }) => (
+        <View
+          className={
+            item?.messageType === 'voice_note'
+              ? 'w-full my-3'
+              : item?.messageType === 'product'
+              ? 'w-full h-[280px] my-4'
+              : 'w-full h-48 my-8'
+          }
+          key={item?._id ?? index}
+        >
+          {renderMessageItem({ item })}
+        </View>
+      ),
+      [renderMessageItem]
+    );
+
+    return (
+      <View style={[styles.container, contentMinHeight ? { minHeight: contentMinHeight } : null]}>
+        <View style={styles.messagesContainer}>
+          {isLoading ? (
+            <View className="flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color="black" />
+            </View>
+          ) : (
+            <FlatList
+              style={styles.messagesContainer}
+              contentContainerStyle={{
+                flexGrow: 1,
+                minHeight: contentMinHeight,
+              }}
+              data={reversedMessages}
+              keyExtractor={(item, index) => item?._id ?? String(index)}
+              renderItem={renderFlatListItem}
+              ListEmptyComponent={
+                <ChatEmptyState
+                  description={`Messages${userName ? ` with ${userName}` : ''} will appear here`}
+                />
+              }
+              scrollEnabled={scrollEnabled}
+              onScroll={handleMessageListScroll}
+              onScrollBeginDrag={handleMessageListScrollBeginDrag}
+              scrollEventThrottle={16}
+            />
+          )}
+        </View>
+
+        {/* Progress indicator section at bottom */}
+        {isUploading && (
+          <View style={styles.progressSection}>
+            {activeProgress.map((e: progressState) => (
+              <View key={e.id} style={styles.progressItem}>
+                <View style={styles.progressCircle}>
+                  <CircularProgress
+                    value={Math.round(e.progress)}
+                    inActiveStrokeColor={'#ffff'}
+                    inActiveStrokeOpacity={1}
+                    activeStrokeWidth={2}
+                    inActiveStrokeWidth={2}
+                    radius={20}
+                    showProgressValue={false}
+                  />
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    allowFontScaling={false}
+                    style={styles.progressLabel}
+                  >
+                    {Math.round(e.progress)}%
+                  </Text>
+                </View>
               </View>
-            }
-            scrollEnabled={scrollEnabled}
-            onScroll={handleMessageListScroll}
-            onScrollBeginDrag={handleMessageListScrollBeginDrag}
-            scrollEventThrottle={16}
-          />
+            ))}
+          </View>
         )}
       </View>
-
-      {/* Progress indicator section at bottom */}
-      {isUploading && (
-        <View style={styles.progressSection}>
-          {activeProgress.map((e: progressState) => (
-            <View key={e.id} style={styles.progressItem}>
-              <View style={styles.progressCircle}>
-                <CircularProgress
-                  value={Math.round(e.progress)}
-                  inActiveStrokeColor={'#ffff'}
-                  inActiveStrokeOpacity={1}
-                  activeStrokeWidth={2}
-                  inActiveStrokeWidth={2}
-                  radius={20}
-                  showProgressValue={false}
-                />
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.7}
-                  allowFontScaling={false}
-                  style={styles.progressLabel}
-                >
-                  {Math.round(e.progress)}%
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-      )}
-    </View>
-  );
-});
+    );
+  }
+);
 
 // Use StyleSheet instead of className for critical positioning elements
 const styles = StyleSheet.create({

@@ -8,17 +8,20 @@ import {
   Waveform,
   type IWaveformRef,
 } from '@simform_solutions/react-native-audio-waveform';
+import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useSelector } from 'react-redux';
 import mime from 'mime';
 import { toast } from 'sonner-native';
 import Sound from 'react-native-sound';
 import Icons from '../../../components/Icons';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
 import { fetchChats, fetchMessages, resetPagination } from '../../../store/chat/chatSlice';
 import { useUploadAudioMutation } from '../../../services/media/media.mutation';
 import { useSendVoiceNoteMutation } from '../../../services/chat/chat.mutation';
 import { getApiErrorMessage } from '../../../services/client/error';
 import type { RootState } from '../../../store/store';
+import { selectUser } from '../../../store/userDataSlice';
 
 Sound.setCategory('Playback');
 
@@ -75,6 +78,7 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
   const hasStartedRef = useRef(false);
   const { checkHasAudioRecorderPermission, getAudioRecorderPermission } = useAudioPermission();
   const selectedUserId = useSelector((state: RootState) => state.ui.selectedUserData)?._id;
+  const loggedInUserData = useSelector(selectUser);
 
   const uploadAudioMutation = useUploadAudioMutation();
   const sendVoiceNoteMutation = useSendVoiceNoteMutation();
@@ -269,10 +273,24 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
       </TouchableOpacity>
 
       <View style={styles.waveformArea}>
+        <View style={styles.avatarSection}>
+          <CustomProfileAvatar
+            photo={loggedInUserData?.photo}
+            userName={loggedInUserData?.userName}
+            size={42}
+            extraStyles={styles.avatar}
+          />
+          <View style={styles.micBadge}>
+            <AntDesign name="sound" size={11} color="#FFFFFF" />
+          </View>
+        </View>
+
+        <Text style={styles.durationText}>{recordingDurationLabel}</Text>
+
         <Waveform
           mode="live"
           ref={waveformRef}
-          waveColor="#01e1f7"
+          waveColor="#D0D0D0"
           candleWidth={3}
           candleSpace={2}
           containerStyle={styles.waveform}
@@ -285,19 +303,16 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
             }
           }}
         />
-        <Text style={styles.durationText}>
-          {recordedFilePath ? `Ready • ${recordingDurationLabel}` : recordingDurationLabel}
-        </Text>
         {recordedFilePath && !isRecording && (
           <TouchableOpacity style={styles.previewButton} onPress={handlePreviewPress}>
-            <Text style={styles.previewButtonText}>{isPreviewPlaying ? 'Stop' : 'Play'}</Text>
+            <Text style={styles.previewButtonText}>{isPreviewPlaying ? 'Pause preview' : 'Preview'}</Text>
           </TouchableOpacity>
         )}
       </View>
 
       {isUploading ? (
         <View style={styles.actionButton}>
-          <ActivityIndicator size="small" color="#01e1f7" />
+          <ActivityIndicator size="small" color="#FFFFFF" />
         </View>
       ) : (
         <TouchableOpacity
@@ -307,7 +322,7 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
           {isRecording ? (
             <View style={styles.stopIcon} />
           ) : (
-            <Icons.CircleMicrophoneIcon color="#01e1f7" width={28} height={28} />
+            <AntDesign name="caretright" size={18} color="#FFFFFF" />
           )}
         </TouchableOpacity>
       )}
@@ -320,67 +335,89 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    paddingHorizontal: 8,
-    paddingVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
     backgroundColor: 'white',
   },
   cancelButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f2f2f2',
+    backgroundColor: '#F3F3F3',
   },
   waveformArea: {
     flex: 1,
     marginHorizontal: 10,
-    borderRadius: 20,
-    backgroundColor: '#f3fbfd',
-    borderWidth: 1,
-    borderColor: '#daf6fb',
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    borderRadius: 28,
+    backgroundColor: '#F4F4F3',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+  },
+  avatarSection: {
+    marginRight: 10,
+    position: 'relative',
+  },
+  avatar: {
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  micBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#111111',
+    borderWidth: 2,
+    borderColor: '#F4F4F3',
   },
   waveform: {
-    height: 32,
+    flex: 1,
+    height: 34,
   },
   durationText: {
-    marginTop: 2,
+    marginRight: 8,
+    minWidth: 44,
     fontSize: 12,
-    color: '#2b2b2b',
-    textAlign: 'center',
+    color: '#303030',
     fontWeight: '600',
   },
   previewButton: {
-    alignSelf: 'center',
-    marginTop: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#b9ecf7',
-    backgroundColor: '#ffffff',
+    marginLeft: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
   },
   previewButtonText: {
-    color: '#008ca3',
-    fontSize: 12,
+    color: '#111111',
+    fontSize: 11,
     fontWeight: '700',
   },
   actionButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#eefcff',
-    borderWidth: 1,
-    borderColor: '#cef2fa',
+    backgroundColor: '#111111',
   },
   stopIcon: {
     width: 16,
     height: 16,
     borderRadius: 4,
-    backgroundColor: '#01e1f7',
+    backgroundColor: '#FFFFFF',
   },
 });

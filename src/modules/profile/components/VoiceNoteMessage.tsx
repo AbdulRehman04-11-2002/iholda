@@ -10,11 +10,14 @@ import {
 } from '@simform_solutions/react-native-audio-waveform';
 import RNFetchBlob from 'react-native-blob-util';
 import { toast } from 'sonner-native';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 
 type Props = {
   id: string;
   audioUrl: string;
   durationSeconds?: number;
+  avatarUrl?: string | null;
+  avatarName?: string;
   isReceiver: boolean;
   formattedDate: string;
   isActive: boolean;
@@ -22,7 +25,7 @@ type Props = {
   onPlaybackStopped: (id: string) => void;
 };
 
-const PLAYBACK_SPEEDS: PlaybackSpeedType[] = [1.0, 1.5, 2.0];
+const PLAYBACK_SPEED: PlaybackSpeedType = 1.0;
 const VOICE_NOTE_CACHE_DIR = `${RNFetchBlob.fs.dirs.CacheDir}/voice-notes`;
 
 const formatDuration = (secondsInput: number) => {
@@ -31,8 +34,6 @@ const formatDuration = (secondsInput: number) => {
   const seconds = safeSeconds % 60;
   return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 };
-
-const formatSpeed = (speed: PlaybackSpeedType) => (speed === 1.0 ? '1x' : `${speed}x`);
 
 const getFileExtension = (url: string) => {
   const cleanUrl = url.split('#')[0]?.split('?')[0] ?? '';
@@ -82,6 +83,8 @@ export default function VoiceNoteMessage({
   id,
   audioUrl,
   durationSeconds = 0,
+  avatarUrl,
+  avatarName,
   isReceiver,
   formattedDate,
   isActive,
@@ -94,13 +97,11 @@ export default function VoiceNoteMessage({
   const lastNativeProgressAtRef = useRef(0);
 
   const [playerState, setPlayerState] = useState<PlayerState>(PlayerState.stopped);
-  const [playbackSpeedIndex, setPlaybackSpeedIndex] = useState(0);
   const [currentProgressMs, setCurrentProgressMs] = useState(0);
   const [totalDurationMs, setTotalDurationMs] = useState(0);
   const [resolvedAudioPath, setResolvedAudioPath] = useState('');
   const [isPreparingAudio, setIsPreparingAudio] = useState(false);
   const [pathCandidateIndex, setPathCandidateIndex] = useState(0);
-  const playbackSpeed = PLAYBACK_SPEEDS[playbackSpeedIndex];
   const isPlaying = playerState === PlayerState.playing;
   const waveformPathCandidates = useMemo(
     () => buildWaveformPathCandidates(resolvedAudioPath),
@@ -235,15 +236,12 @@ export default function VoiceNoteMessage({
   }, [durationSeconds, totalDurationMs]);
 
   const currentInSeconds = useMemo(() => currentProgressMs / 1000, [currentProgressMs]);
-  const progressRatio = useMemo(() => {
-    if (!durationInSeconds || durationInSeconds <= 0) return 0;
-    return Math.min(Math.max(currentInSeconds / durationInSeconds, 0), 1);
-  }, [currentInSeconds, durationInSeconds]);
-  const progressPercent = useMemo<`${number}%`>(
-    () => `${Math.round(progressRatio * 100)}%` as `${number}%`,
-    [progressRatio]
-  );
-  const speedLabel = formatSpeed(playbackSpeed);
+  const playbackLabel = useMemo(() => {
+    if (currentProgressMs > 0 && currentProgressMs < totalDurationMs) {
+      return formatDuration(currentInSeconds);
+    }
+    return formatDuration(durationInSeconds);
+  }, [currentInSeconds, currentProgressMs, durationInSeconds, totalDurationMs]);
 
   const handlePlayPause = async () => {
     try {
@@ -281,24 +279,22 @@ export default function VoiceNoteMessage({
     }
   };
 
-  const handleSpeedToggle = () => {
-    setPlaybackSpeedIndex(prev => (prev + 1) % PLAYBACK_SPEEDS.length);
-  };
-
   return (
     <View style={[styles.outer, isReceiver ? styles.outerReceiver : styles.outerSender]}>
-      <View style={[styles.bubble, isReceiver ? styles.receiverBubble : styles.senderBubble]}>
-        <TouchableOpacity
-          style={[styles.playButton, isPreparingAudio && styles.playButtonDisabled]}
-          onPress={handlePlayPause}
-          disabled={isPreparingAudio}
-        >
-          {isPreparingAudio ? (
-            <ActivityIndicator size="small" color="#111" />
-          ) : (
-            <AntDesign name={isPlaying ? 'pausecircleo' : 'playcircleo'} size={24} color="#111" />
-          )}
-        </TouchableOpacity>
+      <View style={[styles.bubble]}>
+        <View style={styles.avatarSection}>
+          <CustomProfileAvatar
+            photo={avatarUrl}
+            userName={avatarName}
+            size={42}
+            extraStyles={styles.avatar}
+          />
+          <View style={styles.micBadge}>
+            <AntDesign name="sound" size={11} color="#FFFFFF" />
+          </View>
+        </View>
+
+        <Text style={styles.playbackLabel}>{playbackLabel}</Text>
 
         <View style={styles.waveContainer}>
           {activeWaveformPath ? (
@@ -307,11 +303,11 @@ export default function VoiceNoteMessage({
               mode="static"
               ref={waveformRef}
               path={activeWaveformPath}
-              playbackSpeed={playbackSpeed}
-              candleWidth={2}
+              playbackSpeed={PLAYBACK_SPEED}
+              candleWidth={3}
               candleSpace={2}
-              waveColor={'#107991'}
-              scrubColor={'#03181d'}
+              waveColor={'#D4D4D4'}
+              scrubColor={'#303030'}
               containerStyle={styles.waveform}
               onPlayerStateChange={state => {
                 setPlayerState(state);
@@ -338,13 +334,18 @@ export default function VoiceNoteMessage({
           ) : (
             <View style={styles.waveformPlaceholder} />
           )}
-          <Text style={styles.durationText}>
-            {formatDuration(currentInSeconds)} / {formatDuration(durationInSeconds)}
-          </Text>
         </View>
 
-        <TouchableOpacity style={styles.speedButton} onPress={handleSpeedToggle}>
-          <Text style={styles.speedButtonText}>{speedLabel}</Text>
+        <TouchableOpacity
+          style={[styles.playButton, isPreparingAudio && styles.playButtonDisabled]}
+          onPress={handlePlayPause}
+          disabled={isPreparingAudio}
+        >
+          {isPreparingAudio ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <AntDesign name={isPlaying ? 'pause' : 'caretright'} size={18} color="#FFFFFF" />
+          )}
         </TouchableOpacity>
       </View>
 
@@ -370,18 +371,47 @@ const styles = StyleSheet.create({
   bubble: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    minHeight: 64,
-    width: '86%',
-    maxWidth: 360,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 78,
+    width: '92%',
+    maxWidth: 420,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+    backgroundColor: 'white',
   },
-  receiverBubble: {
-    backgroundColor: '#e2e3e2',
+  avatarSection: {
+    marginRight: 10,
+    position: 'relative',
   },
-  senderBubble: {
-    backgroundColor: '#d7f6ff',
+  avatar: {
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  micBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#111111',
+    borderWidth: 2,
+    borderColor: '#F4F4F3',
+  },
+  playbackLabel: {
+    marginRight: 8,
+    minWidth: 44,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    color: '#303030',
   },
   playButton: {
     width: 34,
@@ -389,58 +419,25 @@ const styles = StyleSheet.create({
     borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ffffffb3',
+    backgroundColor: '#111111',
   },
   playButtonDisabled: {
     opacity: 0.7,
   },
   waveContainer: {
     flex: 1,
-    marginHorizontal: 8,
+    marginRight: 10,
   },
   waveform: {
-    height: 35,
+    height: 34,
   },
   waveformPlaceholder: {
-    height: 35,
-  },
-  durationText: {
-    marginTop: 2,
-    fontSize: 11,
-    color: '#333',
-    fontWeight: '600',
-  },
-  progressTrack: {
-    marginTop: 4,
-    height: 4,
-    borderRadius: 999,
-    backgroundColor: '#0000001a',
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 999,
-    backgroundColor: '#107991',
-  },
-  speedButton: {
-    minWidth: 40,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#ffffffbf',
-    borderWidth: 1,
-    borderColor: '#00000014',
-    paddingHorizontal: 8,
-  },
-  speedButtonText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#111',
+    height: 34,
   },
   timeText: {
     color: '#858585',
     marginTop: 4,
+    fontSize: 11,
   },
   timeLeft: {
     alignSelf: 'flex-start',

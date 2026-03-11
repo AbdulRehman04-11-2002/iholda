@@ -1,11 +1,12 @@
 import React, { useCallback, useRef } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList } from 'react-native';
 import { useSelector } from 'react-redux';
 
 import { userSelector } from '../../../store/auth/userSelectors';
 import type { RootState } from '../../../store/store';
 import type { ReelChatThread, ReelChatUserSummary } from '../../../types/ChatTypes';
 import Chat from '../components/Chat';
+import ChatEmptyState from '../components/ChatEmptyState';
 import { ChatContact } from '../components/ChatContact';
 
 type SlideProps = {
@@ -98,13 +99,7 @@ export const Slide = ({
           />
         );
       }}
-      ListEmptyComponent={
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: '10%' }}>
-          <Text style={{ textAlign: 'center', color: 'gray' }}>
-            Your contact list and chats will appear here once you start interacting with others.
-          </Text>
-        </View>
-      }
+      ListEmptyComponent={<ChatEmptyState />}
       scrollEnabled={scrollEnabled}
       onEndReached={scrollEnabled ? onEndReached : undefined}
       onEndReachedThreshold={0.35}

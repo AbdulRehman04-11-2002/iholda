@@ -544,18 +544,21 @@ const ProductDetailScreen = ({ route }: any) => {
       }
       // Check if there are any existing Join 2 Save groups
       const joinToSaveGroups = response.data.joinToSave;
+      const firstGroup = joinToSaveGroups?.[0];
 
-      // Check if no groups exist or creator is null for the 0th index item
-      if (joinToSaveGroups.length === 0 || joinToSaveGroups[0]?.users.length === 0) {
-        // Store the joinToSaveId and group data if group exists with null creator
-        if (joinToSaveGroups.length > 0 && joinToSaveGroups[0]?.creator === null) {
-          setJoinToSaveId(joinToSaveGroups[0]._id);
-          setJoin2SaveGroupData(joinToSaveGroups[0]);
-        } else {
-          setJoinToSaveId(null);
-          setJoin2SaveGroupData(null);
-        }
-        // Show the modal
+      if (!firstGroup) {
+        setJoinToSaveId(null);
+        setJoin2SaveGroupData(null);
+        setIsJoin2SaveModalVisible(true);
+        return;
+      }
+
+      // Always preserve the backend group ID when a group exists.
+      setJoinToSaveId(firstGroup._id ?? null);
+      setJoin2SaveGroupData(firstGroup);
+
+      // If placeholder group has no creator yet, show the "start" modal.
+      if (firstGroup?.creator === null) {
         setIsJoin2SaveModalVisible(true);
       } else {
         // Creator exists, navigate to Join2SaveGroupScreen

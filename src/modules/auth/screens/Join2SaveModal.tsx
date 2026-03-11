@@ -40,6 +40,7 @@ const Join2SaveModal = ({
   };
 
   const peopleCount = parsePeopleCount(condition);
+  const resolvedJoinToSaveId = joinToSaveId ?? normalizedJoin2SaveGroup?._id ?? null;
 
   return (
     <Screen statusBarStyle="dark-content">
@@ -84,7 +85,7 @@ const Join2SaveModal = ({
                 (navigation as any).navigate('Join2SaveCartScreen', {
                   productData,
                   selectedVariant,
-                  joinToSaveId,
+                  joinToSaveId: resolvedJoinToSaveId,
                 });
                 onClose();
               }}

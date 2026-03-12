@@ -1,19 +1,20 @@
 const CFA_ALIAS = 'CFA';
 const CFA_ISO = 'XOF';
+const ROUND_UP_CURRENCY_CODES = new Set(['GHS', 'NGN', CFA_ALIAS, CFA_ISO]);
 
 const isCfaCurrency = (code?: string | null): boolean => {
   const normalized = String(code || '').trim().toUpperCase();
   return normalized === CFA_ALIAS || normalized === CFA_ISO;
 };
 
-const formatPlainAmount = (amount: number): string => {
+const formatPlainAmount = (amount: number, fractionDigits: number): string => {
   try {
     return new Intl.NumberFormat(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
     }).format(amount);
   } catch {
-    return amount.toFixed(2);
+    return amount.toFixed(fractionDigits);
   }
 };
 
@@ -24,24 +25,54 @@ export const normalizeCurrencyCode = (code?: string | null): string => {
   return normalized;
 };
 
-export const convertUsdAmount = (amountUsd: number, rate?: number | null): number => {
-  if (typeof amountUsd !== 'number' || !Number.isFinite(amountUsd)) {
+const getSafeAmount = (amount?: number | null): number => {
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) {
     return 0;
   }
 
-  if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
-    return amountUsd;
+  return amount;
+};
+
+export const shouldRoundCurrencyAmount = (currency?: string | null): boolean => {
+  const normalizedCurrency = normalizeCurrencyCode(currency);
+  return ROUND_UP_CURRENCY_CODES.has(normalizedCurrency);
+};
+
+export const roundCurrencyAmount = (amount: number, currency?: string | null): number => {
+  const safeAmount = getSafeAmount(amount);
+
+  if (!shouldRoundCurrencyAmount(currency)) {
+    return safeAmount;
   }
 
-  return amountUsd * rate;
+  if (safeAmount >= 0) {
+    return Math.ceil(safeAmount);
+  }
+
+  return -Math.ceil(Math.abs(safeAmount));
+};
+
+export const convertUsdAmount = (
+  amountUsd: number,
+  rate?: number | null,
+  targetCurrency?: string | null
+): number => {
+  const safeAmount = getSafeAmount(amountUsd);
+
+  if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+    return roundCurrencyAmount(safeAmount, targetCurrency);
+  }
+
+  return roundCurrencyAmount(safeAmount * rate, targetCurrency);
 };
 
 export const formatCurrencyAmount = (amount: number, currency: string): string => {
-  const safeAmount = typeof amount === 'number' && Number.isFinite(amount) ? amount : 0;
+  const safeAmount = roundCurrencyAmount(amount, currency);
   const rawCode = String(currency || 'USD').trim().toUpperCase();
+  const fractionDigits = shouldRoundCurrencyAmount(currency) ? 0 : 2;
 
   if (isCfaCurrency(rawCode)) {
-    return `${formatPlainAmount(safeAmount)} ${CFA_ALIAS}`;
+    return `${formatPlainAmount(safeAmount, fractionDigits)} ${CFA_ALIAS}`;
   }
 
   const code = normalizeCurrencyCode(currency);
@@ -50,11 +81,11 @@ export const formatCurrencyAmount = (amount: number, currency: string): string =
     return new Intl.NumberFormat(undefined, {
       style: 'currency',
       currency: code,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
     }).format(safeAmount);
   } catch {
-    return `${code} ${safeAmount.toFixed(2)}`;
+    return `${code} ${safeAmount.toFixed(fractionDigits)}`;
   }
 };
 

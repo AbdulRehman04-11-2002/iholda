@@ -27,9 +27,9 @@ export const useCurrencyDisplay = () => {
         if (fallbackToUsd) {
           return amount;
         }
-        return convertUsdAmount(amount, rate);
+        return convertUsdAmount(amount, rate, targetCurrency);
       },
-    [fallbackToUsd, rate]
+    [fallbackToUsd, rate, targetCurrency]
   );
 
   const getDisplayCurrency = useMemo(

@@ -8,6 +8,7 @@ import {
   useVerifyPaystackPaymentMutation,
 } from '../../../services/payments/payments.mutation';
 import MoneyText from '../../../components/price/MoneyText';
+import { roundCurrencyAmount } from '../../../utils/currency';
 
 interface PaystackPaymentModalProps {
   visible: boolean;
@@ -81,9 +82,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
       setShouldHideWebView(false);
       setInitializationError(null);
       retryCountRef.current = 0;
-      setCurrentAmount(amount);
+      const normalizedAmount = roundCurrencyAmount(amount, currency);
+      setCurrentAmount(normalizedAmount);
       setCurrentCurrency(currency);
-      initializePayment(amount, currency);
+      initializePayment(normalizedAmount, currency);
     } else {
       // Cleanup when modal closes
       setAuthorizationUrl(null);
@@ -97,15 +99,16 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
 
   const initializePayment = async (paymentAmount: number, paymentCurrency: string) => {
     try {
+      const normalizedAmount = roundCurrencyAmount(paymentAmount, paymentCurrency);
       setInitializing(true);
       setLoading(true);
       setInitializationError(null);
 
-      console.log('Initiating Paystack payment for amount:', paymentAmount, paymentCurrency);
+      console.log('Initiating Paystack payment for amount:', normalizedAmount, paymentCurrency);
 
       // Initiate Paystack payment
       const response = await initiatePaystackMutation.mutateAsync({
-        amount: Math.round(paymentAmount * 100), // Convert to cents/kobo
+        amount: Math.round(normalizedAmount * 100), // Convert to cents/kobo
         currency: paymentCurrency.toUpperCase(),
       });
       const responseAny = response as any;
@@ -129,9 +132,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
           toast.info(
             `Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`
           );
-          setCurrentAmount(fallbackAmount);
+          const normalizedFallbackAmount = roundCurrencyAmount(fallbackAmount, fallbackCurrency);
+          setCurrentAmount(normalizedFallbackAmount);
           setCurrentCurrency(fallbackCurrency);
-          return initializePayment(fallbackAmount, fallbackCurrency);
+          return initializePayment(normalizedFallbackAmount, fallbackCurrency);
         }
         setInitializationError(initErrorMessage);
         throw new Error(initErrorMessage);
@@ -149,9 +153,10 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         paymentCurrency.toUpperCase() !== fallbackCurrency.toUpperCase()
       ) {
         toast.info(`Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`);
-        setCurrentAmount(fallbackAmount);
+        const normalizedFallbackAmount = roundCurrencyAmount(fallbackAmount, fallbackCurrency);
+        setCurrentAmount(normalizedFallbackAmount);
         setCurrentCurrency(fallbackCurrency);
-        return initializePayment(fallbackAmount, fallbackCurrency);
+        return initializePayment(normalizedFallbackAmount, fallbackCurrency);
       }
       const resolvedErrorMessage = getApiErrorMessage(error);
       setInitializationError(resolvedErrorMessage);

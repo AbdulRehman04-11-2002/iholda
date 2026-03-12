@@ -8,6 +8,7 @@ import {
   useVerifyKorapayPaymentMutation,
 } from '../../../services/payments/payments.mutation';
 import MoneyText from '../../../components/price/MoneyText';
+import { roundCurrencyAmount } from '../../../utils/currency';
 
 const MAX_RETRIES = 10;
 const RETRY_DELAY_MS = 3000;
@@ -53,10 +54,11 @@ const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
 
   const initializePayment = useCallback(async () => {
     try {
+      const normalizedAmount = roundCurrencyAmount(amount, currency);
       setInitializing(true);
 
       const response = await initiateMutation.mutateAsync({
-        amount,
+        amount: normalizedAmount,
         currency: currency.toUpperCase(),
         type: 'Order Payment',
       });
@@ -221,7 +223,7 @@ const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
             <Text className="text-lg font-semibold text-black text-center mb-5">
               Amount:{' '}
               <MoneyText
-                amount={amount}
+                amount={roundCurrencyAmount(amount, currency)}
                 currency={currency}
                 className="text-lg font-semibold text-black text-center"
               />

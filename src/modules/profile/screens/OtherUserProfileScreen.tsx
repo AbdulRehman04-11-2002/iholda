@@ -88,6 +88,8 @@ const OtherUserProfileScreen = ({
   const shouldShowRecorderControls = Boolean(
     data && !userNotFound && !data?.data?.user?.deactivated
   );
+  const shouldRenderInlineVoiceRecorder =
+    isFocused && index === 2 && isInlineVoiceRecorderVisible;
   const tabContentMinHeight = Math.max(
     screenHeight -
       COLLAPSED_HEADER_HEIGHT -
@@ -131,6 +133,11 @@ const OtherUserProfileScreen = ({
   }, [activeTabIndex, index, visualTabIndex]);
 
   useEffect(() => {
+    if (!isFocused) {
+      setIsInlineVoiceRecorderVisible(false);
+      return;
+    }
+
     if (isFocused && resolvedProfileUserId) {
       userQuery.refetch();
     }
@@ -201,6 +208,10 @@ const OtherUserProfileScreen = ({
 
     if (data?.data?.user?.deactivated && nextIndex !== 0) {
       return;
+    }
+
+    if (nextIndex !== 2) {
+      setIsInlineVoiceRecorderVisible(false);
     }
 
     activeTabIndex.value = nextIndex;
@@ -448,7 +459,7 @@ const OtherUserProfileScreen = ({
             minHeight: RECORDER_CONTROLS_HEIGHT,
           }}
         >
-          {isInlineVoiceRecorderVisible ? (
+          {shouldRenderInlineVoiceRecorder ? (
             <InlineVoiceRecorder onClose={() => setIsInlineVoiceRecorderVisible(false)} />
           ) : (
             <View className="flex-row items-center justify-center py-4">

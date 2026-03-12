@@ -21,6 +21,7 @@ type Props = {
   isReceiver: boolean;
   formattedDate: string;
   isActive: boolean;
+  showShadow?: boolean;
   onRequestPlay: (id: string) => void;
   onPlaybackStopped: (id: string) => void;
 };
@@ -88,6 +89,7 @@ export default function VoiceNoteMessage({
   isReceiver,
   formattedDate,
   isActive,
+  showShadow = true,
   onRequestPlay,
   onPlaybackStopped,
 }: Props) {
@@ -281,7 +283,7 @@ export default function VoiceNoteMessage({
 
   return (
     <View style={[styles.outer, isReceiver ? styles.outerReceiver : styles.outerSender]}>
-      <View style={[styles.bubble]}>
+      <View style={[styles.bubble, !showShadow && styles.bubbleWithoutShadow]}>
         <View style={styles.avatarSection}>
           <CustomProfileAvatar
             photo={avatarUrl}
@@ -383,6 +385,12 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 4,
     backgroundColor: 'white',
+  },
+  bubbleWithoutShadow: {
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 0,
   },
   avatarSection: {
     marginRight: 10,

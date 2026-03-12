@@ -287,6 +287,7 @@ const Chat = React.memo(
               isReceiver={isReceiver}
               formattedDate={formattedDate}
               isActive={activeVoiceNoteId === item._id}
+              showShadow={isActive}
               onRequestPlay={setActiveVoiceNoteId}
               onPlaybackStopped={id => {
                 setActiveVoiceNoteId(prev => (prev === id ? null : prev));

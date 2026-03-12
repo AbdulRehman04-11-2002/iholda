@@ -33,38 +33,6 @@ const getMerchantLabel = (merchant: any) => {
   return merchant.businessName || merchant.userName || merchant.name || 'Someone';
 };
 
-const getInitialDeliverySelection = (deliveryAddress?: string | null) => {
-  if (!deliveryAddress) return null;
-  return deliveryAddress.startsWith('Pickup:') ? 'pickup' : 'home';
-};
-
-const DeliveryOption = ({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) => (
-  <TouchableOpacity
-    activeOpacity={0.85}
-    onPress={onPress}
-    className="flex-row items-center justify-between rounded-[10px] border px-4 py-4"
-    style={{ borderColor: GIFT_BORDER }}
-  >
-    <Text className="text-[15px] font-normal" style={{ color: GIFT_TEXT }}>
-      {label}
-    </Text>
-    <View
-      className="h-7 w-7 items-center justify-center rounded-full border"
-      style={{ borderColor: GIFT_TEXT }}
-    >
-      {selected ? <View className="h-[18px] w-[18px] rounded-full bg-[#171717]" /> : null}
-    </View>
-  </TouchableOpacity>
-);
-
 const GiftOrderDetails = ({ navigation, route }: any) => {
   const orderId = route.params?.orderId;
   const { data: orderData, isLoading, error } = useOrderDetailsQuery(orderId, !!orderId);
@@ -73,7 +41,6 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
   const { user }: any = useSelector(userSelector);
 
   const receiverName = resolveDisplayName(user?.userName || user?.user?.userName);
-  const routeSelectedDelivery = route.params?.selectedDelivery as 'home' | 'pickup' | undefined;
   const routeDeliveryAddress = route.params?.deliveryAddress as string | undefined;
 
   React.useEffect(() => {
@@ -119,29 +86,22 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
   const isWishFlow = isWishOrder(orderData);
   const senderLabel = getMerchantLabel(orderData.user);
   const senderHandle = `@${resolveDisplayName(senderLabel)}`;
-  const selectedDelivery =
-    routeSelectedDelivery ?? getInitialDeliverySelection(orderData.deliveryAddress);
   const selectedAddress = routeDeliveryAddress ?? orderData.deliveryAddress ?? '';
-  const isAcceptDisabled =
-    respondToGiftOrderMutation.isPending || !selectedDelivery || !selectedAddress.trim();
+  const isAcceptDisabled = respondToGiftOrderMutation.isPending || !selectedAddress.trim();
 
-  const handleOpenHomeDelivery = () => {
-    navigation.navigate('GiftOrderDeliveryAddress', {
+  const handleOpenDeliveryAddress = () => {
+    const parentNavigation = navigation.getParent?.() ?? navigation;
+
+    parentNavigation.navigate('DeliveryAddressScreen', {
+      flow: 'giftOrder',
       orderId,
       initialForm: route.params?.deliveryForm,
     });
   };
 
-  const handleOpenPickupLocation = () => {
-    navigation.navigate('GiftOrderPickupLocation', {
-      orderId,
-      initialForm: route.params?.pickupForm,
-    });
-  };
-
   const handleAcceptOrder = async () => {
     if (!selectedAddress.trim()) {
-      toast.error('Choose a delivery option first');
+      toast.error('Choose a delivery location first');
       return;
     }
 
@@ -208,24 +168,19 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
                 className="mb-4 text-center text-[16px] font-semibold"
                 style={{ color: GIFT_TEXT }}
               >
-                Choose how you would like to receive it
+                Choose where you would like it delivered
               </Text>
 
-              <View>
-                <DeliveryOption
-                  label="Home Delivery"
-                  selected={selectedDelivery === 'home'}
-                  onPress={handleOpenHomeDelivery}
-                />
-
-                <View className="h-8" />
-
-                <DeliveryOption
-                  label="Pickup from drop location"
-                  selected={selectedDelivery === 'pickup'}
-                  onPress={handleOpenPickupLocation}
-                />
-              </View>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleOpenDeliveryAddress}
+                className="rounded-[10px] border px-4 py-4"
+                style={{ borderColor: GIFT_BORDER }}
+              >
+                <Text className="text-center text-[15px] font-medium" style={{ color: GIFT_TEXT }}>
+                  {selectedAddress ? 'Update delivery location' : 'Choose delivery location'}
+                </Text>
+              </TouchableOpacity>
 
               {selectedAddress ? (
                 <View
@@ -236,7 +191,7 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
                     className="text-[12px] font-semibold uppercase text-[#6B624A]"
                     style={{ letterSpacing: 0.8 }}
                   >
-                    {selectedDelivery === 'pickup' ? 'Pickup location' : 'Delivery address'}
+                    Delivery address
                   </Text>
                   <Text className="mt-2 text-[14px] leading-5" style={{ color: GIFT_TEXT }}>
                     {selectedAddress}

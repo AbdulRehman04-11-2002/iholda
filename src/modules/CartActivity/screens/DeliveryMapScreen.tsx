@@ -18,6 +18,30 @@ import Screen from '../../../components/Screen';
 
 type RouteParams = {
   coords?: { latitude: number; longitude: number };
+  flow?: 'giftOrder';
+  orderId?: string;
+  initialForm?: {
+    addressLine1?: string;
+    addressLine2?: string;
+    postalCode?: string;
+    city?: string;
+    phoneNumber?: string;
+    isDefault?: boolean;
+    resolvedAddress?: string;
+    mapSelection?: {
+      coords?: { latitude: number; longitude: number };
+      formattedAddress?: string;
+    };
+    selectionType?: 'address' | 'pickup';
+    selectedPickupLocation?: {
+      id: number;
+      name: string;
+      type: string;
+      location: string;
+      hours: string;
+      image: string;
+    } | null;
+  };
 };
 
 type PlacePrediction = {
@@ -37,6 +61,34 @@ const DEFAULT_REGION: Region = {
 };
 const REGION_DELTA = 0.05;
 
+const getAddressComponent = (components: any[], types: string[]) =>
+  components.find((component: any) => types.every(type => component.types?.includes(type)));
+
+const buildGiftOrderAddressForm = (result: any) => {
+  const addressComponents = Array.isArray(result?.address_components) ? result.address_components : [];
+  const streetNumber = getAddressComponent(addressComponents, ['street_number'])?.long_name ?? '';
+  const route = getAddressComponent(addressComponents, ['route'])?.long_name ?? '';
+  const neighborhood =
+    getAddressComponent(addressComponents, ['sublocality'])?.long_name ??
+    getAddressComponent(addressComponents, ['neighborhood'])?.long_name ??
+    '';
+  const city =
+    getAddressComponent(addressComponents, ['locality'])?.long_name ??
+    getAddressComponent(addressComponents, ['administrative_area_level_2'])?.long_name ??
+    getAddressComponent(addressComponents, ['administrative_area_level_1'])?.long_name ??
+    '';
+  const postalCode = getAddressComponent(addressComponents, ['postal_code'])?.long_name ?? '';
+  const addressLine1 = [streetNumber, route].filter(Boolean).join(' ').trim();
+
+  return {
+    addressLine1: addressLine1 || result?.formatted_address || '',
+    postalCode,
+    city,
+    resolvedAddress: result?.formatted_address || '',
+    addressLine2: neighborhood,
+  };
+};
+
 const DeliveryMapScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -52,6 +104,14 @@ const DeliveryMapScreen = () => {
   const [predictions, setPredictions] = useState<PlacePrediction[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [region, setRegion] = useState<Region | null>(null);
+  const [resolvedAddress, setResolvedAddress] = useState<{
+    addressLine1: string;
+    addressLine2: string;
+    postalCode: string;
+    city: string;
+    resolvedAddress: string;
+  } | null>(null);
+  const [isResolvingAddress, setIsResolvingAddress] = useState(false);
 
   useEffect(() => {
     if (coords) return;
@@ -97,6 +157,51 @@ const DeliveryMapScreen = () => {
         longitudeDelta: REGION_DELTA,
       };
     });
+  }, [coords]);
+
+  useEffect(() => {
+    if (!coords) return;
+
+    let cancelled = false;
+    const resolveAddress = async () => {
+      setIsResolvingAddress(true);
+
+      try {
+        const response = await fetch(
+          `https://maps.googleapis.com/maps/api/geocode/json?latlng=${coords.latitude},${coords.longitude}&key=${GOOGLE_API_KEY}`
+        );
+        const data = await response.json();
+        const firstResult = data?.results?.[0];
+
+        if (cancelled) return;
+
+        if (data?.status === 'OK' && firstResult) {
+          const nextAddress = buildGiftOrderAddressForm(firstResult);
+          setResolvedAddress(nextAddress);
+          if (nextAddress.resolvedAddress) {
+            skipNextAutocompleteRef.current = true;
+            setSearch(nextAddress.resolvedAddress);
+          }
+          return;
+        }
+
+        setResolvedAddress(null);
+      } catch (error) {
+        if (!cancelled) {
+          setResolvedAddress(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsResolvingAddress(false);
+        }
+      }
+    };
+
+    void resolveAddress();
+
+    return () => {
+      cancelled = true;
+    };
   }, [coords]);
 
   useEffect(() => {
@@ -226,7 +331,35 @@ const DeliveryMapScreen = () => {
     }
   };
 
+  const handleUseLocation = () => {
+    if (!coords || !resolvedAddress) {
+      return;
+    }
+
+    navigation.replace('DeliveryAddressScreen' as never, {
+      flow: params?.flow,
+      orderId: params?.orderId,
+      initialForm: {
+        ...params.initialForm,
+        addressLine1: resolvedAddress.addressLine1,
+        addressLine2: resolvedAddress.addressLine2,
+        postalCode: resolvedAddress.postalCode,
+        city: resolvedAddress.city,
+        resolvedAddress: resolvedAddress.resolvedAddress,
+        mapSelection: {
+          coords,
+          formattedAddress: resolvedAddress.resolvedAddress,
+        },
+        selectionType: 'address',
+        selectedPickupLocation: null,
+      },
+    } as never);
+  };
+
   const showLoader = isLocating && !coords;
+  const selectedAddressLabel =
+    resolvedAddress?.resolvedAddress || params?.initialForm?.resolvedAddress || '';
+  const isUseLocationDisabled = !coords || isResolvingAddress || !resolvedAddress?.resolvedAddress;
 
   return (
     <Screen background="white" statusBarStyle="dark-content">
@@ -321,6 +454,31 @@ const DeliveryMapScreen = () => {
             </View>
           </View>
         ) : null}
+
+        <View className="absolute bottom-0 left-0 right-0 px-4 pb-6">
+          <View className="rounded-[20px] px-4 pb-4 pt-4" style={styles.overlaySurface}>
+            <Text className="text-[15px] font-semibold text-black">Selected delivery location</Text>
+            <Text className="mt-2 text-[13px] leading-5 text-[#5D5D5D]">
+              {selectedAddressLabel || 'Tap on the map or search to choose a delivery location.'}
+            </Text>
+            {isResolvingAddress ? (
+              <View className="mt-3 flex-row items-center">
+                <ActivityIndicator size="small" color="#555" />
+                <Text className="ml-2 text-[13px] text-[#6A6A6A]">Preparing address details...</Text>
+              </View>
+            ) : null}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleUseLocation}
+              disabled={isUseLocationDisabled}
+              className={`mt-4 rounded-full py-4 ${isUseLocationDisabled ? 'bg-[#A6A6A6]' : 'bg-black'}`}
+            >
+              <Text className="text-center text-[15px] font-semibold text-white">
+                Use this location
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </View>
     </Screen>
   );

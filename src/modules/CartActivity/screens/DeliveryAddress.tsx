@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import Info from 'react-native-vector-icons/Feather';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import Geolocation from 'react-native-geolocation-service';
 import { useDeliveryAddress } from '../hooks/useDeliveryAddress';
 import type { Address, PickupLocation } from '../../../store/shopping/checkoutslice';
@@ -20,15 +20,37 @@ import { locationPermission } from '../../../utils/permissions';
 import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
+type DeliveryAddressForm = {
+  addressLine1?: string;
+  addressLine2?: string;
+  postalCode?: string;
+  city?: string;
+  phoneNumber?: string;
+  isDefault?: boolean;
+  resolvedAddress?: string;
+  mapSelection?: {
+    coords?: { latitude: number; longitude: number };
+    formattedAddress?: string;
+  };
+  selectionType?: 'address' | 'pickup';
+  selectedPickupLocation?: PickupLocation | null;
+};
+
+type DeliveryAddressRouteParams = {
+  flow?: 'giftOrder';
+  orderId?: string;
+  initialForm?: DeliveryAddressForm;
+};
+
 const DeliveryAddressScreen = () => {
   const navigation = useNavigation();
-  const { 
-    delivery, 
-    selectAddress,
-    selectPickupLocation,
-    saveNewAddress
-  } = useDeliveryAddress();
-  
+  const route = useRoute();
+  const routeParams = (route.params as DeliveryAddressRouteParams | undefined) ?? undefined;
+  const isGiftOrderFlow = routeParams?.flow === 'giftOrder';
+  const giftOrderId = routeParams?.orderId;
+  const initialForm = routeParams?.initialForm;
+  const { delivery, selectAddress, selectPickupLocation, saveNewAddress } = useDeliveryAddress();
+
   // Form state
   const [addressLine1, setAddressLine1] = useState('');
   const [addressLine2, setAddressLine2] = useState('');
@@ -39,15 +61,10 @@ const DeliveryAddressScreen = () => {
 
   // Inline validation errors (keyed by field name)
   const [errors, setErrors] = useState<Record<string, string>>({});
-  
+
   // Selection state
-  const [selectedOption, setSelectedOption] = useState<string | null>(
-    delivery.type === 'address' ? 'address' : 
-    delivery.type === 'pickup' ? `pickup-${delivery.selectedPickupId}` : null
-  );
-  const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(
-    delivery.type === 'pickup' ? delivery.pickupDetails ?? null : null
-  );
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [selectedPickupLocation, setSelectedPickupLocation] = useState<PickupLocation | null>(null);
 
   // User location for nearby restaurants
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
@@ -56,15 +73,15 @@ const DeliveryAddressScreen = () => {
     let cancelled = false;
     const getLocation = () =>
       new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
-        Geolocation.getCurrentPosition(
-          (position) => resolve(position.coords),
-          reject,
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
-        );
+        Geolocation.getCurrentPosition(position => resolve(position.coords), reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+        });
       });
     locationPermission()
       .then(() => getLocation())
-      .then((c) => {
+      .then(c => {
         if (!cancelled) setCoords(c);
       })
       .catch(() => {});
@@ -87,13 +104,11 @@ const DeliveryAddressScreen = () => {
         typeof shop?.coverImage === 'string'
           ? shop.coverImage
           : Array.isArray(shop?.photos) && typeof shop.photos[0] === 'string'
-            ? shop.photos[0]
-            : 'https://via.placeholder.com/150';
+          ? shop.photos[0]
+          : 'https://via.placeholder.com/150';
       const opening = shop?.opening;
       const hours =
-        opening && typeof opening.to === 'string'
-          ? `Open • Closes ${opening.to}`
-          : 'Open';
+        opening && typeof opening.to === 'string' ? `Open • Closes ${opening.to}` : 'Open';
       return {
         id: index,
         name: shop?.name ?? 'Restaurant',
@@ -105,8 +120,23 @@ const DeliveryAddressScreen = () => {
     });
   }, [rawShops]);
 
-  // Pre-fill form with existing address if editing (no default phone number)
   useEffect(() => {
+    if (initialForm) {
+      setAddressLine1(initialForm?.addressLine1 ?? '');
+      setAddressLine2(initialForm?.addressLine2 ?? '');
+      setCity(initialForm?.city ?? '');
+      setPostalCode(initialForm?.postalCode ?? '');
+      setPhoneNumber(initialForm?.phoneNumber ?? '');
+      setIsDefault(initialForm?.isDefault ?? false);
+      setSelectedPickupLocation(initialForm?.selectedPickupLocation ?? null);
+      setSelectedOption(
+        initialForm?.selectionType === 'pickup' && initialForm?.selectedPickupLocation
+          ? `pickup-${initialForm.selectedPickupLocation.id}`
+          : 'address'
+      );
+      return;
+    }
+
     if (delivery.type === 'address' && delivery.addressDetails) {
       const details = delivery.addressDetails;
       setAddressLine1(details.addressLine1 || '');
@@ -115,8 +145,22 @@ const DeliveryAddressScreen = () => {
       setPostalCode(details.postalCode || '');
       setPhoneNumber(details.phoneNumber || '');
       setIsDefault(details.isDefault || false);
+      setSelectedOption('address');
+      setSelectedPickupLocation(null);
+      return;
     }
-  }, [delivery]);
+
+    if (delivery.type === 'pickup') {
+      setSelectedPickupLocation(delivery.pickupDetails ?? null);
+      setSelectedOption(
+        delivery.selectedPickupId !== undefined ? `pickup-${delivery.selectedPickupId}` : null
+      );
+      return;
+    }
+
+    setSelectedOption(null);
+    setSelectedPickupLocation(null);
+  }, [delivery, initialForm, isGiftOrderFlow]);
 
   const clearFieldError = (field: string) => {
     setErrors(prev => {
@@ -157,7 +201,6 @@ const DeliveryAddressScreen = () => {
 
   const handleConfirm = () => {
     if (selectedOption?.startsWith('pickup-')) {
-      // If pickup location is selected
       const locationId = parseInt(selectedOption.split('-')[1]);
       const location =
         selectedPickupLocation?.id === locationId
@@ -165,13 +208,69 @@ const DeliveryAddressScreen = () => {
           : pickupLocations.find(loc => loc.id === locationId);
 
       if (location) {
+        if (isGiftOrderFlow && giftOrderId) {
+          const deliveryAddress = `Pickup: ${location.name}, ${location.location}`;
+
+          navigation.navigate('MomentsStackNav' as never, {
+            screen: 'GiftOrderDetails',
+            params: {
+              orderId: giftOrderId,
+              deliveryAddress,
+              deliveryForm: {
+                addressLine1,
+                addressLine2,
+                city,
+                postalCode,
+                phoneNumber,
+                isDefault,
+                resolvedAddress: initialForm?.resolvedAddress,
+                mapSelection: initialForm?.mapSelection,
+                selectionType: 'pickup',
+                selectedPickupLocation: location,
+              },
+            },
+          } as never);
+          return;
+        }
+
         selectPickupLocation(location);
       } else {
         toast.error('Selected pickup location is no longer available');
       }
     } else {
-      // No pickup selected -> use manual address form.
       if (validateForm()) {
+        if (isGiftOrderFlow && giftOrderId) {
+          const deliveryAddress = [
+            addressLine1.trim(),
+            addressLine2.trim(),
+            postalCode.trim(),
+            city.trim(),
+          ]
+            .filter(Boolean)
+            .join(', ');
+
+          navigation.navigate('MomentsStackNav' as never, {
+            screen: 'GiftOrderDetails',
+            params: {
+              orderId: giftOrderId,
+              deliveryAddress,
+              deliveryForm: {
+                addressLine1,
+                addressLine2,
+                city,
+                postalCode,
+                phoneNumber,
+                isDefault,
+                resolvedAddress: initialForm?.resolvedAddress,
+                mapSelection: initialForm?.mapSelection,
+                selectionType: 'address',
+                selectedPickupLocation: null,
+              },
+            },
+          } as never);
+          return;
+        }
+
         const newAddress = saveNewAddress({
           addressLine1,
           addressLine2,
@@ -202,7 +301,9 @@ const DeliveryAddressScreen = () => {
           <Text className="font-medium">{address.label || 'Address'}</Text>
           <Text className="text-gray-600">{address.addressLine1}</Text>
           {address.addressLine2 && <Text className="text-gray-600">{address.addressLine2}</Text>}
-          <Text className="text-gray-600">{address.city}, {address.postalCode}</Text>
+          <Text className="text-gray-600">
+            {address.city}, {address.postalCode}
+          </Text>
           <Text className="text-gray-600">{address.phoneNumber}</Text>
         </View>
         <View className="justify-center">
@@ -215,6 +316,26 @@ const DeliveryAddressScreen = () => {
       </View>
     </TouchableOpacity>
   );
+
+  const handleOpenMap = () => {
+    navigation.navigate('DeliveryMapScreen' as never, {
+      coords: initialForm?.mapSelection?.coords ?? coords,
+      flow: isGiftOrderFlow ? 'giftOrder' : undefined,
+      orderId: giftOrderId,
+      initialForm: {
+        addressLine1,
+        addressLine2,
+        city,
+        postalCode,
+        phoneNumber,
+        isDefault,
+        resolvedAddress: initialForm?.resolvedAddress,
+        mapSelection: initialForm?.mapSelection,
+        selectionType: 'address',
+        selectedPickupLocation: null,
+      },
+    } as never);
+  };
 
   return (
     <Screen background="white" statusBarStyle="dark-content">
@@ -239,7 +360,9 @@ const DeliveryAddressScreen = () => {
               <Text className="mb-1 text-sm font-medium">Address line 1</Text>
               <TextInput
                 placeholderTextColor={'gray'}
-                className={`border rounded-md p-3 text-base text-black ${errors.addressLine1 ? 'border-red-500' : 'border-gray-300'}`}
+                className={`border rounded-md p-3 text-base text-black ${
+                  errors.addressLine1 ? 'border-red-500' : 'border-gray-300'
+                }`}
                 value={addressLine1}
                 onChangeText={t => {
                   setAddressLine1(t);
@@ -252,50 +375,65 @@ const DeliveryAddressScreen = () => {
               ) : null}
             </View>
 
-          <View className="mb-3">
-            <Text className="mb-1 text-sm font-medium">Postal code</Text>
-            <TextInput
-              placeholderTextColor={'gray'}
-              className={`border rounded-md p-3 text-base text-black ${errors.postalCode ? 'border-red-500' : 'border-gray-300'}`}
-              placeholder="Postal code"
-              value={postalCode}
-              onChangeText={(t) => { setPostalCode(t); clearFieldError('postalCode'); }}
-            />
-            {errors.postalCode ? (
-              <Text className="mt-1 text-sm text-red-500">{errors.postalCode}</Text>
-            ) : null}
-          </View>
+            <View className="mb-3">
+              <Text className="mb-1 text-sm font-medium">Postal code</Text>
+              <TextInput
+                placeholderTextColor={'gray'}
+                className={`border rounded-md p-3 text-base text-black ${
+                  errors.postalCode ? 'border-red-500' : 'border-gray-300'
+                }`}
+                placeholder="Postal code"
+                value={postalCode}
+                onChangeText={t => {
+                  setPostalCode(t);
+                  clearFieldError('postalCode');
+                }}
+              />
+              {errors.postalCode ? (
+                <Text className="mt-1 text-sm text-red-500">{errors.postalCode}</Text>
+              ) : null}
+            </View>
 
-          <View className="mb-3">
-            <Text className="mb-1 text-sm font-medium">Town/City</Text>
-            <TextInput
-              placeholderTextColor={'gray'}
-              className={`border rounded-md p-3 text-base text-black ${errors.city ? 'border-red-500' : 'border-gray-300'}`}
-              placeholder="Town or city"
-              value={city}
-              onChangeText={(t) => { setCity(t); clearFieldError('city'); }}
-            />
-            {errors.city ? (
-              <Text className="mt-1 text-sm text-red-500">{errors.city}</Text>
-            ) : null}
-          </View>
+            <View className="mb-3">
+              <Text className="mb-1 text-sm font-medium">Town/City</Text>
+              <TextInput
+                placeholderTextColor={'gray'}
+                className={`border rounded-md p-3 text-base text-black ${
+                  errors.city ? 'border-red-500' : 'border-gray-300'
+                }`}
+                placeholder="Town or city"
+                value={city}
+                onChangeText={t => {
+                  setCity(t);
+                  clearFieldError('city');
+                }}
+              />
+              {errors.city ? (
+                <Text className="mt-1 text-sm text-red-500">{errors.city}</Text>
+              ) : null}
+            </View>
 
-          <View className="mb-3">
-            <Text className="mb-1 text-sm font-medium">Confirm phone number</Text>
-            <TextInput
-              placeholderTextColor={'gray'}
-              className={`border rounded-md p-3 text-base text-black ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`}
-              value={phoneNumber}
-              onChangeText={(t) => { setPhoneNumber(t); clearFieldError('phoneNumber'); }}
-              placeholder="e.g. +44 7700 900000"
-              keyboardType="phone-pad"
-            />
-            {errors.phoneNumber ? (
-              <Text className="mt-1 text-sm text-red-500">{errors.phoneNumber}</Text>
-            ) : null}
-          </View>
-          
-          {/* <View className="mb-6 flex-row items-center">
+            <View className="mb-3">
+              <Text className="mb-1 text-sm font-medium">Confirm phone number</Text>
+              <TextInput
+                placeholderTextColor={'gray'}
+                className={`border rounded-md p-3 text-base text-black ${
+                  errors.phoneNumber ? 'border-red-500' : 'border-gray-300'
+                }`}
+                value={phoneNumber}
+                onChangeText={t => {
+                  setPhoneNumber(t);
+                  clearFieldError('phoneNumber');
+                }}
+                placeholder="e.g. +44 7700 900000"
+                keyboardType="phone-pad"
+              />
+              {errors.phoneNumber ? (
+                <Text className="mt-1 text-sm text-red-500">{errors.phoneNumber}</Text>
+              ) : null}
+            </View>
+
+            {/* <View className="mb-6 flex-row items-center">
             <TouchableOpacity 
               onPress={() => setIsDefault(!isDefault)}
               className="flex-row items-center"
@@ -306,100 +444,99 @@ const DeliveryAddressScreen = () => {
               <Text>Set as default address</Text>
             </TouchableOpacity>
           </View> */}
-          
-          <View className="items-center mb-4">
-            <Text className="text-lg font-medium">Or</Text>
-          </View>
-          
-          <View className="mb-2 flex-row justify-between items-center">
-            <Text className="text-sm text-gray-500">Select a Pickup location</Text>
-            <View className="flex-row items-center">
-              <TouchableOpacity
-                className="mr-1"
-                onPress={() => navigation.navigate('DeliveryMapScreen', { coords })}
-              >
-                <Text className="text-blue-500">view map</Text>
-              </TouchableOpacity>
-              <Info size={16} name='info' />
-            </View>
-          </View>
 
-          {nearbyQuery.isLoading || nearbyQuery.isFetching ? (
-            <View className="flex-row mb-6 items-center justify-center py-8">
-              <ActivityIndicator size="small" />
-              <Text className="ml-2 text-gray-500">Loading nearby restaurants...</Text>
+            <View className="items-center mb-4">
+              <Text className="text-lg font-medium">Or</Text>
             </View>
-          ) : pickupLocations.length === 0 ? (
-            <View className="mb-6 py-6">
-              <Text className="text-sm text-gray-500 text-center">
-                No nearby pickup locations found. Enter an address above or enable location to see options.
-              </Text>
+
+            <View className="mb-2 flex-row justify-between items-center">
+              <Text className="text-sm text-gray-500">Select a Pickup location</Text>
+              <View className="flex-row items-center">
+                <TouchableOpacity
+                  className="mr-1"
+                  onPress={handleOpenMap}
+                >
+                  <Text className="text-blue-500">view map</Text>
+                </TouchableOpacity>
+                <Info size={16} name="info" />
+              </View>
             </View>
-          ) : (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 24 }}
-              className="mb-6"
-            >
-              {pickupLocations.map((location) => {
-                const isSelected = selectedOption === `pickup-${location.id}`;
-                return (
-                  <TouchableOpacity
-                    key={location.id}
-                    className="w-[180px] mr-3 border border-gray-200 rounded-lg overflow-hidden bg-white"
-                    activeOpacity={0.8}
-                    onPress={() => {
-                      const optionId = `pickup-${location.id}`;
-                      setSelectedOption(prev => {
-                        if (prev === optionId) {
-                          setSelectedPickupLocation(null);
-                          return null;
-                        }
-                        setSelectedPickupLocation(location);
-                        return optionId;
-                      });
-                    }}
-                  >
-                    <View className="relative w-[180px] h-32">
-                      <Image
-                        source={{ uri: location.image }}
-                        className="w-[180px] h-32 bg-gray-100"
-                        resizeMode="cover"
-                      />
-                      <View className="absolute right-2 top-2 w-6 h-6 justify-center items-center">
-                        <View
-                          className={`w-6 h-6 rounded-full border-2 justify-center items-center ${
-                            isSelected
-                              ? 'bg-black border-black'
-                              : 'bg-white border-gray-400'
-                          }`}
-                        >
-                          {isSelected ? (
-                            <View className="w-2.5 h-2.5 rounded-full bg-white" />
-                          ) : null}
+
+            {nearbyQuery.isLoading || nearbyQuery.isFetching ? (
+              <View className="flex-row mb-6 items-center justify-center py-8">
+                <ActivityIndicator size="small" />
+                <Text className="ml-2 text-gray-500">Loading nearby restaurants...</Text>
+              </View>
+            ) : pickupLocations.length === 0 ? (
+              <View className="mb-6 py-6">
+                <Text className="text-sm text-gray-500 text-center">
+                  No nearby pickup locations found. Enter an address above or enable location to see
+                  options.
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 24 }}
+                className="mb-6"
+              >
+                {pickupLocations.map(location => {
+                  const isSelected = selectedOption === `pickup-${location.id}`;
+                  return (
+                    <TouchableOpacity
+                      key={location.id}
+                      className="w-[180px] mr-3 border border-gray-200 rounded-lg overflow-hidden bg-white"
+                      activeOpacity={0.8}
+                      onPress={() => {
+                        const optionId = `pickup-${location.id}`;
+                        setSelectedOption(prev => {
+                          if (prev === optionId) {
+                            setSelectedPickupLocation(null);
+                            return null;
+                          }
+                          setSelectedPickupLocation(location);
+                          return optionId;
+                        });
+                      }}
+                    >
+                      <View className="relative w-[180px] h-32">
+                        <Image
+                          source={{ uri: location.image }}
+                          className="w-[180px] h-32 bg-gray-100"
+                          resizeMode="cover"
+                        />
+                        <View className="absolute right-2 top-2 w-6 h-6 justify-center items-center">
+                          <View
+                            className={`w-6 h-6 rounded-full border-2 justify-center items-center ${
+                              isSelected ? 'bg-black border-black' : 'bg-white border-gray-400'
+                            }`}
+                          >
+                            {isSelected ? (
+                              <View className="w-2.5 h-2.5 rounded-full bg-white" />
+                            ) : null}
+                          </View>
                         </View>
                       </View>
-                    </View>
-                    <View className="p-2">
-                      <Text className="text-sm font-semibold text-black mb-0.5" numberOfLines={1}>
-                        {location.name}
-                      </Text>
-                      <Text className="text-xs text-gray-500 mb-0.5" numberOfLines={1}>
-                        Type • {location.type}
-                      </Text>
-                      <Text className="text-xs text-gray-500 mb-0.5" numberOfLines={1}>
-                        Location • {location.location || '—'}
-                      </Text>
-                      <Text className="text-xs text-green-600 mt-0.5" numberOfLines={1}>
-                        {location.hours}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          )}
+                      <View className="p-2">
+                        <Text className="text-sm font-semibold text-black mb-0.5" numberOfLines={1}>
+                          {location.name}
+                        </Text>
+                        <Text className="text-xs text-gray-500 mb-0.5" numberOfLines={1}>
+                          Type • {location.type}
+                        </Text>
+                        <Text className="text-xs text-gray-500 mb-0.5" numberOfLines={1}>
+                          Location • {location.location || '—'}
+                        </Text>
+                        <Text className="text-xs text-green-600 mt-0.5" numberOfLines={1}>
+                          {location.hours}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            )}
           </View>
         </KeyboardAwareScrollView>
 

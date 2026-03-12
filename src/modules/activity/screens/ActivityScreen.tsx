@@ -10,6 +10,7 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Header from '../../../components/Header/Header';
 import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
+import OrderActivity from '../components/OrderActivity';
 import SharedMomentActivity from '../components/SharedMomentActivity';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -39,8 +40,11 @@ import { useNotificationsInfiniteQuery } from '../../../services/notifications/n
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
 import { SOCKET_EVENTS } from '../../../services/socket/events';
 import Screen from '../../../components/Screen';
-import { getOrderDetailsRouteName, isGiftOrder } from '../../../utils/order';
-import { ReferralGiftIcon } from '../../../../assets/referralGift';
+import {
+  getOrderDetailsRouteName,
+  isWishOrder,
+  usesGiftOrderDetailsScreen,
+} from '../../../utils/order';
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
@@ -646,6 +650,7 @@ const Orders = () => {
   const navigation: any = useNavigation();
   const [selectedDate, setSelectedDate] = useState('');
   const [calendarVisible, setCalendarVisible] = useState(false);
+  const currentUserId = useSelector((state: any) => state.user?.user?._id ?? state.user?._id);
 
   const { data: orderResponse, isLoading, isRefetching, refetch } = useUserOrdersQuery();
 
@@ -726,102 +731,104 @@ const Orders = () => {
     }
 
     navigation.navigate('MomentsStackNav', {
-      screen: getOrderDetailsRouteName(order),
+      screen: usesGiftOrderDetailsScreen(order)
+        ? 'GiftOrderDetails'
+        : getOrderDetailsRouteName(order),
       params: { orderId: order._id },
     });
   };
 
-  const getOrderIcon = orderType => {
-    switch (orderType) {
-      case 'Gift Order':
-        return (
-          <View className="bg-[#333333] rounded-full w-10 h-10 justify-center items-center content-center">
-            <ReferralGiftIcon widthAndHeight={20} />
-          </View>
-        );
-      case 'Wish Granted':
-        return (
-          <View className="bg-[#FFC107] rounded-full w-10 h-10 justify-center items-center content-center">
-            <Icons.StarIcon color="#FFFFFF" size={20} />
-          </View>
-        );
-      case 'Join2Save':
-        return (
-          <View className="bg-[#9C27B0] rounded-full w-10 h-10 justify-center items-center content-center">
-            <Text className="text-white text-28 font-bold">J</Text>
-          </View>
-        );
-      default:
-        return (
-          <View className="bg-[#30C04F] rounded-full w-10 h-10 justify-center items-center content-center">
-            <Text className="text-white text-28 font-bold">D</Text>
-          </View>
-        );
+  const getOrderParticipantLabel = order => {
+    const merchant = order?.merchant;
+
+    if (merchant && typeof merchant === 'object') {
+      if (typeof merchant.userName === 'string' && merchant.userName.trim()) {
+        const normalized = merchant.userName.trim().replace(/^@+/, '');
+        return `@${normalized}`;
+      }
+
+      if (typeof merchant.businessName === 'string' && merchant.businessName.trim()) {
+        return merchant.businessName.trim();
+      }
+
+      if (typeof merchant.name === 'string' && merchant.name.trim()) {
+        return merchant.name.trim();
+      }
     }
+
+    if (typeof merchant === 'string' && merchant.trim() && !/^[a-f0-9]{24}$/i.test(merchant)) {
+      const normalized = merchant.trim().replace(/^@+/, '');
+      return `@${normalized}`;
+    }
+
+    return 'Someone';
   };
 
-  const getOrderTypeFromStatus = order => {
-    if (isGiftOrder(order)) {
-      return 'Gift Order';
-    } else if (order.orderStatus === 'Wish Granted') {
-      return 'Wish Granted';
-    } else if (order.orderType === 'join2save') {
-      return 'Join2Save';
-    } else {
-      return 'Regular Order';
+  const getGiftFlowNotificationContent = order => {
+    const participantLabel = getOrderParticipantLabel(order);
+    const isReceiver = Boolean(currentUserId && order?.deliveredTo === currentUserId);
+
+    if (isWishOrder(order)) {
+      return {
+        variant: 'wish' as const,
+        title: 'Wish Granted 🥳',
+        subTitle: isReceiver ? `${participantLabel} granted your wish` : 'You granted a wish',
+      };
     }
+
+    return {
+      variant: 'gift' as const,
+      title: 'Gift Order 🎁',
+      subTitle: isReceiver ? `${participantLabel} sent you a delivery` : 'You sent a delivery',
+    };
+  };
+
+  const getDefaultOrderTitle = order =>
+    `Order #${
+      order?.orderNumber != null
+        ? String(order.orderNumber).padStart(4, '0')
+        : order?._id?.slice(-6) ?? '—'
+    }`;
+
+  const getDefaultOrderSubtitle = order =>
+    `${order?.orderStatus ?? 'Your order has been placed'}${
+      order?.items?.length
+        ? ` · ${order.items.length} item${order.items.length !== 1 ? 's' : ''}`
+        : ''
+    }`;
+
+  const getOrderNotificationContent = order => {
+    if (usesGiftOrderDetailsScreen(order)) {
+      return getGiftFlowNotificationContent(order);
+    }
+
+    if (order?.orderType === 'join2save') {
+      return {
+        variant: 'join2save' as const,
+        title: 'Join2Save',
+        subTitle: getDefaultOrderSubtitle(order),
+      };
+    }
+
+    return {
+      variant: 'regular' as const,
+      title: getDefaultOrderTitle(order),
+      subTitle: getDefaultOrderSubtitle(order),
+    };
   };
 
   const renderItem = ({ item }) => {
-    const orderType = getOrderTypeFromStatus(item);
     const timeAgo = getTimeDifference(item.createdAt);
+    const notificationContent = getOrderNotificationContent(item);
 
     return (
-      <TouchableOpacity
+      <OrderActivity
+        title={notificationContent.title}
+        subTitle={notificationContent.subTitle}
+        time={timeAgo}
+        variant={notificationContent.variant}
         onPress={() => handleViewPress(item)}
-        className="flex-row items-center py-2 my-3"
-      >
-        {/* LEFT: allow shrinking + truncate */}
-        <View className="flex-row items-center flex-1 min-w-0">
-          {getOrderIcon(orderType)}
-
-          <View className="ml-2 flex-1 min-w-0">
-            <Text
-              className="text-[#5d5d5d] text-20 font-semibold"
-              numberOfLines={1}
-              ellipsizeMode="tail"
-            >
-              {orderType === 'Gift Order'
-                ? 'Gift Order 🎁'
-                : orderType === 'Wish Granted'
-                ? 'Wish Granted ⭐'
-                : orderType === 'Join2Save'
-                ? 'Join2Save'
-                : `Order #${
-                    item.orderNumber != null
-                      ? String(item.orderNumber).padStart(4, '0')
-                      : item._id?.slice(-6) ?? '—'
-                  }`}
-            </Text>
-
-            <Text className="text-[#5d5d5d] text-10" numberOfLines={1} ellipsizeMode="tail">
-              {item.orderStatus ?? 'Your order has been placed'}
-              {item.items?.length
-                ? ` · ${item.items.length} item${item.items.length !== 1 ? 's' : ''}`
-                : ''}
-              <Text className="text-[#FD0000]"> {timeAgo}</Text>
-            </Text>
-          </View>
-        </View>
-        <View className="ml-3 shrink-0">
-          <TouchableOpacity
-            onPress={() => handleViewPress(item)}
-            className="bg-[#30C04F] px-6 py-2 rounded"
-          >
-            <Text className="text-white">View</Text>
-          </TouchableOpacity>
-        </View>
-      </TouchableOpacity>
+      />
     );
   };
 
@@ -839,7 +846,7 @@ const Orders = () => {
   };
 
   return (
-    <View>
+    <View className="flex-1 bg-white px-4">
       <View className="flex-row justify-between items-center content-center my-3">
         <Text className="mt-2">{formatDate()}</Text>
         <TouchableOpacity

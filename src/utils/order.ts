@@ -4,12 +4,17 @@ type OrderLike = Partial<Pick<Order, 'orderStatus' | 'orderType'>> | null | unde
 
 const normalizeOrderValue = (value?: string | null) => value?.trim().toLowerCase() ?? '';
 
+export const isWishOrder = (order: OrderLike) => normalizeOrderValue(order?.orderType) === 'wish';
+
 export const isGiftOrder = (order: OrderLike) => {
   const normalizedStatus = normalizeOrderValue(order?.orderStatus);
   const normalizedOrderType = normalizeOrderValue(order?.orderType);
 
   return normalizedStatus === 'gift-order' || normalizedOrderType === 'gift';
 };
+
+export const usesGiftOrderDetailsScreen = (order: OrderLike) =>
+  isWishOrder(order) || isGiftOrder(order);
 
 export const getOrderDetailsRouteName = (order: OrderLike) =>
   isGiftOrder(order) ? 'GiftOrderDetails' : 'OrderDetails';

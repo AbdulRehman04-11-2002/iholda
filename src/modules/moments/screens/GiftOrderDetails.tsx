@@ -11,7 +11,7 @@ import { cartKeys } from '../../../services/cart/cart.keys';
 import { useOrderDetailsQuery } from '../../../services/orders/orders.query';
 import { ordersKeys } from '../../../services/orders/orders.keys';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { isGiftOrder } from '../../../utils/order';
+import { isWishOrder, usesGiftOrderDetailsScreen } from '../../../utils/order';
 
 const GIFT_BACKGROUND = '#EFE7C5';
 const GIFT_BORDER = '#8D8A7A';
@@ -77,7 +77,7 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
   const routeDeliveryAddress = route.params?.deliveryAddress as string | undefined;
 
   React.useEffect(() => {
-    if (orderData && !isGiftOrder(orderData)) {
+    if (orderData && !usesGiftOrderDetailsScreen(orderData)) {
       navigation.replace('OrderDetails', { orderId });
     }
   }, [navigation, orderData, orderId]);
@@ -112,11 +112,13 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
     );
   }
 
-  if (!orderData || !isGiftOrder(orderData)) {
+  if (!orderData || !usesGiftOrderDetailsScreen(orderData)) {
     return null;
   }
 
-  const senderLabel = getMerchantLabel(orderData.merchant);
+  const isWishFlow = isWishOrder(orderData);
+  const senderLabel = getMerchantLabel(orderData.user);
+  const senderHandle = `@${resolveDisplayName(senderLabel)}`;
   const selectedDelivery =
     routeSelectedDelivery ?? getInitialDeliverySelection(orderData.deliveryAddress);
   const selectedAddress = routeDeliveryAddress ?? orderData.deliveryAddress ?? '';
@@ -157,12 +159,12 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
         queryClient.invalidateQueries({ queryKey: ordersKeys.detail(orderId) }),
       ]);
 
-      toast.success('Gift order accepted');
+      toast.success(isWishFlow ? 'Wish order accepted' : 'Gift order accepted');
     } catch (mutationError: any) {
       const errorMessage =
         mutationError?.response?.data?.message ||
         mutationError?.message ||
-        'Failed to accept gift order';
+        (isWishFlow ? 'Failed to accept wish order' : 'Failed to accept gift order');
       toast.error(errorMessage);
     }
   };
@@ -175,7 +177,9 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
             showBackIcon
             showBackText="Back"
             centerComponent={
-              <Text className="text-[16px] font-semibold text-black">Gift Order</Text>
+              <Text className="text-[16px] font-semibold text-black">
+                {isWishFlow ? 'Wish Granted' : 'Gift Order'}
+              </Text>
             }
           />
         </View>
@@ -194,7 +198,9 @@ const GiftOrderDetails = ({ navigation, route }: any) => {
               className="mt-2 px-4 text-center text-[14px] leading-5"
               style={{ color: GIFT_MUTED }}
             >
-              @{senderLabel} has ordered an item for you.
+              {isWishFlow
+                ? `${senderHandle} granted your wish.`
+                : `${senderHandle} has ordered an item for you.`}
             </Text>
 
             <View className="mt-16 w-full">

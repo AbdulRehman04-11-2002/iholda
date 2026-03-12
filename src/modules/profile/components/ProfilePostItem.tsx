@@ -15,9 +15,16 @@ type Props = {
   item: any;
   user: User | null;
   userName?: string;
+  wishlistOwnerProfile?: User | null;
 };
 
-const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
+type WishlistOwner = {
+  _id: string;
+  userName: string;
+  photo?: string | { mediaId: string; mediaType?: string } | null;
+};
+
+const ProfilePostItem = ({ user, item, activeIndex, userName, wishlistOwnerProfile }: Props) => {
   const navigation = useNavigation(); // Use navigation hook
   console.log('Rendering ProfilePostItem with item:', item, 'and activeIndex:', activeIndex);
   const firstImageValue = (imageField: any): string | undefined => {
@@ -48,6 +55,7 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
       item: data,
       initialVariant: data.variant,
       Wishlist: data.Wishlist,
+      wishlistOwner: data.wishlistOwner,
     });
   };
 
@@ -126,6 +134,18 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
 
                     const productVariant = item?.product;
                     const productDetails = productVariant?.product;
+                    const wishlistOwnerId =
+                      typeof item?.user === 'string'
+                        ? item.user
+                        : item?.user?._id ?? wishlistOwnerProfile?._id;
+                    const wishlistOwner: WishlistOwner | undefined =
+                      wishlistOwnerId && userName
+                        ? {
+                            _id: wishlistOwnerId,
+                            userName,
+                            photo: wishlistOwnerProfile?.photo ?? null,
+                          }
+                        : undefined;
 
                     console.log('Product Variant:', productVariant);
                     console.log('Product Details:', productDetails);
@@ -148,6 +168,7 @@ const ProfilePostItem = ({ user, item, activeIndex, userName }: Props) => {
                         stock: productVariant?.stock,
                       },
                       Wishlist: userName ? true : false,
+                      wishlistOwner,
                     });
                   }}
                   className="px-4 "

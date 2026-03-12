@@ -15,6 +15,7 @@ import Modal from 'react-native-modal';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Icon from 'react-native-vector-icons/Feather';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import Box from '../../../../assets/svg/box.svg';
 import Favourite from '../../../../assets/svg/Favourite';
 import TickCircle from '../../../../assets/svg/TickCircle.svg';
 import Join2SaveModal from '../../auth/screens/Join2SaveModal';
@@ -51,6 +52,7 @@ import { productsKeys } from '../../../services/products/products.keys';
 import { profileKeys } from '../../../services/profile/profile.keys';
 import CartBagIcon from '../../../components/CartBagIcon';
 import Entypo from 'react-native-vector-icons/Entypo';
+import { getImageLink } from '../../moments/helpers/imageHelpers';
 
 interface Variant {
   _id: string;
@@ -69,6 +71,12 @@ interface ProductDetail {
   _id: string;
 }
 
+type WishlistOwnerRouteParam = {
+  _id?: string;
+  userName?: string;
+  photo?: string | { mediaId: string; mediaType?: string } | null;
+};
+
 const clampQuantity = (quantity: number, maxQuantity: number) => {
   if (maxQuantity <= 0) return 0;
   return Math.min(Math.max(quantity, 1), maxQuantity);
@@ -82,6 +90,19 @@ const getMeasurementLabel = (size?: string | number | null) => {
 const getColorLabel = (color?: string | null) => {
   const normalizedColor = String(color ?? '').trim();
   return normalizedColor.length > 0 ? normalizedColor : 'N/L';
+};
+
+const resolveProfileImageUri = (
+  photo?: string | { mediaId: string; mediaType?: string } | null
+) => {
+  if (!photo) return 'https://picsum.photos/200';
+  if (typeof photo === 'string') {
+    return /^https?:\/\//i.test(photo) ? photo : getImageLink(photo);
+  }
+  if (typeof photo?.mediaId === 'string' && photo.mediaId.length > 0) {
+    return getImageLink(photo.mediaId);
+  }
+  return 'https://picsum.photos/200';
 };
 
 type ProductQuantityControlProps = {
@@ -157,9 +178,19 @@ const ProductDetailScreen = ({ route }: any) => {
     itemId: routeItemId,
     initialVariant,
     Wishlist,
+    wishlistOwner,
     channelName: liveChannelName,
     liveSellerId,
     isSellLive = false,
+  }: {
+    item?: any;
+    itemId?: string;
+    initialVariant?: any;
+    Wishlist?: boolean;
+    wishlistOwner?: WishlistOwnerRouteParam;
+    channelName?: string;
+    liveSellerId?: string;
+    isSellLive?: boolean;
   } = route.params ?? {};
   const productId = routeItemId ?? routeItem?._id;
   const navigation: any = useNavigation();
@@ -189,6 +220,20 @@ const ProductDetailScreen = ({ route }: any) => {
   const [isSizeGuideModalVisible, setIsSizeGuideModalVisible] = useState(false);
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [isDescriptionOverflowing, setIsDescriptionOverflowing] = useState(false);
+  const normalizedWishlistOwnerId =
+    typeof wishlistOwner?._id === 'string' ? wishlistOwner._id : undefined;
+  const normalizedWishlistOwnerName =
+    typeof wishlistOwner?.userName === 'string'
+      ? wishlistOwner.userName.replace(/^@+/, '').trim()
+      : '';
+  const isWishlistCheckoutFlow = Boolean(Wishlist);
+  const isOtherUserWishlistFlow = Boolean(
+    isWishlistCheckoutFlow && normalizedWishlistOwnerId && normalizedWishlistOwnerName
+  );
+  const wishlistOwnerPhotoUri = resolveProfileImageUri(wishlistOwner?.photo);
+  const wishlistOwnerHandle = normalizedWishlistOwnerName
+    ? `@${normalizedWishlistOwnerName}`
+    : '@receiver';
   const [selectedUsers, setSelectedUsers] = useState<
     Array<Pick<SocialUserSummary, '_id' | 'userName' | 'photo'>>
   >([]);
@@ -266,6 +311,14 @@ const ProductDetailScreen = ({ route }: any) => {
     selectedVariant?.price,
   ]);
 
+  const handleViewWishlistOwner = React.useCallback(() => {
+    if (!normalizedWishlistOwnerId) return;
+
+    navigation.navigate('OtherUserProfileMain', {
+      profileUserId: normalizedWishlistOwnerId,
+    });
+  }, [navigation, normalizedWishlistOwnerId]);
+
   const handleOrderNow = () => {
     if (!selectedVariant) {
       toast.error('Please select a variant', {
@@ -289,6 +342,8 @@ const ProductDetailScreen = ({ route }: any) => {
       typeof productData?.product?.shop === 'string'
         ? productData.product.shop
         : productData?.product?.shop?._id;
+    const selectedSize = getMeasurementLabel(selectedVariant.size);
+    const selectedColor = getColorLabel(selectedVariant.color);
 
     const productToOrder = {
       _id: productData?.product?._id,
@@ -300,13 +355,13 @@ const ProductDetailScreen = ({ route }: any) => {
         'https://picsum.photos/200',
       price: variantPricing.effectivePrice,
       quantity: selectedQuantity,
-      size: selectedVariant.size,
-      color: selectedVariant.color,
+      size: selectedSize,
+      color: selectedColor,
       variantId: selectedVariant._id,
       stock: selectedVariant.stock,
       inStock: (selectedVariant.stock ?? 0) > 0,
       selected: true,
-      ...(Wishlist && { isWishlist: Wishlist }), // Add Wishlist property if applicable
+      ...(isWishlistCheckoutFlow ? { isWishlist: true } : {}),
     };
 
     // Dispatch the action to set direct purchase mode and product
@@ -316,6 +371,15 @@ const ProductDetailScreen = ({ route }: any) => {
       checkoutSource: isSellLive ? 'sellLive' : 'default',
       channelName: isSellLive ? liveChannelName ?? null : undefined,
       liveSellerId: isSellLive ? liveSellerId ?? null : undefined,
+      selectedUserId: isOtherUserWishlistFlow ? normalizedWishlistOwnerId : undefined,
+      selectedUser: isOtherUserWishlistFlow
+        ? {
+            _id: normalizedWishlistOwnerId,
+            userName: normalizedWishlistOwnerName,
+            photo: wishlistOwner?.photo ?? null,
+          }
+        : undefined,
+      deliveryAddress: isOtherUserWishlistFlow ? `@${normalizedWishlistOwnerName}` : undefined,
     });
   };
   // Ensure variant is selected by default when productData loads
@@ -428,7 +492,12 @@ const ProductDetailScreen = ({ route }: any) => {
     }
     const selectedQuantity = quantityRef.current;
 
-    const variantForCheckout = { ...selectedVariant, price: variantPricing.effectivePrice };
+    const variantForCheckout = {
+      ...selectedVariant,
+      color: getColorLabel(selectedVariant.color),
+      size: getMeasurementLabel(selectedVariant.size),
+      price: variantPricing.effectivePrice,
+    };
 
     if (isSellLive) {
       dispatch(
@@ -452,7 +521,7 @@ const ProductDetailScreen = ({ route }: any) => {
     toast.success('Item added to cart');
 
     // If user is viewing this product from their wishlist, remove it from wishlist after adding to cart.
-    if (Wishlist && productData?.wishlist && selectedVariant) {
+    if (isWishlistCheckoutFlow && productData?.wishlist && selectedVariant) {
       const wishlistItem = productData.wishlist.find(item => item.product === selectedVariant._id);
       if (wishlistItem) {
         try {
@@ -616,10 +685,7 @@ const ProductDetailScreen = ({ route }: any) => {
       })),
     [variantsByColor]
   );
-  const colorOptions = React.useMemo(
-    () => colors.filter(color => color.name !== 'N/L'),
-    [colors]
-  );
+  const colorOptions = React.useMemo(() => colors.filter(color => color.name !== 'N/L'), [colors]);
   const hasMeaningfulColorOptions = colorOptions.length > 0;
   const showNoColorLabel = getColorLabel(selectedVariant?.color) === 'N/L';
 
@@ -700,7 +766,9 @@ const ProductDetailScreen = ({ route }: any) => {
       <TouchableOpacity
         onPress={() => handleColorSelect(item.name)}
         className={`mr-2 border-2 ${
-          getColorLabel(selectedVariant?.color) === item.name ? 'border-blue-500' : 'border-gray-300'
+          getColorLabel(selectedVariant?.color) === item.name
+            ? 'border-blue-500'
+            : 'border-gray-300'
         }`}
       >
         <Image source={{ uri: variantImage }} className="w-12 h-16" resizeMode="cover" />
@@ -1073,6 +1141,37 @@ const ProductDetailScreen = ({ route }: any) => {
 
             {/* Rest of your UI components... */}
           </View>
+
+          {isOtherUserWishlistFlow && (
+            <View className="px-4 py-3 border-t border-gray-200">
+              <View className="bg-[#F6F6F6] py-2 px-4 rounded-full self-start">
+                <Text className="text-black font-bold">About the receiver</Text>
+              </View>
+              <TouchableOpacity
+                className="mt-3 flex-row items-center justify-between"
+                activeOpacity={normalizedWishlistOwnerId ? 0.8 : 1}
+                onPress={handleViewWishlistOwner}
+                disabled={!normalizedWishlistOwnerId}
+              >
+                <View className="flex-1 flex-row items-center">
+                  <Image
+                    source={{ uri: wishlistOwnerPhotoUri }}
+                    className="w-14 h-14 rounded-full"
+                  />
+                  <View className="ml-3 flex-1 pr-4">
+                    <Text className="font-semibold text-black">
+                      {normalizedWishlistOwnerName || 'Receiver'}
+                    </Text>
+                    <Text className="flex-1 text-gray-500 ml-1 leading-6">
+                      This item will be delivered to {wishlistOwnerHandle} as a gift after purchase
+                      is completed.
+                    </Text>
+                  </View>
+                </View>
+                <Entypo name="chevron-thin-right" size={18} color="#5F5F5F" />
+              </TouchableOpacity>
+            </View>
+          )}
           <View className="px-4 py-2 border-t border-gray-200">
             <View className="bg-[#F6F6F6] p-2 px-3 rounded-full self-start">
               <Text className="text-black font-bold text-xs">About the seller</Text>
@@ -1090,7 +1189,7 @@ const ProductDetailScreen = ({ route }: any) => {
                         ? productData.product.shop.coverImage
                         : 'https://picsum.photos/50',
                   }}
-                  className="w-10 h-10 rounded-full"
+                  className="w-14 h-14 rounded-full"
                 />
                 <View className="ml-2">
                   <Text className="font-semibold">
@@ -1311,7 +1410,7 @@ const ProductDetailScreen = ({ route }: any) => {
             isOutOfStock ? 'bg-red-300 opacity-60' : 'bg-red-500'
           }`}
         >
-          <Text className="text-white">{Wishlist ? 'Buy & send Gift' : 'Order now'}</Text>
+          <Text className="text-white">{isOtherUserWishlistFlow ? 'Buy & Gift' : 'Order now'}</Text>
         </TouchableOpacity>
       </View>
 

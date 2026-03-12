@@ -189,6 +189,7 @@ const Profile = ({
           item={item}
           index={index}
           userName={activeIndex === 2 ? userName : undefined}
+          wishlistOwnerProfile={activeIndex === 2 ? otherUser ?? null : null}
         />
       )}
     />

@@ -1,5 +1,6 @@
 import { api } from '../client/api';
 import { getApiErrorMessage } from '../client/error';
+import { mediaUploadPaths } from './uploadPaths';
 
 export type UploadedAudio = {
   url: string;
@@ -14,7 +15,7 @@ export const mediaApi = {
       const formData = new FormData();
       formData.append('images', { uri, type, name } as any);
 
-      const response = await api.post('/media/image', formData, {
+      const response = await api.post(mediaUploadPaths.image, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
@@ -58,7 +59,7 @@ export const mediaApi = {
       const formData = new FormData();
       formData.append('audios', { uri, type, name } as any);
 
-      const response = await api.post('/media/audio', formData, {
+      const response = await api.post(mediaUploadPaths.audio, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 

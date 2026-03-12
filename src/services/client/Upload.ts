@@ -1,6 +1,7 @@
 // import BackgroundService from 'react-native-background-actions';
 import RNFetchBlob from 'react-native-blob-util';
 import { API_BASE_URL } from './baseUrl';
+import { mediaUploadPaths } from '../media/uploadPaths';
 
 /** Parse response body as JSON; throw with clear message if server returned HTML or non-JSON */
 const parseUploadResponse = (data: string, context: string): any => {
@@ -58,7 +59,7 @@ export const uploadFile = async (
         videoData = RNFetchBlob.wrap(cleanPath);
       }
       
-      const videoUploadUrl = `${API_BASE_URL}media/video`;
+      const videoUploadUrl = `${API_BASE_URL}${mediaUploadPaths.video.replace(/^\//, '')}`;
 
       const videoUploadResponse = await RNFetchBlob.fetch(
         'POST',
@@ -117,7 +118,7 @@ export const uploadFile = async (
         thumbnailData = RNFetchBlob.wrap(cleanPath);
       }
       
-      const thumbnailUploadUrl = `${API_BASE_URL}media/image`;
+      const thumbnailUploadUrl = `${API_BASE_URL}${mediaUploadPaths.image.replace(/^\//, '')}`;
 
       const thumbnailUploadResponse = await RNFetchBlob.fetch(
         'POST',
@@ -174,7 +175,7 @@ export const uploadFile = async (
         photoData = RNFetchBlob.wrap(cleanPath);
       }
       
-      const photoUploadUrl = `${API_BASE_URL}media/image`;
+      const photoUploadUrl = `${API_BASE_URL}${mediaUploadPaths.image.replace(/^\//, '')}`;
 
       const photoUploadResponse = await RNFetchBlob.fetch(
         'POST',

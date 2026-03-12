@@ -88,6 +88,7 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
   const [recorderState, setRecorderState] = useState<RecorderState>(RecorderState.stopped);
   const [recordedFilePath, setRecordedFilePath] = useState<string | null>(null);
+  const [recordedDurationSeconds, setRecordedDurationSeconds] = useState(0);
   const [recordingStartedAt, setRecordingStartedAt] = useState<number | null>(null);
   const [recordingElapsedSeconds, setRecordingElapsedSeconds] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
@@ -146,6 +147,7 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
       }
 
       setRecordedFilePath(null);
+      setRecordedDurationSeconds(0);
       setRecordingElapsedSeconds(0);
       const now = Date.now();
       setRecordingStartedAt(now);
@@ -224,11 +226,16 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
   const handleStopRecording = async () => {
     try {
+      const startedAt = recordingStartedAtRef.current;
       const path = await stopRecordingSafely();
+      const elapsedMs = startedAt ? Math.max(0, Date.now() - startedAt) : 0;
       setRecordingStartedAt(null);
       recordingStartedAtRef.current = null;
       if (path) {
         setRecordedFilePath(path);
+        if (elapsedMs > 0) {
+          setRecordedDurationSeconds(Math.max(1, Math.ceil(elapsedMs / 1000)));
+        }
       }
     } catch (error) {
       toast.error(getApiErrorMessage(error));
@@ -268,10 +275,22 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
         name: fileName,
       });
 
+      const uploadedDuration = Number(uploadedAudio.duration);
+      const localDuration = await getLocalRecordingDurationSeconds(recordedFilePath);
+      const resolvedDuration =
+        (Number.isFinite(uploadedDuration) && uploadedDuration > 0 ? uploadedDuration : 0) ||
+        localDuration ||
+        recordedDurationSeconds ||
+        recordingElapsedSeconds;
+
+      if (!(resolvedDuration > 0)) {
+        throw new Error('Unable to determine voice note duration. Please record again.');
+      }
+
       await sendVoiceNoteMutation.mutateAsync({
         receiverId: selectedUserId,
         audioUrl: uploadedAudio.url,
-        duration: Number(uploadedAudio.duration) || 0,
+        duration: Math.max(1, Math.ceil(resolvedDuration)),
         contentType: normalizeAllowedContentType(uploadedAudio.format, fileType),
         fileSize: Number(uploadedAudio.bytes) || 0,
       });
@@ -309,6 +328,29 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
         resolve(sound);
       });
     });
+
+  const getLocalRecordingDurationSeconds = async (path: string) => {
+    const normalizedPath = normalizeAudioUri(path);
+    const localPath = path.replace('file://', '');
+    const playbackCandidates =
+      Platform.OS === 'ios' ? [normalizedPath, localPath] : [localPath, normalizedPath];
+
+    for (const candidatePath of playbackCandidates) {
+      try {
+        const sound = await loadSoundFromPath(candidatePath);
+        const durationSeconds = Number(sound.getDuration());
+        sound.release();
+
+        if (Number.isFinite(durationSeconds) && durationSeconds > 0) {
+          return durationSeconds;
+        }
+      } catch {
+        // Try the next candidate path.
+      }
+    }
+
+    return 0;
+  };
 
   const handlePreviewPress = async () => {
     if (!recordedFilePath || isRecording) return;

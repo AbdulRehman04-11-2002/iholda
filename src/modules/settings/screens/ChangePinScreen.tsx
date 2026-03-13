@@ -7,20 +7,18 @@ import { height } from '../../../utils/helpers';
 import CustomHeader from '../../../components/Header/CustomHeader';
 import { useUserProfileActions } from '../hooks/useUserProfileActions';
 import Screen from '../../../components/Screen';
+import { buildConfirmPasswordSchema, buildPasswordSchema } from '../../../utils/passwordValidation';
 
 const validationSchema = Yup.object().shape({
-  oldPassword: Yup.string()
-    .required('Current password is required')
-    .min(7, 'Password must be at least 7 characters'),
-  newPassword: Yup.string()
-    .required('New password is required')
-    .min(7, 'Password must be at least 7 characters')
-    .test('not-same', 'New password cannot be same as the current password', function (value) {
-      return value !== this.parent.oldPassword;
-    }),
-  confirmPassword: Yup.string()
-    .required('Confirm password is required')
-    .oneOf([Yup.ref('newPassword')], "Confirm password doesn't match"),
+  oldPassword: Yup.string().required('Current password is required'),
+  newPassword: buildPasswordSchema({
+    requiredMessage: 'New password is required',
+  }).test('not-same', 'New password cannot be same as the current password', function (value) {
+    return value !== this.parent.oldPassword;
+  }),
+  confirmPassword: buildConfirmPasswordSchema({
+    passwordField: 'newPassword',
+  }),
 });
 
 export const ChangePinScreen = () => {

@@ -1,17 +1,14 @@
-import { useMemo, useRef, useState, version } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
-  Keyboard,
   LayoutAnimation,
   Platform,
   Text,
   View,
   StyleSheet,
   TouchableOpacity,
-  Pressable,
 } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
-import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useAuthRegisterMutation } from '../../../services/auth/auth.mutation';
@@ -19,18 +16,17 @@ import { getApiErrorMessage } from '../../../services/client/error';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import * as yup from 'yup';
-import { toast } from 'sonner-native';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
+import { setUserInfo } from '../../../store/auth/userSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Screen from '../../../components/Screen';
 import { KeyboardAwareScrollView } from '../../../components/keyboard';
+import { buildPasswordPairSchema, validateSchemaErrors } from '../../../utils/passwordValidation';
 
 const privacyPolicyInfo = [
   {
@@ -342,71 +338,20 @@ const titles: any = {
   PrivacyPolicy: 'iHolda privacy policy',
 };
 
-const MIN_PASSWORD_LENGTH = 6;
-
-const unlockPasswordSchema = yup.object({
-  password: yup
-    .string()
-    .required('Password is required.')
-    .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
-    .matches(/[A-Z]/, 'Password must include at least one uppercase letter.')
-    .matches(/\d/, 'Password must include at least one number.'),
-  rePassword: yup
-    .string()
-    .required('Please re-enter your password.')
-    .oneOf([yup.ref('password')], 'Passwords do not match.'),
-});
-
 type PasswordValidationErrors = {
   password?: string;
   rePassword?: string;
 };
 
-const resolveRegisterErrorMessage = (error: any) => {
-  const directMessage =
-    typeof error?.message === 'string' && error.message.trim().length ? error.message : '';
-
-  if (directMessage) {
-    try {
-      const parsed = JSON.parse(directMessage);
-      const parsedMessage =
-        typeof parsed?.message === 'string' && parsed.message.trim().length
-          ? parsed.message
-          : typeof parsed?.data === 'string' && parsed.data.trim().length
-          ? parsed.data
-          : '';
-      if (parsedMessage) return parsedMessage;
-    } catch {
-      return directMessage;
-    }
-  }
-
-  return getApiErrorMessage(error) || 'Something went wrong. Please try again.';
-};
+const unlockPasswordSchema = buildPasswordPairSchema({
+  confirmField: 'rePassword',
+});
 
 const validateUnlockPassword = (password: string, rePassword: string): PasswordValidationErrors => {
-  try {
-    unlockPasswordSchema.validateSync(
-      { password, rePassword },
-      {
-        abortEarly: false,
-      }
-    );
-    return {};
-  } catch (validationError) {
-    if (!(validationError instanceof yup.ValidationError)) {
-      return {};
-    }
-
-    const nextErrors: PasswordValidationErrors = {};
-    for (const err of validationError.inner) {
-      if (!err.path || !err.message || nextErrors[err.path as keyof PasswordValidationErrors])
-        continue;
-      nextErrors[err.path as keyof PasswordValidationErrors] = err.message;
-    }
-
-    return nextErrors;
-  }
+  return validateSchemaErrors<'password' | 'rePassword'>(unlockPasswordSchema, {
+    password,
+    rePassword,
+  });
 };
 
 const CreateUnlockPinScreen = () => {
@@ -417,7 +362,7 @@ const CreateUnlockPinScreen = () => {
   const [rePassword, setRePassword] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const { mutate, isPending: isLoading, error } = useAuthRegisterMutation();
+  const { mutate, isPending: isLoading } = useAuthRegisterMutation();
   const passwordErrors = useMemo(
     () => validateUnlockPassword(password, rePassword),
     [password, rePassword]

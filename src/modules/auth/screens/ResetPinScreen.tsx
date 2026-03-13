@@ -1,12 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import {
-  NavigationProp,
-  RouteProp,
-  StackActions,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
@@ -17,17 +11,35 @@ import { useResetPinCodeFromCodeMutation } from '../../../services/auth/auth.mut
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
+import { buildPasswordPairSchema, validateSchemaErrors } from '../../../utils/passwordValidation';
+
+type ResetPasswordErrors = Partial<Record<'password' | 'rePassword', string>>;
+
+const resetPasswordSchema = buildPasswordPairSchema({
+  confirmField: 'rePassword',
+});
 
 const ResetPinScreen = () => {
-  const { params } = useRoute<RouteProp<AuthStackParamList, 'ResetPin'>>();
-  const { dispatch, reset } = useNavigation<NavigationProp<AuthStackParamList>>();
+  const { reset } = useNavigation<NavigationProp<AuthStackParamList>>();
   const [password, setPassword] = useState('');
   const [rePassword, setRePassword] = useState('');
   const { mutate, isPending: isLoading, error } = useResetPinCodeFromCodeMutation();
+  const passwordErrors = useMemo<ResetPasswordErrors>(
+    () =>
+      validateSchemaErrors<'password' | 'rePassword'>(resetPasswordSchema, {
+        password,
+        rePassword,
+      }),
+    [password, rePassword]
+  );
 
-  const disabledButton = !password || !rePassword || password !== rePassword;
+  const disabledButton = Boolean(passwordErrors.password || passwordErrors.rePassword);
 
   const onConfirm = () => {
+    if (passwordErrors.password || passwordErrors.rePassword) {
+      return;
+    }
+
     mutate(
       { password: password },
       {
@@ -36,7 +48,6 @@ const ResetPinScreen = () => {
             index: 0,
             routes: [{ name: 'SignUp' }],
           });
-          // dispatch(StackActions.popToTop());
         },
       }
     );
@@ -54,15 +65,23 @@ const ResetPinScreen = () => {
               <Input
                 placeholder="Password"
                 onChangeText={setPassword}
+                value={password}
                 customInputClass="text-white mb-7 py-5 text-18"
                 secureTextEntry={true}
               />
+              {!!password && !!passwordErrors.password && (
+                <Text className="text-red-600 text-md -mt-4 mb-5 px-2">{passwordErrors.password}</Text>
+              )}
               <Input
                 placeholder="Re-enter"
                 onChangeText={setRePassword}
+                value={rePassword}
                 customInputClass="text-white mb-7 py-5 text-18"
                 secureTextEntry={true}
               />
+              {!!rePassword && !!passwordErrors.rePassword && (
+                <Text className="text-red-600 text-md -mt-4 mb-5 px-2">{passwordErrors.rePassword}</Text>
+              )}
             </View>
             <Button
               title="Confirm"

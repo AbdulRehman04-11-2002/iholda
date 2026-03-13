@@ -71,6 +71,24 @@ const commonOptions: NativeStackNavigationOptions = {
   headerShown: false,
 };
 
+const AUTH_ROUTE_NAMES = new Set([
+  'Auth',
+  'Welcome',
+  'SignUp',
+  'ChooseAuthMethod',
+  'ConfirmOtp',
+  'UserAvatarAndUsernameUpdate',
+  'SignIn',
+  'CreateUnlockPin',
+  'EnterReferralCode',
+  'UserWaitList',
+  'ReferralCodeSuccessful',
+  'EnterOtp',
+  'ResetPin',
+  'PrivacyPolicy',
+  'ContactUs',
+]);
+
 export default function MainNavigator() {
   const [forceRender, setForceRender] = React.useState(0);
   const navigationRef = useNavigationContainerRef();
@@ -88,11 +106,17 @@ export default function MainNavigator() {
 
   useEffect(() => {
     const tokenString = storage.getString('tokensAndQueryId');
+    const currentRouteName = navigationRef.getCurrentRoute()?.name;
+    const isOnAuthRoute = currentRouteName ? AUTH_ROUTE_NAMES.has(currentRouteName) : false;
     console.log(tokenString, 'StorageTokenString');
 
     if (!tokenString) {
       socketService.disconnect();
-      setForceRender(prev => prev + 1);
+      // Auth onboarding intentionally clears tokens at a few points; avoid remounting
+      // the whole navigator when the user is already inside the auth stack.
+      if (!isOnAuthRoute) {
+        setForceRender(prev => prev + 1);
+      }
       console.log('noToken');
     } else {
       try {
@@ -184,7 +208,8 @@ export default function MainNavigator() {
   const handleDeepLink = (url: string) => {
     const params = parseDeepLinkParams(url);
 
-    const extractedChannelName = params['channelName'] || params['channel'] || params['channel_name'];
+    const extractedChannelName =
+      params['channelName'] || params['channel'] || params['channel_name'];
     if (extractedChannelName) {
       dispatch(setChannelName(extractedChannelName));
       dispatch(setIsDeepLink(true));
@@ -227,8 +252,7 @@ export default function MainNavigator() {
       tryConsumePendingDeepLinks();
     }
 
-    const join2SaveGroupId =
-      params['groupId'] || params['joinToSaveId'] || params['join2SaveId'];
+    const join2SaveGroupId = params['groupId'] || params['joinToSaveId'] || params['join2SaveId'];
     if (join2SaveGroupId) {
       pendingJoin2SaveGroupIdRef.current = join2SaveGroupId;
       tryConsumePendingDeepLinks();

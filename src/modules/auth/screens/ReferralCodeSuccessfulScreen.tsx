@@ -6,6 +6,21 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import Screen from '../../../components/Screen';
+import type { User } from '../../../types/AuthTypes';
+
+const resolvePhotoUri = (photo?: User['photo'] | string | null) => {
+  if (typeof photo === 'string') {
+    const trimmedPhoto = photo.trim();
+    if (!trimmedPhoto) return null;
+    return /^https?:\/\//i.test(trimmedPhoto) ? trimmedPhoto : getImageLink(trimmedPhoto);
+  }
+
+  if (photo?.mediaId) {
+    return getImageLink(photo.mediaId);
+  }
+
+  return null;
+};
 
 const ReferralCodeSuccessfulScreen = ({ route }: any) => {
   const result = route.params?.result?.data ?? route.params?.result;
@@ -15,11 +30,11 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
   const { reset } = useNavigation<any>();
 
   const inviteePhoto =
-    userImage?.userImage ?? userImage?.user?.photo ?? currentUser?.photo ?? getImageLink();
-  const inviterPhoto =
-    referralUser?.photo && referralUser.photo.startsWith('http')
-      ? referralUser.photo
-      : getImageLink(referralUser?.photo);
+    resolvePhotoUri(currentUser?.photo) ??
+    resolvePhotoUri(userImage?.user?.photo) ??
+    resolvePhotoUri(userImage?.userImage) ??
+    getImageLink();
+  const inviterPhoto = resolvePhotoUri(referralUser?.photo) ?? getImageLink();
   const inviterUsername = referralUser?.userName ?? '';
 
   return (
@@ -36,22 +51,14 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
               >
                 All Done!
               </Text>
-              <View className="flex-row self-center mb-20">
-                <View className="overflow-hidden border-white rounded-3xl border-4  -rotate-30 ">
-                  <Image
-                    source={{
-                      uri: inviteePhoto,
-                    }}
-                    className="w-28 h-28"
-                  />
-                </View>
-                <View className="overflow-hidden border-white  rounded-3xl border-4   -left-8 top-2 rotate-30">
-                  <Image
-                    source={{
-                      uri: inviterPhoto,
-                    }}
-                    className="w-28 h-28"
-                  />
+              <View className="self-center mb-20">
+                <View className="flex-row items-center">
+                  <View className="overflow-hidden border-white rounded-3xl border-4 -mr-8 -rotate-30">
+                    <Image source={{ uri: inviteePhoto }} className="w-28 h-28" />
+                  </View>
+                  <View className="overflow-hidden border-white rounded-3xl border-4 rotate-30">
+                    <Image source={{ uri: inviterPhoto }} className="w-28 h-28" />
+                  </View>
                 </View>
               </View>
             </View>

@@ -62,6 +62,7 @@ export type CommissionLedgerEntry = {
 export type CommissionHistoryFilters = {
   startDate?: string;
   endDate?: string;
+  status?: 'pending' | 'credit';
 };
 
 export type CommissionHistoryEnvelope = {
@@ -78,6 +79,7 @@ export type CommissionSummary = {
   totalReversed: number;
   transactionCount: number;
   netCommission: number;
+  totalPending?: number;
 };
 
 export type CommissionSummaryEnvelope = {

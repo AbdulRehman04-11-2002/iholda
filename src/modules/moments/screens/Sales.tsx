@@ -26,6 +26,7 @@ import type {
 import MoneyText from '../../../components/price/MoneyText';
 
 type TimePeriod = 'today' | 'this_week' | 'this_month' | 'all';
+type CommissionStatusTab = 'pending' | 'credit';
 
 const buttonText: { id: string; text: string; timePeriod: TimePeriod }[] = [
   {
@@ -47,6 +48,17 @@ const buttonText: { id: string; text: string; timePeriod: TimePeriod }[] = [
     id: '4',
     text: 'All',
     timePeriod: 'all',
+  },
+];
+
+const statusTabs: { key: CommissionStatusTab; label: string }[] = [
+  {
+    key: 'pending',
+    label: 'Pending Orders',
+  },
+  {
+    key: 'credit',
+    label: 'Completed Orders',
   },
 ];
 
@@ -115,9 +127,13 @@ const getDateRangeForPeriod = (period: TimePeriod): CommissionHistoryFilters => 
 const Sales = () => {
   const [selectedButtonId, setSelectedButtonId] = React.useState('1');
   const [selectedPeriod, setSelectedPeriod] = React.useState<TimePeriod>('today');
+  const [selectedStatusTab, setSelectedStatusTab] = React.useState<CommissionStatusTab>('pending');
   const commissionHistoryFilters = React.useMemo(
-    () => getDateRangeForPeriod(selectedPeriod),
-    [selectedPeriod]
+    () => ({
+      ...getDateRangeForPeriod(selectedPeriod),
+      status: selectedStatusTab,
+    }),
+    [selectedPeriod, selectedStatusTab]
   );
 
   const {
@@ -133,6 +149,7 @@ const Sales = () => {
 
   const commissions = commissionHistory?.commissions ?? [];
   const currencyCode = commissions?.[0]?.currencyUnit ?? 'XOF';
+  const isPendingTab = selectedStatusTab === 'pending';
 
   const filteredCommissionTotal = React.useMemo(
     () =>
@@ -144,14 +161,13 @@ const Sales = () => {
     [commissions]
   );
 
-  const completedSalesCount =
-    selectedPeriod === 'all' && !isSummaryError
-      ? commissionSummary?.transactionCount ?? commissions.length
-      : commissions.length;
+  const salesCount = commissionHistory?.pagination?.totalItems ?? commissions.length;
 
-  const completedNetCommission =
+  const summaryCommissionAmount =
     selectedPeriod === 'all' && !isSummaryError
-      ? commissionSummary?.netCommission ?? filteredCommissionTotal
+      ? isPendingTab
+        ? commissionSummary?.totalPending ?? filteredCommissionTotal
+        : commissionSummary?.netCommission ?? filteredCommissionTotal
       : filteredCommissionTotal;
   const showSummaryLoading = selectedPeriod === 'all' && isSummaryLoading;
 
@@ -173,6 +189,32 @@ const Sales = () => {
             />
           </View>
 
+          <View className="px-[20px] pt-[12px]">
+            <View className="rounded-[16px] border border-[#E8E6E3] bg-white p-[10px] flex-row">
+              {statusTabs.map(tab => {
+                const isActive = tab.key === selectedStatusTab;
+
+                return (
+                  <TouchableOpacity
+                    key={tab.key}
+                    onPress={() => setSelectedStatusTab(tab.key)}
+                    className={`flex-1 rounded-[14px] py-[14px] items-center justify-center ${
+                      isActive ? 'bg-[#035244]' : 'bg-transparent'
+                    }`}
+                  >
+                    <Text
+                      className={`font-medium text-[24px] ${
+                        isActive ? 'text-white' : 'text-[#A8A8A8]'
+                      }`}
+                    >
+                      {tab.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
           <View className="px-[24px]">
             <View className="pt-[12px]">
               {showSummaryLoading ? (
@@ -189,14 +231,14 @@ const Sales = () => {
                 >
                   <View className="flex-1 gap-[12px]">
                     <Text className="text-black text-[12px] font-Regular">Number of Sales</Text>
-                    <Text className="text-black text-[24px] font-Regular">
-                      {completedSalesCount}
-                    </Text>
+                    <Text className="text-black text-[24px] font-Regular">{salesCount}</Text>
                   </View>
                   <View className="gap-[12px] items-end">
-                    <Text className="text-black text-[12px] font-Regular">Net Commission</Text>
+                    <Text className="text-black text-[12px] font-Regular">
+                      {isPendingTab ? 'Pending Comission' : 'Net Commission'}
+                    </Text>
                     <MoneyText
-                      amount={completedNetCommission}
+                      amount={summaryCommissionAmount}
                       sourceCurrency={currencyCode}
                       className="text-black text-[24px] font-Regular"
                     />
@@ -355,7 +397,9 @@ const Sales = () => {
               })
             ) : (
               <View className="flex-1 justify-center items-center py-[40px]">
-                <Text className="text-[#A8A8A8] text-[14px]">No commissions yet</Text>
+                <Text className="text-[#A8A8A8] text-[14px]">
+                  {isPendingTab ? 'No pending orders yet' : 'No completed orders yet'}
+                </Text>
               </View>
             )}
           </View>

@@ -19,6 +19,19 @@ import type {
 } from '../../../types/WalletTypes';
 import MoneyText from '../../../components/price/MoneyText';
 
+type EarningStatusTab = 'pending' | 'credit';
+
+const earningStatusTabs: { key: EarningStatusTab; label: string }[] = [
+  {
+    key: 'pending',
+    label: 'Pending Orders',
+  },
+  {
+    key: 'credit',
+    label: 'Completed Orders',
+  },
+];
+
 // Locale configuration for the Calendar
 LocaleConfig.locales['en'] = {
   monthNames: [
@@ -104,9 +117,13 @@ const formatTime = (value?: string | null) => {
 const Earning = ({ navigation }: any) => {
   const [selectedDate, setSelectedDate] = useState('');
   const [isDateModalVisible, setIsDateModalVisible] = useState(false);
+  const [selectedStatusTab, setSelectedStatusTab] = useState<EarningStatusTab>('credit');
   const commissionHistoryFilters = useMemo(
-    () => (selectedDate ? getHistoryFiltersForDate(selectedDate) : {}),
-    [selectedDate]
+    () => ({
+      ...(selectedDate ? getHistoryFiltersForDate(selectedDate) : {}),
+      status: selectedStatusTab,
+    }),
+    [selectedDate, selectedStatusTab]
   );
 
   const {
@@ -136,6 +153,7 @@ const Earning = ({ navigation }: any) => {
 
   const commissions = commissionHistory?.commissions ?? [];
   const currencyCode = commissions?.[0]?.currencyUnit ?? 'XOF';
+  const isPendingTab = selectedStatusTab === 'pending';
   const filteredCommissionTotal = useMemo(
     () =>
       commissions.reduce(
@@ -146,7 +164,9 @@ const Earning = ({ navigation }: any) => {
     [commissions]
   );
   const totalEarnings = !isSummaryError
-    ? commissionSummary?.netCommission ?? filteredCommissionTotal
+    ? isPendingTab
+      ? commissionSummary?.totalPending ?? filteredCommissionTotal
+      : commissionSummary?.netCommission ?? filteredCommissionTotal
     : filteredCommissionTotal;
   const listHeading = selectedDate ? dayjs(selectedDate).format('DD MMM YYYY') : 'Today';
 
@@ -176,7 +196,9 @@ const Earning = ({ navigation }: any) => {
         </View>
         <View className="py-10">
           <View className="justify-center items-center gap-4">
-            <Text className="text-base text-black">Total earnings</Text>
+            <Text className="text-base text-black">
+              {isPendingTab ? 'Pending Comission' : 'Total earnings'}
+            </Text>
             {isSummaryLoading ? (
               <ActivityIndicator color="#30c04f" />
             ) : (
@@ -189,6 +211,29 @@ const Earning = ({ navigation }: any) => {
           </View>
         </View>
         <View className="px-6 flex-1">
+          <View className="rounded-[16px] border border-[#E8E6E3] bg-white p-[6px] flex-row">
+            {earningStatusTabs.map(tab => {
+              const isActive = tab.key === selectedStatusTab;
+
+              return (
+                <TouchableOpacity
+                  key={tab.key}
+                  onPress={() => setSelectedStatusTab(tab.key)}
+                  className={`flex-1 rounded-[12px] py-[10px] items-center justify-center ${
+                    isActive ? 'bg-[#035244]' : 'bg-transparent'
+                  }`}
+                >
+                  <Text
+                    className={`font-medium text-[14px] ${
+                      isActive ? 'text-white' : 'text-[#A8A8A8]'
+                    }`}
+                  >
+                    {tab.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
           <View className="pt-8 pb-6 flex-row justify-between items-center">
             <Text className="font-semibold text-sm text-[#0D0E0F]">{listHeading}</Text>
             <TouchableOpacity onPress={handleOpenDateModal} className="flex-row items-center gap-2">
@@ -259,7 +304,9 @@ const Earning = ({ navigation }: any) => {
               }}
               ListEmptyComponent={
                 <View className="pt-8 items-center">
-                  <Text className="text-xs text-[#91919F]">No commissions found</Text>
+                  <Text className="text-xs text-[#91919F]">
+                    {isPendingTab ? 'No pending orders found' : 'No completed orders found'}
+                  </Text>
                 </View>
               }
               contentContainerStyle={{ paddingBottom: 120 }}

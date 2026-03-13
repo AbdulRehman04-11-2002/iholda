@@ -24,6 +24,7 @@ const defaultCommissionSummary: CommissionSummary = {
   totalReversed: 0,
   transactionCount: 0,
   netCommission: 0,
+  totalPending: 0,
 };
 
 export const walletApi = {
@@ -32,12 +33,14 @@ export const walletApi = {
     limit = 10,
     startDate,
     endDate,
+    status,
     signal,
   }: {
     page?: number;
     limit?: number;
     startDate?: string;
     endDate?: string;
+    status?: CommissionHistoryFilters['status'];
     signal?: AbortSignal;
   } = {}) => {
     const params: { page: number; limit: number } & CommissionHistoryFilters = {
@@ -46,6 +49,7 @@ export const walletApi = {
     };
     if (startDate) params.startDate = startDate;
     if (endDate) params.endDate = endDate;
+    if (status) params.status = status;
 
     const response = await api.get<CommissionHistoryEnvelope>('/wallet/commission-history', {
       params,

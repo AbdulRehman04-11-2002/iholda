@@ -22,6 +22,7 @@ export const useCommissionHistoryQuery = (
         limit,
         startDate: filters.startDate,
         endDate: filters.endDate,
+        status: filters.status,
         signal,
       }),
     enabled: isEnabled,

@@ -11,5 +11,6 @@ export const walletKeys = {
       limit,
       filters.startDate ?? null,
       filters.endDate ?? null,
+      filters.status ?? null,
     ] as const,
 };

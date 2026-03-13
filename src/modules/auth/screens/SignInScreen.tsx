@@ -32,67 +32,72 @@ const SignInScreen = () => {
     modalVisible,
     setModalVisible,
   } = useSignInActions();
+  const signInEmail = params?.email ?? '';
 
   return (
-    <Screen statusBarStyle="dark-content"><AppKeyboardAvoidView>
-      <Animated.View
-        className={'flex-1 bg-blue justify-center px-7 pt-10'}
-        style={{ paddingTop: 40 }}>
-        <View>
-          <Animated.Text
-            className={text({ type: 'b44', class: 'text-white' })}
-            style={animatedTextStyle}>
-            Enter your password
-          </Animated.Text>
-        </View>
-        <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
-        <View>
-          <Input
-            value={password}
-            returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-            onChangeText={setPassword}
-            placeholder="password"
-            customInputClass="text-white py-5 text-18 text-center"
-            secureTextEntry={true}
-          />
+    <Screen background="#389DD6">
+      <AppKeyboardAvoidView>
+        <Animated.View
+          className={'flex-1 bg-blue justify-center px-7 pt-10'}
+          style={{ paddingTop: 40 }}
+        >
+          <View>
+            <Animated.Text
+              className={text({ type: 'b44', class: 'text-white' })}
+              style={animatedTextStyle}
+            >
+              Enter your password
+            </Animated.Text>
+          </View>
+          <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
+          <View>
+            <Input
+              value={password}
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+              onChangeText={setPassword}
+              placeholder="password"
+              customInputClass="text-white py-5 text-18 text-center"
+              secureTextEntry={true}
+            />
+            <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
+            <Button
+              type="solid"
+              title="Login"
+              onPress={onSignIn}
+              isLoading={isLoading}
+              disabled={isLoading}
+            />
+          </View>
           <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
           <Button
-            type="solid"
-            title="Login"
-            onPress={onSignIn}
-            isLoading={isLoading}
-            disabled={isLoading }
+            type="ghost"
+            title="forgot password?"
+            onPress={() => setShowConfirmationModal(true)}
+            customTextClass={text({ type: 'r20', class: 'text-white mb-4' })}
           />
-        </View>
-        <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
-        <Button
-          type="ghost"
-          title="forgot password?"
-          onPress={() => setShowConfirmationModal(true)}
-          customTextClass={text({ type: 'r20', class: 'text-white mb-4' })}
-        />
-        {/* Only show ErrorModal when message modal (CustomErrorModal) is not visible - avoids duplicate modals */}
-        <ErrorModal errorText={modalVisible ? undefined : errorMessage} />
-        <OtpPhoneConfirmationModal
-          phoneNumber={params.email}
-          visible={showConfirmationModal}
-          errorText={sendCodeErrorMessage || ''}
-          isLoading={isSendCodeLoading}
-          onPressConfirm={() =>
-            onPressConfirmOtpConfirmationModal({
-            email:params.email
-            })
-          }
-          onCloseModal={() => setShowConfirmationModal(false)}
-        />
-        <CustomErrorModal
-          errorText={errorText}
-          visible={modalVisible}
-          onClose={() => setModalVisible(false)}
-          buttonTitle="CLOSE"
-        />
-      </Animated.View>
-    </AppKeyboardAvoidView></Screen>
+          {/* Only show ErrorModal when message modal (CustomErrorModal) is not visible - avoids duplicate modals */}
+          <ErrorModal errorText={modalVisible ? undefined : errorMessage} />
+          <OtpPhoneConfirmationModal
+            phoneNumber={signInEmail}
+            visible={showConfirmationModal}
+            errorText={sendCodeErrorMessage || ''}
+            isLoading={isSendCodeLoading}
+            onPressConfirm={() =>
+              onPressConfirmOtpConfirmationModal({
+                email: signInEmail,
+              })
+            }
+            onCloseModal={() => setShowConfirmationModal(false)}
+          />
+          <CustomErrorModal
+            errorText={errorText}
+            visible={modalVisible}
+            onClose={() => setModalVisible(false)}
+            buttonTitle="CLOSE"
+          />
+        </Animated.View>
+      </AppKeyboardAvoidView>
+    </Screen>
   );
 };
 

@@ -1,6 +1,6 @@
 import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationProp, RouteProp, useNavigation } from '@react-navigation/native';
 import { StackActions } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import Icons from '../../../components/Icons';
@@ -10,17 +10,27 @@ import { text } from '../../../theme/text';
 import { horizontalScale, verticalScale, moderateScale } from '../../../utils/helpers';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useWaitingNumberQuery } from '../../../services/auth/auth.query';
+import { AuthStackParamList } from '../AuthStackNavigator';
 import Screen from '../../../components/Screen';
 
-const UserWaitListScreen = ({ route }) => {
-  const { accessToken } = route.params;
-  const { goBack, dispatch } = useNavigation();
+const UserWaitListScreen = ({
+  route,
+}: {
+  route: RouteProp<AuthStackParamList, 'UserWaitList'>;
+}) => {
+  const accessToken = route.params?.accessToken;
+  const { goBack, dispatch } = useNavigation<NavigationProp<AuthStackParamList>>();
   const { data, isLoading } = useWaitingNumberQuery(accessToken);
   const user = useSelector(userSelector);
   const copyToClipboard = (value: string) => Clipboard.setString(value);
+  const waitingNumber = data?.data.waitingNumber;
+  const profilePhoto =
+    typeof user.user?.photo === 'string'
+      ? user.user.photo
+      : getImageLink(user.user?.photo?.mediaId);
 
   return (
-    <Screen statusBarStyle="dark-content">
+    <Screen background="#263341">
       <View className="pt-10 bg-petrol flex-1 px-7">
         <ScrollView showsVerticalScrollIndicator={false}>
           <View className="flex-1 justify-evenly pb-10">
@@ -32,7 +42,7 @@ const UserWaitListScreen = ({ route }) => {
             >
               <Image
                 source={{
-                  uri: user.userImage ? user.userImage : getImageLink(user.user?.photo),
+                  uri: profilePhoto,
                 }}
                 className="w-28 h-28 rounded-full self-center"
                 style={{
@@ -89,9 +99,7 @@ const UserWaitListScreen = ({ route }) => {
                     className="text-white text-center"
                     style={{ fontSize: moderateScale(48), fontWeight: '500' }}
                   >
-                    {Number.isInteger(data?.data?.waitingNumber)
-                      ? data.data.waitingNumber + 1023
-                      : 1023}
+                    {typeof waitingNumber === 'number' ? waitingNumber + 1023 : 1023}
                   </Text>
                 ) : (
                   <ActivityIndicator color="white" animating />

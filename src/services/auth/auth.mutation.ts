@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authApi } from './auth.api';
 import { authKeys } from './auth.keys';
+import type { UsernameAvailabilityResponseType } from '../../types/AuthTypes';
 
 export const useUpdateCurrentUserMutation = () => {
   const queryClient = useQueryClient();
@@ -44,6 +45,6 @@ export const useSetReferralCodeMutation = () =>
   });
 
 export const useCheckUsernameMutation = () =>
-  useMutation<any, Error, { username: string }>({
+  useMutation<UsernameAvailabilityResponseType, Error, { username: string }>({
     mutationFn: authApi.checkUsername,
   });

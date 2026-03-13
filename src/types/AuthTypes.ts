@@ -1,3 +1,5 @@
+import type { ApiEnvelope } from './ApiTypes';
+
 export type LoginParameters = {
   password: string;
   email: string;
@@ -17,6 +19,11 @@ export enum VerifyOTPMessage {
   OTP_VERIFIED_USER_NOT_REGISTERED = 'otp verified but user is not registered',
   OTP_NOT_FOUND = 'OTP not found',
 }
+
+export type PasswordResetVerifyMessage = 'OTP verified successfully';
+export type PasswordResetSuccessMessage = 'Password updated successfully';
+
+export type AuthOtpType = 'REGISTER' | 'RESET';
 
 export type GeoPoint = {
   type: 'Point';
@@ -76,6 +83,9 @@ export type UserShopSettings = {
 export type User = {
   _id?: string;
   userName?: string;
+  username?: string;
+  accessToken?: string;
+  refreshToken?: string;
   email?: string;
   phone?: string | null;
   firstName?: string | null;
@@ -128,31 +138,90 @@ export type User = {
   wiseRecipientId?: string | null;
   wisePayoutsEnabled?: boolean;
   wallet?: string;
+  query_id?: string;
+  fcmToken?: string;
   isCommunityVerified?: boolean | null;
   isLocalCreator?: string | boolean | null;
+  linkedShops?: unknown[];
+  password?: string;
 };
 
-type SignInResponseDataType = {
+export type AuthOtpRecord = {
+  email: string;
+  role: string;
+  otp: number;
+  type: AuthOtpType;
+  _id: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+};
+
+export type SignInResponseDataType = {
   user: User;
   isReferred: boolean;
   isFollowing?: boolean | null;
 };
 
-export type SignInResponseType = {
+export type SignInResponseType = ApiEnvelope<SignInResponseDataType> & {
   accessToken: string;
   refreshToken: string;
-  code: number;
-  status: boolean;
-  msg: string;
-  data: SignInResponseDataType;
 };
 
-export type UserProfileResponseType = {
-  code: number;
-  msg: string;
-  status: boolean;
+export type AuthRegisterResponseType = ApiEnvelope<{
+  user: User;
+}> & {
+  accessToken: string;
+  refreshToken: string;
+};
+
+export type UserProfileResponseType = ApiEnvelope<{
+  user: User;
+  isFollowing: boolean | null;
+}>;
+
+export type OtpGenerateResponseType = ApiEnvelope<AuthOtpRecord>;
+
+export type RegisterOtpVerificationResponseType = ApiEnvelope<{
+  verified: true;
+}>;
+
+export type ResetOtpVerificationResponseType = ApiEnvelope<{
+  user: User;
+  token: string;
+}>;
+
+export type ResetPasswordResponseType = ApiEnvelope<{
+  user: User;
+}>;
+
+export type UsernameAvailabilityResponseType = ApiEnvelope<null>;
+
+export type ReferralCodeResponseType = ApiEnvelope<string | Record<string, unknown> | null>;
+
+export type TrackLoginResponseType = {
+  success: boolean;
+  message: string;
   data: {
-    user: User;
-    isFollowing: boolean | null;
+    newStreak: number;
+    longestStreak: number;
+    isNewDay: boolean;
+    streakBonusAwarded: boolean;
   };
 };
+
+export type WaitingNumberResponseType = ApiEnvelope<{
+  waitingNumber?: number;
+}>;
+
+export type VerifyEmailBeforeRegisterResult =
+  | {
+      navigateTo: 'ConfirmOtp';
+      message: string;
+      data: AuthOtpRecord;
+    }
+  | {
+      navigateTo: 'SignIn';
+      message: string;
+      data?: unknown;
+    };

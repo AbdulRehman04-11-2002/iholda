@@ -15,7 +15,6 @@ import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useAuthRegisterMutation } from '../../../services/auth/auth.mutation';
-import { clearStoredTokens } from '../../../services/client/authToken';
 import { getApiErrorMessage } from '../../../services/client/error';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -27,7 +26,7 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useAppDispatch } from '../../../hooks/useAppDispatch';
-import { setTokensAndQueryId } from '../../../store/auth/userSlice';
+import { setTokensAndQueryId, setUserInfo } from '../../../store/auth/userSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Screen from '../../../components/Screen';
@@ -401,7 +400,8 @@ const validateUnlockPassword = (password: string, rePassword: string): PasswordV
 
     const nextErrors: PasswordValidationErrors = {};
     for (const err of validationError.inner) {
-      if (!err.path || !err.message || nextErrors[err.path as keyof PasswordValidationErrors]) continue;
+      if (!err.path || !err.message || nextErrors[err.path as keyof PasswordValidationErrors])
+        continue;
       nextErrors[err.path as keyof PasswordValidationErrors] = err.message;
     }
 
@@ -444,7 +444,9 @@ const CreateUnlockPinScreen = () => {
 
   const onConfirm = () => {
     if (passwordErrors.password || passwordErrors.rePassword) {
-      setErrorText(passwordErrors.password || passwordErrors.rePassword || 'Please check your password.');
+      setErrorText(
+        passwordErrors.password || passwordErrors.rePassword || 'Please check your password.'
+      );
       setModalVisible(true);
       return;
     }
@@ -468,36 +470,34 @@ const CreateUnlockPinScreen = () => {
       },
       {
         onSuccess: result => {
-          console.log('', result, '🚀 ~ onConfirm ~ result:');
-          const isSuccess =
-            result?.status === true ||
-            result?.code === 200 ||
-            result?.code === '200' ||
-            result?.statusCode === 200;
-
-          if (isSuccess && result?.accessToken) {
+          if (result.status && result.accessToken) {
+            dispatch(
+              setUserInfo({
+                ...result.data.user,
+              })
+            );
             navigate('EnterReferralCode', {
-              token: result?.accessToken,
-              refreshToken: result?.refreshToken,
-              user: result?.data?.user,
+              token: result.accessToken,
+              refreshToken: result.refreshToken,
+              user: result.data.user,
             });
             return;
           }
 
           setErrorText(
-            typeof result?.msg === 'string' && result.msg.trim().length
+            typeof result.msg === 'string' && result.msg.trim().length
               ? result.msg
-              : typeof result?.message === 'string' && result.message.trim().length
-              ? result.message
               : 'Registration succeeded but could not continue. Please try again.'
           );
           setModalVisible(true);
         },
-        onError: (data: any) => {
-          console.log('🚀 ~ onConfirm ~ data:', data);
-          const resolvedMessage = resolveRegisterErrorMessage(data);
-          toast.error(resolvedMessage);
-          setErrorText(resolvedMessage);
+        onError: err => {
+          const message = getApiErrorMessage(err);
+          setErrorText(
+            message.toLowerCase().includes('invalid value')
+              ? 'Please choose a stronger password'
+              : message
+          );
           setModalVisible(true);
         },
       }
@@ -505,13 +505,13 @@ const CreateUnlockPinScreen = () => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content">
+    <Screen background="#389DD6">
       <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
-          backgroundColor: '#009ad6',
+          backgroundColor: '#389DD6',
         }}
       >
         <View className="flex-1 px-7">
@@ -533,9 +533,7 @@ const CreateUnlockPinScreen = () => {
               secureTextEntry={true}
             />
             {!!password && !!passwordErrors.password && (
-              <Text className="text-red-600 text-md mb-5 px-2">
-                {passwordErrors.password}
-              </Text>
+              <Text className="text-red-600 text-md mb-5 px-2">{passwordErrors.password}</Text>
             )}
             <Input
               returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}

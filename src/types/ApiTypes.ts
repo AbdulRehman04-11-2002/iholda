@@ -5,6 +5,12 @@ export type ApiEnvelope<TData> = {
   data: TData;
 };
 
+export type ApiValidationError<TData = unknown> = {
+  statusCode: number;
+  message: string;
+  data: TData | null;
+};
+
 export type ApiPagination = {
   totalItems: number;
   perPage: number;
@@ -21,4 +27,3 @@ export type ApiPaginated<TItem> = {
   data: TItem[];
   pagination: ApiPagination;
 };
-

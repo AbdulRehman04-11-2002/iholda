@@ -13,9 +13,6 @@ const Join2SaveModal = ({
   join2SaveGroupData,
 }: any) => {
   const navigation = useNavigation();
-  console.log(selectedVariant, 'join2save');
-  console.log(join2SaveGroupData, 'join2save group data');
-  // Extract discount and condition from available API shapes
   const normalizedJoin2SaveGroup =
     Array.isArray(join2SaveGroupData) && join2SaveGroupData.length > 0
       ? join2SaveGroupData[0]

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import Button from '../../../components/Button';
@@ -13,6 +13,8 @@ import { toast } from 'sonner-native';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import Input from '../../../components/Input';
 import { useVerifyEmailBeforeRegisterMutation } from '../../../services/auth/auth.mutation';
+import { getApiErrorData, getApiErrorMessage } from '../../../services/client/error';
+import type { AuthOtpRecord, VerifyEmailBeforeRegisterResult } from '../../../types/AuthTypes';
 import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
@@ -38,13 +40,12 @@ const SignUpScreen = ({ route }: any) => {
     mutate(
       { email },
       {
-        onSuccess: (result: any) => {
-          console.log(result.navigateTo);
+        onSuccess: (result: VerifyEmailBeforeRegisterResult) => {
           if (result.navigateTo === 'ConfirmOtp') {
             navigate('ConfirmOtp', {
               email,
-              updatedAt: result?.data?.updatedAt,
-              otp: result?.data?.otp,
+              updatedAt: result.data.updatedAt,
+              otp: result.data.otp,
             });
             return;
           }
@@ -54,21 +55,22 @@ const SignUpScreen = ({ route }: any) => {
             });
           }
         },
-        onError: (error: any) => {
-          console.log(error, 'error');
-          if (error.message === 'cannot generate OTP within 10 minutes') {
-            const updatedAt = error.data?.updatedAt;
+        onError: error => {
+          const message = getApiErrorMessage(error);
+          const otpData = getApiErrorData<AuthOtpRecord>(error);
+
+          if (message === 'cannot generate OTP within 10 minutes' && otpData) {
             navigate('ConfirmOtp', {
               email,
-              updatedAt,
-              otp: error.data?.otp,
+              updatedAt: otpData.updatedAt,
+              otp: otpData.otp,
             });
-          } else if (error.message === 'Email is already registered') {
+          } else if (message === 'Email is already registered') {
             navigate('SignIn', {
               email,
             });
           } else {
-            setErrorText(error.message);
+            setErrorText(message);
             setModalVisible(true);
           }
         },
@@ -77,7 +79,7 @@ const SignUpScreen = ({ route }: any) => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content">
+    <Screen background="#389DD6">
       <View className="pt-10 bg-blue flex-1 px-7 justify-center">
         <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}
@@ -113,16 +115,16 @@ const SignUpScreen = ({ route }: any) => {
                 OTPSender.mutate(
                   { email },
                   {
-                    onSuccess: (result: any) => {
-                      if (result?.navigateTo === 'SignIn') {
+                    onSuccess: (result: VerifyEmailBeforeRegisterResult) => {
+                      if (result.navigateTo === 'SignIn') {
                         navigate('SignIn', { email });
                         return;
                       }
                       route?.params?.resetTimer();
                       goBack();
                     },
-                    onError: (err: any) => {
-                      if (err.message === 'cannot generate OTP within 10 minutes') {
+                    onError: err => {
+                      if (getApiErrorMessage(err) === 'cannot generate OTP within 10 minutes') {
                         route?.params?.resetTimer();
                         goBack();
                       } else {

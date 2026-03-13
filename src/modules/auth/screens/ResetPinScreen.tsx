@@ -43,38 +43,40 @@ const ResetPinScreen = () => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content"><KeyboardAwareScrollView>
-      <View className="flex-1 bg-blue justify-center px-7">
-        <View style={{ gap: 50 }}>
-          <View className="">
-            <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>
-              Reset your password
-            </Text>
-            <Input
-              placeholder="Password"
-              onChangeText={setPassword}
-              customInputClass="text-white mb-7 py-5 text-18"
-              secureTextEntry={true}
-            />
-            <Input
-              placeholder="Re-enter"
-              onChangeText={setRePassword}
-              customInputClass="text-white mb-7 py-5 text-18"
-              secureTextEntry={true}
+    <Screen background="#389DD6">
+      <KeyboardAwareScrollView>
+        <View className="flex-1 bg-blue justify-center px-7">
+          <View style={{ gap: 50 }}>
+            <View className="">
+              <Text className={text({ type: 'b44', class: 'text-white mb-10' })}>
+                Reset your password
+              </Text>
+              <Input
+                placeholder="Password"
+                onChangeText={setPassword}
+                customInputClass="text-white mb-7 py-5 text-18"
+                secureTextEntry={true}
+              />
+              <Input
+                placeholder="Re-enter"
+                onChangeText={setRePassword}
+                customInputClass="text-white mb-7 py-5 text-18"
+                secureTextEntry={true}
+              />
+            </View>
+            <Button
+              title="Confirm"
+              onPress={onConfirm}
+              isLoading={isLoading}
+              disabled={disabledButton}
+              customContainer={disabledButton ? 'opacity-50 mb-4' : 'mb-4'}
             />
           </View>
-          <Button
-            title="Confirm"
-            onPress={onConfirm}
-            isLoading={isLoading}
-            disabled={disabledButton}
-            customContainer={disabledButton ? 'opacity-50 mb-4' : 'mb-4'}
-          />
-        </View>
 
-        <ErrorModal errorText={parseApiError(error)} />
-      </View>
-    </KeyboardAwareScrollView></Screen>
+          <ErrorModal errorText={parseApiError(error)} />
+        </View>
+      </KeyboardAwareScrollView>
+    </Screen>
   );
 };
 

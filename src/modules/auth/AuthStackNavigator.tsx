@@ -20,13 +20,26 @@ import ContactUs from './screens/ContactUs';
 
 export type AuthStackParamList = {
   Welcome: undefined;
-  SignUp: undefined;
-  ConfirmOtp: any;
+  SignUp: { email?: string; isSelectScreen?: boolean; resetTimer?: () => void } | undefined;
+  ConfirmOtp:
+    | {
+        email?: string;
+        otp?: number | string;
+        updatedAt?: string;
+      }
+    | undefined;
   UserWaitList: { accessToken?: string } | undefined;
-  SignIn: { email: string };
+  SignIn: { email?: string } | undefined;
   CreateUnlockPin: undefined;
   ResetPin: { email: string };
-  EnterOtp: { email: string; otp?: any };
+  EnterOtp:
+    | {
+        email: string;
+        otp?: number | string;
+        updatedAt?: string;
+        method?: string;
+      }
+    | undefined;
   EnterReferralCode:
     | {
         token?: string;

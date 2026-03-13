@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { authApi } from './auth.api';
 import { authKeys } from './auth.keys';
-import type { UserProfileResponseType } from '../../types/AuthTypes';
+import type { UserProfileResponseType, WaitingNumberResponseType } from '../../types/AuthTypes';
 
 export const useCurrentUserProfileQuery = ({
   enabled = true,
@@ -18,7 +18,7 @@ export const useCurrentUserProfileQuery = ({
   });
 
 export const useWaitingNumberQuery = (accessToken: string | undefined) =>
-  useQuery({
+  useQuery<WaitingNumberResponseType>({
     queryKey: authKeys.waitingNumber(accessToken),
     queryFn: () => authApi.getWaitingNumber(accessToken as string),
     enabled: !!accessToken,

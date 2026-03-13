@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { userEmailSelector } from '../../../store/auth/userSelectors';
 import { VerifyOTPMessage } from '../../../types/AuthTypes';
 import { useVerifyOtpMutation } from '../../../services/auth/auth.mutation';
+import { getApiErrorMessage } from '../../../services/client/error';
 import Screen from '../../../components/Screen';
 
 const ConfirmOtpScreen = ({ route }: any) => {
@@ -54,12 +55,9 @@ const ConfirmOtpScreen = ({ route }: any) => {
             navigate('UserAvatarAndUsernameUpdate');
           }
         },
-        onError: err => {
-          console.log(err);
-        },
       }
     );
-  const errorMessage = (error as { message: string })?.message;
+  const errorMessage = error ? getApiErrorMessage(error) : undefined;
   const confirmMutationErrorMessage =
     errorMessage === 'OTP not found' ? 'Invalid OTP' : errorMessage;
 
@@ -70,66 +68,70 @@ const ConfirmOtpScreen = ({ route }: any) => {
   };
 
   return (
-    <Screen statusBarStyle="dark-content"><View className="flex-1 bg-blue justify-center" style={{ paddingHorizontal: 10 }}>
-      <KeyboardAwareScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ marginTop: verticalScale(120) }}
-      >
-        <View className="mb-20">
-          <Text className={text({ type: 'b44', class: 'text-white' })}>Confirm Email OTP code</Text>
-          <View className="flex-row items-center">
-            <Text
-              className={text({
-                type: 'l13',
-                class: 'text-white opacity-80 mr-2',
-              })}
-            >
-              sent to {email}
+    <Screen background="#389DD6">
+      <View className="flex-1 bg-blue justify-center" style={{ paddingHorizontal: 10 }}>
+        <KeyboardAwareScrollView
+          className="flex-1"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ marginTop: verticalScale(120) }}
+        >
+          <View className="mb-20">
+            <Text className={text({ type: 'b44', class: 'text-white' })}>
+              Confirm Email OTP code
             </Text>
-          </View>
-          {generatedOtp != null ? (
-            <View className="mt-3 bg-white/15 rounded-xl px-4 py-3">
-              <Text className={text({ type: 'l13', class: 'text-white opacity-80' })}>OTP</Text>
-              <Text className={text({ type: 'b20', class: 'text-white mt-1' })}>
-                {String(generatedOtp)}
+            <View className="flex-row items-center">
+              <Text
+                className={text({
+                  type: 'l13',
+                  class: 'text-white opacity-80 mr-2',
+                })}
+              >
+                sent to {email}
               </Text>
             </View>
-          ) : null}
-        </View>
-        <OTPInput onChangeOtp={setOtp} />
-        <Pressable
-          onPress={() => {
-            if (remainingTime > 0) return;
-            navigate('ChooseAuthMethod', {
-              isSelectScreen: true,
-              resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
-              email,
-            });
-          }}
-          disabled={remainingTime > 0}
-        >
-          <Text
-            className={text({
-              type: 'r15',
-              class: 'text-center text-white mb-8',
-            })}
+            {generatedOtp != null ? (
+              <View className="mt-3 bg-white/15 rounded-xl px-4 py-3">
+                <Text className={text({ type: 'l13', class: 'text-white opacity-80' })}>OTP</Text>
+                <Text className={text({ type: 'b20', class: 'text-white mt-1' })}>
+                  {String(generatedOtp)}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <OTPInput onChangeOtp={setOtp} />
+          <Pressable
+            onPress={() => {
+              if (remainingTime > 0) return;
+              navigate('ChooseAuthMethod', {
+                isSelectScreen: true,
+                resetTimer: () => setRemainingTime(600000), // Reset to 10 minutes
+                email,
+              });
+            }}
+            disabled={remainingTime > 0}
           >
-            {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
-          </Text>
-        </Pressable>
-        <Button
-          title="Continue"
-          type="borderedSolid"
-          extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
-          isLoading={isLoading}
-          onPress={onPressContinue}
-          disabled={isLoading || otp.length !== 6}
-          customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
-        />
-      </KeyboardAwareScrollView>
-      <ErrorModal errorText={confirmMutationErrorMessage} />
-    </View></Screen>
+            <Text
+              className={text({
+                type: 'r15',
+                class: 'text-center text-white mb-8',
+              })}
+            >
+              {remainingTime > 0 ? `Resend in ${formatTime(remainingTime)}` : 'Try again'}
+            </Text>
+          </Pressable>
+          <Button
+            title="Continue"
+            type="borderedSolid"
+            extraStyles={{ borderWidth: 5, borderColor: 'white', width: 190 }}
+            isLoading={isLoading}
+            onPress={onPressContinue}
+            disabled={isLoading || otp.length !== 6}
+            customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
+          />
+        </KeyboardAwareScrollView>
+        <ErrorModal errorText={confirmMutationErrorMessage} />
+      </View>
+    </Screen>
   );
 };
 

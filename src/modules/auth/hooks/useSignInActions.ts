@@ -9,7 +9,7 @@ import { setEmailData, setTokensAndQueryId, setUserInfo } from '../../../store/a
 import { parseApiError } from '../../../utils/helpers';
 import { authApi } from '../../../services/auth/auth.api';
 import { clearStoredTokens, setStoredTokens } from '../../../services/client/authToken';
-import { getApiErrorMessage } from '../../../services/client/error';
+import { getApiErrorData, getApiErrorMessage } from '../../../services/client/error';
 import { resolveFcmTokenForApi } from '../../../services/client/fcmToken';
 import { toast } from 'sonner-native';
 
@@ -18,6 +18,7 @@ import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { fetchUsdRate } from '../../../store/currency/currencySlice';
 import { normalizeCurrencyCode } from '../../../utils/currency';
+import type { AuthOtpRecord } from '../../../types/AuthTypes';
 
 export const useSignInActions = () => {
   const dispatch = useAppDispatch();
@@ -99,8 +100,6 @@ export const useSignInActions = () => {
       },
       {
         onSuccess: result => {
-          console.log(result, 'outputresult');
-          console.log({ ...result.data.user }, 'result.data.user');
           dispatch(
             setUserInfo({
               ...result.data.user,
@@ -142,25 +141,26 @@ export const useSignInActions = () => {
             routes: [{ name: 'BottomTabs' }],
           });
         },
-        onError: (err: unknown) => {
+        onError: err => {
           const rawMessage = getApiErrorMessage(err);
-          console.log('🚀 ~ onSignIn ~ rawMessage:', rawMessage);
 
           if (rawMessage?.includes('waiting list')) {
-            let parsedUserInformation: any;
-            try {
-              parsedUserInformation = JSON.parse(rawMessage)?.[1];
-            } catch {
-              parsedUserInformation = undefined;
+            const parsedUserInformation = getApiErrorData<
+              Array<{
+                accessToken: string;
+                refreshToken: string;
+                user: {
+                  query_id: string;
+                  username: string;
+                };
+              }>
+            >(err);
+            const userData = parsedUserInformation?.[0];
+
+            if (!userData) {
+              toast.error('Please try again.');
+              return;
             }
-            const userData = parsedUserInformation?.[0] as {
-              accessToken: string;
-              refreshToken: string;
-              user: {
-                query_id: string;
-                username: string;
-              };
-            };
 
             clearStoredTokens();
             dispatch(
@@ -188,20 +188,13 @@ export const useSignInActions = () => {
             } else {
               toast.error('Please try again.');
             }
-          } else {
-            let message = rawMessage;
-            try {
-              const parsed = JSON.parse(rawMessage);
-              message = parsed?.message || parsed?.data?.message || message;
-            } catch {
-              // keep rawMessage
-            }
-
-            setErrorText(
-              message?.toLowerCase?.().includes('invalid') ? 'Invalid Password' : String(message)
-            );
-            setModalVisible(true);
+            return;
           }
+
+          setErrorText(
+            rawMessage?.toLowerCase?.().includes('invalid') ? 'Invalid Password' : String(rawMessage)
+          );
+          setModalVisible(true);
         },
       }
     );
@@ -226,27 +219,15 @@ export const useSignInActions = () => {
             ...param,
           });
         },
-        onError: (error: any) => {
+        onError: error => {
           setShowConfirmationModal(false);
-          console.log(error, 'error');
-          const rawMessage = getApiErrorMessage(error);
-          let errorMessage = rawMessage;
-          let errorData: any;
-
-          try {
-            const parsedError = JSON.parse(rawMessage);
-            errorMessage = parsedError.message || parsedError.data?.message || errorMessage;
-            errorData = parsedError.data || parsedError;
-          } catch {
-            errorData = (error as any)?.data;
-          }
+          const errorMessage = getApiErrorMessage(error);
+          const errorData = getApiErrorData<AuthOtpRecord>(error);
 
           if (errorMessage === 'cannot generate OTP within 10 minutes' && errorData) {
-            const updatedAt = errorData.updatedAt;
-
             navigate('EnterOtp', {
-              email: params.email,
-              updatedAt, // Pass updatedAt
+              email: signInEmail,
+              updatedAt: errorData.updatedAt,
               otp: errorData.otp,
               ...param,
             });

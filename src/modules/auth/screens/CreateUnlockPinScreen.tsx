@@ -519,11 +519,11 @@ const CreateUnlockPinScreen = () => {
               returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
               placeholder="Password"
               onChangeText={e => setPassword(e)}
-              customInputClass="text-white mb-7 py-5 text-18"
+              customInputClass="text-white mb-2 py-5 text-18"
               secureTextEntry={true}
             />
             {!!password && !!passwordErrors.password && (
-              <Text className="text-white/80 text-xs mb-5 px-2">
+              <Text className="text-red-600 text-md mb-5 px-2">
                 {passwordErrors.password}
               </Text>
             )}
@@ -537,7 +537,7 @@ const CreateUnlockPinScreen = () => {
               customInputClass="text-white py-5 text-18"
             />
             {!!rePassword && !!passwordErrors.rePassword && (
-              <Text className="text-white/80 text-xs mt-2 px-2">{passwordErrors.rePassword}</Text>
+              <Text className="text-red-600 text-md mt-2 px-2">{passwordErrors.rePassword}</Text>
             )}
           </View>
           {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}

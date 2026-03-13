@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { NavigationProp, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { text } from '../../../theme/text';
 import { AuthStackParamList } from '../AuthStackNavigator';
@@ -92,7 +93,7 @@ const EnterOptScreen = ({ route }: any) => {
         className="flex-1 bg-blue justify-center"
         style={{ paddingHorizontal: horizontalScale(12) }}
       >
-        <ScrollView
+        <KeyboardAwareScrollView
           className="flex-1"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ marginTop: verticalScale(120) }}
@@ -152,7 +153,7 @@ const EnterOptScreen = ({ route }: any) => {
             disabled={isLoading || otp.length !== 6}
             customContainer={`self-center ${otp.length !== 6 && ' opacity-40'} `}
           />
-        </ScrollView>
+        </KeyboardAwareScrollView>
         <ErrorModal errorText={confirmMutationErrorMessage} />
       </View>
     </Screen>

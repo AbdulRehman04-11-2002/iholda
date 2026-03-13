@@ -19,9 +19,8 @@ import { useUploadImageMutation } from '../../../services/media/media.mutation';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useAnimatedComponentStyle } from '../hooks/useAnimatedComponentStyle';
-import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
 import Header from '../../../components/Header/Header';
-import { KeyboardAwareScrollView } from '../../../components/keyboard';
+import { AppKeyboardAvoidView, KeyboardAwareScrollView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const UserAvatarAndUsernameUpdate = () => {

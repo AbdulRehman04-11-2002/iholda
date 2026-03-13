@@ -10,7 +10,7 @@ import { AuthStackParamList } from '../AuthStackNavigator';
 import OtpPhoneConfirmationModal from '../components/OtpEmailConfirmationModal';
 import { useSignInActions } from '../hooks/useSignInActions';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
-import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
+import { AppKeyboardAvoidView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const SignInScreen = () => {

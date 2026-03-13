@@ -8,7 +8,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Pressable,
-  ScrollView,
 } from 'react-native';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
@@ -30,7 +29,7 @@ import { setTokensAndQueryId } from '../../../store/auth/userSlice';
 import CustomErrorModal from '../../../components/ErrorModal/errorModal';
 import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import Screen from '../../../components/Screen';
-import AppKeyboardAvoidView from '../../../components/AppKeyboardAvoidView';
+import { KeyboardAwareScrollView } from '../../../components/keyboard';
 
 const privacyPolicyInfo = [
   {
@@ -107,9 +106,6 @@ const privacyPolicyInfo = [
     content: 'support@iholda.com | 182 - 184 High Street, E6 2JALondon, United Kingdom',
   },
 ];
-
-const KeyboardAvoid = ({ children }: any) =>
-  Platform.OS === 'ios' ? <AppKeyboardAvoidView behavior="position">{children}</AppKeyboardAvoidView> : <>{children}</>;
 
 const EULA = () => (
   <>
@@ -375,30 +371,48 @@ const CreateUnlockPinScreen = () => {
 
   const onConfirm = () => {
     console.log(userInfo);
+    const resolvedUsername = userInfo?.username || userInfo?.user?.userName;
+    const resolvedEmail = userInfo?.email || userInfo?.user?.email;
+
+    if (!resolvedUsername || !resolvedEmail) {
+      setErrorText('Missing username or email. Please go back and complete registration details.');
+      setModalVisible(true);
+      return;
+    }
+
     mutate(
       {
-        username: userInfo.username,
-        email: userInfo.email,
+        username: resolvedUsername,
+        email: resolvedEmail,
         password: password,
         photo: userInfo?.userImage,
       },
       {
         onSuccess: result => {
           console.log('', result, '🚀 ~ onConfirm ~ result:');
-          if (result?.code === 200) {
-            clearStoredTokens();
-            dispatch(
-              setTokensAndQueryId({
-                accessToken: '',
-                refreshToken: '',
-              })
-            );
+          const isSuccess =
+            result?.status === true ||
+            result?.code === 200 ||
+            result?.code === '200' ||
+            result?.statusCode === 200;
+
+          if (isSuccess && result?.accessToken) {
             navigate('EnterReferralCode', {
               token: result?.accessToken,
               refreshToken: result?.refreshToken,
               user: result?.data?.user,
             });
+            return;
           }
+
+          setErrorText(
+            typeof result?.msg === 'string' && result.msg.trim().length
+              ? result.msg
+              : typeof result?.message === 'string' && result.message.trim().length
+              ? result.message
+              : 'Registration succeeded but could not continue. Please try again.'
+          );
+          setModalVisible(true);
         },
         onError: (data: any) => {
           console.log('🚀 ~ onConfirm ~ data:', data);
@@ -427,72 +441,70 @@ const CreateUnlockPinScreen = () => {
 
   return (
     <Screen statusBarStyle="dark-content">
-      <ScrollView
-        className="flex-1"
+      <KeyboardAwareScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flexGrow: 1,
-          justifyContent: 'center',
           backgroundColor: '#009ad6',
         }}
       >
         <View className="flex-1 px-7">
-          <KeyboardAvoid>
-            {/* mb-20 */}
-            <View className="pt-28">
-              <Text
-                className={text({
-                  type: isVisibleKeyboard ? 'b32' : 'b44',
-                  class: 'text-white mb-10',
-                })}
-              >
-                Create your unlock password
-              </Text>
-              <Input
-                returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-                placeholder="Password"
-                onChangeText={e => setPassword(e)}
-                customInputClass="text-white mb-7 py-5 text-18"
-                secureTextEntry={true}
-              />
-              <Input
-                returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-                placeholder="Re-enter"
-                secureTextEntry={true}
-                onChangeText={e => {
-                  setRePassword(e);
-                }}
-                customInputClass="text-white py-5 text-18"
-              />
-            </View>
-            {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}
-
-            <Text className="text-white font-Regular text-[12px] mb-8 mt-[30%] px-2">
-              By Confirming and creating your account, you agree to iHolda’s{' '}
-              <Text onPress={() => onPenSheet('EULA')} className="font-Bold text-black underline ">
-                EULA Terms and conditions,
-              </Text>{' '}
-              <Text onPress={() => onPenSheet('TAndC')} className="font-Bold text-black underline ">
-                Terms and conditions of use{' '}
-              </Text>
-              and{' '}
-              <Text
-                onPress={() => onPenSheet('PrivacyPolicy')}
-                className="font-Bold text-black underline "
-              >
-                Privacy policies
-              </Text>
-              . iHolda will not tolerate any objectionable content or users with abusive behaviours
-              on this platform and any user who is found to go against these terms will have their
-              account suspended or terminated.
+          {/* mb-20 */}
+          <View className="pt-28">
+            <Text
+              className={text({
+                type: isVisibleKeyboard ? 'b32' : 'b44',
+                class: 'text-white mb-10',
+              })}
+            >
+              Create your unlock password
             </Text>
-            <Button
-              title="Confirm"
-              onPress={onConfirm}
-              isLoading={isLoading}
-              disabled={disabledButton}
-              customContainer={disabledButton ? 'opacity-50 mb-10' : 'mb-10'}
+            <Input
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+              placeholder="Password"
+              onChangeText={e => setPassword(e)}
+              customInputClass="text-white mb-7 py-5 text-18"
+              secureTextEntry={true}
             />
-          </KeyboardAvoid>
+            <Input
+              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+              placeholder="Re-enter"
+              secureTextEntry={true}
+              onChangeText={e => {
+                setRePassword(e);
+              }}
+              customInputClass="text-white py-5 text-18"
+            />
+          </View>
+          {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}
+
+          <Text className="text-white font-Regular text-[12px] mb-8 mt-auto px-2">
+            By Confirming and creating your account, you agree to iHolda’s{' '}
+            <Text onPress={() => onPenSheet('EULA')} className="font-Bold text-black underline ">
+              EULA Terms and conditions,
+            </Text>{' '}
+            <Text onPress={() => onPenSheet('TAndC')} className="font-Bold text-black underline ">
+              Terms and conditions of use{' '}
+            </Text>
+            and{' '}
+            <Text
+              onPress={() => onPenSheet('PrivacyPolicy')}
+              className="font-Bold text-black underline "
+            >
+              Privacy policies
+            </Text>
+            . iHolda will not tolerate any objectionable content or users with abusive behaviours on
+            this platform and any user who is found to go against these terms will have their
+            account suspended or terminated.
+          </Text>
+          <Button
+            title="Confirm"
+            onPress={onConfirm}
+            isLoading={isLoading}
+            disabled={disabledButton}
+            customContainer={disabledButton ? 'opacity-50 mb-10' : 'mb-10'}
+          />
           <CustomErrorModal
             errorText={errorText}
             visible={modalVisible}
@@ -531,7 +543,7 @@ const CreateUnlockPinScreen = () => {
             </View>
           </BottomSheet>
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </Screen>
   );
 };

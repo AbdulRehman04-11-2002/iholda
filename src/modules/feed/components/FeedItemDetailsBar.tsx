@@ -1,6 +1,4 @@
 import { Image, Text, View, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import colors from '../../../theme/colors';
 import { text } from '../../../theme/text';
 import { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -146,93 +144,108 @@ const FeedItemDetailsBar = ({
     return nodes;
   };
   return (
-    <View className="absolute bottom-0 w-full">
-      <LinearGradient
-        colors={[
-          colors['black-o-01'],
-          colors['black-o-10'],
-          colors['black-o-50'],
-          colors['black-o-60'],
-        ]}
-        locations={[0, 0.1, 0.6, 1]}
-        className="justify-between  z-20 px-3 pt-2"
-        style={{ paddingBottom: paddingBottom }}
-      >
-        <View className="ml-2 mb-5">
-          <View className="flex-row items-center pl-6">
-            {userSecond?.username ? <Text className="rotate-30">{userFirst.emotion}</Text> : null}
-            {userSecond?.username ? (
-              <Text className="-rotate-30 right-1.5">{userSecond.emotion}</Text>
-            ) : null}
-          </View>
-          <View className="flex-row mb-3 items-center">
+    <View className="absolute bottom-0 w-full px-3 pt-2">
+      <View className="ml-2 mb-5">
+        <View className="flex-row items-center pl-6">
+          {userSecond?.username ? <Text className="rotate-30">{userFirst.emotion}</Text> : null}
+          {userSecond?.username ? (
+            <Text className="-rotate-30 right-1.5">{userSecond.emotion}</Text>
+          ) : null}
+        </View>
+        <View className="flex-row mb-3 items-center">
+          <TouchableOpacity
+            onPress={() => {
+              const isCurrentUser = isMe(userId1 ?? '');
+              if (!isCurrentUser) {
+                dispatch(setOtherUserProfileId(userId1));
+              }
+              navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
+            }}
+            className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center"
+          >
+            <Image source={{ uri: userFirst?.avatar }} className="w-11 h-11 rounded-full" />
+          </TouchableOpacity>
+          {userSecond?.username.length > 0 ? (
             <TouchableOpacity
               onPress={() => {
-                const isCurrentUser = isMe(userId1 ?? '');
+                const isCurrentUser = isMe(userId2 ?? '');
                 if (!isCurrentUser) {
-                  dispatch(setOtherUserProfileId(userId1));
+                  dispatch(setOtherUserProfileId(userId2));
                 }
                 navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
               }}
-              className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center"
+              className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400"
             >
-              <Image source={{ uri: userFirst?.avatar }} className="w-11 h-11 rounded-full" />
+              <Image source={{ uri: userSecond?.avatar }} className="w-11 h-11 rounded-full" />
             </TouchableOpacity>
-            {userSecond?.username.length > 0 ? (
-              <TouchableOpacity
-                onPress={() => {
-                  const isCurrentUser = isMe(userId2 ?? '');
-                  if (!isCurrentUser) {
-                    dispatch(setOtherUserProfileId(userId2));
-                  }
-                  navigate(isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain');
-                }}
-                className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400"
-              >
-                <Image source={{ uri: userSecond?.avatar }} className="w-11 h-11 rounded-full" />
-              </TouchableOpacity>
-            ) : null}
-            <View>
-              {rating && product && (
-                <View className="mx-3">
-                  <StarRating rating={rating} />
-                  <TouchableOpacity
-                    onPress={() => {
-                      if (!product) return;
-                      navigate('ProductDetailScreen', { item: product, previousScreen: 'Feed' });
-                    }}
-                  >
-                    <Text className="text-white text-15 font-bold underline">
-                      Click to view this item
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-              {rating && restaurantData && (
-                <View className="mx-3">
-                  <StarRating rating={rating} />
-                  <Text
-                    onPress={() => {
-                      if (!dispatch || !restaurantData) return;
-                      dispatch(setSelectedRestaurant(restaurantData));
-                      navigate('RestaurentDetail', { item: restaurantData });
-                    }}
-                    style={{ fontWeight: '700' }}
-                    className={text({
-                      type: 'r20',
-                      class: 'text-white text-[16px] underline ml-2',
-                    })}
-                  >
-                    Click to view this restaurant
+          ) : null}
+          <View>
+            {rating && product && (
+              <View className="mx-3">
+                <StarRating rating={rating} />
+                <TouchableOpacity
+                  onPress={() => {
+                    if (!product) return;
+                    navigate('ProductDetailScreen', { item: product, previousScreen: 'Feed' });
+                  }}
+                >
+                  <Text className="text-white text-15 font-bold underline">
+                    Click to view this item
                   </Text>
-                </View>
-              )}
-            </View>
+                </TouchableOpacity>
+              </View>
+            )}
+            {rating && restaurantData && (
+              <View className="mx-3">
+                <StarRating rating={rating} />
+                <Text
+                  onPress={() => {
+                    if (!dispatch || !restaurantData) return;
+                    dispatch(setSelectedRestaurant(restaurantData));
+                    navigate('RestaurentDetail', { item: restaurantData });
+                  }}
+                  style={{ fontWeight: '700' }}
+                  className={text({
+                    type: 'r20',
+                    class: 'text-white text-[16px] underline ml-2',
+                  })}
+                >
+                  Click to view this restaurant
+                </Text>
+              </View>
+            )}
           </View>
-          <View className="flex-row">
+        </View>
+        <View className="flex-row">
+          <TouchableOpacity
+            onPress={() => {
+              openProfileById(userId1 ?? '');
+            }}
+          >
+            <Text
+              className={text({
+                type: 'r20',
+                class: 'text-white text-center text-[15px]',
+              })}
+            >
+              {userFirst.username}
+            </Text>
+          </TouchableOpacity>
+          {userSecond?.username ? (
+            <Text
+              className={text({
+                type: 'r20',
+                class: 'text-white text-center text-[15px]',
+              })}
+            >
+              {' '}
+              and{' '}
+            </Text>
+          ) : null}
+          {userSecond?.username ? (
             <TouchableOpacity
               onPress={() => {
-                openProfileById(userId1 ?? '');
+                openProfileById(userId2 ?? '');
               }}
             >
               <Text
@@ -241,67 +254,40 @@ const FeedItemDetailsBar = ({
                   class: 'text-white text-center text-[15px]',
                 })}
               >
-                {userFirst.username}
+                {userSecond.username}
               </Text>
             </TouchableOpacity>
-            {userSecond?.username ? (
-              <Text
-                className={text({
-                  type: 'r20',
-                  class: 'text-white text-center text-[15px]',
-                })}
-              >
-                {' '}
-                and{' '}
-              </Text>
-            ) : null}
-            {userSecond?.username ? (
-              <TouchableOpacity
-                onPress={() => {
-                  openProfileById(userId2 ?? '');
-                }}
-              >
-                <Text
-                  className={text({
-                    type: 'r20',
-                    class: 'text-white text-center text-[15px]',
-                  })}
-                >
-                  {userSecond.username}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
-
-          {!!caption && (
-            <Text
-              numberOfLines={4}
-              className={text({ type: 'r15', class: 'text-white mt-1 w-[70%]' })}
-              style={{ fontSize: 13 }}
-            >
-              {renderTextWithInteractiveTags(caption)}
-            </Text>
-          )}
-          {!!subText && (
-            <TouchableWithoutFeedback
-              onPress={() => setNumOfSubTextLines(prev => (prev ? undefined : 2))}
-            >
-              <Text
-                numberOfLines={numOfSubTextLines}
-                style={{
-                  fontSize: 13,
-                  marginTop: 8,
-                  color: 'white',
-                  width: '70%',
-                  // fontFamily: 'Regular',
-                }}
-              >
-                {renderTextWithInteractiveTags(subText)}
-              </Text>
-            </TouchableWithoutFeedback>
-          )}
+          ) : null}
         </View>
-      </LinearGradient>
+
+        {!!caption && (
+          <Text
+            numberOfLines={4}
+            className={text({ type: 'r15', class: 'text-white mt-1 w-[70%]' })}
+            style={{ fontSize: 13 }}
+          >
+            {renderTextWithInteractiveTags(caption)}
+          </Text>
+        )}
+        {!!subText && (
+          <TouchableWithoutFeedback
+            onPress={() => setNumOfSubTextLines(prev => (prev ? undefined : 2))}
+          >
+            <Text
+              numberOfLines={numOfSubTextLines}
+              style={{
+                fontSize: 13,
+                marginTop: 8,
+                color: 'white',
+                width: '70%',
+                // fontFamily: 'Regular',
+              }}
+            >
+              {renderTextWithInteractiveTags(subText)}
+            </Text>
+          </TouchableWithoutFeedback>
+        )}
+      </View>
     </View>
   );
 };

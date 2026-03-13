@@ -667,18 +667,26 @@ const Orders = () => {
   }, [orderResponse]);
 
   const filteredOrders = useMemo(() => {
+    const receiverVisibleOrders = orders.filter(order => {
+      if (!usesGiftOrderDetailsScreen(order)) {
+        return true;
+      }
+
+      return Boolean(currentUserId && order?.deliveredTo === currentUserId);
+    });
+
     if (!selectedDate) {
-      return orders;
+      return receiverVisibleOrders;
     }
 
-    return orders.filter(order => {
+    return receiverVisibleOrders.filter(order => {
       const orderDate = new Date(order.createdAt);
       const formattedOrderDate = `${orderDate.getFullYear()}-${String(
         orderDate.getMonth() + 1
       ).padStart(2, '0')}-${String(orderDate.getDate()).padStart(2, '0')}`;
       return formattedOrderDate === selectedDate;
     });
-  }, [orders, selectedDate]);
+  }, [currentUserId, orders, selectedDate]);
 
   const getTimeDifference = dateString => {
     const currentDate = new Date();

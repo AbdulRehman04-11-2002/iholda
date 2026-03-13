@@ -264,3 +264,153 @@ index e171eb6..2413917 100644
      timer = nil
    }
  }
+diff --git a/node_modules/@simform_solutions/react-native-audio-waveform/ios/AudioRecorder.swift b/node_modules/@simform_solutions/react-native-audio-waveform/ios/AudioRecorder.swift
+index d571ca0..5d67987 100644
+--- a/node_modules/@simform_solutions/react-native-audio-waveform/ios/AudioRecorder.swift
++++ b/node_modules/@simform_solutions/react-native-audio-waveform/ios/AudioRecorder.swift
+@@ -21,12 +21,21 @@ public class AudioRecorder: NSObject, AVAudioRecorderDelegate{
+   private func createAudioRecordPath(fileNameFormat: String?) -> URL? {
+     let format = DateFormatter()
+     format.dateFormat = fileNameFormat ?? "yyyy-MM-dd-HH-mm-ss-SSS"
+-    let currentFileName = "\(format.string(from: Date()))" + ".m4a"
++    // Keep a timestamp prefix for readability and add UUID to prevent collisions.
++    let currentFileName = "\(format.string(from: Date()))-\(UUID().uuidString).m4a"
+     let documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+     let url = documentsDirectory.appendingPathComponent(currentFileName)
+     return url
+   }
+ 
++  private func cleanupRecorderSession() {
++    stopListening()
++    if audioRecorder?.isRecording ?? false {
++      audioRecorder?.stop()
++    }
++    audioRecorder = nil
++  }
++  
+     func startRecording(_ path: String?, encoder : Int?, updateFrequency: UpdateFrequency, sampleRate : Int?, bitRate : Int?, fileNameFormat: String?, useLegacy: Bool?, resolver resolve: RCTPromiseResolveBlock, rejecter reject: RCTPromiseRejectBlock) -> Void {
+     useLegacyNormalization = useLegacy ?? false
+       self.updateFrequency = updateFrequency
+@@ -37,15 +46,7 @@ public class AudioRecorder: NSObject, AVAudioRecorderDelegate{
+       AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue,
+       AVEncoderBitRateKey: bitRate ?? 128000
+     ]
+-    let settingsWithBitrate = [
+-      AVEncoderBitRateKey: bitRate ?? 128000,
+-      AVFormatIDKey: getEncoder(encoder ?? 0),
+-      AVSampleRateKey: sampleRate ?? 44100,
+-      AVNumberOfChannelsKey: 1,
+-      AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+-    ]
+-    
+-    let options: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetooth, .mixWithOthers]
++    let options: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetooth]
+ 
+     if (path == nil) {
+       guard let newPath = self.createAudioRecordPath(fileNameFormat: fileNameFormat) else {
+@@ -56,25 +57,42 @@ public class AudioRecorder: NSObject, AVAudioRecorderDelegate{
+     } else {
+       audioUrl = URL(fileURLWithPath: path!)
+     }
++    guard let newPath = audioUrl else {
++      reject(Constants.audioWaveforms, "Failed to initialise file URL", nil)
++      return
++    }
+ 
+-    
+-    do {
+-      try AVAudioSession.sharedInstance().setCategory(AVAudioSession.Category.playAndRecord, options: options)
+-      try AVAudioSession.sharedInstance().setActive(true)
+-      guard let newPath = audioUrl else {
+-        reject(Constants.audioWaveforms, "Failed to initialise file URL", nil)
+-        return
++    // Intermittent iOS failures can happen when a previous session is still deactivating.
++    cleanupRecorderSession()
++    let audioSession = AVAudioSession.sharedInstance()
++    var lastError: NSError?
++    for _ in 0..<2 {
++      do {
++        try audioSession.setActive(false, options: [.notifyOthersOnDeactivation])
++      } catch {}
++      do {
++        try audioSession.setCategory(AVAudioSession.Category.playAndRecord, mode: .default, options: options)
++        try audioSession.setActive(true, options: [])
++
++        let recorder = try AVAudioRecorder(url: newPath, settings: settings as [String : Any])
++        recorder.delegate = self
++        recorder.isMeteringEnabled = true
++        recorder.prepareToRecord()
++        audioRecorder = recorder
++
++        let didStart = recorder.record()
++        if didStart {
++          startListening()
++          resolve(true)
++          return
++        }
++      } catch let error as NSError {
++        lastError = error
+       }
+-      audioRecorder = try AVAudioRecorder(url: newPath, settings: settings as [String : Any])
+-      audioRecorder?.delegate = self
+-      audioRecorder?.isMeteringEnabled = true
+-      audioRecorder?.record()
+-        startListening()
+-      resolve(true)
+-    } catch let error as NSError {
+-      print(error.localizedDescription)
+-      reject(Constants.audioWaveforms, "Failed to start recording", error)
++      cleanupRecorderSession()
+     }
++
++    reject(Constants.audioWaveforms, "Failed to start recording", lastError)
+   }
+     
+     @objc func timerUpdate(_ sender:Timer) {
+@@ -97,28 +115,27 @@ public class AudioRecorder: NSObject, AVAudioRecorderDelegate{
+   }
+   
+   public func stopRecording(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) -> Void {
+-      stopListening()
+-    audioRecorder?.stop()
+-    if(audioUrl != nil) {
+-      let asset = AVURLAsset(url:  audioUrl!)
+-      if #available(iOS 15.0, *) {
+-        Task {
+-          do {
+-            recordedDuration = try await asset.load(.duration)
+-            resolve([asset.url.absoluteString,Int(recordedDuration.seconds * 1000).description])
+-          } catch let err {
+-            debugPrint(err.localizedDescription)
+-            reject(Constants.audioWaveforms, "Failed to stop recording 3", err)
+-          }
+-        }
+-      } else {
+-        recordedDuration = asset.duration
+-        resolve([asset.url.absoluteString,Int(recordedDuration.seconds * 1000).description])
+-      }
+-    } else {
++    stopListening()
++    guard let recorder = audioRecorder else {
+       reject(Constants.audioWaveforms, "Failed to stop recording", nil)
++      return
+     }
++
++    let fallbackDurationMs = Int(max(0, recorder.currentTime) * 1000)
++    recorder.stop()
+     audioRecorder = nil
++
++    if let url = audioUrl {
++      let asset = AVURLAsset(url: url)
++      let assetDurationMs = Int(max(0, asset.duration.seconds) * 1000)
++      let durationMs = max(fallbackDurationMs, assetDurationMs)
++      resolve([url.absoluteString, durationMs.description])
++    } else {
++      reject(Constants.audioWaveforms, "Failed to stop recording", nil)
++    }
++    do {
++      try AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
++    } catch {}
+   }
+   
+   public func pauseRecording(_ resolve: RCTPromiseResolveBlock) -> Void {

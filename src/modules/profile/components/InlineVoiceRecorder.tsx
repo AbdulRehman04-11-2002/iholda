@@ -23,8 +23,6 @@ import { getApiErrorMessage } from '../../../services/client/error';
 import type { RootState } from '../../../store/store';
 import { selectUser } from '../../../store/userDataSlice';
 
-Sound.setCategory('Playback');
-
 type Props = {
   onClose: () => void;
 };
@@ -71,6 +69,15 @@ const normalizeAllowedContentType = (format?: string, fallbackType?: string) => 
   return 'audio/m4a';
 };
 
+const setIosAudioCategory = (category: 'Playback' | 'PlayAndRecord') => {
+  if (Platform.OS !== 'ios') return;
+  try {
+    Sound.setCategory(category);
+  } catch {
+    // Do not block recording/playback if category update fails.
+  }
+};
+
 export default function InlineVoiceRecorder({ onClose }: Props) {
   const IOS_MIN_RECORDING_MS = 700;
   const dispatch = useAppDispatch();
@@ -93,12 +100,22 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
   const [recordingElapsedSeconds, setRecordingElapsedSeconds] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
+  const [isStartingRecording, setIsStartingRecording] = useState(false);
+  const [isStoppingRecording, setIsStoppingRecording] = useState(false);
 
   const previewSoundRef = useRef<Sound | null>(null);
 
   const isRecording = recorderState === RecorderState.recording;
 
   const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  const waitForWaveformRef = async () => {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      if (waveformRef.current) return waveformRef.current;
+      await sleep(50);
+    }
+    throw new Error('Recorder is not ready yet. Please try again.');
+  };
 
   const stopAndReleasePreview = () => {
     setIsPreviewPlaying(false);
@@ -138,6 +155,8 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
   };
 
   const startRecording = async () => {
+    if (isStartingRecording) return;
+    setIsStartingRecording(true);
     try {
       const hasPermission = await ensureAudioPermission();
       if (!hasPermission) {
@@ -149,19 +168,40 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
       setRecordedFilePath(null);
       setRecordedDurationSeconds(0);
       setRecordingElapsedSeconds(0);
+      stopAndReleasePreview();
+
+      const waveform = await waitForWaveformRef();
+
+      let didStart = false;
+      let lastStartError: unknown = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          setIosAudioCategory('PlayAndRecord');
+          didStart = await waveform.startRecord({
+            updateFrequency: UpdateFrequency.high,
+            fileNameFormat: 'yyyy-MM-dd-HH-mm-ss-SSS',
+          });
+          if (didStart) break;
+        } catch (error) {
+          lastStartError = error;
+        }
+        await sleep(180);
+      }
+
+      if (!didStart) {
+        throw (lastStartError ?? new Error('Failed to start recording'));
+      }
+
       const now = Date.now();
       setRecordingStartedAt(now);
       recordingStartedAtRef.current = now;
-      stopAndReleasePreview();
-
-      await waveformRef.current?.startRecord({
-        updateFrequency: UpdateFrequency.high,
-        fileNameFormat: 'yyyy-MM-dd-HH-mm-ss-SSS',
-      });
     } catch (error) {
       setRecordingStartedAt(null);
+      recordingStartedAtRef.current = null;
       toast.error(getApiErrorMessage(error));
       onClose();
+    } finally {
+      setIsStartingRecording(false);
     }
   };
 
@@ -225,6 +265,8 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
   };
 
   const handleStopRecording = async () => {
+    if (isStoppingRecording) return;
+    setIsStoppingRecording(true);
     try {
       const startedAt = recordingStartedAtRef.current;
       const path = await stopRecordingSafely();
@@ -239,6 +281,8 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
       }
     } catch (error) {
       toast.error(getApiErrorMessage(error));
+    } finally {
+      setIsStoppingRecording(false);
     }
   };
 
@@ -362,7 +406,7 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
 
     stopAndReleasePreview();
 
-    Sound.setCategory('Playback');
+    setIosAudioCategory('Playback');
 
     const normalizedPath = normalizeAudioUri(recordedFilePath);
     const localPath = recordedFilePath.replace('file://', '');
@@ -449,6 +493,7 @@ export default function InlineVoiceRecorder({ onClose }: Props) {
         <TouchableOpacity
           style={styles.actionButton}
           onPress={isRecording ? handleStopRecording : handleSendVoiceNote}
+          disabled={isUploading || isStoppingRecording || isStartingRecording}
         >
           {isRecording ? (
             <View style={styles.stopIcon} />

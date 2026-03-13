@@ -52,6 +52,7 @@ import Screen from '../../../components/Screen';
 import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
 import MoneyText from '../../../components/price/MoneyText';
+import { currencyApi } from '../../../services/currency/currency.api';
 
 const CheckoutScreen = ({ route }: any) => {
   const navigation = useNavigation();
@@ -106,6 +107,8 @@ const CheckoutScreen = ({ route }: any) => {
   const [stripePaymentModalVisible, setStripePaymentModalVisible] = useState(false);
   const [paystackPaymentModalVisible, setPaystackPaymentModalVisible] = useState(false);
   const [korapayPaymentModalVisible, setKorapayPaymentModalVisible] = useState(false);
+  const [paystackInitAmount, setPaystackInitAmount] = useState<number | null>(null);
+  const [paystackInitCurrency, setPaystackInitCurrency] = useState('NGN');
   const { convertAmount, formatAmount, getDisplayCurrency } = useCurrencyDisplay();
   const [pendingRemoval, setPendingRemoval] = useState<
     | null
@@ -707,6 +710,34 @@ const CheckoutScreen = ({ route }: any) => {
 
     // If Paystack is selected, show payment modal
     if (paymentMethod === 'paystack') {
+      try {
+        setIsSubmitting(true);
+        const userCurrency = (primaryPaymentCurrency || 'USD').toUpperCase();
+        const amountInUserCurrency = finalTotalConverted;
+        let ngnAmount = amountInUserCurrency;
+
+        if (userCurrency !== 'NGN') {
+          const conversionResponse = await currencyApi.convert({
+            amount: amountInUserCurrency,
+            from: userCurrency,
+            to: 'NGN',
+          });
+          ngnAmount = Number(conversionResponse?.data?.convertedAmount);
+        }
+
+        if (!Number.isFinite(ngnAmount) || ngnAmount <= 0) {
+          toast.error('Unable to convert payment amount to NGN. Please try again.');
+          return;
+        }
+
+        setPaystackInitAmount(ngnAmount);
+        setPaystackInitCurrency('NGN');
+      } catch (error) {
+        toast.error(getApiErrorMessage(error));
+        return;
+      } finally {
+        setIsSubmitting(false);
+      }
       setPaystackPaymentModalVisible(true);
       return;
     }
@@ -862,8 +893,8 @@ const CheckoutScreen = ({ route }: any) => {
           visible={paystackPaymentModalVisible}
           onClose={() => setPaystackPaymentModalVisible(false)}
           onSuccess={handlePlaceOrder}
-          amount={finalTotalConverted}
-          currency={primaryPaymentCurrency}
+          amount={paystackInitAmount ?? finalTotalConverted}
+          currency={paystackInitCurrency}
           fallbackAmount={finalTotalUsd}
           fallbackCurrency="USD"
         />

@@ -48,11 +48,7 @@ const OrderActivity = ({ title, subTitle, time, variant, onPress }: Props) => {
   const subtitleTextClassName = variant === 'regular' ? 'text-[14px]' : 'text-[12px]';
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      className="flex-row items-center py-2 my-2"
-    >
+    <View className="flex-row items-center py-2 my-2">
       <View className="mr-4">{renderOrderIcon(variant)}</View>
 
       <View className="flex-1 min-w-0">
@@ -82,7 +78,7 @@ const OrderActivity = ({ title, subTitle, time, variant, onPress }: Props) => {
           <Text className="text-white">View</Text>
         </TouchableOpacity>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 

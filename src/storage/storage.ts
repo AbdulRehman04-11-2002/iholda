@@ -17,7 +17,7 @@ export const initializeStorage = (): void => {
 export const storage = new Proxy({} as MMKV, {
   get: (_target, prop) => {
     const instance = getStorageInstance();
-    if (prop === 'delete') {
+    if (prop === 'delete' || prop === 'remove') {
       return (key: string) => {
         const removeFn = (instance as any).remove ?? (instance as any).delete;
         if (typeof removeFn !== 'function') {

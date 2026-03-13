@@ -16,10 +16,12 @@ import Input from '../../../components/Input';
 import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { useAuthRegisterMutation } from '../../../services/auth/auth.mutation';
 import { clearStoredTokens } from '../../../services/client/authToken';
+import { getApiErrorMessage } from '../../../services/client/error';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import * as yup from 'yup';
+import { toast } from 'sonner-native';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
@@ -361,6 +363,28 @@ type PasswordValidationErrors = {
   rePassword?: string;
 };
 
+const resolveRegisterErrorMessage = (error: any) => {
+  const directMessage =
+    typeof error?.message === 'string' && error.message.trim().length ? error.message : '';
+
+  if (directMessage) {
+    try {
+      const parsed = JSON.parse(directMessage);
+      const parsedMessage =
+        typeof parsed?.message === 'string' && parsed.message.trim().length
+          ? parsed.message
+          : typeof parsed?.data === 'string' && parsed.data.trim().length
+          ? parsed.data
+          : '';
+      if (parsedMessage) return parsedMessage;
+    } catch {
+      return directMessage;
+    }
+  }
+
+  return getApiErrorMessage(error) || 'Something went wrong. Please try again.';
+};
+
 const validateUnlockPassword = (password: string, rePassword: string): PasswordValidationErrors => {
   try {
     unlockPasswordSchema.validateSync(
@@ -471,23 +495,9 @@ const CreateUnlockPinScreen = () => {
         },
         onError: (data: any) => {
           console.log('🚀 ~ onConfirm ~ data:', data);
-          const errorMessageObject = JSON.parse(data.message);
-          const errorMessage = errorMessageObject.message || errorMessageObject?.data;
-          console.log(errorMessage, 'errorMessage');
-          // console.log("🚀 ~ file: CreateUnlockPinScreen.tsx:59 ~ onConfirm ~ errorMessage:", errorMessage)
-          // setErrorText(
-          //   errorMessage.includes('invalid value')
-          //     ? 'Please choose a stronger password'
-          //     : errorMessage,
-          // );
-          setErrorText(
-            errorMessage.includes('usereName') ||
-              errorMessage.includes('ERROR_SERVER') ||
-              errorMessage === '"ERROR_SERVER'
-              ? errorMessageObject.message
-              : errorMessageObject.message ||
-                  (errorMessage === 'Account already registered' && errorMessage)
-          );
+          const resolvedMessage = resolveRegisterErrorMessage(data);
+          toast.error(resolvedMessage);
+          setErrorText(resolvedMessage);
           setModalVisible(true);
         },
       }

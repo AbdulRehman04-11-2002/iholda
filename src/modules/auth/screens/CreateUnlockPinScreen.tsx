@@ -1,4 +1,4 @@
-import { useRef, useState, version } from 'react';
+import { useMemo, useRef, useState, version } from 'react';
 import {
   Keyboard,
   LayoutAnimation,
@@ -18,8 +18,8 @@ import { useAuthRegisterMutation } from '../../../services/auth/auth.mutation';
 import { clearStoredTokens } from '../../../services/client/authToken';
 import { text } from '../../../theme/text';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useMemo } from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import * as yup from 'yup';
 
 import { AuthStackParamList } from '../AuthStackNavigator';
 import { useSelector } from 'react-redux';
@@ -340,6 +340,51 @@ const titles: any = {
   TAndC: 'iHolda terms and conditions',
   PrivacyPolicy: 'iHolda privacy policy',
 };
+
+const MIN_PASSWORD_LENGTH = 6;
+
+const unlockPasswordSchema = yup.object({
+  password: yup
+    .string()
+    .required('Password is required.')
+    .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+    .matches(/[A-Z]/, 'Password must include at least one uppercase letter.')
+    .matches(/\d/, 'Password must include at least one number.'),
+  rePassword: yup
+    .string()
+    .required('Please re-enter your password.')
+    .oneOf([yup.ref('password')], 'Passwords do not match.'),
+});
+
+type PasswordValidationErrors = {
+  password?: string;
+  rePassword?: string;
+};
+
+const validateUnlockPassword = (password: string, rePassword: string): PasswordValidationErrors => {
+  try {
+    unlockPasswordSchema.validateSync(
+      { password, rePassword },
+      {
+        abortEarly: false,
+      }
+    );
+    return {};
+  } catch (validationError) {
+    if (!(validationError instanceof yup.ValidationError)) {
+      return {};
+    }
+
+    const nextErrors: PasswordValidationErrors = {};
+    for (const err of validationError.inner) {
+      if (!err.path || !err.message || nextErrors[err.path as keyof PasswordValidationErrors]) continue;
+      nextErrors[err.path as keyof PasswordValidationErrors] = err.message;
+    }
+
+    return nextErrors;
+  }
+};
+
 const CreateUnlockPinScreen = () => {
   if (Platform.OS === 'android') LayoutAnimation.linear();
   const isVisibleKeyboard = useKeyboardVisible();
@@ -349,7 +394,11 @@ const CreateUnlockPinScreen = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const { mutate, isPending: isLoading, error } = useAuthRegisterMutation();
-  const disabledButton = !password || !rePassword || password !== rePassword;
+  const passwordErrors = useMemo(
+    () => validateUnlockPassword(password, rePassword),
+    [password, rePassword]
+  );
+  const disabledButton = Boolean(passwordErrors.password || passwordErrors.rePassword);
   const userInfo = useSelector(userSelector);
   const [content, setContent] = useState('');
   const dispatch = useAppDispatch();
@@ -370,6 +419,12 @@ const CreateUnlockPinScreen = () => {
   };
 
   const onConfirm = () => {
+    if (passwordErrors.password || passwordErrors.rePassword) {
+      setErrorText(passwordErrors.password || passwordErrors.rePassword || 'Please check your password.');
+      setModalVisible(true);
+      return;
+    }
+
     console.log(userInfo);
     const resolvedUsername = userInfo?.username || userInfo?.user?.userName;
     const resolvedEmail = userInfo?.email || userInfo?.user?.email;
@@ -467,6 +522,11 @@ const CreateUnlockPinScreen = () => {
               customInputClass="text-white mb-7 py-5 text-18"
               secureTextEntry={true}
             />
+            {!!password && !!passwordErrors.password && (
+              <Text className="text-white/80 text-xs mb-5 px-2">
+                {passwordErrors.password}
+              </Text>
+            )}
             <Input
               returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
               placeholder="Re-enter"
@@ -476,6 +536,9 @@ const CreateUnlockPinScreen = () => {
               }}
               customInputClass="text-white py-5 text-18"
             />
+            {!!rePassword && !!passwordErrors.rePassword && (
+              <Text className="text-white/80 text-xs mt-2 px-2">{passwordErrors.rePassword}</Text>
+            )}
           </View>
           {/* <View style={{ height: !isVisibleKeyboard ? 0 : 128 }} /> */}
 

@@ -2,6 +2,7 @@ import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
 import { useDispatch, useSelector } from 'react-redux';
+import { toast } from 'sonner-native';
 import {
   endConnection,
   ErrorCode,
@@ -75,10 +76,20 @@ export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Pro
 
   const onRechargeRef = useRef(onRecharge);
   onRechargeRef.current = onRecharge;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const pendingPkgRef = useRef<Package | null>(null);
 
   const selected = PACKAGES.find(p => p.sku === selectedSku) ?? null;
+
+  const handleRechargeSuccess = useCallback((pkg: Package) => {
+    setSelectedSku(null);
+    onCloseRef.current();
+    toast.success('Recharge successful', {
+      description: `${pkg.cowries} cowries added to your balance.`,
+    });
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
@@ -97,7 +108,6 @@ export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Pro
             const pkg = pendingPkgRef.current;
             if (pkg) {
               onRechargeRef.current?.({ cowries: pkg.cowries, price: pkg.price });
-              pendingPkgRef.current = null;
             }
             try {
               const latestProfile = await profileApi.getUserProfile();
@@ -106,6 +116,10 @@ export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Pro
               }
             } catch (profileErr) {
               console.warn('[IAP] failed to refresh profile after purchase:', profileErr);
+            }
+            if (pkg) {
+              handleRechargeSuccess(pkg);
+              pendingPkgRef.current = null;
             }
           } catch (err) {
             console.warn('[IAP] finishTransaction error:', err);
@@ -139,7 +153,7 @@ export const RechargeModal = ({ visible, balance = 0, onClose, onRecharge }: Pro
       cleanup?.();
       if (connected) endConnection();
     };
-  }, [visible]);
+  }, [dispatch, handleRechargeSuccess, visible]);
 
   const handleRecharge = useCallback(async () => {
     if (!selected || purchasing) return;

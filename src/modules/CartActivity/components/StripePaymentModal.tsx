@@ -10,7 +10,7 @@ import { roundCurrencyAmount } from '../../../utils/currency';
 interface StripePaymentModalProps {
   visible: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (paymentReference?: string | null) => void;
   amount: number;
   currency: string;
   fallbackAmount?: number;
@@ -32,6 +32,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
   const [initializing, setInitializing] = useState(false);
   const [currentAmount, setCurrentAmount] = useState(amount);
   const [currentCurrency, setCurrentCurrency] = useState(currency);
+  const [paymentReference, setPaymentReference] = useState<string | null>(null);
 
   const isCurrencyUnsupportedError = (message?: string) => {
     const normalized = String(message || '').toLowerCase();
@@ -47,7 +48,10 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       const normalizedAmount = roundCurrencyAmount(amount, currency);
       setCurrentAmount(normalizedAmount);
       setCurrentCurrency(currency);
+      setPaymentReference(null);
       initializePayment(normalizedAmount, currency);
+    } else {
+      setPaymentReference(null);
     }
   }, [visible, amount, currency]);
 
@@ -84,6 +88,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       }
 
       const { clientSecret, paymentIntentId } = response.data;
+      setPaymentReference(paymentIntentId);
 
       // Initialize the payment sheet
       const { error } = await initPaymentSheet({
@@ -121,7 +126,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       setLoading(false);
 
       // Present the payment sheet
-      await presentPayment();
+      await presentPayment(paymentIntentId);
     } catch (error: any) {
       console.error('Error initializing payment:', error);
       if (
@@ -142,7 +147,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
     }
   };
 
-  const presentPayment = async () => {
+  const presentPayment = async (resolvedPaymentReference?: string | null) => {
     try {
       setLoading(true);
 
@@ -167,7 +172,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       onClose();
 
       // Call success callback to place the order
-      onSuccess();
+      onSuccess(resolvedPaymentReference ?? paymentReference);
     } catch (error: any) {
       console.error('Error presenting payment sheet:', error);
       toast.error(getApiErrorMessage(error));

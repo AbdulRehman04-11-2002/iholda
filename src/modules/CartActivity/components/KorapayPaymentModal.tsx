@@ -17,7 +17,7 @@ const VERIFICATION_DELAY_MS = 1500;
 interface KorapayPaymentModalProps {
   visible: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (paymentReference?: string | null) => void;
   amount: number;
   currency: string;
 }
@@ -121,7 +121,7 @@ const KorapayPaymentModal: React.FC<KorapayPaymentModalProps> = ({
           hasCheckedRef.current = true;
           setIsVerifying(false);
           onClose();
-          onSuccess();
+          onSuccess(paymentReference);
         } else if (response?.status === false) {
           hasCheckedRef.current = true;
           setIsVerifying(false);

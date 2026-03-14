@@ -464,7 +464,7 @@ const CheckoutScreen = ({ route }: any) => {
   };
 
   // Handle placing order after payment success
-  const handlePlaceOrder = async () => {
+  const handlePlaceOrder = async (paymentReference?: string | null) => {
     if (unavailableItems.length > 0) {
       const unavailableNames = unavailableItems
         .map(item => item.name)
@@ -488,6 +488,7 @@ const CheckoutScreen = ({ route }: any) => {
         deliveryAddress: delivery.deliveryAddress,
         deliveredTo: selectedUserId,
         ...(trimmedOrderNote ? { note: trimmedOrderNote } : {}),
+        ...(paymentReference ? { paymentReference } : {}),
         ...(paymentMethod === 'friend_pay' ? { friendId: friendId } : {}),
         ...(productsToShow[0]?.isWishlist ? { isWishlist: true } : {}),
         totalAmount: finalTotalConverted,
@@ -514,6 +515,7 @@ const CheckoutScreen = ({ route }: any) => {
             deliveryAddress: delivery.deliveryAddress,
             deliveredTo: selectedUserId,
             ...(trimmedOrderNote ? { note: trimmedOrderNote } : {}),
+            ...(paymentReference ? { paymentReference } : {}),
             totalAmount: convertAmount(Number(item.price) * Number(item.quantity), 'USD'),
           });
         });

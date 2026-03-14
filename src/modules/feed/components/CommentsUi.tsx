@@ -32,6 +32,8 @@ import {
 import type { AddCommentResponse } from '../../../types/PostActionTypes';
 import type { CommentResponse } from '../../../types/CommentTypes';
 
+const quickReactionEmojis = ['👏', '😂', '😁', '🥰', '😳', '😏', '😅', '🥺'];
+
 // Internal format for comments
 type NormalizedComment = {
   _id: string;
@@ -122,11 +124,11 @@ const countTotalComments = (comments: NormalizedComment[]): number => {
 };
 
 // Helper to convert API response format to internal format
-  const normalizeComment = (comment: CommentResponse): NormalizedComment => {
-    return {
-      _id: comment._id,
-      user: {
-        _id: '', // User ID is not included in the response
+const normalizeComment = (comment: CommentResponse): NormalizedComment => {
+  return {
+    _id: comment._id,
+    user: {
+      _id: '', // User ID is not included in the response
       userName: comment.user.userName,
       photo: comment.user.photo,
     },
@@ -206,12 +208,14 @@ const Commentsui = ({
 
   // Handle adding a new comment
   const handleAddComment = () => {
-    if (isLoading || !inp) return;
+    const trimmedInput = inp.trim();
+
+    if (isLoading || !trimmedInput) return;
     setIsLoading(true);
 
     const commentReqBody: CommentReqBody = {
       post: postID,
-      text: inp,
+      text: trimmedInput,
       parent: selectedComment ? selectedComment._id : undefined,
     };
 
@@ -269,6 +273,18 @@ const Commentsui = ({
       },
     });
   };
+
+  const handleQuickReaction = (emoji: string) => {
+    setInp(current => `${current}${current ? ' ' : ''}${emoji}`.trimStart());
+    inpRef.current?.focus();
+  };
+
+  const currentUserPhotoUri =
+    typeof user?.user?.photo === 'string'
+      ? user.user.photo
+      : getImageLink((user?.user?.photo as any)?.mediaId) || getImageLink();
+
+  const canSubmitComment = Boolean(inp.trim()) && !isLoading;
 
   // Handle viewing more replies for a comment
   const handleViewMore = (parentId: string) => {
@@ -435,13 +451,7 @@ const Commentsui = ({
           }}
         />
       </TouchableWithoutFeedback>
-      <View
-        className="flex-1"
-        style={{
-          marginBottom:
-            !useTabHeight || isKeyboardVisible ? 0 : tabBarHeight - 16,
-        }}
-      >
+      <View className="flex-1">
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={{ flex: 1 }} />
         </TouchableWithoutFeedback>
@@ -506,36 +516,84 @@ const Commentsui = ({
                   </TouchableOpacity>
                 </View>
               ) : null}
-              <View className="flex-row items-center">
-                <Image
-                  source={{
-                    uri:
-                      typeof user?.user?.photo === 'string'
-                        ? user.user.photo
-                        : getImageLink((user?.user?.photo as any)?.mediaId),
+              <View className="rounded-[30px] bg-white">
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="always"
+                  contentContainerStyle={{
+                    paddingHorizontal: 8,
+                    paddingBottom: 12,
+                    alignItems: 'center',
                   }}
-                  resizeMode="cover"
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 50,
-                    marginRight: 10,
-                  }}
-                />
-                <View className="bg-[#f8f8f8] py-1 px-3 rounded-md flex-1 border-[#f0f0f0] border flex-row items-center justify-between">
-                  <TextInput
-                    value={inp}
-                    onChangeText={setInp}
-                    placeholderTextColor={'black'}
-                    ref={inpRef}
-                    placeholder="Write a comment"
-                    className="flex-1 text-black"
+                >
+                  {quickReactionEmojis.map(emoji => (
+                    <Pressable
+                      key={emoji}
+                      onPress={() => handleQuickReaction(emoji)}
+                      className="mr-[14px] h-[30px] w-[30px] items-center justify-center"
+                    >
+                      <Text style={{ fontSize: 24 }}>{emoji}</Text>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+
+                <View className="flex-row items-center">
+                  {/* Avatar */}
+                  <Image
+                    source={{ uri: currentUserPhotoUri }}
+                    resizeMode="cover"
+                    className="mr-3 h-[40px] w-[40px] rounded-full"
                   />
-                  {isLoading ? (
-                    <ActivityIndicator size="small" color="black" />
-                  ) : (
-                    <Ionicons onPress={handleAddComment} name="send" color={'#1236f3'} size={19} />
-                  )}
+
+                  {/* Input pill */}
+                  <View
+                    className="flex-1 flex-row items-center rounded-[30px] border bg-white pl-[16px] pr-[8px]"
+                    style={{
+                      borderColor: '#d9d6d1',
+                      minHeight: 48,
+                      paddingVertical: 6,
+                    }}
+                  >
+                    <TextInput
+                      ref={inpRef}
+                      value={inp}
+                      onChangeText={setInp}
+                      placeholder="Add your comment"
+                      placeholderTextColor="#8f8f8f"
+                      multiline
+                      className="flex-1 text-[16px] text-black"
+                      style={{
+                        minHeight: 22, // 1 line
+                        maxHeight: 44, // 2 lines
+                        lineHeight: 22,
+                        paddingTop: 0,
+                        paddingBottom: 0,
+                        includeFontPadding: false,
+                      }}
+                    />
+
+                    {isLoading ? (
+                      <View
+                        className="ml-2 h-[40px] w-[40px] items-center justify-center rounded-full"
+                        style={{ backgroundColor: '#eeb873' }}
+                      >
+                        <ActivityIndicator size="small" color="#fff" />
+                      </View>
+                    ) : (
+                      <TouchableOpacity
+                        onPress={handleAddComment}
+                        activeOpacity={canSubmitComment ? 0.85 : 1}
+                        disabled={!canSubmitComment}
+                        className="ml-2 h-[40px] w-[40px] items-center justify-center rounded-full"
+                        style={{
+                          backgroundColor: canSubmitComment ? '#eeb873' : '#f2e5d2',
+                        }}
+                      >
+                        <Ionicons name="arrow-up" color="#ffffff" size={20} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </View>
               </View>
             </View>

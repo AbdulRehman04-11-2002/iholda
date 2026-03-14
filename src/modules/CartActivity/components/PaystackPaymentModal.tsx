@@ -13,7 +13,7 @@ import { roundCurrencyAmount } from '../../../utils/currency';
 interface PaystackPaymentModalProps {
   visible: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (paymentReference?: string | null) => void;
   amount: number;
   currency: string;
   fallbackAmount?: number;
@@ -217,7 +217,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
         shouldStopChecking = true;
         setIsCheckingStatus(false);
         onClose();
-        onSuccess();
+        onSuccess(paymentReference);
         return;
       } else if (statusResponse?.status === false) {
         // Payment not successful

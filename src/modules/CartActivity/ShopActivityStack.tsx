@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -8,6 +8,14 @@ import BuyRequestScreen from './screens/BuyRequestScreen';
 import SavedScreen from './screens/SavedScreen';
 import PastOrderScreen from './screens/PastOrderScreen';
 import Screen from '../../components/Screen';
+
+const SHOP_ACTIVITY_TABS = [
+  { name: 'Basket', component: BasketScreen },
+  { name: 'Wish list', component: WishlistScreen },
+  { name: 'Buy Requests', component: BuyRequestScreen },
+  { name: 'Saved', component: SavedScreen },
+  { name: 'Past orders', component: PastOrderScreen },
+];
 
 const Header = () => {
   const navigation = useNavigation();
@@ -27,18 +35,10 @@ const Header = () => {
 
 // Custom Tab Bar component
 const CustomTabBar = ({ activeTab, setActiveTab }) => {
-  const tabs = [
-    { name: 'Basket', component: BasketScreen },
-    { name: 'Wish list', component: WishlistScreen },
-    { name: 'Buy Requests', component: BuyRequestScreen },
-    { name: 'Saved', component: SavedScreen },
-    { name: 'Past orders', component: PastOrderScreen }
-  ];
-
   return (
     <View className="flex-row border-b border-gray-200">
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {tabs.map((tab, index) => (
+        {SHOP_ACTIVITY_TABS.map((tab, index) => (
           <TouchableOpacity
             key={index}
             onPress={() => setActiveTab(index)}
@@ -58,21 +58,24 @@ const CustomTabBar = ({ activeTab, setActiveTab }) => {
   );
 };
 
-export const ShopActivity = () => {
-  const [activeTab, setActiveTab] = useState(0);
-  
-  // Array of screen components
-  const screens = [
-    BasketScreen,
-    WishlistScreen,
-    BuyRequestScreen,
-    SavedScreen,
-    PastOrderScreen
-  ];
-  
-  // Get the active screen component
-  const ActiveScreenComponent = screens[activeTab];
-  
+export const ShopActivity = ({ route }: any) => {
+  const resolvedInitialTab = useMemo(() => {
+    const requestedTab = route?.params?.initialTab;
+    if (typeof requestedTab !== 'string') {
+      return 0;
+    }
+
+    const matchedIndex = SHOP_ACTIVITY_TABS.findIndex(tab => tab.name === requestedTab);
+    return matchedIndex >= 0 ? matchedIndex : 0;
+  }, [route?.params?.initialTab]);
+  const [activeTab, setActiveTab] = useState(resolvedInitialTab);
+
+  useEffect(() => {
+    setActiveTab(resolvedInitialTab);
+  }, [resolvedInitialTab]);
+
+  const ActiveScreenComponent = SHOP_ACTIVITY_TABS[activeTab]?.component ?? BasketScreen;
+
   return (
     <Screen background="white" statusBarStyle="dark-content">
       <View className="flex-1 bg-white">

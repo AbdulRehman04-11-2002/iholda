@@ -27,6 +27,8 @@ import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 import MoneyText from '../../../components/price/MoneyText';
 import GiftOrderChat from '../../../../assets/svg/GiftOrderChat.svg';
 import WishOrderChat from '../../../../assets/svg/WishOrderChat.svg';
+import FriendPayChat from '../../../../assets/svg/FriendPayChat.svg';
+import PaymentDeclinedChat from '../../../../assets/svg/PaymentDeclinedChat.svg';
 
 type Props = {
   reelId?: string;
@@ -215,6 +217,8 @@ const Chat = React.memo(
         const isProductMessage = item?.messageType === 'product' && item?.product;
         const isGiftOrderMessage = item?.messageType === 'gift_order';
         const isWishOrderMessage = item?.messageType === 'wish_order';
+        const isPaymentRequestMessage = item?.messageType === 'payment_request';
+        const isPaymentDeclineMessage = item?.messageType === 'payment_decline';
 
         if (isGiftOrderMessage || isWishOrderMessage) {
           const orderId = String((item as any)?.orderId ?? item?._id ?? '').trim();
@@ -251,15 +255,11 @@ const Chat = React.memo(
                 </View>
 
                 <View style={{ backgroundColor: accentColor }} className="px-4 py-3">
-                  <Text className="text-center text-[16px] font-medium text-white">
-                    {title}
-                  </Text>
+                  <Text className="text-center text-[16px] font-medium text-white">{title}</Text>
                 </View>
 
                 <View className="px-4 py-4 bg-white">
-                  <Text className="text-[13px] leading-5 text-black">
-                    {description}
-                  </Text>
+                  <Text className="text-[13px] leading-5 text-black">{description}</Text>
                 </View>
               </View>
 
@@ -267,6 +267,63 @@ const Chat = React.memo(
                 {formattedDate}
               </Text>
             </TouchableOpacity>
+          );
+        }
+
+        if (isPaymentRequestMessage) {
+          const paymentRequestNote =
+            typeof item?.post?.text === 'string' && item.post.text.trim().length > 0
+              ? item.post.text.trim()
+              : 'If the sender added a note to the payment request then it should be added here.';
+
+          return (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => navigation.navigate('ShopActivity', { initialTab: 'Buy Requests' })}
+              className={`p-2 h-full w-[58%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}
+            >
+              <View className="bg-white rounded-[18px] border border-[#D9D9D9] overflow-hidden shadow-sm">
+                <View className="items-center justify-center bg-[#FBFBF8]">
+                  <FriendPayChat width={140} height={130} />
+                </View>
+
+                <View className="bg-[#7B4D1D] px-4 py-3">
+                  <Text className="text-center text-[16px] font-medium text-white">
+                    Payment request
+                  </Text>
+                </View>
+
+                <View className="px-4 py-4 bg-white">
+                  <Text className="text-[13px] leading-6 text-black">{paymentRequestNote}</Text>
+                </View>
+              </View>
+
+              <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+                {formattedDate}
+              </Text>
+            </TouchableOpacity>
+          );
+        }
+
+        if (isPaymentDeclineMessage) {
+          return (
+            <View className={`p-2 h-full w-[58%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+              <View className="bg-white rounded-[18px] border border-[#D9D9D9] overflow-hidden shadow-sm">
+                <View className="items-center justify-center bg-[#FBFBF8]">
+                  <PaymentDeclinedChat width={140} height={130} />
+                </View>
+
+                <View className="bg-[#FF734E] px-4 py-4">
+                  <Text className="text-center text-[16px] font-medium text-white">
+                    Payment request{'\n'}Declined
+                  </Text>
+                </View>
+              </View>
+
+              <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+                {formattedDate}
+              </Text>
+            </View>
           );
         }
 
@@ -457,8 +514,12 @@ const Chat = React.memo(
               ? 'w-full my-3'
               : item?.messageType === 'product'
               ? 'w-full h-[280px] my-4'
-              : item?.messageType === 'gift_order' || item?.messageType === 'wish_order'
+              : item?.messageType === 'gift_order' ||
+                item?.messageType === 'wish_order' ||
+                item?.messageType === 'payment_request'
               ? 'w-full h-[300px] my-4'
+              : item?.messageType === 'payment_decline'
+              ? 'w-full h-[250px] my-4'
               : 'w-full h-48 my-8'
           }
           key={item?._id ?? index}

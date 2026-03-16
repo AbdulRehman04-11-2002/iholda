@@ -53,8 +53,21 @@ import { useCurrencyDisplay } from '../../../hooks/useCurrencyDisplay';
 import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../components/keyboard';
 import MoneyText from '../../../components/price/MoneyText';
 import { currencyApi } from '../../../services/currency/currency.api';
+import { productsApi } from '../../../services/products/products.api';
 
 const GIFT_RESTRICTED_PAYMENT_METHODS = ['cod', 'friend_pay'];
+const normalizeShopId = (shop: unknown): string | undefined => {
+  if (typeof shop === 'string' && shop.length > 0) {
+    return shop;
+  }
+
+  if (shop && typeof shop === 'object' && '_id' in shop) {
+    const shopId = (shop as { _id?: unknown })._id;
+    return typeof shopId === 'string' && shopId.length > 0 ? shopId : undefined;
+  }
+
+  return undefined;
+};
 
 const CheckoutScreen = ({ route }: any) => {
   const navigation = useNavigation();
@@ -138,7 +151,10 @@ const CheckoutScreen = ({ route }: any) => {
   }, [route.params?.checkoutSource]);
 
   useEffect(() => {
-    if (typeof route.params?.channelName === 'string' || typeof route.params?.liveSellerId === 'string') {
+    if (
+      typeof route.params?.channelName === 'string' ||
+      typeof route.params?.liveSellerId === 'string'
+    ) {
       setLiveCheckoutMeta(current => ({
         channelName:
           typeof route.params?.channelName === 'string'
@@ -358,7 +374,9 @@ const CheckoutScreen = ({ route }: any) => {
   };
 
   const didSaveForLaterSucceed = (response: any) => {
-    if (!(response?.status === true || response?.success === true || response?.statusCode === 200)) {
+    if (
+      !(response?.status === true || response?.success === true || response?.statusCode === 200)
+    ) {
       return false;
     }
 
@@ -462,15 +480,36 @@ const CheckoutScreen = ({ route }: any) => {
     }
   };
 
+  const resolveShopIdForOrderItem = async (item: (typeof productsToShow)[number]) => {
+    const existingShopId = normalizeShopId(item.shopId);
+    if (existingShopId) {
+      return existingShopId;
+    }
+
+    if (!item?._id) {
+      return undefined;
+    }
+
+    try {
+      const response: any = await productsApi.getProductDetail(item._id);
+      return normalizeShopId(response?.data?.product?.shop ?? response?.product?.shop);
+    } catch (error) {
+      console.error('Failed to resolve shopId for cart item:', item?._id, error);
+      return undefined;
+    }
+  };
+
   // Function to prepare order items format for API
-  const prepareOrderItems = () => {
-    return productsToShow.map(item => ({
-      itemId: item.variantId,
-      name: item.name,
-      shopId: item.shopId,
-      quantity: String(item.quantity),
-      photo: item.image ?? undefined,
-    }));
+  const prepareOrderItems = async () => {
+    return Promise.all(
+      productsToShow.map(async item => ({
+        itemId: item.variantId,
+        name: item.name,
+        shopId: await resolveShopIdForOrderItem(item),
+        quantity: String(item.quantity),
+        photo: item.image ?? undefined,
+      }))
+    );
   };
 
   // Handle placing order after payment success
@@ -491,14 +530,25 @@ const CheckoutScreen = ({ route }: any) => {
 
     try {
       setIsSubmitting(true);
+      const orderItems = await prepareOrderItems();
+      const firstItemMissingShop = orderItems.find(item => !item.shopId);
+
+      if (firstItemMissingShop) {
+        toast.error(
+          `Unable to place order for ${
+            firstItemMissingShop.name || 'this item'
+          }. Please remove it and add it again.`
+        );
+        return;
+      }
 
       const orderRequest = {
-        items: prepareOrderItems(),
+        items: orderItems,
         paymentMethod: paymentMethod,
         deliveryAddress: delivery.deliveryAddress,
         deliveredTo: selectedUserId,
         ...(trimmedOrderNote ? { note: trimmedOrderNote } : {}),
-        ...(paymentReference ? { paymentReference } : {}),
+        // ...(paymentReference ? { paymentReference } : {}),
         ...(paymentMethod === 'friend_pay' ? { friendId: friendId } : {}),
         ...(productsToShow[0]?.isWishlist ? { isWishlist: true } : {}),
         totalAmount: finalTotalConverted,
@@ -506,74 +556,84 @@ const CheckoutScreen = ({ route }: any) => {
 
       if (isSellLiveCheckout) {
         if (!resolvedLiveChannelName) {
-          toast.error('Live channel is unavailable. Please return to the live stream and try again.');
+          toast.error(
+            'Live channel is unavailable. Please return to the live stream and try again.'
+          );
           return;
         }
         if (!resolvedLiveSellerId) {
-          toast.error('Live seller is unavailable. Please return to the live stream and try again.');
+          toast.error(
+            'Live seller is unavailable. Please return to the live stream and try again.'
+          );
           return;
         }
 
-        productsToShow.forEach(item => {
+        orderItems.forEach((item, index) => {
+          const sourceItem = productsToShow[index];
           liveSocketGateway.emitPlaceOrder({
             channel: resolvedLiveChannelName,
-            menuId: item.variantId,
+            menuId: sourceItem.variantId,
             liveSeller: resolvedLiveSellerId,
             shopId: item.shopId,
-            quantity: item.quantity,
+            quantity: sourceItem.quantity,
             paymentMethod,
             deliveryAddress: delivery.deliveryAddress,
             deliveredTo: selectedUserId,
             ...(trimmedOrderNote ? { note: trimmedOrderNote } : {}),
-            ...(paymentReference ? { paymentReference } : {}),
-            totalAmount: convertAmount(Number(item.price) * Number(item.quantity), 'USD'),
+            // ...(paymentReference ? { paymentReference } : {}),
+            totalAmount: convertAmount(
+              Number(sourceItem.price) * Number(sourceItem.quantity),
+              'USD'
+            ),
           });
         });
+      } else {
+        const response: any = await placeOrderMutation.mutateAsync(orderRequest);
 
+        const ok =
+          response?.status === true ||
+          response?.success === true ||
+          response?.statusCode === 200 ||
+          response?.status === 200;
+
+        if (ok) {
+          if (friendOrderRequestId) {
+            try {
+              const toggleResponse: any = await toggleFriendOrderStatusMutation.mutateAsync({
+                orderId: friendOrderRequestId,
+                status: 'accepted',
+              });
+              const toggleSuccess =
+                toggleResponse?.status === true ||
+                toggleResponse?.success === true ||
+                toggleResponse?.statusCode === 200 ||
+                toggleResponse?.status === 200;
+
+              if (!toggleSuccess) {
+                toast.error(
+                  toggleResponse?.message ||
+                    'Order placed, but friend request status was not updated'
+                );
+              } else {
+                void queryClient.invalidateQueries({ queryKey: cartKeys.friendOrders() });
+              }
+            } catch (toggleError) {
+              console.error('Error updating friend request status:', toggleError);
+              toast.error('Order placed, but friend request status was not updated');
+            }
+          }
+
+          // Order was successful: clear purchased data before redirecting home.
+          dispatch(removeAllFromCart());
+          dispatch(resetCheckoutState());
+          setSuccessModalVisible(true);
+        }
+      }
+
+      if (isSellLiveCheckout) {
         if (!useDirectPurchaseMode) {
           dispatch(removeAllFromLiveCart());
         }
-        dispatch(resetCheckoutState());
-        setSuccessModalVisible(true);
-        return;
-      }
-
-      const response: any = await placeOrderMutation.mutateAsync(orderRequest);
-
-      const ok =
-        response?.status === true ||
-        response?.success === true ||
-        response?.statusCode === 200 ||
-        response?.status === 200;
-
-      if (ok) {
-        if (friendOrderRequestId) {
-          try {
-            const toggleResponse: any = await toggleFriendOrderStatusMutation.mutateAsync({
-              orderId: friendOrderRequestId,
-              status: 'accepted',
-            });
-            const toggleSuccess =
-              toggleResponse?.status === true ||
-              toggleResponse?.success === true ||
-              toggleResponse?.statusCode === 200 ||
-              toggleResponse?.status === 200;
-
-            if (!toggleSuccess) {
-              toast.error(
-                toggleResponse?.message || 'Order placed, but friend request status was not updated'
-              );
-            } else {
-              void queryClient.invalidateQueries({ queryKey: cartKeys.friendOrders() });
-            }
-          } catch (toggleError) {
-            console.error('Error updating friend request status:', toggleError);
-            toast.error('Order placed, but friend request status was not updated');
-          }
-        }
-
-        // Order was successful: clear purchased data before redirecting home.
-        dispatch(removeAllFromCart());
         dispatch(resetCheckoutState());
         setSuccessModalVisible(true);
       }

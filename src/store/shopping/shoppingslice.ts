@@ -81,6 +81,7 @@ const applyCartItemAdd = (
 ) => {
   const { product, variant, quantity } = payload;
   const normalizedStock = normalizeStock(variant?.stock);
+  const normalizedShopId = normalizeShopId(product?.shopId ?? product?.shop);
   const variantWithImage = variant as Variant & { image?: string | string[] };
   const resolvedImage =
     (Array.isArray(variantWithImage?.image) ? variantWithImage.image?.[0] : variantWithImage?.image) ??
@@ -96,6 +97,7 @@ const applyCartItemAdd = (
     const requestedQuantity = existingItem.quantity + quantity;
     existingItem.stock = normalizedStock ?? existingItem.stock;
     existingItem.image = typeof resolvedImage === 'string' ? resolvedImage : existingItem.image;
+    existingItem.shopId = normalizedShopId ?? existingItem.shopId;
 
     if (normalizedStock !== undefined) {
       existingItem.inStock = normalizedStock > 0;
@@ -121,7 +123,7 @@ const applyCartItemAdd = (
       stock: normalizedStock,
       quantity: resolvedQuantity,
       selected: true,
-      shopId: product.shop ?? product.shopId,
+      shopId: normalizedShopId,
       size: variant.size,
       color: variant.color,
       variantId: variant._id,
@@ -366,6 +368,19 @@ function normalizeStock(stock: unknown): number | undefined {
     return undefined;
   }
   return Math.floor(stock);
+}
+
+function normalizeShopId(shop: unknown): string | undefined {
+  if (typeof shop === 'string' && shop.length > 0) {
+    return shop;
+  }
+
+  if (shop && typeof shop === 'object' && '_id' in shop) {
+    const shopId = (shop as { _id?: unknown })._id;
+    return typeof shopId === 'string' && shopId.length > 0 ? shopId : undefined;
+  }
+
+  return undefined;
 }
 
 // Export actions and reducer

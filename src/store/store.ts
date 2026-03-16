@@ -34,6 +34,19 @@ const normalizeNumber = (value: unknown): number | undefined => {
   return value;
 };
 
+const normalizeShopId = (value: unknown): string | undefined => {
+  if (typeof value === 'string' && value.length > 0) {
+    return value;
+  }
+
+  if (value && typeof value === 'object' && '_id' in value) {
+    const shopId = (value as { _id?: unknown })._id;
+    return typeof shopId === 'string' && shopId.length > 0 ? shopId : undefined;
+  }
+
+  return undefined;
+};
+
 const loadPersistedCartState = (): PersistedCartState | undefined => {
   try {
     const raw = storage.getString(CART_STORAGE_KEY);
@@ -62,7 +75,7 @@ const loadPersistedCartState = (): PersistedCartState | undefined => {
           stock,
           quantity: safeQuantity,
           selected: typeof item.selected === 'boolean' ? item.selected : true,
-          shopId: typeof item.shopId === 'string' ? item.shopId : undefined,
+          shopId: normalizeShopId(item.shopId),
           size: typeof item.size === 'string' ? item.size : '',
           color: typeof item.color === 'string' ? item.color : '',
           variantId: typeof item.variantId === 'string' ? item.variantId : undefined,

@@ -1,23 +1,43 @@
 import { useNavigation } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../store/store';
 import { setPaymentMethod } from '../../../store/shopping/checkoutslice';
 import Screen from '../../../components/Screen';
+import { userCommonInformationSelector } from '../../../store/auth/userSelectors';
+
+const GIFT_RESTRICTED_PAYMENT_METHODS = ['cod', 'friend_pay'];
+
 const PaymentMethodScreen = () => {
   const dispatch = useDispatch();
-  const { paymentMethod } = useSelector((state: RootState) => state.checkout);
+  const { paymentMethod, selectedUserId } = useSelector((state: RootState) => state.checkout);
+  const { id: currentUserId } = useSelector(userCommonInformationSelector);
   const [selectedMethod, setSelectedMethod] = useState(paymentMethod);
   const navigation = useNavigation();
+  const isGiftCheckout =
+    Boolean(selectedUserId) && Boolean(currentUserId) && selectedUserId !== currentUserId;
   const paymentMethods = [
     { id: 'cod', label: 'Cash on Delivery' },
     { id: 'friend_pay', label: 'Friend Pay' },
     { id: 'paystack', label: 'Paystack' },
     { id: 'korapay', label: 'Korapay' },
     { id: 'stripe', label: 'Stripe' },
-  ];
+  ].filter(method => !isGiftCheckout || !GIFT_RESTRICTED_PAYMENT_METHODS.includes(method.id));
+
+  useEffect(() => {
+    setSelectedMethod(paymentMethod);
+  }, [paymentMethod]);
+
+  useEffect(() => {
+    if (!isGiftCheckout || !GIFT_RESTRICTED_PAYMENT_METHODS.includes(selectedMethod)) {
+      return;
+    }
+
+    setSelectedMethod('');
+    dispatch(setPaymentMethod(''));
+  }, [dispatch, isGiftCheckout, selectedMethod]);
 
   return (
     <Screen background="white" statusBarStyle="dark-content">
@@ -39,8 +59,13 @@ const PaymentMethodScreen = () => {
         </View>
 
         <ScrollView className="flex-1 bg-gray-200">
-          <View className="m-4 p-2  mt-14 rounded-xl bg-white ">
+          <View className="m-4 p-2 rounded-xl bg-white ">
             <Text className="text-sm text-gray-600 mb-4">Select payment method</Text>
+            {isGiftCheckout ? (
+              <Text className="text-sm text-gray-500 mb-4">
+                Gift orders require online payment. Cash on Delivery and Friend Pay are unavailable.
+              </Text>
+            ) : null}
 
             {paymentMethods.map(method => (
               <TouchableOpacity

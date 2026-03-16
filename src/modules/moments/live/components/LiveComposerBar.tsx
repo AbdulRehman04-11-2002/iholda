@@ -130,7 +130,6 @@ export const LiveComposerBar = ({
               <View style={{ opacity: commentsVisible ? 1 : 0.45 }}>
                 <Ionicons name="chatbubble-ellipses-outline" size={30} color="#FFFFFF" />
               </View>
-              <Text style={styles.smallLabel}>Comments</Text>
             </TouchableOpacity>
           </View>
         </View>

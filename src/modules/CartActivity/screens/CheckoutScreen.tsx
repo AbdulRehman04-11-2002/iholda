@@ -54,6 +54,8 @@ import { KeyboardAwareScrollView, KeyboardStickyFooter } from '../../../componen
 import MoneyText from '../../../components/price/MoneyText';
 import { currencyApi } from '../../../services/currency/currency.api';
 
+const GIFT_RESTRICTED_PAYMENT_METHODS = ['cod', 'friend_pay'];
+
 const CheckoutScreen = ({ route }: any) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
@@ -293,6 +295,14 @@ const CheckoutScreen = ({ route }: any) => {
       dispatch(setPaymentMethod(route.params.paymentMethod));
     }
   }, [route.params?.paymentMethod]);
+
+  useEffect(() => {
+    if (!isDeliveringToAnotherUser || !GIFT_RESTRICTED_PAYMENT_METHODS.includes(paymentMethod)) {
+      return;
+    }
+
+    dispatch(setPaymentMethod(''));
+  }, [dispatch, isDeliveringToAnotherUser, paymentMethod]);
 
   // Handle quantity updates for direct purchase items
   const handleDirectQuantityUpdate = (index, action) => {
@@ -690,6 +700,11 @@ const CheckoutScreen = ({ route }: any) => {
 
     if (!paymentMethod) {
       toast.error('Please select a payment method');
+      return;
+    }
+
+    if (isDeliveringToAnotherUser && GIFT_RESTRICTED_PAYMENT_METHODS.includes(paymentMethod)) {
+      toast.error('Gift orders must be paid online');
       return;
     }
 

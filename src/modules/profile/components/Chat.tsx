@@ -25,6 +25,8 @@ import ChatEmptyState from './ChatEmptyState';
 import VoiceNoteMessage from './VoiceNoteMessage';
 import { SOCKET_EVENTS, socketEvent } from '../../../services/socket/events';
 import MoneyText from '../../../components/price/MoneyText';
+import GiftOrderChat from '../../../../assets/svg/GiftOrderChat.svg';
+import WishOrderChat from '../../../../assets/svg/WishOrderChat.svg';
 
 type Props = {
   reelId?: string;
@@ -177,7 +179,14 @@ const Chat = React.memo(
       return () => {
         socketService.removeListener(socketEvent.newReelForThread(reelId), handleNewMessage);
       };
-    }, [dispatch, handleNewMessage, isActive, loggedInUserData?._id, reelId, selectedUserData?._id]);
+    }, [
+      dispatch,
+      handleNewMessage,
+      isActive,
+      loggedInUserData?._id,
+      reelId,
+      selectedUserData?._id,
+    ]);
 
     useEffect(() => {
       if (!isActive) {
@@ -204,6 +213,62 @@ const Chat = React.memo(
         const formattedDate = formatMessageTime(item);
         const media0 = item?.post?.media?.[0];
         const isProductMessage = item?.messageType === 'product' && item?.product;
+        const isGiftOrderMessage = item?.messageType === 'gift_order';
+        const isWishOrderMessage = item?.messageType === 'wish_order';
+
+        if (isGiftOrderMessage || isWishOrderMessage) {
+          const orderId = String((item as any)?.orderId ?? item?._id ?? '').trim();
+          const title = isWishOrderMessage ? 'Wish Granted' : 'Sent a gift';
+          const description = isWishOrderMessage
+            ? 'I saw an item on your wish list and decided to gift you.'
+            : 'I saw an item on iHolda shop and bought it for you.';
+          const AccentGraphic = isWishOrderMessage ? WishOrderChat : GiftOrderChat;
+          const accentColor = isWishOrderMessage ? '#F20B72' : '#045747';
+
+          return (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={() => {
+                if (!orderId) {
+                  toast.error(
+                    isWishOrderMessage
+                      ? 'Unable to open this wish order'
+                      : 'Unable to open this gift order'
+                  );
+                  return;
+                }
+
+                navigation.navigate('MomentsStackNav', {
+                  screen: 'GiftOrderDetails',
+                  params: { orderId },
+                });
+              }}
+              className={`p-2 h-full w-[58%] flex-1 ${isReceiver ? 'self-start' : 'self-end'}`}
+            >
+              <View className="bg-white rounded-[18px] border border-[#D9D9D9] overflow-hidden shadow-sm">
+                <View className="items-center justify-center bg-[#FBFBF8] py-6 px-4">
+                  <AccentGraphic width={150} height={140} />
+                </View>
+
+                <View style={{ backgroundColor: accentColor }} className="px-4 py-3">
+                  <Text className="text-center text-[16px] font-medium text-white">
+                    {title}
+                  </Text>
+                </View>
+
+                <View className="px-4 py-4 bg-white">
+                  <Text className="text-[13px] leading-5 text-black">
+                    {description}
+                  </Text>
+                </View>
+              </View>
+
+              <Text className={`text-[#858585] mt-1 ${isReceiver ? 'self-start' : 'self-end'}`}>
+                {formattedDate}
+              </Text>
+            </TouchableOpacity>
+          );
+        }
 
         if (isProductMessage) {
           const product = typeof item.product === 'object' ? (item.product as any) : null;
@@ -392,6 +457,8 @@ const Chat = React.memo(
               ? 'w-full my-3'
               : item?.messageType === 'product'
               ? 'w-full h-[280px] my-4'
+              : item?.messageType === 'gift_order' || item?.messageType === 'wish_order'
+              ? 'w-full h-[300px] my-4'
               : 'w-full h-48 my-8'
           }
           key={item?._id ?? index}

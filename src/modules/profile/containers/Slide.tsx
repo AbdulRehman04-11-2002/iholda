@@ -95,7 +95,7 @@ export const Slide = ({
         return (
           <ChatContact
             unreadMessages={item?.unreadMessages}
-            time={item?.chat?.createdAt}
+            time={item?.lastMessageAt ?? item?.chat?.updatedAt ?? item?.chat?.createdAt}
             receiver={contact}
             itemId={item?._id}
             onPress={(threadId, selectedUser) => onSelectChat?.(threadId, selectedUser)}

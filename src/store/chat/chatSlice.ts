@@ -122,8 +122,8 @@ const chatSlice = createSlice({
               )
             : action.payload.data.slice();
         const sortedChats = mergedChats.slice().sort((a, b) => {
-          const bTime = b.chat.updatedAt ?? b.chat.createdAt ?? '';
-          const aTime = a.chat.updatedAt ?? a.chat.createdAt ?? '';
+          const bTime = b.lastMessageAt ?? b.chat?.updatedAt ?? b.chat?.createdAt ?? '';
+          const aTime = a.lastMessageAt ?? a.chat?.updatedAt ?? a.chat?.createdAt ?? '';
           return new Date(bTime).valueOf() - new Date(aTime).valueOf();
         });
         state.chats.data = sortedChats;

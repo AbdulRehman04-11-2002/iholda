@@ -18,7 +18,8 @@ export type ReelChatThread = {
   sender: ReelChatUserSummary;
   receiver: ReelChatUserSummary;
   unreadMessages: number;
-  chat: ReelChatMeta;
+  chat?: ReelChatMeta;
+  lastMessageAt?: string;
 };
 
 export type ReelChatListData = {

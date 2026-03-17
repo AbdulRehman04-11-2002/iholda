@@ -479,9 +479,9 @@ const ActivityScreen = () => {
                     lastUserUsername=""
                     subTitle={item.body}
                     momentThumbnail={
-                      item?.post?.mediaType?.includes('image')
+                      item?.post?.media
                         ? item?.post?.media?.[0]?.mediaId
-                        : ''
+                        : item.post?.thumbnail?.mediaId
                     }
                   />
                 ) : item.type === 'Reference-Accepted' ? (
@@ -524,9 +524,9 @@ const ActivityScreen = () => {
                     onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                     onPressAvatar2={() => navigateToUserProfile(userData?._id)}
                     momentThumbnail={
-                      item?.post?.mediaType?.includes('image')
+                      item?.post?.media
                         ? item?.post?.media?.[0]?.mediaId
-                        : ''
+                        : item.post?.thumbnail?.mediaId
                     }
                     onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
                   />

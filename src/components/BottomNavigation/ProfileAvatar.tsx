@@ -1,12 +1,15 @@
-import { getImageLink } from '../../modules/moments/helpers/imageHelpers';
-import { Image } from 'react-native';
+import CustomProfileAvatar from '../CustomProfileAvatar';
 
 const ProfileAvatar = ({ user }: { user?: any }) => {
-  // const user = useSelector(profileImageSelector);
-  const uri = user?.photo;
-
   return user ? (
-    <Image source={{ uri: uri }} className="w-7 h-7 rounded-full" />
+    <CustomProfileAvatar
+      photo={user?.photo}
+      userName={user?.userName}
+      size={28}
+      extraStyles={{ borderRadius: 9999 }}
+      profileId={user?._id}
+      isCurrentUser
+    />
   ) : null;
 };
 

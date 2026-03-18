@@ -1,9 +1,9 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Button from '../../../components/Button';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { text } from '../../../theme/text';
 import { units } from '../../../utils/helpers';
 import { RankItemType } from '../../../types/LeaderBoardTypes';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { toast } from 'sonner-native';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useDispatch } from 'react-redux';
@@ -50,7 +50,8 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
           className={text({
             type: 'r13',
             class: 'text-white-o-80 text-center px-4 mb-3',
-          })}>
+          })}
+        >
           Ranking is done based on the users who have met each other the most and shared a moment
           within a month.
         </Text>
@@ -66,11 +67,15 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                       navigateToUserScreen(winners.first.userId, winners.first.isUser1Deleted)
                     }
                     className="border-4 border-saffron rounded-full self-center absolute "
-                    style={{ right: winners.first.userId2 ? 24 : -2 }}>
+                    style={{ right: winners.first.userId2 ? 24 : -2 }}
+                  >
                     <View className="border-2 border-white rounded-full self-center">
-                      <Image
-                        source={{ uri: getImageLink(winners?.first?.avatar) }}
-                        className="h-16 w-16 rounded-full"
+                      <CustomProfileAvatar
+                        photo={winners?.first?.avatar}
+                        userName={winners?.first?.username}
+                        size={64}
+                        redirectToProfile={false}
+                        extraStyles={{ borderRadius: 9999 }}
                       />
                     </View>
                   </TouchableOpacity>
@@ -83,11 +88,15 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                       navigateToUserScreen(winners.first.userId2, winners.first.isUser2Deleted)
                     }
                     style={{ left: winners.first.userId ? 24 : -36 }}
-                    className="border-4 border-green-500 rounded-full self-center">
+                    className="border-4 border-green-500 rounded-full self-center"
+                  >
                     <View className="border-2 border-white rounded-full self-center">
-                      <Image
-                        source={{ uri: getImageLink(winners?.first?.avatar2) }}
-                        className="h-16 w-16 rounded-full"
+                      <CustomProfileAvatar
+                        photo={winners?.first?.avatar2}
+                        userName={winners?.first?.username2}
+                        size={64}
+                        redirectToProfile={false}
+                        extraStyles={{ borderRadius: 9999 }}
                       />
                     </View>
                   </TouchableOpacity>
@@ -103,7 +112,8 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
               className={text({
                 type: 'm12',
                 class: 'text-white mt-3 text-[12px]',
-              })}>
+              })}
+            >
               {winners?.first.username} {winners?.first.username2 ? '& ' : null}
               {winners?.first.username2}
             </Text>
@@ -116,7 +126,8 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
         ) : null}
         <View
           className="flex-row justify-between bottom-6"
-          style={{ marginHorizontal: units.vw * 2 }}>
+          style={{ marginHorizontal: units.vw * 2 }}
+        >
           {winners?.second?.userId || winners?.second?.userId2 ? (
             <View>
               <View>
@@ -127,11 +138,15 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                         navigateToUserScreen(winners.second.userId, winners.second.isUser1Deleted)
                       }
                       style={{ left: winners.second.userId2 ? 8 : 24 }}
-                      className="border-[3px] border-saffron rounded-full left-2">
+                      className="border-[3px] border-saffron rounded-full left-2"
+                    >
                       <View className="border-[2px] border-white rounded-full self-center">
-                        <Image
-                          source={{ uri: getImageLink(winners?.second?.avatar) }}
-                          className="h-10 w-10 rounded-full"
+                        <CustomProfileAvatar
+                          photo={winners?.second?.avatar}
+                          userName={winners?.second?.username}
+                          size={40}
+                          redirectToProfile={false}
+                          extraStyles={{ borderRadius: 9999 }}
                         />
                       </View>
                     </TouchableOpacity>
@@ -144,11 +159,15 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                       onPress={() =>
                         navigateToUserScreen(winners.second.userId2, winners.second.isUser2Deleted)
                       }
-                      className="border-[3px] border-green-500 rounded-full right-2">
+                      className="border-[3px] border-green-500 rounded-full right-2"
+                    >
                       <View className="border-[2px] border-white rounded-full self-center">
-                        <Image
-                          source={{ uri: getImageLink(winners?.second?.avatar2) }}
-                          className="h-10 w-10 rounded-full"
+                        <CustomProfileAvatar
+                          photo={winners?.second?.avatar2}
+                          userName={winners?.second?.username2}
+                          size={40}
+                          redirectToProfile={false}
+                          extraStyles={{ borderRadius: 9999 }}
                         />
                       </View>
                     </TouchableOpacity>
@@ -165,7 +184,8 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                   className={text({
                     type: 'm12',
                     class: 'text-white text-[10px]',
-                  })}>
+                  })}
+                >
                   {winners?.second.username} {winners?.second.username2 ? '& ' : null}
                   {winners?.second.username2}
                 </Text>
@@ -187,11 +207,15 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                         navigateToUserScreen(winners.third.userId, winners.third.isUser1Deleted)
                       }
                       className="border-[3px] border-saffron rounded-full "
-                      style={{ left: winners.third.userId2 ? 8 : 24 }}>
+                      style={{ left: winners.third.userId2 ? 8 : 24 }}
+                    >
                       <View className="border-[2px] border-white rounded-full self-center">
-                        <Image
-                          source={{ uri: getImageLink(winners?.third?.avatar) }}
-                          className="h-10 w-10 rounded-full"
+                        <CustomProfileAvatar
+                          photo={winners?.third?.avatar}
+                          userName={winners?.third?.username}
+                          size={40}
+                          redirectToProfile={false}
+                          extraStyles={{ borderRadius: 9999 }}
                         />
                       </View>
                     </TouchableOpacity>
@@ -204,11 +228,15 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                         navigateToUserScreen(winners.third.userId2, winners.third.isUser2Deleted)
                       }
                       style={{ right: winners.third.userId ? 8 : 24 }}
-                      className="border-[3px] border-green-500 rounded-full ">
+                      className="border-[3px] border-green-500 rounded-full "
+                    >
                       <View className="border-[2px] border-white rounded-full self-center">
-                        <Image
-                          source={{ uri: getImageLink(winners?.third?.avatar2) }}
-                          className="h-10 w-10 rounded-full"
+                        <CustomProfileAvatar
+                          photo={winners?.third?.avatar2}
+                          userName={winners?.third?.username2}
+                          size={40}
+                          redirectToProfile={false}
+                          extraStyles={{ borderRadius: 9999 }}
                         />
                       </View>
                     </TouchableOpacity>
@@ -225,7 +253,8 @@ const LeaderBoardTeamUpHeader = ({ winners, navigation, logginUserID }: Props) =
                   className={text({
                     type: 'm12',
                     class: 'text-white text-[10px]',
-                  })}>
+                  })}
+                >
                   {winners?.third.username} {winners?.third.username2 ? '& ' : null}
                   {winners?.third.username2}
                 </Text>

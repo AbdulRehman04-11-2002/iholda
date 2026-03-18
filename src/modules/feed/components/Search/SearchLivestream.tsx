@@ -1,6 +1,7 @@
 import React from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import CustomProfileAvatar from '../../../../components/CustomProfileAvatar';
 
 type Props = {
   item: any;
@@ -29,11 +30,13 @@ export default function SearchLivestream({ item, onPress }: Props) {
       className="w-[49%] mb-4 rounded-lg overflow-hidden bg-[#1f1f1f]"
     >
       <View className="h-64 relative">
-        {creator?.photo ? (
-          <Image source={{ uri: creator.photo }} className="w-full h-full" resizeMode="cover" />
-        ) : (
-          <View className="w-full h-full bg-[#2f2f2f]" />
-        )}
+        <CustomProfileAvatar
+          photo={creator?.photo}
+          userName={getCreatorName(item)}
+          size={256}
+          redirectToProfile={false}
+          extraStyles={{ width: '100%', height: '100%', borderRadius: 0 }}
+        />
 
         <View
           className="absolute inset-0"

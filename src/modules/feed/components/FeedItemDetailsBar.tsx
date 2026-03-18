@@ -1,8 +1,9 @@
-import { Image, Text, View, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
+import { Text, View, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
 import { text } from '../../../theme/text';
 import { useState } from 'react';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { toast } from 'sonner-native';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { setSelectedRestaurant } from '../../../store/restaurant/restaurantSlice';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { useToggleFollowUserMutation } from '../../../services/profile/profile.mutation';
@@ -163,7 +164,13 @@ const FeedItemDetailsBar = ({
             }}
             className="rounded-full border-[3px] border-saffron bg-gray-400 justify-center items-center"
           >
-            <Image source={{ uri: userFirst?.avatar }} className="w-11 h-11 rounded-full" />
+            <CustomProfileAvatar
+              photo={userFirst?.avatar}
+              userName={userFirst?.username}
+              size={44}
+              redirectToProfile={false}
+              extraStyles={{ borderRadius: 9999 }}
+            />
           </TouchableOpacity>
           {userSecond?.username.length > 0 ? (
             <TouchableOpacity
@@ -176,7 +183,13 @@ const FeedItemDetailsBar = ({
               }}
               className="rounded-full  right-4 border-[3px] border-green-400  bg-gray-400"
             >
-              <Image source={{ uri: userSecond?.avatar }} className="w-11 h-11 rounded-full" />
+              <CustomProfileAvatar
+                photo={userSecond?.avatar}
+                userName={userSecond?.username}
+                size={44}
+                redirectToProfile={false}
+                extraStyles={{ borderRadius: 9999 }}
+              />
             </TouchableOpacity>
           ) : null}
           <View>

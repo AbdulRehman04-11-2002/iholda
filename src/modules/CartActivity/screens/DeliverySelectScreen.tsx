@@ -1,14 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  TextInput,
-  FlatList,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { userCommonInformationSelector, userSelector } from '../../../store/auth/userSelectors';
 import { useSelector, useDispatch } from 'react-redux';
@@ -16,6 +8,7 @@ import { setSelectedUserId, setSelectedUser } from '../../../store/shopping/chec
 import { RootState } from '../../../store/store';
 import { useFollowingInfiniteQuery } from '../../../services/moments/moments.query';
 import Screen from '../../../components/Screen';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 
 const DeliverySelectScreen = () => {
   const { id, avatar } = useSelector(userCommonInformationSelector);
@@ -88,10 +81,15 @@ const DeliverySelectScreen = () => {
       onPress={() => handleSelectUser(item)}
     >
       <View className="flex-row items-center">
-        <Image
-          source={{ uri: item.photo || 'https://i.pravatar.cc/100?img=1' }}
-          className="w-10 h-10 rounded-full mr-3"
-        />
+        <View style={{ marginRight: 12 }}>
+          <CustomProfileAvatar
+            photo={item.photo}
+            userName={item?.userName}
+            size={40}
+            redirectToProfile={false}
+            extraStyles={{ borderRadius: 9999 }}
+          />
+        </View>
         <Text className="text-base font-medium">{item?.userName}</Text>
       </View>
 
@@ -126,70 +124,73 @@ const DeliverySelectScreen = () => {
   return (
     <Screen background="white" statusBarStyle="dark-content">
       <View className="flex-1 bg-white">
-      {/* Header */}
-      <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full">
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          className="pr-4 flex-row items-center absolute left-4 z-10"
-        >
-          <ArrowLeft size={28} name="chevron-left" />
-          <Text className="text-black text-[17px] mb-[1px] -ml-1">Back</Text>
-        </TouchableOpacity>
-        <Text className="text-[18px] font-medium flex-1 text-center">Delivery to</Text>
-      </View>
-
-      {/* Search Bar */}
-      <View className="px-8 py-3">
-        <TextInput
-          className="bg-gray-100 rounded-full px-4 py-2 text-base"
-          placeholder="Search user"
-          placeholderTextColor="#999"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-        {isFetching && debouncedSearchQuery && !isLoading && (
-          <View className="absolute right-12 top-5">
-            <ActivityIndicator size="small" color="#FF04F2" />
-          </View>
-        )}
-      </View>
-
-      {/* User List */}
-      {isLoading ? (
-        <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#FF04F2" />
+        {/* Header */}
+        <View className="px-4 py-3 border-b border-gray-200 flex-row items-center w-full">
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className="pr-4 flex-row items-center absolute left-4 z-10"
+          >
+            <ArrowLeft size={28} name="chevron-left" />
+            <Text className="text-black text-[17px] mb-[1px] -ml-1">Back</Text>
+          </TouchableOpacity>
+          <Text className="text-[18px] font-medium flex-1 text-center">Delivery to</Text>
         </View>
-      ) : (
-        <FlatList
-          data={allUsers}
-          keyExtractor={item => item._id}
-          renderItem={renderUserItem}
-          showsVerticalScrollIndicator={false}
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) {
-              fetchNextPage();
-            }
-          }}
-          onEndReachedThreshold={0.5}
-          ListEmptyComponent={renderEmptyList}
-          ListFooterComponent={
-            isFetchingNextPage ? (
-              <View className="py-4">
-                <ActivityIndicator size="small" color="#FF04F2" />
-              </View>
-            ) : null
-          }
-          refreshing={isLoading}
-          onRefresh={refetch}
-        />
-      )}
 
-      {/* Confirm Button */}
-      <View className="p-4 border-t border-gray-200">
-        <TouchableOpacity onPress={handleConfirmSelection} className="bg-red-500 p-4 rounded-full">
-          <Text className="text-white text-center font-bold">Confirm Selection</Text>
-        </TouchableOpacity>
-      </View>
+        {/* Search Bar */}
+        <View className="px-8 py-3">
+          <TextInput
+            className="bg-gray-100 rounded-full px-4 py-2 text-base"
+            placeholder="Search user"
+            placeholderTextColor="#999"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {isFetching && debouncedSearchQuery && !isLoading && (
+            <View className="absolute right-12 top-5">
+              <ActivityIndicator size="small" color="#FF04F2" />
+            </View>
+          )}
+        </View>
+
+        {/* User List */}
+        {isLoading ? (
+          <View className="flex-1 justify-center items-center">
+            <ActivityIndicator size="large" color="#FF04F2" />
+          </View>
+        ) : (
+          <FlatList
+            data={allUsers}
+            keyExtractor={item => item._id}
+            renderItem={renderUserItem}
+            showsVerticalScrollIndicator={false}
+            onEndReached={() => {
+              if (hasNextPage && !isFetchingNextPage) {
+                fetchNextPage();
+              }
+            }}
+            onEndReachedThreshold={0.5}
+            ListEmptyComponent={renderEmptyList}
+            ListFooterComponent={
+              isFetchingNextPage ? (
+                <View className="py-4">
+                  <ActivityIndicator size="small" color="#FF04F2" />
+                </View>
+              ) : null
+            }
+            refreshing={isLoading}
+            onRefresh={refetch}
+          />
+        )}
+
+        {/* Confirm Button */}
+        <View className="p-4 border-t border-gray-200">
+          <TouchableOpacity
+            onPress={handleConfirmSelection}
+            className="bg-red-500 p-4 rounded-full"
+          >
+            <Text className="text-white text-center font-bold">Confirm Selection</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </Screen>
   );

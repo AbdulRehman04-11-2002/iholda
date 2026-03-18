@@ -1,5 +1,6 @@
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Button from '../../../components/Button';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { text } from '../../../theme/text';
 
 type Props = {
@@ -32,12 +33,15 @@ const CommonActivity = ({
     onPress={onPress}
   >
     <View className="flex-row">
-      <TouchableOpacity
-        onPress={onPressAvatar}
-        className="rounded-full bg-gray-400 justify-center items-center"
-      >
-        <Image source={{ uri: avatars.user1 }} className="w-11 h-11 rounded-full" />
-      </TouchableOpacity>
+      <View className="rounded-full bg-gray-400 justify-center items-center">
+        <CustomProfileAvatar
+          photo={avatars.user1}
+          size={44}
+          redirectToProfile={false}
+          onPress={onPressAvatar}
+          extraStyles={{ borderRadius: 9999 }}
+        />
+      </View>
     </View>
     <View className="ml-4 flex-1">
       <Text numberOfLines={2} className={text({ type: 'b15' })} style={{ color: '#606060' }}>

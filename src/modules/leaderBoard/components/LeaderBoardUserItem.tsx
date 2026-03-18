@@ -1,9 +1,9 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Icons from '../../../components/Icons';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { text } from '../../../theme/text';
 import { RankItemType } from '../../../types/LeaderBoardTypes';
 import { units } from '../../../utils/helpers';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { toast } from 'sonner-native';
 import { useDispatch } from 'react-redux';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
@@ -53,14 +53,22 @@ const LeaderBoardUserItem = ({
   return (
     <View
       style={{ height: units.vh * 10 }}
-      className="flex-row items-center justify-between pb-2 pt-2 border-b-[0.4px] border-black-o-20 mx-6 bg-white">
+      className="flex-row items-center justify-between pb-2 pt-2 border-b-[0.4px] border-black-o-20 mx-6 bg-white"
+    >
       <View className="flex-row items-center">
         <Text className={text({ type: 'm16', class: 'w-8' })}>{(index ? index : 0) + 4}</Text>
         <TouchableOpacity
           onPress={() => navigateToUserScreen(userId, isUser1Deleted)}
-          className="flex-row items-center">
+          className="flex-row items-center"
+        >
           <View className="border-4 border-saffron rounded-full self-center ml-4 mr-4">
-            <Image className="h-10 w-10 rounded-full" source={{ uri: getImageLink(avatar) }} />
+            <CustomProfileAvatar
+              photo={avatar}
+              userName={username}
+              size={40}
+              redirectToProfile={false}
+              extraStyles={{ borderRadius: 9999 }}
+            />
           </View>
           <Text className={text({ type: 'm13', class: 'text-[13px]' })}>{username}</Text>
         </TouchableOpacity>

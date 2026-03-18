@@ -23,6 +23,7 @@ import { getApiErrorMessage } from '../../../services/client/error';
 import AppModal from '../../../components/AppModal';
 import { useLeaveJoinToSaveMutation } from '../../../services/products/products.mutation';
 import Screen from '../../../components/Screen';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import MoneyText from '../../../components/price/MoneyText';
 import { createJoin2SaveShareMessage } from '../../../utils/deepLinks';
 
@@ -300,10 +301,15 @@ const CoBuyerScreen = () => {
                 key={user._id}
                 className="flex-row items-center bg-gray-100 p-3 mb-2 rounded-lg"
               >
-                <Image
-                  source={{ uri: user.photo || 'https://i.pravatar.cc/150?img=1' }}
-                  className="w-10 h-10 rounded-full mr-3"
-                />
+                <View style={{ marginRight: 12 }}>
+                  <CustomProfileAvatar
+                    photo={user.photo}
+                    userName={user.userName}
+                    size={40}
+                    redirectToProfile={false}
+                    extraStyles={{ borderRadius: 9999 }}
+                  />
+                </View>
                 <Text className="flex-1 font-medium">
                   {user._id === currentUserId ? 'You' : `@${user.userName}`}
                 </Text>

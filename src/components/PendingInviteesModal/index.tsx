@@ -1,14 +1,8 @@
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import Modal from 'react-native-modal';
-import { Avatar } from '@kolking/react-native-avatar';
-import { getImageLink } from '../../modules/moments/helpers/imageHelpers';
-import { useNavigation } from '@react-navigation/native';
-import { setOtherUserProfileId } from '../../store/uiSlice';
-import { useDispatch } from 'react-redux';
+import CustomProfileAvatar from '../CustomProfileAvatar';
 
 export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
-  const navigation = useNavigation();
-  const dispatch = useDispatch();
   return (
     <Modal
       isVisible={isVisible}
@@ -31,22 +25,14 @@ export const PendingBalanceModal = ({ isVisible, onClose, invitees }) => {
         {invitees.length > 0 ? (
           invitees.map((user, index) => (
             <View key={index} className="flex-row items-center my-2">
-              <TouchableOpacity
-                onPress={() => {
-                  onClose();
-                  dispatch(setOtherUserProfileId(user?._id));
-                  navigation.navigate('OtherUserProfileMain');
-                }}
-              >
-                {user?.photo?.mediaId ? (
-                  <Image
-                    source={{ uri: getImageLink(user?.photo?.mediaId) }}
-                    style={{ width: 26, height: 26, borderRadius: 20 }}
-                  />
-                ) : (
-                  <Avatar size={26} name={user?.userName} />
-                )}
-              </TouchableOpacity>
+              <CustomProfileAvatar
+                photo={user?.photo}
+                userName={user?.userName}
+                size={26}
+                profileId={user?._id}
+                onPress={onClose}
+                extraStyles={{ borderRadius: 20 }}
+              />
               <Text className="ml-2 text-sm">{user?.userName}</Text>
             </View>
           ))

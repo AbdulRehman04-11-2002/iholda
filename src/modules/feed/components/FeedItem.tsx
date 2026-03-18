@@ -29,6 +29,7 @@ import { restaurantReviewSelector } from '../../../store/restaurant/restaurantSl
 import Sound from 'react-native-sound';
 import ImageWithLoader from '../../../components/Image';
 import VideoWithLoader from '../../../components/VideoWithLoader';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import CardSheet from '../../moments/components/CardSheet';
 import ReachargeSheet from '../../moments/components/RechargeSheet';
 import {
@@ -744,15 +745,13 @@ const FeedItemView = ({
               </View>
               <View className="absolute left-4 bottom-4 items-start">
                 <View className="h-[52px] w-[52px] rounded-full border-2 border-white overflow-hidden bg-[#222]">
-                  {liveStreamAvatar ? (
-                    <Image source={{ uri: liveStreamAvatar }} className="h-full w-full" />
-                  ) : (
-                    <View className="h-full w-full items-center justify-center">
-                      <Text className="text-white text-base font-semibold">
-                        {liveStreamUsername?.charAt(0)?.toUpperCase() || 'U'}
-                      </Text>
-                    </View>
-                  )}
+                  <CustomProfileAvatar
+                    photo={liveStreamAvatar}
+                    userName={liveStreamUsername}
+                    size={52}
+                    redirectToProfile={false}
+                    useInitialsFallback
+                  />
                 </View>
                 <Text className="text-white text-[16px] mt-2" numberOfLines={1}>
                   {liveStreamUsername}

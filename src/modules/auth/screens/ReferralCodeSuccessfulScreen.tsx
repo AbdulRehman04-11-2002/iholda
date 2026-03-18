@@ -1,6 +1,7 @@
-import { Image, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Button from '../../../components/Button';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { text } from '../../../theme/text';
@@ -54,10 +55,20 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
               <View className="self-center mb-20">
                 <View className="flex-row items-center">
                   <View className="overflow-hidden border-white rounded-3xl border-4 -mr-8 -rotate-30">
-                    <Image source={{ uri: inviteePhoto }} className="w-28 h-28" />
+                    <CustomProfileAvatar
+                      photo={inviteePhoto}
+                      userName={currentUser?.userName}
+                      size={112}
+                      redirectToProfile={false}
+                    />
                   </View>
                   <View className="overflow-hidden border-white rounded-3xl border-4 rotate-30">
-                    <Image source={{ uri: inviterPhoto }} className="w-28 h-28" />
+                    <CustomProfileAvatar
+                      photo={inviterPhoto}
+                      userName={inviterUsername}
+                      size={112}
+                      redirectToProfile={false}
+                    />
                   </View>
                 </View>
               </View>
@@ -75,11 +86,11 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
               </Text>
               <View className="mt-7 flex-row items-center">
                 <View className="overflow-hidden rounded-full border-4 border-white">
-                  <Image
-                    source={{
-                      uri: inviterPhoto,
-                    }}
-                    className="w-14 h-14 "
+                  <CustomProfileAvatar
+                    photo={inviterPhoto}
+                    userName={inviterUsername}
+                    size={56}
+                    redirectToProfile={false}
                   />
                 </View>
                 <View
@@ -117,11 +128,11 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                   <Text className={text({ type: 'b20', class: 'text-[#4e5f4f]' })}>25cp</Text>
                 </View>
                 <View className="overflow-hidden rounded-full border-4 border-white">
-                  <Image
-                    source={{
-                      uri: inviteePhoto,
-                    }}
-                    className="w-14 h-14"
+                  <CustomProfileAvatar
+                    photo={inviteePhoto}
+                    userName={currentUser?.userName}
+                    size={56}
+                    redirectToProfile={false}
                   />
                 </View>
               </View>

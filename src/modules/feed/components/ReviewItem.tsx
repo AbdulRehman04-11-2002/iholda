@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity, Dimensions } from 'react-native';
 import AntIcon from 'react-native-vector-icons/AntDesign';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 
 const { width } = Dimensions.get('window');
 
@@ -39,11 +40,7 @@ export const ReviewItem = ({ review, onPress }: ReviewItemProps) => {
       {!mediaUri ? (
         <View className="h-full w-full bg-gray-300 rounded-xl" />
       ) : (
-        <Image
-          source={{ uri: mediaUri }}
-          className="h-full w-full rounded-xl"
-          resizeMode="cover"
-        />
+        <Image source={{ uri: mediaUri }} className="h-full w-full rounded-xl" resizeMode="cover" />
       )}
 
       {/* Video play icon */}
@@ -55,18 +52,19 @@ export const ReviewItem = ({ review, onPress }: ReviewItemProps) => {
 
       {/* Star rating badge */}
       <View className="absolute top-2 right-2 bg-white/90 rounded-xl px-1.5 py-0.5 flex-row items-center">
-        <Text className="text-xs font-bold text-black">
-          {review.star?.toFixed(1) || '0.0'}
-        </Text>
+        <Text className="text-xs font-bold text-black">{review.star?.toFixed(1) || '0.0'}</Text>
         <AntIcon name="star" size={12} color="#ffc859" className="ml-0.5" />
       </View>
 
       {/* User info at bottom */}
       <View className="absolute bottom-0 left-0 right-0 bg-black/40 py-1.5 px-2 flex-row items-center">
         <View className="rounded-xl border-[1.5px] border-[#ffc859] mr-1.5">
-          <Image
-            source={{ uri: reviewUser?.photo || 'https://picsum.photos/50' }}
-            className="w-5 h-5 rounded-full"
+          <CustomProfileAvatar
+            photo={reviewUser?.photo}
+            userName={reviewUser?.userName}
+            size={20}
+            redirectToProfile={false}
+            extraStyles={{ borderRadius: 9999 }}
           />
         </View>
         <Text numberOfLines={1} className="text-white text-[10px] font-medium flex-1">

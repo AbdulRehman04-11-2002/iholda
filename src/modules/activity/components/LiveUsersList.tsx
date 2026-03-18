@@ -1,5 +1,6 @@
-import { FlatList, Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React from 'react';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 
 interface ownProps {
   onpress: any;
@@ -9,7 +10,7 @@ interface ownProps {
 }
 
 const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) => {
-  const renderItem: React.FC<{ item: any }> = ({ item }) => {
+  const renderItem = ({ item }: { item: any }) => {
     return (
       <View style={styles.itemContainer}>
         <View
@@ -37,7 +38,13 @@ const LiveUsersList = ({ onpress, data, onEndReached, isFetching }: ownProps) =>
             className="rounded-full border-[3px] border-red-600"
           >
             <View className="rounded-full border-[2px] border-white justify-center items-center">
-              <Image source={{ uri: item?.createdBy?.photo }} className="w-14 h-14 rounded-full" />
+              <CustomProfileAvatar
+                photo={item?.createdBy?.photo}
+                userName={item?.createdBy?.userName}
+                size={56}
+                redirectToProfile={false}
+                extraStyles={{ borderRadius: 9999 }}
+              />
             </View>
           </TouchableOpacity>
         </View>

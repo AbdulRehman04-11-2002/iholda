@@ -1,9 +1,9 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Button from '../../../components/Button';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 import { text } from '../../../theme/text';
 import { RankItemType } from '../../../types/LeaderBoardTypes';
 import { units } from '../../../utils/helpers';
-import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useNavigation } from '@react-navigation/native';
 import { toast } from 'sonner-native';
 import { setOtherUserProfileId } from '../../../store/uiSlice';
@@ -52,7 +52,8 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
           className={text({
             type: 'r13',
             class: 'text-white-o-80 text-center px-4 mb-3',
-          })}>
+          })}
+        >
           Ranking is done based on the number of people you meet physically and shared a moment
           with.
         </Text>
@@ -62,10 +63,14 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
           <View className="items-center">
             <TouchableOpacity
               onPress={() => navigateToUserScreen(winners.first)}
-              className="border-4 border-white rounded-full self-center">
-              <Image
-                source={{ uri: getImageLink(winners?.first?.avatar) }}
-                className="h-16 w-16 rounded-full"
+              className="border-4 border-white rounded-full self-center"
+            >
+              <CustomProfileAvatar
+                photo={winners?.first?.avatar}
+                userName={winners?.first?.username}
+                size={64}
+                redirectToProfile={false}
+                extraStyles={{ borderRadius: 9999 }}
               />
               <View className="absolute -bottom-3 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-saffron">
                 <Text className={text({ type: 'b12', class: 'text-white' })}>1</Text>
@@ -75,7 +80,8 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
               className={text({
                 type: 'm9',
                 class: 'text-white mt-2.5 text-[10px]',
-              })}>
+              })}
+            >
               {winners?.first?.username}
             </Text>
             <View className="bg-extraLightBlue px-5 py-0.5 rounded-md justify-center items-center mt-1.5">
@@ -89,15 +95,20 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
         )}
         <View
           className="flex-row justify-between bottom-6"
-          style={{ marginHorizontal: units.vw * 12 }}>
+          style={{ marginHorizontal: units.vw * 12 }}
+        >
           {winners?.second?.username ? (
             <View className="justify-center items-center">
               <TouchableOpacity
                 onPress={() => navigateToUserScreen(winners.second)}
-                className="border-2 border-white rounded-full">
-                <Image
-                  source={{ uri: getImageLink(winners?.second?.avatar) }}
-                  className="h-10 w-10 rounded-full"
+                className="border-2 border-white rounded-full"
+              >
+                <CustomProfileAvatar
+                  photo={winners?.second?.avatar}
+                  userName={winners?.second?.username}
+                  size={40}
+                  redirectToProfile={false}
+                  extraStyles={{ borderRadius: 9999 }}
                 />
                 <View className="absolute -bottom-4 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white">
                   <Text className={text({ type: 'b12', class: 'text-white' })}>2</Text>
@@ -107,7 +118,8 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
                 className={text({
                   type: 'm12',
                   class: 'text-white mt-4 text-[10px]',
-                })}>
+                })}
+              >
                 {winners?.second?.username}
               </Text>
               <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">
@@ -122,10 +134,14 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
             <View className="justify-center items-center">
               <TouchableOpacity
                 onPress={() => navigateToUserScreen(winners.third)}
-                className="border-2 border-white rounded-full ">
-                <Image
-                  className="h-10 w-10 rounded-full"
-                  source={{ uri: getImageLink(winners?.third?.avatar) }}
+                className="border-2 border-white rounded-full "
+              >
+                <CustomProfileAvatar
+                  photo={winners?.third?.avatar}
+                  userName={winners?.third?.username}
+                  size={40}
+                  redirectToProfile={false}
+                  extraStyles={{ borderRadius: 9999 }}
                 />
                 <View className="absolute -bottom-4 self-center z-20 w-6 h-6 rounded-full bg-black justify-center items-center border-2 border-white">
                   <Text className={text({ type: 'b12', class: 'text-white' })}>3</Text>
@@ -135,7 +151,8 @@ const LeaderBoardUsersHeader = ({ winners, userId: logginUserID }: Props) => {
                 className={text({
                   type: 'm12',
                   class: 'text-white mt-4 text-[10px]',
-                })}>
+                })}
+              >
                 {winners?.third?.username}
               </Text>
               <View className="bg-extraLightBlue px-3 py-0.5 rounded-md justify-center items-center mt-1.5">

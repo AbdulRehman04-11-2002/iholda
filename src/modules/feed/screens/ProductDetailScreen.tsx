@@ -53,6 +53,7 @@ import { profileKeys } from '../../../services/profile/profile.keys';
 import CartBagIcon from '../../../components/CartBagIcon';
 import Entypo from 'react-native-vector-icons/Entypo';
 import { getImageLink } from '../../moments/helpers/imageHelpers';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 
 interface Variant {
   _id: string;
@@ -1154,9 +1155,13 @@ const ProductDetailScreen = ({ route }: any) => {
                 disabled={!normalizedWishlistOwnerId}
               >
                 <View className="flex-1 flex-row items-center">
-                  <Image
-                    source={{ uri: wishlistOwnerPhotoUri }}
-                    className="w-14 h-14 rounded-full"
+                  <CustomProfileAvatar
+                    photo={wishlistOwnerPhotoUri}
+                    userName={normalizedWishlistOwnerName}
+                    size={56}
+                    profileId={normalizedWishlistOwnerId}
+                    redirectToProfile={false}
+                    extraStyles={{ borderRadius: 9999 }}
                   />
                   <View className="ml-3 flex-1 pr-4">
                     <Text className="font-semibold text-black">

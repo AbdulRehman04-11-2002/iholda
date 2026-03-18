@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import React, { useState } from 'react';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
+import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 
 const Comments = ({ item, commentsReply }: any) => {
   const { user } = useSelector(userSelector);
@@ -25,10 +26,12 @@ const Comments = ({ item, commentsReply }: any) => {
     >
       <View style={styles.wrapper}>
         <View style={styles.row}>
-          <Image
-            style={styles.avatar}
-            resizeMode="cover"
-            source={{ uri: item?.user?.photo || 'https://i.pravatar.cc/100?img=1' }}
+          <CustomProfileAvatar
+            photo={item?.user?.photo}
+            userName={item?.user?.userName || item?.userName}
+            size={32}
+            redirectToProfile={false}
+            extraStyles={styles.avatar}
           />
           <View style={styles.content}>
             <View style={styles.headerRow}>
@@ -41,10 +44,7 @@ const Comments = ({ item, commentsReply }: any) => {
                 </Text>
               )}
               {pinnedComment?.user?._id === item?.user?._id && (
-                <TouchableOpacity
-                  onPress={unpinComment}
-                  style={styles.pinBadge}
-                >
+                <TouchableOpacity onPress={unpinComment} style={styles.pinBadge}>
                   <Text style={styles.pinText}>Pinned</Text>
                   <Image source={require('../../../../assets/images/cross-circle.png')} />
                 </TouchableOpacity>

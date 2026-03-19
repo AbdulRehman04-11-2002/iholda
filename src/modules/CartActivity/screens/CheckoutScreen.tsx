@@ -218,6 +218,7 @@ const CheckoutScreen = ({ route }: any) => {
     paystack: 'Paystack',
     korapay: 'Korapay',
     stripe: 'Stripe',
+    apple_pay: 'Apple Pay',
   };
   const paymentMethodLabel = paymentMethod
     ? paymentMethodLabels[paymentMethod] || paymentMethod
@@ -779,8 +780,8 @@ const CheckoutScreen = ({ route }: any) => {
       return;
     }
 
-    // If Stripe is selected, show payment modal
-    if (paymentMethod === 'stripe') {
+    // If Stripe or Apple Pay is selected, show Stripe payment modal
+    if (paymentMethod === 'stripe' || paymentMethod === 'apple_pay') {
       setStripePaymentModalVisible(true);
       return;
     }
@@ -963,6 +964,7 @@ const CheckoutScreen = ({ route }: any) => {
           onSuccess={handlePlaceOrder}
           amount={finalTotalConverted}
           currency={primaryPaymentCurrency}
+          paymentMethod={paymentMethod === 'apple_pay' ? 'apple_pay' : 'stripe'}
           fallbackAmount={finalTotalUsd}
           fallbackCurrency="USD"
         />

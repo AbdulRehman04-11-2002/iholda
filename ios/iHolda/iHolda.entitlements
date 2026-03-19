@@ -9,5 +9,9 @@
 		<string>applinks:iholda-staging.scalethemod.online</string>
 		<string>applinks:ihold.yameenyousuf.com</string>
 	</array>
+	<key>com.apple.developer.in-app-payments</key>
+	<array>
+		<string>merchant.com.iholda.user</string>
+	</array>
 </dict>
 </plist>

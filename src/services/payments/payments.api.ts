@@ -6,11 +6,23 @@ export const paymentsApi = {
   createPaymentIntent: async ({
     amount,
     currency,
+    paymentMethod,
+    platform,
+    type,
+    transactionId,
+    metadata,
   }: {
     amount: number;
     currency: string;
+    paymentMethod?: 'card' | 'apple_pay';
+    platform?: 'ios';
+    type?: string;
+    transactionId?: string;
+    metadata?: Record<string, unknown>;
   }): Promise<{
     status: boolean;
+    success?: boolean;
+    code?: number;
     msg: string | number;
     data?: {
       clientSecret: string;
@@ -24,6 +36,11 @@ export const paymentsApi = {
       const response = await api.post('/stripe/create-payment-intent', {
         amount,
         currency: currency.toLowerCase(),
+        ...(paymentMethod ? { paymentMethod } : {}),
+        ...(platform ? { platform } : {}),
+        ...(type ? { type } : {}),
+        ...(transactionId ? { transactionId } : {}),
+        ...(metadata ? { metadata } : {}),
       });
       return response.data;
     } catch (error) {

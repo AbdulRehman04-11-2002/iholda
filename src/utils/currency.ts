@@ -33,6 +33,21 @@ const getSafeAmount = (amount?: number | null): number => {
   return amount;
 };
 
+export const getCurrencyFractionDigits = (currency?: string | null): number => {
+  const normalizedCurrency = normalizeCurrencyCode(currency);
+
+  try {
+    return (
+      new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: normalizedCurrency,
+      }).resolvedOptions().maximumFractionDigits ?? (shouldRoundCurrencyAmount(normalizedCurrency) ? 0 : 2)
+    );
+  } catch {
+    return shouldRoundCurrencyAmount(normalizedCurrency) ? 0 : 2;
+  }
+};
+
 export const shouldRoundCurrencyAmount = (currency?: string | null): boolean => {
   const normalizedCurrency = normalizeCurrencyCode(currency);
   return ROUND_UP_CURRENCY_CODES.has(normalizedCurrency);
@@ -50,6 +65,12 @@ export const roundCurrencyAmount = (amount: number, currency?: string | null): n
   }
 
   return -Math.ceil(Math.abs(safeAmount));
+};
+
+export const toMinorCurrencyAmount = (amount: number, currency?: string | null): number => {
+  const safeAmount = roundCurrencyAmount(amount, currency);
+  const fractionDigits = getCurrencyFractionDigits(currency);
+  return Math.round(safeAmount * 10 ** fractionDigits);
 };
 
 export const convertUsdAmount = (

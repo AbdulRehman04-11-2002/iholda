@@ -9,6 +9,7 @@ import { Provider } from 'react-redux';
 import { store } from './src/store/store';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { STRIPE_MERCHANT_IDENTIFIER, STRIPE_PUBLISHABLE_KEY } from '@env';
 
 import { Toaster } from 'sonner-native';
 import CustomErrorModal from './src/components/ErrorModal/errorModal';
@@ -36,6 +37,10 @@ Sentry.init({
 export { storage } from './src/storage/storage';
 
 LogBox.ignoreAllLogs();
+
+const DEFAULT_STRIPE_PUBLISHABLE_KEY =
+  'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq';
+const DEFAULT_STRIPE_MERCHANT_IDENTIFIER = 'merchant.com.iholda.user';
 
 const AppBootstrap = () => {
   useFcmTokenManager();
@@ -88,10 +93,8 @@ const App = () => {
       <SafeAreaProvider>
         <KeyboardProvider>
           <StripeProvider
-            publishableKey={
-              'pk_test_51PflLsGgsyJfbTBtJLYui3LySsjDgkL6niAIfaJMuEgBjyf5gSKG2DHtvsGV95FSEZTeSipa5nHOVsFjXuLqVDLk006LsdF7cq'
-            }
-            merchantIdentifier="merchant.com.ihold.user"
+            publishableKey={STRIPE_PUBLISHABLE_KEY || DEFAULT_STRIPE_PUBLISHABLE_KEY}
+            merchantIdentifier={STRIPE_MERCHANT_IDENTIFIER || DEFAULT_STRIPE_MERCHANT_IDENTIFIER}
             urlScheme="iholda"
           >
             {content}

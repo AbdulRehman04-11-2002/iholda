@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import { useStripe } from '@stripe/stripe-react-native';
 import ArrowLeft from 'react-native-vector-icons/MaterialIcons';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../../store/store';
@@ -12,9 +13,11 @@ const GIFT_RESTRICTED_PAYMENT_METHODS = ['cod', 'friend_pay'];
 
 const PaymentMethodScreen = () => {
   const dispatch = useDispatch();
+  const { isPlatformPaySupported } = useStripe();
   const { paymentMethod, selectedUserId } = useSelector((state: RootState) => state.checkout);
   const { id: currentUserId } = useSelector(userCommonInformationSelector);
   const [selectedMethod, setSelectedMethod] = useState(paymentMethod);
+  const [applePaySupported, setApplePaySupported] = useState(false);
   const navigation = useNavigation();
   const isGiftCheckout =
     Boolean(selectedUserId) && Boolean(currentUserId) && selectedUserId !== currentUserId;
@@ -24,11 +27,41 @@ const PaymentMethodScreen = () => {
     { id: 'paystack', label: 'Paystack' },
     { id: 'korapay', label: 'Korapay' },
     { id: 'stripe', label: 'Stripe' },
+    ...(Platform.OS === 'ios' && applePaySupported
+      ? [{ id: 'apple_pay', label: 'Apple Pay' }]
+      : []),
   ].filter(method => !isGiftCheckout || !GIFT_RESTRICTED_PAYMENT_METHODS.includes(method.id));
 
   useEffect(() => {
     setSelectedMethod(paymentMethod);
   }, [paymentMethod]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadApplePaySupport = async () => {
+      if (Platform.OS !== 'ios') {
+        return;
+      }
+
+      try {
+        const supported = await isPlatformPaySupported();
+        if (mounted) {
+          setApplePaySupported(supported);
+        }
+      } catch {
+        if (mounted) {
+          setApplePaySupported(false);
+        }
+      }
+    };
+
+    void loadApplePaySupport();
+
+    return () => {
+      mounted = false;
+    };
+  }, [isPlatformPaySupported]);
 
   useEffect(() => {
     if (!isGiftCheckout || !GIFT_RESTRICTED_PAYMENT_METHODS.includes(selectedMethod)) {

@@ -19,7 +19,7 @@ import type {
 } from '../../../types/WalletTypes';
 import MoneyText from '../../../components/price/MoneyText';
 
-type EarningStatusTab = 'pending' | 'credit';
+type EarningStatusTab = 'pending' | 'credited';
 
 const earningStatusTabs: { key: EarningStatusTab; label: string }[] = [
   {
@@ -27,7 +27,7 @@ const earningStatusTabs: { key: EarningStatusTab; label: string }[] = [
     label: 'Pending Orders',
   },
   {
-    key: 'credit',
+    key: 'credited',
     label: 'Completed Orders',
   },
 ];
@@ -117,7 +117,7 @@ const formatTime = (value?: string | null) => {
 const Earning = ({ navigation }: any) => {
   const [selectedDate, setSelectedDate] = useState('');
   const [isDateModalVisible, setIsDateModalVisible] = useState(false);
-  const [selectedStatusTab, setSelectedStatusTab] = useState<EarningStatusTab>('credit');
+  const [selectedStatusTab, setSelectedStatusTab] = useState<EarningStatusTab>('credited');
   const commissionHistoryFilters = useMemo(
     () => ({
       ...(selectedDate ? getHistoryFiltersForDate(selectedDate) : {}),
@@ -267,7 +267,7 @@ const Earning = ({ navigation }: any) => {
                   item?.orderNumber ??
                   (order?.orderNumber != null ? String(order.orderNumber) : 'Order');
                 const commissionTime = formatTime(
-                  item?.creditedAt ?? item?.createdAt ?? order?.createdAt ?? transaction?.createdAt
+                  item?.creditededAt ?? item?.createdAt ?? order?.createdAt ?? transaction?.createdAt
                 );
                 const imageUri = itemInfo?.photo ?? itemInfo?.image;
 

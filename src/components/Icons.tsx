@@ -17,6 +17,7 @@ import colors from '../theme/colors';
 
 import ProfileAvatar from './BottomNavigation/ProfileAvatar';
 import { User } from '../types/AuthTypes';
+import { Avatar } from '@kolking/react-native-avatar';
 
 const VerifiedBadgeIcon = (props: SvgProps) => (
   <Svg width={12} height={12} fill="none" {...props}>
@@ -1046,9 +1047,11 @@ export const BottomNavigationIcons: {
   FeedMomentsSearch: () => <SearchIcon color={colors.smokeGray} />,
   ActivityStack: () => <ActivityStackIcon color={colors.smokeGray} />,
   ProfileStack: props => (
-    <View className="h-8 w-8  rounded-full bg-smokeGray border-2 border-smokeGray">
-      <ProfileAvatar user={props?.user} />
-    </View>
+    <Avatar
+      source={{ uri: props?.user?.photo }}
+      size={32}
+      className="border-smokeGray h-8 w-8 border-2 rounded-full"
+    />
   ),
 };
 
@@ -1058,9 +1061,11 @@ export const BottomNavigationFilledIcons: {
   FeedMomentsSearch: () => <SearchIcon color={colors.saffron} />,
   FeedStack: () => <PlasticIcon color={colors.saffron} />,
   ProfileStack: props => (
-    <View className="h-8 w-8 rounded-full bg-smokeGray border-2 border-saffron">
-      <ProfileAvatar user={props.user} />
-    </View>
+    <Avatar
+      source={{ uri: props?.user?.photo }}
+      size={32}
+      className="border-saffron h-8 w-8 border-2 rounded-full"
+    />
   ),
   MomentsStack: () => <MomentsIcon color={colors.saffron} />,
   ActivityStack: () => <ActivityStackIcon color={colors.saffron} />,

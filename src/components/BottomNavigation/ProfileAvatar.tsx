@@ -1,6 +1,6 @@
 import CustomProfileAvatar from '../CustomProfileAvatar';
 
-const ProfileAvatar = ({ user }: { user?: any }) => {
+const ProfileAvatar = ({ user, onPress}: { user?: any }) => {
   return user ? (
     <CustomProfileAvatar
       photo={user?.photo}
@@ -8,6 +8,7 @@ const ProfileAvatar = ({ user }: { user?: any }) => {
       size={28}
       extraStyles={{ borderRadius: 9999 }}
       profileId={user?._id}
+      onPress={onPress}
       isCurrentUser
     />
   ) : null;

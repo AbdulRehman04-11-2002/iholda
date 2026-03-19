@@ -26,7 +26,7 @@ import type {
 import MoneyText from '../../../components/price/MoneyText';
 
 type TimePeriod = 'today' | 'this_week' | 'this_month' | 'all';
-type CommissionStatusTab = 'pending' | 'credit';
+type CommissionStatusTab = 'pending' | 'credited';
 
 const buttonText: { id: string; text: string; timePeriod: TimePeriod }[] = [
   {
@@ -57,7 +57,7 @@ const statusTabs: { key: CommissionStatusTab; label: string }[] = [
     label: 'Pending Orders',
   },
   {
-    key: 'credit',
+    key: 'credited',
     label: 'Completed Orders',
   },
 ];
@@ -203,7 +203,7 @@ const Sales = () => {
                     }`}
                   >
                     <Text
-                      className={`font-medium text-[24px] ${
+                      className={`font-medium text-[14px] ${
                         isActive ? 'text-white' : 'text-[#A8A8A8]'
                       }`}
                     >

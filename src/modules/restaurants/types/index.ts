@@ -26,6 +26,7 @@ export interface Restaurant {
   menu: string[];
   qrCode: string;
   averageRating: number;
+  eligibleDiscount?: number;
   ratingCount: number;
   createdAt: string;
   updatedAt: string;

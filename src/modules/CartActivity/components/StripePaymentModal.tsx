@@ -78,7 +78,9 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
           fallbackAmount != null &&
           paymentCurrency.toUpperCase() !== fallbackCurrency.toUpperCase()
         ) {
-          toast.info(`Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`);
+          toast.info(
+            `Currency ${paymentCurrency.toUpperCase()} not supported. Falling back to USD.`
+          );
           const normalizedFallbackAmount = roundCurrencyAmount(fallbackAmount, fallbackCurrency);
           setCurrentAmount(normalizedFallbackAmount);
           setCurrentCurrency(fallbackCurrency);
@@ -192,7 +194,11 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
           <View style={styles.content}>
             <Text style={styles.amountText}>
               Amount:{' '}
-              <MoneyText amount={currentAmount} currency={currentCurrency} style={styles.amountText} />
+              <MoneyText
+                amount={currentAmount}
+                currency={currentCurrency}
+                style={styles.amountText}
+              />
             </Text>
 
             {(initializing || loading) && (

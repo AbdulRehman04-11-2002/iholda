@@ -2,7 +2,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,13 +16,13 @@ import { text } from '../../../theme/text';
 import { units, width } from '../../../utils/helpers';
 import Geolocation from 'react-native-geolocation-service';
 import { MatchedUserType } from '../../../types/MomentsTypes';
-import { getImageLink } from '../helpers/imageHelpers';
 import { useEffect, useState } from 'react';
 import { Restaurant } from '../../../modules/restaurants/types';
 import { locationPermission } from '../../../utils/permissions';
 import { useCurrentUserProfileQuery } from '../../../services/auth/auth.query';
 import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaurants.query';
 import Screen from '../../../components/Screen';
+import NearbyRestaurantNotFound from '../../../../assets/svg/NearbyRestaurantNotFound.svg';
 
 const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } }) => {
   const [moments, setMoments] = useState<Restaurant[]>([]);
@@ -84,9 +83,9 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
 
   useEffect(() => {
     const shops = nearbyRestaurantsQuery.data?.data?.cartpoShops ?? [];
-    if (shops.length) setMoments(shops);
+    setMoments(shops);
     if (nearbyRestaurantsQuery.isFetched) setIsLoading(false);
-  }, [nearbyRestaurantsQuery.data]);
+  }, [nearbyRestaurantsQuery.data, nearbyRestaurantsQuery.isFetched]);
 
   return (
     <Screen statusBarStyle="dark-content">
@@ -130,43 +129,58 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
           />
         </View>
         <Text className={text({ class: 'text-white text-center mb-4' })}>
-          To celebrate your {!matchedUser?.metBefore ? 'first' : ''} meet up, here is{' '}
-          <Text style={{ color: '#ffc401', fontWeight: '800' }}>50% OFF</Text> to dine in at any of
-          these restaurants today.
+          To celebrate your meet up, visit any nearby restaurants or shop to get a massive discount
+          on iHolda.
         </Text>
         <View>
           {isLoading && <ActivityIndicator />}
-          <FlatList
-            horizontal
-            data={moments || []}
-            contentContainerStyle={styles.contentContainer}
-            keyExtractor={item => item?._id}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                onPress={() => onPressRestaurant(item)}
-                style={{ width: width / 2.1, marginRight: 15 }}
-              >
-                <View style={styles.image} className="rounded-3xl overflow-hidden border-4 mr-10">
-                  <Image
-                    resizeMode="cover"
-                    className="w-full h-full"
-                    source={{ uri: item?.coverImage }}
-                  />
-                </View>
-                <View className="flex-row justify-between px-2">
-                  <Text
-                    style={{ width: '70%' }}
-                    className={text({ type: 'r16', class: 'text-white' })}
-                  >
-                    {item?.name}
-                  </Text>
-                  <Text className={text({ type: 'b16', class: 'text-white' })}>
-                    {item?.averageRating?.toFixed(0)}.0
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            )}
-          />
+          {!isLoading && moments.length === 0 ? (
+            <View style={styles.emptyState}>
+              <NearbyRestaurantNotFound />
+            </View>
+          ) : (
+            <FlatList
+              horizontal
+              data={moments || []}
+              contentContainerStyle={styles.contentContainer}
+              keyExtractor={item => item?._id}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  onPress={() => onPressRestaurant(item)}
+                  style={{ width: width / 2.1, marginRight: 15 }}
+                >
+                  <View style={styles.imageWrap}>
+                    <View
+                      style={styles.image}
+                      className="rounded-3xl overflow-hidden border-4 border-white/10"
+                    >
+                      <Image
+                        resizeMode="cover"
+                        className="w-full h-full"
+                        source={{ uri: item?.coverImage }}
+                      />
+                    </View>
+                    {typeof item?.eligibleDiscount === 'number' && (
+                      <View style={styles.discountBadge}>
+                        <Text style={styles.discountText}>{item.eligibleDiscount}% OFF</Text>
+                      </View>
+                    )}
+                  </View>
+                  <View className="flex-row justify-between px-2">
+                    <Text
+                      style={{ width: '70%' }}
+                      className={text({ type: 'r16', class: 'text-white' })}
+                    >
+                      {item?.name}
+                    </Text>
+                    <Text className={text({ type: 'b16', class: 'text-white' })}>
+                      {item?.averageRating?.toFixed(0)}.0
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+            />
+          )}
         </View>
         <Button
           title="Close"
@@ -181,7 +195,35 @@ const MomentsUploadScreen = ({ route }: { route?: { params: MatchedUserType } })
 
 const styles = StyleSheet.create({
   contentContainer: { paddingLeft: units.vw * 12 },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 24,
+  },
+  imageWrap: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
   image: { height: units.vh * 30, width: '100%' },
+  discountBadge: {
+    position: 'absolute',
+    width: 116,
+    height: 116,
+    borderRadius: 58,
+    backgroundColor: '#FFE000',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  discountText: {
+    color: '#000',
+    fontSize: 18,
+    lineHeight: 22,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
 });
 
 export default MomentsUploadScreen;

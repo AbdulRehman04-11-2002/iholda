@@ -53,6 +53,7 @@ import {
 import { setOtherUserProfileId } from '../../../store/uiSlice';
 import { toast } from 'sonner-native';
 import PauseVideoIcon from '../../../../assets/svg/PauseVideoIcon.svg';
+import LottieView from 'lottie-react-native';
 
 const sampleImage =
   'https://static.vecteezy.com/system/resources/thumbnails/006/299/377/original/free-download-raining-stock-clip-free-video.jpg';
@@ -132,6 +133,8 @@ type FeedItemViewProps = {
   onPressLiveStream: () => void;
   isJoiningLive: boolean;
   onSwipeToCreatorProfile: () => void;
+  showLikeAnimation: boolean;
+  likeAnimationKey: number;
 };
 
 const TIMEOUT = 250;
@@ -248,10 +251,13 @@ const FeedItem = ({
   const [isVisibleCardSheet, setIsVisibleCardSheet] = React.useState(false);
   const [isVisibleRechargeSheet, setIsVisibleRechargeSheet] = React.useState(false);
   const mediaTapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const likeAnimationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toggleBookmarkMutation = useFeedToggleBookmarkMutation();
   const { mutate: likePost } = useLikeUnlikePostMutation();
   const agoraTokenMutation = useAgoraTokenMutation();
   const [isJoiningLive, setIsJoiningLive] = useState(false);
+  const [showLikeAnimation, setShowLikeAnimation] = useState(false);
+  const [likeAnimationKey, setLikeAnimationKey] = useState(0);
 
   const countAllComments = (comments: any): number => {
     return comments.reduce((total, comment) => {
@@ -367,6 +373,16 @@ const FeedItem = ({
   }, [id, likePost, toggleLikeState]);
 
   const onDoubleTap = () => sendLikeToggle();
+  const playLikeAnimation = () => {
+    setLikeAnimationKey(prev => prev + 1);
+    setShowLikeAnimation(true);
+    if (likeAnimationTimeoutRef.current) {
+      clearTimeout(likeAnimationTimeoutRef.current);
+    }
+    likeAnimationTimeoutRef.current = setTimeout(() => {
+      setShowLikeAnimation(false);
+    }, 1400);
+  };
 
   const onVideoSingleTap = () => {
     setVideoPaused(prevPaused => {
@@ -385,6 +401,7 @@ const FeedItem = ({
       clearTimeout(mediaTapTimeoutRef.current);
       mediaTapTimeoutRef.current = null;
       onDoubleTap();
+      playLikeAnimation();
       return;
     }
 
@@ -403,6 +420,10 @@ const FeedItem = ({
       if (mediaTapTimeoutRef.current) {
         clearTimeout(mediaTapTimeoutRef.current);
         mediaTapTimeoutRef.current = null;
+      }
+      if (likeAnimationTimeoutRef.current) {
+        clearTimeout(likeAnimationTimeoutRef.current);
+        likeAnimationTimeoutRef.current = null;
       }
     };
   }, [shouldOpenDetailOnVideoTap]);
@@ -608,6 +629,8 @@ const FeedItem = ({
       onPressLiveStream={onPressLiveStream}
       isJoiningLive={isJoiningLive}
       onSwipeToCreatorProfile={onSwipeToCreatorProfile}
+      showLikeAnimation={showLikeAnimation}
+      likeAnimationKey={likeAnimationKey}
     />
   );
 };
@@ -674,6 +697,8 @@ const FeedItemView = ({
   onPressLiveStream,
   isJoiningLive,
   onSwipeToCreatorProfile,
+  showLikeAnimation,
+  likeAnimationKey,
 }: FeedItemViewProps) => {
   const isCurrentInList = isFocused && currentIndex === index;
   const actionBarBottomOffset = canGoBack ? 34 : 24;
@@ -845,6 +870,29 @@ const FeedItemView = ({
 
           {!isLiveStreamPost && (
             <>
+              {showLikeAnimation ? (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    zIndex: 20,
+                  }}
+                >
+                  <LottieView
+                    key={likeAnimationKey}
+                    source={require('../../../../assets/animation/heart.json')}
+                    autoPlay
+                    loop={false}
+                    style={{ width: 180, height: 180 }}
+                  />
+                </View>
+              ) : null}
               <Commentsui
                 postId={postId}
                 likes={likesCount}

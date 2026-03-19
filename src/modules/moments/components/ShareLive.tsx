@@ -181,7 +181,7 @@ export const ShareLive = ({ isVisible, setIsVisible, channelName }: Props) => {
         if (config.shareSocial) {
           try {
             await RNShare.shareSingle({
-              social: config.shareSocial,
+              social: config.shareSocial as any,
               title: 'Share Live',
               subject: 'Share Live',
               message: shareMessage,
@@ -268,26 +268,47 @@ export const ShareLive = ({ isVisible, setIsVisible, channelName }: Props) => {
         <View className="absolute bg-white w-full p-2 rounded-tr-xl rounded-tl-xl">
           <Text className="text-center font-bold pb-4 pt-2">Share to</Text>
           <View className="flex-row items-center justify-between p-4">
-            <TouchableOpacity onPress={() => shareLink()}>
-              <SimpleLineIcons name="share" size={25} />
+            <TouchableOpacity
+              onPress={() => shareLink()}
+              className="w-[44px] h-[44px] items-center justify-center"
+            >
+              <SimpleLineIcons name="share" size={30} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink('whatsapp')}>
-              <FontAwesome name="whatsapp" size={30} />
+            <TouchableOpacity
+              onPress={() => shareLink('whatsapp')}
+              className="w-[44px] h-[44px] items-center justify-center"
+            >
+              <FontAwesome name="whatsapp" size={35} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink('tiktok')}>
-              <Ionicons name="logo-tiktok" size={30} />
+            <TouchableOpacity
+              onPress={() => shareLink('tiktok')}
+              className="w-[44px] h-[44px] items-center justify-center"
+            >
+              <Ionicons name="logo-tiktok" size={35} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink('instagram')}>
-              <AntDesign name="instagram" size={30} />
+            <TouchableOpacity
+              onPress={() => shareLink('instagram')}
+              className="w-[44px] h-[44px] items-center justify-center"
+            >
+              <AntDesign name="instagram" size={35} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink('snapchat')}>
-              <MaterialCommunityIcons name="snapchat" size={30} />
+            <TouchableOpacity
+              onPress={() => shareLink('snapchat')}
+              className="w-[44px] h-[44px] items-center justify-center"
+            >
+              <MaterialCommunityIcons name="snapchat" size={35} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink('facebook')}>
-              <MaterialCommunityIcons name="facebook" size={30} />
+            <TouchableOpacity
+              onPress={() => shareLink('facebook')}
+              className="w-[44px] h-[44px] items-center justify-center"
+            >
+              <MaterialCommunityIcons name="facebook" size={35} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => shareLink('twitter')}>
-              <AntDesign name="twitter" size={30} />
+            <TouchableOpacity
+              onPress={() => shareLink('twitter')}
+              className="w-[44px] h-[44px] items-center justify-center"
+            >
+              <AntDesign name="twitter" size={35} />
             </TouchableOpacity>
           </View>
         </View>
@@ -333,10 +354,10 @@ const ShareBtn = ({ e, channelName }: { e: any; channelName?: string }) => {
       </View>
       <TouchableOpacity
         disabled={shared}
-        className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
+        className="bg-[#00A423] rounded-md w-[96px] h-[38px] justify-center items-center"
         onPress={() => shareUserLive(e?._id)}
       >
-        <Text className="text-white text-[11.2px]">{shared ? 'Shared' : 'Share'}</Text>
+        <Text className="text-white text-[13px] font-semibold">{shared ? 'Shared' : 'Share'}</Text>
       </TouchableOpacity>
     </TouchableOpacity>
   );

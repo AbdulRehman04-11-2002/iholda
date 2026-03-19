@@ -34,6 +34,7 @@
     "class-variance-authority": "^0.7.0",
     "dayjs": "^1.11.19",
     "formik": "^2.4.9",
+    "lottie-react-native": "^7.3.6",
     "mime": "^4.1.0",
     "nativewind": "^4.2.1",
     "patch-package": "^8.0.1",

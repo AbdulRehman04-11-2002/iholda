@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -10,6 +10,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { NavigationProp, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Icons from '../../../components/Icons';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 
@@ -42,7 +44,7 @@ import { useNearbyRestaurantsQuery } from '../../../services/restaurants/restaur
 import { NoItemsFoundSvg } from '../../../components/NoItemsFound';
 import { SearchingSvg } from '../../../components/Loader';
 import { toast } from 'sonner-native';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import BagIcon from '../../../../assets/Bag.svg';
 import Screen from '../../../components/Screen';
 type Categories =
   | { slug: 'all'; name: 'All' }
@@ -60,6 +62,8 @@ const categories: Categories[] = [
   { slug: 'shopping', name: 'Shopping' },
   { slug: 'restaurant', name: 'Restaurant' },
 ];
+
+const SWIPE_TAB_THRESHOLD = 48;
 
 const shuffleArray = (array: any[]) => {
   let m = array.length,
@@ -118,6 +122,13 @@ const FeedMomentsSearchScreen = () => {
   const isMe = (id: string) => id === user?._id;
   const isRestaurantTab = searchType.slug === 'restaurant';
   const agoraTokenMutation = useAgoraTokenMutation();
+  const pendingTabAnimationDirectionRef = useRef(1);
+  const tabTransitionProgress = useSharedValue(1);
+  const tabTransitionDirection = useSharedValue(1);
+  const activeTabIndex = useMemo(
+    () => Math.max(0, categories.findIndex(category => category.slug === searchType.slug)),
+    [searchType.slug]
+  );
 
   useEffect(() => {
     if (!params) return;
@@ -165,6 +176,52 @@ const FeedMomentsSearchScreen = () => {
   const handleCategorySelect = (categoryId: string | null) => {
     setSelectedCategoryId(categoryId);
   };
+
+  const setTabByIndex = (nextIndex: number, explicitDirection?: number) => {
+    const boundedIndex = Math.max(0, Math.min(nextIndex, categories.length - 1));
+    const nextTab = categories[boundedIndex];
+    if (!nextTab || nextTab.slug === searchType.slug) return;
+    const computedDirection = explicitDirection ?? (Math.sign(boundedIndex - activeTabIndex) || 1);
+    pendingTabAnimationDirectionRef.current = computedDirection;
+    setIsTabLoading(!data || isDataEmpty());
+    setSearchType(nextTab);
+  };
+
+  const handleTabSwipe = (translationX: number, velocityX: number) => {
+    const isStrongSwipe = Math.abs(translationX) >= SWIPE_TAB_THRESHOLD || Math.abs(velocityX) > 700;
+    if (!isStrongSwipe) return;
+
+    if (translationX < 0) {
+      setTabByIndex(activeTabIndex + 1, 1);
+      return;
+    }
+
+    if (translationX > 0) {
+      setTabByIndex(activeTabIndex - 1, -1);
+    }
+  };
+
+  const tabSwipeGesture = Gesture.Pan()
+    .activeOffsetX([-24, 24])
+    .failOffsetY([-16, 16])
+    .onFinalize(event => {
+      runOnJS(handleTabSwipe)(event.translationX, event.velocityX);
+    });
+
+  useEffect(() => {
+    tabTransitionDirection.value = pendingTabAnimationDirectionRef.current || 1;
+    tabTransitionProgress.value = 0;
+    tabTransitionProgress.value = withTiming(1, { duration: 220 });
+  }, [searchType.slug, tabTransitionDirection, tabTransitionProgress]);
+
+  const tabContentAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: 0.88 + tabTransitionProgress.value * 0.12,
+    transform: [
+      {
+        translateX: (1 - tabTransitionProgress.value) * tabTransitionDirection.value * 22,
+      },
+    ],
+  }));
 
   const isViewerLive = async (item: any, role = 'subscriber') => {
     const channelName = item?.channelName;
@@ -704,7 +761,7 @@ const FeedMomentsSearchScreen = () => {
             />
           </View>
           <TouchableOpacity onPress={() => navigation.navigate('ShopActivity')} className="px-2">
-            <Ionicons name="cart-outline" size={28} color="#000" />
+            <BagIcon width={30} height={30} />
           </TouchableOpacity>
         </View>
 
@@ -717,9 +774,9 @@ const FeedMomentsSearchScreen = () => {
             renderItem={({ item: c, index }) => (
               <TouchableOpacity
                 onPress={() => {
-                  if (searchType === c) return;
-                  setIsTabLoading(!data || isDataEmpty());
-                  setSearchType(c);
+                  if (searchType.slug === c.slug) return;
+                  const direction = Math.sign(index - activeTabIndex) || 1;
+                  setTabByIndex(index, direction);
                 }}
                 className={`${
                   searchType.slug === c.slug && 'border-[#000] border-b-[2px]'
@@ -751,41 +808,45 @@ const FeedMomentsSearchScreen = () => {
         <View style={{ height: 10 }} />
 
         <View className="flex-1">
-          {showInitialLoader ? (
-            <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
-              <SearchingSvg width={emptyStateWidth} label="Searching..." />
-            </View>
-          ) : (
-            <FlatList
-              contentContainerStyle={{
-                paddingBottom: 120,
-                flexGrow: currentTabData.length === 0 ? 1 : 0,
-              }}
-              data={currentTabData}
-              keyExtractor={(item, i) => item?._id || i.toString()}
-              renderItem={({ item, index }) => (
-                <View>
-                  {Array.isArray(item) ? (
-                    <View className="flex-row w-full justify-between">
-                      {renderItem(item[0], index)}
-                      {renderItem(item[1], index)}
-                    </View>
-                  ) : (
-                    renderItem(item, index)
-                  )}
+          <GestureDetector gesture={tabSwipeGesture}>
+            <Animated.View className="flex-1" style={tabContentAnimatedStyle}>
+              {showInitialLoader ? (
+                <View className="flex-1 items-center justify-center" style={{ paddingBottom: 72 }}>
+                  <SearchingSvg width={emptyStateWidth} label="Searching..." />
                 </View>
+              ) : (
+                <FlatList
+                  contentContainerStyle={{
+                    paddingBottom: 120,
+                    flexGrow: currentTabData.length === 0 ? 1 : 0,
+                  }}
+                  data={currentTabData}
+                  keyExtractor={(item, i) => item?._id || i.toString()}
+                  renderItem={({ item, index }) => (
+                    <View>
+                      {Array.isArray(item) ? (
+                        <View className="flex-row w-full justify-between">
+                          {renderItem(item[0], index)}
+                          {renderItem(item[1], index)}
+                        </View>
+                      ) : (
+                        renderItem(item, index)
+                      )}
+                    </View>
+                  )}
+                  ListEmptyComponent={!showInitialLoader ? renderEmptyComponent() : null}
+                  onEndReached={onEndReached}
+                  onEndReachedThreshold={0.3}
+                  ListFooterComponent={
+                    !isRestaurantTab && isFetchingNextPage ? (
+                      <ActivityIndicator size={28} color={colors.saffron} />
+                    ) : null
+                  }
+                  refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+                />
               )}
-              ListEmptyComponent={!showInitialLoader ? renderEmptyComponent() : null}
-              onEndReached={onEndReached}
-              onEndReachedThreshold={0.3}
-              ListFooterComponent={
-                !isRestaurantTab && isFetchingNextPage ? (
-                  <ActivityIndicator size={28} color={colors.saffron} />
-                ) : null
-              }
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-            />
-          )}
+            </Animated.View>
+          </GestureDetector>
         </View>
       </View>
     </Screen>

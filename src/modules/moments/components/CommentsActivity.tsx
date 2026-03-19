@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import React from 'react';
 import WhiteHeart from '../../../../assets/svg/WhiteHeart.svg';
 import ShoppingBag from '../../../../assets/svg/ShoppingBag.svg';
+import LikeIcon from '../../../../assets/like.svg';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 
@@ -25,20 +26,29 @@ const CommentsActivity = ({ item }: any) => {
       ? isCurrentUser
         ? 'bought an order'
         : 'has bought an order'
-      : 'liked the live';
+      : 'Liked the Live';
+  const isLikeActivity = activityType === 'like';
 
   return (
     <View style={styles.wrapper}>
       <View style={styles.row}>
         <View style={styles.iconWrap}>
-          {activityType === 'buy' ? <ShoppingBag /> : <WhiteHeart />}
+          {activityType === 'buy' ? (
+            <ShoppingBag />
+          ) : isLikeActivity ? (
+            <View style={styles.likeIconBadge}>
+              <LikeIcon width={32} height={32} />
+            </View>
+          ) : (
+            <WhiteHeart />
+          )}
         </View>
         <View style={styles.content}>
           <View style={styles.textRow}>
             <Text style={[styles.usernameText, isCurrentUser && styles.currentUserText]}>
               {isCurrentUser ? 'You' : activityUser?.userName || 'Someone'}
               {'  '}
-              <Text style={styles.actionText}>{actionText}</Text>
+              <Text style={isLikeActivity ? styles.likeActionText : styles.actionText}>{actionText}</Text>
             </Text>
           </View>
         </View>
@@ -56,21 +66,30 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 4,
     paddingVertical: 8,
     backgroundColor: 'transparent',
     borderWidth: 0,
     borderColor: 'transparent',
   },
   iconWrap: {
-    width: 32,
-    height: 32,
+    width: 50,
+    height: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  likeIconBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'visible',
+  },
   content: {
     justifyContent: 'center',
-    marginLeft: 8,
+    marginLeft: 6,
   },
   textRow: {
     flexDirection: 'row',
@@ -86,7 +105,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '400',
   },
+  likeActionText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '400',
+  },
   currentUserText: {
-    color: '#22c55e',
+    color: '#FFFFFF',
   },
 });

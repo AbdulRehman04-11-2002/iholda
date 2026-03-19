@@ -61,14 +61,9 @@ export const useLiveActivity = () => {
       if (Number.isFinite(nextLikeCount)) {
         dispatch({ type: 'PATCH', payload: { likeCount: nextLikeCount } });
       }
-
-      const incomingActivities = normalizeActivityList(payload);
-      if (incomingActivities.length) {
-        dispatch({
-          type: 'SET_ACTIVITIES',
-          payload: appendUniqueActivities(currentState.activities, incomingActivities),
-        });
-      }
+      // like-stream payloads are often lightweight (no stable _id/timestamp),
+      // so we only trust them for counters. The canonical activity row comes
+      // from get-activities and avoids transient duplicate/glitch entries.
     },
     [dispatch]
   );

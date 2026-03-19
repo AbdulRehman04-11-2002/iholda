@@ -90,7 +90,7 @@ export const useSignInActions = () => {
     }
 
     const fcmToken = await resolveFcmTokenForApi();
-
+    console.log(fcmToken, 'fcmToken');
     mutate(
       {
         password,

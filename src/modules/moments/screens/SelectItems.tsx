@@ -222,7 +222,7 @@ const SelectItems = ({ navigation, route }: any) => {
           <View className="bg-[#000] py-[23.15px] justify-center items-center">
             <TouchableOpacity
               onPress={() =>
-                navigation.navigate('GoliveCameraStart', {
+                navigation.navigate('GoLive', {
                   sellLive: true,
                   foodeItem: selectedItems,
                   menuId: selectedIds,

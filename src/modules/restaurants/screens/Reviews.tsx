@@ -83,12 +83,12 @@ export default function Reviews({ id = '' }) {
                 shadowColor: '#000',
                 shadowOffset: {
                   width: 0,
-                  height: 1,
+                  height: 0.5,
                 },
-                shadowOpacity: 0.22,
-                shadowRadius: 2.22,
+                shadowOpacity: 0.12,
+                shadowRadius: 1.5,
 
-                elevation: 3,
+                elevation: 1,
 
                 backgroundColor: reviewType === c ? '#0584fa' : '#f2f2f2',
               }}

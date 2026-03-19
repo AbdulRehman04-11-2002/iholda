@@ -360,6 +360,8 @@ const CreateUnlockPinScreen = () => {
   const { navigate }: any = useNavigation<NavigationProp<AuthStackParamList>>();
   const [password, setPassword] = useState('');
   const [rePassword, setRePassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showRePassword, setShowRePassword] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [errorText, setErrorText] = useState('');
   const { mutate, isPending: isLoading } = useAuthRegisterMutation();
@@ -470,25 +472,49 @@ const CreateUnlockPinScreen = () => {
             >
               Create your unlock password
             </Text>
-            <Input
-              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-              placeholder="Password"
-              onChangeText={e => setPassword(e)}
-              customInputClass="text-white mb-2 py-5 text-18"
-              secureTextEntry={true}
-            />
+            <View className="relative">
+              <Input
+                returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+                placeholder="Password"
+                onChangeText={e => setPassword(e)}
+                customInputClass="text-white py-5 text-18 pr-12"
+                secureTextEntry={!showPassword}
+                rightIcon={
+                  <View style={{ padding: 6, marginRight: 6 }}>
+                    <Ionicons
+                      size={26}
+                      color="white"
+                      name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    />
+                  </View>
+                }
+                onPressRightIcon={() => setShowPassword(prev => !prev)}
+              />
+            </View>
             {!!password && !!passwordErrors.password && (
               <Text className="text-red-600 text-md mb-5 px-2">{passwordErrors.password}</Text>
             )}
-            <Input
-              returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
-              placeholder="Re-enter"
-              secureTextEntry={true}
-              onChangeText={e => {
-                setRePassword(e);
-              }}
-              customInputClass="text-white py-5 text-18"
-            />
+            <View className="relative mt-4">
+              <Input
+                returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
+                placeholder="Re-enter"
+                secureTextEntry={!showRePassword}
+                onChangeText={e => {
+                  setRePassword(e);
+                }}
+                customInputClass="text-white py-5 text-18 pr-12"
+                rightIcon={
+                  <View style={{ padding: 6, marginRight: 6 }}>
+                    <Ionicons
+                      size={26}
+                      color="white"
+                      name={showRePassword ? 'eye-off-outline' : 'eye-outline'}
+                    />
+                  </View>
+                }
+                onPressRightIcon={() => setShowRePassword(prev => !prev)}
+              />
+            </View>
             {!!rePassword && !!passwordErrors.rePassword && (
               <Text className="text-red-600 text-md mt-2 px-2">{passwordErrors.rePassword}</Text>
             )}

@@ -28,18 +28,20 @@ const ProfileTabItem = ({ title, isActive, onPressTabItem, unreadCount }: Profil
     }}
     onPress={onPressTabItem}
     className="justify-center items-center flex-row">
-    <Text
-      className={text({
-        type: 'r13',
-        class: isActive ? 'text-saffron' : 'text-black-o-50',
-      })}>
-      {title}
-    </Text>
-    {typeof unreadCount === 'number' && unreadCount > 0 && (
-      <View className="absolute w-4 h-4 bg-[#fe0001] justify-center items-center rounded-full right-5 top-4">
-        <Text className="text-white text-[8px]">{unreadCount > 9 ? '9+' : unreadCount}</Text>
-      </View>
-    )}
+    <View className="flex-row items-center">
+      <Text
+        className={text({
+          type: 'r13',
+          class: isActive ? 'text-saffron' : 'text-black-o-50',
+        })}>
+        {title}
+      </Text>
+      {typeof unreadCount === 'number' && unreadCount > 0 && (
+        <View className="ml-1 -mt-1 min-w-4 h-4 px-1 bg-[#fe0001] justify-center items-center rounded-full">
+          <Text className="text-white text-[8px]">{unreadCount > 9 ? '9+' : unreadCount}</Text>
+        </View>
+      )}
+    </View>
   </Pressable>
 );
 
@@ -68,7 +70,7 @@ const ProfileTabs = ({ activeIndex, onPressTabItem, isCurrentUser, isAgent }: Pr
       />
     )} */}
       <ProfileTabItem
-        title={isCurrentUser ? 'Chats' : 'Chat'}
+        title={isCurrentUser ? 'Messages' : 'Chat'}
         isActive={activeIndex === 2}
         onPressTabItem={onPressTabItem(2)}
         unreadCount={isCurrentUser ? totalUnread : undefined}

@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Header from '../../../components/Header/Header';
 import CommonActivity from '../components/CommonActivity';
 import MultipleUsersActivity from '../components/MultipleUsersActivity';
@@ -45,6 +46,9 @@ import {
   isWishOrder,
   usesGiftOrderDetailsScreen,
 } from '../../../utils/order';
+import { runOnJS } from 'react-native-reanimated';
+
+const SWIPE_TAB_THRESHOLD = 48;
 
 const ActivityScreen = () => {
   const TABS = ['Social', 'Orders'];
@@ -62,6 +66,7 @@ const ActivityScreen = () => {
 
   const isFocused = useIsFocused();
   const dispatch = useDispatch();
+  const selectedTabIndex = TABS.indexOf(selectedTab);
 
   function getTimeDifference(dateString: string) {
     const currentDate = new Date();
@@ -282,6 +287,36 @@ const ActivityScreen = () => {
   // Fix 4: Remove the problematic useEffect that was causing issues
   // Delete or comment out this useEffect:
 
+  const setTabByIndex = useCallback(
+    (nextIndex: number) => {
+      const boundedIndex = Math.max(0, Math.min(nextIndex, TABS.length - 1));
+      const nextTab = TABS[boundedIndex];
+      if (!nextTab || nextTab === selectedTab) return;
+      setSelectedTab(nextTab);
+    },
+    [TABS, selectedTab]
+  );
+
+  const handleTabSwipe = useCallback(
+    (translationX: number, velocityX: number) => {
+      const isStrongSwipe = Math.abs(translationX) >= SWIPE_TAB_THRESHOLD || Math.abs(velocityX) > 700;
+      if (!isStrongSwipe) return;
+      if (translationX < 0) {
+        setTabByIndex(selectedTabIndex + 1);
+      } else if (translationX > 0) {
+        setTabByIndex(selectedTabIndex - 1);
+      }
+    },
+    [selectedTabIndex, setTabByIndex]
+  );
+
+  const tabSwipeGesture = Gesture.Pan()
+    .activeOffsetX([-24, 24])
+    .failOffsetY([-16, 16])
+    .onFinalize(event => {
+      runOnJS(handleTabSwipe)(event.translationX, event.velocityX);
+    });
+
   return (
     <Screen background="white" statusBarStyle="dark-content">
       <View className="flex-1 bg-white">
@@ -300,17 +335,19 @@ const ActivityScreen = () => {
                 }}
                 style={{
                   width: '50%',
-                  padding: 10,
+                  paddingVertical: 12,
                   justifyContent: 'center',
                   alignContent: 'center',
                   alignItems: 'center',
-                  borderBottomWidth: 1,
-                  borderColor: isSelected ? '#000' : '#999',
+                  borderBottomWidth: isSelected ? 2.5 : 1,
+                  borderColor: isSelected ? '#000' : '#C8C8C8',
                 }}
               >
                 <Text
                   style={{
                     color: isSelected ? '#000' : '#999',
+                    fontSize: 16,
+                    fontWeight: isSelected ? '700' : '500',
                   }}
                 >
                   {el}
@@ -319,309 +356,315 @@ const ActivityScreen = () => {
             );
           })}
         </View>
-        {selectedTab === TABS[0] ? (
-          <FlatList
-            showsVerticalScrollIndicator={false}
-            style={{ flex: 1, marginVertical: 10 }}
-            data={notifications}
-            keyExtractor={(n, idx) => String(n?._id ?? `notification-${idx}`)}
-            refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}
-            ListHeaderComponent={
-              liveStreamData.length > 0 ? (
-                <View style={{ paddingHorizontal: 8 }}>
-                  <LiveUsersList
-                    onpress={isViewerLive}
-                    data={liveStreamData}
-                    onEndReached={handleLoadMoreLives}
-                    isFetching={isFetchingLive}
-                  />
-                </View>
-              ) : undefined
-            }
-            ListEmptyComponent={
-              <View
-                style={{
-                  alignItems: 'center',
-                  paddingTop: 40,
-                  opacity: 0.9,
+        <GestureDetector gesture={tabSwipeGesture}>
+          <View className="flex-1">
+            {selectedTab === TABS[0] ? (
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                style={{ flex: 1, marginVertical: 10 }}
+                data={notifications}
+                keyExtractor={(n, idx) => String(n?._id ?? `notification-${idx}`)}
+                refreshControl={<RefreshControl onRefresh={() => refetch()} refreshing={isLoading} />}
+                ListHeaderComponent={
+                  liveStreamData.length > 0 ? (
+                    <View style={{ paddingHorizontal: 8 }}>
+                      <LiveUsersList
+                        onpress={isViewerLive}
+                        data={liveStreamData}
+                        onEndReached={handleLoadMoreLives}
+                        isFetching={isFetchingLive}
+                      />
+                    </View>
+                  ) : undefined
+                }
+                ListEmptyComponent={
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      paddingTop: 40,
+                      opacity: 0.9,
+                    }}
+                  >
+                    {isLoading ? (
+                      <ActivityIndicator
+                        style={{ marginBottom: 40 }}
+                        color={colors.saffron}
+                        size="large"
+                      />
+                    ) : (
+                      <Text style={{ fontSize: 16, color: 'black' }}>No Activity found.</Text>
+                    )}
+                  </View>
+                }
+                renderItem={({ item }) => {
+                  const content =
+                    item.type === 'Met' ? (
+                      <SharedMomentActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        avatars={{
+                          user1: item?.met?.users[0]?.user?.photo,
+                          user2: item?.met?.users[1]?.user?.photo,
+                        }}
+                        onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
+                        momentThumbnail={
+                          item.post?.mediaType === 'image' ? item.post?.media[0]?.mediaId : ''
+                        }
+                        title={item.title}
+                        subTitle={item.body}
+                        time={getTimeDifference(item.createdAt)}
+                        onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
+                        onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
+                      />
+                    ) : item.type === 'Reference-Check' ? (
+                      <MultipleUsersActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        lastUserUsername=""
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        user1Photo={item?.sender?.photo}
+                        user2Photo={userData?.photo}
+                        onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                        onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                        momentThumbnail={
+                          item?.post?.mediaType?.includes('image')
+                            ? item?.post?.media?.[0]?.mediaId
+                            : ''
+                        }
+                        onPress={() => handleNotificationTap(item, () => handlePress(item))}
+                      />
+                    ) : item.type === 'Invite' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                        onPress={() => handleNotificationTap(item)}
+                      />
+                    ) : item.type === 'Shared' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        time={getTimeDifference(item.createdAt)}
+                        title={item.title}
+                        subTitle={item.body}
+                        onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
+                        postThumbnail={
+                          item?.post?.mediaType?.includes('image')
+                            ? item?.post?.media?.[0]?.mediaId
+                            : ''
+                        }
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      />
+                    ) : item.type === 'Post-Downloaded' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        time={getTimeDifference(item.createdAt)}
+                        title={item.title}
+                        subTitle={item.body}
+                        onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
+                        postThumbnail={
+                          item?.post?.mediaType?.includes('image')
+                            ? item?.post?.media[0]?.mediaId
+                            : ''
+                        }
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      />
+                    ) : item.type === 'Comment-Post' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                      />
+                    ) : item.type === 'Plastic-Deposit' ||
+                      item.type === 'Verification' ||
+                      item.type === 'Like-Post' ||
+                      item.type === 'Amount-Withdrawn' ||
+                      item.type === 'Reward_CP' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                        onPress={() => handleNotificationTap(item)}
+                      />
+                    ) : item.type === 'Like-Met' ? (
+                      <MultipleUsersActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
+                        time={getTimeDifference(item.createdAt)}
+                        user1Photo={item?.met?.users[0]?.user?.photo}
+                        user2Photo={item?.met?.users[1]?.user?.photo}
+                        onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
+                        onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
+                        title={item.title}
+                        lastUserUsername=""
+                        subTitle={item.body}
+                        momentThumbnail={
+                          item?.post?.mediaType?.includes('image')
+                            ? item?.post?.media?.[0]?.mediaId
+                            : ''
+                        }
+                      />
+                    ) : item.type === 'Reference-Accepted' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                        onPress={() =>
+                          handleNotificationTap(item, () => navigateToUserProfile(item?.sender?._id))
+                        }
+                      />
+                    ) : item.type === 'Followed' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                        onPress={() =>
+                          handleNotificationTap(item, () => navigateToUserProfile(item?.sender?._id))
+                        }
+                      />
+                    ) : item.type === 'Boost-Like' ? (
+                      <MultipleUsersActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        lastUserUsername=""
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        user1Photo={item?.sender?.photo}
+                        user2Photo={userData?.photo}
+                        onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
+                        onPressAvatar2={() => navigateToUserProfile(userData?._id)}
+                        momentThumbnail={
+                          item?.post?.mediaType?.includes('image')
+                            ? item?.post?.media?.[0]?.mediaId
+                            : ''
+                        }
+                        onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
+                      />
+                    ) : item.type === 'New-Restaurant' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.restaurant?.coverImage?.mediaId,
+                        }}
+                        onPressAvatar={() =>
+                          navigation.navigate('RestaurentDetail', { item: item.restaurant })
+                        }
+                        onPress={() => {
+                          handleNotificationTap(item, () =>
+                            navigation.navigate('RestaurentDetail', { item: item.restaurant })
+                          );
+                        }}
+                      />
+                    ) : item.type === 'New-Livestream' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                        onPress={() => {
+                          handleNotificationTap(item, () => {
+                            const stream = item.liveStream;
+                            if (stream && !stream.isEnded) {
+                              isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
+                            } else {
+                              toast.info('This live stream may have ended.');
+                            }
+                          });
+                        }}
+                      />
+                    ) : item.type === 'Share-Stream' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                        onPress={() => {
+                          handleNotificationTap(item, () => {
+                            const stream = item.liveStream;
+                            if (stream && !stream.isEnded) {
+                              isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
+                            } else {
+                              toast.info('This live stream has ended');
+                            }
+                          });
+                        }}
+                      />
+                    ) : item.type === 'Request-For-Cohost' ? (
+                      <CommonActivity
+                        containerClassName={getNotificationContainerClassName(item)}
+                        title={item.title}
+                        time={getTimeDifference(item.createdAt)}
+                        subTitle={item.body}
+                        avatars={{
+                          user1: item?.sender?.photo,
+                        }}
+                        onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
+                        onPress={() => {
+                          handleNotificationTap(item, () => {
+                            dispatch(setStreamRole(item));
+                            dispatch(setChannelName(item?.liveStream.channelName));
+                            setIsJoinLiveModal(true);
+                          });
+                        }}
+                      />
+                    ) : null;
+                  return content ? <View style={{ paddingHorizontal: 24 }}>{content}</View> : null;
                 }}
-              >
-                {isLoading ? (
-                  <ActivityIndicator
-                    style={{ marginBottom: 40 }}
-                    color={colors.saffron}
-                    size="large"
-                  />
-                ) : (
-                  <Text style={{ fontSize: 16, color: 'black' }}>No Activity found.</Text>
-                )}
-              </View>
-            }
-            renderItem={({ item }) => {
-              const content =
-                item.type === 'Met' ? (
-                  <SharedMomentActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    avatars={{
-                      user1: item?.met?.users[0]?.user?.photo,
-                      user2: item?.met?.users[1]?.user?.photo,
-                    }}
-                    onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                    momentThumbnail={
-                      item.post?.mediaType === 'image' ? item.post?.media[0]?.mediaId : ''
-                    }
-                    title={item.title}
-                    subTitle={item.body}
-                    time={getTimeDifference(item.createdAt)}
-                    onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
-                  />
-                ) : item.type === 'Reference-Check' ? (
-                  <MultipleUsersActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    lastUserUsername=""
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    user1Photo={item?.sender?.photo}
-                    user2Photo={userData?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                    momentThumbnail={
-                      item?.post?.mediaType?.includes('image')
-                        ? item?.post?.media?.[0]?.mediaId
-                        : ''
-                    }
-                    onPress={() => handleNotificationTap(item, () => handlePress(item))}
-                  />
-                ) : item.type === 'Invite' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => handleNotificationTap(item)}
-                  />
-                ) : item.type === 'Shared' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    time={getTimeDifference(item.createdAt)}
-                    title={item.title}
-                    subTitle={item.body}
-                    onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                    postThumbnail={
-                      item?.post?.mediaType?.includes('image')
-                        ? item?.post?.media?.[0]?.mediaId
-                        : ''
-                    }
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Post-Downloaded' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    time={getTimeDifference(item.createdAt)}
-                    title={item.title}
-                    subTitle={item.body}
-                    onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                    postThumbnail={
-                      item?.post?.mediaType?.includes('image') ? item?.post?.media[0]?.mediaId : ''
-                    }
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Comment-Post' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                  />
-                ) : item.type === 'Plastic-Deposit' ||
-                  item.type === 'Verification' ||
-                  item.type === 'Like-Post' ||
-                  item.type === 'Amount-Withdrawn' ||
-                  item.type === 'Reward_CP' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => handleNotificationTap(item)}
-                  />
-                ) : item.type === 'Like-Met' ? (
-                  <MultipleUsersActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                    time={getTimeDifference(item.createdAt)}
-                    user1Photo={item?.met?.users[0]?.user?.photo}
-                    user2Photo={item?.met?.users[1]?.user?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.met?.users[0]?.user?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(item?.met?.users[1]?.user?._id)}
-                    title={item.title}
-                    lastUserUsername=""
-                    subTitle={item.body}
-                    momentThumbnail={
-                      item?.post?.media
-                        ? item?.post?.media?.[0]?.mediaId
-                        : item.post?.thumbnail?.mediaId
-                    }
-                  />
-                ) : item.type === 'Reference-Accepted' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() =>
-                      handleNotificationTap(item, () => navigateToUserProfile(item?.sender?._id))
-                    }
-                  />
-                ) : item.type === 'Followed' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() =>
-                      handleNotificationTap(item, () => navigateToUserProfile(item?.sender?._id))
-                    }
-                  />
-                ) : item.type === 'Boost-Like' ? (
-                  <MultipleUsersActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    lastUserUsername=""
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    user1Photo={item?.sender?.photo}
-                    user2Photo={userData?.photo}
-                    onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
-                    onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                    momentThumbnail={
-                      item?.post?.media
-                        ? item?.post?.media?.[0]?.mediaId
-                        : item.post?.thumbnail?.mediaId
-                    }
-                    onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                  />
-                ) : item.type === 'New-Restaurant' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.restaurant?.coverImage?.mediaId,
-                    }}
-                    onPressAvatar={() =>
-                      navigation.navigate('RestaurentDetail', { item: item.restaurant })
-                    }
-                    onPress={() => {
-                      handleNotificationTap(item, () =>
-                        navigation.navigate('RestaurentDetail', { item: item.restaurant })
-                      );
-                    }}
-                  />
-                ) : item.type === 'New-Livestream' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => {
-                      handleNotificationTap(item, () => {
-                        const stream = item.liveStream;
-                        if (stream && !stream.isEnded) {
-                          isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
-                        } else {
-                          toast.info('This live stream may have ended.');
-                        }
-                      });
-                    }}
-                  />
-                ) : item.type === 'Share-Stream' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => {
-                      handleNotificationTap(item, () => {
-                        const stream = item.liveStream;
-                        if (stream && !stream.isEnded) {
-                          isViewerLive(stream.channelName, stream.streamToken, stream.streamType);
-                        } else {
-                          toast.info('This live stream has ended');
-                        }
-                      });
-                    }}
-                  />
-                ) : item.type === 'Request-For-Cohost' ? (
-                  <CommonActivity
-                    containerClassName={getNotificationContainerClassName(item)}
-                    title={item.title}
-                    time={getTimeDifference(item.createdAt)}
-                    subTitle={item.body}
-                    avatars={{
-                      user1: item?.sender?.photo,
-                    }}
-                    onPressAvatar={() => navigateToUserProfile(item?.sender?._id)}
-                    onPress={() => {
-                      handleNotificationTap(item, () => {
-                        dispatch(setStreamRole(item));
-                        dispatch(setChannelName(item?.liveStream.channelName));
-                        setIsJoinLiveModal(true);
-                      });
-                    }}
-                  />
-                ) : null;
-              return content ? <View style={{ paddingHorizontal: 24 }}>{content}</View> : null;
-            }}
-            onEndReached={() => {
-              if (hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-              }
-            }}
-            onEndReachedThreshold={0.65}
-            ListFooterComponent={renderFooter}
-          />
-        ) : (
-          <Orders />
-        )}
+                onEndReached={() => {
+                  if (hasNextPage && !isFetchingNextPage) {
+                    fetchNextPage();
+                  }
+                }}
+                onEndReachedThreshold={0.65}
+                ListFooterComponent={renderFooter}
+              />
+            ) : (
+              <Orders />
+            )}
+          </View>
+        </GestureDetector>
         <JoinLiveModal
           visible={isJoinLiveModal}
           onClose={() => setIsJoinLiveModal(false)}
@@ -636,7 +679,7 @@ const ActivityScreen = () => {
           onPressButton={() => setIsJoinLiveModal(false)}
           onPressButton1={() => {
             setIsJoinLiveModal(false);
-            isViewerLive(channelName, 'publisher');
+            isViewerLive(channelName, null, streamRole?.streamType, 'publisher');
           }}
         />
       </View>

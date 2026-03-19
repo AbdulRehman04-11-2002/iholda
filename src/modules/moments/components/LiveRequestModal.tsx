@@ -94,16 +94,16 @@ const LiveRequest = ({
                     </View>
                     <View className="flex-row items-center gap-2">
                       <TouchableOpacity
-                        className="bg-[#eeeeee] rounded-md w-[77px] justify-center items-center py-1"
+                        className="bg-[#eeeeee] rounded-md w-[96px] h-[36px] justify-center items-center"
                         onPress={() => onRejectCohostRequest?.(item?._id)}
                       >
-                        <Text className="text-black text-[11.2px]">Reject</Text>
+                        <Text className="text-black text-[13px] font-semibold">Reject</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        className="bg-[#00A423] rounded-md w-[77px] justify-center items-center py-1"
+                        className="bg-[#00A423] rounded-md w-[96px] h-[36px] justify-center items-center"
                         onPress={() => onAcceptCohostRequest?.(item?._id)}
                       >
-                        <Text className="text-white text-[11.2px]">Accept</Text>
+                        <Text className="text-white text-[13px] font-semibold">Accept</Text>
                       </TouchableOpacity>
                     </View>
                   </TouchableOpacity>

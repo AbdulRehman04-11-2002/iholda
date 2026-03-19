@@ -117,14 +117,18 @@ export const SendRequestModal = ({
                   </View>
                   <TouchableOpacity
                     disabled={invited}
-                    className={`${invited ? 'bg-[#E2E2E2]' : 'bg-[#00A423]'} rounded-md w-[77px] justify-center items-center py-1`}
+                    className={`${
+                      invited ? 'bg-[#E2E2E2]' : 'bg-[#00A423]'
+                    } rounded-md w-[96px] h-[38px] justify-center items-center`}
                     onPress={() => {
                       if (item?._id) {
                         onInviteViewer?.(item._id);
                       }
                     }}
                   >
-                    <Text className={`${invited ? 'text-black' : 'text-white'}`}>
+                    <Text
+                      className={`${invited ? 'text-black' : 'text-white'} text-[14px] font-semibold`}
+                    >
                       {invited ? 'Sent' : 'Invite'}
                     </Text>
                   </TouchableOpacity>

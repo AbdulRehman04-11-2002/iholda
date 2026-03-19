@@ -81,6 +81,23 @@ const UnifiedLiveScreenContent = ({
     state.host?._id ?? state.host?.user?._id ?? state.host?.id ?? state.host?.createdBy ?? null
   );
   const isCurrentUserHost = Boolean(hostIdForCatalog && currentUserId && hostIdForCatalog === currentUserId);
+  const hostProfileId = toIdString(
+    state.host?._id ??
+      state.host?.user?._id ??
+      state.host?.id ??
+      state.host?.createdBy ??
+      state.host?.userId ??
+      null
+  );
+
+  const handleOpenHostProfile = useCallback(() => {
+    if (!hostProfileId) return;
+    if (hostProfileId === currentUserId) {
+      navigation.navigate('ProfileStack');
+      return;
+    }
+    navigation.navigate('OtherUserProfileMain', { profileUserId: hostProfileId });
+  }, [currentUserId, hostProfileId, navigation]);
 
   const handleClose = () => {
     if (state.isViewer) {
@@ -131,6 +148,7 @@ const UnifiedLiveScreenContent = ({
             followed={state.followed}
             channelName={state.channelName}
             liveSellerId={hostIdForCatalog ? String(hostIdForCatalog) : null}
+            onPressHost={handleOpenHostProfile}
             onFollow={handleFollowHost}
             onClose={handleClose}
           />
@@ -298,7 +316,7 @@ const UnifiedLiveScreenContent = ({
         }
       />
 
-      {!state.isViewer && state.giftEvent ? (
+      {state.giftEvent ? (
         <GiftAnimation event={state.giftEvent} onDismiss={actions.clearGiftEvent} />
       ) : null}
     </Screen>

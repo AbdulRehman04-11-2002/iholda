@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { RouteProp, useRoute } from '@react-navigation/native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import Button from '../../../components/Button';
 import ErrorModal from '../../../components/ErrorModal';
 import Input from '../../../components/Input';
@@ -14,6 +16,7 @@ import { AppKeyboardAvoidView } from '../../../components/keyboard';
 import Screen from '../../../components/Screen';
 
 const SignInScreen = () => {
+  const [showPassword, setShowPassword] = useState(false);
   const { params } = useRoute<RouteProp<AuthStackParamList, 'SignIn'>>();
   const {
     password,
@@ -51,14 +54,26 @@ const SignInScreen = () => {
           </View>
           <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
           <View>
+            <View className="relative">
             <Input
               value={password}
               returnKeyType={Platform.OS === 'ios' ? 'done' : undefined}
               onChangeText={setPassword}
               placeholder="password"
-              customInputClass="text-white py-5 text-18 text-center"
-              secureTextEntry={true}
+              customInputClass="text-white py-5 text-18 text-center pr-12"
+              secureTextEntry={!showPassword}
+              rightIcon={
+                <View style={{ padding: 6, marginRight: 6 }}>
+                  <Ionicons
+                    size={26}
+                    color="white"
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  />
+                </View>
+              }
+              onPressRightIcon={() => setShowPassword(prev => !prev)}
             />
+            </View>
             <Animated.View className="h-20" style={animatedSpaceHeightStyle} />
             <Button
               type="solid"

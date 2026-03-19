@@ -63,7 +63,7 @@ const MeetupAndJobButtons = ({ flow, isAbsolute = true }: Props) => {
         <Pressable
           hitSlop={getHitSlop({ value: 20, left: 10, right: 40 })}
           onPress={() =>
-            navigate('GoliveCameraStart', {
+            navigate('GoLive', {
               sellLive: false,
             })
           }

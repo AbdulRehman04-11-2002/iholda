@@ -2,7 +2,7 @@ export type LiveStreamType = 'casual' | 'sell';
 
 export interface BuildCreateStreamPayloadParams {
   text: string;
-  mediaId: string;
+  mediaId?: string | null;
   userId?: string;
   streamType: LiveStreamType;
   linkedShop?: string;
@@ -20,10 +20,13 @@ export const buildCreateStreamPayload = ({
   const payload: Record<string, unknown> = {
     text,
     visibility: 'Public',
-    media: [{ mediaType: 'image/jpeg', mediaId }],
     userId,
     streamType,
   };
+
+  if (mediaId) {
+    payload.media = [{ mediaType: 'image/jpeg', mediaId }];
+  }
 
   if (streamType === 'sell') {
     payload.linkedShop = linkedShop;

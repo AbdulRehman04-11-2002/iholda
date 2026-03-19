@@ -23,6 +23,7 @@ type LiveHeaderProps = {
   followed: boolean;
   channelName?: string | null;
   liveSellerId?: string | null;
+  onPressHost?: () => void;
   onFollow: () => void;
   onClose: () => void;
 };
@@ -38,6 +39,7 @@ export const LiveHeader = ({
   followed,
   channelName,
   liveSellerId,
+  onPressHost,
   onFollow,
   onClose,
 }: LiveHeaderProps) => {
@@ -58,7 +60,10 @@ export const LiveHeader = ({
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1, marginRight: 8 }}>
-          <View
+          <TouchableOpacity
+            onPress={onPressHost}
+            disabled={!onPressHost}
+            activeOpacity={0.85}
             style={{
               minWidth: 120,
               height: 36,
@@ -92,7 +97,7 @@ export const LiveHeader = ({
                 {host?.userName || host?.name || (mode === 'sell' ? 'Sell Live' : 'Live')}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
 
           {showSellLiveCart ? (
             <TouchableOpacity

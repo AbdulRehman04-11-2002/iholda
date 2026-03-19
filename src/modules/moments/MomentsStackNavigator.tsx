@@ -14,7 +14,6 @@ import PostCameraScreen from './screens/PostCameraScreen';
 import PostPreviewScreen from './screens/PostPreviewScreen';
 import { MatchedUserType, PostScreenParams } from '../../types/MomentsTypes';
 import GoLive from './screens/GoLive';
-import GoliveCameraStart from './screens/GoliveCameraStart';
 import GoLiveCover from './screens/GoLiveCover';
 import LinkStore from './screens/LinkStore';
 import SelectItems from './screens/SelectItems';
@@ -36,7 +35,6 @@ export type MomentsStackParamList = {
   MomentDetails: undefined;
   GoLive: any;
   UnifiedLiveScreen: UnifiedLiveParams;
-  GoliveCameraStart: any;
   GoLiveCover: any;
   LinkStore: any;
   SelectItems: any;
@@ -97,11 +95,6 @@ export default function MomentsStackNavigator() {
         name="UnifiedLiveScreen"
         options={commonOptions}
         component={UnifiedLiveScreen}
-      />
-      <MomentsStack.Screen
-        name="GoliveCameraStart"
-        options={commonOptions}
-        component={GoliveCameraStart}
       />
       <MomentsStack.Screen name="GoLiveCover" options={commonOptions} component={GoLiveCover} />
       <MomentsStack.Screen name="LinkStore" options={commonOptions} component={LinkStore} />

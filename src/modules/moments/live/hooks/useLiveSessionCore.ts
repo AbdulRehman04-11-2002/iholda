@@ -770,7 +770,7 @@ export const useLiveSessionCore = ({
 
     if (capabilities.cohost) {
       listeners.push({ event: socketEvent.inviteForCohost(), handler: handleInviteCohost });
-      listeners.push({ event: socketEvent.requestForCohost(user?._id), handler: handleCohostRequestFeedback });
+      listeners.push({ event: SOCKET_EVENTS.REQUEST_FOR_COHOST, handler: handleCohostRequestFeedback });
       listeners.push({ event: SOCKET_EVENTS.GET_PENDING_REQUESTS, handler: handlePendingRequests });
       listeners.push({ event: SOCKET_EVENTS.GET_STREAM_VIEWERS, handler: handleStreamViewers });
       listeners.push({ event: SOCKET_EVENTS.ACCEPT_REQUEST, handler: (payload: any) => void handleAcceptToCohost(payload) });

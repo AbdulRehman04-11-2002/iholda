@@ -1,8 +1,9 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { RtcSurfaceView } from 'react-native-agora';
+import LottieView from 'lottie-react-native';
 
 import { LiveRemoteUser } from '../domain/types';
 
@@ -58,9 +59,20 @@ export const LiveVideoCanvas = ({
   onPromptRemoveGuest,
 }: LiveVideoCanvasProps) => {
   const lastTapAtRef = useRef(0);
+  const heartHideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showHeartAnimation, setShowHeartAnimation] = useState(false);
+  const [heartAnimationKey, setHeartAnimationKey] = useState(0);
   const mainRemoteUser = selectedRemoteUser ?? (isViewer ? remoteUids[0] ?? null : null);
   const mainRemoteUid = mainRemoteUser?.uid;
   const currentUserId = toIdString(userId);
+
+  useEffect(() => {
+    return () => {
+      if (heartHideTimeoutRef.current) {
+        clearTimeout(heartHideTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleTouchEnd = useCallback(() => {
     if (!onDoubleTap) {
@@ -71,6 +83,14 @@ export const LiveVideoCanvas = ({
     if (now - lastTapAtRef.current <= 280) {
       lastTapAtRef.current = 0;
       onDoubleTap();
+      setHeartAnimationKey(prev => prev + 1);
+      setShowHeartAnimation(true);
+      if (heartHideTimeoutRef.current) {
+        clearTimeout(heartHideTimeoutRef.current);
+      }
+      heartHideTimeoutRef.current = setTimeout(() => {
+        setShowHeartAnimation(false);
+      }, 2000);
       return;
     }
 
@@ -184,6 +204,29 @@ export const LiveVideoCanvas = ({
         >
           <Ionicons name="mic-off" color="#fff" size={14} />
           <Text style={{ color: '#fff', marginLeft: 4, fontSize: 11 }}>Muted</Text>
+        </View>
+      ) : null}
+
+      {showHeartAnimation ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <LottieView
+            key={heartAnimationKey}
+            source={require('../../../../../assets/animation/heart.json')}
+            autoPlay
+            loop={false}
+            style={{ width: 180, height: 180 }}
+          />
         </View>
       ) : null}
 

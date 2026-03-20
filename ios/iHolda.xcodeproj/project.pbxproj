@@ -26,6 +26,7 @@
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = iHolda/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		81AB9BB92411601600AC10FF /* BootSplash.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = BootSplash.storyboard; path = iHolda/BootSplash.storyboard; sourceTree = "<group>"; };
 		952B8B8D43756D4BCD96740F /* Pods-iHolda.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iHolda.release.xcconfig"; path = "Target Support Files/Pods-iHolda/Pods-iHolda.release.xcconfig"; sourceTree = "<group>"; };
+		ACBB0EEC2F6CCCEB00CCED5D /* iHolda.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = iHolda.entitlements; path = iHolda/iHolda.entitlements; sourceTree = "<group>"; };
 		B9B75B5586988E675165D16D /* Pods-iHolda.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iHolda.debug.xcconfig"; path = "Target Support Files/Pods-iHolda/Pods-iHolda.debug.xcconfig"; sourceTree = "<group>"; };
 		C15B688F2F5A44D30095190E /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
@@ -46,6 +47,7 @@
 		13B07FAE1A68108700A75B9A /* iHolda */ = {
 			isa = PBXGroup;
 			children = (
+				ACBB0EEC2F6CCCEB00CCED5D /* iHolda.entitlements */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				81AB9BB92411601600AC10FF /* BootSplash.storyboard */,
@@ -322,6 +324,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = iHolda/iHolda.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -355,6 +358,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = iHolda/iHolda.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,9 +16,21 @@ import { locationPermission } from '../../../utils/permissions';
 import MapView, { Marker, Region } from 'react-native-maps';
 import { GOOGLE_API_KEY } from '../../../utils/constants';
 import Screen from '../../../components/Screen';
+import type { PickupLocation } from '../../../store/shopping/checkoutslice';
+
+type PickupMapLocation = {
+  pickup: PickupLocation;
+  coords?: {
+    latitude: number;
+    longitude: number;
+  };
+};
 
 type RouteParams = {
   coords?: { latitude: number; longitude: number };
+  mode?: 'address' | 'pickup';
+  pickupMapLocations?: PickupMapLocation[];
+  selectedPickupId?: number;
   flow?: 'giftOrder';
   orderId?: string;
   initialForm?: {
@@ -33,14 +46,7 @@ type RouteParams = {
       formattedAddress?: string;
     };
     selectionType?: 'address' | 'pickup';
-    selectedPickupLocation?: {
-      id: number;
-      name: string;
-      type: string;
-      location: string;
-      hours: string;
-      image: string;
-    } | null;
+    selectedPickupLocation?: PickupLocation | null;
   };
 };
 
@@ -89,15 +95,59 @@ const buildGiftOrderAddressForm = (result: any) => {
   };
 };
 
+const toKmDistance = (
+  from?: { latitude: number; longitude: number },
+  to?: { latitude: number; longitude: number }
+) => {
+  if (!from || !to) return null;
+  const toRadians = (value: number) => (value * Math.PI) / 180;
+  const earthRadiusKm = 6371;
+  const dLat = toRadians(to.latitude - from.latitude);
+  const dLon = toRadians(to.longitude - from.longitude);
+  const lat1 = toRadians(from.latitude);
+  const lat2 = toRadians(to.latitude);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return earthRadiusKm * c;
+};
+
+const getPickupStatus = (hours?: string) => {
+  const text = String(hours || '').trim();
+  const isClosed = /closed/i.test(text);
+  if (isClosed) {
+    return { statusText: 'Closed', closeText: '', isOpen: false };
+  }
+  const closingMatch = text.match(/closes?\s*(.+)$/i);
+  return {
+    statusText: 'Open',
+    closeText: closingMatch?.[0] ?? text,
+    isOpen: true,
+  };
+};
+
 const DeliveryMapScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const params = route.params as RouteParams | undefined;
+  const isPickupMode = params?.mode === 'pickup';
+  const pickupMapLocations = Array.isArray(params?.pickupMapLocations) ? params.pickupMapLocations : [];
+  const initialSelectedPickupId =
+    params?.selectedPickupId ?? params?.initialForm?.selectedPickupLocation?.id ?? null;
+  const initiallySelectedPickup = pickupMapLocations.find(
+    item => item.pickup.id === initialSelectedPickupId
+  );
   const mapRef = useRef<MapView | null>(null);
   const skipNextAutocompleteRef = useRef(false);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(
-    params?.coords ?? null
+    params?.coords ?? initiallySelectedPickup?.coords ?? null
   );
+  const [currentUserCoords, setCurrentUserCoords] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  const [selectedPickupId, setSelectedPickupId] = useState<number | null>(initialSelectedPickupId);
   const [isLocating, setIsLocating] = useState(false);
   const [search, setSearch] = useState('');
   const [searchError, setSearchError] = useState('');
@@ -112,8 +162,13 @@ const DeliveryMapScreen = () => {
     resolvedAddress: string;
   } | null>(null);
   const [isResolvingAddress, setIsResolvingAddress] = useState(false);
+  const pickupLocationsWithCoords = useMemo(
+    () => pickupMapLocations.filter(item => !!item.coords),
+    [pickupMapLocations]
+  );
 
   useEffect(() => {
+    if (isPickupMode) return;
     if (coords) return;
     let cancelled = false;
     const getLocation = () =>
@@ -142,9 +197,43 @@ const DeliveryMapScreen = () => {
     return () => {
       cancelled = true;
     };
-  }, [coords]);
+  }, [coords, isPickupMode]);
 
   useEffect(() => {
+    if (!isPickupMode) return;
+    let cancelled = false;
+    const getLocation = () =>
+      new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
+        Geolocation.getCurrentPosition(position => resolve(position.coords), reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+        });
+      });
+
+    locationPermission()
+      .then(granted => {
+        if (!granted) throw new Error('Location permission denied');
+        return getLocation();
+      })
+      .then(c => {
+        if (cancelled) return;
+        const userPoint = { latitude: c.latitude, longitude: c.longitude };
+        setCurrentUserCoords(userPoint);
+        if (!coords) {
+          setCoords(userPoint);
+          moveMapTo(userPoint.latitude, userPoint.longitude);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [coords, isPickupMode]);
+
+  useEffect(() => {
+    if (isPickupMode) return;
     if (!coords) return;
     setRegion(prev => {
       if (prev && prev.latitude === coords.latitude && prev.longitude === coords.longitude) {
@@ -157,7 +246,7 @@ const DeliveryMapScreen = () => {
         longitudeDelta: REGION_DELTA,
       };
     });
-  }, [coords]);
+  }, [coords, isPickupMode]);
 
   useEffect(() => {
     if (!coords) return;
@@ -205,6 +294,7 @@ const DeliveryMapScreen = () => {
   }, [coords]);
 
   useEffect(() => {
+    if (isPickupMode) return;
     if (skipNextAutocompleteRef.current) {
       skipNextAutocompleteRef.current = false;
       return;
@@ -262,7 +352,16 @@ const DeliveryMapScreen = () => {
       cancelled = true;
       clearTimeout(timeout);
     };
-  }, [coords, search]);
+  }, [coords, isPickupMode, search]);
+
+  useEffect(() => {
+    if (!isPickupMode || selectedPickupId === null) return;
+    const selected = pickupMapLocations.find(item => item.pickup.id === selectedPickupId);
+    if (selected?.coords) {
+      moveMapTo(selected.coords.latitude, selected.coords.longitude);
+      setCoords(selected.coords);
+    }
+  }, [isPickupMode, pickupMapLocations, selectedPickupId]);
 
   const moveMapTo = (latitude: number, longitude: number) => {
     const nextRegion: Region = {
@@ -356,7 +455,28 @@ const DeliveryMapScreen = () => {
     } as never);
   };
 
-  const showLoader = isLocating && !coords;
+  const selectPickup = (item: PickupMapLocation) => {
+    setSelectedPickupId(item.pickup.id);
+    if (item.coords) {
+      setCoords(item.coords);
+      moveMapTo(item.coords.latitude, item.coords.longitude);
+    }
+  };
+
+  const confirmPickup = (item: PickupMapLocation) => {
+    setSelectedPickupId(item.pickup.id);
+    navigation.replace('DeliveryAddressScreen' as never, {
+      flow: params?.flow,
+      orderId: params?.orderId,
+      initialForm: {
+        ...params?.initialForm,
+        selectionType: 'pickup',
+        selectedPickupLocation: item.pickup,
+      },
+    } as never);
+  };
+
+  const showLoader = !isPickupMode && isLocating && !coords;
   const selectedAddressLabel =
     resolvedAddress?.resolvedAddress || params?.initialForm?.resolvedAddress || '';
   const isUseLocationDisabled = !coords || isResolvingAddress || !resolvedAddress?.resolvedAddress;
@@ -364,87 +484,250 @@ const DeliveryMapScreen = () => {
   return (
     <Screen background="white" statusBarStyle="dark-content">
       <View className="flex-1 bg-white">
-        <MapView
-          ref={mapRef}
-          style={StyleSheet.absoluteFillObject}
-          initialRegion={DEFAULT_REGION}
-          region={region ?? undefined}
-          showsUserLocation
-          onPress={event => {
-            const { latitude, longitude } = event.nativeEvent.coordinate;
-            setCoords({ latitude, longitude });
-            setPredictions([]);
-          }}
-        >
-          {coords ? (
-            <Marker
-              coordinate={{ latitude: coords.latitude, longitude: coords.longitude }}
-              title="Selected location"
-            />
-          ) : null}
-        </MapView>
+        {isPickupMode ? (
+          <View className="flex-1">
+            <View className="h-[52px] bg-white border-b border-[#E5E7EB] px-4 items-center justify-center">
+              <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                className="absolute left-4 flex-row items-center"
+              >
+                <MaterialIcons name="arrow-back-ios" size={18} color="#007AFF" />
+                <Text className="text-[#007AFF] text-[16px] font-semibold">Back</Text>
+              </TouchableOpacity>
+              <Text className="text-[18px] font-semibold text-black">Pickup Locations</Text>
+            </View>
 
-      <View className="absolute top-4 left-4 right-4 z-20">
-        <View
-          className="rounded-full border border-[#CECECE] px-3 py-[7px] flex-row items-center"
-          style={styles.overlaySurface}
-        >
-          <TouchableOpacity onPress={() => navigation.goBack()} className="pr-2">
-            <MaterialIcons name="arrow-back-ios" size={20} color="#000" />
-          </TouchableOpacity>
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            placeholder="Search for a location"
-            placeholderTextColor="#7a7a7a"
-            className="flex-1 text-black text-[14px] pl-1 pr-2 py-1"
-            returnKeyType="search"
-            onSubmitEditing={handleSearch}
-          />
-          <TouchableOpacity onPress={handleSearch} className="pl-1">
-            <MaterialIcons name="search" size={20} color="#666" />
-          </TouchableOpacity>
-        </View>
+            <View className="h-[44%] relative overflow-hidden">
+              <MapView
+                ref={mapRef}
+                style={StyleSheet.absoluteFillObject}
+                initialRegion={DEFAULT_REGION}
+                region={region ?? undefined}
+                showsUserLocation
+                showsMyLocationButton={false}
+              >
+                {pickupLocationsWithCoords.map(item => {
+                  const isSelected = selectedPickupId === item.pickup.id;
+                  return item.coords ? (
+                    <Marker
+                      key={item.pickup.id}
+                      coordinate={item.coords}
+                      title={item.pickup.name}
+                      pinColor={isSelected ? '#329211' : '#E7000B'}
+                      onPress={() => {
+                        selectPickup(item);
+                      }}
+                    />
+                  ) : null;
+                })}
+                {currentUserCoords ? (
+                  <Marker
+                    coordinate={currentUserCoords}
+                    pinColor="#2B7FFF"
+                    title="Your Location"
+                    description="Current location"
+                  />
+                ) : null}
+              </MapView>
 
-        {(isSearching || predictions.length > 0 || searchError) && (
-          <View
-            className="mt-2 rounded-2xl overflow-hidden border border-[#E5E5E5]"
-            style={styles.overlaySurface}
-          >
-            {isSearching && (
-              <View className="px-4 py-3 flex-row items-center">
-                <ActivityIndicator size="small" color="#555" />
-                <Text className="text-[13px] text-gray-500 ml-2">Searching places...</Text>
+              <View className="absolute right-3 bottom-3 bg-[rgba(255,255,255,0.8)] rounded px-2 py-1">
+                <Text className="text-[12px] text-[#4A5565]">Interactive Map View</Text>
               </View>
-            )}
+            </View>
 
-            {!isSearching && searchError ? (
-              <Text className="text-xs text-red-500 px-4 py-3">{searchError}</Text>
-            ) : null}
+            <View className="bg-[#F3F4F6] border-y border-[#F3F4F6] px-4 py-3">
+              <Text className="text-[16px] font-semibold text-[#0A0A0A]">Available Locations</Text>
+              <Text className="text-[12px] text-[#6A7282] mt-1">
+                Tap on a location to see it on the map
+              </Text>
+            </View>
 
-            {!isSearching && predictions.length > 0 ? (
-              <ScrollView keyboardShouldPersistTaps="handled" className="max-h-72">
-                {predictions.map(item => (
-                  <TouchableOpacity
-                    key={item.place_id}
-                    className="px-4 py-3 border-b border-[#F0F0F0]"
-                    onPress={() => handlePredictionPress(item)}
-                  >
-                    <Text className="text-[14px] text-black">
-                      {item.structured_formatting?.main_text || item.description}
-                    </Text>
-                    {item.structured_formatting?.secondary_text ? (
-                      <Text className="text-[12px] text-gray-500 mt-1">
-                        {item.structured_formatting.secondary_text}
-                      </Text>
-                    ) : null}
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            ) : null}
+            <View className="flex-1 bg-white">
+              {pickupMapLocations.length === 0 ? (
+                <View className="flex-1 items-center justify-center pb-16">
+                  <Text className="text-[14px] text-gray-500 text-center">
+                    No pickup locations are available right now.
+                  </Text>
+                </View>
+              ) : (
+                <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+                  {pickupMapLocations.map(item => {
+                    const isSelected = selectedPickupId === item.pickup.id;
+                    const distanceKm = toKmDistance(currentUserCoords ?? undefined, item.coords);
+                    const { statusText, closeText, isOpen } = getPickupStatus(item.pickup.hours);
+                    const typeLabel =
+                      item.pickup.type && item.pickup.type.trim().length > 0
+                        ? item.pickup.type
+                        : 'Restaurant';
+                    return (
+                      <TouchableOpacity
+                        key={item.pickup.id}
+                        activeOpacity={0.85}
+                        onPress={() => selectPickup(item)}
+                        className={`px-4 py-3 border-b border-[#F3F4F6] ${
+                          isSelected ? 'bg-[#D4E8CD] border-l-[4px] border-l-[#329211]' : 'bg-white'
+                        }`}
+                      >
+                        <View className="flex-row gap-3">
+                          <View className="relative">
+                            <Image
+                              source={{ uri: item.pickup.image }}
+                              className={`w-28 h-28 rounded-[10px] ${
+                                isSelected ? 'border-2 border-[#329211]' : ''
+                              }`}
+                              resizeMode="cover"
+                            />
+                            {isSelected ? (
+                              <View className="absolute -right-2 -top-2 w-6 h-6 rounded-full bg-[#329211] border-2 border-white items-center justify-center">
+                                <View className="w-3 h-3 rounded-full bg-white" />
+                              </View>
+                            ) : null}
+                          </View>
+
+                          <View className="flex-1">
+                            <View className="flex-row items-center">
+                              <Text className="text-[14px] font-semibold text-black">{item.pickup.name}</Text>
+                              {isSelected ? (
+                                <Text className="text-[12px] font-medium text-[#329211] ml-2">
+                                  Selected
+                                </Text>
+                              ) : null}
+                            </View>
+
+                            <View className="mt-1">
+                              <Text className="text-[12px] text-[#4A5565]">
+                                {typeLabel} <Text className="text-[#4A5565]">•</Text>{' '}
+                                {item.pickup.location || 'Location unavailable'}
+                              </Text>
+                              <Text className="text-[12px] text-[#4A5565] mt-1">
+                                {distanceKm !== null ? `${distanceKm.toFixed(1)} km` : '— km'}{' '}
+                                <Text className="text-[#99A1AF]">•</Text>{' '}
+                                <Text className={isOpen ? 'text-[#00A63E] font-medium' : 'text-[#E7000B] font-medium'}>
+                                  {statusText}
+                                </Text>
+                                {closeText ? (
+                                  <>
+                                    <Text className="text-[#99A1AF]"> • </Text>
+                                    {closeText}
+                                  </>
+                                ) : null}
+                              </Text>
+                            </View>
+
+                            <TouchableOpacity
+                              activeOpacity={0.85}
+                              disabled={!isOpen}
+                              onPress={() => confirmPickup(item)}
+                              className={`mt-3 h-7 rounded-[10px] px-4 items-center justify-center self-start ${
+                                !isOpen
+                                  ? 'bg-[#F3F4F6]'
+                                  : isSelected
+                                  ? 'bg-[#329211]'
+                                  : 'bg-black'
+                              }`}
+                            >
+                              <Text
+                                className={`text-[12px] font-medium ${
+                                  !isOpen ? 'text-[#99A1AF]' : 'text-white'
+                                }`}
+                              >
+                                {!isOpen ? 'Closed' : isSelected ? 'Selected' : 'Select Location'}
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              )}
+            </View>
           </View>
+        ) : (
+          <>
+            <MapView
+              ref={mapRef}
+              style={StyleSheet.absoluteFillObject}
+              initialRegion={DEFAULT_REGION}
+              region={region ?? undefined}
+              showsUserLocation
+              onPress={event => {
+                const { latitude, longitude } = event.nativeEvent.coordinate;
+                setCoords({ latitude, longitude });
+                setPredictions([]);
+              }}
+            >
+              {coords ? (
+                <Marker
+                  coordinate={{ latitude: coords.latitude, longitude: coords.longitude }}
+                  title="Selected location"
+                />
+              ) : null}
+            </MapView>
+
+            <View className="absolute top-4 left-4 right-4 z-20">
+              <View
+                className="rounded-full border border-[#CECECE] px-3 py-[7px] flex-row items-center"
+                style={styles.overlaySurface}
+              >
+                <TouchableOpacity onPress={() => navigation.goBack()} className="pr-2">
+                  <MaterialIcons name="arrow-back-ios" size={20} color="#000" />
+                </TouchableOpacity>
+                <TextInput
+                  value={search}
+                  onChangeText={setSearch}
+                  placeholder="Search for a location"
+                  placeholderTextColor="#7a7a7a"
+                  className="flex-1 text-black text-[14px] pl-1 pr-2 py-1"
+                  returnKeyType="search"
+                  onSubmitEditing={handleSearch}
+                />
+                <TouchableOpacity onPress={handleSearch} className="pl-1">
+                  <MaterialIcons name="search" size={20} color="#666" />
+                </TouchableOpacity>
+              </View>
+
+              {(isSearching || predictions.length > 0 || searchError) && (
+                <View
+                  className="mt-2 rounded-2xl overflow-hidden border border-[#E5E5E5]"
+                  style={styles.overlaySurface}
+                >
+                  {isSearching && (
+                    <View className="px-4 py-3 flex-row items-center">
+                      <ActivityIndicator size="small" color="#555" />
+                      <Text className="text-[13px] text-gray-500 ml-2">Searching places...</Text>
+                    </View>
+                  )}
+
+                  {!isSearching && searchError ? (
+                    <Text className="text-xs text-red-500 px-4 py-3">{searchError}</Text>
+                  ) : null}
+
+                  {!isSearching && predictions.length > 0 ? (
+                    <ScrollView keyboardShouldPersistTaps="handled" className="max-h-72">
+                      {predictions.map(item => (
+                        <TouchableOpacity
+                          key={item.place_id}
+                          className="px-4 py-3 border-b border-[#F0F0F0]"
+                          onPress={() => handlePredictionPress(item)}
+                        >
+                          <Text className="text-[14px] text-black">
+                            {item.structured_formatting?.main_text || item.description}
+                          </Text>
+                          {item.structured_formatting?.secondary_text ? (
+                            <Text className="text-[12px] text-gray-500 mt-1">
+                              {item.structured_formatting.secondary_text}
+                            </Text>
+                          ) : null}
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  ) : null}
+                </View>
+              )}
+            </View>
+          </>
         )}
-      </View>
 
         {showLoader ? (
           <View className="absolute inset-0 items-center justify-center z-10">
@@ -455,30 +738,34 @@ const DeliveryMapScreen = () => {
           </View>
         ) : null}
 
-        <View className="absolute bottom-0 left-0 right-0 px-4 pb-6">
-          <View className="rounded-[20px] px-4 pb-4 pt-4" style={styles.overlaySurface}>
-            <Text className="text-[15px] font-semibold text-black">Selected delivery location</Text>
-            <Text className="mt-2 text-[13px] leading-5 text-[#5D5D5D]">
-              {selectedAddressLabel || 'Tap on the map or search to choose a delivery location.'}
-            </Text>
-            {isResolvingAddress ? (
-              <View className="mt-3 flex-row items-center">
-                <ActivityIndicator size="small" color="#555" />
-                <Text className="ml-2 text-[13px] text-[#6A6A6A]">Preparing address details...</Text>
-              </View>
-            ) : null}
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={handleUseLocation}
-              disabled={isUseLocationDisabled}
-              className={`mt-4 rounded-full py-4 ${isUseLocationDisabled ? 'bg-[#A6A6A6]' : 'bg-black'}`}
-            >
-              <Text className="text-center text-[15px] font-semibold text-white">
-                Use this location
+        {!isPickupMode ? (
+          <View className="absolute bottom-0 left-0 right-0 px-4 pb-6">
+            <View className="rounded-[20px] px-4 pb-4 pt-4" style={styles.overlaySurface}>
+              <Text className="text-[15px] font-semibold text-black">Selected delivery location</Text>
+              <Text className="mt-2 text-[13px] leading-5 text-[#5D5D5D]">
+                {selectedAddressLabel || 'Tap on the map or search to choose a delivery location.'}
               </Text>
-            </TouchableOpacity>
+              {isResolvingAddress ? (
+                <View className="mt-3 flex-row items-center">
+                  <ActivityIndicator size="small" color="#555" />
+                  <Text className="ml-2 text-[13px] text-[#6A6A6A]">Preparing address details...</Text>
+                </View>
+              ) : null}
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleUseLocation}
+                disabled={isUseLocationDisabled}
+                className={`mt-4 rounded-full py-4 ${
+                  isUseLocationDisabled ? 'bg-[#A6A6A6]' : 'bg-black'
+                }`}
+              >
+                <Text className="text-center text-[15px] font-semibold text-white">
+                  Use this location
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        ) : null}
       </View>
     </Screen>
   );

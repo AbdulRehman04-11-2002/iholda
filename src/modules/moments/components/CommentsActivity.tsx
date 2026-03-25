@@ -6,7 +6,7 @@ import LikeIcon from '../../../../assets/like.svg';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 
-const CommentsActivity = ({ item }: any) => {
+const CommentsActivity = ({ item, onOpenProfile }: any) => {
   const { user } = useSelector(userSelector);
   const activityType = item?.type;
   const activityUser =
@@ -28,6 +28,7 @@ const CommentsActivity = ({ item }: any) => {
         : 'has bought an order'
       : 'Liked the Live';
   const isLikeActivity = activityType === 'like';
+  const profileUserId = activityUser?._id || null;
 
   return (
     <View style={styles.wrapper}>
@@ -46,7 +47,13 @@ const CommentsActivity = ({ item }: any) => {
         <View style={styles.content}>
           <View style={styles.textRow}>
             <Text style={[styles.usernameText, isCurrentUser && styles.currentUserText]}>
-              {isCurrentUser ? 'You' : activityUser?.userName || 'Someone'}
+              <Text
+                onPress={() => {
+                  if (profileUserId) onOpenProfile?.(profileUserId);
+                }}
+              >
+                {isCurrentUser ? 'You' : activityUser?.userName || 'Someone'}
+              </Text>
               {'  '}
               <Text style={isLikeActivity ? styles.likeActionText : styles.actionText}>{actionText}</Text>
             </Text>

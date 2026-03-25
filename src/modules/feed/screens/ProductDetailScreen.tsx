@@ -1221,35 +1221,6 @@ const ProductDetailScreen = ({ route }: any) => {
             </TouchableOpacity>
           </View>
 
-          {/* Security and Privacy */}
-          <View className="px-4 py-2 border-t border-gray-200">
-            <View className="bg-[#F6F6F6] p-2 px-3 rounded-full self-start">
-              <Text className="text-black font-bold">Security and Privacy</Text>
-            </View>
-            <View className="flex-row justify-between py-1">
-              <View className="flex-1">
-                <View className="flex-row items-center flex-shrink py-1">
-                  <Text className="text-xs">On time Delivery</Text>
-                  <TickCircle />
-                </View>
-                <View className="flex-row items-center flex-shrink py-1">
-                  <Text className="text-xs">Safe and secure payment</Text>
-                  <TickCircle />
-                </View>
-              </View>
-              <View className="flex-1">
-                <View className="flex-row items-center flex-shrink py-1">
-                  <Text className="text-xs">Free return if item damaged</Text>
-                  <TickCircle />
-                </View>
-                <View className="flex-row items-center flex-shrink py-1">
-                  <Text className="text-xs">100% Transparent reviews and ratings</Text>
-                  <TickCircle />
-                </View>
-              </View>
-            </View>
-          </View>
-
           {/* Reviews with Videos */}
           <View className="px-4 py-2 border-t border-gray-200">
             <TouchableOpacity
@@ -1300,6 +1271,35 @@ const ProductDetailScreen = ({ route }: any) => {
                   )}
                 />
               ))}
+          </View>
+
+          {/* Security and Privacy */}
+          <View className="px-4 py-2 border-t border-gray-200">
+            <View className="bg-[#F6F6F6] p-2 px-3 rounded-full self-start">
+              <Text className="text-black font-bold">Security and Privacy</Text>
+            </View>
+            <View className="flex-row justify-between py-1">
+              <View className="flex-1">
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">On time Delivery</Text>
+                  <TickCircle />
+                </View>
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">Safe and secure payment</Text>
+                  <TickCircle />
+                </View>
+              </View>
+              <View className="flex-1">
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">Free return if item damaged</Text>
+                  <TickCircle />
+                </View>
+                <View className="flex-row items-center flex-shrink py-1">
+                  <Text className="text-xs">100% Transparent reviews and ratings</Text>
+                  <TickCircle />
+                </View>
+              </View>
+            </View>
           </View>
 
           {/* Tabs and Products Section */}

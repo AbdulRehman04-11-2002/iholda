@@ -175,10 +175,10 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
         throw new Error('Apple Pay is only available on iOS devices');
       }
 
-      const platformPaySupported = await isPlatformPaySupported();
-      if (!platformPaySupported) {
-        throw new Error('Apple Pay is not available on this device');
-      }
+      // const platformPaySupported = await isPlatformPaySupported();
+      // if (!platformPaySupported) {
+      //   throw new Error('Apple Pay is not available on this device');
+      // }
 
       console.log('Creating Apple Pay payment intent for amount:', normalizedAmount, paymentCurrency);
 
@@ -201,6 +201,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
       });
 
       if (error) {
+        console.log('Apple Pay error:', error);
         if (error.code === 'Canceled') {
           console.log('Apple Pay cancelled by user');
           toast.info('Payment cancelled');

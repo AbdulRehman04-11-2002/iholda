@@ -42,8 +42,17 @@ type DeliveryAddressRouteParams = {
   initialForm?: DeliveryAddressForm;
 };
 
+type PickupMapLocation = {
+  pickup: PickupLocation;
+  coords?: {
+    latitude: number;
+    longitude: number;
+  };
+};
+
 const DeliveryAddressScreen = () => {
   const navigation = useNavigation();
+  const anyNavigation = navigation as any;
   const route = useRoute();
   const routeParams = (route.params as DeliveryAddressRouteParams | undefined) ?? undefined;
   const isGiftOrderFlow = routeParams?.flow === 'giftOrder';
@@ -98,7 +107,7 @@ const DeliveryAddressScreen = () => {
 
   const rawShops = nearbyQuery.data?.data?.cartpoShops ?? [];
 
-  const pickupLocations: PickupLocation[] = useMemo(() => {
+  const pickupMapLocations: PickupMapLocation[] = useMemo(() => {
     return rawShops.map((shop: any, index: number) => {
       const imageUri =
         typeof shop?.coverImage === 'string'
@@ -109,7 +118,16 @@ const DeliveryAddressScreen = () => {
       const opening = shop?.opening;
       const hours =
         opening && typeof opening.to === 'string' ? `Open • Closes ${opening.to}` : 'Open';
-      return {
+      const coordinates = Array.isArray(shop?.location?.coordinates)
+        ? shop.location.coordinates
+        : Array.isArray(shop?.coordinates)
+        ? shop.coordinates
+        : null;
+      const longitude =
+        coordinates && typeof coordinates[0] === 'number' ? Number(coordinates[0]) : undefined;
+      const latitude =
+        coordinates && typeof coordinates[1] === 'number' ? Number(coordinates[1]) : undefined;
+      const pickup: PickupLocation = {
         id: index,
         name: shop?.name ?? 'Restaurant',
         type: shop?.type ?? 'Restaurant',
@@ -117,8 +135,20 @@ const DeliveryAddressScreen = () => {
         hours,
         image: imageUri,
       };
+      return {
+        pickup,
+        coords:
+          typeof latitude === 'number' && typeof longitude === 'number'
+            ? { latitude, longitude }
+            : undefined,
+      };
     });
   }, [rawShops]);
+
+  const pickupLocations: PickupLocation[] = useMemo(
+    () => pickupMapLocations.map(item => item.pickup),
+    [pickupMapLocations]
+  );
 
   useEffect(() => {
     if (initialForm) {
@@ -211,7 +241,7 @@ const DeliveryAddressScreen = () => {
         if (isGiftOrderFlow && giftOrderId) {
           const deliveryAddress = `Pickup: ${location.name}, ${location.location}`;
 
-          navigation.navigate('MomentsStackNav' as never, {
+          anyNavigation.navigate('MomentsStackNav', {
             screen: 'GiftOrderDetails',
             params: {
               orderId: giftOrderId,
@@ -249,7 +279,7 @@ const DeliveryAddressScreen = () => {
             .filter(Boolean)
             .join(', ');
 
-          navigation.navigate('MomentsStackNav' as never, {
+          anyNavigation.navigate('MomentsStackNav', {
             screen: 'GiftOrderDetails',
             params: {
               orderId: giftOrderId,
@@ -318,8 +348,11 @@ const DeliveryAddressScreen = () => {
   );
 
   const handleOpenMap = () => {
-    navigation.navigate('DeliveryMapScreen' as never, {
+    anyNavigation.navigate('DeliveryMapScreen', {
       coords: initialForm?.mapSelection?.coords ?? coords,
+      mode: 'pickup',
+      pickupMapLocations,
+      selectedPickupId: selectedPickupLocation?.id,
       flow: isGiftOrderFlow ? 'giftOrder' : undefined,
       orderId: giftOrderId,
       initialForm: {
@@ -331,8 +364,8 @@ const DeliveryAddressScreen = () => {
         isDefault,
         resolvedAddress: initialForm?.resolvedAddress,
         mapSelection: initialForm?.mapSelection,
-        selectionType: 'address',
-        selectedPickupLocation: null,
+        selectionType: 'pickup',
+        selectedPickupLocation,
       },
     } as never);
   };

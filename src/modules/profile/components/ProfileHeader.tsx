@@ -37,6 +37,7 @@ type Props = {
   otherUserProfile?: any;
   isFollowed: boolean;
   top?: number;
+  onPressBack?: () => void;
 };
 
 const ProfileHeader = ({
@@ -56,6 +57,7 @@ const ProfileHeader = ({
   otherUserProfile,
   isFollowed,
   top,
+  onPressBack,
 }: Props) => {
   const { top: safeTop } = useSafeAreaInsets();
   const resolvedTop = top ?? safeTop;
@@ -122,7 +124,7 @@ const ProfileHeader = ({
         <View className=" h-full justify-end px-6" style={{ paddingBottom: units.vh * 2 }}>
           {!isCurrentUser ? (
             <TouchableOpacity
-              onPress={navigation.goBack}
+              onPress={onPressBack ?? navigation.goBack}
               style={{ position: 'absolute', top: resolvedTop + 8, left: 15 }}
             >
               <MaterialIcon name="keyboard-backspace" size={24} color={'white'} />

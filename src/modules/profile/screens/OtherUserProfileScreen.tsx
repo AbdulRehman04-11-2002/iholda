@@ -53,8 +53,12 @@ type OtherUserProfileRouteParams = {
 
 const OtherUserProfileScreen = ({
   route,
+  onRequestClose,
+  showRecorderControls = true,
 }: {
   route?: { params?: OtherUserProfileRouteParams };
+  onRequestClose?: () => void;
+  showRecorderControls?: boolean;
 }) => {
   const navigation: any = useNavigation();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -86,7 +90,7 @@ const OtherUserProfileScreen = ({
   const userNotFound = (userQuery.error as any)?.response?.status === 404;
   const stateIllustrationWidth = Math.max(220, Math.min(screenWidth - 48, 300));
   const shouldShowRecorderControls = Boolean(
-    data && !userNotFound && !data?.data?.user?.deactivated
+    showRecorderControls && data && !userNotFound && !data?.data?.user?.deactivated
   );
   const shouldRenderInlineVoiceRecorder =
     isFocused && index === 2 && isInlineVoiceRecorderVisible;
@@ -339,6 +343,7 @@ const OtherUserProfileScreen = ({
       ) : data ? (
         <View className="flex-1 bg-white">
           <ProfileHeader
+            onPressBack={onRequestClose}
             onRevealHeader={requestHeaderExpand}
             navigation={navigation}
             navigate={navigation.push}

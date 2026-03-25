@@ -75,6 +75,7 @@ export const createLiveSessionInitialState = (
   inviteData: null,
   removeGuestId: null,
   pendingCohostRequests: [],
+  pendingCohostRequestsCount: 0,
   streamViewers: [],
   emojiEvents: [],
   orderEvent: null,
@@ -193,6 +194,7 @@ export const liveSessionReducer = (
       return {
         ...state,
         pendingCohostRequests: Array.isArray(action.payload) ? action.payload : [],
+        pendingCohostRequestsCount: Array.isArray(action.payload) ? action.payload.length : 0,
       };
 
     case 'SET_STREAM_VIEWERS':

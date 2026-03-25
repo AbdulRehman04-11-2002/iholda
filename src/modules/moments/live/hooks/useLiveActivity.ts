@@ -33,7 +33,10 @@ export const useLiveActivity = () => {
         Array.isArray(activityPayload?.activities) || Array.isArray(activityPayload);
 
       if (isBulkPayload) {
-        dispatch({ type: 'SET_ACTIVITIES', payload: uniqueActivities(incomingActivities) });
+        dispatch({
+          type: 'SET_ACTIVITIES',
+          payload: uniqueActivities(incomingActivities),
+        });
         return;
       }
 

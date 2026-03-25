@@ -91,6 +91,7 @@ export type LiveSessionRuntimeState = {
   inviteData: any | null;
   removeGuestId: any | null;
   pendingCohostRequests: any[];
+  pendingCohostRequestsCount: number;
   streamViewers: any[];
   emojiEvents: LiveEmojiEvent[];
   orderEvent: LiveOrderEvent | null;

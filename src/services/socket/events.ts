@@ -32,6 +32,7 @@ export const SOCKET_EVENTS = {
   GET_VIEWERS_COUNT: 'get-viewer-count',
   ACCEPT_INVITE: 'accept-invite',
   REMOVE_COHOST: 'remove-cohost',
+  SEND_APPLE: 'send-apple',
 } as const;
 
 export type SocketEventName = (typeof SOCKET_EVENTS)[keyof typeof SOCKET_EVENTS];
@@ -79,4 +80,6 @@ export const socketEvent = {
     withDashSuffix(SOCKET_EVENTS.GENERATE_STREAM_TOKEN, userId),
   cowriesStreamForChannel: (channelName?: string | null) =>
     withDashSuffix(SOCKET_EVENTS.COWRIES_STREAM, channelName),
+  sendAppleForChannel: (channelName?: string | null) =>
+    withDashSuffix(SOCKET_EVENTS.SEND_APPLE, channelName),
 };

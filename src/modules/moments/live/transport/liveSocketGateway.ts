@@ -9,6 +9,7 @@ import {
   buildLikePayload,
   buildRemoveCohostPayload,
   buildRequestCohostPayload,
+  buildSendApplePayload,
 } from '../../../../services/socket/live';
 
 type EventHandler = (...args: any[]) => void;
@@ -168,6 +169,10 @@ export const liveSocketGateway = {
     socketService.emit(SOCKET_EVENTS.COWRIES_STREAM, { channel: channelName, hostId, gift });
   },
 
+  emitSendApple(channelName?: string | null) {
+    socketService.emit(SOCKET_EVENTS.SEND_APPLE, buildSendApplePayload(channelName ?? undefined));
+  },
+
   emitPlaceOrder(payload: Record<string, any>) {
     socketService.emit(SOCKET_EVENTS.PLACE_ORDER, payload);
   },
@@ -178,6 +183,10 @@ export const liveSocketGateway = {
 
   onCowriesStreamForChannel(channelName: string | null | undefined, handler: EventHandler) {
     return socketService.on(socketEvent.cowriesStreamForChannel(channelName), handler);
+  },
+
+  onSendAppleForChannel(channelName: string | null | undefined, handler: EventHandler) {
+    return socketService.on(socketEvent.sendAppleForChannel(channelName), handler);
   },
 
   onPlaceOrderForChannel(channelName: string | null | undefined, handler: EventHandler) {

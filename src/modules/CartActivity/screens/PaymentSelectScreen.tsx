@@ -27,7 +27,7 @@ const PaymentMethodScreen = () => {
     { id: 'paystack', label: 'Paystack' },
     { id: 'korapay', label: 'Korapay' },
     { id: 'stripe', label: 'Stripe' },
-    ...(Platform.OS === 'ios' && applePaySupported
+    ...(Platform.OS === 'ios'
       ? [{ id: 'apple_pay', label: 'Apple Pay' }]
       : []),
   ].filter(method => !isGiftCheckout || !GIFT_RESTRICTED_PAYMENT_METHODS.includes(method.id));

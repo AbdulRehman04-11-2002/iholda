@@ -267,6 +267,7 @@ export const useLiveSessionCore = ({
           inputText: '',
           inputFocused: false,
           pendingCohostRequests: [],
+          pendingCohostRequestsCount: 0,
           streamViewers: [],
           emojiEvents: [],
           orderEvent: null,
@@ -550,12 +551,24 @@ export const useLiveSessionCore = ({
   );
 
   const handleCohostRequestFeedback = useCallback(
-    (_payload: any) => {
-      if (!capabilities.cohost || !stateRef.current.isViewer) return;
+    (payload: any) => {
+      if (!capabilities.cohost || !isPayloadForCurrentChannel(payload)) return;
+
+      if (!stateRef.current.isViewer) {
+        const pendingRequestsCount = Number(payload?.pendingRequestsCount);
+        if (Number.isFinite(pendingRequestsCount)) {
+          dispatch({
+            type: 'PATCH',
+            payload: { pendingCohostRequestsCount: Math.max(0, pendingRequestsCount) },
+          });
+        }
+        return;
+      }
+
       setModal('joinLive', false);
       setModal('requestSent', true);
     },
-    [capabilities.cohost, setModal]
+    [capabilities.cohost, dispatch, isPayloadForCurrentChannel, setModal]
   );
 
   const handleAcceptToCohost = useCallback(
@@ -878,6 +891,11 @@ export const useLiveSessionCore = ({
     [channelName, state.host]
   );
 
+  const sendApple = useCallback(() => {
+    if (!channelName) return;
+    liveSocketGateway.emitSendApple(channelName);
+  }, [channelName]);
+
   const toggleMic = useCallback(
     (enabled: boolean) => {
       agoraGatewayRef.current.setMicEnabled(enabled);
@@ -1052,6 +1070,7 @@ export const useLiveSessionCore = ({
       sendLike,
       sendEmoji,
       sendGift,
+      sendApple,
       flipCamera,
       clearGiftEvent: () => dispatch({ type: 'SET_GIFT_EVENT', payload: null }),
       toggleMic,

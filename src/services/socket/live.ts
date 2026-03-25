@@ -105,3 +105,7 @@ export const buildRemoveCohostPayload = (
   userId,
   coHostId,
 });
+
+export const buildSendApplePayload = (channel?: string) => ({
+  channel,
+});

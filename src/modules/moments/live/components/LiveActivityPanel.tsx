@@ -21,6 +21,7 @@ type LiveActivityPanelProps = {
   onSendEmoji: (emoji: string) => void;
   onConsumeEmoji: () => void;
   onReplyComment: (value: any) => void;
+  onOpenUserProfile: (userId: string) => void;
 };
 
 const emojiButtons = [
@@ -42,6 +43,7 @@ export const LiveActivityPanel = ({
   onSendEmoji,
   onConsumeEmoji,
   onReplyComment,
+  onOpenUserProfile,
 }: LiveActivityPanelProps) => {
   const listRef = useRef<FlatList<any> | null>(null);
   const shouldAutoScrollRef = useRef(true);
@@ -139,11 +141,13 @@ export const LiveActivityPanel = ({
           }
           renderItem={({ item }) => {
             if (item?.type === 'comment') {
-              return <Comments item={item} commentsReply={onReplyComment} />;
+              return (
+                <Comments item={item} commentsReply={onReplyComment} onOpenProfile={onOpenUserProfile} />
+              );
             }
 
-            if (item?.type === 'like' || item?.type === 'buy') {
-              return <CommentsActivity item={item} />;
+            if (item?.type === 'like' || item?.type === 'buy' || item?.type === 'apple') {
+              return <CommentsActivity item={item} onOpenProfile={onOpenUserProfile} />;
             }
 
             return null;

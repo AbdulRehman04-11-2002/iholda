@@ -19,6 +19,7 @@ import { SellLiveShell } from '../components/mode/SellLiveShell';
 import { SharedLiveModals } from '../components/modals/SharedLiveModals';
 import { CasualLiveModals } from '../components/modals/CasualLiveModals';
 import { SellLiveModals } from '../components/modals/SellLiveModals';
+import { HostProfileSheet } from '../components/modals/HostProfileSheet';
 import { GiftAnimation } from '../components/GiftAnimation';
 import Screen from '../../../../components/Screen';
 
@@ -69,6 +70,8 @@ const UnifiedLiveScreenContent = ({
     onNavigateProductDetails: navigateToProductDetails,
   });
   const [commentsVisible, setCommentsVisible] = useState(true);
+  const [isHostProfileSheetVisible, setIsHostProfileSheetVisible] = useState(false);
+  const [hostProfileSheetUserId, setHostProfileSheetUserId] = useState<string | null>(null);
 
   const cohostControls = useCohostControls(actions);
   const sellControls = useSellCatalogControls(actions);
@@ -90,14 +93,23 @@ const UnifiedLiveScreenContent = ({
       null
   );
 
+  const openLiveProfile = useCallback(
+    (targetUserId: string) => {
+      if (!targetUserId) return;
+      if (targetUserId === currentUserId) {
+        navigation.navigate('ProfileStack');
+        return;
+      }
+      setHostProfileSheetUserId(targetUserId);
+      setIsHostProfileSheetVisible(true);
+    },
+    [currentUserId, navigation]
+  );
+
   const handleOpenHostProfile = useCallback(() => {
     if (!hostProfileId) return;
-    if (hostProfileId === currentUserId) {
-      navigation.navigate('ProfileStack');
-      return;
-    }
-    navigation.navigate('OtherUserProfileMain', { profileUserId: hostProfileId });
-  }, [currentUserId, hostProfileId, navigation]);
+    openLiveProfile(hostProfileId);
+  }, [hostProfileId, openLiveProfile]);
 
   const handleClose = () => {
     if (state.isViewer) {
@@ -188,6 +200,7 @@ const UnifiedLiveScreenContent = ({
                 actions.setCommentReply(reply);
                 actions.setInputFocused(true);
               }}
+              onOpenUserProfile={openLiveProfile}
             />
           ) : null
         }
@@ -207,6 +220,7 @@ const UnifiedLiveScreenContent = ({
             onToggleCommentsVisibility={() => setCommentsVisible(value => !value)}
             onOpenShare={() => actions.setModal('share', true)}
             onOpenGift={mode === 'casual' ? () => actions.setModal('gift', true) : undefined}
+            onSendApple={mode === 'casual' && state.isViewer ? actions.sendApple : undefined}
             onToggleMic={actions.toggleMic}
             onToggleCamera={actions.toggleCamera}
             onOpenJoinLive={() => actions.setModal('joinLive', true)}
@@ -217,6 +231,11 @@ const UnifiedLiveScreenContent = ({
             }}
             onOpenBrowseItems={sellControls.openBrowseItems}
             onOpenSellBrowse={sellControls.openSellBrowse}
+            pendingRequestsCount={
+              isCurrentUserHost
+                ? state.pendingCohostRequestsCount ?? state.pendingCohostRequests?.length ?? 0
+                : 0
+            }
             onOpenSales={() => {
               if (mode === 'sell') {
                 navigation.navigate('Sales');
@@ -319,6 +338,15 @@ const UnifiedLiveScreenContent = ({
       {state.giftEvent ? (
         <GiftAnimation event={state.giftEvent} onDismiss={actions.clearGiftEvent} />
       ) : null}
+
+      <HostProfileSheet
+        visible={isHostProfileSheetVisible}
+        profileUserId={hostProfileSheetUserId}
+        onClose={() => {
+          setIsHostProfileSheetVisible(false);
+          setHostProfileSheetUserId(null);
+        }}
+      />
     </Screen>
   );
 };

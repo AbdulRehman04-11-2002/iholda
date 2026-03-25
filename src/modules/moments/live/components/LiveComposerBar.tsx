@@ -12,6 +12,7 @@ import Sales from '../../../../../assets/svg/Sales.svg';
 import SendIcon from '../../../../../assets/svg/sendIcon.svg';
 import Share from '../../../../../assets/svg/Share.svg';
 import Gift from '../../../../../assets/svg/Gift.svg';
+import Apple from '../../../../../assets/livegiftsvgs/Apple.svg';
 
 import { LiveMode } from '../domain/types';
 
@@ -36,7 +37,9 @@ type LiveComposerBarProps = {
   onOpenBrowseItems: () => void;
   onOpenSellBrowse: () => void;
   onOpenSales: () => void;
+  pendingRequestsCount?: number;
   onOpenGift?: () => void;
+  onSendApple?: () => void;
 };
 
 export const LiveComposerBar = ({
@@ -60,7 +63,9 @@ export const LiveComposerBar = ({
   onOpenBrowseItems,
   onOpenSellBrowse,
   onOpenSales,
+  pendingRequestsCount = 0,
   onOpenGift,
+  onSendApple,
 }: LiveComposerBarProps) => {
   const isSell = mode === 'sell';
   const hasPrimaryLeftAction = isSell ? !isViewer : isViewer || canManageCohostRequests;
@@ -116,7 +121,16 @@ export const LiveComposerBar = ({
                 onPress={isViewer ? onOpenJoinLive : onOpenLiveRequest}
                 style={styles.iconOnlyButton}
               >
-                <Live />
+                <View style={styles.liveRequestIconWrap}>
+                  <Live />
+                  {!isViewer && pendingRequestsCount > 0 ? (
+                    <View style={styles.liveRequestCountOverlay}>
+                      <Text style={styles.liveRequestCountText}>
+                        {pendingRequestsCount > 99 ? '99+' : pendingRequestsCount}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
               </TouchableOpacity>
             ) : null}
 
@@ -169,12 +183,22 @@ export const LiveComposerBar = ({
           ) : null}
 
           {!isSell && isViewer && onOpenGift ? (
-            <TouchableOpacity
-              onPress={onOpenGift}
-              style={[styles.iconOnlyButton, styles.spacedRightIcon]}
-            >
-              <Gift width={30} height={30} />
-            </TouchableOpacity>
+            <>
+              {onSendApple ? (
+                <TouchableOpacity
+                  onPress={onSendApple}
+                  style={[styles.iconOnlyButton, styles.spacedRightIcon, styles.appleBadge]}
+                >
+                  <Apple width={32} height={32} />
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity
+                onPress={onOpenGift}
+                style={[styles.iconOnlyButton, styles.spacedRightIcon]}
+              >
+                <Gift width={30} height={30} />
+              </TouchableOpacity>
+            </>
           ) : null}
 
           <TouchableOpacity
@@ -266,5 +290,32 @@ const styles = StyleSheet.create({
   },
   disabledIconButton: {
     opacity: 0.45,
+  },
+  appleBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: '#FFFFFF',
+  },
+  liveRequestIconWrap: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  liveRequestCountOverlay: {
+    position: 'absolute',
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: '#000000',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  liveRequestCountText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
   },
 });

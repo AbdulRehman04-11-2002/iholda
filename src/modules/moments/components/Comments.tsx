@@ -4,7 +4,7 @@ import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 import CustomProfileAvatar from '../../../components/CustomProfileAvatar';
 
-const Comments = ({ item, commentsReply }: any) => {
+const Comments = ({ item, commentsReply, onOpenProfile }: any) => {
   const { user } = useSelector(userSelector);
   const [pinnedComment, setPinnedComment] = useState<any>(null);
 
@@ -16,7 +16,8 @@ const Comments = ({ item, commentsReply }: any) => {
     setPinnedComment(null);
   };
 
-  const isCurrentUser = item?.user?._id === user?._id;
+  const profileUserId = item?.user?._id || item?.userId || null;
+  const isCurrentUser = profileUserId === user?._id;
 
   return (
     <TouchableOpacity
@@ -31,13 +32,23 @@ const Comments = ({ item, commentsReply }: any) => {
             userName={item?.user?.userName || item?.userName}
             size={32}
             redirectToProfile={false}
+            onPress={() => {
+              if (profileUserId) onOpenProfile?.(profileUserId);
+            }}
             extraStyles={styles.avatar}
           />
           <View style={styles.content}>
             <View style={styles.headerRow}>
-              <Text style={[styles.username, isCurrentUser && styles.currentUserText]}>
-                {isCurrentUser ? 'You' : item?.user?.userName || item?.userName || 'Someone'}
-              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  if (profileUserId) onOpenProfile?.(profileUserId);
+                }}
+                disabled={!profileUserId}
+              >
+                <Text style={[styles.username, isCurrentUser && styles.currentUserText]}>
+                  {isCurrentUser ? 'You' : item?.user?.userName || item?.userName || 'Someone'}
+                </Text>
+              </TouchableOpacity>
               {item?.slogan && (
                 <Text style={styles.slogan} numberOfLines={1}>
                   {item?.slogan}

@@ -1,28 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Modal,
   Pressable,
   Text,
   View,
   Image,
-  ScrollView,
   TextInput,
   ViewStyle,
   StyleProp,
-  TouchableWithoutFeedback,
   TouchableOpacity,
   ActivityIndicator,
+  FlatList,
+  ListRenderItem,
+  Keyboard,
+  Platform,
+  Dimensions,
+  KeyboardAvoidingView,
 } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
+import Modal from 'react-native-modal';
 import { text as themeText } from '../../../theme/text';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { KeyboardStickyFooter } from '../../../components/keyboard';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
 import { useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
-import { Comment, CommentReqBody, CommentsData } from '../types/feedTypes';
-import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
+import { CommentReqBody } from '../types/feedTypes';
 import {
   useAddCommentMutation,
   useFetchPostCommentsMutation,
@@ -34,7 +34,6 @@ import type { CommentResponse } from '../../../types/CommentTypes';
 
 const quickReactionEmojis = ['👏', '😂', '😁', '🥰', '😳', '😏', '😅', '🥺'];
 
-// Internal format for comments
 type NormalizedComment = {
   _id: string;
   user: {
@@ -62,7 +61,7 @@ type Props = {
   comments: CommentResponse[] | null;
   postId: string;
   data: NormalizedComment[];
-  setData: any;
+  setData: React.Dispatch<React.SetStateAction<NormalizedComment[]>>;
   commentsCount: number;
 };
 
@@ -91,49 +90,42 @@ function getTimeDifference(dateString: string) {
 
   if (timeDifferenceInSeconds < 60) {
     return `${timeDifferenceInSeconds} seconds ago`;
-  } else if (timeDifferenceInSeconds < 3600) {
-    const minutes = Math.floor(timeDifferenceInSeconds / 60);
-    return `${minutes} minutes ago`;
-  } else if (timeDifferenceInSeconds < 86400) {
-    const hours = Math.floor(timeDifferenceInSeconds / 3600);
-    return `${hours} hours ago`;
-  } else if (timeDifferenceInSeconds < 2592000) {
-    const days = Math.floor(timeDifferenceInSeconds / 86400);
-    return `${days} days ago`;
-  } else if (timeDifferenceInSeconds < 31536000) {
-    const months = Math.floor(timeDifferenceInSeconds / 2592000);
-    return `${months} month ago`;
-  } else {
-    const years = Math.floor(timeDifferenceInSeconds / 31536000);
-    return `${years} year ago`;
   }
+
+  if (timeDifferenceInSeconds < 3600) {
+    const minutes = Math.floor(timeDifferenceInSeconds / 60);
+    return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  }
+
+  if (timeDifferenceInSeconds < 86400) {
+    const hours = Math.floor(timeDifferenceInSeconds / 3600);
+    return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+  }
+
+  if (timeDifferenceInSeconds < 2592000) {
+    const days = Math.floor(timeDifferenceInSeconds / 86400);
+    return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  }
+
+  if (timeDifferenceInSeconds < 31536000) {
+    const months = Math.floor(timeDifferenceInSeconds / 2592000);
+    return `${months} ${months === 1 ? 'month' : 'months'} ago`;
+  }
+
+  const years = Math.floor(timeDifferenceInSeconds / 31536000);
+  return `${years} ${years === 1 ? 'year' : 'years'} ago`;
 }
 
-const countTotalComments = (comments: NormalizedComment[]): number => {
-  return comments.reduce((total, comment) => {
-    // Count this comment
-    let commentCount = 1;
-
-    // Add all nested comments
-    if (comment.nestedComments && comment.nestedComments.length > 0) {
-      commentCount += countTotalComments(comment.nestedComments);
-    }
-
-    return total + commentCount;
-  }, 0);
-};
-
-// Helper to convert API response format to internal format
 const normalizeComment = (comment: CommentResponse): NormalizedComment => {
   return {
     _id: comment._id,
     user: {
-      _id: '', // User ID is not included in the response
+      _id: '',
       userName: comment.user.userName,
       photo: comment.user.photo,
     },
     text: comment.text,
-    likes: [], // We don't have actual like IDs in the new response
+    likes: [],
     likesCount: comment.likeDetails?.totalLikes || 0,
     isLiked: comment.likeDetails?.isLiked || false,
     createdAt: comment.createdAt || new Date().toISOString(),
@@ -148,7 +140,6 @@ const Commentsui = ({
   visible,
   setVisible,
   comments,
-  useTabHeight = true,
   likes,
   postId: postID,
   data,
@@ -156,35 +147,66 @@ const Commentsui = ({
   commentsCount,
 }: Props) => {
   const onClose = () => setVisible(false);
+
   const [selectedComment, setSelectedComment] = useState<NormalizedComment | null>(null);
-  const tabBarHeight = useTabHeight ? useBottomTabBarHeight() : 0;
   const [visibleReplies, setVisibleReplies] = useState<Record<string, boolean>>({});
   const [inp, setInp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [_scrollToBottomY, set_scrollToBottomY] = useState(0);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
   const user = useSelector(userSelector);
   const inpRef = useRef<TextInput>(null);
-  const scrollViewRef = useRef<ScrollView>(null);
-  const isKeyboardVisible = useKeyboardVisible();
+  const flatListRef = useRef<FlatList<NormalizedComment>>(null);
 
-  // Add comment mutation
   const { mutate: addComment } = useAddCommentMutation();
-
-  // Like comment mutation
   const { mutate: likeCommentMutation } = useLikeCommentMutation();
   const { mutate: unlikeCommentMutation } = useUnlikeCommentMutation();
-
   const fetchCommentMutation = useFetchPostCommentsMutation();
 
-  // Initialize data from comments prop
+  const screenHeight = Dimensions.get('window').height;
+  const hasComments = data.length > 0;
+
   useEffect(() => {
     if (comments) {
       const normalizedComments = comments.map(normalizeComment);
       setData(normalizedComments.reverse());
     }
-  }, [comments]);
+  }, [comments, setData]);
 
-  // Update a comment in the data tree
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, () => {
+      setKeyboardVisible(true);
+    });
+
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardVisible(false);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const sheetMaxHeight = useMemo(() => {
+    if (!hasComments) {
+      return keyboardVisible ? screenHeight * 0.42 : screenHeight * 0.34;
+    }
+
+    return keyboardVisible ? screenHeight * 0.58 : screenHeight * 0.7;
+  }, [hasComments, keyboardVisible, screenHeight]);
+
+  const sheetMinHeight = useMemo(() => {
+    if (!hasComments) {
+      return screenHeight * 0.22;
+    }
+
+    return screenHeight * 0.34;
+  }, [hasComments, screenHeight]);
+
   const updateComment = (
     commentList: NormalizedComment[],
     commentId: string,
@@ -195,7 +217,7 @@ const Commentsui = ({
         return updateFn(comment);
       }
 
-      if (comment.nestedComments && comment.nestedComments.length > 0) {
+      if (comment.nestedComments.length > 0) {
         return {
           ...comment,
           nestedComments: updateComment(comment.nestedComments, commentId, updateFn),
@@ -206,11 +228,10 @@ const Commentsui = ({
     });
   };
 
-  // Handle adding a new comment
   const handleAddComment = () => {
     const trimmedInput = inp.trim();
-
     if (isLoading || !trimmedInput) return;
+
     setIsLoading(true);
 
     const commentReqBody: CommentReqBody = {
@@ -223,7 +244,6 @@ const Commentsui = ({
       onSuccess: (response: AddCommentResponse) => {
         const createdComment = response.data.comment;
 
-        // Create normalized comment from response
         const normalizedComment: NormalizedComment = {
           _id: createdComment._id,
           createdAt: createdComment.createdAt,
@@ -244,7 +264,6 @@ const Commentsui = ({
         };
 
         if (selectedComment) {
-          // Add comment as a reply to selected comment
           const updatedCommentsData = updateComment(data, selectedComment._id, comment => ({
             ...comment,
             nestedComments: [...comment.nestedComments, normalizedComment],
@@ -254,12 +273,10 @@ const Commentsui = ({
           setData(updatedCommentsData);
           setVisibleReplies(prev => ({ ...prev, [selectedComment._id]: true }));
         } else {
-          // Add comment to the root level
-          setData((prevData: NormalizedComment[]) => [...prevData, normalizedComment]);
-          scrollViewRef.current?.scrollTo({
-            x: 0,
-            y: _scrollToBottomY,
-            animated: true,
+          setData(prevData => [...prevData, normalizedComment]);
+
+          requestAnimationFrame(() => {
+            flatListRef.current?.scrollToEnd({ animated: true });
           });
         }
 
@@ -279,14 +296,6 @@ const Commentsui = ({
     inpRef.current?.focus();
   };
 
-  const currentUserPhotoUri =
-    typeof user?.user?.photo === 'string'
-      ? user.user.photo
-      : getImageLink((user?.user?.photo as any)?.mediaId) || getImageLink();
-
-  const canSubmitComment = Boolean(inp.trim()) && !isLoading;
-
-  // Handle viewing more replies for a comment
   const handleViewMore = (parentId: string) => {
     fetchCommentMutation.mutate(
       { postId: postID, parentId },
@@ -303,6 +312,7 @@ const Commentsui = ({
                 repliesCount: 0,
               };
             }
+
             return comment;
           });
 
@@ -313,54 +323,54 @@ const Commentsui = ({
     );
   };
 
-  // Handle liking a comment
   const handleLikeComment = (comment: NormalizedComment) => {
-    // Update UI optimistically
-    const updatedCommentsData = updateComment(data, comment._id, c => ({
-      ...c,
-      isLiked: !c.isLiked,
-      likesCount: c.isLiked ? c.likesCount - 1 : c.likesCount + 1,
+    const previousData = data;
+
+    const updatedCommentsData = updateComment(data, comment._id, currentComment => ({
+      ...currentComment,
+      isLiked: !currentComment.isLiked,
+      likesCount: currentComment.isLiked
+        ? currentComment.likesCount - 1
+        : currentComment.likesCount + 1,
     }));
 
     setData(updatedCommentsData);
 
-    // Call the appropriate API based on current like status
     if (!comment.isLiked) {
       likeCommentMutation(comment._id, {
-        onSuccess() {
-          console.log('Comment liked successfully');
-        },
         onError(error) {
           console.error('Error liking comment:', error);
-          // Revert UI change on error
-          setData(data);
+          setData(previousData);
         },
       });
-    } else {
-      unlikeCommentMutation(comment._id, {
-        onSuccess() {
-          console.log('Comment unliked successfully');
-        },
-        onError(error) {
-          console.error('Error unliking comment:', error);
-          // Revert UI change on error
-          setData(data);
-        },
-      });
+      return;
     }
+
+    unlikeCommentMutation(comment._id, {
+      onError(error) {
+        console.error('Error unliking comment:', error);
+        setData(previousData);
+      },
+    });
   };
 
-  // Render a comment
+  const currentUserPhotoUri =
+    typeof user?.user?.photo === 'string'
+      ? user.user.photo
+      : getImageLink((user?.user?.photo as any)?.mediaId) || getImageLink();
+
+  const canSubmitComment = Boolean(inp.trim()) && !isLoading;
+
   const renderComment = (
     item: NormalizedComment,
     showHorizontalDottedLine = false,
-    moreNestedReplys = true,
-    notShowVerticalLine = false
+    moreNestedReplies = true,
+    hideVerticalLine = false
   ) => {
-    const isReply = !item?.parent;
+    const isTopLevel = !item.parent;
 
     return (
-      <View key={item._id} className="flex-row mb-4 mr-4">
+      <View key={item._id} className="mb-4 mr-4 flex-row">
         <View style={{ marginRight: 10, alignItems: 'center' }}>
           {showHorizontalDottedLine
             ? dottedLine({
@@ -370,236 +380,297 @@ const Commentsui = ({
                 width: '70%',
               })
             : null}
+
           <Image
             source={{
-              uri: item.user.photo ?? '',
+              uri:
+                typeof item.user.photo === 'string'
+                  ? item.user.photo
+                  : getImageLink(item.user.photo?.mediaId) || getImageLink(),
             }}
             resizeMode="cover"
             style={{ width: 34, height: 34, borderRadius: 50 }}
           />
 
-          {isReply && !notShowVerticalLine ? dottedLine() : null}
+          {!isTopLevel && !hideVerticalLine ? dottedLine() : null}
         </View>
-        <View className="items-start">
+
+        <View className="flex-1 items-start">
           <View className="flex-row items-center">
-            <Text className={themeText({ type: 'm16', class: 'text-black font-bold mr-1' })}>
+            <Text className={themeText({ type: 'm16', class: 'mr-1 text-black font-bold' })}>
               {item.user.userName}
             </Text>
             <Text className={themeText({ type: 'r12', class: 'text-gray-500' })}>
               {' '}
-              {getTimeDifference(item.createdAt).replace('-', '')}
+              {getTimeDifference(item.createdAt)}
             </Text>
           </View>
+
           <Text className={themeText({ type: 'r16', class: 'text-black' })}>{item.text}</Text>
-          <View className="flex-row mt-2 items-center" style={{ marginBottom: isReply ? 15 : 0 }}>
+
+          <View
+            className="mt-2 flex-row items-center"
+            style={{ marginBottom: !isTopLevel ? 15 : 0 }}
+          >
             <TouchableOpacity
               className="flex-row items-center"
               onPress={() => handleLikeComment(item)}
             >
-              <Ionicons
-                name={item.isLiked ? 'heart' : 'heart-outline'}
-                color={'#dd191d'}
-                size={16}
-              />
+              <Ionicons name={item.isLiked ? 'heart' : 'heart-outline'} color="#dd191d" size={16} />
               <Text className={themeText({ type: 'r16', class: 'font-Bold text-black' })}>
                 {' '}
                 {item.likesCount}
               </Text>
             </TouchableOpacity>
-            {isReply && (
-              <TouchableOpacity
-                onPress={() => {
-                  inpRef?.current?.focus();
-                  setSelectedComment(item);
-                }}
-              >
-                <Text className={themeText({ type: 'r14', class: 'text-gray-500' })}>
-                  {'  '} Reply
-                </Text>
-              </TouchableOpacity>
-            )}
+
+            <TouchableOpacity
+              onPress={() => {
+                setSelectedComment(item);
+                requestAnimationFrame(() => {
+                  inpRef.current?.focus();
+                });
+              }}
+            >
+              <Text className={themeText({ type: 'r14', class: 'text-gray-500' })}>
+                {'  '} Reply
+              </Text>
+            </TouchableOpacity>
           </View>
-          <View className={!moreNestedReplys ? 'left-[-45px]' : ''}>
+
+          <View className={!moreNestedReplies ? 'left-[-45px]' : ''}>
             {item.nestedComments.map(subItem => renderComment(subItem, true, false, true))}
           </View>
-          {item.repliesCount > 0 && !visibleReplies[item._id] && (
+
+          {item.repliesCount > 0 && !visibleReplies[item._id] ? (
             <TouchableOpacity
               onPress={() => handleViewMore(item._id)}
               activeOpacity={0.7}
-              className="bg-gray-200 py-1.5 px-4 rounded-lg mt-1 w-full items-center justify-center"
+              className="mt-1 w-full items-center justify-center rounded-lg bg-gray-200 px-4 py-1.5"
             >
               <Text className={themeText({ type: 'r14', class: 'text-blue-600' })}>
                 View Replies
               </Text>
             </TouchableOpacity>
-          )}
+          ) : null}
         </View>
       </View>
     );
   };
 
-  return (
-    <Modal visible={visible} onRequestClose={onClose} transparent>
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            left: 0,
-            right: 0,
-          }}
-        />
-      </TouchableWithoutFeedback>
-      <View className="flex-1">
-        <TouchableWithoutFeedback onPress={onClose}>
-          <View style={{ flex: 1 }} />
-        </TouchableWithoutFeedback>
+  const renderItem: ListRenderItem<NormalizedComment> = ({ item }) => renderComment(item);
 
-        <KeyboardStickyFooter>
-          <Animated.View className="p-4 bg-white mb-2 w-full rounded" entering={SlideInDown}>
-            <View
-              className="flex-row justify-between w-full mb-6"
-              style={{
-                borderBottomWidth: 2,
-                borderColor: '#f9f9f9',
-                paddingBottom: 10,
-                paddingHorizontal: 5,
-              }}
-            >
-              <View className="flex-row gap-1">
+  const listHeader = useMemo(
+    () => (
+      <View
+        className="mb-5 flex-row justify-between"
+        style={{
+          borderBottomWidth: 2,
+          borderColor: '#f0ece6',
+          paddingBottom: 10,
+          paddingHorizontal: 5,
+        }}
+      >
+        <View className="flex-row gap-1">
+          <Image
+            source={{
+              uri: 'https://wordynerdbird.files.wordpress.com/2019/06/facebook-circle-heart-love-png-4.png',
+            }}
+            resizeMode="contain"
+            style={{ width: 20, height: 20 }}
+          />
+          <Text className="text-black">{likes}</Text>
+        </View>
+
+        <View className="flex-row gap-1">
+          <Text className="text-black">
+            {commentsCount} {commentsCount === 1 ? 'comment' : 'comments'}
+          </Text>
+        </View>
+      </View>
+    ),
+    [likes, commentsCount]
+  );
+
+  const listEmpty = useMemo(
+    () => (
+      <View className="items-center justify-center px-6 py-8">
+        <Text className={themeText({ type: 'm16', class: 'text-center text-black font-bold' })}>
+          No comments yet
+        </Text>
+        <Text className={themeText({ type: 'r14', class: 'mt-1 text-center text-gray-500' })}>
+          Be the first one to say something.
+        </Text>
+      </View>
+    ),
+    []
+  );
+
+  return (
+    <Modal
+      isVisible={visible}
+      onBackdropPress={onClose}
+      onBackButtonPress={onClose}
+      backdropOpacity={0.35}
+      hideModalContentWhileAnimating
+      propagateSwipe
+      style={{
+        justifyContent: 'flex-end',
+        margin: 0,
+      }}
+      useNativeDriver={false}
+    >
+      <KeyboardAvoidingView
+        behavior={'padding'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
+      >
+        <View
+          className="px-4 pt-4"
+          style={{
+            backgroundColor: '#f7f4ef',
+            maxHeight: sheetMaxHeight,
+            minHeight: sheetMinHeight,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+          }}
+        >
+          <FlatList
+            ref={flatListRef}
+            data={data}
+            keyExtractor={item => item._id}
+            renderItem={renderItem}
+            keyboardShouldPersistTaps="always"
+            showsVerticalScrollIndicator={false}
+            style={{
+              flexGrow: 0,
+              flexShrink: 1,
+              backgroundColor: 'transparent',
+            }}
+            contentContainerStyle={{
+              paddingBottom: 12,
+              flexGrow: hasComments ? 0 : 1,
+            }}
+            ListHeaderComponent={listHeader}
+            ListEmptyComponent={listEmpty}
+          />
+
+          <View
+            className="pb-2 pt-3"
+            style={{
+              backgroundColor: '#f7f4ef',
+              borderTopWidth: 1,
+              borderTopColor: '#efe8de',
+            }}
+          >
+            {selectedComment ? (
+              <View className="mb-2 flex-row items-center rounded-xl bg-[#efefef] px-3 py-2">
                 <Image
                   source={{
-                    uri: 'https://wordynerdbird.files.wordpress.com/2019/06/facebook-circle-heart-love-png-4.png',
+                    uri:
+                      typeof selectedComment.user.photo === 'string'
+                        ? selectedComment.user.photo
+                        : getImageLink(selectedComment.user.photo?.mediaId ?? '') || getImageLink(),
                   }}
-                  resizeMode="contain"
-                  style={{ width: 20, height: 20 }}
+                  resizeMode="cover"
+                  style={{
+                    width: 25,
+                    height: 25,
+                    borderRadius: 50,
+                    marginRight: 10,
+                  }}
                 />
-                <Text className="text-black">{likes}</Text>
-              </View>
-              <View className="flex-row gap-1">
-                <Text className="text-black">
-                  {commentsCount} {commentsCount === 1 ? 'comment' : 'comments'}
+
+                <Text className="flex-1 text-[#8f8f8f]">
+                  Replying to {selectedComment.user.userName}
                 </Text>
+
+                <TouchableOpacity onPress={() => setSelectedComment(null)}>
+                  <Ionicons name="close" size={17} color="black" />
+                </TouchableOpacity>
               </View>
-            </View>
-            <ScrollView
-              ref={scrollViewRef}
-              onContentSizeChange={(_, contentHeight) => set_scrollToBottomY(contentHeight)}
-              keyboardShouldPersistTaps={'always'}
-              style={{ maxHeight: 350 }}
-            >
-              {data.map(item => renderComment(item))}
-            </ScrollView>
-            <View className="mt-5">
-              {selectedComment ? (
-                <View className="bg-[#efefef] flex-row w-full py-2 px-3 items-center mb-2 rounded">
-                  <Image
-                    source={{
-                      uri: getImageLink(selectedComment?.user?.photo?.mediaId ?? ''),
-                    }}
-                    resizeMode="cover"
-                    style={{
-                      width: 25,
-                      height: 25,
-                      borderRadius: 50,
-                      marginRight: 10,
-                    }}
-                  />
+            ) : null}
 
-                  <Text className="text-[lightgrey] flex-1">
-                    Replying to {selectedComment.user.userName}
-                  </Text>
+            <View className="rounded-[26px] bg-white pt-2">
+              <FlatList
+                data={quickReactionEmojis}
+                keyExtractor={item => item}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="always"
+                contentContainerStyle={{
+                  paddingHorizontal: 8,
+                  paddingBottom: 12,
+                  alignItems: 'center',
+                }}
+                renderItem={({ item }) => (
+                  <Pressable
+                    onPress={() => handleQuickReaction(item)}
+                    className="mr-[14px] h-[30px] w-[30px] items-center justify-center"
+                  >
+                    <Text style={{ fontSize: 24 }}>{item}</Text>
+                  </Pressable>
+                )}
+              />
 
-                  <TouchableOpacity onPress={() => setSelectedComment(null)}>
-                    <Ionicons name="close" size={17} color="black" />
-                  </TouchableOpacity>
-                </View>
-              ) : null}
-              <View className="rounded-[30px] bg-white">
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  keyboardShouldPersistTaps="always"
-                  contentContainerStyle={{
-                    paddingHorizontal: 8,
-                    paddingBottom: 12,
-                    alignItems: 'center',
+              <View className="flex-row items-end px-2 pb-2">
+                <Image
+                  source={{ uri: currentUserPhotoUri }}
+                  resizeMode="cover"
+                  className="mr-3 h-[40px] w-[40px] rounded-full"
+                />
+
+                <View
+                  className="flex-1 flex-row items-end rounded-[30px] border bg-white pl-[16px] pr-[8px]"
+                  style={{
+                    borderColor: '#d9d6d1',
+                    minHeight: 48,
+                    paddingVertical: 6,
                   }}
                 >
-                  {quickReactionEmojis.map(emoji => (
-                    <Pressable
-                      key={emoji}
-                      onPress={() => handleQuickReaction(emoji)}
-                      className="mr-[14px] h-[30px] w-[30px] items-center justify-center"
-                    >
-                      <Text style={{ fontSize: 24 }}>{emoji}</Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-
-                <View className="flex-row items-center">
-                  {/* Avatar */}
-                  <Image
-                    source={{ uri: currentUserPhotoUri }}
-                    resizeMode="cover"
-                    className="mr-3 h-[40px] w-[40px] rounded-full"
+                  <TextInput
+                    ref={inpRef}
+                    value={inp}
+                    onChangeText={setInp}
+                    placeholder="Add your comment"
+                    placeholderTextColor="#8f8f8f"
+                    multiline
+                    textAlignVertical="top"
+                    className="flex-1 text-[16px] text-black"
+                    style={{
+                      minHeight: 22,
+                      maxHeight: 66,
+                      lineHeight: 22,
+                      paddingTop: 8,
+                      paddingBottom: 8,
+                      includeFontPadding: false,
+                    }}
                   />
 
-                  {/* Input pill */}
-                  <View
-                    className="flex-1 flex-row items-center rounded-[30px] border bg-white pl-[16px] pr-[8px]"
-                    style={{
-                      borderColor: '#d9d6d1',
-                      minHeight: 48,
-                      paddingVertical: 6,
-                    }}
-                  >
-                    <TextInput
-                      ref={inpRef}
-                      value={inp}
-                      onChangeText={setInp}
-                      placeholder="Add your comment"
-                      placeholderTextColor="#8f8f8f"
-                      multiline
-                      className="flex-1 text-[16px] text-black"
+                  {isLoading ? (
+                    <View
+                      className="ml-2 h-[40px] w-[40px] items-center justify-center rounded-full"
+                      style={{ backgroundColor: '#eeb873' }}
+                    >
+                      <ActivityIndicator size="small" color="#fff" />
+                    </View>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={handleAddComment}
+                      activeOpacity={canSubmitComment ? 0.85 : 1}
+                      disabled={!canSubmitComment}
+                      className="ml-2 h-[40px] w-[40px] items-center justify-center rounded-full"
                       style={{
-                        minHeight: 22, // 1 line
-                        maxHeight: 44, // 2 lines
-                        lineHeight: 22,
-                        paddingTop: 0,
-                        paddingBottom: 0,
-                        includeFontPadding: false,
+                        backgroundColor: canSubmitComment ? '#eeb873' : '#f2e5d2',
                       }}
-                    />
-
-                    {isLoading ? (
-                      <View
-                        className="ml-2 h-[40px] w-[40px] items-center justify-center rounded-full"
-                        style={{ backgroundColor: '#eeb873' }}
-                      >
-                        <ActivityIndicator size="small" color="#fff" />
-                      </View>
-                    ) : (
-                      <TouchableOpacity
-                        onPress={handleAddComment}
-                        activeOpacity={canSubmitComment ? 0.85 : 1}
-                        disabled={!canSubmitComment}
-                        className="ml-2 h-[40px] w-[40px] items-center justify-center rounded-full"
-                        style={{
-                          backgroundColor: canSubmitComment ? '#eeb873' : '#f2e5d2',
-                        }}
-                      >
-                        <Ionicons name="arrow-up" color="#ffffff" size={20} />
-                      </TouchableOpacity>
-                    )}
-                  </View>
+                    >
+                      <Ionicons name="arrow-up" color="#ffffff" size={20} />
+                    </TouchableOpacity>
+                  )}
                 </View>
               </View>
             </View>
-          </Animated.View>
-        </KeyboardStickyFooter>
-      </View>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

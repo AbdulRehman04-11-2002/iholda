@@ -68,11 +68,15 @@ const MultipleUsersActivity = ({
           </Text>
         </Text>
       </View>
-      {momentThumbnail && (
+      {momentThumbnail ? (
         <View>
-          <Image source={{ uri: momentThumbnail }} className="w-10 h-10 rounded-md" />
+          <Image
+            source={{ uri: momentThumbnail }}
+            className="h-10 w-10 rounded-md"
+            resizeMode="cover"
+          />
         </View>
-      )}
+      ) : null}
     </TouchableOpacity>
   );
 };

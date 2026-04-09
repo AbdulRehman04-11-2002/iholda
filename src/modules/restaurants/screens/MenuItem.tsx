@@ -102,8 +102,15 @@ const MenuItem = ({ item, shopId }: OwnProps) => {
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={() => openProductDetails(item)}
-        style={{ width: '100%' }}
-        className="overflow-hidden rounded-[11px] bg-white p-[3.55px]"
+        style={{
+          width: '100%',
+          backgroundColor: '#fff',
+          borderRadius: 11,
+          borderWidth: 1,
+          borderColor: '#E0E0E0',
+          padding: 3.55,
+          overflow: 'hidden',
+        }}
       >
         <Image
           style={{ height: 158, width: '100%', borderTopRightRadius: 11, borderTopLeftRadius: 11 }}

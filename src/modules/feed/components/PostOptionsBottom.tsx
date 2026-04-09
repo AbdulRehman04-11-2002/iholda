@@ -257,17 +257,18 @@ export default function PostOptionsBottom({
     }
 
     setIsDownloading(true);
-    toast.info('Downloading media', { description: 'Saving to your camera roll…' });
 
     try {
       const permissionOk = await requestSaveToGalleryPermission();
 
       if (!permissionOk) {
         toast.error('Permission required', {
-          description: 'Please allow photo library access to save media.',
+          description: 'Please allow Photos access to save videos and images to your library.',
         });
         return;
       }
+
+      toast.info('Downloading media', { description: 'Saving to your camera roll…' });
 
       const apiResponse = await downloadPostMutation.mutateAsync({ postId });
       if (apiResponse?.statusCode && apiResponse.statusCode !== 200) {

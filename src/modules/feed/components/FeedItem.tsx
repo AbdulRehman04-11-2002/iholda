@@ -19,7 +19,7 @@ import FeedItemIndex from '../components/FeedItemIndex';
 
 import FeedItemActionBar from './FeedItemActionBar';
 import FeedItemDetailsBar from './FeedItemDetailsBar';
-import Commentsui from './CommentsUi';
+import Commentsui, { normalizeComment } from './CommentsUi';
 import { getAudioLink } from '../../../modules/moments/helpers/imageHelpers';
 import MomentCameraHeader from '../../../modules/moments/components/MomentCameraHeader';
 import { useDispatch, useSelector } from 'react-redux';
@@ -41,6 +41,7 @@ import { usePostCommentsQuery } from '../../../services/feed/feed.query';
 import { useFeedActions } from '../context/FeedActionsContext';
 import { useBookmarkState } from '../context/BookmarkStateContext';
 import type { FeedItemVM } from '../adapters/feedItemAdapter';
+import type { CommentResponse } from '../../../types/CommentTypes';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { socketEvent } from '../../../services/socket/events';
 import { useAgoraTokenMutation } from '../../../services/golive/golive.mutation';
@@ -327,7 +328,11 @@ const FeedItem = ({
 
   const totalCommentsCount = countAllComments(commentData);
   const handleSocketComment = React.useCallback((data: any) => {
-    setCommentData(data?.commentsData?.result?.reverse());
+    const raw = data?.commentsData?.result;
+    if (!Array.isArray(raw)) return;
+    setCommentData(
+      raw.map((c: CommentResponse) => normalizeComment(c)).reverse()
+    );
   }, []);
 
   const resumeAudio = async () => {
@@ -903,6 +908,7 @@ const FeedItemView = ({
                 commentsCount={totalCommentsCount}
                 data={commentData}
                 setData={setCommentData}
+                navigate={navigate}
               />
               <FeedItemDetailsBar
                 loggedInUser={user}

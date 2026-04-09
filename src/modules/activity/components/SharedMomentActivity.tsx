@@ -64,9 +64,15 @@ const SharedMomentActivity = ({
         {subTitle} <Text className={text({ type: 'm12', class: 'text-red-500' })}>{time}</Text>
       </Text>
     </View>
-    <View>
-      <Image source={{ uri: momentThumbnail }} className="w-10 h-10 rounded-md" />
-    </View>
+    {momentThumbnail ? (
+      <View>
+        <Image
+          source={{ uri: momentThumbnail }}
+          className="h-10 w-10 rounded-md"
+          resizeMode="cover"
+        />
+      </View>
+    ) : null}
   </TouchableOpacity>
 );
 

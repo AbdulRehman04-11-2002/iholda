@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
+import { useKeepAwake } from '@sayem314/react-native-keep-awake';
 
 import { RootState } from '../../../../store/store';
 import { useToggleFollowUserMutation } from '../../../../services/profile/profile.mutation';
@@ -72,6 +73,7 @@ const UnifiedLiveScreenContent = ({
   const [commentsVisible, setCommentsVisible] = useState(true);
   const [isHostProfileSheetVisible, setIsHostProfileSheetVisible] = useState(false);
   const [hostProfileSheetUserId, setHostProfileSheetUserId] = useState<string | null>(null);
+  useKeepAwake();
 
   const cohostControls = useCohostControls(actions);
   const sellControls = useSellCatalogControls(actions);

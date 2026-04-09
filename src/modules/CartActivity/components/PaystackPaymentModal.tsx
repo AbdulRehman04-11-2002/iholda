@@ -108,7 +108,7 @@ const PaystackPaymentModal: React.FC<PaystackPaymentModalProps> = ({
 
       // Initiate Paystack payment
       const response = await initiatePaystackMutation.mutateAsync({
-        amount: Math.round(normalizedAmount * 100), // Convert to cents/kobo
+        amount: normalizedAmount,
         currency: paymentCurrency.toUpperCase(),
       });
       const responseAny = response as any;

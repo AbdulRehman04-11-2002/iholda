@@ -1,8 +1,9 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import React from 'react';
 import WhiteHeart from '../../../../assets/svg/WhiteHeart.svg';
 import ShoppingBag from '../../../../assets/svg/ShoppingBag.svg';
 import LikeIcon from '../../../../assets/like.svg';
+import AppleIcon from '../../../../assets/livegiftsvgs/Apple.svg';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { useSelector } from 'react-redux';
 
@@ -26,9 +27,47 @@ const CommentsActivity = ({ item, onOpenProfile }: any) => {
       ? isCurrentUser
         ? 'bought an order'
         : 'has bought an order'
+      : activityType === 'apple'
+      ? ''
       : 'Liked the Live';
   const isLikeActivity = activityType === 'like';
+  const isAppleActivity = activityType === 'apple';
   const profileUserId = activityUser?._id || null;
+
+  const photoUri =
+    typeof activityUser?.photo === 'string'
+      ? activityUser.photo
+      : activityUser?.photo?.mediaId ?? activityUser?.photo?.uri;
+
+  if (isAppleActivity) {
+    const displayName = isCurrentUser ? 'You' : activityUser?.userName || 'Someone';
+    return (
+      <View style={styles.appleWrapper}>
+        <View style={styles.applePill}>
+          {photoUri ? (
+            <Image source={{ uri: photoUri }} style={styles.appleAvatar} />
+          ) : (
+            <View style={[styles.appleAvatar, styles.appleAvatarPlaceholder]} />
+          )}
+          <View style={styles.appleTextBlock}>
+            <Text
+              onPress={() => profileUserId && onOpenProfile?.(profileUserId)}
+              style={styles.appleUserName}
+              numberOfLines={1}
+            >
+              {displayName}
+            </Text>
+            <Text style={styles.appleSubtext} numberOfLines={1}>
+              Sent an apple
+            </Text>
+          </View>
+          <View style={styles.appleIconWrap}>
+            <AppleIcon width={26} height={22} />
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.wrapper}>
@@ -38,13 +77,13 @@ const CommentsActivity = ({ item, onOpenProfile }: any) => {
             <ShoppingBag />
           ) : isLikeActivity ? (
             <View style={styles.likeIconBadge}>
-              <LikeIcon width={32} height={32} />
+              <LikeIcon width={24} height={24} />
             </View>
           ) : (
             <WhiteHeart />
           )}
         </View>
-        <View style={styles.content}>
+        <View style={[styles.content, isLikeActivity && styles.likeContent]}>
           <View style={styles.textRow}>
             <Text style={[styles.usernameText, isCurrentUser && styles.currentUserText]}>
               <Text
@@ -86,9 +125,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   likeIconBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -97,6 +136,9 @@ const styles = StyleSheet.create({
   content: {
     justifyContent: 'center',
     marginLeft: 6,
+  },
+  likeContent: {
+    marginLeft: 2,
   },
   textRow: {
     flexDirection: 'row',
@@ -119,5 +161,54 @@ const styles = StyleSheet.create({
   },
   currentUserText: {
     color: '#FFFFFF',
+  },
+  appleWrapper: {
+    paddingVertical: 2,
+  },
+  applePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#3a3a3a',
+    borderRadius: 999,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+    marginVertical: 2,
+    marginHorizontal: 2,
+    maxWidth: '100%',
+  },
+  appleAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#525252',
+  },
+  appleAvatarPlaceholder: {
+    backgroundColor: '#525252',
+  },
+  appleTextBlock: {
+    flexShrink: 1,
+    marginLeft: 6,
+    marginRight: 2,
+    minWidth: 0,
+  },
+  appleUserName: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+    lineHeight: 16,
+    includeFontPadding: false,
+  },
+  appleSubtext: {
+    color: '#9ca3af',
+    fontSize: 11,
+    fontWeight: '400',
+    marginTop: 0,
+    lineHeight: 14,
+    includeFontPadding: false,
+  },
+  appleIconWrap: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

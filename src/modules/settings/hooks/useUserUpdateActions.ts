@@ -51,7 +51,10 @@ export const useUserUpdateActions = () => {
 
   // Enhanced pick image function
   const pickImage = async () => {
+    if (uploadImage.isPending || updateUser.isPending) return;
+
     try {
+      uploadImage.reset();
       const result = await launchImageLibrary({
         mediaType: 'photo',
         includeBase64: false,

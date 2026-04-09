@@ -76,7 +76,7 @@ export const SharedLiveLayout = ({
         pointerEvents="box-none"
         style={{
           position: 'absolute',
-          left: 12,
+          left: 4,
           right: 12,
           top: activityTop,
           bottom: activityBottom,

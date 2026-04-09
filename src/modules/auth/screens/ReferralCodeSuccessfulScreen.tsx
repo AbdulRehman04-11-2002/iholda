@@ -59,6 +59,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                       photo={inviteePhoto}
                       userName={currentUser?.userName}
                       size={112}
+                      extraStyles={{ borderRadius: 0 }}
                       redirectToProfile={false}
                     />
                   </View>
@@ -67,6 +68,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                       photo={inviterPhoto}
                       userName={inviterUsername}
                       size={112}
+                      extraStyles={{ borderRadius: 0 }}
                       redirectToProfile={false}
                     />
                   </View>
@@ -90,6 +92,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                     photo={inviterPhoto}
                     userName={inviterUsername}
                     size={56}
+                    extraStyles={{ borderRadius: 0 }}
                     redirectToProfile={false}
                   />
                 </View>
@@ -132,6 +135,7 @@ const ReferralCodeSuccessfulScreen = ({ route }: any) => {
                     photo={inviteePhoto}
                     userName={currentUser?.userName}
                     size={56}
+                    extraStyles={{ borderRadius: 0 }}
                     redirectToProfile={false}
                   />
                 </View>

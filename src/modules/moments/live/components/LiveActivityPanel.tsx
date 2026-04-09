@@ -88,6 +88,7 @@ export const LiveActivityPanel = ({
         justifyContent: 'space-between',
         marginTop: 8,
         width: ACTIVITY_PANEL_WIDTH,
+        paddingLeft: 6,
       }}
     >
       {emojiButtons.map(item => (
@@ -113,6 +114,7 @@ export const LiveActivityPanel = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         width: ACTIVITY_PANEL_WIDTH,
+        paddingLeft: 6,
       }}
     >
       {emojiButtons.map(item => (
@@ -175,10 +177,11 @@ const styles = StyleSheet.create({
     maxHeight: 260,
     position: 'relative',
     backgroundColor: 'transparent',
+    marginLeft: -8,
   },
   listContent: {
     paddingTop: 6,
     paddingBottom: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
   },
 });

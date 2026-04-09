@@ -11,8 +11,21 @@ type Props = {
   unreadMessages: number;
 };
 
+const formatChatListTimestamp = (timestamp?: string) => {
+  if (!timestamp || !dayjs(timestamp).isValid()) return 'N/A';
+
+  const now = dayjs();
+  const target = dayjs(timestamp);
+  const daysDiff = now.startOf('day').diff(target.startOf('day'), 'day');
+
+  if (daysDiff <= 0) return target.format('h:mm A');
+  if (daysDiff === 1) return 'Yesterday';
+  if (daysDiff < 7) return target.format('dddd');
+  return target.format('DD/MM/YY');
+};
+
 export const ChatContact = ({ receiver, onPress, itemId, time, unreadMessages }: Props) => {
-  const formattedTime = time && dayjs(time).isValid() ? dayjs(time).format('h:mm A') : 'N/A';
+  const formattedTime = formatChatListTimestamp(time);
   return (
     <TouchableOpacity
       className="bg-[#f7f6f7] rounded-lg pl-4 py-3 justify-between flex-row items-center pr-3 my-1"

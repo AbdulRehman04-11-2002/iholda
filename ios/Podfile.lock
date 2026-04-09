@@ -243,6 +243,7 @@ PODS:
     - React-RCTText (= 0.83.1)
     - React-RCTVibration (= 0.83.1)
   - React-callinvoker (0.83.1)
+  - React-Codegen (0.1.0)
   - React-Core (0.83.1):
     - boost
     - DoubleConversion
@@ -2287,6 +2288,13 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
+  - react-native-keep-awake (1.4.0):
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Codegen
+    - React-Core
+    - React-RCTFabric
+    - ReactCommon/turbomodule/core
   - react-native-keyboard-controller (1.20.7):
     - boost
     - DoubleConversion
@@ -4082,6 +4090,7 @@ DEPENDENCIES:
   - react-native-geolocation-service (from `../node_modules/react-native-geolocation-service`)
   - react-native-get-random-values (from `../node_modules/react-native-get-random-values`)
   - react-native-image-picker (from `../node_modules/react-native-image-picker`)
+  - "react-native-keep-awake (from `../node_modules/@sayem314/react-native-keep-awake`)"
   - react-native-keyboard-controller (from `../node_modules/react-native-keyboard-controller`)
   - react-native-maps (from `../node_modules/react-native-maps`)
   - react-native-mmkv (from `../node_modules/react-native-mmkv`)
@@ -4161,6 +4170,7 @@ SPEC REPOS:
     - nanopb
     - openiap
     - PromisesObjC
+    - React-Codegen
     - Sentry
     - SocketRocket
     - Stripe
@@ -4285,6 +4295,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-get-random-values"
   react-native-image-picker:
     :path: "../node_modules/react-native-image-picker"
+  react-native-keep-awake:
+    :path: "../node_modules/@sayem314/react-native-keep-awake"
   react-native-keyboard-controller:
     :path: "../node_modules/react-native-keyboard-controller"
   react-native-maps:
@@ -4440,6 +4452,7 @@ SPEC CHECKSUMS:
   RCTTypeSafety: 27927d0ca04e419ed9467578b3e6297e37210b5c
   React: 4bc1f928568ad4bcfd147260f907b4ea5873a03b
   React-callinvoker: 87f8728235a0dc62e9dc19b3851c829d9347d015
+  React-Codegen: 4b8b4817cea7a54b83851d4c1f91f79aa73de30a
   React-Core: 76bed73b02821e5630e7f2cb2e82432ee964695d
   React-CoreModules: 752dbfdaeb096658aa0adc4a03ba6214815a08df
   React-cxxreact: b6798528aa601c6db66e6adc7e2da2b059c8be74
@@ -4477,6 +4490,7 @@ SPEC CHECKSUMS:
   react-native-geolocation-service: 32b2c2a3b91e70ce2a8d0c684801aaeb0a07e0ec
   react-native-get-random-values: 5c2e7ce0c1eedefde8e97fe60152601887fcfa08
   react-native-image-picker: 6051cfd030121b880a58f1cc0e5e33e9887804e4
+  react-native-keep-awake: 129cb4bd75d0f304a479b4c4527d2994fe18e43c
   react-native-keyboard-controller: a9e423beaa20d00a4b9664b0fa37f1cdf3a59975
   react-native-maps: d9f48d8d482153c618b982f9c54878ee7062714e
   react-native-mmkv: 7b9c7469fa0a7e463f9411ad3e4fe273bd5ff030
@@ -4526,7 +4540,7 @@ SPEC CHECKSUMS:
   RNFBApp: 4392d4d005a6e375719d1a5fa6019f664aba62af
   RNFBMessaging: 35af8b135337b2dae2e33b89319a6f22b9dc1f61
   RNGestureHandler: c6327cf6e2bd384dc90351ccfff0da8142d62f54
-  RNPermissions: 162280def9d385b55980f01d85c4a818ed9ae789
+  RNPermissions: 5a084a33a8e3b624be69cfd38473c92c8bce0ef0
   RNReanimated: c7f41b239964ff97c0ac083b2f1801d3d754516e
   RNScreens: 199799bdab32fa1e17ebf938b06fec52033e81e5
   RNSentry: f73f4da92e4c20841ab16e1fa22fc289bc2f9f4e
@@ -4549,6 +4563,6 @@ SPEC CHECKSUMS:
   VisionCamera: 0044a94f7489f19e19d5938e97dfc36f4784af3c
   Yoga: 33b53536a0500d039f2cd78caf1d5d68712d3af7
 
-PODFILE CHECKSUM: f9e8baf55f08562925410e8182fc78cd92366d97
+PODFILE CHECKSUM: e334ee7c5dcbd86a210c2f36a1355b5088d17f2e
 
 COCOAPODS: 1.16.2

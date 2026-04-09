@@ -46,6 +46,7 @@ import {
   isWishOrder,
   usesGiftOrderDetailsScreen,
 } from '../../../utils/order';
+import { getNotificationPostThumbnailUri } from '../utils/notificationPostThumb';
 import { runOnJS } from 'react-native-reanimated';
 
 const SWIPE_TAB_THRESHOLD = 48;
@@ -406,9 +407,7 @@ const ActivityScreen = () => {
                           user2: item?.met?.users[1]?.user?.photo,
                         }}
                         onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                        momentThumbnail={
-                          item.post?.mediaType === 'image' ? item.post?.media[0]?.mediaId : ''
-                        }
+                        momentThumbnail={getNotificationPostThumbnailUri(item?.post)}
                         title={item.title}
                         subTitle={item.body}
                         time={getTimeDifference(item.createdAt)}
@@ -426,11 +425,7 @@ const ActivityScreen = () => {
                         user2Photo={userData?.photo}
                         onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                         onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                        momentThumbnail={
-                          item?.post?.mediaType?.includes('image')
-                            ? item?.post?.media?.[0]?.mediaId
-                            : ''
-                        }
+                        momentThumbnail={getNotificationPostThumbnailUri(item?.post)}
                         onPress={() => handleNotificationTap(item, () => handlePress(item))}
                       />
                     ) : item.type === 'Invite' ? (
@@ -452,11 +447,7 @@ const ActivityScreen = () => {
                         title={item.title}
                         subTitle={item.body}
                         onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                        postThumbnail={
-                          item?.post?.mediaType?.includes('image')
-                            ? item?.post?.media?.[0]?.mediaId
-                            : ''
-                        }
+                        postThumbnail={getNotificationPostThumbnailUri(item?.post)}
                         avatars={{
                           user1: item?.sender?.photo,
                         }}
@@ -469,11 +460,7 @@ const ActivityScreen = () => {
                         title={item.title}
                         subTitle={item.body}
                         onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
-                        postThumbnail={
-                          item?.post?.mediaType?.includes('image')
-                            ? item?.post?.media[0]?.mediaId
-                            : ''
-                        }
+                        postThumbnail={getNotificationPostThumbnailUri(item?.post)}
                         avatars={{
                           user1: item?.sender?.photo,
                         }}
@@ -519,11 +506,7 @@ const ActivityScreen = () => {
                         title={item.title}
                         lastUserUsername=""
                         subTitle={item.body}
-                        momentThumbnail={
-                          item?.post?.mediaType?.includes('image')
-                            ? item?.post?.media?.[0]?.mediaId
-                            : ''
-                        }
+                        momentThumbnail={getNotificationPostThumbnailUri(item?.post)}
                       />
                     ) : item.type === 'Reference-Accepted' ? (
                       <CommonActivity
@@ -564,11 +547,7 @@ const ActivityScreen = () => {
                         user2Photo={userData?.photo}
                         onPressAvatar1={() => navigateToUserProfile(item?.sender?._id)}
                         onPressAvatar2={() => navigateToUserProfile(userData?._id)}
-                        momentThumbnail={
-                          item?.post?.mediaType?.includes('image')
-                            ? item?.post?.media?.[0]?.mediaId
-                            : ''
-                        }
+                        momentThumbnail={getNotificationPostThumbnailUri(item?.post)}
                         onPress={() => handleNotificationTap(item, () => openFeedDetail(item))}
                       />
                     ) : item.type === 'New-Restaurant' ? (

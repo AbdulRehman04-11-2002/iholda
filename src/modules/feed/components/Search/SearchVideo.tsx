@@ -21,6 +21,7 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
   const placeholderColor = '#d9d9d9';
   const [loadFailed, setLoadFailed] = useState(false);
   const hasImage = !!(media?.mediaId || post?.thumbnail?.mediaId);
+  const isVideo = Boolean(media?.mediaType?.includes('video'));
 
   const renderMediaContent = () => {
     if (hasImage && !loadFailed) {
@@ -70,10 +71,12 @@ export default function SearchVideo({ postMedia, postUsers, post, navigation }: 
           <Text className="text-white font-Regular text-[12px] px-1">
             @{postUsers ? postUsers[0]?.userName : ''}
           </Text>
-          <View className="flex-row items-center gap-0.5 px-1">
-            <Ionicons name="play-outline" color="white" size={18} />
-            <Text className="text-white text-[12px]">{formatViewCount(post?.viewCount)}</Text>
-          </View>
+          {isVideo ? (
+            <View className="flex-row items-center gap-0.5 px-1">
+              <Ionicons name="play-outline" color="white" size={18} />
+              <Text className="text-white text-[12px]">{formatViewCount(post?.viewCount)}</Text>
+            </View>
+          ) : null}
         </View>
       </View>
     </TouchableOpacity>

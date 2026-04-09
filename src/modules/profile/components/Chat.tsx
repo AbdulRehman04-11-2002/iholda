@@ -511,16 +511,16 @@ const Chat = React.memo(
         <View
           className={
             item?.messageType === 'voice_note'
-              ? 'w-full my-3'
+              ? 'w-full my-1'
               : item?.messageType === 'product'
-              ? 'w-full h-[280px] my-4'
+              ? 'w-full h-[280px] my-2'
               : item?.messageType === 'gift_order' ||
                 item?.messageType === 'wish_order' ||
                 item?.messageType === 'payment_request'
-              ? 'w-full h-[300px] my-4'
+              ? 'w-full h-[300px] my-2'
               : item?.messageType === 'payment_decline'
-              ? 'w-full h-[250px] my-4'
-              : 'w-full h-48 my-8'
+              ? 'w-full h-[250px] my-2'
+              : 'w-full h-48 my-2'
           }
           key={item?._id ?? index}
         >

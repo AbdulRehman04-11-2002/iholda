@@ -13,14 +13,19 @@ import {
   ListRenderItem,
   Keyboard,
   Platform,
-  Dimensions,
   KeyboardAvoidingView,
+  useWindowDimensions,
 } from 'react-native';
 import Modal from 'react-native-modal';
+import { useNavigation } from '@react-navigation/native';
+import { toast } from 'sonner-native';
+import { setOtherUserProfileId } from '../../../store/uiSlice';
+import { profileApi } from '../../../services/profile/profile.api';
+import { getApiErrorMessage } from '../../../services/client/error';
 import { text as themeText } from '../../../theme/text';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { getImageLink } from '../../../modules/moments/helpers/imageHelpers';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { userSelector } from '../../../store/auth/userSelectors';
 import { CommentReqBody } from '../types/feedTypes';
 import {
@@ -37,7 +42,7 @@ const quickReactionEmojis = ['👏', '😂', '😁', '🥰', '😳', '😏', '�
 type NormalizedComment = {
   _id: string;
   user: {
-    _id?: string;
+    _id: string;
     userName: string;
     photo: any;
   };
@@ -63,6 +68,38 @@ type Props = {
   data: NormalizedComment[];
   setData: React.Dispatch<React.SetStateAction<NormalizedComment[]>>;
   commentsCount: number;
+  /** Same navigate instance as FeedItem / FeedItemDetailsBar so tab + root routes resolve reliably */
+  navigate?: (name: string, params?: object) => void;
+};
+
+/** API may return `user` as an ObjectId string or use `id` instead of `_id`. */
+const pickCommentAuthorId = (raw: CommentResponse['user'] | string | null | undefined): string => {
+  if (raw == null) return '';
+  if (typeof raw === 'string') {
+    const s = raw.trim();
+    return s;
+  }
+  const o = raw as Record<string, unknown>;
+  const id = o._id ?? o.id ?? o.userId;
+  if (id != null && String(id).trim()) return String(id).trim();
+  return '';
+};
+
+const commentUserFromResponse = (comment: CommentResponse): NormalizedComment['user'] => {
+  const raw = comment.user as CommentResponse['user'] | string | undefined;
+  if (typeof raw === 'string') {
+    const id = raw.trim();
+    return {
+      _id: id,
+      userName: (comment as { userName?: string }).userName ?? 'User',
+      photo: (comment as { userPhoto?: unknown }).userPhoto ?? null,
+    };
+  }
+  return {
+    _id: pickCommentAuthorId(raw),
+    userName: raw?.userName ?? 'Someone',
+    photo: raw?.photo,
+  };
 };
 
 const dottedLine = (extraStyles: StyleProp<ViewStyle> = {}) => (
@@ -119,11 +156,7 @@ function getTimeDifference(dateString: string) {
 const normalizeComment = (comment: CommentResponse): NormalizedComment => {
   return {
     _id: comment._id,
-    user: {
-      _id: '',
-      userName: comment.user.userName,
-      photo: comment.user.photo,
-    },
+    user: commentUserFromResponse(comment),
     text: comment.text,
     likes: [],
     likesCount: comment.likeDetails?.totalLikes || 0,
@@ -145,9 +178,8 @@ const Commentsui = ({
   data,
   setData,
   commentsCount,
+  navigate: navigateProp,
 }: Props) => {
-  const onClose = () => setVisible(false);
-
   const [selectedComment, setSelectedComment] = useState<NormalizedComment | null>(null);
   const [visibleReplies, setVisibleReplies] = useState<Record<string, boolean>>({});
   const [inp, setInp] = useState('');
@@ -155,17 +187,28 @@ const Commentsui = ({
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const user = useSelector(userSelector);
+  const navigation = useNavigation<any>();
+  const dispatch = useDispatch();
   const inpRef = useRef<TextInput>(null);
   const flatListRef = useRef<FlatList<NormalizedComment>>(null);
+  /** Prevents double-tap: duplicate navigations and modal staying visible over profile */
+  const profileTapLockRef = useRef(false);
+
+  const { height: windowHeight } = useWindowDimensions();
+
+  const onClose = () => {
+    profileTapLockRef.current = false;
+    setVisible(false);
+  };
 
   const { mutate: addComment } = useAddCommentMutation();
   const { mutate: likeCommentMutation } = useLikeCommentMutation();
   const { mutate: unlikeCommentMutation } = useUnlikeCommentMutation();
   const fetchCommentMutation = useFetchPostCommentsMutation();
 
-  const screenHeight = Dimensions.get('window').height;
   const hasComments = data.length > 0;
 
+  // Sync server comment list into parent state when the query result changes (local adds use setData until refetch).
   useEffect(() => {
     if (comments) {
       const normalizedComments = comments.map(normalizeComment);
@@ -174,6 +217,11 @@ const Commentsui = ({
   }, [comments, setData]);
 
   useEffect(() => {
+    if (!visible) {
+      setKeyboardVisible(false);
+      return;
+    }
+
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
 
@@ -189,23 +237,23 @@ const Commentsui = ({
       showSub.remove();
       hideSub.remove();
     };
-  }, []);
+  }, [visible]);
 
   const sheetMaxHeight = useMemo(() => {
     if (!hasComments) {
-      return keyboardVisible ? screenHeight * 0.42 : screenHeight * 0.34;
+      return keyboardVisible ? windowHeight * 0.42 : windowHeight * 0.34;
     }
 
-    return keyboardVisible ? screenHeight * 0.58 : screenHeight * 0.7;
-  }, [hasComments, keyboardVisible, screenHeight]);
+    return keyboardVisible ? windowHeight * 0.58 : windowHeight * 0.7;
+  }, [hasComments, keyboardVisible, windowHeight]);
 
   const sheetMinHeight = useMemo(() => {
     if (!hasComments) {
-      return screenHeight * 0.22;
+      return windowHeight * 0.22;
     }
 
-    return screenHeight * 0.34;
-  }, [hasComments, screenHeight]);
+    return windowHeight * 0.34;
+  }, [hasComments, windowHeight]);
 
   const updateComment = (
     commentList: NormalizedComment[],
@@ -361,6 +409,51 @@ const Commentsui = ({
 
   const canSubmitComment = Boolean(inp.trim()) && !isLoading;
 
+  const runProfileNavigation = (authorId: string) => {
+    const currentId = user?.user?._id;
+    const isCurrentUser = Boolean(currentId && authorId === currentId);
+    if (!isCurrentUser) {
+      dispatch(setOtherUserProfileId(authorId));
+    }
+    const target = isCurrentUser ? 'ProfileStack' : 'OtherUserProfileMain';
+    const nav = navigateProp ?? ((name: string) => navigation.navigate(name));
+
+    Keyboard.dismiss();
+    setSelectedComment(null);
+    setVisible(false);
+
+    // One microtask so parent `visible` commits before push; still much faster than InteractionManager + rAF
+    queueMicrotask(() => {
+      nav(target);
+    });
+  };
+
+  const openCommentAuthorProfile = async (authorId: string, userName?: string) => {
+    if (profileTapLockRef.current) return;
+
+    let id = (authorId ?? '').trim();
+    if (!id && userName?.trim()) {
+      profileTapLockRef.current = true;
+      try {
+        const res: any = await profileApi.getUserByUsername(userName);
+        id = res?.data?.user?.data?._id ?? res?.user?.data?._id ?? '';
+      } catch (e) {
+        profileTapLockRef.current = false;
+        toast.error('Unable to open profile', { description: getApiErrorMessage(e) });
+        return;
+      }
+      if (!id) {
+        profileTapLockRef.current = false;
+        return;
+      }
+    } else if (!id) {
+      return;
+    }
+
+    profileTapLockRef.current = true;
+    runProfileNavigation(id);
+  };
+
   const renderComment = (
     item: NormalizedComment,
     showHorizontalDottedLine = false,
@@ -381,25 +474,40 @@ const Commentsui = ({
               })
             : null}
 
-          <Image
-            source={{
-              uri:
-                typeof item.user.photo === 'string'
-                  ? item.user.photo
-                  : getImageLink(item.user.photo?.mediaId) || getImageLink(),
-            }}
-            resizeMode="cover"
-            style={{ width: 34, height: 34, borderRadius: 50 }}
-          />
+          <TouchableOpacity
+            activeOpacity={item.user._id || item.user.userName ? 0.7 : 1}
+            disabled={!item.user._id && !item.user.userName}
+            onPress={() => void openCommentAuthorProfile(item.user._id, item.user.userName)}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.user.userName} profile`}
+          >
+            <Image
+              source={{
+                uri:
+                  typeof item.user.photo === 'string'
+                    ? item.user.photo
+                    : getImageLink(item.user.photo?.mediaId) || getImageLink(),
+              }}
+              resizeMode="cover"
+              style={{ width: 34, height: 34, borderRadius: 50 }}
+            />
+          </TouchableOpacity>
 
           {!isTopLevel && !hideVerticalLine ? dottedLine() : null}
         </View>
 
         <View className="flex-1 items-start">
-          <View className="flex-row items-center">
-            <Text className={themeText({ type: 'm16', class: 'mr-1 text-black font-bold' })}>
-              {item.user.userName}
-            </Text>
+          <View className="flex-row items-center flex-wrap">
+            <TouchableOpacity
+              activeOpacity={0.7}
+              disabled={!item.user._id && !item.user.userName}
+              onPress={() => void openCommentAuthorProfile(item.user._id, item.user.userName)}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+            >
+              <Text className={themeText({ type: 'm16', class: 'mr-1 text-black font-bold' })}>
+                {item.user.userName}
+              </Text>
+            </TouchableOpacity>
             <Text className={themeText({ type: 'r12', class: 'text-gray-500' })}>
               {' '}
               {getTimeDifference(item.createdAt)}
@@ -508,11 +616,18 @@ const Commentsui = ({
   return (
     <Modal
       isVisible={visible}
+      onModalShow={() => {
+        profileTapLockRef.current = false;
+      }}
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
       backdropOpacity={0.35}
       hideModalContentWhileAnimating
       propagateSwipe
+      animationInTiming={220}
+      animationOutTiming={160}
+      backdropTransitionInTiming={220}
+      backdropTransitionOutTiming={120}
       style={{
         justifyContent: 'flex-end',
         margin: 0,
@@ -675,4 +790,5 @@ const Commentsui = ({
   );
 };
 
+export { normalizeComment };
 export default Commentsui;

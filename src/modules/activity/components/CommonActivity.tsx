@@ -59,7 +59,11 @@ const CommonActivity = ({
           customTextClass={text({ type: 'r12', class: 'text-black' })}
         />
       ) : postThumbnail ? (
-        <Image source={{ uri: postThumbnail }} className="w-10 h-10 rounded-md" />
+        <Image
+          source={{ uri: postThumbnail }}
+          className="h-10 w-10 rounded-md"
+          resizeMode="cover"
+        />
       ) : null}
     </View>
   </TouchableOpacity>

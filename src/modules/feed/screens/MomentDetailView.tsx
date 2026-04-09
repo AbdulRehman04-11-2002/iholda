@@ -54,6 +54,13 @@ const toUserId = (value: unknown): string | undefined => {
   return undefined;
 };
 
+const getMomentCreatedAtTimestamp = (item: MetForUsersItem | FeedPost): number => {
+  const createdAt = (item as MetForUsersItem)?.post?.createdAt ?? (item as FeedPost)?.createdAt;
+  if (!createdAt) return 0;
+  const timestamp = new Date(createdAt).getTime();
+  return Number.isFinite(timestamp) ? timestamp : 0;
+};
+
 type ShareBookmarkPatch = {
   _id: string;
   shareCount?: number;
@@ -98,7 +105,11 @@ const MomentDetailView = ({ route, navigation }: any) => {
   const showOnlyPost = !showCarousel;
 
   const items: Array<MetForUsersItem | FeedPost> = useMemo(() => {
-    if (showCarousel) return metItems;
+    if (showCarousel) {
+      return [...metItems].sort(
+        (a, b) => getMomentCreatedAtTimestamp(b) - getMomentCreatedAtTimestamp(a)
+      );
+    }
     if (post) return [post];
     return [];
   }, [showCarousel, metItems, post]);
@@ -134,7 +145,8 @@ const MomentDetailView = ({ route, navigation }: any) => {
       queryClient.setQueryData(
         profileKeys.metsForUsers(metUserId1, metUserId2),
         (old: MetsForUsersResponse | undefined) => {
-          const list = old?.data?.data;
+          if (!old) return old;
+          const list = old.data?.data;
           if (!Array.isArray(list)) return old;
           const nextList = list.map((m: MetForUsersItem) => {
             if (m?.post?._id !== targetPostId) return m;
@@ -148,7 +160,7 @@ const MomentDetailView = ({ route, navigation }: any) => {
   };
 
   const sharePost = () => {
-    if (shareMutation.isLoading) return;
+    if (shareMutation.isPending) return;
     if (!selectedPostId) return;
     if (!selectedUsers[0]?._id) return;
 
@@ -171,7 +183,7 @@ const MomentDetailView = ({ route, navigation }: any) => {
   };
 
   const bookmarkPost = (targetPostId: string, isBookmarked: boolean) => {
-    if (toggleBookmarkMutation.isLoading) return;
+    if (toggleBookmarkMutation.isPending) return;
 
     if (isBookmarked) {
       toggleBookmarkMutation.mutate(targetPostId, {

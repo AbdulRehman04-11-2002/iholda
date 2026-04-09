@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 import { CommonActions } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'sonner-native';
@@ -230,15 +231,9 @@ export const useLiveSessionCore = ({
         return;
       }
 
+      // Already torn down — do not dispatch navigation again (avoids double reset + RN "getState during render" issues when
+      // `beforeRemove` fires right after host `endLive` / `resetToFeedHome`).
       if (didCleanupRef.current) {
-        if (opts?.resetToFeed) {
-          resetToFeedHome();
-          return;
-        }
-
-        if (opts?.navigateBack !== false && navigation?.canGoBack?.()) {
-          navigation.goBack();
-        }
         return;
       }
 
@@ -275,12 +270,12 @@ export const useLiveSessionCore = ({
       });
 
       if (opts?.resetToFeed) {
-        resetToFeedHome();
+        queueMicrotask(() => resetToFeedHome());
         return;
       }
 
       if (opts?.navigateBack !== false && navigation?.canGoBack?.()) {
-        navigation.goBack();
+        queueMicrotask(() => navigation.goBack());
       }
     },
     [
@@ -294,6 +289,33 @@ export const useLiveSessionCore = ({
       user?._id,
     ]
   );
+
+  /** When navigating away (back, gesture, stack pop) or app background — leave channel; do not goBack (nav handles removal). */
+  const leaveOnScreenExit = useCallback(() => {
+    leave({
+      navigateBack: false,
+      resetToFeed: isCurrentUserHost(),
+    });
+  }, [isCurrentUserHost, leave]);
+
+  useEffect(() => {
+    if (!enabled || !navigation?.addListener) return;
+
+    const unsubscribeBeforeRemove = navigation.addListener('beforeRemove', leaveOnScreenExit);
+
+    const onAppStateChange = (next: AppStateStatus) => {
+      if (next === 'background') {
+        leaveOnScreenExit();
+      }
+    };
+
+    const appSub = AppState.addEventListener('change', onAppStateChange);
+
+    return () => {
+      unsubscribeBeforeRemove();
+      appSub.remove();
+    };
+  }, [enabled, leaveOnScreenExit, navigation]);
 
   const endLive = useCallback(() => {
     if (!channelName || !user?._id) return;

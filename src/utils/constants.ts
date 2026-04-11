@@ -1,4 +1,4 @@
 export const GOOGLE_API_KEY = 'AIzaSyAoQH4pdrX59zY5xcJrAUEgEqF5r4qRHes';
 
 export const SPACING = 20;
-export const appId = '02eaf121b3394345aa6bdcff11de2c96';
+export const appId = '56c1affc65964f258f732fcc91a1f1fd';

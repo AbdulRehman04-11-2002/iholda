@@ -10,7 +10,6 @@ import {
   getCurrencyFractionDigits,
   normalizeCurrencyCode,
   roundCurrencyAmount,
-  toMinorCurrencyAmount,
 } from '../../../utils/currency';
 
 interface StripePaymentModalProps {
@@ -66,7 +65,7 @@ const StripePaymentModal: React.FC<StripePaymentModalProps> = ({
     const normalizedAmount = roundCurrencyAmount(paymentAmount, paymentCurrency);
     const normalizedCurrency = normalizeCurrencyCode(paymentCurrency);
     const response = await createPaymentIntentMutation.mutateAsync({
-      amount: toMinorCurrencyAmount(normalizedAmount, normalizedCurrency),
+      amount: normalizedAmount,
       currency: normalizedCurrency.toLowerCase(),
       ...(isApplePay ? { paymentMethod: 'apple_pay', platform: 'ios', type: 'Order Payment' } : {}),
     });
